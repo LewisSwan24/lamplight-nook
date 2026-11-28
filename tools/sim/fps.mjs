@@ -96,7 +96,14 @@ for (const rate of RATES) {
       await shop.page.evaluate(() => window.lamplightDebug.street.lookAt('print'));
       await sleep(2500);
       await measure('street');
-      for (const id of ['print', 'studio', 'workshop', 'bakery', 'post']) {
+      // The river street (plan-2.0.md J1), which another checkout from before 2.0 does not have.
+      if (!OTHER) {
+        await shop.page.evaluate(() => window.lamplightDebug.street.lookAt('flowershop'));
+        await sleep(2500);
+        await measure('river');
+      }
+      // The river shops (plan-2.0.md J2) are not in a checkout from before 2.0.
+      for (const id of ['print', 'studio', 'workshop', 'bakery', 'post', ...(OTHER ? [] : ['flowershop', 'bookshop'])]) {
         await visit(shop.page, id);
         await measure(id);
       }

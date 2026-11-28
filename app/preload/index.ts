@@ -1,5 +1,5 @@
 import { contextBridge, ipcRenderer, webUtils } from 'electron';
-import { IPC, type LamplightApi, type Letter } from '../shared/types';
+import { IPC, type GuestId, type LamplightApi, type Letter } from '../shared/types';
 
 /** Subscribe to a main -> renderer channel; returns an unsubscribe function. */
 function on<T>(channel: string, cb: (payload: T) => void) {
@@ -75,6 +75,11 @@ const api: LamplightApi = {
   markMet: (id) => ipcRenderer.invoke(IPC.markMet, id),
   tellStory: (who) => ipcRenderer.invoke(IPC.tellStory, who),
   tellStaffStory: (who) => ipcRenderer.invoke(IPC.tellStaffStory, who),
+  tellYear: () => ipcRenderer.invoke(IPC.tellYear),
+  sellFlower: (slot: number, who: GuestId) => ipcRenderer.invoke(IPC.sellFlower, slot, who),
+  borrowBook: (book: string) => ipcRenderer.invoke(IPC.borrowBook, book),
+  returnBook: () => ipcRenderer.invoke(IPC.returnBook),
+  debugClock: (at) => ipcRenderer.invoke(IPC.debugClock, at),
   lanState: () => ipcRenderer.invoke(IPC.lanState),
   lanPair: () => ipcRenderer.invoke(IPC.lanPair),
   lanRemove: (id) => ipcRenderer.invoke(IPC.lanRemove, id),
@@ -83,6 +88,7 @@ const api: LamplightApi = {
   sendPostcard: () => ipcRenderer.invoke(IPC.sendPostcard),
   openPostcard: () => ipcRenderer.invoke(IPC.openPostcard),
   keptPostcards: () => ipcRenderer.invoke(IPC.keptPostcards),
+  receivedPostcards: () => ipcRenderer.invoke(IPC.receivedPostcards),
   openKeptPostcard: (i) => ipcRenderer.invoke(IPC.openKeptPostcard, i),
   reviseCommission: (req) => ipcRenderer.invoke(IPC.reviseCommission, req),
   restorePrevious: (id) => ipcRenderer.invoke(IPC.restorePrevious, id),

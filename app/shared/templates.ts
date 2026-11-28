@@ -1,4 +1,6 @@
-import type { Strings } from './i18n';
+import { FLOWERS, inSeason, seasonOfDay } from './flowers';
+import type { FlowerDay } from './holidays';
+import { LOCALES, fill, type Strings } from './i18n';
 import type { GuestId } from './types';
 import type { Shop, StreetShop } from './dispatch';
 
@@ -12,8 +14,11 @@ import type { Shop, StreetShop } from './dispatch';
 
 type Files = Strings['ui']['files'];
 
-/** Layouts a kind may come in besides its plain one, picked on the slip (plan-1.8.md H6): the travel guide's journal. */
-export const LAYOUTS = ['journal'] as const;
+/**
+ * Layouts a kind may come in besides its plain one, picked on the slip (plan-1.8.md H6): the travel guide's journal, and
+ * a decoration plan's birthday or wedding (plan-2.0.md J14).
+ */
+export const LAYOUTS = ['journal', 'birthday', 'wedding'] as const;
 export type TemplateLayout = (typeof LAYOUTS)[number];
 
 /** What a template's prompt is built from: the shop's words for its files, and the file or folder the user picked. */
@@ -27,6 +32,8 @@ export type PromptParts = {
   revised: string;
   /** The layout picked on the slip, one of the template's own `layouts`; absent: the plain one. */
   layout?: TemplateLayout;
+  /** The shop's day the order went in (YYYY-MM-DD): what the flower shop has in season (plan-2.0.md J14). */
+  today?: string;
 };
 
 /**
@@ -44,7 +51,7 @@ export type SourceKind = { kind: 'file'; extensions: readonly string[]; maxBytes
 export const MAIN_FILES = {
   index: (name: string) => /index\.html$/i.test(name),
   revised: (name: string, files: Files) => name.startsWith(files.revisedPrefix),
-  picture: (name: string, files: Files) => name === files.chartPng || name === files.posterPng || name === files.menuPng || name === files.cardPng || name === files.comicPng,
+  picture: (name: string, files: Files) => name === files.chartPng || name === files.posterPng || name === files.menuPng || name === files.cardPng || name === files.comicPng || name === files.flowercardPng,
   /** Revision cards (plan-1.8.md H1): their PDF, before the pages they were printed from and before the quiz. */
   cards: (name: string, files: Files) => name === files.flashcardsPdf,
   /** A travel journal (plan-1.8.md H6): its PDF, before the page it was printed from. */
@@ -146,6 +153,22 @@ function editSteps({ original, revised }: PromptParts): string[] {
   if (kind === 'xlsx') steps.push(`If edit_xlsx says it cannot change this workbook, write the changes down as "${revised.replace(/\.xlsx$/i, '.md')}" instead, as it tells you, and say so in your reply.`);
   return [...steps, end];
 }
+
+/** The flowers in season at the flower shop on `day` (plan-2.0.md J12), by their English names. */
+const seasonal = (day: string): string[] => {
+  const names = LOCALES.en.ui.flowers.names as Record<string, string>;
+  const season = seasonOfDay(day);
+  return FLOWERS.filter((f) => inSeason(f, season)).map((f) => names[f.id].toLowerCase());
+};
+
+/** A decoration plan's steps for the occasion picked on the slip (plan-2.0.md J14). */
+const DECOR_FOR: Record<'birthday' | 'wedding' | 'plain', string> = {
+  birthday: 'It is for a birthday: say whose and how old they turn if the user did, and plan around the cake table, a few bunches low enough to talk over, something for the birthday chair or place, and a corner for the photos.',
+  wedding: 'It is for a wedding: plan the way in, the aisle or the walk to where the couple stand, an arch or backdrop there, the flowers on each guest table and the top table, the bride\'s or the couple\'s bouquets and buttonholes, and what can be moved from the ceremony to the meal.',
+  plain: 'It is for a party or gathering of the user\'s own: read what kind from the request and plan for that.',
+};
+
+const office_ = (tool: string) => `mcp__nook-office__${tool}`;
 
 export const TEMPLATES = [
   {
@@ -466,6 +489,94 @@ export const TEMPLATES = [
       `In your final reply, say in ${language}, in one or two lines, what was wrong and what you changed.`,
     ],
   },
+  // The river street's two kinds (plan-2.0.md J4). A flower card is a little card tucked in with a bouquet, drawn as a
+  // picture like the post office's cards; its piece, a rack of cards, stands on the flower shop's wall.
+  {
+    id: 'flowercard', shop: 'flowershop', icon: 27, revise: true, main: 'picture', roomGrowth: { id: 'cardrack', at: 1 },
+    steps: ({ language, files }) => [
+      'This is a small card to tuck in with a bouquet of flowers, drawn as a picture: a few words, who it is for and who it is from.',
+      'Read the request first: who the flowers are for, who sends them, what the occasion is (a birthday, a thank-you, getting well, sorry, just because) and the words the user wants on it.',
+      `Lay it out as a single self-contained page "${files.flowercardPage}" 900 pixels wide and 600 high, the shape of a card lying down: CSS inline, no web fonts, nothing the page loads from outside this folder.`,
+      'Put the message in the middle as the biggest thing on it, "To" and the name above it and "From" and the name below. Draw one flower or a small sprig in a corner in inline SVG, simple shapes and soft flat colours, and leave the rest of the card plain.',
+      'Use the words the user gave, as they gave them. Where they gave none, write one or two plain warm lines for the occasion, no longer than a short sentence each. Never make up a name, a date or a shared memory; where a name is missing, leave a clear blank in square brackets.',
+      `Write every word on it in ${language}.`,
+      `Then save it as "${files.flowercardPng}" with the mcp__nook-office__render_png tool at 900 by 600, and as "${files.flowercardPdf}" with the mcp__nook-office__make_pdf tool, so it can be printed.`,
+      'When it is saved, look at it with the Read tool: check nothing is cut off or overlapping and every name is spelled as the user gave it, and fix the page and draw it again if not.',
+      `In your final reply, say in ${language}, in one line, who the card is for and what it says.`,
+    ],
+  },
+  // A book list (plan-2.0.md J4): a reading list drawn up at the bookshop, as a Word document with a PDF beside it. Every
+  // book on it must be real, so the researcher checks each one. Its piece, a board of lists, hangs on the bookshop's wall,
+  // and it is what brings Uncle Page by to visit (J3).
+  {
+    id: 'booklist', shop: 'bookshop', icon: 28, revise: true, main: 'office', roomGrowth: { id: 'listboard', at: 1 }, guest: 'bookseller',
+    steps: ({ language, files }) => [
+      'This is a book list: a reading list for one person or one subject, as a Word document with a PDF to print.',
+      `Read the request first: who it is for (their age, what they already like), what it is about, and how many books they want. Read what the user handed over in "${files.materials}" too, if anything: a list of books already read, a syllabus.`,
+      'Eight books unless the request asks for another number, and never more than fifteen. Group them into two to four short sections, by theme or from easiest to hardest, with a heading each.',
+      'List only books that really exist. Ask the researcher subagent to check every title, its author and the year it first came out, and drop any it cannot find. Never make up a book, an author, a year or a quotation.',
+      'For each book give its title, author and year, then one or two sentences on what it is and why it suits this reader. Say nothing about prices, editions or where to buy it.',
+      `Build it with the mcp__nook-office__make_docx tool as "${files.booklist}" in ${language}: give the tool the structure and it makes the file. Never write Office XML or a .docx by hand. Keep each book's title as it was published, and give its title in ${language} as well where a published translation has one.`,
+      `Then lay the same list out as a single self-contained page "${files.booklistPage}" for A4, CSS inline, no web fonts, nothing the page loads from outside this folder, and save it as "${files.booklistPdf}" with the mcp__nook-office__make_pdf tool.`,
+      `In your final reply, say in ${language}, in one line, who the list is for and how many books are on it.`,
+    ],
+  },
+  // A bouquet list (plan-2.0.md J14): the bouquets for a festival or a gathering, as a workbook with a PDF, from what is
+  // in season at the flower shop that day.
+  {
+    id: 'bouquets', shop: 'flowershop', icon: 29, revise: true, main: 'office',
+    steps: ({ language, files, today }) => [
+      'This is a bouquet list: the bouquets for one occasion (a festival, a party, a round of thank-yous), as an Excel workbook with a PDF to print.',
+      'Read the request first: the occasion, how many bouquets and who each is for, the colours or flowers wanted, and any budget.',
+      ...(today ? [`In season at the flower shop today: ${seasonal(today).join(', ')}. Build the bouquets from these; name a flower out of season only as a dearer choice, and say so.`] : []),
+      'The first sheet has one row per bouquet: who or what it is for, the main flowers with how many stems of each, the filler and greenery, the colours, the wrapping, and the size (small, medium or large). The second sheet adds up the stems of each flower across every bouquet, to order from.',
+      'Never make up a price. Only when the user gives a budget, add a column splitting it between the bouquets as a rough guide, and say it is one.',
+      `Build it with the ${office_('make_xlsx')} tool as "${files.bouquetsXlsx}" in ${language}, both sheets named. Never write Office XML or an .xlsx by hand.`,
+      `Then lay the same list out as a single self-contained page "${files.bouquetsPage}" for A4, CSS inline, no web fonts, nothing the page loads from outside this folder, and save it as "${files.bouquetsPdf}" with the ${office_('make_pdf')} tool.`,
+      `In your final reply, say in ${language}, in one line, what the list is for and how many bouquets are on it.`,
+    ],
+  },
+  // A decoration plan (plan-2.0.md J14): a birthday's or a wedding's flowers and setting-up, as a document, a floor plan
+  // drawn as a picture and a PDF.
+  {
+    id: 'decor', shop: 'flowershop', icon: 30, revise: true, main: 'office', layouts: ['birthday', 'wedding'],
+    steps: ({ language, files, layout }) => [
+      'This is a decoration plan: how to dress a room or a garden for one occasion with flowers and a few simple things, as a Word document with a floor plan and a PDF.',
+      DECOR_FOR[layout === 'birthday' || layout === 'wedding' ? layout : 'plain'],
+      'Read the request for the place, how many people, the date and time of year, the colours and the budget. Where the user did not say how big the room is or how many are coming, leave a clear blank in square brackets instead of a number; never make one up.',
+      'The document has three parts: what to get, with how many of each (flowers by stems, vases, ribbon, candles, anything else); what goes where; and a timetable for the day, from setting up to clearing away.',
+      `Build it with the ${office_('make_docx')} tool as "${files.decorPlan}" in ${language}. Never write Office XML or a .docx by hand.`,
+      `Draw the floor plan as a single self-contained page "${files.decorFloor}", 1200 pixels wide and 800 high: the room from above in inline SVG, simple shapes for the tables, the door and where the flowers stand, each labelled in ${language}, CSS inline, no web fonts, nothing the page loads from outside this folder. Save it as "${files.decorFloorPng}" with the ${office_('render_png')} tool at 1200 by 800, then look at it with the Read tool and fix anything cut off or overlapping.`,
+      `Then save the floor plan page as "${files.decorPdf}" with the ${office_('make_pdf')} tool, so it can be printed beside the document.`,
+      `In your final reply, say in ${language}, in one line, what the plan is for and roughly how many stems it needs.`,
+    ],
+  },
+  // A book club's discussion guide (plan-2.0.md J14): one book, as a Word document with a PDF, its facts checked.
+  {
+    id: 'bookclub', shop: 'bookshop', icon: 31, revise: true, main: 'office',
+    steps: ({ language, files }) => [
+      'This is a book club guide: how to run one meeting about one book, as a Word document with a PDF to print.',
+      'Read the request first: the book, how many are coming, how long the meeting is (60 to 90 minutes unless the request says otherwise) and whether everyone will have finished it.',
+      'Ask the researcher subagent to check the title, the author and the year it first came out. If the book cannot be found, say so in your final reply and stop.',
+      'The guide has: a few lines on the book and its author; a plan for the meeting, minute by minute; eight to twelve questions in two or three groups, from easy to deep; one small thing to do together; and, last and marked as such, the questions that would spoil the ending, so a club still reading can stop before them.',
+      'Never make up a quotation. Quote a line only if you are sure of its wording; otherwise say what happens in your own words.',
+      `Build it with the ${office_('make_docx')} tool as "${files.bookclub}" in ${language}. Never write Office XML or a .docx by hand.`,
+      `Then lay the same guide out as a single self-contained page "${files.bookclubPage}" for A4, CSS inline, no web fonts, nothing the page loads from outside this folder, and save it as "${files.bookclubPdf}" with the ${office_('make_pdf')} tool.`,
+      `In your final reply, say in ${language}, in one line, which book the guide is for and how many questions it has.`,
+    ],
+  },
+  // A home library list (plan-2.0.md J14): the books on someone's shelves, from photos or a list, as a workbook with a PDF.
+  {
+    id: 'homelibrary', shop: 'bookshop', icon: 32, revise: true, main: 'office',
+    steps: ({ language, files }) => [
+      `This is a home library list: every book on the user's shelves, as an Excel workbook with a PDF to print. Read what they handed over in "${files.materials}": photos of the shelves, a typed list, or a spreadsheet.`,
+      'Read every spine or line you can. Never guess a title or an author you cannot read: put it on its own sheet, "To check", with the photo it is in and where on the shelf.',
+      'The first sheet has one row per book: title, author, kind (novel, history, cookery, children\'s and so on), where it is (the room or the shelf, if the user said or the photo shows), and whether it has been read, if the user said. Sort it by kind, then by author. The second sheet counts the books of each kind.',
+      `Build it with the ${office_('make_xlsx')} tool as "${files.homelibraryXlsx}" in ${language}, every sheet named. Never write Office XML or an .xlsx by hand.`,
+      `Then lay the first sheet out as a single self-contained page "${files.homelibraryPage}" for A4, CSS inline, no web fonts, nothing the page loads from outside this folder, and save it as "${files.homelibraryPdf}" with the ${office_('make_pdf')} tool.`,
+      `In your final reply, say in ${language}, in one line, how many books are on the list and how many are left to check.`,
+    ],
+  },
 ] as const satisfies readonly TemplateSpec[];
 
 export type TemplateId = (typeof TEMPLATES)[number]['id'];
@@ -488,3 +599,16 @@ export const finishOf = (id: TemplateId | undefined): Shop => (id ? template(id)
 export const workShop = (id: TemplateId | undefined, moved: boolean): Shop => (moved ? finishOf(id) : shopOf(id));
 /** Whether this tool call carries a round on to the shop that finishes it: laying it out as a PDF. */
 export const movesOn = (id: TemplateId | undefined, tool: string): boolean => Boolean(id && template(id).then) && tool.endsWith('__make_pdf');
+
+/**
+ * What the slip says for a bouquet list and a book club guide when there is something to start from (plan-2.0.md J14):
+ * the next day for flowers, and the book borrowed from the bookshop. Without, their usual words.
+ */
+export function slipFills(S: Strings, at: { day?: FlowerDay; book?: string }): { bouquets: string; bookclub: string } {
+  const T = S.ui.templates;
+  const title = at.book ? (S.ui.books.titles as Record<string, { title: string } | undefined>)[at.book]?.title : undefined;
+  return {
+    bouquets: at.day ? fill(T.bouquetsFillDay, { day: S.ui.flowers.days[at.day] }) : T.bouquetsFill,
+    bookclub: title ? fill(T.bookclubFillBook, { title }) : T.bookclubFill,
+  };
+}

@@ -17,6 +17,10 @@ import bakeryBoardUrl from '../../../assets/sprites/bakery-board.png';
 import cakeUrl from '../../../assets/sprites/cake.png';
 import postUrl from '../../../assets/sprites/post-room.png';
 import postPiecesUrl from '../../../assets/sprites/post-pieces.png';
+import flowershopUrl from '../../../assets/sprites/flowershop-room.png';
+import flowershopPiecesUrl from '../../../assets/sprites/flowershop-pieces.png';
+import bookshopUrl from '../../../assets/sprites/bookshop-room.png';
+import bookshopPiecesUrl from '../../../assets/sprites/bookshop-pieces.png';
 import gardenUrl from '../../../assets/sprites/garden.png';
 import gardenCropsUrl from '../../../assets/sprites/garden-crops.png';
 import dogUrl from '../../../assets/sprites/dog.png';
@@ -34,6 +38,7 @@ import bookkeeperUrl from '../../../assets/sprites/bookkeeper.png';
 import dadUrl from '../../../assets/sprites/dad.png';
 import editorUrl from '../../../assets/sprites/editor.png';
 import mumUrl from '../../../assets/sprites/mum.png';
+import booksellerUrl from '../../../assets/sprites/bookseller.png';
 import grannyUrl from '../../../assets/sprites/granny.png';
 import studentUrl from '../../../assets/sprites/student.png';
 import catUrl from '../../../assets/sprites/cat.png';
@@ -73,6 +78,8 @@ import xiaozheUrl from '../../../assets/sprites/xiaozhe.png';
 import xiaodingUrl from '../../../assets/sprites/xiaoding.png';
 import guiyiUrl from '../../../assets/sprites/guiyi.png';
 import axinUrl from '../../../assets/sprites/axin.png';
+import fangjieUrl from '../../../assets/sprites/fangjie.png';
+import jianboUrl from '../../../assets/sprites/jianbo.png';
 import xiaojuUrl from '../../../assets/sprites/xiaoju.png';
 import you1Url from '../../../assets/sprites/you-1.png';
 import you2Url from '../../../assets/sprites/you-2.png';
@@ -115,6 +122,8 @@ import { GUEST_DOOR, GUEST_IDS, GUEST_SPEED, GUEST_SPOT, POST_SPOT } from './gue
 import { PASSER_FEET, WINDOW_PANES, passBy } from './passers';
 import { HOLIDAYS, SEASONS, type Holiday, type Season, type Sky, holidayOn, seasonOf, skyOn, withWeather } from './weather';
 import { MENU_BOARD, menuFrame } from '../../shared/menu';
+import { COUNTER_CARD, FlowerStand, cardSpot, flowerCardIndex, preloadFlowers } from './FlowerStand';
+import { BookCase, LentBook, lentSpot } from './BookCase';
 import { HAND_OVER_MS, PICK_UP_MS, YOU_COUNTER, YOU_DOOR, YOU_SEAT, YOU_SPEED } from './you';
 import { CAT_FRAME, CAT_WALK_FRAME, DIRECTIONS, STAFF_ANIMS, STAFF_FRAME, STAFF_IDS, animKey, facingTowards, staffFrames } from './sprites';
 
@@ -125,7 +134,7 @@ const SEASON_URLS: Record<Season, string> = { spring: springUrl, summer: summerU
 const WEATHER_URLS: Record<(typeof SKIES)[number], string> = {
   rain: rainUrl, snow: snowUrl, leaves: leavesUrl, petals: petalsUrl, fog: fogUrl, wind: windUrl, storm: stormUrl,
 };
-const SHEETS: Record<ActorId | GuestId, string> = { adeng: adengUrl, xiaoju: xiaojuUrl, laoshi: laoshiUrl, qingdai: qingdaiUrl, xiaodou: xiaodouUrl, aqian: aqianUrl, xiaozhe: xiaozheUrl, xiaoding: xiaodingUrl, guiyi: guiyiUrl, axin: axinUrl, cat: catUrl, baker: bakerUrl, postman: postmanUrl, mechanic: mechanicUrl, granny: grannyUrl, student: studentUrl, cook: cookUrl, lodger: lodgerUrl, florist: floristUrl, organizer: organizerUrl, pupil: pupilUrl, bookkeeper: bookkeeperUrl, dad: dadUrl, editor: editorUrl, mum: mumUrl };
+const SHEETS: Record<ActorId | GuestId, string> = { adeng: adengUrl, xiaoju: xiaojuUrl, laoshi: laoshiUrl, qingdai: qingdaiUrl, xiaodou: xiaodouUrl, aqian: aqianUrl, xiaozhe: xiaozheUrl, xiaoding: xiaodingUrl, guiyi: guiyiUrl, axin: axinUrl, fangjie: fangjieUrl, jianbo: jianboUrl, cat: catUrl, baker: bakerUrl, postman: postmanUrl, mechanic: mechanicUrl, granny: grannyUrl, student: studentUrl, cook: cookUrl, lodger: lodgerUrl, florist: floristUrl, organizer: organizerUrl, pupil: pupilUrl, bookkeeper: bookkeeperUrl, dad: dadUrl, editor: editorUrl, mum: mumUrl, bookseller: booksellerUrl };
 /** The player's looks, in order (shared/avatars.ts). */
 /** Bean's later looks (plan-1.9.md I2): the first is SHEETS.xiaodou. */
 const BEAN_SHEETS: Record<string, string> = { 'xiaodou-2': xiaodou2Url, 'xiaodou-3': xiaodou3Url };
@@ -164,7 +173,7 @@ const INK = 0x3b2a1e;
 const ROOM_ART = {
   cafe: [cafeUrl, cafePiecesUrl], study: [studyUrl, studyPiecesUrl], print: [printUrl, printPiecesUrl],
   studio: [studioUrl, studioPiecesUrl], workshop: [workshopUrl, workshopPiecesUrl], bakery: [bakeryUrl, bakeryPiecesUrl],
-  post: [postUrl, postPiecesUrl],
+  post: [postUrl, postPiecesUrl], flowershop: [flowershopUrl, flowershopPiecesUrl], bookshop: [bookshopUrl, bookshopPiecesUrl],
 } as const;
 /** Where the blank commission form lies on the counter (top-left corner, canvas pixels). */
 const FLOOR_LAMP = 0.2;
@@ -176,7 +185,7 @@ const BELL = ['...k...', '..ggg..', '.ghggg.', '.ghggs.', 'gggggss', 'bbbbbbb'];
 const BELL_COLORS: Record<string, number> = { k: 0x8a5a1c, g: 0xe2b04a, h: 0xfff0b0, s: 0xb07d2a, b: 0x5a3b28 };
 /** `backdoor` looks out at the garden; `shopdoor` (the same door, from the garden) comes back in; `dog` and `hens` live out there. */
 export type HintSpot = 'counter' | 'bell' | 'board';
-export type Target = ActorId | ObjectId | 'counter' | 'bell' | 'backdoor' | 'shopdoor' | 'dog' | 'hens' | 'beds' | 'works' | 'guest' | 'you' | 'cork' | 'pet' | `wall-${number}`;
+export type Target = ActorId | ObjectId | 'counter' | 'bell' | 'backdoor' | 'shopdoor' | 'dog' | 'hens' | 'beds' | 'works' | 'guest' | 'you' | 'cork' | 'pet' | `wall-${number}` | 'flowers' | `flowercard-${number}` | 'lentbook';
 
 type Guest = { id: GuestId; sprite: Phaser.GameObjects.Sprite; shadow: Phaser.GameObjects.Ellipse; tween?: Phaser.Tweens.Tween; speech?: string; hovered?: boolean };
 
@@ -249,6 +258,18 @@ export class CafeScene extends Phaser.Scene {
   onYouClick: () => void = () => {};
   /** A postcard on the post office's cork board was clicked (plan-1.6.md F2), by its place; null for the bare board. */
   onWallCard: (i: number | null) => void = () => {};
+  /** The card on the flower shop's counter was clicked (plan-2.0.md J12): today's flowers. */
+  onFlowers: () => void = () => {};
+  /** One of the flower shop's finished flower cards on its wall was clicked, by its place, newest first. */
+  onFlowerCard: (i: number) => void = () => {};
+  /** The flower shop's stand, its counter card and its wall of cards; in the flower shop only. */
+  flowers?: FlowerStand;
+  /** The book borrowed from the bookshop, on top of the shelf at home, was clicked (plan-2.0.md J13). */
+  onLentBook: () => void = () => {};
+  /** The bookshop's bookcase, filled a cubby to a book list; in the bookshop only. */
+  bookcase?: BookCase;
+  /** The book borrowed from the bookshop, lying on the shelf; at home only. */
+  lentBook?: LentBook;
   /** The postcards pinned on the cork board, in the post office only. */
   private wallCards: { name: string; x: number; y: number; img: Phaser.GameObjects.Graphics; zone: Phaser.GameObjects.Zone }[] = [];
   private bell!: Phaser.GameObjects.Graphics;
@@ -374,6 +395,8 @@ export class CafeScene extends Phaser.Scene {
     if (this.room === MENU_BOARD.room && !this.textures.exists('bakery-board')) {
       this.load.spritesheet('bakery-board', bakeryBoardUrl, { frameWidth: MENU_BOARD.w, frameHeight: MENU_BOARD.h });
     }
+    // The flower shop's vases and cards (plan-2.0.md J12).
+    if (this.room === 'flowershop' && !this.textures.exists('flowers')) preloadFlowers(this.load);
     // Everything else the rooms share, loaded by the first one (the home shop's) for the whole game.
     if (this.textures.exists('cat')) return;
     // The town's street, seen through the inset and, out of the door, in the street scene (road-to-1.4.md D1).
@@ -431,6 +454,19 @@ export class CafeScene extends Phaser.Scene {
     this.growth = new ShopGrowth(this, this.room, () => {});
     this.growth.onShelfClick = () => this.activate('works');
     this.tales = new RoomTales(this, this.room);
+    if (this.room === 'flowershop') {
+      this.flowers = new FlowerStand(this, {
+        activate: (target) => this.activate(target),
+        hover: (target) => (target ? this.highlight(target as Target) : this.hovered?.startsWith('flower') && this.highlight(null)),
+      });
+    }
+    if (this.room === 'bookshop') this.bookcase = new BookCase(this);
+    if (this.room === 'cafe' || this.room === 'study') {
+      this.lentBook = new LentBook(this, this.room, {
+        activate: () => this.activate('lentbook'),
+        hover: (on) => (on ? this.highlight('lentbook') : this.hovered === 'lentbook' && this.highlight(null)),
+      });
+    }
     // On the wall behind everyone, like what the stories leave.
     // Beside the season's vase on the big table, and drawn at its depth.
     if (this.room === 'cafe' || this.room === 'study') {
@@ -1018,6 +1054,10 @@ export class CafeScene extends Phaser.Scene {
     if (target === 'pet') return this.pet?.poke();
     if (target === 'you') return this.onYouClick();
     if (target === 'cork') return this.onWallCard(null);
+    if (target === 'flowers') return this.onFlowers();
+    if (target === 'lentbook') return this.lentBook?.shown ? this.onLentBook() : undefined;
+    const flowerCard = flowerCardIndex(target);
+    if (flowerCard !== null) return this.onFlowerCard(flowerCard);
     const card = wallIndex(target);
     if (card !== null) return this.onWallCard(card);
     const object = this.objects.find((b) => b.id === target);
@@ -1063,7 +1103,7 @@ export class CafeScene extends Phaser.Scene {
       ? this.wallCards.map((c, i) => ({ id: `wall-${i}` as const, x: c.x, y: c.y, w: WALL_CARD.w, h: WALL_CARD.h }))
       : [{ id: 'cork' as const, ...CORK }];
     const pet = this.pet ? [{ id: 'pet' as const, ...this.pet.bounds() }] : [];
-    return [{ id: 'counter' as const, x: counter.x, y: counter.y, w: counter.w, h: counter.h }, ...bell, back, ...objects, ...guest, ...you, ...works, ...board, ...cork, ...pet, ...people, ...out];
+    return [{ id: 'counter' as const, x: counter.x, y: counter.y, w: counter.w, h: counter.h }, ...bell, back, ...objects, ...guest, ...you, ...works, ...board, ...cork, ...(this.flowers?.targets() ?? []), ...(this.lentBook?.targets() ?? []), ...pet, ...people, ...out];
   }
 
   /**
@@ -1689,6 +1729,16 @@ export class CafeScene extends Phaser.Scene {
     }
     const card = this.hovered ? wallIndex(this.hovered) : null;
     if (card !== null && this.wallCards[card]) zones.push({ key: `z-wall-${card}`, text: this.wallLabel(card), x: this.wallCards[card].x + WALL_CARD.w / 2, y: this.wallCards[card].y - 2, kind: 'zone' as const });
+    if (this.hovered === 'flowers') zones.push({ key: 'z-flowers', text: strings.ui.flowers.label, x: COUNTER_CARD.x + COUNTER_CARD.w / 2, y: COUNTER_CARD.y - 2, kind: 'zone' as const });
+    const flowerCard = this.hovered ? flowerCardIndex(this.hovered) : null;
+    if (flowerCard !== null && this.flowers?.titles[flowerCard]) {
+      const at = cardSpot(flowerCard);
+      zones.push({ key: `z-flowercard-${flowerCard}`, text: fill(strings.ui.flowers.wall, { title: this.flowers.titles[flowerCard] }), x: at.x + 4, y: at.y - 2, kind: 'zone' as const });
+    }
+    if (this.hovered === 'lentbook' && this.lentBook?.title) {
+      const at = lentSpot(this.room);
+      zones.push({ key: 'z-lentbook', text: fill(strings.ui.books.home, { title: this.lentBook.title }), x: at.x + at.w / 2, y: at.y - 2, kind: 'zone' as const });
+    }
     if (this.hovered === 'cork') zones.push({ key: 'z-cork', text: strings.ui.visit.wallEmpty, x: CORK.x + CORK.w / 2, y: CORK.y - 2, kind: 'zone' as const });
     if (this.hovered === 'bell') zones.push({ key: 'z-bell', text: strings.zones.bell, x: BELL_POS.x + 3, y: BELL_POS.y - 2, kind: 'zone' as const });
     if (this.hovered === 'backdoor') zones.push({ key: 'z-garden', text: strings.zones.garden, x: BACK_DOOR.x + 8, y: BACK_DOOR.y - 2, kind: 'zone' as const });

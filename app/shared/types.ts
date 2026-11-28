@@ -17,16 +17,17 @@ import type { Provider } from './providers';
 /** `cabinet` and `mailslot`: the filing cabinet beside the bookcase and the letter holder by the front door (road-to-1.3.md C8). */
 export type AnchorId = 'door' | 'counter' | 'table' | 'board' | 'window' | 'shelf' | 'corner' | 'cabinet' | 'mailslot';
 
-export type ActorId = 'adeng' | 'xiaoju' | 'laoshi' | 'qingdai' | 'xiaodou' | 'aqian' | 'xiaozhe' | 'xiaoding' | 'guiyi' | 'axin' | 'cat';
+export type ActorId = 'adeng' | 'xiaoju' | 'laoshi' | 'qingdai' | 'xiaodou' | 'aqian' | 'xiaozhe' | 'xiaoding' | 'guiyi' | 'axin' | 'fangjie' | 'jianbo' | 'cat';
 /**
  * Neighbours who drop in now and then: Auntie Gui from the bakery, Axin the postman, and those the work brings (game/guests.ts):
  * since plan-1.6.md F1 also Old Ma from the noodle bar (`cook`) and Lin who lives upstairs (`lodger`), and since F2 Fern
  * from the flower shop (`florist`) and Mrs Wu from the residents' committee (`organizer`); since plan-1.8.md H1 Lele, who
  * has exams coming (`pupil`), since H5 Auntie Qin, who keeps her household's accounts (`bookkeeper`), and since H2
  * Duoduo's dad, who wanted a small game for his daughter (`dad`), since H3 Xiaosu, who edits a newsletter account
- * and needs a comic a week (`editor`), and since H4 Xiaoman's mum, who reads to him at bedtime (`mum`).
+ * and needs a comic a week (`editor`), and since H4 Xiaoman's mum, who reads to him at bedtime (`mum`); since plan-2.0.md
+ * J3 Uncle Page from the bookshop (`bookseller`), who has a story to tell.
  */
-export const GUESTS = ['baker', 'postman', 'mechanic', 'granny', 'student', 'cook', 'lodger', 'florist', 'organizer', 'pupil', 'bookkeeper', 'dad', 'editor', 'mum'] as const;
+export const GUESTS = ['baker', 'postman', 'mechanic', 'granny', 'student', 'cook', 'lodger', 'florist', 'organizer', 'pupil', 'bookkeeper', 'dad', 'editor', 'mum', 'bookseller'] as const;
 export type GuestId = (typeof GUESTS)[number];
 /** Anyone who can say something in the shop. */
 export type Speaker = ActorId | GuestId;
@@ -255,6 +256,16 @@ export interface LamplightApi {
   tellStory(who: GuestId): Promise<number | null>;
   /** A member of staff has told the chapter of their own story they had waiting (plan-1.9.md I1). */
   tellStaffStory(who: StaffTeller): Promise<number | null>;
+  /** The year's story has moved on the chapter that was waiting (plan-2.0.md J7): the chapter, or null if none was. */
+  tellYear(): Promise<number | null>;
+  /** A neighbour bought the flowers in this vase of the flower shop's stand (plan-2.0.md J12). */
+  sellFlower(slot: number, who: GuestId): Promise<void>;
+  /** A book from the bookshop's catalogue taken home (plan-2.0.md J13); none while another is out. */
+  borrowBook(book: string): Promise<void>;
+  /** Uncle Page has taken the borrowed book back. */
+  returnBook(): Promise<void>;
+  /** Unpackaged builds only: move the shop's clock (main/clock.ts), for the simulations. */
+  debugClock(at: string): Promise<void>;
   /** The home-network connection (docs/plan-1.5.md E1): where it listens and the paired devices. */
   lanState(): Promise<LanState>;
   /** A new device to pair: the address with its key, and a QR code of it (SVG). */
@@ -269,6 +280,8 @@ export interface LamplightApi {
   openPostcard(): Promise<'open' | 'big' | 'notPostcard' | 'broken' | null>;
   /** The postcards the post office keeps on its wall (plan-1.6.md F2), newest first: who sent each and where their shop is. */
   keptPostcards(): Promise<{ name: string; home: SceneId }[]>;
+  /** Every postcard ever opened, oldest first, with the day it came (plan-2.0.md J8), for the town's record. */
+  receivedPostcards(): Promise<{ name: string; home: SceneId; date: string | null }[]>;
   /** Look at a kept postcard again, by its place on the wall: false if there is none there. */
   openKeptPostcard(i: number): Promise<boolean>;
   /** A work's folder was moved: ask where it is now. 'wrong' means its main file isn't in the folder picked; 'taken' that another work is there. */
@@ -610,6 +623,11 @@ export const IPC = {
   markMet: 'shop:mark-met',
   tellStory: 'shop:tell-story',
   tellStaffStory: 'shop:tell-staff-story',
+  tellYear: 'shop:tell-year',
+  sellFlower: 'shop:sell-flower',
+  borrowBook: 'shop:borrow-book',
+  returnBook: 'shop:return-book',
+  debugClock: 'debug:clock',
   lanState: 'lan:state',
   lanPair: 'lan:pair',
   lanRemove: 'lan:remove',
@@ -618,6 +636,7 @@ export const IPC = {
   sendPostcard: 'postcard:send',
   openPostcard: 'postcard:open',
   keptPostcards: 'postcard:kept',
+  receivedPostcards: 'postcard:received',
   openKeptPostcard: 'postcard:open-kept',
   /** The postcard being looked at, for its own window's preload (sync), and leaving it. */
   visitCard: 'visit:card',
@@ -865,6 +884,8 @@ export type Work = {
   project: string;
   /** The shop that made it, from its template; a free-form order is home's (plan-1.8 H7). */
   shop: Shop;
+  /** The kind of work it was ordered as, if any: the flower shop pins its flower cards on its wall (plan-2.0.md J12). */
+  template?: string;
 };
 
 /** Where a project stands, on the project board (B2). Queued comes with B5. */

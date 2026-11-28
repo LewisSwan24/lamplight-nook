@@ -3,16 +3,23 @@ import frontsUrl from '../../../assets/sprites/town-fronts.png';
 import propsUrl from '../../../assets/sprites/town-props.png';
 import signsUrl from '../../../assets/sprites/town-signs.png';
 import streetUrl from '../../../assets/sprites/town-street.png';
+import riverStreetUrl from '../../../assets/sprites/river-street.png';
+import riverFrontsUrl from '../../../assets/sprites/river-fronts.png';
+import riverPropsUrl from '../../../assets/sprites/river-props.png';
 import { streetGrown, type TownCounts } from '../../shared/towngrow';
 import type { ActorId } from '../../shared/types';
 import { CANVAS } from './layout';
 import { animKey } from './sprites';
 import type { Walker } from './StreetView';
-import { cameraFor, doorOf, FRONTS, frontAt, OPEN, paradePlan, type ShopId, TOWN } from './town';
+import { cameraFor, doorOf, FRONTS, frontAt, OPEN, paradePlan, RIVER, riverInView, type ShopId, TOWN } from './town';
 import { type Outside, putAway } from './streetdecor';
 import { addUmbrella, holdUmbrella, preloadTownDecor, TownDecor } from './TownDecor';
 import { preloadTownGrowth, TownGrowth } from './TownGrowth';
 import { preloadTownStories, TownStories } from './TownStories';
+import { preloadRiverLife, RiverView } from './RiverView';
+import { preloadTower, TowerView } from './TowerView';
+import { strollAt, type Stroll } from './strolls';
+import type { TowerStage } from '../../shared/tower';
 import type { Teller } from '../../shared/stories';
 import { FALLING, FLASH_GAP_MS, flashesFor, fogFor } from './weather';
 import { periodAt } from './daytime';
@@ -47,9 +54,15 @@ const IN_MS = 360;
  * what stands in front (D6), the people and what falls.
  */
 const DEPTH = { street: 0, ground: 0.5, fronts: 1, grown: 2, story: 2.5, up: 3, people: 10, falling: 20 };
+/** The river's ducks and boats lie on its water; its lanterns over the shop's light (the shade), so they glow at night. */
+const RIVER_DEPTH = { water: DEPTH.ground + 0.2, glow: 1000 };
+
+/** The river street's layers (plan-2.0.md J1), laid on at the end of the first street; the clock tower is TowerView's (J6). */
+const RIVER_LAYERS = [['river-street', riverStreetUrl], ['river-fronts', riverFrontsUrl], ['river-props', riverPropsUrl]] as const;
 
 /**
- * The town's street (road-to-1.4.md D1): seven fronts in a row, wider than the canvas. Dragging or the arrow keys
+ * The town's street (road-to-1.4.md D1): seven fronts in a row, wider than the canvas, and past the bridge at its far
+ * end the street along the river with two more (plan-2.0.md J1). Dragging or the arrow keys
  * move along it; a click on a front goes in, or the front says why not. The shop lays its light over it.
  */
 export class StreetScene extends Phaser.Scene {
@@ -88,6 +101,17 @@ export class StreetScene extends Phaser.Scene {
   private counts?: TownCounts;
   /** The neighbours' stories (D4), once the scene is up; who waits and what was left, as last told. */
   stories?: TownStories;
+  /** The river in front of the river street (plan-2.0.md J5), once the scene is up. */
+  river?: RiverView;
+  /** The old clock tower (plan-2.0.md J6), once the scene is up, and the look the year's story has mended it to. */
+  tower?: TowerView;
+  private towerStage: TowerStage = 'stopped';
+  /** A neighbour on the way to the other street (plan-2.0.md J9), as last drawn; null when nobody is. */
+  strolling: Stroll | null = null;
+  private stroller?: Phaser.GameObjects.Sprite;
+  private strollUmbrella?: Phaser.GameObjects.Image;
+  /** The shop's clock, which the tower's hands keep and the neighbours' walks go by. */
+  now: () => Date = () => new Date();
   private tales: { waiting: Teller[]; left: string[] } = { waiting: [], left: [] };
   /** The hour the street goes by, as the shop shows the day (crowd.ts hourOf). */
   hour: () => number = () => new Date().getHours();
@@ -104,9 +128,12 @@ export class StreetScene extends Phaser.Scene {
     for (const [key, url] of [['town-street', streetUrl], ['town-fronts', frontsUrl], ['town-props', propsUrl], ['town-signs', signsUrl]]) {
       if (!this.textures.exists(key)) this.load.image(key, url);
     }
+    for (const [key, url] of RIVER_LAYERS) if (!this.textures.exists(key)) this.load.image(key, url);
     if (!this.textures.exists('town-grow')) preloadTownGrowth(this.load);
     if (!this.textures.exists('town-decor')) preloadTownDecor(this.load);
     if (!this.textures.exists('town-story')) preloadTownStories(this.load);
+    if (!this.textures.exists('river-life')) preloadRiverLife(this.load);
+    if (!this.textures.exists('tower')) preloadTower(this.load);
     PASSER_SHEETS.forEach((url, i) => {
       if (!this.textures.exists(passerKey(i + 1))) this.load.spritesheet(passerKey(i + 1), url, { frameWidth: STAFF_FRAME.width, frameHeight: STAFF_FRAME.height });
     });
@@ -116,6 +143,11 @@ export class StreetScene extends Phaser.Scene {
     for (const key of ['town-street', 'town-fronts', 'town-props', 'town-signs']) {
       this.add.image(0, 0, key).setOrigin(0).setDepth(key === 'town-street' ? DEPTH.street : DEPTH.fronts);
     }
+    this.add.image(RIVER.x, 0, 'river-street').setOrigin(0).setDepth(DEPTH.street);
+    this.add.image(RIVER.x, 0, 'river-fronts').setOrigin(0).setDepth(DEPTH.fronts);
+    this.add.image(RIVER.x, 0, 'river-props').setOrigin(0).setDepth(DEPTH.fronts);
+    this.tower = new TowerView(this, { tower: DEPTH.fronts, glow: RIVER_DEPTH.glow });
+    this.tower.set(this.towerStage, periodAt(this.hour()));
     this.growth = new TownGrowth(this);
     for (const image of this.growth.images) image.setDepth(DEPTH.grown);
     if (this.counts) this.growth.show(this.counts);
@@ -123,6 +155,7 @@ export class StreetScene extends Phaser.Scene {
     for (const image of this.decor.ground) image.setDepth(DEPTH.ground);
     for (const image of this.decor.up) image.setDepth(DEPTH.up);
     if (this.counts) this.decor.setGrown(streetGrown(this.counts.total));
+    this.river = new RiverView(this, RIVER_DEPTH);
     this.stories = new TownStories(this, { things: DEPTH.story, people: DEPTH.people });
     this.stories.show(this.tales.waiting, this.tales.left, this.calm());
     this.umbrella = addUmbrella(this).setDepth(DEPTH.people + 0.5);
@@ -162,6 +195,12 @@ export class StreetScene extends Phaser.Scene {
     this.decor?.setGrown(streetGrown(counts.total));
   }
 
+  /** Show the clock tower mended so far (plan-2.0.md J6). */
+  setTower(stage: TowerStage) {
+    this.towerStage = stage;
+    this.tower?.set(stage, periodAt(this.hour()));
+  }
+
   /** Who has a chapter waiting and what the chapters told have left (D4). */
   setStories(waiting: Teller[], left: string[]) {
     this.tales = { waiting, left };
@@ -172,6 +211,10 @@ export class StreetScene extends Phaser.Scene {
     this.shade.setFillStyle(this.tint());
     this.dress();
     this.walkCrowd(delta);
+    this.walkNeighbour();
+    // The river street left behind rests (plan-2.0.md J10, road-to-1.4.md D8): nothing on the water moves out of sight.
+    if (riverInView(this.cameras.main.scrollX)) this.river?.update(this.time.now);
+    this.tower?.update(this.now());
     const w = this.walker();
     if (!w) {
       this.seen?.setVisible(false);
@@ -227,6 +270,24 @@ export class StreetScene extends Phaser.Scene {
     }
   }
 
+  /** A neighbour walking over the bridge to the other street or back (strolls.ts), under an umbrella in the rain. */
+  private walkNeighbour() {
+    const sky = this.outside().sky;
+    const s = strollAt(this.now().getTime(), { hour: this.hour(), sky, away: this.tales.waiting });
+    this.strolling = s;
+    if (!s) {
+      this.stroller?.setVisible(false);
+      this.strollUmbrella?.setVisible(false);
+      return;
+    }
+    this.stroller ??= this.add.sprite(s.x, s.y, s.who).setOrigin(0.5, 1);
+    this.strollUmbrella ??= addUmbrella(this);
+    if (this.stroller.texture.key !== s.who) this.stroller.setTexture(s.who);
+    const depth = DEPTH.people - 1 + s.y / 1000;
+    this.stroller.setVisible(true).setPosition(Math.round(s.x), s.y).setDepth(depth).play(animKey(s.who, 'walk', s.dir > 0 ? 'right' : 'left'), true);
+    holdUmbrella(this.strollUmbrella.setVisible(umbrellaUp(sky)).setDepth(depth + 0.0005), s.x, s.y);
+  }
+
   private passerAnim(p: Passer): string {
     const key = passerKey(p.look);
     if (p.pose === 'look') return `${key}-idle-up`;
@@ -234,14 +295,17 @@ export class StreetScene extends Phaser.Scene {
     return `${key}-walk-${p.dir > 0 ? 'right' : 'left'}`;
   }
 
-  /** Follow the shop's day: the season, the festival, the weather and what falls from the sky (D6). */
+  /** Follow the shop's day: the season, the festival, the weather and what falls from the sky (D6), and on the river (J5). */
   private dress() {
     const outside = this.outside();
     const calm = this.calm();
-    const key = `${outside.season} ${outside.holiday} ${outside.sky} ${calm}`;
+    const period = periodAt(this.hour());
+    const key = `${outside.season} ${outside.holiday} ${outside.sky} ${calm} ${period}`;
     if (key === this.dressed || !this.decor) return;
     this.dressed = key;
     this.decor.setOutside(outside);
+    this.river?.set(outside, period, calm);
+    this.tower?.set(this.towerStage, period);
     this.growth?.putAway(putAway(outside));
     this.falling?.destroy();
     this.falling = undefined;

@@ -1,4 +1,4 @@
-import { homeScene, isScene, type RoomId } from '../shared/scenes';
+import { homeScene, isKeptRoom, isScene, type RoomId } from '../shared/scenes';
 import Phaser from 'phaser';
 import replayText from '../../demo/subagents.jsonl?raw';
 import zhTrial from '../../demo/trial.zh-CN.jsonl?raw';
@@ -6,8 +6,8 @@ import enTrial from '../../demo/trial.en.jsonl?raw';
 import { normalizeAll } from '../main/event-normalizer';
 import { fill, locale, shorten, strings } from '../shared/i18n';
 import { NO_TALLY, tallyLine, tallyRepair, type RepairTally } from '../shared/repair';
-import type { ActorId, AnchorId, CharacterCommand, CommissionForm, CommissionResult, EnvStatus, LamplightApi, PendingRound, RawAgentEvent, RunInfo, RunResult, Settings, GuestId, UpdateOffer } from '../shared/types';
-import { setMix, setPeriod, sfx } from './audio/sound';
+import type { ActorId, AnchorId, CharacterCommand, CommissionForm, CommissionResult, EnvStatus, LamplightApi, PendingRound, RawAgentEvent, RunInfo, RunResult, Settings, GuestId, ShopState, UpdateOffer, Work } from '../shared/types';
+import { chime, setMix, setPeriod, sfx } from './audio/sound';
 import { CafeScene } from './game/CafeScene';
 import { StreetScene } from './game/StreetScene';
 import { GardenPlanner, GardenTalk, gardenOpen, outdoorsFor } from './game/garden';
@@ -18,7 +18,7 @@ import { ACTORS, ANCHORS, BOARD_SLATE, CANVAS, ZONES, integerScale, toolIconPx, 
 import { Chatter, type ShopMood } from './stage/chatter';
 import { progressDue } from './stage/progress';
 import { onRuleBookChange, ruleBook, setApprenticeStage } from './stage/rulebook';
-import { openingTurns, pickLine } from './translator/lines';
+import { openingTurns, parseChats, pickLine, type Chat } from './translator/lines';
 import { inSeason, newlyInSeason } from '../shared/furnish';
 import { birthdayOn, termOn } from '../shared/calendar';
 import { Stage, replay } from './stage/stage';
@@ -27,10 +27,21 @@ import { askerOf, dismissDecision, showDecision } from './ui/decision';
 import { showMeeting } from './ui/meeting';
 import { updateHotspots } from './ui/hotspots';
 import { formatUsd } from '../shared/money';
-import { answerFirst, boardSteps, budgetLine, clearWorkSigns, commissionFormOpen, renderBoard, setReplayBadge, showPlan, showActorCard, showCommissionForm, showResult, showResultPreview } from './ui/panels';
+import { answerFirst, boardSteps, budgetLine, clearWorkSigns, commissionFormOpen, renderBoard, setReplayBadge, setSlipFills, showPlan, showActorCard, showCommissionForm, showResult, showResultPreview } from './ui/panels';
 import { ACTIVE_FPS, applyFps, framesPerSecond, type Loop } from './game/pacer';
 import { closeRunning, hasFailureCard, onCapGo, refreshRunning, showFailure, showInterrupted, showPending, showRunning } from './ui/run';
 import { type ObjectId, objectReaction } from './game/objects';
+import { showChronicle } from './ui/chronicle';
+import { showTodayFlowers } from './ui/flowers';
+import { bookName, pageOf, showCatalogue } from './ui/catalogue';
+import zhBookLoans from '../../lines/book-loans.yaml?raw';
+import enBookLoans from '../../lines/en/book-loans.yaml?raw';
+import { isDue, onLoan, shelfOf, type Cubby, type Loan } from '../shared/books';
+import { nextFlowerDay } from '../shared/holidays';
+import { slipFills } from '../shared/templates';
+import zhFlowerBuyers from '../../lines/flower-buyers.yaml?raw';
+import enFlowerBuyers from '../../lines/en/flower-buyers.yaml?raw';
+import { nextBuyer, shelfOn, soldOn, type FlowerSale } from '../shared/flowers';
 import { showLegal, showNotReady, showSettings, showTrialEnd, showWelcome } from './ui/setup';
 import { onNotebookForget, showDataTrouble, onNotebookRevise, showMonthCapNews, showNotebook } from './ui/notebook';
 import { showGrant } from './ui/connections';
@@ -48,12 +59,14 @@ import { type BubbleBox, placeBubbles } from './ui/bubble-layout';
 import { emoteEl } from './ui/emotes';
 import { mountToolbar, noteEvent, setCalling, setOutsideButton, setWorking, syncToolbar, view } from './ui/toolbar';
 import { el, layer } from './ui/dom';
-import { MOVERS, OPEN, entering, followsOrder, roomFor } from './game/town';
+import { MOVERS, OPEN, entering, followsOrder, roomFor, streetAt } from './game/town';
 import type { StreetShop } from '../shared/dispatch';
 import { TOWN_MOVE } from '../shared/town';
+import { chimeKey, chimeLevel, strokesAt, towerNews, towerStage, type TowerStage } from '../shared/tower';
 import { isStreetShop, roomGrown, townCounts, townNews, type TownCounts } from '../shared/towngrow';
 import { leftBehind, nextChapter, waiting, type Stories, type Teller } from '../shared/stories';
-import { showStaffStory, showStory } from './ui/story';
+import { showStaffStory, showStory, showYearChapter, yearOpening } from './ui/story';
+import { YEAR_TELLERS, isVisitingTeller, nextYearChapter, yearTower, type YearDays, type YearTeller } from '../shared/mainstory';
 import zhMemories from '../../lines/memories.yaml?raw';
 import enMemories from '../../lines/en/memories.yaml?raw';
 import { memoryLines, type Recalled } from '../shared/memories';
@@ -79,7 +92,7 @@ const home = new CafeScene(homeScene());
 let scene: CafeScene = home;
 /** What the page hangs on a room (clicks, sounds, lines said): set on the home shop below, copied to a room gone into. */
 const ROOM_HOOKS = ['onGuestIn', 'onView', 'onBellClick', 'onActorClick', 'onSound', 'onSay', 'onStreet', 'onObjectClick', 'onYouClick',
-  'boardInUse', 'onBoardClick', 'onWorksClick', 'onCounterClick', 'onWallCard'] as const satisfies readonly (keyof CafeScene)[];
+  'boardInUse', 'onBoardClick', 'onWorksClick', 'onCounterClick', 'onWallCard', 'onFlowers', 'onFlowerCard', 'onLentBook'] as const satisfies readonly (keyof CafeScene)[];
 const street = new StreetScene();
 const game = new Phaser.Game({
   type: Phaser.AUTO,
@@ -267,7 +280,7 @@ setInterval(() => {
   const blocked = document.hidden || document.querySelector('.backdrop');
   const busy = running || replaying;
   const mood: ShopMood = blocked ? 'blocked' : !busy ? 'idle' : stage.actorInfo('adeng').state === 'waiting' ? 'waiting' : 'working';
-  const talk = chatter.next(mood, Date.now(), scene.period, scene.outside(), shopDays);
+  const talk = chatter.next(mood, Date.now(), scene.period, scene.outside(), { ...shopDays, tower: towerAt });
   if (talk) void stage.talk(talk.turns);
   // A one-off story is told once, ever.
   if (talk?.once) {
@@ -276,9 +289,13 @@ setInterval(() => {
   }
   if (atHome()) tendGarden(!busy);
   bringLetter(!busy && !blocked && scene.view === 'shop');
+  if (atHome()) bringYear(!busy && !blocked && scene.view === 'shop');
   if (atHome()) dropIn(!busy && !blocked && scene.view === 'shop');
   talkInShop(!busy && !blocked && scene.view === 'shop');
+  if (scene.room === 'flowershop') void tendFlowers(!busy && !blocked && scene.view === 'shop');
+  if (scene === home) void collectBook(!busy && !blocked && scene.view === 'shop');
   nudgeStaff();
+  nudgeYear();
   if (running && !blocked) sayProgress();
 }, 5000);
 
@@ -313,8 +330,118 @@ function greetIn(room: RoomId) {
   const line = shopTalk.greet(ruleBook(room).lines.shop_in ?? [], momentNow());
   if (line) void sayLine(line);
 }
+/**
+ * The flower shop (plan-2.0.md J12). The stand is what shared/flowers.ts says for today and the sales so far; the wall has
+ * the shop's finished flower cards, newest first. While someone is in the shop and it is quiet, now and then a neighbour
+ * comes in for flowers: in at the door, to the counter, a word with Fern, and that vase stands empty.
+ */
+const flowerShop: { day: string; sales: FlowerSale[]; cards: Work[]; cameAt: number; lastBuyer: number; synced: number } = {
+  day: '', sales: [], cards: [], cameAt: 0, lastBuyer: 0, synced: 0,
+};
+/** The first neighbour comes a little after someone comes in, then one every so often while it is quiet. */
+const FIRST_BUYER_MS = 20_000;
+const BUYER_EVERY_MS = 90_000;
+/** The stand is looked at again this often while someone is in the shop, so a new morning's flowers come in. */
+const FLOWERS_SYNC_MS = 60_000;
+async function syncFlowers(room: CafeScene) {
+  const state = await window.lamplight.shopState();
+  flowerShop.day = state.today;
+  flowerShop.sales = state.town?.flowers ?? [];
+  flowerShop.cards = state.works.filter((w) => w.template === 'flowercard');
+  flowerShop.synced = Date.now();
+  const at = room.flowers;
+  at?.setStand(shelfOn(flowerShop.day, flowerShop.sales), flowerShop.day);
+  at?.setCards(flowerShop.cards.map((w) => w.title));
+}
+async function tendFlowers(quiet: boolean) {
+  const now = Date.now();
+  if (now - flowerShop.synced > FLOWERS_SYNC_MS) await syncFlowers(scene);
+  if (!quiet || scene.hasGuest() || now - flowerShop.cameAt < FIRST_BUYER_MS || now - flowerShop.lastBuyer < BUYER_EVERY_MS) return;
+  const buyer = nextBuyer({ day: flowerShop.day, hour: hourOf(scene.period, new Date().getHours()) }, flowerShop.sales);
+  if (!buyer) return;
+  const chat = pickOne(flowerBuyers().filter((c) => c.guest === buyer.who));
+  if (!chat) return;
+  flowerShop.lastBuyer = now;
+  const name = strings.ui.flowers.names[shelfOn(flowerShop.day, flowerShop.sales)[buyer.slot].bunch!.flower];
+  // In English the name comes mid-sentence ("Take the roses"), so in lower case.
+  const flower = locale() === 'en' ? name.toLowerCase() : name;
+  const turns = chat.turns.map((t) => ({ ...t, text: fill(t.text, { flower }) }));
+  void scene.guestVisit(buyer.who, turns, async () => {
+    await window.lamplight.sellFlower(buyer.slot, buyer.who);
+    await syncFlowers(scene);
+  });
+}
+const pickOne = <T>(list: T[]): T | undefined => list[Math.floor(Math.random() * list.length)];
+let buyerBook: { lang: string; chats: Chat[] } | null = null;
+const flowerBuyers = (): Chat[] => {
+  if (buyerBook?.lang !== locale()) buyerBook = { lang: locale(), chats: parseChats(locale() === 'en' ? enFlowerBuyers : zhFlowerBuyers) };
+  return buyerBook.chats;
+};
+/**
+ * The bookshop's books (plan-2.0.md J13): the bookcase filled a cubby to each book list made, its catalogue, the one
+ * book that can be at home, and Uncle Page coming round for it a week later.
+ */
+const bookShop: { day: string; cubbies: Cubby[]; loans: readonly Loan[]; synced: number; collecting: boolean } = {
+  day: '', cubbies: [], loans: [], synced: 0, collecting: false,
+};
+/** Looked at again this often while at home, so a new day brings Uncle Page round for the book that is due. */
+const BOOKS_SYNC_MS = 60_000;
+function applyBooks(state: ShopState) {
+  bookShop.day = state.today;
+  bookShop.cubbies = shelfOf(state.works.filter((w) => w.template === 'booklist'));
+  bookShop.loans = state.town?.loans ?? [];
+  bookShop.synced = Date.now();
+  const loan = onLoan(bookShop.loans);
+  for (const [, r] of rooms) r.scene.bookcase?.setShelf(bookShop.cubbies.map((c) => c.books), loan?.book ?? null);
+  home.lentBook?.set(loan ? { id: loan.book, title: bookName(loan.book).title } : null);
+}
+async function syncBooks() {
+  applyBooks(await window.lamplight.shopState());
+}
+function openCatalogue(page?: number) {
+  showCatalogue({
+    cubbies: bookShop.cubbies, loans: bookShop.loans, page,
+    onBorrow: async (book, at) => {
+      await window.lamplight.borrowBook(book);
+      await syncBooks();
+      openCatalogue(at);
+      const line = pickOne(ruleBook('bookshop').lines.lend ?? []);
+      if (line && scene.room === 'bookshop' && scene.anchorOf('jianbo') !== null) void stage.talk(line.bubbles.map((text) => ({ speaker: line.speaker, text })));
+    },
+  });
+}
+home.onLentBook = () => {
+  const loan = onLoan(bookShop.loans);
+  if (loan) openCatalogue(pageOf(bookShop.cubbies, loan.book));
+};
+let loanBook: { lang: string; chats: Chat[] } | null = null;
+const bookLoans = (): Chat[] => {
+  if (loanBook?.lang !== locale()) loanBook = { lang: locale(), chats: parseChats(locale() === 'en' ? enBookLoans : zhBookLoans) };
+  return loanBook.chats;
+};
+/** A week after the book went home, Uncle Page comes in for it once the shop is quiet, and takes it back. */
+async function collectBook(quiet: boolean) {
+  if (Date.now() - bookShop.synced > BOOKS_SYNC_MS) await syncBooks();
+  const loan = onLoan(bookShop.loans);
+  if (!loan || !isDue(loan, bookShop.day) || bookShop.collecting || !quiet || yearVisiting || scene.hasGuest()) return;
+  if (document.querySelector('#ui > .card, #ui > form.card, .legal-backdrop')) return;
+  const chat = pickOne(bookLoans().filter((c) => c.turns.every((t) => t.speaker === 'bookseller' || scene.anchorOf(t.speaker as ActorId) !== null)));
+  if (!chat) return;
+  bookShop.collecting = true;
+  await scene.guestVisit('bookseller', chat.turns, async () => {
+    await window.lamplight.returnBook();
+    await syncBooks();
+  });
+  bookShop.collecting = false;
+}
+home.onFlowers = () => showTodayFlowers({ day: flowerShop.day, vases: shelfOn(flowerShop.day, flowerShop.sales), sold: soldOn(flowerShop.day, flowerShop.sales) });
+home.onFlowerCard = (i) => {
+  const work = flowerShop.cards[i];
+  if (work) void window.lamplight.openWork(work.id);
+};
+
 function talkInShop(quiet: boolean) {
-  if (atHome() || !isStreetShop(scene.room)) return;
+  if (atHome() || !isKeptRoom(scene.room)) return;
   const line = shopTalk.next(Date.now(), quiet, [...(ruleBook(scene.room).lines.shop_idle ?? []), ...memoriesOf(ROOM_CREW[scene.room])], momentNow());
   if (line) void sayLine(line);
 }
@@ -329,7 +456,7 @@ function dropIn(quiet: boolean) {
 }
 function welcome(guest: GuestId) {
   const present = (who: string) => scene.anchorOf(who as ActorId) !== null;
-  const chat = pickVisit(ruleBook(home.room).chats, guest, scene.outside(), scene.period, present, heardVisits, shopDays);
+  const chat = pickVisit(ruleBook(home.room).chats, guest, scene.outside(), scene.period, present, heardVisits, { ...shopDays, tower: towerAt });
   if (chat) void scene.guestVisit(guest, chat.turns.map((t) => ({ ...t, text: fill(t.text, { lastWork: shopDays.lastWork ?? '' }) })));
 }
 
@@ -471,7 +598,9 @@ setInterval(pace, 5000);
 const syncVisibility = () => { for (const r of rooms.values()) r.stage.catchingUp = document.hidden; };
 document.addEventListener('visibilitychange', syncVisibility);
 // A member of staff with a chapter of their own story waiting tells it (plan-1.9.md I1); anyone else shows their card.
-scene.onActorClick = (actor) => (isStaffTeller(actor) && staffChapter(actor) !== null ? hearStaffStory(actor) : showActorCard(actor, stage.actorInfo(actor), view.detailed));
+// The year's chapter comes before someone's own (plan-2.0.md J7).
+scene.onActorClick = (actor) => (yearTeller() === actor ? hearYear()
+  : isStaffTeller(actor) && staffChapter(actor) !== null ? hearStaffStory(actor) : showActorCard(actor, stage.actorInfo(actor), view.detailed));
 scene.onSound = sfx;
 // Lines from a replay (the trial) are marked in the caption log, so they never pass for real work.
 scene.onSay = (who, text) => recordLine(who, replaying ? text + strings.ui.replayTag : text);
@@ -525,6 +654,7 @@ async function refreshShop(fresh: GrowthId[] = [], justFinished = false) {
   // The scene builds its props on its first frame; wait for it when the shop has only just opened.
   while (!home.growth) await new Promise((r) => setTimeout(r, 100));
   home.growth.setGrown(state.grown.map((g) => g.id), fresh);
+  applyBooks(state);
   home.growth.setWorks(state.works.map((w) => w.icon));
   home.garden.setWorksDone(state.done);
   homeStage.setApprentice(apprenticeHere(state.done), justFinished && apprenticeNews(shopDays.done, state.done));
@@ -548,9 +678,11 @@ async function refreshShop(fresh: GrowthId[] = [], justFinished = false) {
  * with a bubble; what the chapters told have left stands there too, or for Auntie Olive and Pip hangs in their shops
  * (plan-1.6.md F4). Nothing else says a chapter is waiting.
  */
-let tales: { stories: Stories; done: number; today: string; staff: StaffStories; crew?: Record<Staffer, number> } = { stories: {}, done: 0, today: '', staff: {} };
-function tellAbout(state: { done: number; today: string; crew?: Record<Staffer, number>; town?: { stories: Stories; staff?: StaffStories } }) {
-  tales = { stories: state.town?.stories ?? {}, done: state.done, today: state.today, staff: state.town?.staff ?? {}, crew: state.crew };
+let tales: { stories: Stories; done: number; today: string; staff: StaffStories; crew?: Record<Staffer, number>; year: YearDays } = { stories: {}, done: 0, today: '', staff: {}, year: [] };
+function tellAbout(state: { done: number; today: string; crew?: Record<Staffer, number>; town?: { stories: Stories; staff?: StaffStories; year?: YearDays } }) {
+  tales = { stories: state.town?.stories ?? {}, done: state.done, today: state.today, staff: state.town?.staff ?? {}, crew: state.crew, year: state.town?.year ?? [] };
+  syncTower(yearTower(tales.year));
+  nudgeYear();
   street.setStories(waiting(tales.stories, tales.done, tales.today), leftBehind(tales.stories));
   for (const [, built] of rooms) built.scene.tales.show(leftBehind(tales.stories), built.scene.reducedMotion);
   nudgeStaff();
@@ -562,6 +694,50 @@ function nudgeStaff() {
   if (!tales.crew) return;
   const ready = staffWaiting(tales.staff, tales.crew, tales.today);
   for (const [room, built] of rooms) for (const who of ready) if (ROOM_CREW[room].includes(who) && !built.scene.busyTalking(who) && !built.scene.isSaying(who, '')) built.scene.say(who, '', 'note');
+}
+/**
+ * The year's story (plan-2.0.md J7): the chapter waiting today and who tells it. A neighbour comes into the home shop
+ * and hands it over; one of the staff waits with a note over their head until clicked. Each told mends the tower on.
+ */
+/** Set by the debug switch: no chapter comes while it is, for the scenarios that are about something else. */
+let yearHeld = false;
+const yearChapter = () => (yearHeld ? null : nextYearChapter(tales.year, tales.done, tales.today));
+const yearTeller = (): YearTeller | null => { const n = yearChapter(); return n === null ? null : YEAR_TELLERS[n - 1]; };
+function hearYear() {
+  const chapter = yearChapter();
+  if (chapter === null) return;
+  const who = YEAR_TELLERS[chapter - 1];
+  for (const [, built] of rooms) if (!isVisitingTeller(who) && built.scene.isSaying(who as ActorId, '')) built.scene.say(who as ActorId, null);
+  showYearChapter(chapter, () => void window.lamplight.tellYear().then(async () => tellAbout(await window.lamplight.shopState())));
+}
+/** One of the staff with the year's chapter shows a note over their head, wherever they are. */
+function nudgeYear() {
+  const who = yearTeller();
+  if (!who || isVisitingTeller(who)) return;
+  for (const [room, built] of rooms) if (ROOM_CREW[room].includes(who) && !built.scene.busyTalking(who) && !built.scene.isSaying(who, '')) built.scene.say(who, '', 'note');
+}
+/**
+ * A neighbour with the year's chapter comes in once the home shop is quiet, and hands it over at the counter: only
+ * while you are in the shop to see them, not out on the street.
+ */
+let yearVisiting = false;
+function bringYear(quiet: boolean) {
+  const who = yearTeller();
+  if (!who || !isVisitingTeller(who) || yearVisiting || !quiet || document.body.classList.contains('outside') || scene.hasGuest() || document.querySelector('#ui > .card, #ui > form.card, .legal-backdrop')) return;
+  yearVisiting = true;
+  const chapter = yearChapter()!;
+  void scene.guestVisit(who, [{ speaker: who, text: yearOpening(chapter) }], () => hearYear()).then(() => { yearVisiting = false; });
+}
+/** How far the tower is mended, as the year's chapters say; the first time quietly, after that with a word at home. */
+let towerSynced = false;
+/** Set by the debug switch (J6): the year leaves the tower alone while it is. */
+let towerPinned = false;
+function syncTower(stage: TowerStage) {
+  if (towerPinned) return;
+  if (towerSynced) return setTower(stage);
+  towerSynced = true;
+  towerAt = stage;
+  street.setTower(stage);
 }
 function hearStaffStory(who: StaffTeller) {
   const chapter = staffChapter(who);
@@ -594,6 +770,48 @@ function noticeBeds(news: ReturnType<typeof bedNews>) {
   if (news) sayOnce(`grow_${news}`, BEDS_LINE_DELAY_MS);
 }
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
+
+/**
+ * The old clock tower on the river street (plan-2.0.md J6): the year's story mends it (J7); until then it stands as the
+ * debug switch sets it. Once lit it strikes the hour by day, louder the nearer you are, and at home someone remarks on
+ * the first chime of the day. `towerClock` is the shop's clock, which the scenarios can set.
+ */
+const towerClock = { now: () => new Date() };
+let towerAt: TowerStage = towerStage(0);
+let lastStruck = '';
+let chimeSaidOn = '';
+/** Every chime struck, for the scenarios. */
+const chimes: { at: string; strokes: number; level: number }[] = [];
+/** Where the bell is heard from: the room you are in, or the street, once you are out (openShop). */
+let hearingFrom = (): Parameters<typeof chimeLevel>[0] => ({ room: scene.room });
+/** After the bell's last stroke has died away. */
+const CHIME_LINE_DELAY_MS = 8000;
+/** After whatever else was new has had its word. */
+const TOWER_LINE_DELAY_MS = 9000;
+const STRIKE_CHECK_MS = 15_000;
+function setTower(stage: TowerStage) {
+  const news = towerNews(towerAt, stage);
+  towerAt = stage;
+  street.setTower(stage);
+  if (news) sayOnce(news, TOWER_LINE_DELAY_MS);
+}
+function strikeHour() {
+  const now = towerClock.now();
+  const strokes = strokesAt(now, towerAt);
+  const at = chimeKey(now);
+  if (!strokes || at === lastStruck) return;
+  lastStruck = at;
+  const where = hearingFrom();
+  const level = chimeLevel(where);
+  chime(strokes, level);
+  chimes.push({ at, strokes, level });
+  const day = localDay(now);
+  if ('room' in where && where.room === home.room && chimeSaidOn !== day) {
+    chimeSaidOn = day;
+    sayOnce('tower_chime', CHIME_LINE_DELAY_MS);
+  }
+}
+setInterval(strikeHour, STRIKE_CHECK_MS);
 /** Once a year, whenever the shop is opened that day or is still open when the day comes. */
 let birthdayWaiting = '';
 async function noticeBirthday() {
@@ -646,6 +864,8 @@ function sayOnce(line: string, delay: number, said?: () => void, vars: Record<st
 /** Clicking something in the shop: a line, a light, someone strolling over; never anything that costs money. */
 const objectTurns = new Map<ObjectId, number>();
 function clickObject(id: ObjectId) {
+  // The bookshop's bookcase opens its catalogue (plan-2.0.md J13).
+  if (id === 'shelf' && scene.room === 'bookshop') return openCatalogue();
   const turn = objectTurns.get(id) ?? 0;
   objectTurns.set(id, turn + 1);
   const now = new Date();
@@ -655,12 +875,22 @@ function clickObject(id: ObjectId) {
   }, strings.ui.objects);
   if ('open' in r) return openProgress();
   if ('lamp' in r) return void (sfx('click'), scene.toggleLamp());
+  // The town's record on the shelf (plan-2.0.md J8): Laoshi goes over, and the book opens as the shop has it now. A
+  // word said under the book would go unheard, so it is kept for when nothing covers the shop.
+  if (r.book) {
+    if (r.walk && !scene.reducedMotion && scene.anchorOf('laoshi') !== null) void scene.walkTo('laoshi', r.walk);
+    return void openRecord();
+  }
   const here = STAFF.filter((a) => scene.anchorOf(a) !== null);
   const speaker = here.includes(r.by) ? r.by : here[0];
   if (!speaker) return;
   if (r.wiggle) scene.wiggle(id);
   if (r.walk && !scene.reducedMotion) void scene.walkTo(speaker, r.walk);
   void stage.answer(speaker, r.say);
+}
+async function openRecord(page = 0) {
+  const [shop, postcards] = await Promise.all([window.lamplight.shopState(), window.lamplight.receivedPostcards()]);
+  showChronicle({ shop, postcards }, page);
 }
 scene.onObjectClick = (id) => (id === 'board' && projectsKept ? void showProjects(window.lamplight) : clickObject(id));
 scene.onYouClick = () => void stage.answer('adeng', strings.ui.objects.you);
@@ -865,7 +1095,7 @@ async function run(want: string, start: () => Promise<RunResult | null>) {
 /** Who the running card names: the people of the room the lead round is played in, a street shop's own or the home staff. */
 function crewOnCard(): ActorId[] {
   const room = roomOfRun(live()[0]?.run);
-  return isStreetShop(room) ? ROOM_CREW[room] : STAFF.filter((actor) => actor !== 'xiaodou' || apprenticeHere(shopDays.done));
+  return isKeptRoom(room) ? ROOM_CREW[room] : STAFF.filter((actor) => actor !== 'xiaodou' || apprenticeHere(shopDays.done));
 }
 
 /** The one card for work under way. */
@@ -901,6 +1131,9 @@ async function newCommission(dropped: string[] = [], another = false) {
   if (notReady(env)) return showNotReady(window.lamplight, env, startTrial, () => void newCommission(dropped), () => { oldClaudeOk = true; void newCommission(dropped); });
   const handed = dropped.length ? await window.lamplight.handOver(dropped, []) : undefined;
   const settings = await window.lamplight.getSettings();
+  // The bouquet list starts from the next day for flowers, the book club guide from the book at home (plan-2.0.md J14).
+  await syncBooks();
+  setSlipFills(slipFills(strings, { day: nextFlowerDay(new Date(`${bookShop.day}T12:00`)), book: onLoan(bookShop.loans)?.book }));
   const form = await showCommissionForm(window.lamplight, settings.budgetUsd, handed, await window.lamplight.monthBudget(), settings.modelTier, settings.handInFirst);
   if (!form) return;
   append(`commission: ${form.want}${form.demo ? ' (demo)' : ''}`);
@@ -1073,6 +1306,9 @@ async function openShop() {
   street.outside = () => scene.outside();
   street.calm = () => scene.reducedMotion;
   street.hour = () => hourOf(scene.period, new Date().getHours());
+  street.now = () => towerClock.now();
+  street.setTower(towerAt);
+  hearingFrom = () => (outside ? { street: streetAt(street.cameras.main.scrollX + CANVAS.width / 2) } : { room: scene.room });
   street.onActor = (id) => scene.onActorClick(id);
   street.onNeighbour = hearStory;
   street.onFront = (id, open) => {
@@ -1104,9 +1340,15 @@ async function openShop() {
     if (outside) goOut(false, byUser);
     else scene.setOutside(false);
     tidyRooms();
-    if (!outside && isStreetShop(room) && !running) greetIn(room);
+    if (!outside && isKeptRoom(room) && !running) greetIn(room);
     // The postcards opened since last time are on the board by the time anyone looks.
     if (room === 'post') void window.lamplight.keptPostcards().then((cards) => next.scene.setPostcards(cards));
+    // The flower shop's stand as it is this morning, and its flower cards on the wall (plan-2.0.md J12).
+    if (room === 'flowershop') {
+      flowerShop.cameAt = Date.now();
+      void syncFlowers(next.scene);
+    }
+    if (room === 'bookshop') void syncBooks();
   };
   showRoom = enterRoom;
   const say = (text: string) => {
@@ -1230,7 +1472,38 @@ window.lamplight.envStatus().then(({ hasApiKey, hasClaude, debug }) => {
     // pretendRunning: show what the shop looks like mid-commission (bell out, form away) without running one.
     const pretendRunning = (on: boolean) => { running = on ? 'debug' : null; setWorking(on); scene.setFormWaiting(!on); scene.setBell(on); };
     // `rooms`: every room at work just now (D3), by room, with its scene and stage.
-    Object.assign(window, { lamplightDebug: { get scene() { return scene; }, street, get stage() { return stage; }, rooms, ui, view, replay: startReplay, pretendRunning, welcome, chatter, get shopDays() { return shopDays; }, get memories() { return memories; }, lines: () => ruleBook(scene.room).lines } });
+    // `tower`: show it in a look (plan-2.0.md J6), set the shop's clock and strike if it is the hour, and what it has struck.
+    const tower = {
+      set: (s: TowerStage) => { towerPinned = true; setTower(s); },
+      tick: (iso: string) => { const offset = new Date(iso).getTime() - Date.now(); towerClock.now = () => new Date(Date.now() + offset); strikeHour(); },
+      chimes,
+      look: () => street.tower?.look(),
+    };
+    // `year`: move the shop's clock (main/clock.ts) and look again; what the year's story is at.
+    const year = {
+      clock: async (iso: string) => { await window.lamplight.debugClock(iso); tellAbout(await window.lamplight.shopState()); },
+      state: () => ({ told: tales.year.length, chapter: yearChapter(), teller: yearTeller(), tower: towerAt }),
+      hold: () => { yearHeld = true; },
+    };
+    // `flowers`: the flower shop's stand as drawn, and a neighbour sent in for flowers now (plan-2.0.md J12).
+    const flowers = {
+      look: () => scene.flowers?.look(),
+      buyerNow: () => { flowerShop.cameAt = 0; flowerShop.lastBuyer = 0; },
+      state: () => ({ day: flowerShop.day, sales: flowerShop.sales, cards: flowerShop.cards.map((w) => w.title) }),
+      /** What is keeping a buyer out, if anything. */
+      why: () => ({
+        room: scene.room, view: scene.view, running, replaying, hidden: document.hidden, backdrop: !!document.querySelector('.backdrop'),
+        guest: scene.hasGuest(), sinceCame: Date.now() - flowerShop.cameAt, sinceBuyer: Date.now() - flowerShop.lastBuyer,
+        hour: hourOf(scene.period, new Date().getHours()), buyer: nextBuyer({ day: flowerShop.day, hour: hourOf(scene.period, new Date().getHours()) }, flowerShop.sales),
+      }),
+    };
+    // `books`: the bookshop's shelf and loans as worked out, what is drawn, and a fresh look at the shop (plan-2.0.md J13).
+    const books = {
+      state: () => ({ day: bookShop.day, cubbies: bookShop.cubbies.map((c) => ({ topic: c.topic, books: c.books })), loans: bookShop.loans }),
+      look: () => ({ shelf: rooms.get('bookshop')?.scene.bookcase?.look() ?? null, home: home.lentBook?.title ?? null }),
+      sync: () => syncBooks(),
+    };
+    Object.assign(window, { lamplightDebug: { get scene() { return scene; }, street, tower, year, flowers, books, get stage() { return stage; }, rooms, ui, view, replay: startReplay, pretendRunning, welcome, chatter, get shopDays() { return shopDays; }, get memories() { return memories; }, lines: () => ruleBook(scene.room).lines } });
   }
   const env = $('env');
   env.textContent = [

@@ -1,5 +1,79 @@
 # Changelog
 
+## Unreleased (2.0)
+
+- **The river street.** The first street no longer stops at the post office: past it, a bridge goes over the canal to a
+  street along the river, with the river where the road would be. On it stand the flower shop and the bookshop,
+  and between them the old clock tower, stopped long ago, its roof half fallen in and its door boarded up. A stretch of
+  riverbank with trees and a bench runs on past the bookshop. Drag along the street or use the arrow keys to get there.
+- **The flower shop and the bookshop open.** Fern, who used to sell flowers from a stall on the street, now keeps a shop
+  by the river: buckets of today's flowers, a stand, little pots on a shelf and a table for making up
+  bouquets. Next to the clock tower Uncle Page, new in town, keeps a bookshop of old books bought one at a time, with
+  a tall bookcase, a reading table and a globe. Click either door to go in. Each keeper says a word as you come in and
+  talks now and then when the shop is quiet, about the weather, the season, the time of day and the festivals. Their
+  birthdays are kept at home too.
+- **Fern's and Uncle Page's stories.** As the shop's work goes on, Fern and Uncle Page wait at their doors on the river
+  street with a story to tell, five chapters each, like the other neighbours: the rose cutting Auntie Olive gave, the
+  stall sign Pip painted, the first dictionary bought at twelve, the library sale where Uncle Page met Clem, an old
+  map with the clock tower still running. What each chapter leaves hangs on the wall of the teller's own shop.
+- **Flower cards and book lists.** Two new kinds of work, made on the river street. Fern writes a flower card to
+  tuck in with a bouquet: a few words, who it is for and who it is from, and a flower drawn in the corner, as a
+  picture and a PDF. Uncle Page draws up a book list, eight books unless you ask for more, in a few groups with a
+  line on why each suits the reader, as a Word document and a PDF; every book on it is checked to be real. Adeng
+  carries the order over the river, and the shop borrows what it lacks from the others, as the bakery and the post
+  office do. Both shops now gather pieces as their work goes on (seedlings, a watering can, a hanging basket; a
+  framed price list, a plaster bust, the library ladder), and the first book list brings Uncle Page by to visit.
+- **Four more kinds of work on the river street.** Fern draws up a bouquet list for a festival or a gathering, one
+  bouquet to a row and the stems to order added up, from what is in season at the shop that day, as an Excel
+  workbook and a PDF; and a decoration plan for a birthday, a wedding or another party, with what to get, where it
+  goes and when to set it up, a floor plan drawn from above, and a PDF. Uncle Page writes a book club guide for one
+  book, with the questions that spoil the ending kept to the end, as a Word document and a PDF; and sorts the books
+  on your shelves, from photos or a list, into a workbook and a PDF, keeping the ones he can't read apart. The slip
+  starts a bouquet list from the next day for flowers, and a book club guide from the book you have borrowed.
+- **Life on the river.** The river in front of the river street follows the weather: rings spread on it in the
+  rain, it freezes over in a winter's snow, and the sun glints on it on a fine day. Two ducks paddle to and fro and
+  a little rowing boat goes by now and then, but nothing is out on the ice, and the ducks sleep at night. At the
+  dragon boat festival the dragon boat rows past with its drum; at the lantern festival and mid-autumn, lanterns
+  float on the water from dusk and glow after dark. Fern and Uncle Page have things to say about it all. With
+  less motion asked for, the ducks and lanterns stay where they are and no boat crosses.
+- **The river shops grow and dress up.** Like the shops on the first street, the flower shop and the bookshop gain
+  a pot by the door, a new sign (a red flower, a stack of books) and a string of flags as their work goes on. Inside,
+  each now dresses for the festivals in its own way, a little piece on the counter, a card or a book hung on its
+  front, and a Christmas tree or a pile of pumpkins on the floor.
+- **The flower shop comes alive.** Six vases stand on Fern's stand, each with a bunch of what is in season, and
+  every morning a vase whose flowers are over gets a fresh bunch: in bud the first day, then open, then wilting.
+  Neighbours come in for flowers while the shop is quiet, a word with Fern at the counter, and that vase stands
+  empty until its flowers would have been over. The little card on the counter opens today's flowers: what is in
+  each vase, how far open, when it came, or who took it. The flower cards you have had made hang on the wall
+  between the wreath and the clock; click one to open it.
+- **The bookshop's books.** Uncle Page's big bookcase starts empty and fills a cubby at a time: for each book list
+  the shop makes, he buys four old books on its subject, history, nature, poetry, travel, food, science, novels,
+  art, philosophy or books for children. Click the bookcase for the catalogue, a page to each cubby: which list
+  brought the books and when, and each book's title, author and condition. Take one home and it lies on the shelf
+  there; a week later Uncle Page comes round for it, and it is marked as read.
+- **The clock tower mended.** Over the year the old clock tower on the river street is mended a step at a time:
+  scaffolding up both sides, a new roof of blue slates, a clean clock face, then hands that keep the shop's time, the
+  bell hung and the door mended, and at last a lamp by the door and lights along the roof after dark. Once mended it
+  strikes the hour by day, as many strokes as the hour: loudest by the river, softer across the bridge, faint indoors,
+  and never from ten at night to seven in the morning. Someone at home remarks on each step and on the day's first
+  chime.
+- **Two streets, one town.** The neighbours walk over the bridge and back by day: Fern to the bakery, Auntie Olive
+  to the flower shop, Pip and the others to Uncle Page's. Iris goes to Fern's for colours on every outing, and
+  every other outing Clem borrows a book at the bookshop instead of the library, coming home past the bakery. The
+  shop has 42 new chats about the new neighbours, the river and the old clock tower, and the old neighbours and the
+  new ones talk of each other when they drop in.
+- **A year of mending the clock tower.** The town's own story, twelve chapters, about a month each: lanterns under
+  the stopped tower, a notice printed for the whole street, the gears cleaned, scaffolding, an old drawing on the
+  back of a map, a new roof, a face painted camellia cream, letters from old neighbours, flowers for the door, the
+  hands carried over the bridge, the old bell fished from the river, and the first stroke. A neighbour comes into
+  the shop to tell their chapter; one of the staff waits with a note until clicked. The next chapter comes with a new
+  month or ten more works, whichever is first, and the tower is mended a step every two chapters. Chapters told can
+  be read again in the notebook.
+- **The town's record.** Click the shelf at home and the book opens: the year, the neighbours' stories, the staff's,
+  what has grown, the festivals the shop was open for, and every postcard ever opened, even after the post office's
+  wall has let it go. Each thing has the day it came, and chapters unfold to read again. What hasn't come yet keeps
+  its place as a blank, with a line on how such things come and nothing given away.
+
 ## 1.9.0 (2026-11-27)
 
 - **Who worked on what.** The shop now knows which of its people were on each finished work: Wick on every one,

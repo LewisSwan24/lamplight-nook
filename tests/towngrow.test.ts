@@ -46,7 +46,7 @@ describe('what grows on the street', () => {
 
 describe('what a kind of work brings into its own shop along the street (plan-1.8.md H5)', () => {
   it('puts a family ledger on the print shop\'s counter once there has been one, whatever the shop\'s count', () => {
-    expect(ROOM_WORK).toEqual([{ shop: 'print', id: 'ledgerbook', at: 1, work: 'ledgerbook' }, { shop: 'workshop', id: 'arcade', at: 1, work: 'minigame' }, { shop: 'studio', id: 'strip', at: 1, work: 'comic' }, { shop: 'print', id: 'book', at: 1, work: 'picturebook' }]);
+    expect(ROOM_WORK).toEqual([{ shop: 'print', id: 'ledgerbook', at: 1, work: 'ledgerbook' }, { shop: 'workshop', id: 'arcade', at: 1, work: 'minigame' }, { shop: 'studio', id: 'strip', at: 1, work: 'comic' }, { shop: 'print', id: 'book', at: 1, work: 'picturebook' }, { shop: 'flowershop', id: 'cardrack', at: 1, work: 'flowercard' }, { shop: 'bookshop', id: 'listboard', at: 1, work: 'booklist' }]);
     expect(roomGrown('print', 1)).toEqual(['proof']);
     expect(roomGrown('print', 1, { ledgerbook: 1 })).toEqual(['proof', 'ledgerbook']);
     expect(roomGrown('print', 0, { ledgerbook: 1, sheet: 4 })).toEqual(['ledgerbook']);
@@ -92,8 +92,8 @@ describe('counting by shop', () => {
     expect(state.done).toBe(5);
     expect(state.town!.shops.print).toEqual({ done: 3, grown: [{ id: 'proof', date: '2026-11-21' }, { id: 'ivy', date: '2026-11-21' }] });
     expect(state.town!.shops.studio!.done).toBe(1);
-    expect(townCounts(state, 'cafe')).toEqual({ total: 5, shops: { cafe: 1, study: 0, print: 3, studio: 1, workshop: 0, bakery: 0, post: 0 } });
-    expect(townCounts(state, 'study').shops).toEqual({ cafe: 0, study: 1, print: 3, studio: 1, workshop: 0, bakery: 0, post: 0 });
+    expect(townCounts(state, 'cafe')).toEqual({ total: 5, shops: { cafe: 1, study: 0, print: 3, studio: 1, workshop: 0, bakery: 0, post: 0, flowershop: 0, bookshop: 0 } });
+    expect(townCounts(state, 'study').shops).toEqual({ cafe: 0, study: 1, print: 3, studio: 1, workshop: 0, bakery: 0, post: 0, flowershop: 0, bookshop: 0 });
   });
 
   it('still counts the home shop’s finished works the way it always has', () => {
@@ -126,7 +126,7 @@ describe('counting by shop', () => {
 
 describe('what is worth a word', () => {
   const counts = (total: number, shops: Partial<Record<'cafe' | 'study' | 'print' | 'studio' | 'workshop' | 'bakery' | 'post', number>>) =>
-    ({ total, shops: { cafe: 0, study: 0, print: 0, studio: 0, workshop: 0, bakery: 0, post: 0, ...shops } });
+    ({ total, shops: { cafe: 0, study: 0, print: 0, studio: 0, workshop: 0, bakery: 0, post: 0, flowershop: 0, bookshop: 0, ...shops } });
 
   it('names the new street piece, the new thing at a front and the new piece inside a shop', () => {
     expect(townNews(counts(9, { cafe: 2, print: 7 }), counts(10, { cafe: 2, print: 8 }))).toEqual([
@@ -162,7 +162,8 @@ describe('the pictures for it', () => {
 
   it('has every street piece, and a pot, a sign and flags at each room’s front', () => {
     for (const g of STREET_GROWTH) expect(town.grow.some((p) => p.id === g.id && !('shop' in p)), g.id).toBe(true);
-    for (const room of ['cafe', 'study', 'print', 'studio', 'workshop', 'bakery', 'post']) {
+    // The river street's two since plan-2.0.md J5.
+    for (const room of ['cafe', 'study', 'print', 'studio', 'workshop', 'bakery', 'post', 'flowershop', 'bookshop']) {
       for (const g of FRONT_GROWTH) expect(town.grow.filter((p) => p.id === g.id && 'shop' in p && p.shop === room), `${room} ${g.id}`).toHaveLength(1);
     }
     for (const p of town.grow) {

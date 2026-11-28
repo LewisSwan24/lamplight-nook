@@ -396,6 +396,27 @@ grow:
   - { id: grow_post_ivy, speaker: xiaoju, when: grow_post_ivy, bubbles: ["The post office has an ivy pot too.", "By the sorting rack. It keeps the sun off."] }
   - { id: grow_post_horn, speaker: laoshi, when: grow_post_horn, bubbles: ["Pip hung a brass post horn up.", "Riders blew those, back in the day."] }
   - { id: grow_post_map, speaker: adeng, when: grow_post_map, bubbles: ["A map of the rounds in the post office.", "Twenty jobs. Pip says every door has a pin."] }
+  - { id: grow_flowershop_seedtray, speaker: adeng, when: grow_flowershop_seedtray, bubbles: ["Fern put a tray of seedlings up.", "Sown the day of the first order."] }
+  - { id: grow_flowershop_ivy, speaker: xiaoju, when: grow_flowershop_ivy, bubbles: ["The flower shop has an ivy pot too.", "Fern says that one is not for sale."] }
+  - { id: grow_flowershop_watercan, speaker: laoshi, when: grow_flowershop_watercan, bubbles: ["Fern hung the old watering can up.", "Eight jobs. The spout is worn bright."] }
+  - { id: grow_flowershop_basket, speaker: adeng, when: grow_flowershop_basket, bubbles: ["A hanging basket in the flower shop.", "Twenty jobs. Fern wanted something pretty."] }
+  - { id: grow_flowershop_cardrack, speaker: adeng, when: grow_flowershop_cardrack, bubbles: ["A rack of cards in the flower shop.", "Fern keeps a copy of each one there."] }
+  - { id: grow_bookshop_pricelist, speaker: adeng, when: grow_bookshop_pricelist, bubbles: ["The bookshop framed its first price list.", "Uncle Page says books were cheap then."] }
+  - { id: grow_bookshop_ivy, speaker: xiaoju, when: grow_bookshop_ivy, bubbles: ["The bookshop has an ivy pot too.", "Uncle Page says shelves need some green."] }
+  - { id: grow_bookshop_bust, speaker: laoshi, when: grow_bookshop_bust, bubbles: ["Uncle Page put a plaster bust up.", "Every old bookshop has one."] }
+  - { id: grow_bookshop_ladder, speaker: adeng, when: grow_bookshop_ladder, bubbles: ["A library ladder hangs in the bookshop.", "Twenty jobs. The shelves grew taller."] }
+  - { id: grow_bookshop_listboard, speaker: adeng, when: grow_bookshop_listboard, bubbles: ["A cork board went up in the bookshop.", "Every book list made is pinned there."] }
+  # The old clock tower on the river street (plan-2.0.md J6): a word as each step of the mending shows, and on the first chime of the day.
+  - { id: tower_scaffold, speaker: adeng, when: tower_scaffold, bubbles: ["There's scaffolding up on the clock tower.", "They're mending it, bit by bit."] }
+  - { id: tower_roof, speaker: xiaoju, when: tower_roof, bubbles: ["The clock tower has a new roof!", "Blue slates, all of it."] }
+  - { id: tower_face, speaker: qingdai, when: tower_face, bubbles: ["The scaffolding's off the clock tower.", "Its face is clean again."] }
+  - { id: tower_hands, speaker: laoshi, when: tower_hands, bubbles: ["The clock tower has its hands back.", "Whether it keeps time, we will see."] }
+  - { id: tower_lit, speaker: adeng, when: tower_lit, bubbles: ["The clock tower is mended, lit at night.", "It strikes the hour now. Listen for it."] }
+  - { id: tower_chime_01, speaker: xiaoju, when: tower_chime, bubbles: ["Listen, the clock tower's striking.", "You can hear it across the bridge!"] }
+  - { id: tower_chime_02, speaker: laoshi, when: tower_chime, bubbles: ["The bell.", "Time to get up and walk about."] }
+  - { id: tower_chime_03, speaker: adeng, when: tower_chime, bubbles: ["The clock tower again.", "It keeps good time, day after day."] }
+  - { id: tower_chime_04, speaker: qingdai, when: tower_chime, bubbles: ["There's the bell.", "I'll finish this stroke, then rest."] }
+  - { id: tower_chime_05, speaker: xiaoju, when: tower_chime, bubbles: ["On the hour, the tower's ringing.", "Since it was mended, we hear it daily."] }
   # In the study (shared/scenes.ts): the same moments, said to fit the room.
   - { id: grow_plant, scene: study, speaker: xiaoju, when: grow_plant, bubbles: ["A plant on the desk!", "I'll remember to water it."], reply: { speaker: laoshi, bubbles: ["You said that about the last one."] } }
   - { id: grow_teapot, scene: study, speaker: adeng, when: grow_teapot, bubbles: ["A teapot on the desk.", "A cup for anyone who comes in."] }
@@ -488,6 +509,8 @@ birthday:
   - { id: bday_xiaodou, speaker: laoshi, when: birthday_xiaodou, bubbles: ["Bean, it's your birthday today."], reply: { speaker: xiaodou, bubbles: ["I've written it down."] } }
   - { id: bday_guiyi, speaker: adeng, when: birthday_guiyi, bubbles: ["It's Auntie Olive's birthday.", "Stop by the bakery and say so."] }
   - { id: bday_axin, speaker: adeng, when: birthday_axin, bubbles: ["It's Pip's birthday.", "Clem left those flowers at the post office."] }
+  - { id: bday_fangjie, speaker: adeng, when: birthday_fangjie, bubbles: ["It's Fern's birthday.", "Fern should get flowers today, for once."] }
+  - { id: bday_jianbo, speaker: adeng, when: birthday_jianbo, bubbles: ["It's Uncle Page's birthday.", "Take an old book over to the bookshop."] }
   - { id: bday_aqian, speaker: adeng, when: birthday_aqian, bubbles: ["It's Pica's birthday.", "Drop in at the print shop."] }
   - { id: bday_xiaozhe, speaker: adeng, when: birthday_xiaozhe, bubbles: ["It's Umber's birthday.", "There's a new painting by the studio door."] }
   - { id: bday_xiaoding, speaker: adeng, when: birthday_xiaoding, bubbles: ["It's Tack's birthday.", "Music on in the workshop, for once."] }

@@ -24,6 +24,8 @@
     "xiaoding": "小钉",
     "guiyi": "桂姨",
     "axin": "阿信",
+    "fangjie": "芳姐",
+    "jianbo": "简伯",
     "cat": "栗子"
   },
   "animals": {
@@ -47,7 +49,8 @@
     "bookkeeper": "秦阿姨",
     "dad": "朵朵爸",
     "editor": "小苏",
-    "mum": "小满妈妈"
+    "mum": "小满妈妈",
+    "bookseller": "简伯"
   },
   "you": {
     "label": "你"
@@ -318,6 +321,30 @@
         "picturebook": [
           "做一本睡前绘本，给我儿子，他喜欢月亮。",
           "做一本睡前绘本，给我女儿，她喜欢小兔子。"
+        ],
+        "flowercard": [
+          "写一张随花送的卡片，给妈妈过生日。",
+          "写一张随花送的卡片，谢谢楼下的王阿姨。"
+        ],
+        "booklist": [
+          "开一份书单，给刚上初中的孩子。",
+          "开一份讲城市历史的书单。"
+        ],
+        "bouquets": [
+          "帮我列一份中秋节送亲戚的花束清单，要五束。",
+          "公司年会要十束花，帮我列个清单。"
+        ],
+        "decor": [
+          "女儿五岁生日，在家里客厅布置一下。",
+          "帮我做一份小型婚礼的布置方案，四十人左右，在院子里。"
+        ],
+        "bookclub": [
+          "帮我为《小王子》的读书会写一份讨论提纲，八个人。",
+          "社区读书会下个月读《边城》，帮我写一份提纲。"
+        ],
+        "homelibrary": [
+          "照片里是我家客厅的书架，帮我整理成表。",
+          "这是我手写的书目，帮我分好类整理成表。"
         ]
       },
       "firstLabel": "递单",
@@ -355,7 +382,12 @@
       "label": "版式：",
       "plain": "攻略",
       "journal": "手账",
-      "journalHint": "一页 A4 竖排的手账：路线、每天的清单，加一张画出来的路线小图。存成 PDF，打印出来带着走。"
+      "journalHint": "一页 A4 竖排的手账：路线、每天的清单，加一张画出来的路线小图。存成 PDF，打印出来带着走。",
+      "birthday": "生日",
+      "birthdayHint": "围着蛋糕桌布置，花放得低一点，好隔着说话，留一个拍照的角落。",
+      "wedding": "婚礼",
+      "weddingHint": "进门、走道到新人站的地方，每张桌上的花，手捧花和胸花，仪式完了哪些能搬去宴席。",
+      "decorPlain": "其他聚会"
     },
     "templates": {
       "label": "挑一种，或者直接写",
@@ -434,6 +466,26 @@
       "repair": "修代码",
       "repairFill": "帮我在这个代码仓库里修一下：……",
       "repairHint": "借一个代码仓库给工坊。修理工在一个新分支上干活，你原来的分支和网上的仓库都不动。做完给你一张验货单，批了分支留着你自己合，不批就删掉。",
+      "flowercard": "写花卡",
+      "flowercardFill": "帮我写一张随花送的卡片，送给……，写上：……",
+      "flowercardHint": "花店写一张跟花一起送的小卡片：一句话，写明送给谁、谁送的，再画上一朵花。给了话就照用，没给就替你写一两句。交回一张图，另存一份 PDF 好打印。",
+      "booklist": "开书单",
+      "booklistFill": "帮我开一份书单，给……，想读……方面的书",
+      "booklistHint": "书店开一份书单：默认 8 本，最多 15 本，分成几组，每本写上作者和一句推荐的理由。只列真有的书，每本都查过。交回一份 Word 文档和一份 PDF。",
+      "bouquets": "花束清单",
+      "bouquetsFill": "帮我列一份花束清单：……，要……束，送给……",
+      "bouquetsFillDay": "帮我列一份{day}的花束清单：要……束，送给……",
+      "bouquetsHint": "花店把一个节日或一场聚会要的几束花排成清单：每束送给谁、用什么花、几枝、什么颜色、怎么包，第二张表把每种花要几枝加起来，好去订。优先用店里当季的花。没给预算就不提价钱。交回一份 Excel 和一份 PDF。",
+      "decor": "布置方案",
+      "decorFill": "帮我做一份……的布置方案：在……，大概……人",
+      "decorHint": "花店给生日、婚礼或别的聚会出布置方案：要准备的东西和数量、什么放在哪儿、当天几点布置什么，另画一张俯视的平面图。不知道的尺寸和人数留空，不编。交回一份 Word、一张平面图和一份 PDF。",
+      "bookclub": "读书会提纲",
+      "bookclubFill": "帮我为《……》的读书会写一份讨论提纲，大概……人",
+      "bookclubFillBook": "帮我为《{title}》的读书会写一份讨论提纲，大概……人",
+      "bookclubHint": "书店给一本书的读书会写提纲：书的简介、一场怎么安排、八到十二个由浅到深的讨论题、一个小活动，会剧透的题放在最后。书名和作者都查过，引文没把握就转述。交回一份 Word 和一份 PDF。",
+      "homelibrary": "藏书整理",
+      "homelibraryFill": "帮我把家里的书整理成表，照片和书目放在材料里",
+      "homelibraryHint": "把家里书架的照片或者一份书目交过来，书店整理成表：每本的书名、作者、类别、放在哪儿、读过没有，再按类别数一数。看不清的书不猜，另放一张“待核对”。交回一份 Excel 和一份 PDF。",
       "editHint": "只会改一份复制件，你的原文件不会被动。文本、网页、Word、Excel、PPT 和 PDF 都行，20MB 以内。PDF 改好以后是一份 Word。",
       "tidyHint": "店员们只看文件名、大小和日期，写一份整理方案给你，不会移动任何东西。",
       "needSource": "先选一下要处理的文件或文件夹。",
@@ -928,7 +980,8 @@
         "bookkeeper": "我坐一下，菜还在篮子里。",
         "dad": "我坐一下，朵朵在外面玩。",
         "editor": "我坐一下，这周的稿子还没定。",
-        "mum": "我坐一下，小满还在幼儿园。"
+        "mum": "我坐一下，小满还在幼儿园。",
+        "bookseller": "路过，看看你们的书架。"
       },
       "you": "你的委托在做了，先坐会儿吧。",
       "grownMade": {
@@ -1071,12 +1124,462 @@
     },
     "stories": {
       "title": "{who} · 第{n}章 · {title}",
-      "heard": "听完了"
+      "heard": "听完了",
+      "year": "这一年 · 第{n}章 · {title}",
+      "line": "{who}：“{text}”"
+    },
+    "flowers": {
+      "title": "今天的花",
+      "intro": "早上看过一遍花瓶，谢了的都换上了新的。",
+      "label": "今天的花",
+      "stages": {
+        "bud": "还是花苞",
+        "open": "开着",
+        "wilting": "快谢了"
+      },
+      "came": {
+        "today": "今天到的",
+        "yesterday": "昨天到的",
+        "ago": "{n} 天前到的"
+      },
+      "sold": "{who}买走了",
+      "soldToday": "今天卖出的",
+      "empty": "今天还没人来买花。",
+      "bought": "{who}：{flower}",
+      "wall": "花卡：{title}",
+      "days": {
+        "valentine": "情人节",
+        "halloween": "万圣节",
+        "christmas": "圣诞节",
+        "new_year": "春节",
+        "lantern": "元宵节",
+        "dragon_boat": "端午节",
+        "mid_autumn": "中秋节"
+      },
+      "names": {
+        "rose": "玫瑰",
+        "carnation": "康乃馨",
+        "babysbreath": "满天星",
+        "tulip": "郁金香",
+        "peony": "芍药",
+        "freesia": "小苍兰",
+        "cherry": "樱花",
+        "sunflower": "向日葵",
+        "lily": "百合",
+        "hydrangea": "绣球",
+        "lotus": "荷花",
+        "chrysanthemum": "菊花",
+        "cosmos": "波斯菊",
+        "dahlia": "大丽花",
+        "osmanthus": "桂花",
+        "plum": "梅花",
+        "narcissus": "水仙",
+        "camellia": "山茶",
+        "wintersweet": "蜡梅"
+      }
+    },
+    "books": {
+      "title": "书目",
+      "intro": "简伯照着书单的题目收旧书，一份书单放满一格。能借一本回家，七天后简伯来拿。",
+      "empty": "书柜还空着。开一份书单，简伯就照着题目收四本旧书回来。",
+      "cubby": "第 {n} 格 · {topic}",
+      "from": "书单《{title}》带来的，{day} 收进来",
+      "page": "{n} / {of}",
+      "prev": "上一页",
+      "next": "下一页",
+      "borrow": "借回家",
+      "lent": "在家里，{day} 简伯来拿",
+      "busy": "家里还放着《{title}》，还了再借",
+      "read": "读过",
+      "home": "借来的书：《{title}》",
+      "topics": {
+        "history": "历史",
+        "nature": "自然",
+        "poetry": "诗词",
+        "travel": "旅行",
+        "food": "吃喝",
+        "science": "科学",
+        "novels": "小说",
+        "art": "艺术",
+        "philosophy": "哲学",
+        "children": "给孩子的书"
+      },
+      "condition": [
+        "八成新",
+        "书脊有点松",
+        "扉页上有题字",
+        "页边有铅笔批注"
+      ],
+      "titles": {
+        "shiji": {
+          "title": "史记",
+          "author": "司马迁"
+        },
+        "wanli1587": {
+          "title": "万历十五年",
+          "author": "黄仁宇"
+        },
+        "gibbon": {
+          "title": "罗马帝国衰亡史",
+          "author": "爱德华·吉本"
+        },
+        "herodotus": {
+          "title": "历史",
+          "author": "希罗多德"
+        },
+        "thucydides": {
+          "title": "伯罗奔尼撒战争史",
+          "author": "修昔底德"
+        },
+        "zizhi": {
+          "title": "资治通鉴",
+          "author": "司马光"
+        },
+        "chrysanthemum": {
+          "title": "菊与刀",
+          "author": "鲁思·本尼迪克特"
+        },
+        "glorydream": {
+          "title": "光荣与梦想",
+          "author": "威廉·曼彻斯特"
+        },
+        "walden": {
+          "title": "瓦尔登湖",
+          "author": "梭罗"
+        },
+        "silentspring": {
+          "title": "寂静的春天",
+          "author": "蕾切尔·卡森"
+        },
+        "sandcounty": {
+          "title": "沙乡年鉴",
+          "author": "奥尔多·利奥波德"
+        },
+        "selborne": {
+          "title": "塞耳彭自然史",
+          "author": "吉尔伯特·怀特"
+        },
+        "origin": {
+          "title": "物种起源",
+          "author": "达尔文"
+        },
+        "solomonring": {
+          "title": "所罗门王的指环",
+          "author": "康拉德·劳伦兹"
+        },
+        "fabre": {
+          "title": "昆虫记",
+          "author": "法布尔"
+        },
+        "seawind": {
+          "title": "海风下",
+          "author": "蕾切尔·卡森"
+        },
+        "tang300": {
+          "title": "唐诗三百首",
+          "author": "蘅塘退士"
+        },
+        "songs": {
+          "title": "诗经",
+          "author": "佚名"
+        },
+        "straybirds": {
+          "title": "飞鸟集",
+          "author": "泰戈尔"
+        },
+        "leavesgrass": {
+          "title": "草叶集",
+          "author": "惠特曼"
+        },
+        "song300": {
+          "title": "宋词三百首",
+          "author": "上彊村民"
+        },
+        "renjian": {
+          "title": "人间词话",
+          "author": "王国维"
+        },
+        "odyssey": {
+          "title": "奥德赛",
+          "author": "荷马"
+        },
+        "rubaiyat": {
+          "title": "鲁拜集",
+          "author": "欧玛尔·海亚姆"
+        },
+        "xuxiake": {
+          "title": "徐霞客游记",
+          "author": "徐霞客"
+        },
+        "marcopolo": {
+          "title": "马可·波罗游记",
+          "author": "马可·波罗"
+        },
+        "xiyuji": {
+          "title": "大唐西域记",
+          "author": "玄奘"
+        },
+        "ontheroad": {
+          "title": "在路上",
+          "author": "杰克·凯鲁亚克"
+        },
+        "donkey": {
+          "title": "携驴旅行记",
+          "author": "罗伯特·路易斯·史蒂文森"
+        },
+        "eightydays": {
+          "title": "八十天环游地球",
+          "author": "儒勒·凡尔纳"
+        },
+        "italianjourney": {
+          "title": "意大利游记",
+          "author": "歌德"
+        },
+        "xiangxing": {
+          "title": "湘行散记",
+          "author": "沈从文"
+        },
+        "suiyuan": {
+          "title": "随园食单",
+          "author": "袁枚"
+        },
+        "physiologytaste": {
+          "title": "厨房里的哲学家",
+          "author": "布里亚-萨瓦兰"
+        },
+        "frenchcooking": {
+          "title": "掌握法式烹饪艺术",
+          "author": "茱莉亚·查尔德"
+        },
+        "beeton": {
+          "title": "比顿夫人的家务管理书",
+          "author": "伊莎贝拉·比顿"
+        },
+        "yinshan": {
+          "title": "饮膳正要",
+          "author": "忽思慧"
+        },
+        "teaclassic": {
+          "title": "茶经",
+          "author": "陆羽"
+        },
+        "qimin": {
+          "title": "齐民要术",
+          "author": "贾思勰"
+        },
+        "salt": {
+          "title": "盐：一部世界史",
+          "author": "马克·科尔兰斯基"
+        },
+        "brieftime": {
+          "title": "时间简史",
+          "author": "史蒂芬·霍金"
+        },
+        "tiangong": {
+          "title": "天工开物",
+          "author": "宋应星"
+        },
+        "mengxi": {
+          "title": "梦溪笔谈",
+          "author": "沈括"
+        },
+        "selfishgene": {
+          "title": "自私的基因",
+          "author": "理查德·道金斯"
+        },
+        "cosmos": {
+          "title": "宇宙",
+          "author": "卡尔·萨根"
+        },
+        "feynman": {
+          "title": "别闹了，费曼先生",
+          "author": "理查德·费曼"
+        },
+        "doublehelix": {
+          "title": "双螺旋",
+          "author": "詹姆斯·沃森"
+        },
+        "elements": {
+          "title": "几何原本",
+          "author": "欧几里得"
+        },
+        "redchamber": {
+          "title": "红楼梦",
+          "author": "曹雪芹"
+        },
+        "prideprejudice": {
+          "title": "傲慢与偏见",
+          "author": "简·奥斯汀"
+        },
+        "quixote": {
+          "title": "堂吉诃德",
+          "author": "塞万提斯"
+        },
+        "bordertown": {
+          "title": "边城",
+          "author": "沈从文"
+        },
+        "janeeyre": {
+          "title": "简·爱",
+          "author": "夏洛蒂·勃朗特"
+        },
+        "oldmansea": {
+          "title": "老人与海",
+          "author": "海明威"
+        },
+        "rickshaw": {
+          "title": "骆驼祥子",
+          "author": "老舍"
+        },
+        "olivertwist": {
+          "title": "雾都孤儿",
+          "author": "查尔斯·狄更斯"
+        },
+        "storyofart": {
+          "title": "艺术的故事",
+          "author": "贡布里希"
+        },
+        "mustardseed": {
+          "title": "芥子园画传",
+          "author": "王概"
+        },
+        "waysseeing": {
+          "title": "观看之道",
+          "author": "约翰·伯格"
+        },
+        "pathbeauty": {
+          "title": "美的历程",
+          "author": "李泽厚"
+        },
+        "vangogh": {
+          "title": "梵高书信集",
+          "author": "文森特·梵高"
+        },
+        "zhangwu": {
+          "title": "长物志",
+          "author": "文震亨"
+        },
+        "yuanye": {
+          "title": "园冶",
+          "author": "计成"
+        },
+        "vasari": {
+          "title": "艺苑名人传",
+          "author": "乔尔乔·瓦萨里"
+        },
+        "analects": {
+          "title": "论语",
+          "author": "孔子"
+        },
+        "daodejing": {
+          "title": "道德经",
+          "author": "老子"
+        },
+        "zhuangzi": {
+          "title": "庄子",
+          "author": "庄子"
+        },
+        "meditations": {
+          "title": "沉思录",
+          "author": "马可·奥勒留"
+        },
+        "republic": {
+          "title": "理想国",
+          "author": "柏拉图"
+        },
+        "montaigne": {
+          "title": "蒙田随笔",
+          "author": "蒙田"
+        },
+        "sophie": {
+          "title": "苏菲的世界",
+          "author": "乔斯坦·贾德"
+        },
+        "caigentan": {
+          "title": "菜根谭",
+          "author": "洪应明"
+        },
+        "littleprince": {
+          "title": "小王子",
+          "author": "圣埃克苏佩里"
+        },
+        "charlotte": {
+          "title": "夏洛的网",
+          "author": "E·B·怀特"
+        },
+        "willows": {
+          "title": "柳林风声",
+          "author": "肯尼斯·格雷厄姆"
+        },
+        "alice": {
+          "title": "爱丽丝漫游奇境",
+          "author": "刘易斯·卡罗尔"
+        },
+        "secretgarden": {
+          "title": "秘密花园",
+          "author": "弗朗西丝·霍奇森·伯内特"
+        },
+        "pooh": {
+          "title": "小熊维尼",
+          "author": "A·A·米尔恩"
+        },
+        "anne": {
+          "title": "绿山墙的安妮",
+          "author": "露西·莫德·蒙哥马利"
+        },
+        "scarecrow": {
+          "title": "稻草人",
+          "author": "叶圣陶"
+        }
+      }
+    },
+    "chronicle": {
+      "title": "小镇记事",
+      "intro": "店里见过的事都记在这儿，每件都写着是哪天来的。还没来的也留着位置，先空着。",
+      "parts": {
+        "year": "这一年",
+        "stories": "街坊的故事",
+        "staff": "店员的故事",
+        "grown": "长出来的东西",
+        "holidays": "节日",
+        "postcards": "明信片"
+      },
+      "hints": {
+        "year": "日历翻到新的月份，或者又做了十单，下一章就来。",
+        "stories": "街坊在街上讲自己的故事，店里的单做多了，就一章一章往下讲。",
+        "staff": "店员在店里讲自己的事，一起做的单够了就讲。",
+        "grown": "单做多了，店里和街上会慢慢长出东西。",
+        "holidays": "节日那天开着店，这儿就记一笔。",
+        "postcards": "明信片是朋友的店寄来的。在邮局打开一张，就一直留在这儿。"
+      },
+      "count": "{n} / {all}",
+      "blank": "还没有",
+      "postcard": "{name}寄来的，在{shop}",
+      "undated": "记事以前",
+      "prev": "上一页",
+      "next": "下一页",
+      "page": "{n} / {all}",
+      "street": {
+        "lamps": "路灯",
+        "bench": "长椅",
+        "flowers": "花坛",
+        "stall": "小摊",
+        "park": "小公园",
+        "fountain": "喷泉"
+      },
+      "holidays": {
+        "halloween": "万圣节",
+        "christmas": "圣诞节",
+        "new_year": "春节",
+        "lantern": "元宵节",
+        "dragon_boat": "端午节",
+        "mid_autumn": "中秋节"
+      }
     },
     "town": {
       "moving": "店搬到街上来了。点一下就跳过。",
       "moved": "{name}，东西都搬过来了，摆得和原来一样。",
-      "shops": { "cafe": "咖啡馆", "study": "书房", "print": "印刷铺", "studio": "画室", "workshop": "工坊", "bakery": "面包房", "post": "邮局" },
+      "shops": { "cafe": "咖啡馆", "study": "书房", "print": "印刷铺", "studio": "画室", "workshop": "工坊", "bakery": "面包房", "post": "邮局", "flowershop": "花店", "bookshop": "书店" },
       "calling": "{shop}有事要问你，点这里过去",
       "notes": {
         "cafe": "咖啡馆。",
@@ -1085,7 +1588,9 @@
         "studio": "画室还在装修，过些日子开张。",
         "workshop": "工坊还在装修，过些日子开张。",
         "bakery": "桂姨的面包房，今天的面包刚出炉。",
-        "post": "阿信的邮局。要寄什么，跟店里说一声就行。"
+        "post": "阿信的邮局。要寄什么，跟店里说一声就行。",
+        "flowershop": "芳姐的花店，门口摆着今天的花。",
+        "bookshop": "简伯的书店，旧书是一本本收来的。"
       }
     },
     "visit": {
@@ -1312,6 +1817,8 @@
       "postcardBig": "这个文件太大了，不是明信片，没有打开。",
       "postcardNotPostcard": "这不是小灯屋的明信片，没有打开。",
       "postcardBroken": "这张明信片坏了，打不开。",
+      "yearTitle": "这一年",
+      "yearText": "全镇一起修钟楼，每月一章。",
       "storiesTitle": "故事",
       "storiesText": "街坊和店员讲过的故事，都记在这里，点开能再看一遍。",
       "storyChapter": "第{n}章 · {title}",
@@ -1450,6 +1957,25 @@
       "bookPage": "绘本.html",
       "bookPng": "绘本封面.png",
       "bookPdf": "绘本.pdf",
+      "flowercardPage": "花卡.html",
+      "flowercardPng": "花卡.png",
+      "flowercardPdf": "花卡.pdf",
+      "booklist": "书单.docx",
+      "booklistPage": "书单.html",
+      "booklistPdf": "书单.pdf",
+      "bouquetsXlsx": "花束清单.xlsx",
+      "bouquetsPage": "花束清单.html",
+      "bouquetsPdf": "花束清单.pdf",
+      "decorPlan": "布置方案.docx",
+      "decorFloor": "平面图.html",
+      "decorFloorPng": "平面图.png",
+      "decorPdf": "平面图.pdf",
+      "bookclub": "读书会提纲.docx",
+      "bookclubPage": "读书会提纲.html",
+      "bookclubPdf": "读书会提纲.pdf",
+      "homelibraryXlsx": "藏书整理.xlsx",
+      "homelibraryPage": "藏书整理.html",
+      "homelibraryPdf": "藏书整理.pdf",
       "repairNotes": "repair.json",
       "repairSheet": "验货单.md",
       "toolScript": "小工具.ps1",
@@ -1638,7 +2164,7 @@
       "search": "找一件：名字、当时说的话或月份",
       "kindsLabel": "按种类看",
       "shopsLabel": "按店看",
-      "shops": { "home": "小灯屋", "print": "印刷铺", "studio": "画室", "workshop": "工坊", "bakery": "面包房", "post": "邮局" },
+      "shops": { "home": "小灯屋", "print": "印刷铺", "studio": "画室", "workshop": "工坊", "bakery": "面包房", "post": "邮局", "flowershop": "花店", "bookshop": "书店" },
       "all": "全部",
       "found": "找到 {n} 件",
       "noMatch": "没有对得上的。换个词、换个种类或者换间店试试。",
@@ -1670,7 +2196,13 @@
         "minigame": "小游戏",
         "comic": "四格漫画",
         "picturebook": "绘本",
-        "repair": "修代码"
+        "repair": "修代码",
+        "flowercard": "花卡",
+        "booklist": "书单",
+        "bouquets": "花束清单",
+        "decor": "布置方案",
+        "bookclub": "读书会提纲",
+        "homelibrary": "藏书整理"
       }
     },
     "mini": {
@@ -1917,6 +2449,34 @@
       "ui": {
         "access": {
           "hotspotCounter": "邮局柜台：递一张委托"
+        }
+      }
+    },
+    "flowershop": {
+      "zones": {
+        "counter": "花店柜台",
+        "board": "小盆栽架",
+        "shelf": "花台",
+        "table": "包花桌",
+        "corner": "花桶"
+      },
+      "ui": {
+        "access": {
+          "hotspotCounter": "花店柜台：递一张委托"
+        }
+      }
+    },
+    "bookshop": {
+      "zones": {
+        "counter": "书店柜台",
+        "board": "矮书架",
+        "shelf": "大书架",
+        "table": "看书的长桌",
+        "corner": "地球仪"
+      },
+      "ui": {
+        "access": {
+          "hotspotCounter": "书店柜台：递一张委托"
         }
       }
     }

@@ -1,6 +1,9 @@
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { grownBy, workIcon, type GrowthId, madeOf } from '../shared/growth';
+import { type BookId, withLoan, withReturn } from '../shared/books';
+import { withSale } from '../shared/flowers';
+import { holidayOn } from '../shared/holidays';
 import { localDay } from '../shared/localday';
 import { MAIN_FILES, shopOf } from '../shared/templates';
 import type { Shop } from '../shared/dispatch';
@@ -9,6 +12,7 @@ import { nextChapter, told } from '../shared/stories';
 import { bonds, worksBy } from '../shared/crew';
 import { RECALL_WORKS, recallOf } from '../shared/memories';
 import { nextStaffChapter, toldStaff, type StaffTeller } from '../shared/staffstories';
+import { nextYearChapter, toldYear } from '../shared/mainstory';
 import { roomGrown, streetGrown } from '../shared/towngrow';
 import { forgetAside, putAside } from './aside';
 import { addProjects, freeProjectId, projectIdFor, roundAgain, roundInfo } from './projects';
@@ -290,6 +294,59 @@ export class MemoryStore {
     return chapter;
   }
 
+  /**
+   * The year's story moved on a chapter (plan-2.0.md J7): the day and the works done are written down. Returns the
+   * chapter, or null when none was waiting today.
+   */
+  tellYear(now = new Date()): number | null {
+    const shop = this.shop();
+    if (!shop.town) return null;
+    const today = localDay(now);
+    const chapter = nextYearChapter(shop.town.year ?? [], shop.done, today);
+    if (chapter === null) return null;
+    shop.town.year = toldYear(shop.town.year ?? [], shop.done, today);
+    this.data.shop = shop;
+    this.save();
+    return chapter;
+  }
+
+  /** A neighbour bought the flowers in vase `slot` of the flower shop's stand (plan-2.0.md J12). */
+  sellFlower(slot: number, who: GuestId, now = new Date()): void {
+    const shop = this.shop();
+    if (!shop.town) return;
+    shop.town.flowers = withSale(shop.town.flowers ?? [], { day: localDay(now), slot, who });
+    this.data.shop = shop;
+    this.save();
+  }
+
+  /** A book from the bookshop taken home (plan-2.0.md J13); none while another is still out. */
+  borrowBook(book: BookId, now = new Date()): void {
+    const shop = this.shop();
+    if (!shop.town) return;
+    shop.town.loans = [...withLoan(shop.town.loans ?? [], book, localDay(now))];
+    this.data.shop = shop;
+    this.save();
+  }
+
+  /** Uncle Page has taken the borrowed book back (plan-2.0.md J13). */
+  returnBook(now = new Date()): void {
+    const shop = this.shop();
+    if (!shop.town) return;
+    shop.town.loans = withReturn(shop.town.loans ?? [], localDay(now));
+    this.data.shop = shop;
+    this.save();
+  }
+
+  /** The shop is open on a festival (plan-2.0.md J8): the first day of each is kept for the town's record. */
+  noteHoliday(now = new Date()): void {
+    const shop = this.shop();
+    const id = holidayOn(now);
+    if (!id || !shop.town || shop.town.holidays?.some((h) => h.id === id)) return;
+    shop.town.holidays = [...(shop.town.holidays ?? []), { id, date: localDay(now) }];
+    this.data.shop = shop;
+    this.save();
+  }
+
   /** The latest finished works, by title and day only, for Adeng to know when talking an order over (plan-1.9.md I5). */
   recentWorks(n = RECALL_WORKS): { title: string; date: string }[] {
     return this.data.commissions.filter((c) => c.result === 'done').slice(-n).reverse().map((c) => ({ title: c.title, date: c.date }));
@@ -300,7 +357,7 @@ export class MemoryStore {
     const works = [...this.data.commissions].reverse().filter((c) => c.result === 'done').map((c) => ({
       id: c.id, title: c.title, date: c.date, icon: workIcon(c.form), rounds: c.asks?.length ?? 0, hasMain: Boolean(c.main),
       page: Boolean(c.main && MAIN_FILES.page(c.main)), want: c.form?.want, project: c.project!,
-      shop: shopOf(c.form?.demo ? undefined : c.form?.template),
+      shop: shopOf(c.form?.demo ? undefined : c.form?.template), template: c.form?.demo ? undefined : c.form?.template,
     }));
     return { ...structuredClone(this.shop()), works, today: localDay(now), crew: worksBy(this.data.commissions), bonds: bonds(this.data.commissions), recall: recallOf(this.data.commissions) };
   }

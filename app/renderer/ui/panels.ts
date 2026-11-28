@@ -138,6 +138,18 @@ const STICKERS: Sticker[] = [
   { id: 'demo', label: T.demo, fill: U.demoFill },
   ...TEMPLATES.map((t) => ({ id: t.id, label: T[t.id], fill: T[`${t.id}Fill`], spec: t })),
 ];
+/**
+ * What the slip says for the kinds that start from something in the shop (plan-2.0.md J14): the next day for flowers,
+ * the book borrowed from the bookshop. Set each time before the form opens.
+ */
+export function setSlipFills(fills: Partial<Record<CommissionTemplate, string>>) {
+  for (const s of STICKERS) {
+    const f = s.id === 'demo' ? undefined : fills[s.id];
+    if (f) s.fill = f;
+  }
+}
+/** A kind's plain layout, named by the kind when it has its own word for it (`ui.layout.<id>Plain`), else the guide. */
+const plainOf = (kind?: string) => (U.layout as Record<string, string>)[`${kind}Plain`] ?? U.layout.plain;
 /** What a template says about the file, folder or photos it needs (`ui.templates.<id>Hint`). */
 const hintOf = (id: string) => (T as Record<string, string>)[`${id}Hint`];
 /** The blank in a template sentence (a Chinese or an English ellipsis), selected so typing replaces it. */
@@ -276,7 +288,7 @@ export function showCommissionForm(api: FormApi, budgetUsd = 0, handed: HandOver
       if (layout && !own.includes(layout)) layout = undefined;
       layoutRow.hidden = !own.length;
       layoutChips.replaceChildren(...[undefined, ...own].map((l) => {
-        const chip = el('button.layout-chip', { type: 'button', 'aria-pressed': String(layout === l), onclick: () => { layout = l; showLayouts(); } }, l ? U.layout[l] : U.layout.plain);
+        const chip = el('button.layout-chip', { type: 'button', 'aria-pressed': String(layout === l), onclick: () => { layout = l; showLayouts(); } }, l ? U.layout[l] : plainOf(chosen?.id));
         chip.classList.toggle('on', layout === l);
         return chip;
       }));
@@ -490,7 +502,7 @@ export function showCommissionForm(api: FormApi, budgetUsd = 0, handed: HandOver
         }
         case 'layout':
           body = [adengSays(H.layoutSay), answers(...[undefined, ...(templateOf(k!).layouts ?? [])].map((l) =>
-            answer(l ? U.layout[l] : U.layout.plain, () => { picks.layout = l; go('audience'); })))];
+            answer(l ? U.layout[l] : plainOf(k), () => { picks.layout = l; go('audience'); })))];
           break;
         case 'audience':
           body = [adengSays(H.audienceSay), answers(...AUDIENCES.map((a) => answer(H.audience[a], () => { picks.audience = a; go('ask'); })))];

@@ -4,6 +4,7 @@ import { basename, extname, join } from 'node:path';
 import { strings } from '../shared/i18n';
 import { MAIN_FILES, shopOf, template, type TemplateId } from '../shared/templates';
 import type { CommissionForm, ScriptCheck, ScriptRisk } from '../shared/types';
+import { now } from './clock';
 import { materialsSteps } from './materials';
 import { officeSafe } from './office/safe';
 
@@ -153,7 +154,7 @@ function templateSteps(form: CommissionForm): string[] {
   const source = form.source ?? '';
   const spec = template(form.template);
   const layout = form.layout && spec.layouts?.includes(form.layout) ? form.layout : undefined;
-  return spec.steps({ language: LANGUAGE, files: F, sourceName: basename(source), original: originalName(source), revised: revisedName(source), layout });
+  return spec.steps({ language: LANGUAGE, files: F, sourceName: basename(source), original: originalName(source), revised: revisedName(source), layout, today: localDay(now()) });
 }
 
 /**

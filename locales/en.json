@@ -24,6 +24,8 @@
     "xiaoding": "Tack",
     "guiyi": "Auntie Olive",
     "axin": "Pip",
+    "fangjie": "Fern",
+    "jianbo": "Uncle Page",
     "cat": "Chestnut"
   },
   "animals": {
@@ -47,7 +49,8 @@
     "bookkeeper": "Auntie Qin",
     "dad": "Duoduo's dad",
     "editor": "Xiaosu",
-    "mum": "Xiaoman's mum"
+    "mum": "Xiaoman's mum",
+    "bookseller": "Uncle Page"
   },
   "you": {
     "label": "You"
@@ -318,6 +321,30 @@
         "picturebook": [
           "Make a bedtime picture book for my son, who loves the moon.",
           "Make a bedtime picture book for my daughter, who loves rabbits."
+        ],
+        "flowercard": [
+          "Write a card to go with flowers for Mum's birthday.",
+          "Write a card to go with flowers to thank our neighbour."
+        ],
+        "booklist": [
+          "Make a book list for a child starting secondary school.",
+          "Make a book list on the history of cities."
+        ],
+        "bouquets": [
+          "A bouquet list for Mid-Autumn: five bouquets for the family.",
+          "Ten bouquets for the office party: make me a list."
+        ],
+        "decor": [
+          "My daughter turns five: decorate the living room.",
+          "A small wedding in the garden, about forty guests."
+        ],
+        "bookclub": [
+          "A guide for our book club on The Little Prince, eight of us.",
+          "Our group reads Border Town next month: write us a guide."
+        ],
+        "homelibrary": [
+          "The photos are of our living room shelves: list the books.",
+          "Here's my handwritten list of books: sort it into a table."
         ]
       },
       "firstLabel": "Handing in",
@@ -355,7 +382,12 @@
       "label": "Layout:",
       "plain": "Guide",
       "journal": "Journal",
-      "journalHint": "One A4 page, portrait: the route, a list for each day and a small map of the route drawn on it. Saved as a PDF to print and take along."
+      "journalHint": "One A4 page, portrait: the route, a list for each day and a small map of the route drawn on it. Saved as a PDF to print and take along.",
+      "birthday": "Birthday",
+      "birthdayHint": "Around the cake table, with low flowers to talk over and a corner for photos.",
+      "wedding": "Wedding",
+      "weddingHint": "The way in and the aisle, where the couple stand, flowers for each table, the bouquets and buttonholes, and what moves on to the meal.",
+      "decorPlain": "Other party"
     },
     "templates": {
       "label": "Pick one, or just write",
@@ -434,6 +466,26 @@
       "repair": "Fix code",
       "repairFill": "In this code repository, please fix: ...",
       "repairHint": "Lend the workshop a code repository. The fixer works on a new branch, and your own branches and anything online stay as they are. You get a review sheet: approve it and the branch stays for you to merge, or turn it down and the branch is deleted.",
+      "flowercard": "Flower card",
+      "flowercardFill": "Write a card to go with flowers for ..., saying: ...",
+      "flowercardHint": "The flower shop writes a small card to tuck in with a bouquet: one line, who it is for and who it is from, and a flower drawn on it. Your own words are used as written; if you give none, a line or two is written for you. You get a picture, and a PDF to print.",
+      "booklist": "Book list",
+      "booklistFill": "Make a book list for ..., who wants to read about ...",
+      "booklistHint": "The bookshop draws up a reading list: eight books unless you ask for more (fifteen at most), in a few groups, each with its author and one line on why. Only books that really exist, and every one is checked. You get a Word document and a PDF.",
+      "bouquets": "Bouquet list",
+      "bouquetsFill": "Make a bouquet list for ...: ... bouquets, for ...",
+      "bouquetsFillDay": "Make a bouquet list for {day}: ... bouquets, for ...",
+      "bouquetsHint": "The flower shop lists the bouquets for a festival or a gathering: who each is for, which flowers and how many stems, the colours and the wrapping, and a second sheet adding up the stems of each flower to order. It works from what is in season at the shop. No prices unless you give a budget. You get an Excel workbook and a PDF.",
+      "decor": "Decoration plan",
+      "decorFill": "Make a decoration plan for ...: at ..., about ... people",
+      "decorHint": "The flower shop plans the flowers and setting-up for a birthday, a wedding or another party: what to get and how many, what goes where, and what to set up when on the day, with a floor plan drawn from above. Sizes and numbers you don't give are left blank, never made up. You get a Word document, a floor plan picture and a PDF.",
+      "bookclub": "Book club guide",
+      "bookclubFill": "Write a book club guide for \"...\", about ... of us",
+      "bookclubFillBook": "Write a book club guide for \"{title}\", about ... of us",
+      "bookclubHint": "The bookshop writes a guide for one book club meeting: a few lines on the book, a plan for the meeting, eight to twelve questions from easy to deep, one thing to do together, and the questions that spoil the ending kept to the end. The title and author are checked, and nothing is quoted unless it is sure. You get a Word document and a PDF.",
+      "homelibrary": "Home library list",
+      "homelibraryFill": "Sort the books at home into a list: the photos and lists are in the materials",
+      "homelibraryHint": "Hand over photos of your shelves or a list of your books, and the bookshop sorts them into a table: title, author, kind, where each is and whether it's been read, with a count of each kind. Anything it can't read goes on a sheet to check, never guessed. You get an Excel workbook and a PDF.",
       "editHint": "Only a copy is edited; your file stays as it is. Text, web pages, Word, Excel, PowerPoint or PDF, up to 20 MB. A PDF comes back as a Word document.",
       "tidyHint": "The staff only see names, sizes and dates. They write you a plan and move nothing.",
       "needSource": "Choose the file or folder first.",
@@ -928,7 +980,8 @@
         "bookkeeper": "Just a minute. The shopping is in my basket.",
         "dad": "Just a minute. Duoduo is playing outside.",
         "editor": "Just a minute. This week's post isn't settled.",
-        "mum": "Just a minute. Xiaoman is still at nursery."
+        "mum": "Just a minute. Xiaoman is still at nursery.",
+        "bookseller": "Passing by. Just a look at your shelves."
       },
       "you": "Your commission is under way. Have a seat.",
       "grownMade": {
@@ -1071,12 +1124,462 @@
     },
     "stories": {
       "title": "{who} · Chapter {n} · {title}",
-      "heard": "Thank you"
+      "heard": "Thank you",
+      "year": "The year · Chapter {n} · {title}",
+      "line": "{who}: “{text}”"
+    },
+    "flowers": {
+      "title": "Today's flowers",
+      "intro": "What is in the vases this morning. Any vase whose flowers are over gets a fresh bunch every morning.",
+      "label": "Today's flowers",
+      "stages": {
+        "bud": "in bud",
+        "open": "open",
+        "wilting": "wilting"
+      },
+      "came": {
+        "today": "came in today",
+        "yesterday": "came in yesterday",
+        "ago": "came in {n} days ago"
+      },
+      "sold": "{who} took these",
+      "soldToday": "Sold today",
+      "empty": "Nobody has come in for flowers yet today.",
+      "bought": "{who}: {flower}",
+      "wall": "A flower card: {title}",
+      "days": {
+        "valentine": "Valentine's Day",
+        "halloween": "Halloween",
+        "christmas": "Christmas",
+        "new_year": "Spring Festival",
+        "lantern": "Lantern Festival",
+        "dragon_boat": "Dragon Boat Festival",
+        "mid_autumn": "Mid-Autumn Festival"
+      },
+      "names": {
+        "rose": "Roses",
+        "carnation": "Carnations",
+        "babysbreath": "Baby's breath",
+        "tulip": "Tulips",
+        "peony": "Peonies",
+        "freesia": "Freesias",
+        "cherry": "Cherry blossom",
+        "sunflower": "Sunflowers",
+        "lily": "Lilies",
+        "hydrangea": "Hydrangeas",
+        "lotus": "Lotus",
+        "chrysanthemum": "Chrysanthemums",
+        "cosmos": "Cosmos",
+        "dahlia": "Dahlias",
+        "osmanthus": "Osmanthus",
+        "plum": "Plum blossom",
+        "narcissus": "Narcissi",
+        "camellia": "Camellias",
+        "wintersweet": "Wintersweet"
+      }
+    },
+    "books": {
+      "title": "The catalogue",
+      "intro": "Uncle Page buys old books on each book list's subject, a cubby to a list. Take one home; he comes for it a week later.",
+      "empty": "The bookcase is still empty. Have a book list made and Uncle Page buys four old books on its subject.",
+      "cubby": "Cubby {n} · {topic}",
+      "from": "From the list \"{title}\", in on {day}",
+      "page": "{n} / {of}",
+      "prev": "Back",
+      "next": "Next",
+      "borrow": "Take it home",
+      "lent": "At home till {day}",
+      "busy": "\"{title}\" is still at home",
+      "read": "Read",
+      "home": "Borrowed: {title}",
+      "topics": {
+        "history": "History",
+        "nature": "Nature",
+        "poetry": "Poetry",
+        "travel": "Travel",
+        "food": "Food and drink",
+        "science": "Science",
+        "novels": "Novels",
+        "art": "Art",
+        "philosophy": "Philosophy",
+        "children": "For children"
+      },
+      "condition": [
+        "Nearly new",
+        "Spine a little loose",
+        "Inscribed on the flyleaf",
+        "Pencil notes in the margins"
+      ],
+      "titles": {
+        "shiji": {
+          "title": "Records of the Grand Historian",
+          "author": "Sima Qian"
+        },
+        "wanli1587": {
+          "title": "1587, a Year of No Significance",
+          "author": "Ray Huang"
+        },
+        "gibbon": {
+          "title": "The History of the Decline and Fall of the Roman Empire",
+          "author": "Edward Gibbon"
+        },
+        "herodotus": {
+          "title": "The Histories",
+          "author": "Herodotus"
+        },
+        "thucydides": {
+          "title": "History of the Peloponnesian War",
+          "author": "Thucydides"
+        },
+        "zizhi": {
+          "title": "Comprehensive Mirror in Aid of Governance",
+          "author": "Sima Guang"
+        },
+        "chrysanthemum": {
+          "title": "The Chrysanthemum and the Sword",
+          "author": "Ruth Benedict"
+        },
+        "glorydream": {
+          "title": "The Glory and the Dream",
+          "author": "William Manchester"
+        },
+        "walden": {
+          "title": "Walden",
+          "author": "Henry David Thoreau"
+        },
+        "silentspring": {
+          "title": "Silent Spring",
+          "author": "Rachel Carson"
+        },
+        "sandcounty": {
+          "title": "A Sand County Almanac",
+          "author": "Aldo Leopold"
+        },
+        "selborne": {
+          "title": "The Natural History of Selborne",
+          "author": "Gilbert White"
+        },
+        "origin": {
+          "title": "On the Origin of Species",
+          "author": "Charles Darwin"
+        },
+        "solomonring": {
+          "title": "King Solomon's Ring",
+          "author": "Konrad Lorenz"
+        },
+        "fabre": {
+          "title": "Fabre's Book of Insects",
+          "author": "Jean-Henri Fabre"
+        },
+        "seawind": {
+          "title": "Under the Sea-Wind",
+          "author": "Rachel Carson"
+        },
+        "tang300": {
+          "title": "Three Hundred Tang Poems",
+          "author": "Sun Zhu"
+        },
+        "songs": {
+          "title": "The Book of Songs",
+          "author": "Anonymous"
+        },
+        "straybirds": {
+          "title": "Stray Birds",
+          "author": "Rabindranath Tagore"
+        },
+        "leavesgrass": {
+          "title": "Leaves of Grass",
+          "author": "Walt Whitman"
+        },
+        "song300": {
+          "title": "Three Hundred Song Lyrics",
+          "author": "Zhu Zumou"
+        },
+        "renjian": {
+          "title": "Poetic Remarks in the Human World",
+          "author": "Wang Guowei"
+        },
+        "odyssey": {
+          "title": "The Odyssey",
+          "author": "Homer"
+        },
+        "rubaiyat": {
+          "title": "The Rubaiyat",
+          "author": "Omar Khayyam"
+        },
+        "xuxiake": {
+          "title": "The Travel Diaries of Xu Xiake",
+          "author": "Xu Xiake"
+        },
+        "marcopolo": {
+          "title": "The Travels of Marco Polo",
+          "author": "Marco Polo"
+        },
+        "xiyuji": {
+          "title": "Great Tang Records on the Western Regions",
+          "author": "Xuanzang"
+        },
+        "ontheroad": {
+          "title": "On the Road",
+          "author": "Jack Kerouac"
+        },
+        "donkey": {
+          "title": "Travels with a Donkey in the Cévennes",
+          "author": "Robert Louis Stevenson"
+        },
+        "eightydays": {
+          "title": "Around the World in Eighty Days",
+          "author": "Jules Verne"
+        },
+        "italianjourney": {
+          "title": "Italian Journey",
+          "author": "Johann Wolfgang von Goethe"
+        },
+        "xiangxing": {
+          "title": "Random Sketches on a Trip to Hunan",
+          "author": "Shen Congwen"
+        },
+        "suiyuan": {
+          "title": "Recipes from the Garden of Contentment",
+          "author": "Yuan Mei"
+        },
+        "physiologytaste": {
+          "title": "The Physiology of Taste",
+          "author": "Jean Anthelme Brillat-Savarin"
+        },
+        "frenchcooking": {
+          "title": "Mastering the Art of French Cooking",
+          "author": "Julia Child"
+        },
+        "beeton": {
+          "title": "Mrs Beeton's Book of Household Management",
+          "author": "Isabella Beeton"
+        },
+        "yinshan": {
+          "title": "Proper and Essential Things for the Emperor's Food and Drink",
+          "author": "Hu Sihui"
+        },
+        "teaclassic": {
+          "title": "The Classic of Tea",
+          "author": "Lu Yu"
+        },
+        "qimin": {
+          "title": "Essential Techniques for the Welfare of the People",
+          "author": "Jia Sixie"
+        },
+        "salt": {
+          "title": "Salt: A World History",
+          "author": "Mark Kurlansky"
+        },
+        "brieftime": {
+          "title": "A Brief History of Time",
+          "author": "Stephen Hawking"
+        },
+        "tiangong": {
+          "title": "The Exploitation of the Works of Nature",
+          "author": "Song Yingxing"
+        },
+        "mengxi": {
+          "title": "Dream Pool Essays",
+          "author": "Shen Kuo"
+        },
+        "selfishgene": {
+          "title": "The Selfish Gene",
+          "author": "Richard Dawkins"
+        },
+        "cosmos": {
+          "title": "Cosmos",
+          "author": "Carl Sagan"
+        },
+        "feynman": {
+          "title": "Surely You're Joking, Mr. Feynman!",
+          "author": "Richard Feynman"
+        },
+        "doublehelix": {
+          "title": "The Double Helix",
+          "author": "James D. Watson"
+        },
+        "elements": {
+          "title": "Elements",
+          "author": "Euclid"
+        },
+        "redchamber": {
+          "title": "Dream of the Red Chamber",
+          "author": "Cao Xueqin"
+        },
+        "prideprejudice": {
+          "title": "Pride and Prejudice",
+          "author": "Jane Austen"
+        },
+        "quixote": {
+          "title": "Don Quixote",
+          "author": "Miguel de Cervantes"
+        },
+        "bordertown": {
+          "title": "Border Town",
+          "author": "Shen Congwen"
+        },
+        "janeeyre": {
+          "title": "Jane Eyre",
+          "author": "Charlotte Brontë"
+        },
+        "oldmansea": {
+          "title": "The Old Man and the Sea",
+          "author": "Ernest Hemingway"
+        },
+        "rickshaw": {
+          "title": "Rickshaw Boy",
+          "author": "Lao She"
+        },
+        "olivertwist": {
+          "title": "Oliver Twist",
+          "author": "Charles Dickens"
+        },
+        "storyofart": {
+          "title": "The Story of Art",
+          "author": "E. H. Gombrich"
+        },
+        "mustardseed": {
+          "title": "The Mustard Seed Garden Manual of Painting",
+          "author": "Wang Gai"
+        },
+        "waysseeing": {
+          "title": "Ways of Seeing",
+          "author": "John Berger"
+        },
+        "pathbeauty": {
+          "title": "The Path of Beauty",
+          "author": "Li Zehou"
+        },
+        "vangogh": {
+          "title": "The Letters of Vincent van Gogh",
+          "author": "Vincent van Gogh"
+        },
+        "zhangwu": {
+          "title": "Treatise on Superfluous Things",
+          "author": "Wen Zhenheng"
+        },
+        "yuanye": {
+          "title": "The Craft of Gardens",
+          "author": "Ji Cheng"
+        },
+        "vasari": {
+          "title": "Lives of the Artists",
+          "author": "Giorgio Vasari"
+        },
+        "analects": {
+          "title": "The Analects",
+          "author": "Confucius"
+        },
+        "daodejing": {
+          "title": "Tao Te Ching",
+          "author": "Laozi"
+        },
+        "zhuangzi": {
+          "title": "Zhuangzi",
+          "author": "Zhuangzi"
+        },
+        "meditations": {
+          "title": "Meditations",
+          "author": "Marcus Aurelius"
+        },
+        "republic": {
+          "title": "The Republic",
+          "author": "Plato"
+        },
+        "montaigne": {
+          "title": "Essays",
+          "author": "Michel de Montaigne"
+        },
+        "sophie": {
+          "title": "Sophie's World",
+          "author": "Jostein Gaarder"
+        },
+        "caigentan": {
+          "title": "Vegetable Roots Discourse",
+          "author": "Hong Yingming"
+        },
+        "littleprince": {
+          "title": "The Little Prince",
+          "author": "Antoine de Saint-Exupéry"
+        },
+        "charlotte": {
+          "title": "Charlotte's Web",
+          "author": "E. B. White"
+        },
+        "willows": {
+          "title": "The Wind in the Willows",
+          "author": "Kenneth Grahame"
+        },
+        "alice": {
+          "title": "Alice's Adventures in Wonderland",
+          "author": "Lewis Carroll"
+        },
+        "secretgarden": {
+          "title": "The Secret Garden",
+          "author": "Frances Hodgson Burnett"
+        },
+        "pooh": {
+          "title": "Winnie-the-Pooh",
+          "author": "A. A. Milne"
+        },
+        "anne": {
+          "title": "Anne of Green Gables",
+          "author": "L. M. Montgomery"
+        },
+        "scarecrow": {
+          "title": "The Scarecrow",
+          "author": "Ye Shengtao"
+        }
+      }
+    },
+    "chronicle": {
+      "title": "The town’s record",
+      "intro": "Everything the shop has seen, each with the day it came. What hasn’t come yet keeps its place, blank.",
+      "parts": {
+        "year": "The year",
+        "stories": "Neighbours’ stories",
+        "staff": "The staff’s stories",
+        "grown": "What has grown",
+        "holidays": "Festivals",
+        "postcards": "Postcards"
+      },
+      "hints": {
+        "year": "A chapter comes with a new month, or after ten more commissions.",
+        "stories": "Neighbours tell their stories out on the street, a chapter at a time, as the shop does more.",
+        "staff": "The staff tell their own in their shops, once enough commissions have been done together.",
+        "grown": "Things grow in the shop and out on the street as commissions are done.",
+        "holidays": "Keep the shop open on a festival day and it is written down here.",
+        "postcards": "Postcards come from friends’ shops. Open one at the post office and it stays here for good."
+      },
+      "count": "{n} of {all}",
+      "blank": "Not yet",
+      "postcard": "From {name}, at {shop}",
+      "undated": "Before the record began",
+      "prev": "Back",
+      "next": "Next",
+      "page": "{n} / {all}",
+      "street": {
+        "lamps": "Street lamps",
+        "bench": "A bench",
+        "flowers": "Flower beds",
+        "stall": "A market stall",
+        "park": "A little park",
+        "fountain": "A fountain"
+      },
+      "holidays": {
+        "halloween": "Halloween",
+        "christmas": "Christmas",
+        "new_year": "Spring Festival",
+        "lantern": "Lantern Festival",
+        "dragon_boat": "Dragon Boat Festival",
+        "mid_autumn": "Mid-Autumn Festival"
+      }
     },
     "town": {
       "moving": "The shop is moving onto the street. Click to skip.",
       "moved": "All moved in, {name}. Everything is where it was.",
-      "shops": { "cafe": "the cafe", "study": "the study", "print": "the print shop", "studio": "the studio", "workshop": "the workshop", "bakery": "the bakery", "post": "the post office" },
+      "shops": { "cafe": "the cafe", "study": "the study", "print": "the print shop", "studio": "the studio", "workshop": "the workshop", "bakery": "the bakery", "post": "the post office", "flowershop": "the florist", "bookshop": "the bookshop" },
       "calling": "A question from {shop}. Click to go over",
       "notes": {
         "cafe": "The cafe.",
@@ -1085,7 +1588,9 @@
         "studio": "The studio is still being fitted out. It opens soon.",
         "workshop": "The workshop is still being fitted out. It opens soon.",
         "bakery": "Auntie Olive's bakery. Today's bread is just out of the oven.",
-        "post": "Pip's post office. Anything to send, just tell the shop."
+        "post": "Pip's post office. Anything to send, just tell the shop.",
+        "flowershop": "Fern's flower shop. Today's flowers are out front.",
+        "bookshop": "Uncle Page's bookshop. Every old book in it was bought one at a time."
       }
     },
     "visit": {
@@ -1312,6 +1817,8 @@
       "postcardBig": "That file is too big to be a postcard. It wasn't opened.",
       "postcardNotPostcard": "That isn't a Lamplight Nook postcard. It wasn't opened.",
       "postcardBroken": "This postcard is damaged and can't be opened.",
+      "yearTitle": "The year",
+      "yearText": "The town mending the clock tower together, a chapter a month.",
       "storiesTitle": "Stories",
       "storiesText": "The stories the neighbours and the staff have told, kept here to read again.",
       "storyChapter": "Chapter {n} · {title}",
@@ -1450,6 +1957,25 @@
       "bookPage": "picture-book.html",
       "bookPng": "picture-book-cover.png",
       "bookPdf": "picture-book.pdf",
+      "flowercardPage": "flower-card.html",
+      "flowercardPng": "flower-card.png",
+      "flowercardPdf": "flower-card.pdf",
+      "booklist": "book-list.docx",
+      "booklistPage": "book-list.html",
+      "booklistPdf": "book-list.pdf",
+      "bouquetsXlsx": "bouquet-list.xlsx",
+      "bouquetsPage": "bouquet-list.html",
+      "bouquetsPdf": "bouquet-list.pdf",
+      "decorPlan": "decoration-plan.docx",
+      "decorFloor": "floor-plan.html",
+      "decorFloorPng": "floor-plan.png",
+      "decorPdf": "floor-plan.pdf",
+      "bookclub": "book-club-guide.docx",
+      "bookclubPage": "book-club-guide.html",
+      "bookclubPdf": "book-club-guide.pdf",
+      "homelibraryXlsx": "home-library.xlsx",
+      "homelibraryPage": "home-library.html",
+      "homelibraryPdf": "home-library.pdf",
       "repairNotes": "repair.json",
       "repairSheet": "review-sheet.md",
       "toolScript": "tool.ps1",
@@ -1638,7 +2164,7 @@
       "search": "Find one: a name, what you asked, a month",
       "kindsLabel": "By kind",
       "shopsLabel": "By shop",
-      "shops": { "home": "Lamplight Nook", "print": "Print shop", "studio": "Studio", "workshop": "Workshop", "bakery": "Bakery", "post": "Post office" },
+      "shops": { "home": "Lamplight Nook", "print": "Print shop", "studio": "Studio", "workshop": "Workshop", "bakery": "Bakery", "post": "Post office", "flowershop": "Flower shop", "bookshop": "Bookshop" },
       "all": "All",
       "found": "{n} found",
       "noMatch": "Nothing matches. Try other words, another kind or another shop.",
@@ -1670,7 +2196,13 @@
         "minigame": "Small game",
         "comic": "Comic strip",
         "picturebook": "Picture book",
-        "repair": "Fix code"
+        "repair": "Fix code",
+        "flowercard": "Flower cards",
+        "booklist": "Book lists",
+        "bouquets": "Bouquet lists",
+        "decor": "Decoration plans",
+        "bookclub": "Book club guides",
+        "homelibrary": "Home libraries"
       }
     },
     "mini": {
@@ -1917,6 +2449,34 @@
       "ui": {
         "access": {
           "hotspotCounter": "Post office counter: hand in a commission"
+        }
+      }
+    },
+    "flowershop": {
+      "zones": {
+        "counter": "the flower counter",
+        "board": "the shelf of little pots",
+        "shelf": "the flower stand",
+        "table": "the bouquet table",
+        "corner": "the flower buckets"
+      },
+      "ui": {
+        "access": {
+          "hotspotCounter": "Flower counter: hand in a commission"
+        }
+      }
+    },
+    "bookshop": {
+      "zones": {
+        "counter": "the bookshop counter",
+        "board": "the low bookcase",
+        "shelf": "the tall bookcase",
+        "table": "the reading table",
+        "corner": "the globe"
+      },
+      "ui": {
+        "access": {
+          "hotspotCounter": "Bookshop counter: hand in a commission"
         }
       }
     }

@@ -1,3 +1,4 @@
+import type { TowerStage } from '../../shared/tower';
 import type { Made } from '../../shared/growth';
 import { TEMPLATES } from '../../shared/templates';
 import type { GuestId, Speaker } from '../../shared/types';
@@ -12,7 +13,7 @@ import type { Holiday, Season, Sky } from './weather';
  * the front door, stop by the counter for a few words (lines/chats.yaml, chats with `guest:`) and go
  * again; they leave at once when a commission comes in. Pure: the caller asks every few seconds.
  */
-export const GUEST_IDS: GuestId[] = ['baker', 'postman', 'mechanic', 'granny', 'student', 'cook', 'lodger', 'florist', 'organizer', 'pupil', 'bookkeeper', 'dad', 'editor', 'mum'];
+export const GUEST_IDS: GuestId[] = ['baker', 'postman', 'mechanic', 'granny', 'student', 'cook', 'lodger', 'florist', 'organizer', 'pupil', 'bookkeeper', 'dad', 'editor', 'mum', 'bookseller'];
 /** Old friends of the shop, who come from the start. */
 const OLD_FRIENDS: GuestId[] = ['baker', 'postman'];
 
@@ -87,11 +88,11 @@ export class VisitPlanner {
  */
 export function pickVisit(
   chats: Chat[], guest: GuestId, outside: { sky: Sky; holiday: Holiday | null; season: Season }, period: Period,
-  present: (who: Speaker) => boolean, used: Set<string>, shop: { made: Made; done: number; lastWork?: string }, rand: () => number = Math.random,
+  present: (who: Speaker) => boolean, used: Set<string>, shop: { made: Made; done: number; lastWork?: string; tower?: TowerStage }, rand: () => number = Math.random,
 ): Chat | null {
   const fits = chats.filter((c) => c.guest === guest && (!c.period || c.period === period)
     && (!c.sky || c.sky === outside.sky) && (!c.holiday || c.holiday === outside.holiday) && (!c.season || c.season === outside.season)
-    && (c.after === undefined || shop.done >= c.after)
+    && (c.after === undefined || shop.done >= c.after) && (!c.tower || c.tower === (shop.tower ?? 'stopped'))
     && (!c.made || !!shop.made[c.made]) && (!c.mentions || !!shop.lastWork)
     && c.turns.every((t) => t.speaker === guest || present(t.speaker)));
   if (!fits.length) return null;
