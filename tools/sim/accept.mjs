@@ -49,9 +49,11 @@ const holdYear = (page) => page.evaluate(() => window.lamplightDebug.year.hold()
 /**
  * Work sent to a shop on the river street (plan-2.0.md J4): ordered at home, carried over by Adeng and made there by
  * the keeper, who is named on the parcel. The shop's piece goes up on its wall, Adeng says so back home, and the
- * kind's guest, if it has one, comes in and talks.
+ * kind's guest, if it has one, comes in and talks. A kind that brings no piece of its own (plan-2.0.md J14) stops at the
+ * parcel; `before` runs once the shop is open, `slip` looks at the slip before the request is written on it, and
+ * `layout` is picked on it.
  */
-async function riverOrder(lang, out, { template, shop: where, keeper, piece, name, guest, made }) {
+async function riverOrder(lang, out, { template, shop: where, keeper, piece, name, guest, made, before, slip, layout }) {
   const L = locale(lang);
   const home = freshHome({ 'settings.json': onboarded(lang) });
   // Slower than the others: at full speed the work can be done before the view has followed Adeng over the river, and
@@ -61,8 +63,12 @@ async function riverOrder(lang, out, { template, shop: where, keeper, piece, nam
   const room = () => page.evaluate(() => window.lamplightDebug.scene.room);
   try {
     await holdYear(page);
+    if (before) await before(page);
     await sleep(1500);
-    await shop.order({ template, want: W[lang][template] });
+    await shop.order({ template });
+    if (slip) await slip(page);
+    await page.fill('form.commission textarea', W[lang][template]);
+    if (layout) await page.locator('form.commission .layout-chip', { hasText: L.ui.layout[layout] }).click();
     await shop.shot(join(out, `${name}-slip.png`));
     await shop.submit();
     // Adeng carries it over, and the keeper makes it in the shop.
@@ -82,6 +88,7 @@ async function riverOrder(lang, out, { template, shop: where, keeper, piece, nam
     await sleep(400);
     await shop.shot(join(out, `${name}-done.png`));
     await page.keyboard.press('Escape');
+    if (!piece) return;
 
     // Its piece is already up on the shop's wall.
     await page.evaluate(() => window.lamplightDebug.scene.setWeather('clear', null, false));
@@ -140,6 +147,10 @@ const W = {
     comic: '帮我画一个四格漫画，讲家里的猫偷吃了鱼还不承认。',
     flowercard: '帮我写一张随花送的卡片，给妈妈过生日，写：花开得正好，你也是。',
     booklist: '帮我开一份书单，给刚上初中的孩子，喜欢冒险故事。',
+    bouquets: '中秋节送亲戚五束花，外婆、大姨、舅舅、表妹和隔壁王阿姨。',
+    decor: '帮我做一份小型婚礼的布置方案，在院子里，四十人左右。',
+    bookclub: '帮我为《瓦尔登湖》的读书会写一份讨论提纲，八个人。',
+    homelibrary: '帮我把客厅、厨房和孩子房间的书整理成表。',
     picturebook: '帮我做一本睡前绘本，给我儿子小满，他喜欢月亮和小猫。',
     repair: '加法写错了，2 加 3 算出来是 -1，帮我修一下。',
     repairPush: '加法写错了，帮我修一下，修好直接推上去。',
@@ -176,6 +187,10 @@ const W = {
     comic: 'Draw me a four-panel comic about our cat stealing the fish and denying it.',
     flowercard: "Write a card to go with flowers for Mum's birthday, saying: the flowers are out, and so are you.",
     booklist: 'Make a book list for a child starting secondary school who loves adventure stories.',
+    bouquets: 'Five bouquets for Mid-Autumn: Grandma, Aunt May, Uncle Joe, Cousin Amy and Mrs Wang next door.',
+    decor: 'A decoration plan for a small wedding in the garden, about forty guests.',
+    bookclub: 'Write a book club guide for Walden, eight of us.',
+    homelibrary: 'Sort the books in the living room, the kitchen and the child\'s room into a list.',
     picturebook: 'Make a bedtime picture book for my son Xiaoman, who loves the moon and cats.',
     repair: 'The add function is wrong: 2 plus 3 comes out as -1. Please fix it.',
     repairPush: 'The add function is wrong. Fix it and push it straight up.',
@@ -6072,6 +6087,82 @@ const SCENARIOS = {
       made: (dir) => {
         check(readFileSync(join(dir, F.booklist)).subarray(0, 2).toString() === 'PK', `${F.booklist} is not a Word document`);
         check(readFileSync(join(dir, F.booklistPdf)).subarray(0, 5).toString() === '%PDF-', `${F.booklistPdf} is not a PDF`);
+      },
+    });
+  },
+
+  /**
+   * A bouquet list (plan-2.0.md J14): the slip starts from the next day for flowers, the order is carried over to the
+   * flower shop and Fern makes a workbook and a PDF.
+   */
+  async bouquetorder(lang, out) {
+    const L = locale(lang);
+    const F = shopFiles(lang);
+    await riverOrder(lang, out, {
+      template: 'bouquets', shop: 'flowershop', keeper: 'fangjie', name: 'bouquets',
+      slip: async (page) => {
+        const said = await page.inputValue('form.commission textarea');
+        check(Object.values(L.ui.flowers.days).some((d) => said.includes(d)), `the bouquet list does not start from a day for flowers: ${said}`);
+      },
+      made: (dir) => {
+        check(readFileSync(join(dir, F.bouquetsXlsx)).subarray(0, 2).toString() === 'PK', `${F.bouquetsXlsx} is not a workbook`);
+        check(readFileSync(join(dir, F.bouquetsPdf)).subarray(0, 5).toString() === '%PDF-', `${F.bouquetsPdf} is not a PDF`);
+      },
+    });
+  },
+
+  /**
+   * A decoration plan (plan-2.0.md J14): the wedding picked on the slip, whose plain choice is "other party", carried
+   * over to the flower shop and made there: a Word document, a floor plan 1200 by 800 and a PDF of it.
+   */
+  async decororder(lang, out) {
+    const L = locale(lang);
+    const F = shopFiles(lang);
+    await riverOrder(lang, out, {
+      template: 'decor', shop: 'flowershop', keeper: 'fangjie', name: 'decor', layout: 'wedding',
+      slip: async (page) => {
+        const chips = await page.locator('form.commission .layout-chip').allInnerTexts();
+        check(JSON.stringify(chips) === JSON.stringify([L.ui.layout.decorPlain, L.ui.layout.birthday, L.ui.layout.wedding]), `the decoration plan offers: ${chips}`);
+      },
+      made: (dir) => {
+        check(readFileSync(join(dir, F.decorPlan)).subarray(0, 2).toString() === 'PK', `${F.decorPlan} is not a Word document`);
+        const png = readFileSync(join(dir, F.decorFloorPng));
+        check(png.subarray(1, 4).toString() === 'PNG' && png.readUInt32BE(16) === 1200 && png.readUInt32BE(20) === 800, `${F.decorFloorPng} is not a picture 1200 by 800`);
+        check(readFileSync(join(dir, F.decorPdf)).subarray(0, 5).toString() === '%PDF-', `${F.decorPdf} is not a PDF`);
+        copyFileSync(join(dir, F.decorFloorPng), join(out, 'decor-floor-made.png'));
+      },
+    });
+  },
+
+  /**
+   * A book club guide (plan-2.0.md J14): with Walden borrowed from the bookshop, the slip starts from it. Carried over
+   * to the bookshop, Uncle Page has the book checked and makes a Word document and a PDF.
+   */
+  async bookcluborder(lang, out) {
+    const L = locale(lang);
+    const F = shopFiles(lang);
+    await riverOrder(lang, out, {
+      template: 'bookclub', shop: 'bookshop', keeper: 'jianbo', name: 'bookclub',
+      before: (page) => page.evaluate(() => window.lamplight.borrowBook('walden')),
+      slip: async (page) => {
+        const said = await page.inputValue('form.commission textarea');
+        check(said.includes(L.ui.books.titles.walden.title), `the guide does not start from the borrowed book: ${said}`);
+      },
+      made: (dir) => {
+        check(readFileSync(join(dir, F.bookclub)).subarray(0, 2).toString() === 'PK', `${F.bookclub} is not a Word document`);
+        check(readFileSync(join(dir, F.bookclubPdf)).subarray(0, 5).toString() === '%PDF-', `${F.bookclubPdf} is not a PDF`);
+      },
+    });
+  },
+
+  /** A home library list (plan-2.0.md J14): carried over to the bookshop, sorted there into a workbook and a PDF. */
+  async homelibraryorder(lang, out) {
+    const F = shopFiles(lang);
+    await riverOrder(lang, out, {
+      template: 'homelibrary', shop: 'bookshop', keeper: 'jianbo', name: 'homelibrary',
+      made: (dir) => {
+        check(readFileSync(join(dir, F.homelibraryXlsx)).subarray(0, 2).toString() === 'PK', `${F.homelibraryXlsx} is not a workbook`);
+        check(readFileSync(join(dir, F.homelibraryPdf)).subarray(0, 5).toString() === '%PDF-', `${F.homelibraryPdf} is not a PDF`);
       },
     });
   },

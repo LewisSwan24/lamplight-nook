@@ -329,6 +329,22 @@
         "booklist": [
           "Make a book list for a child starting secondary school.",
           "Make a book list on the history of cities."
+        ],
+        "bouquets": [
+          "A bouquet list for Mid-Autumn: five bouquets for the family.",
+          "Ten bouquets for the office party: make me a list."
+        ],
+        "decor": [
+          "My daughter turns five: decorate the living room.",
+          "A small wedding in the garden, about forty guests."
+        ],
+        "bookclub": [
+          "A guide for our book club on The Little Prince, eight of us.",
+          "Our group reads Border Town next month: write us a guide."
+        ],
+        "homelibrary": [
+          "The photos are of our living room shelves: list the books.",
+          "Here's my handwritten list of books: sort it into a table."
         ]
       },
       "firstLabel": "Handing in",
@@ -366,7 +382,12 @@
       "label": "Layout:",
       "plain": "Guide",
       "journal": "Journal",
-      "journalHint": "One A4 page, portrait: the route, a list for each day and a small map of the route drawn on it. Saved as a PDF to print and take along."
+      "journalHint": "One A4 page, portrait: the route, a list for each day and a small map of the route drawn on it. Saved as a PDF to print and take along.",
+      "birthday": "Birthday",
+      "birthdayHint": "Around the cake table, with low flowers to talk over and a corner for photos.",
+      "wedding": "Wedding",
+      "weddingHint": "The way in and the aisle, where the couple stand, flowers for each table, the bouquets and buttonholes, and what moves on to the meal.",
+      "decorPlain": "Other party"
     },
     "templates": {
       "label": "Pick one, or just write",
@@ -451,6 +472,20 @@
       "booklist": "Book list",
       "booklistFill": "Make a book list for ..., who wants to read about ...",
       "booklistHint": "The bookshop draws up a reading list: eight books unless you ask for more (fifteen at most), in a few groups, each with its author and one line on why. Only books that really exist, and every one is checked. You get a Word document and a PDF.",
+      "bouquets": "Bouquet list",
+      "bouquetsFill": "Make a bouquet list for ...: ... bouquets, for ...",
+      "bouquetsFillDay": "Make a bouquet list for {day}: ... bouquets, for ...",
+      "bouquetsHint": "The flower shop lists the bouquets for a festival or a gathering: who each is for, which flowers and how many stems, the colours and the wrapping, and a second sheet adding up the stems of each flower to order. It works from what is in season at the shop. No prices unless you give a budget. You get an Excel workbook and a PDF.",
+      "decor": "Decoration plan",
+      "decorFill": "Make a decoration plan for ...: at ..., about ... people",
+      "decorHint": "The flower shop plans the flowers and setting-up for a birthday, a wedding or another party: what to get and how many, what goes where, and what to set up when on the day, with a floor plan drawn from above. Sizes and numbers you don't give are left blank, never made up. You get a Word document, a floor plan picture and a PDF.",
+      "bookclub": "Book club guide",
+      "bookclubFill": "Write a book club guide for \"...\", about ... of us",
+      "bookclubFillBook": "Write a book club guide for \"{title}\", about ... of us",
+      "bookclubHint": "The bookshop writes a guide for one book club meeting: a few lines on the book, a plan for the meeting, eight to twelve questions from easy to deep, one thing to do together, and the questions that spoil the ending kept to the end. The title and author are checked, and nothing is quoted unless it is sure. You get a Word document and a PDF.",
+      "homelibrary": "Home library list",
+      "homelibraryFill": "Sort the books at home into a list: the photos and lists are in the materials",
+      "homelibraryHint": "Hand over photos of your shelves or a list of your books, and the bookshop sorts them into a table: title, author, kind, where each is and whether it's been read, with a count of each kind. Anything it can't read goes on a sheet to check, never guessed. You get an Excel workbook and a PDF.",
       "editHint": "Only a copy is edited; your file stays as it is. Text, web pages, Word, Excel, PowerPoint or PDF, up to 20 MB. A PDF comes back as a Word document.",
       "tidyHint": "The staff only see names, sizes and dates. They write you a plan and move nothing.",
       "needSource": "Choose the file or folder first.",
@@ -1112,6 +1147,15 @@
       "empty": "Nobody has come in for flowers yet today.",
       "bought": "{who}: {flower}",
       "wall": "A flower card: {title}",
+      "days": {
+        "valentine": "Valentine's Day",
+        "halloween": "Halloween",
+        "christmas": "Christmas",
+        "new_year": "Spring Festival",
+        "lantern": "Lantern Festival",
+        "dragon_boat": "Dragon Boat Festival",
+        "mid_autumn": "Mid-Autumn Festival"
+      },
       "names": {
         "rose": "Roses",
         "carnation": "Carnations",
@@ -1919,6 +1963,19 @@
       "booklist": "book-list.docx",
       "booklistPage": "book-list.html",
       "booklistPdf": "book-list.pdf",
+      "bouquetsXlsx": "bouquet-list.xlsx",
+      "bouquetsPage": "bouquet-list.html",
+      "bouquetsPdf": "bouquet-list.pdf",
+      "decorPlan": "decoration-plan.docx",
+      "decorFloor": "floor-plan.html",
+      "decorFloorPng": "floor-plan.png",
+      "decorPdf": "floor-plan.pdf",
+      "bookclub": "book-club-guide.docx",
+      "bookclubPage": "book-club-guide.html",
+      "bookclubPdf": "book-club-guide.pdf",
+      "homelibraryXlsx": "home-library.xlsx",
+      "homelibraryPage": "home-library.html",
+      "homelibraryPdf": "home-library.pdf",
       "repairNotes": "repair.json",
       "repairSheet": "review-sheet.md",
       "toolScript": "tool.ps1",
@@ -2141,7 +2198,11 @@
         "picturebook": "Picture book",
         "repair": "Fix code",
         "flowercard": "Flower cards",
-        "booklist": "Book lists"
+        "booklist": "Book lists",
+        "bouquets": "Bouquet lists",
+        "decor": "Decoration plans",
+        "bookclub": "Book club guides",
+        "homelibrary": "Home libraries"
       }
     },
     "mini": {

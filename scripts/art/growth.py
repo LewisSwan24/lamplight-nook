@@ -211,10 +211,16 @@ def pieces_by_id():
 # ledgerbook (a pie chart in cream, red and green, plan-1.8.md H5), minigame (a blue gamepad, plan-1.8.md H2),
 # comic (four panels, two by two, plan-1.8.md H3), picturebook (a closed book, a moon on its blue cover, plan-1.8.md H4),
 # repair (a dark screen on a stand with a green prompt and cursor, plan-1.8.md H9),
-# flowercard (a cream card with a red flower on a green stem, plan-2.0.md J4), booklist (a white list beside a blue book).
+# flowercard (a cream card with a red flower on a green stem, plan-2.0.md J4), booklist (a white list beside a blue book),
+# bouquets (red, gold and pink heads in a cream wrap), decor (a room from above: tables, flowers, a door at the foot),
+# bookclub (a speech bubble over three books), homelibrary (two shelves of coloured spines), all plan-2.0.md J14.
 ICONS = {
     'flowercard': ['yyyyyyyy', 'yyypyyyy', 'yyprpyyy', 'yyypgyyy', 'yyyggyyy', 'yyygyxxy', 'yyygyyyy', 'yyyyyyyy'],
     'booklist': ['wwwwwwww', 'wxxxxwuw', 'wwwwwwuw', 'wxxxwwuw', 'wwwwwwuw', 'wxxxxwww', 'wwwwwwww', 'wxxwwwww'],
+    'bouquets': ['.rr..pp.', '.rrGGpp.', '..gGGg..', '...gg...', '..yggy..', '..yyyy..', '...yy...', '...yy...'],
+    'decor': ['kkkkkkkk', 'kwwwwwwk', 'kwoowrwk', 'kwoowwwk', 'kwwwwwwk', 'kwrwoowk', 'kwwwoowk', 'kkk..kkk'],
+    'bookclub': ['..wwwww.', '..wxwxw.', '..wwwww.', '...w....', 'mm.uu.gg', 'mm.uu.gg', 'mm.uu.gg', 'mm.uu.gg'],
+    'homelibrary': ['kkkkkkkk', 'kmuGgrnk', 'kmuGgrnk', 'kkkkkkkk', 'kuogmrok', 'kuogmrok', 'kkkkkkkk', 'k......k'],
     'page': ['bbbbbbbb', 'byyyyyyb', 'byyssyyb', 'bygsssyb', 'bggggggb', 'bggggggb', 'bbbbbbbb', '........'],
     'research': ['.uuuuuu.', '.uwwwwuu', '.uuuuuuu', '.uyyyyuu', '.uuuuuuu', '.uuuuuuu', '.wwwwwwu', '.uuuuuu.'],
     'edit': ['........', 'ddddddd.', 'dwwwwwd.', 'ddwwwdd.', 'dwdrdwd.', 'dwwwwwd.', 'ddddddd.', '........'],
@@ -251,7 +257,7 @@ COLORS = {
     'c': (196, 226, 236, 255), 'a': (112, 172, 204, 255), 'f': (236, 116, 44, 255), 'h': (168, 120, 48, 255),
     'm': (150, 70, 96, 255), 'n': (138, 44, 36, 255), 'v': (54, 66, 58, 255),
 }
-ORDER = ['page', 'research', 'edit', 'tidy', 'demo', 'letter', 'sheet', 'plan', 'album', 'resume', 'notes', 'travel', 'tool', 'document', 'slides', 'chart', 'poster', 'menu', 'recipe', 'card', 'newsletter', 'flashcards', 'ledgerbook', 'minigame', 'comic', 'picturebook', 'repair', 'flowercard', 'booklist']
+ORDER = ['page', 'research', 'edit', 'tidy', 'demo', 'letter', 'sheet', 'plan', 'album', 'resume', 'notes', 'travel', 'tool', 'document', 'slides', 'chart', 'poster', 'menu', 'recipe', 'card', 'newsletter', 'flashcards', 'ledgerbook', 'minigame', 'comic', 'picturebook', 'repair', 'flowercard', 'booklist', 'bouquets', 'decor', 'bookclub', 'homelibrary']
 
 
 # What the three shops along the street gather, each counting its own work (road-to-1.4.md D5). All drawn by hand, all

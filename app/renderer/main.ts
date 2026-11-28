@@ -27,7 +27,7 @@ import { askerOf, dismissDecision, showDecision } from './ui/decision';
 import { showMeeting } from './ui/meeting';
 import { updateHotspots } from './ui/hotspots';
 import { formatUsd } from '../shared/money';
-import { answerFirst, boardSteps, budgetLine, clearWorkSigns, commissionFormOpen, renderBoard, setReplayBadge, showPlan, showActorCard, showCommissionForm, showResult, showResultPreview } from './ui/panels';
+import { answerFirst, boardSteps, budgetLine, clearWorkSigns, commissionFormOpen, renderBoard, setReplayBadge, setSlipFills, showPlan, showActorCard, showCommissionForm, showResult, showResultPreview } from './ui/panels';
 import { ACTIVE_FPS, applyFps, framesPerSecond, type Loop } from './game/pacer';
 import { closeRunning, hasFailureCard, onCapGo, refreshRunning, showFailure, showInterrupted, showPending, showRunning } from './ui/run';
 import { type ObjectId, objectReaction } from './game/objects';
@@ -37,6 +37,8 @@ import { bookName, pageOf, showCatalogue } from './ui/catalogue';
 import zhBookLoans from '../../lines/book-loans.yaml?raw';
 import enBookLoans from '../../lines/en/book-loans.yaml?raw';
 import { isDue, onLoan, shelfOf, type Cubby, type Loan } from '../shared/books';
+import { nextFlowerDay } from '../shared/holidays';
+import { slipFills } from '../shared/templates';
 import zhFlowerBuyers from '../../lines/flower-buyers.yaml?raw';
 import enFlowerBuyers from '../../lines/en/flower-buyers.yaml?raw';
 import { nextBuyer, shelfOn, soldOn, type FlowerSale } from '../shared/flowers';
@@ -1129,6 +1131,9 @@ async function newCommission(dropped: string[] = [], another = false) {
   if (notReady(env)) return showNotReady(window.lamplight, env, startTrial, () => void newCommission(dropped), () => { oldClaudeOk = true; void newCommission(dropped); });
   const handed = dropped.length ? await window.lamplight.handOver(dropped, []) : undefined;
   const settings = await window.lamplight.getSettings();
+  // The bouquet list starts from the next day for flowers, the book club guide from the book at home (plan-2.0.md J14).
+  await syncBooks();
+  setSlipFills(slipFills(strings, { day: nextFlowerDay(new Date(`${bookShop.day}T12:00`)), book: onLoan(bookShop.loans)?.book }));
   const form = await showCommissionForm(window.lamplight, settings.budgetUsd, handed, await window.lamplight.monthBudget(), settings.modelTier, settings.handInFirst);
   if (!form) return;
   append(`commission: ${form.want}${form.demo ? ' (demo)' : ''}`);
