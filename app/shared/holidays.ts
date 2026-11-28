@@ -57,3 +57,38 @@ export function holidayOn(date: Date): Holiday | null {
   if (moon >= -6 && moon <= 0) return 'mid_autumn';
   return null;
 }
+
+/**
+ * The days people buy flowers for (plan-2.0.md J14): Valentine's Day and the shop's festivals. The flower shop's bouquet
+ * list starts from the next one.
+ */
+export const FLOWER_DAYS = ['valentine', ...HOLIDAYS] as const;
+export type FlowerDay = (typeof FLOWER_DAYS)[number];
+
+/** The day itself in `year`, or null past the tables' years. */
+function flowerDayIn(day: FlowerDay, year: number): Date | null {
+  const at = (table: Record<number, [number, number]>, after = 0) => (table[year] ? new Date(year, table[year][0], table[year][1] + after) : null);
+  switch (day) {
+    case 'valentine': return new Date(year, 1, 14);
+    case 'halloween': return new Date(year, 9, 31);
+    case 'christmas': return new Date(year, 11, 25);
+    case 'new_year': return at(LUNAR_NEW_YEAR);
+    case 'lantern': return at(LUNAR_NEW_YEAR, LANTERN_AFTER);
+    case 'dragon_boat': return at(DRAGON_BOAT);
+    case 'mid_autumn': return at(MID_AUTUMN);
+  }
+}
+
+/** The nearest day for flowers from `date` on, today included. */
+export function nextFlowerDay(date: Date): FlowerDay {
+  let best: { day: FlowerDay; in: number } | null = null;
+  for (const year of [date.getFullYear(), date.getFullYear() + 1]) {
+    for (const day of FLOWER_DAYS) {
+      const when = flowerDayIn(day, year);
+      if (!when) continue;
+      const away = daysBetween(when, date);
+      if (away >= 0 && (!best || away < best.in)) best = { day, in: away };
+    }
+  }
+  return best?.day ?? 'valentine';
+}

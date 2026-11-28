@@ -329,6 +329,22 @@
         "booklist": [
           "开一份书单，给刚上初中的孩子。",
           "开一份讲城市历史的书单。"
+        ],
+        "bouquets": [
+          "帮我列一份中秋节送亲戚的花束清单，要五束。",
+          "公司年会要十束花，帮我列个清单。"
+        ],
+        "decor": [
+          "女儿五岁生日，在家里客厅布置一下。",
+          "帮我做一份小型婚礼的布置方案，四十人左右，在院子里。"
+        ],
+        "bookclub": [
+          "帮我为《小王子》的读书会写一份讨论提纲，八个人。",
+          "社区读书会下个月读《边城》，帮我写一份提纲。"
+        ],
+        "homelibrary": [
+          "照片里是我家客厅的书架，帮我整理成表。",
+          "这是我手写的书目，帮我分好类整理成表。"
         ]
       },
       "firstLabel": "递单",
@@ -366,7 +382,12 @@
       "label": "版式：",
       "plain": "攻略",
       "journal": "手账",
-      "journalHint": "一页 A4 竖排的手账：路线、每天的清单，加一张画出来的路线小图。存成 PDF，打印出来带着走。"
+      "journalHint": "一页 A4 竖排的手账：路线、每天的清单，加一张画出来的路线小图。存成 PDF，打印出来带着走。",
+      "birthday": "生日",
+      "birthdayHint": "围着蛋糕桌布置，花放得低一点，好隔着说话，留一个拍照的角落。",
+      "wedding": "婚礼",
+      "weddingHint": "进门、走道到新人站的地方，每张桌上的花，手捧花和胸花，仪式完了哪些能搬去宴席。",
+      "decorPlain": "其他聚会"
     },
     "templates": {
       "label": "挑一种，或者直接写",
@@ -451,6 +472,20 @@
       "booklist": "开书单",
       "booklistFill": "帮我开一份书单，给……，想读……方面的书",
       "booklistHint": "书店开一份书单：默认 8 本，最多 15 本，分成几组，每本写上作者和一句推荐的理由。只列真有的书，每本都查过。交回一份 Word 文档和一份 PDF。",
+      "bouquets": "花束清单",
+      "bouquetsFill": "帮我列一份花束清单：……，要……束，送给……",
+      "bouquetsFillDay": "帮我列一份{day}的花束清单：要……束，送给……",
+      "bouquetsHint": "花店把一个节日或一场聚会要的几束花排成清单：每束送给谁、用什么花、几枝、什么颜色、怎么包，第二张表把每种花要几枝加起来，好去订。优先用店里当季的花。没给预算就不提价钱。交回一份 Excel 和一份 PDF。",
+      "decor": "布置方案",
+      "decorFill": "帮我做一份……的布置方案：在……，大概……人",
+      "decorHint": "花店给生日、婚礼或别的聚会出布置方案：要准备的东西和数量、什么放在哪儿、当天几点布置什么，另画一张俯视的平面图。不知道的尺寸和人数留空，不编。交回一份 Word、一张平面图和一份 PDF。",
+      "bookclub": "读书会提纲",
+      "bookclubFill": "帮我为《……》的读书会写一份讨论提纲，大概……人",
+      "bookclubFillBook": "帮我为《{title}》的读书会写一份讨论提纲，大概……人",
+      "bookclubHint": "书店给一本书的读书会写提纲：书的简介、一场怎么安排、八到十二个由浅到深的讨论题、一个小活动，会剧透的题放在最后。书名和作者都查过，引文没把握就转述。交回一份 Word 和一份 PDF。",
+      "homelibrary": "藏书整理",
+      "homelibraryFill": "帮我把家里的书整理成表，照片和书目放在材料里",
+      "homelibraryHint": "把家里书架的照片或者一份书目交过来，书店整理成表：每本的书名、作者、类别、放在哪儿、读过没有，再按类别数一数。看不清的书不猜，另放一张“待核对”。交回一份 Excel 和一份 PDF。",
       "editHint": "只会改一份复制件，你的原文件不会被动。文本、网页、Word、Excel、PPT 和 PDF 都行，20MB 以内。PDF 改好以后是一份 Word。",
       "tidyHint": "店员们只看文件名、大小和日期，写一份整理方案给你，不会移动任何东西。",
       "needSource": "先选一下要处理的文件或文件夹。",
@@ -1112,6 +1147,15 @@
       "empty": "今天还没人来买花。",
       "bought": "{who}：{flower}",
       "wall": "花卡：{title}",
+      "days": {
+        "valentine": "情人节",
+        "halloween": "万圣节",
+        "christmas": "圣诞节",
+        "new_year": "春节",
+        "lantern": "元宵节",
+        "dragon_boat": "端午节",
+        "mid_autumn": "中秋节"
+      },
       "names": {
         "rose": "玫瑰",
         "carnation": "康乃馨",
@@ -1919,6 +1963,19 @@
       "booklist": "书单.docx",
       "booklistPage": "书单.html",
       "booklistPdf": "书单.pdf",
+      "bouquetsXlsx": "花束清单.xlsx",
+      "bouquetsPage": "花束清单.html",
+      "bouquetsPdf": "花束清单.pdf",
+      "decorPlan": "布置方案.docx",
+      "decorFloor": "平面图.html",
+      "decorFloorPng": "平面图.png",
+      "decorPdf": "平面图.pdf",
+      "bookclub": "读书会提纲.docx",
+      "bookclubPage": "读书会提纲.html",
+      "bookclubPdf": "读书会提纲.pdf",
+      "homelibraryXlsx": "藏书整理.xlsx",
+      "homelibraryPage": "藏书整理.html",
+      "homelibraryPdf": "藏书整理.pdf",
       "repairNotes": "repair.json",
       "repairSheet": "验货单.md",
       "toolScript": "小工具.ps1",
@@ -2141,7 +2198,11 @@
         "picturebook": "绘本",
         "repair": "修代码",
         "flowercard": "花卡",
-        "booklist": "书单"
+        "booklist": "书单",
+        "bouquets": "花束清单",
+        "decor": "布置方案",
+        "bookclub": "读书会提纲",
+        "homelibrary": "藏书整理"
       }
     },
     "mini": {

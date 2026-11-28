@@ -5231,6 +5231,10 @@ exports[`what each kind of work brings to the shop > growth pieces, shelf icons 
     "repair",
     "flowercard",
     "booklist",
+    "bouquets",
+    "decor",
+    "bookclub",
+    "homelibrary",
   ],
   "one": {
     "album": [
@@ -5243,12 +5247,26 @@ exports[`what each kind of work brings to the shop > growth pieces, shelf icons 
         "granny",
       ],
     ],
+    "bookclub": [
+      [],
+      [
+        "baker",
+        "postman",
+      ],
+    ],
     "booklist": [
       [],
       [
         "baker",
         "postman",
         "bookseller",
+      ],
+    ],
+    "bouquets": [
+      [],
+      [
+        "baker",
+        "postman",
       ],
     ],
     "card": [
@@ -5274,6 +5292,13 @@ exports[`what each kind of work brings to the shop > growth pieces, shelf icons 
         "baker",
         "postman",
         "editor",
+      ],
+    ],
+    "decor": [
+      [],
+      [
+        "baker",
+        "postman",
       ],
     ],
     "demo": [
@@ -5308,6 +5333,13 @@ exports[`what each kind of work brings to the shop > growth pieces, shelf icons 
       ],
     ],
     "flowercard": [
+      [],
+      [
+        "baker",
+        "postman",
+      ],
+    ],
+    "homelibrary": [
       [],
       [
         "baker",

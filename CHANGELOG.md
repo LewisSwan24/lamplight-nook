@@ -23,6 +23,13 @@
   carries the order over the river, and the shop borrows what it lacks from the others, as the bakery and the post
   office do. Both shops now gather pieces as their work goes on (seedlings, a watering can, a hanging basket; a
   framed price list, a plaster bust, the library ladder), and the first book list brings Uncle Page by to visit.
+- **Four more kinds of work on the river street.** Fern draws up a bouquet list for a festival or a gathering, one
+  bouquet to a row and the stems to order added up, from what is in season at the shop that day, as an Excel
+  workbook and a PDF; and a decoration plan for a birthday, a wedding or another party, with what to get, where it
+  goes and when to set it up, a floor plan drawn from above, and a PDF. Uncle Page writes a book club guide for one
+  book, with the questions that spoil the ending kept to the end, as a Word document and a PDF; and sorts the books
+  on your shelves, from photos or a list, into a workbook and a PDF, keeping the ones he can't read apart. The slip
+  starts a bouquet list from the next day for flowers, and a book club guide from the book you have borrowed.
 - **Life on the river.** The river in front of the river street follows the weather: rings spread on it in the
   rain, it freezes over in a winter's snow, and the sun glints on it on a fine day. Two ducks paddle to and fro and
   a little rowing boat goes by now and then, but nothing is out on the ice, and the ducks sleep at night. At the

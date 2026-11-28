@@ -95,6 +95,47 @@ const T = {
     flowercard: ['问清送给谁、谁送的', '挑一朵花，写上话', '画好，存成图片和 PDF', '请老石核对名字'],
     flowercardDone: '花卡写好了：一张卡片大小的图片，另存了一份 PDF 方便打印。名字照你给的写，没给的留在方括号里。',
     flowercardWords: { to: '给 [名字]', line: '生日快乐，花开得正好。', from: '[你的名字] 送' },
+    // The river street's next four (plan-2.0.md J14).
+    bouquets: ['问清什么日子、送给谁', '看看店里当季的花', '一束一行排进表里', '加总每种花几枝，另存一份 PDF', '请老石核对数目'],
+    bouquetsDone: '花束清单排好了：五束花一束一行，第二张表加总了每种花要几枝。一份 Excel，另存了一份 PDF。没给预算，没写价钱。',
+    bouquetsWords: {
+      title: '花束清单', sheets: ['花束', '要订的花'],
+      head: ['送给', '主花', '配花和绿叶', '颜色', '包装', '大小'], head2: ['花', '枝数'],
+      rows: [['外婆', '康乃馨 7 枝', '满天星、尤加利', '粉', '牛皮纸', '中'], ['大姨', '百合 3 枝', '尤加利', '白', '牛皮纸', '中'], ['舅舅', '向日葵 3 枝', '尤加利', '黄', '牛皮纸', '小'], ['表妹', '玫瑰 5 枝', '满天星', '红', '白纱', '小'], ['王阿姨', '菊花 5 枝', '尤加利', '黄白', '牛皮纸', '小']],
+      totals: [['康乃馨', 7], ['百合', 3], ['向日葵', 3], ['玫瑰', 5], ['菊花', 5], ['满天星', 4], ['尤加利', 8]],
+    },
+    decor: ['问清什么场合、在哪儿、几个人', '列要准备的东西', '排当天的时间', '画平面图，存成图片和 PDF', '请老石核对数目'],
+    decorDone: '布置方案做好了：要准备的、放在哪儿、当天几点做什么都在 Word 里，平面图存成了图片，另有一份 PDF。没说的尺寸留在方括号里。',
+    decorWords: {
+      title: '布置方案',
+      parts: [
+        { h: '要准备的', items: ['主桌花 1 盆：玫瑰 12 枝、尤加利 6 枝', '客桌花 [桌数] 盆：每盆康乃馨 5 枝', '花门 1 个：满天星 30 枝、白纱 5 米', '蜡烛 10 支，玻璃杯装'] },
+        { h: '放在哪儿', items: ['进门左手边立花门，拍照用。', '主桌放在最里面，花放低，不挡人说话。', '客桌每张中间一盆，蜡烛围一圈。'] },
+        { h: '当天的时间', items: ['上午 10:00 到场，量一下屋子：[长] 米 × [宽] 米。', '10:30 搭花门。', '11:30 摆桌花和蜡烛。', '结束后花分给客人带走。'] },
+      ],
+      plan: { door: '门', arch: '花门', main: '主桌', table: '客桌' },
+    },
+    bookclub: ['问清读哪本书、几个人', '请资料员查书', '排一场的时间', '由浅到深写讨论题，剧透的放最后', '排成文档，另存一份 PDF'],
+    bookclubDone: '读书会提纲写好了：一场 75 分钟，十个讨论题分三组，剧透的两个放在最后。一份 Word 文档，另存了一份 PDF。',
+    bookclubWords: {
+      title: '《小王子》读书会',
+      about: '《小王子》，圣埃克苏佩里，1943 年。一个飞行员在沙漠里遇见从小星球来的孩子。',
+      parts: [
+        { h: '一场怎么安排', items: ['0–10 分钟：各自说一句读完的感受。', '10–55 分钟：讨论题。', '55–70 分钟：小活动。', '70–75 分钟：定下次读什么。'] },
+        { h: '先聊开', items: ['你最喜欢哪一个星球？', '开头那幅“帽子”的画，你第一眼看成了什么？', '书里的大人有什么共同点？'] },
+        { h: '往深里聊', items: ['狐狸说的“驯服”是什么意思？', '玫瑰为什么让小王子又爱又烦？', '你身边有没有“只看数字”的大人？', '这本书是写给孩子的吗？', '你会推荐给谁读？'] },
+        { h: '小活动', items: ['每人画一颗自己的小星球，上面放一样最重要的东西。'] },
+        { h: '剧透：读完再看', items: ['结尾小王子去了哪里？', '飞行员为什么让读者看到他就写信？'] },
+      ],
+    },
+    homelibrary: ['看交过来的照片和书目', '一本一本认书名和作者', '分好类排进表里', '看不清的放进待核对', '另存一份 PDF'],
+    homelibraryDone: '藏书整理好了：十本书分成四类，一本一行，第二张表按类别数了。两本看不清，放在“待核对”里。一份 Excel，另存了一份 PDF。',
+    homelibraryWords: {
+      title: '藏书整理', sheets: ['藏书', '按类别', '待核对'],
+      head: ['书名', '作者', '类别', '放在哪儿', '读过'], head2: ['类别', '本数'], head3: ['照片', '在哪儿', '看到的'],
+      rows: [['红楼梦', '曹雪芹', '小说', '客厅书架第二层', '读过'], ['边城', '沈从文', '小说', '客厅书架第二层', '读过'], ['活着', '余华', '小说', '客厅书架第二层', ''], ['万历十五年', '黄仁宇', '历史', '客厅书架第三层', '读过'], ['人类简史', '尤瓦尔·赫拉利', '历史', '客厅书架第三层', ''], ['中国通史', '吕思勉', '历史', '客厅书架第三层', ''], ['随园食单', '袁枚', '做饭', '厨房', ''], ['家常菜谱', '[作者看不清]', '做饭', '厨房', ''], ['小王子', '圣埃克苏佩里', '童书', '孩子房间', '读过'], ['夏洛的网', 'E. B. 怀特', '童书', '孩子房间', '读过']],
+      check: [['照片 2', '第三层右边', '书脊反光，看不清'], ['照片 3', '最下层', '只露出半个书名“…记”']],
+    },
     booklist: ['问清给谁、想读什么', '挑书，每本都查一遍', '分组写推荐的理由', '排成文档，另存一份 PDF', '请老石核对书名'],
     booklistDone: '书单开好了：八本书分成三组，每本写了作者、年份和一句推荐。一份 Word 文档，另存了一份 PDF。',
     booklistWords: {
@@ -224,6 +265,47 @@ const T = {
     flowercard: ['Ask who it is for and who sends it', 'Pick a flower, write the words', 'Draw it, save the picture and a PDF', 'Ask Flint to check the names'],
     flowercardDone: 'The flower card is ready: a card-sized picture, and a PDF of it to print. Names are as you gave them; a missing one is left in square brackets.',
     flowercardWords: { to: 'To [name]', line: 'Many happy returns. The flowers are just right.', from: 'From [your name]' },
+    // The river street's next four (plan-2.0.md J14).
+    bouquets: ['Ask what day it is for and who for', 'See what the shop has in season', 'One row for each bouquet', 'Add up the stems, save a PDF', 'Ask Flint to check the numbers'],
+    bouquetsDone: 'The bouquet list is ready: five bouquets, one to a row, and a second sheet adding up the stems of each flower. An Excel workbook, and a PDF. No budget was given, so no prices.',
+    bouquetsWords: {
+      title: 'Bouquet list', sheets: ['Bouquets', 'To order'],
+      head: ['For', 'Main flowers', 'Filler and greenery', 'Colours', 'Wrapping', 'Size'], head2: ['Flower', 'Stems'],
+      rows: [['Grandma', 'Carnations, 7', "Baby's breath, eucalyptus", 'Pink', 'Brown paper', 'Medium'], ['Aunt May', 'Lilies, 3', 'Eucalyptus', 'White', 'Brown paper', 'Medium'], ['Uncle Joe', 'Sunflowers, 3', 'Eucalyptus', 'Yellow', 'Brown paper', 'Small'], ['Cousin Amy', 'Roses, 5', "Baby's breath", 'Red', 'White tulle', 'Small'], ['Mrs Wang next door', 'Chrysanthemums, 5', 'Eucalyptus', 'Yellow and white', 'Brown paper', 'Small']],
+      totals: [['Carnations', 7], ['Lilies', 3], ['Sunflowers', 3], ['Roses', 5], ['Chrysanthemums', 5], ["Baby's breath", 4], ['Eucalyptus', 8]],
+    },
+    decor: ['Ask what for, where, and how many', 'List what to get', 'Plan the day', 'Draw the floor plan, save a picture and a PDF', 'Ask Flint to check the numbers'],
+    decorDone: 'The decoration plan is ready: what to get, where it goes and what to do when on the day are in the Word document, with the floor plan as a picture and a PDF. Sizes you didn\'t give are left in square brackets.',
+    decorWords: {
+      title: 'Decoration plan',
+      parts: [
+        { h: 'What to get', items: ['Top table: 1 arrangement, 12 roses and 6 eucalyptus', 'Guest tables: [number] arrangements, 5 carnations each', "Arch: 1, with 30 stems of baby's breath and 5 m of white tulle", '10 candles in glass holders'] },
+        { h: 'Where it goes', items: ['The arch by the door on the left, for photos.', 'The top table at the far end, flowers kept low so people can talk over them.', 'One arrangement in the middle of each guest table, candles round it.'] },
+        { h: 'On the day', items: ['10:00 arrive and measure the room: [length] m by [width] m.', '10:30 put up the arch.', '11:30 set out the table flowers and candles.', 'After: the guests take the flowers home.'] },
+      ],
+      plan: { door: 'Door', arch: 'Arch', main: 'Top table', table: 'Table' },
+    },
+    bookclub: ['Ask which book and how many', 'Ask the researcher to check the book', 'Plan the meeting', 'Write the questions, spoilers last', 'Lay it out as a document, save a PDF'],
+    bookclubDone: 'The book club guide is ready: a 75-minute meeting, ten questions in three groups, the two spoilers kept to the end. A Word document, and a PDF.',
+    bookclubWords: {
+      title: 'The Little Prince: book club',
+      about: 'The Little Prince, Antoine de Saint-Exupéry, 1943. A pilot down in the desert meets a boy from a very small planet.',
+      parts: [
+        { h: 'The meeting', items: ['0–10 min: one line each on how it felt to read.', '10–55 min: the questions.', '55–70 min: something to do together.', '70–75 min: pick the next book.'] },
+        { h: 'To start', items: ['Which planet did you like best?', 'What did you first see in the drawing of the "hat"?', 'What do the grown-ups in the book have in common?'] },
+        { h: 'Going deeper', items: ['What does the fox mean by "tame"?', 'Why does the rose both please and annoy the prince?', 'Do you know any grown-ups who only care about numbers?', 'Is this a book for children?', 'Who would you give it to?'] },
+        { h: 'Something to do', items: ['Everyone draws a small planet of their own, with the one thing that matters most on it.'] },
+        { h: 'Spoilers: after you finish', items: ['Where does the little prince go at the end?', 'Why does the pilot ask readers to write to him?'] },
+      ],
+    },
+    homelibrary: ['Look at the photos and lists', 'Read each title and author', 'Sort them into kinds', 'Put what can\'t be read on a sheet to check', 'Save a PDF'],
+    homelibraryDone: 'The home library list is ready: ten books in four kinds, one to a row, with a count of each kind. Two couldn\'t be read and are on the "To check" sheet. An Excel workbook, and a PDF.',
+    homelibraryWords: {
+      title: 'Home library', sheets: ['Books', 'By kind', 'To check'],
+      head: ['Title', 'Author', 'Kind', 'Where', 'Read'], head2: ['Kind', 'Books'], head3: ['Photo', 'Where', 'What shows'],
+      rows: [['Middlemarch', 'George Eliot', 'Novel', 'Living room, shelf 2', 'Yes'], ['Persuasion', 'Jane Austen', 'Novel', 'Living room, shelf 2', 'Yes'], ['Stoner', 'John Williams', 'Novel', 'Living room, shelf 2', ''], ['The Guns of August', 'Barbara Tuchman', 'History', 'Living room, shelf 3', 'Yes'], ['Sapiens', 'Yuval Noah Harari', 'History', 'Living room, shelf 3', ''], ['SPQR', 'Mary Beard', 'History', 'Living room, shelf 3', ''], ['Salt, Fat, Acid, Heat', 'Samin Nosrat', 'Cookery', 'Kitchen', ''], ['Family Cooking', '[author not readable]', 'Cookery', 'Kitchen', ''], ['The Little Prince', 'Antoine de Saint-Exupéry', "Children's", "Child's room", 'Yes'], ["Charlotte's Web", 'E. B. White', "Children's", "Child's room", 'Yes']],
+      check: [['Photo 2', 'Shelf 3, right', 'Spine catches the light'], ['Photo 3', 'Bottom shelf', 'Only half a title shows: "...Diary"']],
+    },
     booklist: ['Ask who it is for and what they like', 'Pick the books, check every one', 'Group them, say why each', 'Lay it out as a document, save a PDF', 'Ask Flint to check the titles'],
     booklistDone: 'The book list is ready: eight books in three groups, each with its author, year and a line on why. A Word document, and a PDF.',
     booklistWords: {
@@ -398,6 +480,52 @@ function booklistPage(t, w) {
   const groups = B.groups.map((g) => `<h2>${esc(g.h)}</h2><ul>${g.books.map((b) => `<li>${esc(B.book(b))}</li>`).join('')}</ul>`).join('');
   return `<!doctype html>\n<html><head><meta charset="utf-8"><style>@page{size:A4;margin:20mm}body{font-family:system-ui,sans-serif;color:#2a2233}h1{color:#6a4a2a}</style></head><body><h1>${esc(w || B.title)}</h1>${groups}</body></html>\n`;
 }
+
+/** A plain A4 page of tables, for the PDF of a workbook (plan-2.0.md J14). */
+function tablesPage(title, tables) {
+  const table = ([h, head, rows]) => `<h2>${esc(h)}</h2><table><tr>${head.map((c) => `<th>${esc(c)}</th>`).join('')}</tr>${rows.map((r) => `<tr>${r.map((c) => `<td>${esc(String(c))}</td>`).join('')}</tr>`).join('')}</table>`;
+  return `<!doctype html>\n<html><head><meta charset="utf-8"><style>@page{size:A4;margin:16mm}body{font-family:system-ui,sans-serif;color:#2a2233}h1{color:#6a4a2a}table{border-collapse:collapse;width:100%;margin-bottom:1.2em}th,td{border:1px solid #c8bca8;padding:4px 6px;text-align:left;font-size:13px}th{background:#f3ead8}</style></head><body><h1>${esc(title)}</h1>${tables.map(table).join('')}</body></html>\n`;
+}
+
+/** A sheet as make_xlsx takes it. */
+const sheetOf = (name, head, rows) => ({ name, freezeHeader: true, columns: head.map((header) => ({ header, width: 16 })), rows });
+
+/** A bouquet list (plan-2.0.md J14): the bouquets, then the stems to order. */
+function bouquetsBook(t) {
+  const B = t.bouquetsWords;
+  return { sheets: [sheetOf(B.sheets[0], B.head, B.rows), sheetOf(B.sheets[1], B.head2, B.totals)] };
+}
+const bouquetsPage = (t, w) => {
+  const B = t.bouquetsWords;
+  return tablesPage(w || B.title, [[B.sheets[0], B.head, B.rows], [B.sheets[1], B.head2, B.totals]]);
+};
+
+/** A document of headed lists, as make_docx takes it: the decoration plan and the book club guide (plan-2.0.md J14). */
+const partsDoc = (title, parts, lead) => ({ title, blocks: [...(lead ? [{ p: lead }] : []), ...parts.flatMap((g) => [{ h: 1, text: g.h }, { list: g.items }])] });
+const partsPage = (title, parts, lead) => `<!doctype html>\n<html><head><meta charset="utf-8"><style>@page{size:A4;margin:20mm}body{font-family:system-ui,sans-serif;color:#2a2233}h1{color:#6a4a2a}</style></head><body><h1>${esc(title)}</h1>${lead ? `<p>${esc(lead)}</p>` : ''}${parts.map((g) => `<h2>${esc(g.h)}</h2><ul>${g.items.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>`).join('')}</body></html>\n`;
+
+/** A decoration plan's floor plan (plan-2.0.md J14): the room from above, 1200 by 800. */
+function floorPage(t) {
+  const P = t.decorWords.plan;
+  const box = (x, y, w, h, fill, label) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${fill}" stroke="#6a4a2a" stroke-width="3"/><text x="${x + w / 2}" y="${y + h / 2 + 8}" text-anchor="middle">${esc(label)}</text>`;
+  const tables = [[260, 380], [520, 380], [780, 380], [260, 580], [520, 580], [780, 580]].map(([x, y]) => box(x, y, 160, 100, '#fbf3e4', P.table)).join('');
+  return `<!doctype html>\n<html><head><meta charset="utf-8"><style>@page{size:1200px 800px;margin:0}html,body{margin:0}svg{display:block}text{font:24px system-ui,sans-serif;fill:#3b2a20}</style></head>\n`
+    + `<body><svg width="1200" height="800" viewBox="0 0 1200 800"><rect x="40" y="40" width="1120" height="720" fill="#fffdf8" stroke="#6a4a2a" stroke-width="8"/>`
+    + `<rect x="80" y="752" width="140" height="16" fill="#fffdf8"/><text x="150" y="740" text-anchor="middle">${esc(P.door)}</text>`
+    + box(80, 560, 120, 140, '#f6d6dc', P.arch) + box(420, 110, 360, 120, '#f6d6dc', P.main) + tables
+    + `</svg></body></html>\n`;
+}
+
+/** A home library list (plan-2.0.md J14): the books, a count of each kind, and what could not be read. */
+function homelibraryBook(t) {
+  const B = t.homelibraryWords;
+  const kinds = [...new Set(B.rows.map((r) => r[2]))].map((k) => [k, B.rows.filter((r) => r[2] === k).length]);
+  return { sheets: [sheetOf(B.sheets[0], B.head, B.rows), sheetOf(B.sheets[1], B.head2, kinds), sheetOf(B.sheets[2], B.head3, B.check)] };
+}
+const homelibraryPage = (t, w) => {
+  const B = t.homelibraryWords;
+  return tablesPage(w || B.title, [[B.sheets[0], B.head, B.rows], [B.sheets[2], B.head3, B.check]]);
+};
 
 /**
  * The cards a revision-cards commission makes (plan-1.8.md H1): one for every "term: what it is" line of the text files
@@ -646,6 +774,31 @@ export function pickPlay(prompt, state, system = '') {
     state.vars.page = quoted(prompt, 'single self-contained page');
     state.vars.pdf = quoted(prompt, 'and save it as');
     return plays.booklist;
+  }
+  if (/This is a bouquet list/.test(prompt)) {
+    state.vars.out = quoted(prompt, 'make_xlsx tool as');
+    state.vars.page = quoted(prompt, 'single self-contained page');
+    state.vars.pdf = quoted(prompt, 'and save it as');
+    return plays.bouquets;
+  }
+  if (/This is a decoration plan/.test(prompt)) {
+    state.vars.out = quoted(prompt, 'make_docx tool as');
+    state.vars.page = quoted(prompt, 'single self-contained page');
+    state.vars.png = quoted(prompt, 'Save it as');
+    state.vars.pdf = quoted(prompt, 'save the floor plan page as');
+    return plays.decor;
+  }
+  if (/This is a book club guide/.test(prompt)) {
+    state.vars.out = quoted(prompt, 'make_docx tool as');
+    state.vars.page = quoted(prompt, 'single self-contained page');
+    state.vars.pdf = quoted(prompt, 'and save it as');
+    return plays.bookclub;
+  }
+  if (/This is a home library list/.test(prompt)) {
+    state.vars.out = quoted(prompt, 'make_xlsx tool as');
+    state.vars.page = quoted(prompt, 'single self-contained page');
+    state.vars.pdf = quoted(prompt, 'and save it as');
+    return plays.homelibrary;
   }
   if (/This is a small game to play in a browser/.test(prompt)) {
     state.vars.out = quoted(prompt, 'single self-contained page');
@@ -1293,6 +1446,42 @@ export const plays = {
     make: (s, o, w) => office(s, 'make_docx', { file: s.state.vars.out, ...booklistDoc(T[s.state.lang], w) }),
     after: async (s) => {
       await s.write(s.state.vars.page, booklistPage(T[s.state.lang], s.state.vars.want || ''));
+      await office(s, 'make_pdf', { page: s.state.vars.page, file: s.state.vars.pdf });
+    },
+  }),
+  // The river street's next four (plan-2.0.md J14): two workbooks, a plan with its floor plan, a guide checked first.
+  bouquets: simpleText('bouquets', null, (t) => t.bouquetsDone, {
+    make: (s) => office(s, 'make_xlsx', { file: s.state.vars.out, ...bouquetsBook(T[s.state.lang]) }),
+    after: async (s) => {
+      await s.write(s.state.vars.page, bouquetsPage(T[s.state.lang], s.state.vars.want || ''));
+      await office(s, 'make_pdf', { page: s.state.vars.page, file: s.state.vars.pdf });
+    },
+  }),
+  decor: simpleText('decor', null, (t) => t.decorDone, {
+    make: (s, o, w) => office(s, 'make_docx', { file: s.state.vars.out, ...partsDoc(w || T[s.state.lang].decorWords.title, T[s.state.lang].decorWords.parts) }),
+    after: async (s) => {
+      await s.write(s.state.vars.page, floorPage(T[s.state.lang]));
+      await office(s, 'render_png', { page: s.state.vars.page, file: s.state.vars.png, width: 1200, height: 800 });
+      await s.read(s.state.vars.png);
+      await office(s, 'make_pdf', { page: s.state.vars.page, file: s.state.vars.pdf });
+    },
+  }),
+  bookclub: simpleText('bookclub', null, (t) => t.bookclubDone, {
+    research: true,
+    make: (s, o, w) => {
+      const B = T[s.state.lang].bookclubWords;
+      return office(s, 'make_docx', { file: s.state.vars.out, ...partsDoc(w || B.title, B.parts, B.about) });
+    },
+    after: async (s) => {
+      const B = T[s.state.lang].bookclubWords;
+      await s.write(s.state.vars.page, partsPage(s.state.vars.want || B.title, B.parts, B.about));
+      await office(s, 'make_pdf', { page: s.state.vars.page, file: s.state.vars.pdf });
+    },
+  }),
+  homelibrary: simpleText('homelibrary', null, (t) => t.homelibraryDone, {
+    make: (s) => office(s, 'make_xlsx', { file: s.state.vars.out, ...homelibraryBook(T[s.state.lang]) }),
+    after: async (s) => {
+      await s.write(s.state.vars.page, homelibraryPage(T[s.state.lang], s.state.vars.want || ''));
       await office(s, 'make_pdf', { page: s.state.vars.page, file: s.state.vars.pdf });
     },
   }),

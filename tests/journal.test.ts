@@ -12,7 +12,7 @@ import { TEMPLATES, template } from '../app/shared/templates';
 
 describe('the travel guide\'s journal layout', () => {
   it('is offered by the travel guide alone, with its words and its files in both languages', () => {
-    expect(TEMPLATES.filter((t) => 'layouts' in t).map((t) => [t.id, t.layouts])).toEqual([['travel', ['journal']]]);
+    expect(TEMPLATES.filter((t) => 'layouts' in t).map((t) => [t.id, t.layouts])).toEqual([['travel', ['journal']], ['decor', ['birthday', 'wedding']]]); // the decoration plan's came with plan-2.0.md J14
     for (const [lang, S] of Object.entries(LOCALES)) {
       const L = S.ui.layout;
       for (const key of ['label', 'plain', 'journal', 'journalHint'] as const) expect(L[key], `${lang} ${key}`).toBeTruthy();
