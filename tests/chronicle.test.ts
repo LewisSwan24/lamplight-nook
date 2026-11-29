@@ -27,8 +27,8 @@ const furnish = Object.fromEntries(SCENES.map((s) => [s, DEFAULT_FURNISHING])) a
 const card = (name: string): Postcard => makePostcard(name, { scene: 'cafe', furnish }, { done: 3, grown: [], told: [] });
 
 describe('the parts of the record', () => {
-  it('has eight parts, in order: the fish caught (plan-2.0.md J31), then the flowers pressed last (J40)', () => {
-    expect(CHRONICLE_PARTS).toEqual(['year', 'stories', 'staff', 'grown', 'holidays', 'postcards', 'fish', 'pressed']);
+  it('has nine parts, in order: the fish caught (plan-2.0.md J31), the flowers pressed (J40), the book club last (J42)', () => {
+    expect(CHRONICLE_PARTS).toEqual(['year', 'stories', 'staff', 'grown', 'holidays', 'postcards', 'fish', 'pressed', 'club']);
     expect(chronicle(fresh()).map((p) => p.id)).toEqual([...CHRONICLE_PARTS]);
   });
 

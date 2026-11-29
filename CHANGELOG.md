@@ -142,6 +142,8 @@
   of pressed flowers. Now and then Fern presses a wilting stem from her stand for you as you come in.
 - The bookshop's catalogue has a library card: every book you have borrowed, newest first, with the day it went home
   and came back. Uncle Page has a word for your third, sixth and tenth book.
+- At the Friday book club the fourth stool is free: sit down, and after a round the reader beside you asks whether you
+  have read the book. Your answer and the evening go into a new book club page of the town record.
 
 ## 1.9.0 (2026-11-27)
 

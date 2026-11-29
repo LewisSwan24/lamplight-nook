@@ -7429,6 +7429,76 @@ const SCENARIOS = {
   },
 
   /**
+   * The book club's empty stool (plan-2.0.md J42). Mid-evening at the club the fourth stool answers a click: you sit on
+   * it, as yourself. Once each reader has had a turn, the one beside you asks whether you have read the guide's book; you
+   * answer, they reply, and the evening is written down. Clicked again you get up; at good night the stool closes.
+   */
+  async clubstool(lang, out) {
+    const L = locale(lang);
+    const C = L.ui.club;
+    const memory = JSON.stringify({
+      commissions: [{ id: 'c1775000000000', title: lang === 'en' ? 'Walden guide' : '读书会提纲', date: '2027-04-01', result: 'done', choices: {}, folder: 'C:/nowhere',
+        form: { want: lang === 'en' ? 'A discussion guide for Walden, for eight people' : '帮我为《瓦尔登湖》的读书会写一份讨论提纲，大概八人', template: 'bookclub' } }],
+      stuckNotes: [], greeted: 'c1',
+      shop: { done: 6, told: ['town-move'], grown: [], met: [], town: { shops: { bookshop: { done: 1, grown: [] } }, street: [], stories: {} } },
+    });
+    const home = freshHome({ 'settings.json': onboarded(lang), 'memory.json': memory });
+    const shop = await launch({ lang, home, speed: SPEED, clock: '2027-04-16T18:20' });
+    const { page } = shop;
+    const club = () => page.evaluate(() => window.lamplightDebug.books.club());
+    const tick = (iso) => page.evaluate((t) => window.lamplightDebug.tower.tick(t), iso);
+    const room = () => page.evaluate(() => window.lamplightDebug.scene.room);
+    const until = async (what, test, ms = 20_000) => {
+      let last;
+      for (const end = Date.now() + ms; Date.now() < end; await sleep(300)) if (test((last = await club()))) return last;
+      throw new Error(`${what}: ${JSON.stringify(last)}`);
+    };
+    const title = lang === 'en' ? 'Walden' : '瓦尔登湖';
+    try {
+      await holdYear(page);
+      await sleep(2500);
+      await tick('2027-04-16T18:20:00');
+      await page.evaluate(() => window.lamplightDebug.street.onFront('bookshop', true));
+      for (const end = Date.now() + 15_000; Date.now() < end && (await room().catch(() => null)) !== 'bookshop'; await sleep(300));
+      await page.evaluate(() => { const s = window.lamplightDebug.scene; s.setSeason('spring'); s.setWeather('clear', null, false); s.setPeriod('day', true); });
+      let c = await until('they are not seated', (x) => (x.table ?? []).filter((r) => r.seated).length === 3);
+      check(c.beat.phase === 'talk' && !c.seated, `before sitting: ${JSON.stringify(c)}`);
+
+      // Sit on the empty stool.
+      await shop.hotspot(C.stool);
+      c = await until('you did not sit down', (x) => x.seated, 4000);
+      check(c.you && c.you.sat === c.beat.turn && !c.you.asked, `sat down: ${JSON.stringify(c.you)}`);
+      await shop.shot(join(out, 'clubstool-sat.png'));
+
+      // A round later the reader beside you asks.
+      await tick('2027-04-16T18:21:40');
+      const ask = page.locator('.club-ask');
+      await ask.waitFor({ timeout: 8000 });
+      const question = C.ask.replace('{book}', title);
+      check((await ask.innerText()).includes(question), `the question: ${await ask.innerText()}`);
+      c = await club();
+      const asker = c.readers[1];
+      check(c.table.find((r) => r.id === asker)?.speech === question, `who asked: ${JSON.stringify(c.table)}`);
+      check(await ask.locator('.club-answer').count() === 3, 'not three answers');
+      await shop.shot(join(out, 'clubstool-ask.png'));
+      await ask.locator('.club-answer[data-answer="half"]').click();
+      c = await until('no reply', (x) => x.table.find((r) => r.id === asker)?.speech === C.replies.half, 4000);
+      await sleep(500);
+      const nights = JSON.parse(readFileSync(join(home.data, 'memory.json'), 'utf8')).shop?.town?.clubNights;
+      check(JSON.stringify(nights) === JSON.stringify([{ day: '2027-04-16', book: title, answer: 'half' }]), `the evening kept: ${JSON.stringify(nights)}`);
+
+      // Up again, and at good night the stool closes.
+      await shop.hotspot(C.stool);
+      c = await until('you did not get up', (x) => !x.seated, 3000);
+      await shop.hotspot(C.stool);
+      await until('you did not sit again', (x) => x.seated, 3000);
+      check((await club()).you.asked, 'asked twice in one night');
+      await tick('2027-04-16T19:59:00');
+      await until('still on the stool at good night', (x) => !x.seated, 8000);
+    } finally { await shop.close(); }
+  },
+
+  /**
    * The bookshop's library card (plan-2.0.md J41). Two books borrowed and back: the catalogue's "library card" shows
    * both, the newer on top, each with the day it went home and came back. Back to the books, the third goes home, Uncle
    * Page marks it, and the card has it on top with the day it is due.
@@ -9099,7 +9169,7 @@ const SCENARIOS = {
   async chronicle(lang, out) {
     const L = locale(lang);
     const C = L.ui.chronicle;
-    const PARTS = ['year', 'stories', 'staff', 'grown', 'holidays', 'postcards', 'fish', 'pressed'];
+    const PARTS = ['year', 'stories', 'staff', 'grown', 'holidays', 'postcards', 'fish', 'pressed', 'club'];
     const yaml = (name) => parseYaml(readFileSync(join(ROOT, 'lines', ...(lang === 'en' ? ['en'] : []), name), 'utf8'));
     const year = yaml('year.yaml');
     const stories = yaml('stories.yaml');
@@ -9123,6 +9193,7 @@ const SCENARIOS = {
             year: year.map((_, i) => ({ day: day(i), done: 1 + i * 10 })), holidays: holidays.map((id, i) => ({ id, date: day(i) })),
             fish: fish.map((id, i) => ({ id, date: day(i), n: i + 1 })),
             pressed: pressed.map((id, i) => ({ id, date: day(i % 8), n: 1 + (i % 3) })),
+            clubNights: [{ day: '2027-04-16', book: 'Walden', answer: 'read' }, { day: '2027-04-23', book: null, answer: 'half' }],
           },
         },
       }),
@@ -9133,7 +9204,7 @@ const SCENARIOS = {
       'memory.json': JSON.stringify({ commissions: [], stuckNotes: [], greeted: 'c1', shop: { done: 0, told: ['town-move'], grown: [], met: [], town: { shops: {}, street: [], stories: {} } } }),
     };
     const count = (book) => Object.values(book).reduce((n, c) => n + c.length, 0);
-    const SIZE = { year: year.length, stories: count(stories), staff: count(staff), grown: growth.length + street.length, holidays: holidays.length, fish: fish.length, pressed: pressed.length };
+    const SIZE = { year: year.length, stories: count(stories), staff: count(staff), grown: growth.length + street.length, holidays: holidays.length, fish: fish.length, pressed: pressed.length, club: 2 };
 
     for (const [kind, seed, clock] of [['full', full, '2027-12-20T10:00'], ['fresh', fresh, '2027-02-20T10:00']]) {
       const home = freshHome(seed);
@@ -9156,6 +9227,7 @@ const SCENARIOS = {
           const hint = await at.locator('.chronicle-hint').count();
           if (kind === 'full') {
             const want = part === 'postcards' ? friends.length : SIZE[part];
+            if (part === 'club') check((await at.innerText()).includes(C.clubNight.replace('{book}', 'Walden')) && (await at.innerText()).includes(C.clubNightAny), `full: the book club page: ${await at.innerText()}`);
             check(dated === want && blank === 0 && hint === 0, `full: ${part} has ${dated} dated, ${blank} blank, hint ${hint}; wanted ${want} dated`);
             if (part === 'year') {
               // A chapter unfolds to read again: its title, its first line, what changed.
@@ -9175,7 +9247,7 @@ const SCENARIOS = {
             // A new shop: blanks everywhere, each page with its line on how things come and no names given away. The
             // Lantern Festival, the day the shop opened, is the one thing written down.
             const lantern = part === 'holidays' ? 1 : 0;
-            const want = part === 'postcards' ? 0 : SIZE[part] - lantern;
+            const want = part === 'postcards' || part === 'club' ? 0 : SIZE[part] - lantern;
             check(dated === lantern && blank === want && hint === 1, `fresh: ${part} has ${dated} dated, ${blank} blank, hint ${hint}`);
             check((await at.locator('.chronicle-hint').innerText()).includes(C.hints[part]), `fresh: the ${part} hint is wrong`);
             if (part === 'holidays') check((await at.locator('.chronicle-entry').innerText()).includes(C.holidays.lantern), 'fresh: the Lantern Festival is not written down');

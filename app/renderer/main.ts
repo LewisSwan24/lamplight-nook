@@ -83,7 +83,9 @@ import { anglerOut, dayLine, DOCK_AT, riversideLine, SKY_LINE, type RiversideId,
 import { duckCount, waterOf } from './game/riverlife';
 import { backOn, boardLine, freshOn, type BoardStrings } from './game/boards';
 import { collectedOn, lastRound, ROUND_STOPS, roundAt, withCollected } from './game/bookround';
-import { clubBeat, clubBook, clubReaders, clubStart, remarkOf } from './game/bookclub';
+import { ASKER, askNow, clubBeat, clubBook, clubReaders, clubStart, remarkOf } from './game/bookclub';
+import { showClubAsk } from './ui/clubask';
+import type { ClubAnswer } from '../shared/clubnights';
 import { dueOn, onWall, orderOf, ordersOn, readOrders, withMade, withTaken, type OrderRecord, type Stem } from '../shared/orders';
 import { showOrdersCard } from './ui/orders';
 import { crustsLeft, givenToday, HANDFULS, readCrusts, type Crusts } from '../shared/ducks';
@@ -122,7 +124,7 @@ const home = new CafeScene(homeScene());
 let scene: CafeScene = home;
 /** What the page hangs on a room (clicks, sounds, lines said): set on the home shop below, copied to a room gone into. */
 const ROOM_HOOKS = ['onGuestIn', 'onView', 'onBellClick', 'onActorClick', 'onSound', 'onSay', 'onStreet', 'onObjectClick', 'onYouClick',
-  'boardInUse', 'onBoardClick', 'onWorksClick', 'onCounterClick', 'onWallCard', 'onFlowers', 'onFlowerCard', 'onOrderSlip', 'onClubReader', 'onLentBook', 'onBouquet', 'onOldMap'] as const satisfies readonly (keyof CafeScene)[];
+  'boardInUse', 'onBoardClick', 'onWorksClick', 'onCounterClick', 'onWallCard', 'onFlowers', 'onFlowerCard', 'onOrderSlip', 'onClubReader', 'onClubStool', 'onLentBook', 'onBouquet', 'onOldMap'] as const satisfies readonly (keyof CafeScene)[];
 const street = new StreetScene();
 /** The boat ride up the river, over the street while it lasts (plan-2.0.md J30). */
 const ride = new RiverRide();
@@ -570,7 +572,7 @@ const backToday = (): boolean => {
  * talks are set by the shop's clock; the bookshop's scene is kept in step while it is the one shown. A line is said
  * once per beat in each visit to the shop.
  */
-const club: { said: string; scene: CafeScene | null } = { said: '', scene: null };
+const club: { said: string; scene: CafeScene | null; you: { sat: number; asked: boolean } | null; answered: string } = { said: '', scene: null, you: null, answered: '' };
 /** The guide's book, by the catalogue's name for it if it is one of the shop's. */
 const clubGuideBook = (): { title: string | null } | null => {
   const g = bookShop.guide;
@@ -585,15 +587,23 @@ function keepClub(): boolean {
   const beat = clubTonight();
   const table = scene.club;
   if (!table) return beat !== null;
-  if (club.scene !== scene) club.said = '';
+  if (club.scene !== scene) {
+    club.said = '';
+    club.you = null;
+  }
   club.scene = scene;
   if (!beat) {
+    table.setStoolOpen(false);
     table.seat([], 0);
     return false;
   }
   const day = localDay(towerClock.now());
   const readers = clubReaders(day);
   table.seat(readers, beat.seated);
+  // The empty stool (J42): open while they sit and talk; at good night you get up.
+  table.setStoolOpen((beat.phase === 'open' || beat.phase === 'talk') && beat.seated === readers.length);
+  if (!table.youSeated()) club.you = null;
+  if (club.you && !club.you.asked && askNow(club.you.sat, beat)) askAtClub(day, readers);
   const key = `${day}/${beat.phase}/${beat.turn}`;
   if (key === club.said) return true;
   club.said = key;
@@ -607,6 +617,33 @@ function keepClub(): boolean {
   return true;
 }
 home.onClubReader = (id) => scene.club?.again(id, strings.ui.objects.guest[id]);
+/** On the empty stool: sit down, or get up again. Asked about the book once a night. */
+home.onClubStool = () => {
+  const table = scene.club;
+  const beat = clubTonight();
+  if (!table || !beat) return;
+  if (table.youSeated()) {
+    table.standYou();
+    club.you = null;
+    return;
+  }
+  table.sitYou();
+  if (table.youSeated()) club.you = { sat: beat.phase === 'talk' ? beat.turn : -1, asked: club.answered === localDay(towerClock.now()) };
+};
+/** The reader beside the stool asks whether you have read the book; your answer goes into the town record. */
+function askAtClub(day: string, readers: GuestId[]) {
+  const C = strings.ui.club;
+  const book = clubGuideBook()?.title ?? null;
+  const asker = readers[ASKER];
+  club.you!.asked = true;
+  const ask = book ? fill(C.ask, { book }) : C.askAny;
+  scene.club?.say(asker, ask);
+  showClubAsk(ask, (answer: ClubAnswer) => {
+    club.answered = day;
+    scene.club?.say(asker, C.replies[answer]);
+    void window.lamplight.sitClub(answer, book);
+  });
+}
 /** Where he is on his round, if he is out: only once a book list has the shelf going. */
 const roundNow = () => (bookShop.cubbies.length ? roundAt(towerClock.now()) : null);
 /** Looked at again this often while at home, so a new day brings Uncle Page round for the book that is due. */
@@ -2072,7 +2109,7 @@ window.lamplight.envStatus().then(({ hasApiKey, hasClaude, debug }) => {
       visiting: () => bookShop.visiting,
       visitNow: () => { bookShop.cameAt = 0; bookShop.lastVisit = 0; },
       /** The book club (J39): the evening's beat, who comes, the book, and who sits at the table as drawn. */
-      club: () => ({ beat: clubTonight(), readers: clubReaders(localDay(towerClock.now())), book: clubGuideBook(), table: rooms.get('bookshop')?.scene.club?.state() ?? null }),
+      club: () => ({ beat: clubTonight(), readers: clubReaders(localDay(towerClock.now())), book: clubGuideBook(), table: rooms.get('bookshop')?.scene.club?.state() ?? null, you: club.you, seated: rooms.get('bookshop')?.scene.club?.youSeated() ?? false }),
     };
     Object.assign(window, { lamplightDebug: { get scene() { return scene; }, street, tower, year, flowers, books, bouquet: { open: openBouquet, state: () => ({ held: bouquetHeld.b ?? null, table: home.bouquet?.state() ?? null }) }, gift: { state: () => ({ list: giftsHeld.list, walk: street.delivering, counters: Object.fromEntries(RECIPIENTS.map((to) => [to, rooms.get(GIFT_ROOM[to])?.scene.bouquet?.state() ?? null])) }) }, oldmap: { state: () => ({ ...oldMap, wall: rooms.get('bookshop')?.scene.oldMap?.shown ?? null }), open: openOldMap }, ride: { start: () => rideDebug.start(), end: () => rideDebug.end(), jump: (p: number) => ride.jump(p), state: () => rideDebug.state() }, fishing: { state: () => (document.querySelector('.fishing-card') ? fishingDebug.state?.() ?? null : null), roll: (...r: number[]) => { fishingDebug.rolls.push(...r); } }, ducks: { state: () => ({ bag: crusts.bag, today: crusts.today, chip: crustBag.hidden ? null : crustBag.textContent, river: street.river?.seen() ?? null }) }, get stage() { return stage; }, rooms, ui, view, replay: startReplay, pretendRunning, welcome, chatter, get shopDays() { return shopDays; }, get memories() { return memories; }, lines: () => ruleBook(scene.room).lines } });
   }

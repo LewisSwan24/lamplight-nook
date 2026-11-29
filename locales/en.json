@@ -1549,7 +1549,8 @@
         "holidays": "Festivals",
         "postcards": "Postcards",
         "fish": "Fish caught",
-        "pressed": "Pressed flowers"
+        "pressed": "Pressed flowers",
+        "club": "Book club"
       },
       "hints": {
         "year": "A chapter comes with a new month, or after ten more commissions.",
@@ -1559,10 +1560,13 @@
         "holidays": "Keep the shop open on a festival day and it is written down here.",
         "postcards": "Postcards come from friends’ shops. Open one at the post office and it stays here for good.",
         "fish": "At dawn or dusk, sit on the dock and fish with the old angler.",
-        "pressed": "When the bunch at home wilts, press it here."
+        "pressed": "When the bunch at home wilts, press it here.",
+        "club": "On a Friday evening, take the empty stool."
       },
       "fishCount": "{n} caught",
       "pressedCount": "pressed ×{n}",
+      "clubNight": "An evening on {book}",
+      "clubNightAny": "An evening at the book club",
       "count": "{n} of {all}",
       "blank": "Not yet",
       "postcard": "From {name}, at {shop}",
@@ -2323,6 +2327,19 @@
       "open": "Tonight it's {book}.",
       "openAny": "Tonight it's the book on our guide.",
       "close": "That's eight. See you next Friday.",
+      "stool": "The empty stool",
+      "ask": "Have you read {book} too?",
+      "askAny": "Have you read this one too?",
+      "answers": {
+        "read": "I have",
+        "half": "Halfway through",
+        "not": "Not yet"
+      },
+      "replies": {
+        "read": "Then say a word next time.",
+        "half": "The second half is the better one.",
+        "not": "Borrow it from the shelf."
+      },
       "remarks": [
         "I read the opening twice.",
         "I liked the second half better.",

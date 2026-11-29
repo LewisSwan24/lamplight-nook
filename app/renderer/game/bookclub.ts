@@ -1,3 +1,4 @@
+import { CLUB_DAY } from '../../shared/clubnights';
 import type { GuestId } from '../../shared/types';
 
 /**
@@ -7,8 +8,8 @@ import type { GuestId } from '../../shared/types';
  * says good night and they go one by one. Pure and set by the clock: main.ts keeps the scene in step with it.
  */
 
-/** The day of the week (Sunday 0) and the hours it runs between. */
-export const CLUB_DAY = 5;
+/** The day of the week (shared/clubnights.ts) and the hours it runs between. */
+export { CLUB_DAY };
 export const CLUB_FROM = 18;
 export const CLUB_TO = 20;
 /** One comes in every ARRIVE_MS; Uncle Page's opening; one line every TURN_MS; how long good night takes before they go. */
@@ -39,6 +40,9 @@ export const CLUB_SEATS: { x: number; y: number; facing: 'left' | 'right' }[] = 
 
 /** Where each of the three sits, in the order they come in; the last stool stays empty. */
 export const SEAT_OF = [0, 1, 2] as const;
+/** The empty stool you can sit on (plan-2.0.md J42), and the reader beside it, who asks you about the book. */
+export const STOOL_SEAT = 3;
+export const ASKER = 1;
 
 /** When the club starts on `now`'s day, or null if it is not a Friday. */
 export function clubStart(now: Date): Date | null {
@@ -107,3 +111,9 @@ export function clubBook(text: string, titles: Record<string, string>): { book: 
   const title = marked ? (marked[1] ?? marked[2] ?? marked[3]).trim() : '';
   return { book: null, title: title && !/^[.…\s]+$/u.test(title) ? title : null };
 }
+
+/**
+ * Whether the reader beside the stool asks you now: once each reader has had a turn since the one you sat down in
+ * (`sat`, or -1 if Uncle Page was still opening), and only while they are talking.
+ */
+export const askNow = (sat: number, beat: ClubBeat | null): boolean => beat?.phase === 'talk' && beat.turn >= sat + 1 + CLUB_SIZE;

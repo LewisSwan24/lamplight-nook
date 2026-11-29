@@ -7,6 +7,7 @@ import { placePiece, readOldMap } from '../shared/oldmap';
 import { FISH_IDS, readCatches, recordCatch, type FishId } from '../shared/fishing';
 import { giftDue, giftFlower, kindsOf, pressable, pressInto, readPressed } from '../shared/pressed';
 import type { FlowerId } from '../shared/flowers';
+import { readNights, withNight, type ClubAnswer } from '../shared/clubnights';
 import { readGifts, RECIPIENTS, sendGift, thankGift, type Recipient } from '../shared/gift';
 import { BOOK_BUYERS, readBookSales, withBookSale, type BookBuyer } from '../shared/rivervisits';
 import { giveCrusts, readCrusts, scatterCrust, type Crusts } from '../shared/ducks';
@@ -445,6 +446,18 @@ export class MemoryStore {
     this.data.shop = shop;
     this.save();
     return kinds;
+  }
+
+  /** An evening at the book club, sat on its empty stool (plan-2.0.md J42). False, and nothing written, if not today. */
+  sitClub(answer: string, book: string | null, now = new Date()): boolean {
+    const shop = this.shop();
+    if (!shop.town) return false;
+    const log = withNight(readNights(shop.town.clubNights), { day: localDay(now), book: typeof book === 'string' ? book.slice(0, 200) : null, answer: answer as ClubAnswer });
+    if (!log) return false;
+    shop.town.clubNights = log;
+    this.data.shop = shop;
+    this.save();
+    return true;
   }
 
   /** Fern presses a wilting stem from her stand for you (J40), once a week at most: its kind, or null if not today. */

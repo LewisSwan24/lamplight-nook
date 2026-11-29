@@ -34,6 +34,7 @@ const flowers = (id: Target, scene: CafeScene): string | undefined => {
   // A book club reader at the reading table, by name (plan-2.0.md J39).
   const reader = readerOf(id);
   if (reader) return strings.guests[reader];
+  if (id === 'clubstool') return strings.ui.club.stool;
   // A festival order slip collected and pinned on the wall (plan-2.0.md J38).
   const slip = orderSlipIndex(id);
   if (slip !== null) return scene.flowers?.slips[slip];
