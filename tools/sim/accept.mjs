@@ -7353,6 +7353,76 @@ const SCENARIOS = {
   },
 
   /**
+   * The town map (plan-2.0.md J16): opened from the toolbar in the cafe, it has both streets with every shop on them, the
+   * cafe marked as where you are and its people in it. A shop's name takes the view out and along the street to that
+   * shop's door, over the bridge to the bookshop and back again; the M key opens it as well. At dawn the angler is on
+   * the dock.
+   */
+  async townmap(lang, out) {
+    const L = locale(lang);
+    const M = L.ui.map;
+    const shop = await launch({ lang, home: freshHome({ 'settings.json': onboarded(lang) }), speed: SPEED });
+    const { page } = shop;
+    const card = page.locator('.map-card');
+    const here = () => card.locator('.map-shop.here').getAttribute('data-shop');
+    // Where the view is: the middle of the street in sight, and whether the street is what is on screen.
+    const view = () => page.evaluate(() => {
+      const street = window.lamplightDebug.street;
+      return { mid: street.cameras.main.scrollX + 160, out: street.scene.isActive() };
+    });
+    const go = async (id) => {
+      await card.locator(`.map-shop[data-shop="${id}"] .map-go`).click();
+      await sleep(400);
+      check(!(await card.count()), `the map stayed open after going to ${id}`);
+      await sleep(2600);
+    };
+    try {
+      await holdYear(page);
+      await sleep(2500);
+      await page.locator(`.toolbar button.tool-btn[aria-label="${M.button}"]`).click();
+      await card.waitFor({ timeout: 5000 });
+      check((await card.locator('.card-title').innerText()) === M.title, 'the map has no title');
+      check(await card.locator('.map-street').count() === 2, 'the map has not two streets');
+      const names = await card.locator('.map-go').allInnerTexts();
+      const want = ['cafe', 'study', 'print', 'studio', 'workshop', 'bakery', 'post', 'flowershop', 'bookshop'].map((id) => L.ui.town.shops[id]);
+      // Each name starts with a capital on its tile, as a heading does.
+      check(JSON.stringify(names.map((n) => n.toLowerCase())) === JSON.stringify(want.map((n) => n.toLowerCase())), `the map's shops: ${names.join(', ')}`);
+      check((await here()) === 'cafe', `in the cafe the map says you are at ${await here()}`);
+      const inCafe = await card.locator('.map-shop[data-shop="cafe"] .map-inside').innerText();
+      check(inCafe.includes(L.actors.adeng), `the map has nobody the cafe knows in it: ${inCafe}`);
+      check((await card.locator('.map-shop[data-shop="study"] .map-inside').innerText()).length > 0, 'the study tile is blank');
+      await shop.shot(join(out, 'townmap-cafe.png'));
+
+      // Over the bridge to the bookshop: out of the cafe, along the street, and the map then says you are there.
+      await go('bookshop');
+      let at = await view();
+      check(at.out, 'going to the bookshop did not take the view out to the street');
+      await shop.shot(join(out, 'townmap-bookshop.png'));
+      await page.keyboard.press('m');
+      await card.waitFor({ timeout: 5000 });
+      check((await here()) === 'bookshop', `after going there the map says you are at ${await here()}, the view at ${at.mid}`);
+
+      // At dawn the angler is out on the dock, and the map says so.
+      await card.locator('.close').click();
+      await page.evaluate(() => window.lamplightDebug.scene.setPeriod('dawn', true));
+      await sleep(900);
+      await page.keyboard.press('M');
+      await card.waitFor({ timeout: 5000 });
+      const dock = await card.locator('.map-dock').innerText().catch(() => '');
+      check(dock === M.dock.replace('{names}', M.angler), `the dock line at dawn: ${dock}`);
+      await shop.shot(join(out, 'townmap-dawn.png'));
+
+      // And back along the street to the bakery.
+      await go('bakery');
+      at = await view();
+      await page.keyboard.press('m');
+      await card.waitFor({ timeout: 5000 });
+      check((await here()) === 'bakery', `after going back the map says you are at ${await here()}, the view at ${at.mid}`);
+      await shop.shot(join(out, 'townmap-bakery.png'));
+    } finally { await shop.close(); }
+  },
+
+  /**
    * The river through the year (plan-2.0.md J5): out on the river street with the clock turned to a fine day, rain, a
    * winter's snow, the dragon boat festival and mid-autumn night. The sun glints and the ducks swim; the rain rings the
    * water; the snow freezes it and nothing is out on it; the dragon boat rows by; moon lanterns float in the dark.

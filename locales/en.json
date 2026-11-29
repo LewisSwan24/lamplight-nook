@@ -1690,6 +1690,22 @@
         }
       }
     },
+    "map": {
+      "button": "Town map",
+      "title": "Town map",
+      "hint": "Click a shop to walk there.",
+      "here": "You are here",
+      "nobody": "Nobody in",
+      "door": "At the door: {names}",
+      "bridge": "On the bridge: {names}",
+      "bridgeName": "The bridge",
+      "angler": "the old angler",
+      "dock": "On the dock: {names}",
+      "streets": {
+        "main": "The first street",
+        "river": "The river street"
+      }
+    },
     "town": {
       "moving": "The shop is moving onto the street. Click to skip.",
       "moved": "All moved in, {name}. Everything is where it was.",

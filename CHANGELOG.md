@@ -80,6 +80,11 @@
   what has grown, the festivals the shop was open for, and every postcard ever opened, even after the post office's
   wall has let it go. Each thing has the day it came, and chapters unfold to read again. What hasn't come yet keeps
   its place as a blank, with a line on how such things come and nothing given away.
+- **The town map.** A new button on the toolbar, a folded paper map, opens a map of the town; so does the M key. Both
+  streets are on it, the first above the river street with the bridge between, and every shop in its order along the
+  street, with who is in it now and who is standing at its door. Someone on the bridge is on it too, and at dawn and dusk
+  the old angler is on the dock. The shop you are in, or nearest to on the street, is marked. Click a shop's name and
+  the view goes out and along the street to its door.
 
 ## 1.9.0 (2026-11-27)
 

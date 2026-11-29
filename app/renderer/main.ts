@@ -1,4 +1,4 @@
-import { homeScene, isKeptRoom, isScene, type RoomId } from '../shared/scenes';
+import { homeScene, isKeptRoom, isScene, ROOMS, type RoomId } from '../shared/scenes';
 import Phaser from 'phaser';
 import replayText from '../../demo/subagents.jsonl?raw';
 import zhTrial from '../../demo/trial.zh-CN.jsonl?raw';
@@ -50,7 +50,7 @@ import { onProjectMeet, renderPins, showProjects, showTimeline } from './ui/proj
 import { projectColor } from '../shared/project-colors';
 import { birthdayToday } from '../shared/days';
 import { localDay } from '../shared/localday';
-import { ROOM_CREW, STAFF, apprenticeHere, apprenticeNews, apprenticeStage, stageNews } from '../shared/staff';
+import { ALL_STAFF, ROOM_CREW, STAFF, apprenticeHere, apprenticeNews, apprenticeStage, stageNews } from '../shared/staff';
 import { type GrowthId, type Made, bedNews, madeOf, shortWork } from '../shared/growth';
 import { showRevise } from './ui/revise';
 import { showUpdateLetter } from './ui/letter';
@@ -59,8 +59,11 @@ import { type BubbleBox, placeBubbles } from './ui/bubble-layout';
 import { emoteEl } from './ui/emotes';
 import { mountToolbar, noteEvent, setCalling, setOutsideButton, setWorking, syncToolbar, view } from './ui/toolbar';
 import { el, layer } from './ui/dom';
-import { MOVERS, OPEN, entering, followsOrder, roomFor, streetAt } from './game/town';
-import { riversideLine, type RiversideId, type RiversideStrings } from './game/riverside';
+import { MOVERS, OPEN, RIVER, entering, followsOrder, roomFor, streetAt } from './game/town';
+import { anglerOut, DOCK_AT, riversideLine, type RiversideId, type RiversideStrings } from './game/riverside';
+import { townMap, type MapInput } from './game/townmap';
+import { waitAt } from './game/TownStories';
+import { showTownMap } from './ui/townmap';
 import type { StreetShop } from '../shared/dispatch';
 import { TOWN_MOVE } from '../shared/town';
 import { chimeKey, chimeLevel, strokesAt, towerNews, towerStage, type TowerStage } from '../shared/tower';
@@ -1399,6 +1402,39 @@ async function openShop() {
     shopDays.told.add(TOWN_MOVE);
     await api.markTold(TOWN_MOVE);
   };
+  /**
+   * The town map (plan-2.0.md J16): who is in each room, as its scene has them if it has been built and otherwise its
+   * keeper alone; who is out on the street (the one on an errand, a neighbour on the way over, those waiting with a
+   * story, the angler on the dock); and where you are. A shop's name walks the view there, out of the room first.
+   */
+  const openMap = () => {
+    const inside: MapInput['inside'] = {};
+    for (const room of ROOMS) {
+      const built = rooms.get(room)?.scene;
+      if (!built) inside[room] = isKeptRoom(room) ? [...ROOM_CREW[room]] : [];
+      else {
+        const guest = built.guestId();
+        inside[room] = [...[...ALL_STAFF, 'cat' as const].filter((a) => built.anchorOf(a) !== null), ...(guest ? [guest] : [])];
+      }
+    }
+    const out: MapInput['out'] = [];
+    const errand = scene.streetWalker();
+    if (errand) out.push({ who: errand.actor, x: errand.x });
+    if (street.strolling) out.push({ who: street.strolling.who, x: street.strolling.x });
+    for (const who of waiting(tales.stories, tales.done, tales.today)) out.push({ who, x: waitAt(who).x });
+    if (anglerOut(scene.period, scene.outside().sky)) out.push({ who: 'angler', x: RIVER.x + DOCK_AT.x + 16 });
+    const here = outside ? { x: street.cameras.main.scrollX + CANVAS.width / 2 } : { room: scene.room };
+    showTownMap(townMap({ inside, out, here }), (id) => {
+      street.travelTo(id);
+      if (!outside) goOut(true);
+    });
+  };
+  window.addEventListener('keydown', (e) => {
+    if (e.key !== 'm' && e.key !== 'M') return;
+    if (e.ctrlKey || e.metaKey || e.altKey || (e.target as HTMLElement).closest?.('input, textarea, select, [contenteditable]')) return;
+    e.preventDefault();
+    openMap();
+  });
   window.addEventListener('keydown', (e) => {
     if (!outside || (e.target as HTMLElement).closest?.('input, textarea, select, button, [role=dialog]')) return;
     const keys: Record<string, () => void> = {
@@ -1411,7 +1447,7 @@ async function openShop() {
     e.preventDefault();
     keys[e.key]();
   });
-  mountToolbar(api, applySettings, { order: scene.onCounterClick, projects: () => void showProjects(api), shelf: scene.onWorksClick, street: () => goOut(!outside), calling: (room) => void enterRoom(room, true) });
+  mountToolbar(api, applySettings, { order: scene.onCounterClick, projects: () => void showProjects(api), shelf: scene.onWorksClick, street: () => goOut(!outside), map: openMap, calling: (room) => void enterRoom(room, true) });
   syncToolbar(settings);
   if (moving) {
     await shopShown;

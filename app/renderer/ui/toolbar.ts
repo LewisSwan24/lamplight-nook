@@ -25,7 +25,7 @@ let paint = () => {};
 let calling: RoomId | null = null;
 
 /** What the shop itself opens from the toolbar; `calling` goes into the shop whose front is lit. */
-export type ToolbarActions = { order: () => void; projects: () => void; shelf: () => void; street: () => void; calling: (room: RoomId) => void };
+export type ToolbarActions = { order: () => void; projects: () => void; shelf: () => void; street: () => void; map: () => void; calling: (room: RoomId) => void };
 
 /** A button's picture and its label, which shows at once on hover and keyboard focus (style.css). */
 function look(button: HTMLElement, icon: ToolIcon, label: string) {
@@ -60,6 +60,7 @@ export function mountToolbar(api: LamplightApi, onChange: (s: Settings) => void,
     button('captions', strings.ui.access.captionsButton, showCaptionLog),
     sound,
     street,
+    button('map', strings.ui.map.button, act.map),
     call,
     button('gear', T.settings, () => void showSettings(api, onChange)));
   const strip = el('div.detail-strip', { 'aria-live': 'polite' });
