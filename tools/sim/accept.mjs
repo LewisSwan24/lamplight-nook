@@ -7355,6 +7355,57 @@ const SCENARIOS = {
   },
 
   /**
+   * The river shops' blackboards (plan-2.0.md J36). Both stand on the pavement; a real click on the flower shop's reads
+   * the flowers that came in today (or that all are on the stand), the same twice; the bookshop's, with no book list
+   * yet, says it is waiting for one; on a festival each says the festival's line.
+   */
+  async boards(lang, out) {
+    const L = locale(lang);
+    const B = L.ui.boards;
+    const town = JSON.parse(readFileSync(join(ROOT, 'assets/sprites/town.json'), 'utf8'));
+    const shop = await launch({ lang, home: freshHome({ 'settings.json': onboarded(lang) }), speed: SPEED, clock: '2027-04-12T10:00' });
+    const { page } = shop;
+    const note = () => page.locator('.street-note').innerText().catch(() => '');
+    const day = (holiday) => page.evaluate((h) => { const s = window.lamplightDebug.scene; s.setSeason('spring'); s.setWeather('clear', h, false); s.setPeriod('day', true); }, holiday);
+    const read = async (b) => {
+      check(await page.evaluate((x) => window.lamplightDebug.street.touchBoard(x), b), `nothing to click for the ${b} board`);
+      await sleep(250);
+      return note();
+    };
+    const said = (b, line) => B.say[b].replace('{line}', line);
+    const literal = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    try {
+      await holdYear(page);
+      await sleep(2500);
+      await day(null);
+      await page.locator(`.toolbar button.tool-btn[aria-label="${L.ui.toolbar.street}"]`).click();
+      await sleep(800);
+      await page.evaluate((sx) => { window.lamplightDebug.street.cameras.main.scrollX = sx; }, town.width + 220);
+      await sleep(600);
+      const drawn = await page.evaluate(() => window.lamplightDebug.street.children.list.filter((o) => o.texture?.key === 'river-boards' && o.visible).length);
+      check(drawn === 2, `boards drawn: ${drawn}`);
+
+      // A real click where the flower shop's board is drawn.
+      const box = await page.locator('#game canvas').boundingBox();
+      const scroll = await page.evaluate(() => window.lamplightDebug.street.cameras.main.scrollX);
+      const scale = box.width / 320;
+      await page.mouse.click(box.x + (town.width + 268 + 7 - scroll) * scale, box.y + (112 + 9) * scale);
+      await sleep(300);
+      const flowers = await note();
+      const fresh = new RegExp(`^${literal(said('flowershop', B.flowershop.fresh)).replace('\\{flowers\\}', '.+')}$`);
+      check(fresh.test(flowers) || flowers === said('flowershop', B.flowershop.none), `the flower shop's board: ${flowers}`);
+      check(await read('flowershop') === flowers, `a second look: ${await note()}`);
+      check(await read('bookshop') === said('bookshop', B.bookshop.none), `the bookshop's board: ${await note()}`);
+      await shop.shot(join(out, 'boards.png'));
+
+      await day('christmas');
+      await sleep(600);
+      check(await read('flowershop') === said('flowershop', B.flowershop.holiday.christmas), `Christmas at the flower shop: ${await note()}`);
+      check(await read('bookshop') === said('bookshop', B.bookshop.holiday.christmas), `Christmas at the bookshop: ${await note()}`);
+    } finally { await shop.close(); }
+  },
+
+  /**
    * Feeding the ducks (plan-2.0.md J35). In the bakery the first time today Auntie Olive hands over a bag of crusts, and
    * the corner says five handfuls. On the river street a click on the water scatters one: two ducks come in the rain,
    * four on a fine day, round the crumbs. The last handful says come back tomorrow, then the bag is empty, and back in

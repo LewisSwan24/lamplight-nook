@@ -6,6 +6,8 @@ import streetUrl from '../../../assets/sprites/town-street.png';
 import riverStreetUrl from '../../../assets/sprites/river-street.png';
 import riverFrontsUrl from '../../../assets/sprites/river-fronts.png';
 import riverPropsUrl from '../../../assets/sprites/river-props.png';
+import riverBoardsUrl from '../../../assets/sprites/river-boards.png';
+import { BOARD, BOARD_AT, boardAt, BOARDS, type BoardShop } from './boards';
 import { streetGrown, type TownCounts } from '../../shared/towngrow';
 import type { ActorId } from '../../shared/types';
 import { CANVAS } from './layout';
@@ -78,6 +80,8 @@ export class StreetScene extends Phaser.Scene {
   onFront: (id: ShopId, open: boolean) => void = () => {};
   /** One of the river street's things was clicked (plan-2.0.md J15). */
   onThing: (id: RiversideId, x: number) => void = () => {};
+  /** A shop's blackboard on the river street was clicked (plan-2.0.md J36). */
+  onBoard: (shop: BoardShop) => void = () => {};
   /** The colour the shop lays over everything at this hour (CafeScene.tint). */
   tint: () => number = () => 0xffffff;
   /** Who is out on an errand and where, as the shop's inset has her (CafeScene.streetWalker). */
@@ -148,6 +152,7 @@ export class StreetScene extends Phaser.Scene {
     if (!this.textures.exists('town-decor')) preloadTownDecor(this.load);
     if (!this.textures.exists('town-story')) preloadTownStories(this.load);
     if (!this.textures.exists('river-life')) preloadRiverLife(this.load);
+    if (!this.textures.exists('river-boards')) this.load.spritesheet('river-boards', riverBoardsUrl, { frameWidth: BOARD.w, frameHeight: BOARD.h });
     if (!this.textures.exists('tower')) preloadTower(this.load);
     if (!this.textures.exists('bouquet')) preloadBouquet(this.load);
     PASSER_SHEETS.forEach((url, i) => {
@@ -162,6 +167,8 @@ export class StreetScene extends Phaser.Scene {
     this.add.image(RIVER.x, 0, 'river-street').setOrigin(0).setDepth(DEPTH.street);
     this.add.image(RIVER.x, 0, 'river-fronts').setOrigin(0).setDepth(DEPTH.fronts);
     this.add.image(RIVER.x, 0, 'river-props').setOrigin(0).setDepth(DEPTH.fronts);
+    // The two river shops' blackboards on the pavement (J36).
+    BOARDS.forEach((b, i) => this.add.image(RIVER.x + BOARD_AT[b].x, BOARD_AT[b].y, 'river-boards', i).setOrigin(0).setDepth(DEPTH.up));
     this.tower = new TowerView(this, { tower: DEPTH.fronts, glow: RIVER_DEPTH.glow });
     this.tower.set(this.towerStage, periodAt(this.hour()));
     this.growth = new TownGrowth(this);
@@ -207,6 +214,11 @@ export class StreetScene extends Phaser.Scene {
 
   /** A click on one of the river street's things answers it; true if there was one at (x, y). */
   touch(x: number, y: number): boolean {
+    const board = boardAt(x, y);
+    if (board) {
+      this.onBoard(board);
+      return true;
+    }
     const thing = riversideAt(x, y, !!this.river?.anglerHere);
     if (thing) this.onThing(thing, x);
     return thing !== null;
@@ -216,6 +228,11 @@ export class StreetScene extends Phaser.Scene {
   touchThing(id: RiversideId): boolean {
     const s = SPOTS.find((p) => p.id === id)!;
     return this.touch(s.x + s.w / 2, s.y + s.h / 2);
+  }
+
+  /** For the scenarios: click the middle of a shop's blackboard. */
+  touchBoard(shop: BoardShop): boolean {
+    return this.touch(RIVER.x + BOARD_AT[shop].x + BOARD.w / 2, BOARD_AT[shop].y + BOARD.h / 2);
   }
 
   /** What the town has done, so the street shows what has grown with it (D5). */

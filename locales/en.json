@@ -2253,6 +2253,37 @@
       "storm": "Too windy. The ducks are hiding.",
       "ice": "The river is frozen. No ducks today."
     },
+    "boards": {
+      "say": {
+        "flowershop": "On the florist's board: {line}",
+        "bookshop": "On the bookshop's board: {line}"
+      },
+      "flowershop": {
+        "fresh": "Fresh in today: {flowers}.",
+        "none": "Flowers on the stand. Come in and choose.",
+        "holiday": {
+          "halloween": "Flowers to go with your pumpkins.",
+          "christmas": "Poinsettias are in for Christmas.",
+          "new_year": "A new year, a fresh bunch.",
+          "lantern": "Flowers for the lantern festival.",
+          "dragon_boat": "Mugwort and calamus for the boat races.",
+          "mid_autumn": "Flowers for the moon festival."
+        }
+      },
+      "bookshop": {
+        "back": "{book} is back on the shelf.",
+        "pick": "Today's pick: {book}",
+        "none": "The shelves are waiting for a book list.",
+        "holiday": {
+          "halloween": "Ghost stories tonight. Come and listen.",
+          "christmas": "A book makes a good present.",
+          "new_year": "A new year, a new book.",
+          "lantern": "Riddles tonight. The answers are in books.",
+          "dragon_boat": "Read some Qu Yuan for the boat races.",
+          "mid_autumn": "A moon poem for the moon festival."
+        }
+      }
+    },
     "oldmap": {
       "title": "The old map",
       "intro": "Uncle Page's old map is in twelve pieces. Pick a piece, then the place it goes.",

@@ -78,6 +78,7 @@ import { el, layer } from './ui/dom';
 import { MOVERS, OPEN, RIVER, entering, followsOrder, roomFor, streetAt } from './game/town';
 import { anglerOut, dayLine, DOCK_AT, riversideLine, SKY_LINE, type RiversideId, type RiversideStrings } from './game/riverside';
 import { duckCount, waterOf } from './game/riverlife';
+import { backOn, boardLine, freshOn, type BoardStrings } from './game/boards';
 import { crustsLeft, givenToday, HANDFULS, readCrusts, type Crusts } from '../shared/ducks';
 import { townMap, type MapInput } from './game/townmap';
 import { waitAt } from './game/TownStories';
@@ -1593,6 +1594,19 @@ async function openShop() {
     say(riversideLine(id, { ...day, turn }, strings.ui.riverside as unknown as RiversideStrings));
     // At dawn and dusk the old angler will row you up the river (plan-2.0.md J30).
     if (id === 'angler' && day.angler) showRideOffer(startRide, sitAndFish);
+  };
+  // The river shops' blackboards (plan-2.0.md J36): the line chalked for the day, read out on the note.
+  street.onBoard = (shop) => {
+    const day = bookShop.day;
+    const names = strings.ui.flowers.names as Record<string, string>;
+    const lower = locale().startsWith('en');
+    const line = boardLine(shop, {
+      day, holiday: scene.outside().holiday, fresh: freshOn(day), back: backOn(day, bookShop.sales),
+      shelf: bookShop.cubbies.flatMap((c) => c.books),
+    }, strings.ui.boards as unknown as BoardStrings, {
+      flower: (id) => (lower ? names[id].toLowerCase() : names[id]), book: (id) => bookName(id).title,
+    }, (xs) => new Intl.ListFormat(locale(), { style: 'long', type: 'conjunction' }).format(xs));
+    say(fill(strings.ui.boards.say[shop], { line }));
   };
   /** Sitting on the dock with the old angler (plan-2.0.md J31): his season, the hour and the festival decide the fish. */
   const sitAndFish = () => {
