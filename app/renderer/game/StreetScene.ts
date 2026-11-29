@@ -23,6 +23,7 @@ import type { TowerStage } from '../../shared/tower';
 import type { Teller } from '../../shared/stories';
 import { FALLING, FLASH_GAP_MS, flashesFor, fogFor } from './weather';
 import { periodAt } from './daytime';
+import { riversideAt, SPOTS, type RiversideId } from './riverside';
 import { Crowd, PASSER_LOOKS, type Passer } from './crowd';
 import { umbrellaUp } from './streetdecor';
 import { DIRECTIONS, STAFF_ANIMS, STAFF_FRAME, staffFrames } from './sprites';
@@ -68,6 +69,8 @@ const RIVER_LAYERS = [['river-street', riverStreetUrl], ['river-fronts', riverFr
 export class StreetScene extends Phaser.Scene {
   /** A front was clicked; `open` says whether it can be gone into. */
   onFront: (id: ShopId, open: boolean) => void = () => {};
+  /** One of the river street's things was clicked (plan-2.0.md J15). */
+  onThing: (id: RiversideId) => void = () => {};
   /** The colour the shop lays over everything at this hour (CafeScene.tint). */
   tint: () => number = () => 0xffffff;
   /** Who is out on an errand and where, as the shop's inset has her (CafeScene.streetWalker). */
@@ -182,10 +185,24 @@ export class StreetScene extends Phaser.Scene {
       if (who) return this.onNeighbour(who);
       const passer = this.crowd.idAt(p.worldX, p.worldY);
       if (passer !== null) return this.crowd.glance(passer);
+      if (this.touch(p.worldX, p.worldY)) return;
       const id = frontAt(p.worldX, p.worldY);
       if (id) this.onFront(id, OPEN.has(id));
     });
     this.events.on(Phaser.Scenes.Events.WAKE, (_sys: unknown, d?: { at?: ShopId }) => this.arrive(d?.at ?? 'cafe'));
+  }
+
+  /** A click on one of the river street's things answers it; true if there was one at (x, y). */
+  touch(x: number, y: number): boolean {
+    const thing = riversideAt(x, y, !!this.river?.anglerHere);
+    if (thing) this.onThing(thing);
+    return thing !== null;
+  }
+
+  /** For the scenarios: click the middle of a thing, the first of its kind along the street. */
+  touchThing(id: RiversideId): boolean {
+    const s = SPOTS.find((p) => p.id === id)!;
+    return this.touch(s.x + s.w / 2, s.y + s.h / 2);
   }
 
   /** What the town has done, so the street shows what has grown with it (D5). */

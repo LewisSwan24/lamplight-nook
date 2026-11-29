@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import town from '../assets/sprites/town.json';
 import { DECOR, decorOut, putAway, roomDecor, umbrellaUp } from '../app/renderer/game/streetdecor';
+import { TOWN } from '../app/renderer/game/town';
 import { HOLIDAYS, SEASONS } from '../app/renderer/game/weather';
 import { readPng } from './png';
 
@@ -23,7 +24,8 @@ describe('the street through the year (road-to-1.4.md D6)', () => {
       expect(p.sy + p.h, JSON.stringify(p)).toBeLessThanOrEqual(sheet.height);
     }
     for (const p of DECOR.parts) {
-      expect(p.x >= 0 && p.x + p.w <= town.width && p.y >= 0 && p.y + p.h <= town.height, JSON.stringify(p)).toBe(true);
+      // As far as the end of the river street, whose pieces are on the same sheet (plan-2.0.md J15).
+      expect(p.x >= 0 && p.x + p.w <= TOWN.width && p.y >= 0 && p.y + p.h <= TOWN.height, JSON.stringify(p)).toBe(true);
     }
   });
 

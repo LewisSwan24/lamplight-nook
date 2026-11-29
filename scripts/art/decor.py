@@ -792,18 +792,166 @@ def street_layers(town):
     return layers
 
 
+# ---------------------------------------------------------------------------------------------------------------------
+# The river street through the year (plan-2.0.md J15), in the same sheet and put on at the end of the first street. Its
+# two trees, the roofs, the doors, the bridge's railing and the bench, as scripts/art/river.py draws them.
+# The doors as drawn: the florist's door, and the bookshop's arched window, which has no door of its own on the street.
+RIVER_DOORS = {'flowershop': (182, 202, 95), 'bookshop': (398, 466, 80)}
+RIVER_TREES = [(536, 578), (680, 722)]  # columns of river-props.png each tree stands in
+RIVER_BENCH = (590, 632, 116)  # left, right, top of the seat
+RIVER_LAMPS = [(92, 106), (500, 514)]
+RAIL = (0, 112, 112)  # the bridge's railing: left, right, top (KERB - 12 in river.py)
+RAIL_POSTS = range(2, 109, 12)
+BOW = ['r.r', '.d.', 'r.r']
+FLAG = ['xrr', 'xrr', 'xr.', 'x..', 'x..', 'x..', 'x..', 'x..']
+
+
+def river_trees(props):
+    out = []
+    for left, right in RIVER_TREES:
+        l, t, r, b = props.crop((left, 0, right, props.height)).getbbox()
+        out.append((props.crop((left + l, t, left + r, b)), left + l, t))
+    return out
+
+
+def caps(img, props, columns, colour):
+    """Snow on the topmost pixel of each column of what stands there: the bench's back, the lamps' heads."""
+    for left, right in columns:
+        for x in range(left, right):
+            col = [y for y in range(props.height) if props.getpixel((x, y))[3] > 0]
+            if col:
+                img.putpixel((x, col[0]), colour)
+                if col[0] > 0:
+                    img.putpixel((x, col[0] - 1), colour)
+
+
+def river_roof_snow(river, img):
+    """Snow on the roof tiles behind each front, as roof_snow does on the first street. The tiles are laid from the
+    alley on its left, which is painted over afterwards, so the tile is read a whole tile further on, and only over the
+    front itself."""
+    street = Image.open(OUT / 'river-street.png').convert('RGBA')
+    fronts = Image.open(OUT / 'river-fronts.png').convert('RGBA')
+    for f in river['fronts']:
+        x0 = f['x'] - 8
+        tile = street.crop((x0 + 16, 0, x0 + 32, 16))
+        light = sorted(range(16), key=lambda j: -sum(sum(tile.getpixel((i, j))[:3]) for i in range(16)))[:8]
+        for x in range(f['x'], f['x'] + f['w']):
+            roof = [y for y in range(river['kerb']) if fronts.getpixel((x, y))[3] == 0 and street.getpixel((x, y)) == tile.getpixel(((x - x0) % 16, y % 16))]
+            if not roof or roof[0] != 0:
+                continue
+            end = 0
+            while end + 1 < len(roof) and roof[end + 1] == roof[end] + 1:
+                end += 1
+            for y in roof[:end + 1]:
+                img.putpixel((x, y), STREET_COLORS['W'] if y % 16 in light or y >= roof[end] - 1 else STREET_COLORS['B'])
+
+
+def river_layers(river):
+    """Every layer of the river street's decorations, as street_layers: (id, flags, picture as wide as the river street)."""
+    W, H, kerb, road = river['width'], river['height'], river['kerb'], river['road']
+    props = Image.open(OUT / 'river-props.png').convert('RGBA')
+    layers = []
+
+    def layer(id_, ground=False):
+        img = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+        layers.append((id_, {'ground': ground}, img))
+        return img
+
+    pavement = (RAIL[1] + 4, W - 6, kerb + 2, road - 2)
+    bench_l, bench_r, bench_top = RIVER_BENCH
+    for season in ('spring', 'summer', 'autumn', 'winter'):
+        on_ground = layer(season, ground=True)
+        up = layer(season)
+        for tree, x, y in river_trees(props):
+            tree_season(season, tree, x, y, up)
+            if season == 'summer':
+                ellipse(on_ground, x + tree.width // 2, y + tree.height - 1, tree.width // 2 + 2, 3, STREET_COLORS['S'])
+        if season == 'spring':
+            bits(on_ground, 13, 50, pavement, 'ppw')
+        if season == 'autumn':
+            bits(on_ground, 31, 70, pavement, 'ordc')
+            bits(up, 43, 5, (bench_l + 4, bench_r - 6, bench_top + 1, bench_top + 3), 'or')
+        if season == 'winter':
+            river_roof_snow(river, on_ground)
+            caps(up, props, [(bench_l, bench_r), *RIVER_LAMPS], STREET_COLORS['W'])
+            for x in range(RAIL[0], RAIL[1]):
+                up.putpixel((x, RAIL[2]), STREET_COLORS['W'])
+
+    # At the doors, what the first street's have; on the bridge's railing and by the bench, one thing of the river's own.
+    new_year, xmas, halloween_ = layer('new_year'), layer('christmas'), layer('halloween')
+    lantern_, dragon, moon = layer('lantern'), layer('dragon_boat'), layer('mid_autumn')
+    jack = jack_o_lantern()
+    rabbit = Image.new('RGBA', (len(RABBIT_LANTERN[0]), len(RABBIT_LANTERN)), (0, 0, 0, 0))
+    draw(rabbit, RABBIT_LANTERN, 0, 0)
+    for shop, (left, right, top) in RIVER_DOORS.items():
+        for x in (left - 11, right + 2):
+            draw(new_year, LANTERN, x, top - 9)
+            draw(dragon, MUGWORT, x, top - 6)
+        draw(xmas, WREATH, (left + right) // 2 - 4, top + 2)
+        string = small_lanterns(right - left)
+        lantern_.alpha_composite(string, ((left + right - string.width) // 2, top - 13))
+        halloween_.alpha_composite(jack, (right + 2, kerb + 3 - jack.height))
+        moon.alpha_composite(rabbit, (right + 2, kerb + 3 - rabbit.height))
+
+    left, right, top = RAIL
+    # The New Year: a red silk bow on every post of the railing. The Lantern Festival: a string of lanterns along it.
+    for x in RAIL_POSTS:
+        draw(new_year, BOW, x, top - 1)
+    string = small_lanterns(right - left - 8)
+    lantern_.alpha_composite(string, (left + 4, top - 11))
+    # The Dragon Boat Festival: little flags on the posts, red and gold by turns.
+    for i, x in enumerate(RAIL_POSTS):
+        draw(dragon, [row.replace('r', 'rg'[i % 2]) for row in FLAG], x + 1, top - 7)
+    # Christmas: a string of little lights wound along the top of the railing.
+    for x in range(left, right):
+        xmas.putpixel((x, top), COLORS['x'] if x % 3 else COLORS['ryo'[(x // 3) % 3]])
+    # Mid-Autumn: a rabbit lantern on the bench; Halloween: a pile of pumpkins beside it.
+    moon.alpha_composite(rabbit, ((bench_l + bench_r - rabbit.width) // 2, bench_top + 4 - rabbit.height))
+    pile = pumpkin_pile()
+    halloween_.alpha_composite(pile, (bench_r + 2, kerb + 14 - pile.height))
+
+    # Rain leaves puddles on the pavement; snow lies along it and in drifts.
+    rain = layer('rain', ground=True)
+    roll = lcg(53)
+    for i in range(14):
+        x = pavement[0] + next(roll) % (pavement[1] - pavement[0] - 10)
+        y = kerb + 5 + next(roll) % 20
+        rx = 4 + next(roll) % 6
+        ellipse(rain, x, y, rx, 1 + i % 2, STREET_COLORS['P'])
+        for dx in range(-rx // 2, 1):
+            rain.putpixel((x + dx, y - 1 + (i % 2 == 0)), STREET_COLORS['Q'])
+    snow = layer('snow', ground=True)
+    roll = lcg(59)
+    for x in range(W):
+        snow.putpixel((x, kerb), STREET_COLORS['W'])
+        if next(roll) % 3:
+            snow.putpixel((x, kerb + 1), STREET_COLORS['W'])
+        if next(roll) % 4 == 0:
+            snow.putpixel((x, road - 1), STREET_COLORS['W'])
+    for i in range(18):
+        x = pavement[0] + next(roll) % (pavement[1] - pavement[0] - 10)
+        y = kerb + 4 + next(roll) % 22
+        ellipse(snow, x, y, 5 + next(roll) % 9, 1 + next(roll) % 2, STREET_COLORS['W'])
+        for dx in range(-3, 4):
+            snow.putpixel((x + dx, y + 2), STREET_COLORS['B'])
+    return layers
+
+
 def town_decor():
     """Cut every layer into pieces no wider than CHUNK, pack them into one sheet, and say where each one goes."""
     import json
     town = json.loads((OUT / 'town.json').read_text('utf8'))
     CHUNK = 192
+    river = json.loads((OUT / 'river.json').read_text('utf8'))
     pieces = []
-    for id_, flags, img in street_layers(town):
-        for cx in range(0, img.width, CHUNK):
-            chunk = img.crop((cx, 0, min(cx + CHUNK, img.width), img.height))
-            box = chunk.getbbox()
-            if box:
-                pieces.append((id_, flags, chunk.crop(box), cx + box[0], box[1]))
+    # The river street's layers go on at the end of the first street (plan-2.0.md J15).
+    for at, layers in ((0, street_layers(town)), (town['width'], river_layers(river))):
+        for id_, flags, img in layers:
+            for cx in range(0, img.width, CHUNK):
+                chunk = img.crop((cx, 0, min(cx + CHUNK, img.width), img.height))
+                box = chunk.getbbox()
+                if box:
+                    pieces.append((id_, flags, chunk.crop(box), at + cx + box[0], box[1]))
     umbrella = Image.new('RGBA', (len(UMBRELLA_UP[0]), len(UMBRELLA_UP)), (0, 0, 0, 0))
     draw_with(umbrella, UMBRELLA_UP, 0, 0, UMBRELLA_COLORS)
     # Shelf packing, tallest first, a pixel apart.

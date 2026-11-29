@@ -23,6 +23,13 @@
   carries the order over the river, and the shop borrows what it lacks from the others, as the bakery and the post
   office do. Both shops now gather pieces as their work goes on (seedlings, a watering can, a hanging basket; a
   framed price list, a plaster bust, the library ladder), and the first book list brings Uncle Page by to visit.
+- **The river street up close.** Click the bridge, the lamps, the flower pots, the foot of the clock tower, the trees,
+  the bench, the wildflowers or the river, and the street says something about it: what fits the day first (a festival,
+  the rain, the night, the season, how far the tower is mended), then its other lines. At the far end a little wooden
+  dock now reaches out over the water, and at dawn and dusk, when it is dry, an old angler sits on it with a rod and
+  has a word for you. The river street also dresses for the year like the first one: blossom, shade, red leaves and
+  snow, lanterns, silk bows, flags or fairy lights on the bridge for the festivals, a rabbit lantern on the bench at
+  Mid-Autumn and pumpkins beside it at Halloween, puddles in the rain.
 - **Four more kinds of work on the river street.** Fern draws up a bouquet list for a festival or a gathering, one
   bouquet to a row and the stems to order added up, from what is in season at the shop that day, as an Excel
   workbook and a PDF; and a decoration plan for a birthday, a wedding or another party, with what to get, where it
