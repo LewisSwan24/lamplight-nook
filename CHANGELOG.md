@@ -99,6 +99,10 @@
   home": one stem each of up to three kinds from the stand, in a glass vase, a clay jug or a little blue pot, one bunch
   a day. Fern wraps it and it stands on the big table at home. Each stem goes over on its own days, and once they all
   have, it is gone. Click it and whoever is at home says what is in it; Fern asks after it now and then.
+- **The old map.** Uncle Page's old map of the town, from when the clock on the tower still ran, is in twelve pieces.
+  Another piece turns up each time a chapter of the tower story is told or a book list is made. Put them together on
+  the bookshop's reading table: pick a piece, then its place. Once all twelve are in, it hangs on the bookshop wall.
+  Click it, or open it from the town map, to see what each shop was back then.
 
 ## 1.9.0 (2026-11-27)
 

@@ -3,6 +3,7 @@ import { basename, dirname, join } from 'node:path';
 import { grownBy, workIcon, type GrowthId, madeOf } from '../shared/growth';
 import { type BookId, withLoan, withReturn } from '../shared/books';
 import { arrange, arrangedToday, readBouquet } from '../shared/bouquet';
+import { placePiece, readOldMap } from '../shared/oldmap';
 import { withSale } from '../shared/flowers';
 import { holidayOn } from '../shared/holidays';
 import { localDay } from '../shared/localday';
@@ -341,6 +342,18 @@ export class MemoryStore {
     const made = arrange(day, shop.town.flowers ?? [], flowers, vase);
     if (!made) return false;
     shop.town.bouquet = made;
+    this.data.shop = shop;
+    this.save();
+    return true;
+  }
+
+  /** A piece of Uncle Page's old map put in its place (plan-2.0.md J29). False, and nothing written, if it is in already. */
+  placeMapPiece(piece: number, now = new Date()): boolean {
+    const shop = this.shop();
+    if (!shop.town) return false;
+    const map = placePiece(readOldMap(shop.town.oldmap), piece, localDay(now));
+    if (!map) return false;
+    shop.town.oldmap = map;
     this.data.shop = shop;
     this.save();
     return true;

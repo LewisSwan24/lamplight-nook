@@ -80,6 +80,7 @@ const api: LamplightApi = {
   borrowBook: (book: string) => ipcRenderer.invoke(IPC.borrowBook, book),
   returnBook: () => ipcRenderer.invoke(IPC.returnBook),
   arrangeBouquet: (flowers: string[], vase: string) => ipcRenderer.invoke(IPC.arrangeBouquet, flowers, vase),
+  placeMapPiece: (piece: number) => ipcRenderer.invoke(IPC.placeMapPiece, piece),
   debugClock: (at) => ipcRenderer.invoke(IPC.debugClock, at),
   lanState: () => ipcRenderer.invoke(IPC.lanState),
   lanPair: () => ipcRenderer.invoke(IPC.lanPair),

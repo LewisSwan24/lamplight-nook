@@ -7586,6 +7586,110 @@ const SCENARIOS = {
   },
 
   /**
+   * Uncle Page's old map (plan-2.0.md J29). Three chapters of the year told and two book lists made: five pieces. The
+   * reading table opens the puzzle; a space with no piece picked asks for one, a piece in the wrong space is not taken,
+   * each in its own is, and written down. With eleven in and the twelfth to hand, it is done: Uncle Page says so, the
+   * map goes up on the wall, and it and the town map show the town as it was.
+   */
+  async oldmap(lang, out) {
+    const L = locale(lang);
+    const O = L.ui.oldmap;
+    const ORDER = [5, 0, 11, 2, 7, 9, 1, 10, 4, 3, 8, 6];
+    const memory = (told, lists, placed) => JSON.stringify({
+      commissions: Array.from({ length: lists }, (_, i) => ({ id: `c${1760000000000 + i * 86400000}`, title: `List ${i + 1}`, date: `2027-05-1${i}`, result: 'done', choices: {}, folder: 'C:/nowhere', form: { want: 'x', template: 'booklist' } })),
+      stuckNotes: [], greeted: 'c1',
+      shop: {
+        done: 12, told: ['town-move'], grown: [], met: [],
+        town: { shops: { bookshop: { done: lists, grown: [] } }, street: [], stories: {}, year: Array.from({ length: told }, (_, i) => ({ day: `2027-0${i % 5 + 1}-0${i % 9 + 1}`, done: i + 1 })), oldmap: { placed } },
+      },
+    });
+    const run = async (home, body) => {
+      const shop = await launch({ lang, home, speed: SPEED, clock: '2027-06-02T10:00' });
+      const { page } = shop;
+      const room = () => page.evaluate(() => window.lamplightDebug.scene.room);
+      try {
+        await holdYear(page);
+        await sleep(2500);
+        await page.evaluate(() => window.lamplightDebug.street.onFront('bookshop', true));
+        for (const end = Date.now() + 15_000; Date.now() < end && (await room().catch(() => null)) !== 'bookshop'; await sleep(300));
+        check(await room() === 'bookshop', `did not go into the bookshop: ${await room()}`);
+        await page.evaluate(() => { window.lamplightDebug.scene.setWeather('clear', null, false); window.lamplightDebug.scene.setPeriod('day', true); });
+        await sleep(1500);
+        await body(shop, page);
+      } finally { await shop.close(); }
+    };
+    const table = L.sceneText.bookshop.ui.objects.names.table;
+    const state = (page) => page.evaluate(() => window.lamplightDebug.oldmap.state());
+    const labels = (page) => page.evaluate(() => [...document.querySelectorAll('button.hotspot:not([hidden])')].map((b) => b.getAttribute('aria-label')));
+
+    const first = freshHome({ 'settings.json': onboarded(lang), 'memory.json': memory(3, 2, []) });
+    await run(first, async (shop, page) => {
+      check(JSON.stringify((await state(page)).earned) === JSON.stringify(ORDER.slice(0, 5)), `pieces found: ${JSON.stringify(await state(page))}`);
+      check(!(await labels(page)).includes(O.wall), 'the map is on the wall already');
+      await shop.hotspot(table);
+      const card = page.locator('.oldmap-card');
+      await card.waitFor({ timeout: 5000 });
+      check(await card.locator('.oldmap-slot').count() === 12 && await card.locator('.oldmap-piece').count() === 5, `the puzzle: ${await card.innerText()}`);
+      await card.locator('.oldmap-slot[data-slot="0"]').click();
+      check((await card.locator('.oldmap-note').innerText()).includes(O.pickFirst), 'no word about picking a piece first');
+      await card.locator('.oldmap-piece[data-piece="5"]').click();
+      await card.locator('.oldmap-slot[data-slot="0"]').click();
+      check((await card.locator('.oldmap-note').innerText()).includes(O.wrong) && await card.locator('.oldmap-slot.placed').count() === 0, 'a piece went in the wrong space');
+      await card.locator('.oldmap-slot[data-slot="5"]').click();
+      await card.locator('.oldmap-slot[data-slot="5"].placed').waitFor({ timeout: 5000 });
+      check(await card.locator('.oldmap-piece').count() === 4, 'the piece is still to hand');
+      await shop.shot(join(out, 'oldmap-first.png'));
+      for (const p of ORDER.slice(1, 5)) {
+        await card.locator(`.oldmap-piece[data-piece="${p}"]`).click();
+        await card.locator(`.oldmap-slot[data-slot="${p}"]`).click();
+        await card.locator(`.oldmap-slot[data-slot="${p}"].placed`).waitFor({ timeout: 5000 });
+      }
+      check(await card.locator('.oldmap-piece').count() === 0 && (await card.innerText()).includes(O.empty), `the hand after: ${await card.innerText()}`);
+      check((await card.locator('.oldmap-count').innerText()).includes('5'), `the count: ${await card.locator('.oldmap-count').innerText()}`);
+      await shop.shot(join(out, 'oldmap-five.png'));
+      await page.keyboard.press('Escape');
+      const kept = JSON.parse(readFileSync(join(first.data, 'memory.json'), 'utf8')).shop.town.oldmap;
+      check(JSON.stringify(kept) === JSON.stringify({ placed: ORDER.slice(0, 5) }), `not written down: ${JSON.stringify(kept)}`);
+    });
+
+    const last = freshHome({ 'settings.json': onboarded(lang), 'memory.json': memory(10, 2, ORDER.slice(0, 11)) });
+    await run(last, async (shop, page) => {
+      await shop.hotspot(table);
+      const card = page.locator('.oldmap-card');
+      await card.waitFor({ timeout: 5000 });
+      await card.locator('.oldmap-piece[data-piece="6"]').click();
+      await card.locator('.oldmap-slot[data-slot="6"]').click();
+      await card.locator('.oldmap-done').waitFor({ timeout: 5000 });
+      check((await card.innerText()).includes(O.done) && await card.locator('.oldmap-whole').count() === 1, `not done: ${await card.innerText()}`);
+      const said = await page.waitForFunction((t) => window.lamplightDebug.scene.isSaying('jianbo', t), O.hung, { timeout: 8000, polling: 200 }).then(() => true, () => false);
+      check(said, `Uncle Page did not say: ${O.hung}`);
+      await shop.shot(join(out, 'oldmap-done.png'));
+      await page.keyboard.press('Escape');
+      check((await state(page)).wall === true, `not on the wall: ${JSON.stringify(await state(page))}`);
+      for (const end = Date.now() + 3000; Date.now() < end && !(await labels(page)).includes(O.wall); await sleep(200));
+      await shop.shot(join(out, 'oldmap-wall.png'));
+      await shop.hotspot(O.wall);
+      const then = page.locator('.oldtown-card');
+      await then.waitFor({ timeout: 5000 });
+      check(await then.locator('.oldmap-was').count() === 9 && (await then.innerText()).includes(O.was.bookshop) && await then.locator('.oldmap-back').count() === 0, `the town then: ${await then.innerText()}`);
+      await shop.shot(join(out, 'oldmap-then.png'));
+      await page.keyboard.press('Escape');
+      // The reading table is a table again.
+      await shop.hotspot(table);
+      await sleep(800);
+      check(await page.locator('.oldmap-card').count() === 0, 'the puzzle opened again once done');
+      // The town map shows the town as it was, and comes back.
+      await page.keyboard.press('m');
+      await page.locator('.map-card').waitFor({ timeout: 5000 });
+      await page.locator('.map-old').click();
+      await then.waitFor({ timeout: 5000 });
+      await page.locator('.oldmap-back').click();
+      await page.locator('.map-card').waitFor({ timeout: 5000 });
+      await page.keyboard.press('Escape');
+    });
+  },
+
+  /**
    * The town map (plan-2.0.md J16): opened from the toolbar in the cafe, it has both streets with every shop on them, the
    * cafe marked as where you are and its people in it. A shop's name takes the view out and along the street to that
    * shop's door, over the bridge to the bookshop and back again; the M key opens it as well. At dawn the angler is on

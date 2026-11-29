@@ -234,6 +234,15 @@ shop_idle:
   - { id: bs_folio_09, speaker: jianbo, bubbles: ["Watch your step. Folio's down there."] }
   - { id: bs_folio_10, speaker: jianbo, bubbles: ["Folio has an old scar on its shell."] }
   - { id: bs_folio_11, speaker: jianbo, when: sky_rain, bubbles: ["Folio's even slower on rainy days."] }
+  - { id: bs_oldmap_01, speaker: jianbo, when: oldmap_new, bubbles: ["Found another map piece. It's on the table."] }
+  - { id: bs_oldmap_02, speaker: jianbo, when: oldmap_new, bubbles: ["This one was under a stack of books."] }
+  - { id: bs_oldmap_03, speaker: jianbo, when: oldmap_new, bubbles: ["There's a new piece on the table. Have a go."] }
+  - { id: bs_oldmap_04, speaker: jianbo, when: oldmap_part, bubbles: ["The rest haven't turned up yet."] }
+  - { id: bs_oldmap_05, speaker: jianbo, when: oldmap_part, bubbles: ["My grandfather drew that map."] }
+  - { id: bs_oldmap_06, speaker: jianbo, when: oldmap_part, bubbles: ["Half done. You can see where the river runs."] }
+  - { id: bs_oldmap_07, speaker: jianbo, when: oldmap_done, bubbles: ["In the old map, the clock still runs."] }
+  - { id: bs_oldmap_08, speaker: jianbo, when: oldmap_done, bubbles: ["Back then there was a ferry, and no bridge."] }
+  - { id: bs_oldmap_09, speaker: jianbo, when: oldmap_done, bubbles: ["Everyone who comes in looks at that map."] }
 
 # Uncle Page lends a book from the catalogue (plan-2.0.md J13).
 lend:
