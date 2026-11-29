@@ -125,6 +125,9 @@
 - The first time each day you go into the bakery, Auntie Olive gives you a bag of bread crusts, five handfuls. Click
   the water on the river street to scatter one, and the ducks paddle over for it: four on a fine day, two in the rain,
   the snow or the winter, none at night, in a storm or on the ice. The corner says how many handfuls are left.
+- A little blackboard stands outside the florist and the bookshop on the river street. Each day the keeper chalks a
+  line on it: the festival's, or the flowers that came in today, or the book back on the shelf or picked for the day.
+  Click a board to read it.
 
 ## 1.9.0 (2026-11-27)
 

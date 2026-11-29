@@ -2253,6 +2253,37 @@
       "storm": "风太大，鸭子躲起来了。",
       "ice": "河上结了冰，鸭子不在。"
     },
+    "boards": {
+      "say": {
+        "flowershop": "花店门口的黑板上写着：{line}",
+        "bookshop": "书店门口的黑板上写着：{line}"
+      },
+      "flowershop": {
+        "fresh": "今天新到：{flowers}。",
+        "none": "花都在架上，进来挑。",
+        "holiday": {
+          "halloween": "南瓜旁边插几枝花。",
+          "christmas": "圣诞红到了。",
+          "new_year": "新年买一束新花。",
+          "lantern": "元宵节，花配花灯。",
+          "dragon_boat": "端午到，有艾草和菖蒲。",
+          "mid_autumn": "中秋送一束花。"
+        }
+      },
+      "bookshop": {
+        "back": "《{book}》又回到书架上了。",
+        "pick": "今日推荐：《{book}》",
+        "none": "书架等着新书单。",
+        "holiday": {
+          "halloween": "今晚讲鬼故事，来听。",
+          "christmas": "书也能当圣诞礼物。",
+          "new_year": "新年读一本新书。",
+          "lantern": "元宵猜灯谜，答案在书里。",
+          "dragon_boat": "端午读一读屈原。",
+          "mid_autumn": "中秋夜，读一首写月亮的诗。"
+        }
+      }
+    },
     "oldmap": {
       "title": "老地图",
       "intro": "简伯的旧地图碎成了十二片。先点一片，再点它在图上的位置。",
