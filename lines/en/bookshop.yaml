@@ -223,6 +223,17 @@ shop_idle:
   - { id: bs_river_11, speaker: jianbo, when: holiday_mid_autumn, bubbles: ["There's a moon in the water too."] }
   - { id: bs_river_12, speaker: jianbo, when: holiday_mid_autumn, bubbles: ["Lanterns on the river at mid-autumn.", "An old custom on this street."] }
   - { id: bs_river_13, speaker: jianbo, when: period_dawn, bubbles: ["Mist on the river this early."] }
+  - { id: bs_folio_01, speaker: jianbo, bubbles: ["Folio was on this street before I was."] }
+  - { id: bs_folio_02, speaker: jianbo, bubbles: ["Folio doesn't get far in a day."] }
+  - { id: bs_folio_03, speaker: jianbo, bubbles: ["Folio likes greens. Fern brings some."] }
+  - { id: bs_folio_04, speaker: jianbo, when: period_night, bubbles: ["Folio's tucked in for the night."] }
+  - { id: bs_folio_05, speaker: jianbo, when: season_winter, bubbles: ["Folio sleeps the winter in the box."] }
+  - { id: bs_folio_06, speaker: jianbo, when: season_winter, bubbles: ["Mind the straw. Folio's in there."] }
+  - { id: bs_folio_07, speaker: jianbo, when: season_spring, bubbles: ["Spring. Folio should wake soon."] }
+  - { id: bs_folio_08, speaker: jianbo, when: season_summer, bubbles: ["In summer Folio finds the cool boards."] }
+  - { id: bs_folio_09, speaker: jianbo, bubbles: ["Watch your step. Folio's down there."] }
+  - { id: bs_folio_10, speaker: jianbo, bubbles: ["Folio has an old scar on its shell."] }
+  - { id: bs_folio_11, speaker: jianbo, when: sky_rain, bubbles: ["Folio's even slower on rainy days."] }
 
 # Uncle Page lends a book from the catalogue (plan-2.0.md J13).
 lend:

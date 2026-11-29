@@ -7422,6 +7422,80 @@ const SCENARIOS = {
   },
 
   /**
+   * The river shops' animals (plan-2.0.md J27). In the flower shop on a summer's day there is no Burr; at dusk Burr
+   * walks in from the shop door to the saucer and eats, curls up when clicked, and in winter walks back out. In the
+   * bookshop Folio is tucked in at rest, walks the floor, pulls its head in when clicked, and in winter sleeps in the box.
+   */
+  async riverpets(lang, out) {
+    const L = locale(lang);
+    const petLabel = (id) => L.ui.access.hotspotPet.replace('{name}', L.animals[id]);
+    const shop = await launch({ lang, home: freshHome({ 'settings.json': onboarded(lang) }), speed: SPEED, clock: '2027-07-10T10:00' });
+    const { page } = shop;
+    const room = () => page.evaluate(() => window.lamplightDebug.scene.room);
+    const pet = () => page.evaluate(() => window.lamplightDebug.scene.pet?.state() ?? null);
+    const set = (season, period) => page.evaluate(([s, p]) => { const sc = window.lamplightDebug.scene; sc.setSeason(s); sc.setPeriod(p, true); }, [season, period]);
+    const go = async (where) => {
+      await page.evaluate((w) => window.lamplightDebug.street.onFront(w, true), where);
+      for (const end = Date.now() + 15_000; Date.now() < end && (await room().catch(() => null)) !== where; await sleep(300));
+      check(await room() === where, `did not go into the ${where}: ${await room()}`);
+      await page.evaluate(() => window.lamplightDebug.scene.setWeather('clear', null, false));
+      await set('summer', 'day');
+      await sleep(1200);
+      // Opened at night by the game's own clock, Burr may still be on the way out.
+      for (const end = Date.now() + 7000; Date.now() < end && (await pet())?.walking; await sleep(300));
+    };
+    try {
+      await holdYear(page);
+      await sleep(2500);
+
+      await go('flowershop');
+      let p = await pet();
+      check(p?.pet === 'burr' && !p.shown, `Burr is in the flower shop by day: ${JSON.stringify(p)}`);
+      await set('summer', 'dusk');
+      await sleep(600);
+      p = await pet();
+      check(p.shown && p.walking && p.y > 175, `Burr did not come in from the door at dusk: ${JSON.stringify(p)}`);
+      await shop.shot(join(out, 'riverpets-burr-coming.png'));
+      await sleep(5200);
+      p = await pet();
+      check(!p.walking && p.anim.endsWith('-eat') && Math.abs(p.x - 114) < 1, `Burr is not at the saucer: ${JSON.stringify(p)}`);
+      await shop.hotspot(petLabel('burr'));
+      p = await pet();
+      check(p.anim.endsWith('-curl'), `Burr did not curl up: ${JSON.stringify(p)}`);
+      await sleep(300);
+      await shop.shot(join(out, 'riverpets-burr-ball.png'));
+      await sleep(1600);
+      check((await pet()).anim.endsWith('-eat'), 'Burr did not go back to the saucer');
+      await set('winter', 'dusk');
+      await sleep(5800);
+      p = await pet();
+      check(!p.shown && p.pose === 'away', `Burr stayed in for winter: ${JSON.stringify(p)}`);
+
+      await go('bookshop');
+      p = await pet();
+      check(p?.pet === 'folio' && p.pose === 'stroll' && p.anim.endsWith('-tucked'), `Folio at rest: ${JSON.stringify(p)}`);
+      const x0 = p.x;
+      await page.evaluate(() => window.lamplightDebug.scene.pet.strollOn());
+      await sleep(3000);
+      p = await pet();
+      check(p.walking && p.anim.endsWith('-walk') && p.x > x0 && p.flipped, `Folio did not walk off to the right: ${JSON.stringify(p)}`);
+      await shop.shot(join(out, 'riverpets-folio-walk.png'));
+      await shop.hotspot(petLabel('folio'));
+      p = await pet();
+      check(!p.walking && p.anim.endsWith('-peek'), `Folio did not stop and pull in its head: ${JSON.stringify(p)}`);
+      await set('summer', 'night');
+      await sleep(2200);
+      p = await pet();
+      check(p.pose === 'tucked' && !p.walking, `Folio is not tucked in at night: ${JSON.stringify(p)}`);
+      await set('winter', 'day');
+      await sleep(600);
+      p = await pet();
+      check(p.pose === 'hibernate' && p.anim.endsWith('-box') && p.x === 66, `Folio is not asleep in the box: ${JSON.stringify(p)}`);
+      await shop.shot(join(out, 'riverpets-folio-box.png'));
+    } finally { await shop.close(); }
+  },
+
+  /**
    * The town map (plan-2.0.md J16): opened from the toolbar in the cafe, it has both streets with every shop on them, the
    * cafe marked as where you are and its people in it. A shop's name takes the view out and along the street to that
    * shop's door, over the bridge to the bookshop and back again; the M key opens it as well. At dawn the angler is on

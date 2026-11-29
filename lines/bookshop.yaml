@@ -223,6 +223,17 @@ shop_idle:
   - { id: bs_river_11, speaker: jianbo, when: holiday_mid_autumn, bubbles: ["水里也有个月亮。"] }
   - { id: bs_river_12, speaker: jianbo, when: holiday_mid_autumn, bubbles: ["中秋放河灯，", "这条街的老规矩。"] }
   - { id: bs_river_13, speaker: jianbo, when: period_dawn, bubbles: ["清早河上有雾。"] }
+  - { id: bs_folio_01, speaker: jianbo, bubbles: ["老墨比我来这条街还早。"] }
+  - { id: bs_folio_02, speaker: jianbo, bubbles: ["老墨一天走不了几步。"] }
+  - { id: bs_folio_03, speaker: jianbo, bubbles: ["老墨爱吃菜叶，芳姐常送。"] }
+  - { id: bs_folio_04, speaker: jianbo, when: period_night, bubbles: ["老墨缩进壳里睡了。"] }
+  - { id: bs_folio_05, speaker: jianbo, when: season_winter, bubbles: ["老墨在木箱里睡一冬。"] }
+  - { id: bs_folio_06, speaker: jianbo, when: season_winter, bubbles: ["稻草别碰，老墨在里头。"] }
+  - { id: bs_folio_07, speaker: jianbo, when: season_spring, bubbles: ["开春，老墨该醒了。"] }
+  - { id: bs_folio_08, speaker: jianbo, when: season_summer, bubbles: ["夏天老墨爱趴在地板凉的地方。"] }
+  - { id: bs_folio_09, speaker: jianbo, bubbles: ["走路看着脚下，老墨在那儿。"] }
+  - { id: bs_folio_10, speaker: jianbo, bubbles: ["老墨的壳上有一道旧疤。"] }
+  - { id: bs_folio_11, speaker: jianbo, when: sky_rain, bubbles: ["下雨天老墨走得更慢。"] }
 
 # Uncle Page lends a book from the catalogue (plan-2.0.md J13).
 lend:
