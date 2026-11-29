@@ -76,7 +76,9 @@ import { emoteEl } from './ui/emotes';
 import { mountToolbar, noteEvent, setCalling, setOutsideButton, setWorking, syncToolbar, view } from './ui/toolbar';
 import { el, layer } from './ui/dom';
 import { MOVERS, OPEN, RIVER, entering, followsOrder, roomFor, streetAt } from './game/town';
-import { anglerOut, DOCK_AT, riversideLine, type RiversideId, type RiversideStrings } from './game/riverside';
+import { anglerOut, dayLine, DOCK_AT, riversideLine, SKY_LINE, type RiversideId, type RiversideStrings } from './game/riverside';
+import { duckCount, waterOf } from './game/riverlife';
+import { crustsLeft, givenToday, HANDFULS, readCrusts, type Crusts } from '../shared/ducks';
 import { townMap, type MapInput } from './game/townmap';
 import { waitAt } from './game/TownStories';
 import { showTownMap } from './ui/townmap';
@@ -573,6 +575,55 @@ function applyGifts() {
   }
 }
 /** Walking into their shop once it has come: they say thank you, the once. True if they did. */
+/**
+ * Feeding the ducks (plan-2.0.md J35): Auntie Olive's bag of crusts, given the first time each day you go into the
+ * bakery, hangs in the corner with the handfuls left; on the river street each click on the water scatters one there.
+ */
+const crusts: { bag: Crusts | null; today: string; turn: number } = { bag: null, today: '', turn: 0 };
+const crustBag = el('div.crust-bag.paper', { role: 'status', hidden: true });
+function applyCrusts(state: ShopState) {
+  crusts.bag = readCrusts(state.town?.crusts);
+  crusts.today = state.today;
+  showCrusts();
+}
+function showCrusts() {
+  const left = crustsLeft(crusts.bag, crusts.today);
+  if (!crustBag.isConnected) layer().append(crustBag);
+  crustBag.hidden = left === 0;
+  crustBag.textContent = fill(strings.ui.ducks.bag, { left: String(left) });
+}
+/** In the bakery the first time today, with Auntie Olive in: she hands over the bag with a word. True if she did. */
+function giveCrustsIn(room: RoomId): boolean {
+  if (room !== 'bakery' || !crusts.today || givenToday(crusts.bag, crusts.today) || scene.anchorOf('guiyi') === null) return false;
+  crusts.bag = { day: crusts.today, left: HANDFULS };
+  showCrusts();
+  void window.lamplight.takeCrusts().then(async (bag) => {
+    if (bag) crusts.bag = bag;
+    else applyCrusts(await window.lamplight.shopState());
+    showCrusts();
+  });
+  // The day's weather first; on a fine day the season's word or a plain one, turn and turn about by the date.
+  const G = strings.ui.ducks.give as Record<string, string | string[]>;
+  const out = scene.outside();
+  const sky = SKY_LINE[out.sky];
+  void stage.answer('guiyi', sky && typeof G[sky] === 'string' ? (G[sky] as string) : dayLine(G, [out.season], Number(crusts.today.slice(-2)) || 0));
+  return true;
+}
+/** A handful scattered on the river street's water at `x`: the ducks that are out come for it, and the note says so. */
+function scatterCrusts(x: number, say: (text: string) => void) {
+  const D = strings.ui.ducks;
+  const left = crustsLeft(crusts.bag, crusts.today);
+  if (left === 0) return say(D.empty);
+  const out = scene.outside();
+  const ducks = duckCount(out, scene.period);
+  // Nothing comes, and nothing is thrown away: on the ice, at night, in a storm.
+  if (ducks === 0) return say(waterOf(out, scene.period) === 'ice' ? D.ice : scene.period === 'night' ? D.night : D.storm);
+  street.river?.feed(x, ducks);
+  crusts.bag = { day: crusts.today, left: left - 1 };
+  showCrusts();
+  void window.lamplight.scatterCrust();
+  say(left === 1 ? D.last : dayLine(D.scatter as Record<string, string | string[]>, [SKY_LINE[out.sky] ?? null, out.season], crusts.turn++));
+}
 function thankFor(room: RoomId): boolean {
   const to = recipientIn(room);
   const g = to && giftIn(giftsHeld.list, to, bouquetHeld.day);
@@ -839,6 +890,7 @@ async function refreshShop(fresh: GrowthId[] = [], justFinished = false) {
   while (!home.growth) await new Promise((r) => setTimeout(r, 100));
   home.growth.setGrown(state.grown.map((g) => g.id), fresh);
   applyBooks(state);
+  applyCrusts(state);
   home.growth.setWorks(state.works.map((w) => w.icon));
   home.garden.setWorksDone(state.done);
   homeStage.setApprentice(apprenticeHere(state.done), justFinished && apprenticeNews(shopDays.done, state.done));
@@ -1530,7 +1582,9 @@ async function openShop() {
   // The river street's things answer a click on the note, the line that fits the day first (plan-2.0.md J15): the count
   // goes round their lines, and starts again once the day has changed, so a festival or the rain is told first.
   const thingTurns = new Map<RiversideId, { day: string; turn: number }>();
-  street.onThing = (id) => {
+  street.onThing = (id, x) => {
+    // With crusts from the bakery today, a click on the water scatters a handful there (plan-2.0.md J35).
+    if (id === 'river' && givenToday(crusts.bag, crusts.today)) return scatterCrusts(x, say);
     const day = { ...scene.outside(), period: scene.period, tower: towerAt, angler: !!street.river?.anglerHere };
     const key = Object.values(day).join('|');
     const was = thingTurns.get(id);
@@ -1619,7 +1673,7 @@ async function openShop() {
     tidyRooms();
     // A bouquet you sent on their counter (plan-2.0.md J32): their thank-you comes first, the once.
     if (recipientIn(room)) applyGifts();
-    if (!outside && isKeptRoom(room) && !running && !thankFor(room)) greetIn(room);
+    if (!outside && isKeptRoom(room) && !running && !thankFor(room) && !giveCrustsIn(room)) greetIn(room);
     // The postcards opened since last time are on the board by the time anyone looks.
     if (room === 'post') void window.lamplight.keptPostcards().then((cards) => next.scene.setPostcards(cards));
     // The flower shop's stand as it is this morning, and its flower cards on the wall (plan-2.0.md J12).
@@ -1822,7 +1876,7 @@ window.lamplight.envStatus().then(({ hasApiKey, hasClaude, debug }) => {
       visiting: () => bookShop.visiting,
       visitNow: () => { bookShop.cameAt = 0; bookShop.lastVisit = 0; },
     };
-    Object.assign(window, { lamplightDebug: { get scene() { return scene; }, street, tower, year, flowers, books, bouquet: { open: openBouquet, state: () => ({ held: bouquetHeld.b ?? null, table: home.bouquet?.state() ?? null }) }, gift: { state: () => ({ list: giftsHeld.list, walk: street.delivering, counters: Object.fromEntries(RECIPIENTS.map((to) => [to, rooms.get(GIFT_ROOM[to])?.scene.bouquet?.state() ?? null])) }) }, oldmap: { state: () => ({ ...oldMap, wall: rooms.get('bookshop')?.scene.oldMap?.shown ?? null }), open: openOldMap }, ride: { start: () => rideDebug.start(), end: () => rideDebug.end(), jump: (p: number) => ride.jump(p), state: () => rideDebug.state() }, fishing: { state: () => (document.querySelector('.fishing-card') ? fishingDebug.state?.() ?? null : null), roll: (...r: number[]) => { fishingDebug.rolls.push(...r); } }, get stage() { return stage; }, rooms, ui, view, replay: startReplay, pretendRunning, welcome, chatter, get shopDays() { return shopDays; }, get memories() { return memories; }, lines: () => ruleBook(scene.room).lines } });
+    Object.assign(window, { lamplightDebug: { get scene() { return scene; }, street, tower, year, flowers, books, bouquet: { open: openBouquet, state: () => ({ held: bouquetHeld.b ?? null, table: home.bouquet?.state() ?? null }) }, gift: { state: () => ({ list: giftsHeld.list, walk: street.delivering, counters: Object.fromEntries(RECIPIENTS.map((to) => [to, rooms.get(GIFT_ROOM[to])?.scene.bouquet?.state() ?? null])) }) }, oldmap: { state: () => ({ ...oldMap, wall: rooms.get('bookshop')?.scene.oldMap?.shown ?? null }), open: openOldMap }, ride: { start: () => rideDebug.start(), end: () => rideDebug.end(), jump: (p: number) => ride.jump(p), state: () => rideDebug.state() }, fishing: { state: () => (document.querySelector('.fishing-card') ? fishingDebug.state?.() ?? null : null), roll: (...r: number[]) => { fishingDebug.rolls.push(...r); } }, ducks: { state: () => ({ bag: crusts.bag, today: crusts.today, chip: crustBag.hidden ? null : crustBag.textContent, river: street.river?.seen() ?? null }) }, get stage() { return stage; }, rooms, ui, view, replay: startReplay, pretendRunning, welcome, chatter, get shopDays() { return shopDays; }, get memories() { return memories; }, lines: () => ruleBook(scene.room).lines } });
   }
   const env = $('env');
   env.textContent = [

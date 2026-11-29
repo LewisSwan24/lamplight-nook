@@ -268,6 +268,10 @@ export interface LamplightApi {
   arrangeBouquet(flowers: string[], vase: string): Promise<boolean>;
   placeMapPiece(piece: number): Promise<boolean>;
   catchFish(fish: string): Promise<'first' | 'more' | null>;
+  /** Auntie Gui's bag of crusts for the ducks (plan-2.0.md J35): today's, or null if given today already. */
+  takeCrusts(): Promise<{ day: string; left: number } | null>;
+  /** A handful scattered on the river (J35): how many are left, or null if there were none. */
+  scatterCrust(): Promise<number | null>;
   sendBouquet(flowers: string[], vase: string, to: string): Promise<boolean>;
   thankGift(to: string): Promise<boolean>;
   sellBook(who: string, book: string | null): Promise<boolean>;
@@ -637,6 +641,8 @@ export const IPC = {
   arrangeBouquet: 'shop:arrange-bouquet',
   placeMapPiece: 'shop:place-map-piece',
   catchFish: 'shop:catch-fish',
+  takeCrusts: 'shop:take-crusts',
+  scatterCrust: 'shop:scatter-crust',
   sendBouquet: 'shop:send-bouquet',
   thankGift: 'shop:thank-gift',
   sellBook: 'shop:sell-book',

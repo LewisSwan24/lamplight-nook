@@ -7,6 +7,7 @@ import { placePiece, readOldMap } from '../shared/oldmap';
 import { FISH_IDS, readCatches, recordCatch, type FishId } from '../shared/fishing';
 import { readGifts, RECIPIENTS, sendGift, thankGift, type Recipient } from '../shared/gift';
 import { BOOK_BUYERS, readBookSales, withBookSale, type BookBuyer } from '../shared/rivervisits';
+import { giveCrusts, readCrusts, scatterCrust, type Crusts } from '../shared/ducks';
 import { BOOK_IDS } from '../shared/books';
 import { withSale } from '../shared/flowers';
 import { holidayOn } from '../shared/holidays';
@@ -382,6 +383,28 @@ export class MemoryStore {
     this.data.shop = shop;
     this.save();
     return true;
+  }
+
+  /** Auntie Gui's bag of crusts for the ducks (plan-2.0.md J35): today's, full; null if given today already. */
+  takeCrusts(now = new Date()): Crusts | null {
+    const shop = this.shop();
+    const bag = shop.town ? giveCrusts(readCrusts(shop.town.crusts), localDay(now)) : null;
+    if (!bag || !shop.town) return null;
+    shop.town.crusts = bag;
+    this.data.shop = shop;
+    this.save();
+    return bag;
+  }
+
+  /** A handful of crusts scattered on the river (J35): how many are left, or null if there were none today. */
+  scatterCrust(now = new Date()): number | null {
+    const shop = this.shop();
+    const bag = shop.town ? scatterCrust(readCrusts(shop.town.crusts), localDay(now)) : null;
+    if (!bag || !shop.town) return null;
+    shop.town.crusts = bag;
+    this.data.shop = shop;
+    this.save();
+    return bag.left;
   }
 
   /** A fish caught off the dock (plan-2.0.md J31): written down, and whether it was the first of its kind. */

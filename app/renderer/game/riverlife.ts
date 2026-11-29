@@ -49,7 +49,39 @@ export function riverOut(outside: Outside, period: Period): RiverOut {
 }
 
 /** A piece on the water: `x` its middle along the river street, `y` its waterline; `flip` when it faces left. */
-export type Thing = { kind: 'duck' | 'boat' | 'dragonboat' | 'lantern' | 'moonlantern'; x: number; y: number; flip: boolean; frame: number };
+export type Thing = { kind: 'duck' | 'boat' | 'dragonboat' | 'lantern' | 'moonlantern' | 'crumbs'; x: number; y: number; flip: boolean; frame: number };
+
+/**
+ * A handful of crusts scattered on the water (plan-2.0.md J35): where along the river street, when, and how many ducks
+ * come for it.
+ */
+export type Feeding = { x: number; at: number; ducks: number };
+/** The ducks are at the crumbs `comeMs` after they fall, eat until `eatMs`, and are back on their way by `goMs`. */
+export const FEED = { comeMs: 2500, eatMs: 7000, goMs: 9500 } as const;
+
+/**
+ * How many ducks come for a handful: four on a fine day, two in the rain or the snow or all winter (the other two stay
+ * in the reeds), none when they are not out at all, at night, in a storm or with the river frozen over.
+ */
+export function duckCount(outside: Outside, period: Period): number {
+  if (!riverOut(outside, period).ducks) return 0;
+  return outside.sky === 'rain' || outside.sky === 'snow' || outside.season === 'winter' ? 2 : 4;
+}
+
+/** Round the crumbs, each duck's place while it eats: the two who live there first, then the two from the reeds. */
+const AT_CRUMBS = [{ dx: -8, dy: 13 }, { dx: 8, dy: 19 }, { dx: 8, dy: 13 }, { dx: -8, dy: 19 }] as const;
+/** Where the crumbs float: their middle, and their waterline under the top of the water. */
+const CRUMBS_DY = 17;
+
+/** How far over to the crumbs a duck is, 0 (where it would be) to 1 (at them), eased in and out. */
+function drawn(t: number, calm: boolean): number {
+  if (t < 0 || t >= FEED.goMs) return 0;
+  if (calm) return t < FEED.eatMs ? 1 : 0;
+  const ease = (k: number) => k * k * (3 - 2 * k);
+  if (t < FEED.comeMs) return ease(t / FEED.comeMs);
+  if (t < FEED.eatMs) return 1;
+  return ease(1 - (t - FEED.eatMs) / (FEED.goMs - FEED.eatMs));
+}
 
 /** The two ducks: where along the river each paddles, how fast (pixels a second), where it starts and its waterline. */
 const DUCKS = [
@@ -81,14 +113,33 @@ function crossing(now: number, c: { everyMs: number; crossMs: number; from: numb
  * What is on the water at `now` (ms). With less motion asked for nothing moves: the ducks and the lanterns rest where
  * they start, and no boat crosses.
  */
-export function riverThings(now: number, out: RiverOut, calm: boolean): Thing[] {
+export function riverThings(now: number, out: RiverOut, calm: boolean, feeding: Feeding | null = null): Thing[] {
   const t = calm ? 0 : now;
   const things: Thing[] = [];
+  const since = feeding ? now - feeding.at : -1;
+  if (feeding && since >= 0 && since < FEED.eatMs) {
+    const frame = since < FEED.comeMs ? 0 : since < (FEED.comeMs + FEED.eatMs) / 2 ? 1 : 2;
+    things.push({ kind: 'crumbs', x: feeding.x, y: WATER.top + CRUMBS_DY, flip: false, frame });
+  }
   if (out.ducks) {
-    for (const d of DUCKS) {
-      const { x, back } = toAndFro(d.left, d.right, d.phase + (t * d.speed) / 1000);
-      things.push({ kind: 'duck', x: Math.round(x), y: d.y, flip: back, frame: Math.floor(t / PADDLE_MS) % 2 });
-    }
+    const w = feeding ? drawn(since, calm) : 0;
+    const coming = feeding?.ducks ?? 0;
+    // The two from the reeds paddle out from the nearer end of the river street, and back into it.
+    const reeds = feeding && feeding.x < (WATER.left + RIVER.width) / 2 ? WATER.left + 4 : RIVER.width - 4;
+    const ducks = [...DUCKS.map((d) => ({ ...toAndFro(d.left, d.right, d.phase + (t * d.speed) / 1000), y: d.y })),
+      ...AT_CRUMBS.slice(2).map((s) => ({ x: reeds, back: reeds > (feeding?.x ?? 0), y: WATER.top + s.dy }))];
+    ducks.forEach((d, i) => {
+      const comes = feeding !== null && i < coming && w > 0;
+      if (i >= DUCKS.length && !comes) return;
+      const frame = Math.floor(t / PADDLE_MS) % 2;
+      if (!comes) return void things.push({ kind: 'duck', x: Math.round(d.x), y: d.y, flip: d.back, frame });
+      const to = { x: feeding!.x + AT_CRUMBS[i].dx, y: WATER.top + AT_CRUMBS[i].dy };
+      const x = Math.round(d.x + (to.x - d.x) * w);
+      const y = Math.round(d.y + (to.y - d.y) * w);
+      // On the way over each faces the crumbs; going, the way it goes.
+      const flip = since < FEED.eatMs ? x > feeding!.x || (x === feeding!.x && to.x < d.x) : d.x < x;
+      things.push({ kind: 'duck', x, y, flip, frame });
+    });
   }
   if (!calm && out.boat) {
     const x = crossing(now, BOAT);

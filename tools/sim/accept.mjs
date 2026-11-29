@@ -7355,6 +7355,93 @@ const SCENARIOS = {
   },
 
   /**
+   * Feeding the ducks (plan-2.0.md J35). In the bakery the first time today Auntie Olive hands over a bag of crusts, and
+   * the corner says five handfuls. On the river street a click on the water scatters one: two ducks come in the rain,
+   * four on a fine day, round the crumbs. The last handful says come back tomorrow, then the bag is empty, and back in
+   * the bakery the same day there is no second bag.
+   */
+  async ducks(lang, out) {
+    const L = locale(lang);
+    const D = L.ui.ducks;
+    const town = JSON.parse(readFileSync(join(ROOT, 'assets/sprites/town.json'), 'utf8'));
+    const shop = await launch({ lang, home: freshHome({ 'settings.json': onboarded(lang) }), speed: SPEED, clock: '2027-04-12T10:00' });
+    const { page } = shop;
+    const state = () => page.evaluate(() => window.lamplightDebug.ducks.state());
+    const room = () => page.evaluate(() => window.lamplightDebug.scene.room);
+    const sky = (k) => page.evaluate((w) => { const s = window.lamplightDebug.scene; s.setSeason('spring'); s.setWeather(w, null, false); s.setPeriod('day', true); }, k);
+    const note = () => page.locator('.street-note').innerText().catch(() => '');
+    const bag = (left) => D.bag.replace('{left}', String(left));
+    const go = async (where) => {
+      await page.evaluate((w) => window.lamplightDebug.street.onFront(w, true), where);
+      for (const end = Date.now() + 15_000; Date.now() < end && (await room().catch(() => null)) !== where; await sleep(300));
+      check(await room() === where, `did not go into the ${where}: ${await room()}`);
+    };
+    // Where the crumbs fall: the middle of the river's click box, in the river street's own picture.
+    const AT = 112 + 672 / 2;
+    const scatter = async () => {
+      check(await page.evaluate(() => window.lamplightDebug.street.touchThing('river')), 'nothing to click on the river');
+      await sleep(250);
+      return note();
+    };
+    const ducksAt = async () => {
+      await sleep(3200);
+      const river = (await state()).river;
+      return { crumbs: river.things.filter((t) => t.kind === 'crumbs'), ducks: river.things.filter((t) => t.kind === 'duck') };
+    };
+    try {
+      await holdYear(page);
+      await sleep(2500);
+      await page.evaluate(() => { const s = window.lamplightDebug.scene; s.setSeason('spring'); s.setWeather('clear', null, false); s.setPeriod('day', true); });
+      check((await state()).chip === null, `a bag before the bakery: ${JSON.stringify(await state())}`);
+
+      await go('bakery');
+      const gives = Object.values(D.give).flat();
+      const said = await page.waitForFunction((g) => g.includes(window.lamplightDebug.scene.speech.get('guiyi')?.text), gives, { timeout: 8000, polling: 100 }).then(() => true, () => false);
+      check(said, `Auntie Olive said: ${await page.evaluate(() => window.lamplightDebug.scene.speech.get('guiyi')?.text ?? null)}`);
+      await sleep(600);
+      check((await state()).chip === bag(5), `the bag: ${JSON.stringify(await state())}`);
+      check((await state()).bag?.left === 5, `the bag kept: ${JSON.stringify(await state())}`);
+      await shop.shot(join(out, 'ducks-bakery.png'));
+
+      await page.locator(`.toolbar button.tool-btn[aria-label="${L.ui.toolbar.street}"]`).click();
+      await sleep(800);
+      await page.evaluate((sx) => { window.lamplightDebug.street.cameras.main.scrollX = sx; }, town.width + 300);
+      await sleep(600);
+
+      // In the rain two come.
+      await sky('rain');
+      await sleep(600);
+      check(await scatter() === D.scatter.rain, `the rain's word: ${await note()}`);
+      let seen = await ducksAt();
+      check(seen.crumbs.length === 1 && seen.crumbs[0].x === AT, `the crumbs in the rain: ${JSON.stringify(seen)}`);
+      check(seen.ducks.length === 2 && seen.ducks.every((d) => Math.abs(d.x - AT) <= 12), `two ducks at the crumbs: ${JSON.stringify(seen)}`);
+      check((await state()).chip === bag(4), `four left: ${(await state()).chip}`);
+      await sleep(7500);
+
+      // On a fine day four, all round the crumbs.
+      await sky('clear');
+      await sleep(600);
+      check(D.scatter.plain.includes(await scatter()), `a fine day's word: ${await note()}`);
+      seen = await ducksAt();
+      check(seen.ducks.length === 4 && seen.ducks.every((d) => Math.abs(d.x - AT) <= 12), `four ducks at the crumbs: ${JSON.stringify(seen)}`);
+      await shop.shot(join(out, 'ducks-river.png'));
+
+      // Down to the last handful, then an empty bag.
+      await scatter();
+      await scatter();
+      check(await scatter() === D.last, `the last handful: ${await note()}`);
+      check((await state()).chip === null, `the bag still shows: ${(await state()).chip}`);
+      await sleep(3200);
+      check(await scatter() === D.empty, `an empty bag: ${await note()}`);
+
+      // No second bag the same day.
+      await go('bakery');
+      await sleep(3000);
+      check((await state()).bag?.left === 0 && (await state()).chip === null, `a second bag: ${JSON.stringify(await state())}`);
+    } finally { await shop.close(); }
+  },
+
+  /**
    * The things in the first street's shops (plan-2.0.md J34). In each of the five, the shop's own names are on the
    * hotspots and nothing of the home shop's; the shelf says spring's line, the table and the thing in the corner say
    * their first plain lines and shake, the clock tells the time, and in the rain the window says so. The lamp is still
