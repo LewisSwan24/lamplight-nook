@@ -62,8 +62,11 @@ export function topicOf(text: string): Topic | null {
 
 /** A finished book list, as the shelf of works has it. */
 export type ListWork = { id: string; title: string; date: string; want?: string };
-/** One cubby: what it is about, the list that filled it and when, and its four books. */
-export type Cubby = { topic: Topic; work: string; title: string; day: string; books: BookId[] };
+/**
+ * One cubby: what it is about, the list that filled it and when, and its four books. `collected`: the books Uncle Page
+ * brought back from his round instead (plan-2.0.md J37), on the day of it.
+ */
+export type Cubby = { topic: Topic; work: string; title: string; day: string; books: BookId[]; collected?: boolean };
 
 /**
  * The bookcase as the lists have filled it, oldest list first: each takes four books on its subject not already on

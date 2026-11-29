@@ -128,6 +128,10 @@
 - A little blackboard stands outside the florist and the bookshop on the river street. Each day the keeper chalks a
   line on it: the festival's, or the flowers that came in today, or the book back on the shelf or picked for the day.
   Click a board to read it.
+- Every Wednesday at three, Uncle Page pushes his book cart out along both streets, stopping at the post office, the
+  bakery, the studio and the print shop. The bookshop stands empty while he is out. When he is back, a cubby of four
+  old books he collected is on the shelf until next week, and neighbours look there first. He goes once there is a
+  book list on the shelf.
 
 ## 1.9.0 (2026-11-27)
 

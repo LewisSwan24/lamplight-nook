@@ -7355,6 +7355,89 @@ const SCENARIOS = {
   },
 
   /**
+   * Uncle Page's round for old books (plan-2.0.md J37). On a Wednesday at three by the shop's clock he pushes his cart
+   * out: on the street it is him walking, stopping at the post office, the bakery, the studio and the print shop in
+   * turn, the cart piled up after the first. Meanwhile the bookshop is empty; once he is back he is at his place again,
+   * the shelf has a cubby collected today, and the next neighbour in buys from it.
+   */
+  async bookround(lang, out) {
+    const L = locale(lang);
+    // One book list made, so the bookshop has a shelf going.
+    const memory = JSON.stringify({
+      commissions: [{ id: 'c1775000000000', title: lang === 'en' ? 'History list' : '历史书单', date: '2027-04-01', result: 'done', choices: {}, folder: 'C:/nowhere', form: { want: 'history', template: 'booklist' } }],
+      stuckNotes: [], greeted: 'c1',
+      shop: { done: 6, told: ['town-move'], grown: [], met: [], town: { shops: { bookshop: { done: 1, grown: [] } }, street: [], stories: {} } },
+    });
+    const shop = await launch({ lang, home: freshHome({ 'settings.json': onboarded(lang), 'memory.json': memory }), speed: SPEED, clock: '2027-04-14T14:58' });
+    const { page } = shop;
+    const round = () => page.evaluate(() => window.lamplightDebug.books.round());
+    const tick = (iso) => page.evaluate((t) => window.lamplightDebug.tower.tick(t), iso);
+    const room = () => page.evaluate(() => window.lamplightDebug.scene.room);
+    const go = async (where) => {
+      await page.evaluate((w) => window.lamplightDebug.street.onFront(w, true), where);
+      for (const end = Date.now() + 15_000; Date.now() < end && (await room().catch(() => null)) !== where; await sleep(300));
+      check(await room() === where, `did not go into the ${where}: ${await room()}`);
+      await page.evaluate(() => { const s = window.lamplightDebug.scene; s.setSeason('spring'); s.setWeather('clear', null, false); s.setPeriod('day', true); });
+    };
+    const until = async (what, test, ms = 30_000) => {
+      let last;
+      for (const end = Date.now() + ms; Date.now() < end; await sleep(500)) if (test((last = await round()))) return last;
+      throw new Error(`${what}: ${JSON.stringify(last)}`);
+    };
+    const at = (s) => `2027-04-14T15:${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+    try {
+      await holdYear(page);
+      await sleep(2500);
+      await page.evaluate(() => { const s = window.lamplightDebug.scene; s.setSeason('spring'); s.setWeather('clear', null, false); s.setPeriod('day', true); });
+      await tick('2027-04-14T14:58:00');
+      let r = await round();
+      check(r.walk === null, `out before three: ${JSON.stringify(r.walk)}`);
+      check(r.shelf.at(-1)?.collected && r.shelf.at(-1).day === '2027-04-07', `last week's cubby: ${JSON.stringify(r.shelf)}`);
+
+      // On the street: him and his cart, door by door.
+      await page.locator(`.toolbar button.tool-btn[aria-label="${L.ui.toolbar.street}"]`).click();
+      await sleep(800);
+      const stops = [];
+      let full = null;
+      for (let s = 0; s <= 6 * 60; s += 4) {
+        await tick(at(s));
+        await sleep(60);
+        r = await round();
+        if (!r.walk) break;
+        if (r.walk.stopped && stops.at(-1) !== r.walk.stopped) {
+          stops.push(r.walk.stopped);
+          if (stops.length === 1) {
+            await page.evaluate((x) => { window.lamplightDebug.street.cameras.main.scrollX = x - 160; }, r.walk.x);
+            await sleep(500);
+            const st = await round();
+            check(st.street?.stopped === 'post', `not drawn at the post office: ${JSON.stringify(st.street)}`);
+            check(await page.evaluate(() => window.lamplightDebug.street.strolling?.who) === 'bookseller', 'someone else is walking');
+            await shop.shot(join(out, 'bookround-street.png'));
+          }
+        }
+        if (stops.length && !r.walk.stopped && full === null) full = r.walk.full;
+      }
+      check(JSON.stringify(stops) === JSON.stringify(['post', 'bakery', 'studio', 'print']), `the stops: ${JSON.stringify(stops)}`);
+      check(full === true, 'the cart was not full after the first stop');
+
+      // The bookshop while he is out, and when he is back.
+      await tick(at(30));
+      await go('bookshop');
+      await until('Uncle Page did not go out', (x) => x.out === null);
+      await tick('2027-04-14T15:20:00');
+      r = await until('Uncle Page did not come back', (x) => x.out !== null && x.shelf.at(-1)?.day === '2027-04-14');
+      const fresh = r.shelf.at(-1).books;
+      check(fresh.length === 4, `the cubby collected today: ${JSON.stringify(r.shelf)}`);
+      await sleep(2000);
+      await shop.shot(join(out, 'bookround-back.png'));
+      await page.evaluate(() => window.lamplightDebug.books.visitNow());
+      let coming = null;
+      for (const end = Date.now() + 30_000; Date.now() < end && !(coming = await page.evaluate(() => window.lamplightDebug.books.visiting())); await sleep(300));
+      check(coming && fresh.includes(coming.book), `the neighbour did not pick from the new cubby: ${JSON.stringify(coming)} of ${JSON.stringify(fresh)}`);
+    } finally { await shop.close(); }
+  },
+
+  /**
    * The river shops' blackboards (plan-2.0.md J36). Both stand on the pavement; a real click on the flower shop's reads
    * the flowers that came in today (or that all are on the stand), the same twice; the bookshop's, with no book list
    * yet, says it is waiting for one; on a festival each says the festival's line.
@@ -7937,7 +8020,8 @@ const SCENARIOS = {
     try {
       await go(s.page, 'bookshop');
       const before = (await s.page.evaluate(() => window.lamplightDebug.books.look())).shelf;
-      check(JSON.stringify(before) === '[4,4]', `the shelf before: ${JSON.stringify(before)}`);
+      // The two lists' cubbies and last Wednesday's collected one (J37).
+      check(JSON.stringify(before) === '[4,4,4]', `the shelf before: ${JSON.stringify(before)}`);
       await s.page.evaluate(() => window.lamplightDebug.books.visitNow());
       let guest = null;
       for (const end = Date.now() + 30_000; Date.now() < end && !(guest = await s.page.evaluate(() => window.lamplightDebug.scene.guestId())); await sleep(300));
@@ -7953,14 +8037,14 @@ const SCENARIOS = {
       for (const end = Date.now() + 30_000; Date.now() < end && !(s.kept().bookSales?.length); await sleep(400));
       const sale = s.kept().bookSales?.[0];
       check(sale?.who === guest && sale.day === '2027-03-10' && sale.book === coming.book, `not written down: ${JSON.stringify(s.kept().bookSales)}`);
-      for (const end = Date.now() + 5000; Date.now() < end && JSON.stringify((await s.page.evaluate(() => window.lamplightDebug.books.look())).shelf) === '[4,4]'; await sleep(300));
+      for (const end = Date.now() + 5000; Date.now() < end && JSON.stringify((await s.page.evaluate(() => window.lamplightDebug.books.look())).shelf) === '[4,4,4]'; await sleep(300));
       const after = (await s.page.evaluate(() => window.lamplightDebug.books.look())).shelf;
-      check(after[0] + after[1] === 7, `no gap on the shelf: ${JSON.stringify(after)}`);
+      check(after.reduce((a, b) => a + b, 0) === 11, `no gap on the shelf: ${JSON.stringify(after)}`);
       for (const end = Date.now() + 20_000; Date.now() < end && await s.page.evaluate(() => window.lamplightDebug.scene.hasGuest()); await sleep(300));
       await s.shop.hotspot(L.sceneText.bookshop.ui.objects.names.shelf);
       const card = s.page.locator('.catalogue-card');
       await card.waitFor({ timeout: 5000 });
-      for (let i = 0; i < 2 && await card.locator(`.book-row[data-book="${sale.book}"]`).count() === 0; i++) await card.locator('.catalogue-next').click();
+      for (let i = 0; i < 3 && await card.locator(`.book-row[data-book="${sale.book}"]`).count() === 0; i++) await card.locator('.catalogue-next').click();
       const row = card.locator(`.book-row[data-book="${sale.book}"]`);
       check(await row.getAttribute('data-sold') === guest && (await row.innerText()).includes(L.guests[guest]) && await row.locator('.book-borrow').count() === 0, `the catalogue row: ${await row.innerText().catch(() => '')}`);
       await s.shop.shot(join(out, 'rivervisits-catalogue.png'));
@@ -8901,7 +8985,8 @@ const SCENARIOS = {
       await sleep(2500);
       await go('bookshop');
       check(JSON.stringify((await state()).cubbies.map((c) => c.topic)) === '["history","nature"]', `the cubbies: ${JSON.stringify(await state())}`);
-      check(JSON.stringify((await look()).shelf) === '[4,4]', `the bookcase: ${JSON.stringify(await look())}`);
+      // The two lists' cubbies and last Wednesday's collected one (J37).
+      check(JSON.stringify((await look()).shelf) === '[4,4,4]', `the bookcase: ${JSON.stringify(await look())}`);
       await shop.shot(join(out, 'bookshelf-case.png'));
 
       // The catalogue, a page to a cubby.
@@ -8923,7 +9008,7 @@ const SCENARIOS = {
       check(JSON.stringify(loans()) === JSON.stringify([{ book, day: '2027-03-10' }]), `the loan was not written down: ${JSON.stringify(loans())}`);
       for (const end = Date.now() + 3000; Date.now() < end && await card.locator('.book-row[data-lent]').count() === 0; await sleep(200));
       check(await card.locator('.book-row[data-lent]').count() === 1 && await card.locator('.book-borrow').count() === 0, `the page after taking it: ${await card.innerText()}`);
-      check(JSON.stringify((await look()).shelf) === '[4,3]', `no gap on the shelf: ${JSON.stringify(await look())}`);
+      check(JSON.stringify((await look()).shelf) === '[4,3,4]', `no gap on the shelf: ${JSON.stringify(await look())}`);
       await shop.shot(join(out, 'bookshelf-lent.png'));
       await page.keyboard.press('Escape');
 

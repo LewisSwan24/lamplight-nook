@@ -271,3 +271,5 @@ shop_idle:
   - { id: po_gift_02, speaker: axin, when: gift_here, bubbles: ["People sniff them while they post."] }
   - { id: po_gift_03, speaker: axin, when: gift_here, bubbles: ["Keep the stamps clear of the vase."] }
   - { id: po_gift_04, speaker: axin, when: gift_here, bubbles: ["Fern brought them with dew still on."] }
+  - { id: po_round_01, speaker: axin, when: books_round, bubbles: ["Uncle Page came by with the book cart."] }
+  - { id: po_round_02, speaker: axin, when: books_round, bubbles: ["Gave Uncle Page some old stamp albums."] }

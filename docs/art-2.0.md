@@ -43,6 +43,7 @@
 | `grow-bookshop-ladder.png` | J4 书店做满 20 单：挂起来的书梯 | 手画 | `scripts/art/growth.py` |
 | `grow-bookshop-listboard.png` | J4 开过书单以后：窗户和黑板之间钉书单的软木板 | 手画 | `scripts/art/growth.py` |
 | `river-life.png` | J5 河上的东西：两帧鸭子、小船、龙舟、莲花灯、月亮灯、阳光反光、三圈雨点涟漪、一整条薄冰。J15 加了码头和钓鱼的老人两帧。J35 加了水上漂着的面包屑，从多到少三个样子 | 手画 | `scripts/art/riverlife.py` |
+| `book-cart.png` | J37 简伯收旧书推的木头书车，两个把手一个轮子。车上书少和堆满两个样子，轮子各转两帧，朝右画，往左走时翻过来 | 手画 | `scripts/art/bookcart.py` |
 | `river-boards.png` | J36 河边街花店和书店门口的两块小黑板，支在人行道上，粉笔写着几行字。花店那块画一朵花，书店那块画一本书 | 手画 | `scripts/art/boards.py` |
 | `river-life.json` | J5 河上每样东西在 `river-life.png` 里的位置，游戏和测试都读它 | 手画，跟 `river-life.png` 一起算出来 | `scripts/art/riverlife.py` |
 | `flowers.png` | J12 花店花架上的花：十九种花各三个样子（花苞、开着、快谢了），插在蓝花瓶里。还有只剩水的空花瓶、柜台上的小卡片和墙上的四种花卡 | 手画 | `scripts/art/flowers.py` |

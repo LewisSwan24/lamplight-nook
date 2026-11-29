@@ -7,6 +7,8 @@ import riverStreetUrl from '../../../assets/sprites/river-street.png';
 import riverFrontsUrl from '../../../assets/sprites/river-fronts.png';
 import riverPropsUrl from '../../../assets/sprites/river-props.png';
 import riverBoardsUrl from '../../../assets/sprites/river-boards.png';
+import bookCartUrl from '../../../assets/sprites/book-cart.png';
+import type { RoundWalk } from './bookround';
 import { BOARD, BOARD_AT, boardAt, BOARDS, type BoardShop } from './boards';
 import { streetGrown, type TownCounts } from '../../shared/towngrow';
 import type { ActorId } from '../../shared/types';
@@ -128,6 +130,10 @@ export class StreetScene extends Phaser.Scene {
   delivery: () => Delivery | null = () => null;
   /** The walk as last drawn, and the bunch in her arms on the way there. */
   delivering: Delivery | null = null;
+  /** Uncle Page out with his book cart on a Wednesday (plan-2.0.md J37, bookround.ts), as main.ts has it. */
+  bookRound: () => RoundWalk | null = () => null;
+  rounding: RoundWalk | null = null;
+  private cart?: Phaser.GameObjects.Image;
   private carried?: Phaser.GameObjects.Image;
   /** The shop's clock, which the tower's hands keep and the neighbours' walks go by. */
   now: () => Date = () => new Date();
@@ -153,6 +159,7 @@ export class StreetScene extends Phaser.Scene {
     if (!this.textures.exists('town-story')) preloadTownStories(this.load);
     if (!this.textures.exists('river-life')) preloadRiverLife(this.load);
     if (!this.textures.exists('river-boards')) this.load.spritesheet('river-boards', riverBoardsUrl, { frameWidth: BOARD.w, frameHeight: BOARD.h });
+    if (!this.textures.exists('book-cart')) this.load.spritesheet('book-cart', bookCartUrl, { frameWidth: 22, frameHeight: 14 });
     if (!this.textures.exists('tower')) preloadTower(this.load);
     if (!this.textures.exists('bouquet')) preloadBouquet(this.load);
     PASSER_SHEETS.forEach((url, i) => {
@@ -254,9 +261,12 @@ export class StreetScene extends Phaser.Scene {
     this.showTales();
   }
 
-  /** The neighbours waiting with a chapter, but not Fern while she is out with a bouquet (plan-2.0.md J32). */
+  /**
+   * The neighbours waiting with a chapter, but not Fern while she is out with a bouquet (plan-2.0.md J32), nor Uncle
+   * Page while he is out with his cart (J37).
+   */
   private showTales() {
-    const waiting = this.delivering ? this.tales.waiting.filter((who) => who !== 'florist') : this.tales.waiting;
+    const waiting = this.tales.waiting.filter((who) => !(who === 'florist' && this.delivering) && !(who === 'bookseller' && this.rounding));
     this.stories?.show(waiting, this.tales.left, this.calm());
   }
 
@@ -333,11 +343,16 @@ export class StreetScene extends Phaser.Scene {
    */
   private walkNeighbour() {
     const sky = this.outside().sky;
-    const was = !!this.delivering;
+    const was = [!!this.delivering, !!this.rounding];
     const d = (this.delivering = this.delivery());
-    if (was !== !!d) this.showTales();
-    const s: Stroll | null = d ? { who: 'florist', x: d.x, y: d.y, dir: d.dir } : strollAt(this.now().getTime(), { hour: this.hour(), sky, away: this.tales.waiting });
+    const r = (this.rounding = d ? null : this.bookRound());
+    if (was[0] !== !!d || was[1] !== !!r) this.showTales();
+    const s: Stroll | null = d ? { who: 'florist', x: d.x, y: d.y, dir: d.dir }
+      : r ? { who: 'bookseller', x: r.x, y: r.y, dir: r.dir }
+      : strollAt(this.now().getTime(), { hour: this.hour(), sky, away: this.tales.waiting });
     this.strolling = s;
+    this.cart ??= this.add.image(0, 0, 'book-cart', 0).setOrigin(0.5, 1).setVisible(false);
+    this.cart.setVisible(!!r);
     if (!this.carried) {
       const sheet = this.textures.get('bouquet');
       const [x, y, w, h] = (bouquetData as { frames: Record<string, number[]> }).frames.wrapped;
@@ -354,7 +369,12 @@ export class StreetScene extends Phaser.Scene {
     this.strollUmbrella ??= addUmbrella(this);
     if (this.stroller.texture.key !== s.who) this.stroller.setTexture(s.who);
     const depth = DEPTH.people - 1 + s.y / 1000;
-    this.stroller.setVisible(true).setPosition(Math.round(s.x), s.y).setDepth(depth).play(animKey(s.who, 'walk', s.dir > 0 ? 'right' : 'left'), true);
+    // At a door on his round he stands facing it; otherwise walking.
+    const anim = r?.stopped ? animKey(s.who, 'idle', 'up') : animKey(s.who, 'walk', s.dir > 0 ? 'right' : 'left');
+    this.stroller.setVisible(true).setPosition(Math.round(s.x), s.y).setDepth(depth).play(anim, true);
+    // The cart ahead of him, the way he goes; its wheel turns as it rolls.
+    if (r) this.cart.setPosition(Math.round(s.x) + 13 * s.dir, s.y).setFlipX(s.dir < 0).setDepth(depth + 0.0003)
+      .setFrame((r.full ? 2 : 0) + (r.stopped ? 0 : Math.floor(s.x / 4) % 2));
     holdUmbrella(this.strollUmbrella.setVisible(umbrellaUp(sky)).setDepth(depth + 0.0005), s.x, s.y);
     if (d?.carrying) this.carried.setPosition(Math.round(s.x) + 4 * s.dir, s.y - CARRY_UP).setDepth(depth + 0.0004);
   }

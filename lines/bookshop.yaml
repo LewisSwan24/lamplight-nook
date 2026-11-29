@@ -247,6 +247,10 @@ shop_idle:
   - { id: bs_gift_02, speaker: jianbo, when: gift_here, bubbles: ["老墨爬过去闻了闻花。"] }
   - { id: bs_gift_03, speaker: jianbo, when: gift_here, bubbles: ["书和花，都要放阴凉处。"] }
   - { id: bs_gift_04, speaker: jianbo, when: gift_here, bubbles: ["花是你送的，我记着。"] }
+  - { id: bs_round_01, speaker: jianbo, when: books_in, bubbles: ["今天推车出去，收回来一车旧书。"] }
+  - { id: bs_round_02, speaker: jianbo, when: books_in, bubbles: ["新收的那一格，先翻翻看。"] }
+  - { id: bs_round_03, speaker: jianbo, when: books_in, bubbles: ["老街几家店，都给了几本。"] }
+  - { id: bs_round_04, speaker: jianbo, when: books_in, bubbles: ["收回来的书，先擦一遍灰。"] }
 
 # Uncle Page lends a book from the catalogue (plan-2.0.md J13).
 lend:

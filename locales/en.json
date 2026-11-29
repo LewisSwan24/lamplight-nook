@@ -1186,6 +1186,8 @@
       "empty": "The bookcase is still empty. Have a book list made and Uncle Page buys four old books on its subject.",
       "cubby": "Cubby {n} · {topic}",
       "from": "From the list \"{title}\", in on {day}",
+      "collected": "Collected on Uncle Page's round, {day}",
+      "collectedTopic": "Just collected",
       "page": "{n} / {of}",
       "prev": "Back",
       "next": "Next",

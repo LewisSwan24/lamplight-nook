@@ -247,6 +247,10 @@ shop_idle:
   - { id: bs_gift_02, speaker: jianbo, when: gift_here, bubbles: ["Folio crawled over to sniff them."] }
   - { id: bs_gift_03, speaker: jianbo, when: gift_here, bubbles: ["Books and flowers both like the shade."] }
   - { id: bs_gift_04, speaker: jianbo, when: gift_here, bubbles: ["I'll remember who sent these."] }
+  - { id: bs_round_01, speaker: jianbo, when: books_in, bubbles: ["Took the cart out today. Came back full."] }
+  - { id: bs_round_02, speaker: jianbo, when: books_in, bubbles: ["Have a look at the new cubby first."] }
+  - { id: bs_round_03, speaker: jianbo, when: books_in, bubbles: ["Every shop on the old street gave a few."] }
+  - { id: bs_round_04, speaker: jianbo, when: books_in, bubbles: ["Old books need a dust before the shelf."] }
 
 # Uncle Page lends a book from the catalogue (plan-2.0.md J13).
 lend:

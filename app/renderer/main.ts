@@ -79,6 +79,7 @@ import { MOVERS, OPEN, RIVER, entering, followsOrder, roomFor, streetAt } from '
 import { anglerOut, dayLine, DOCK_AT, riversideLine, SKY_LINE, type RiversideId, type RiversideStrings } from './game/riverside';
 import { duckCount, waterOf } from './game/riverlife';
 import { backOn, boardLine, freshOn, type BoardStrings } from './game/boards';
+import { collectedOn, lastRound, ROUND_STOPS, roundAt, withCollected } from './game/bookround';
 import { crustsLeft, givenToday, HANDFULS, readCrusts, type Crusts } from '../shared/ducks';
 import { townMap, type MapInput } from './game/townmap';
 import { waitAt } from './game/TownStories';
@@ -350,7 +351,8 @@ function tendGarden(quiet: boolean) {
 // The keeper of a shop along the street (plan-1.6.md F5): a word as you walk in that fits the hour, the weather, the
 // season or the holiday, and now and then something while the shop is quiet. The home shop has its chatter instead.
 const shopTalk = new ShopTalk(Date.now());
-const momentNow = (): Moment => ({ period: scene.period, ...scene.outside(), birthdays: birthdayOn(new Date()), bouquet: !!home.bouquet?.shown, gift: !!recipientIn(scene.room) && !!scene.bouquet?.shown, oldmap: mapMoment(oldMap.map, oldMap.earned) });
+const momentNow = (): Moment => ({ period: scene.period, ...scene.outside(), birthdays: birthdayOn(new Date()), bouquet: !!home.bouquet?.shown, gift: !!recipientIn(scene.room) && !!scene.bouquet?.shown, oldmap: mapMoment(oldMap.map, oldMap.earned),
+  booksIn: scene.room === 'bookshop' && backToday(), booksRound: (ROUND_STOPS as string[]).includes(scene.room) && backToday() });
 async function sayLine(line: Line) {
   const at = stage;
   const here = scene;
@@ -439,8 +441,11 @@ const riverVisits = (): Chat[] => riverBook().visit;
 async function tendBooks(quiet: boolean) {
   const now = Date.now();
   if (now - bookShop.synced > BOOKS_SYNC_MS) await syncBooks();
+  // Out on his round (plan-2.0.md J37): nobody minds the shop, nobody comes in; back, the new cubby is on the shelf.
+  if (keepRound()) return;
+  if (bookShop.round !== lastRound(towerClock.now())) drawShelf();
   if (!quiet || scene.hasGuest() || now - bookShop.cameAt < FIRST_BUYER_MS || now - bookShop.lastVisit < BUYER_EVERY_MS) return;
-  const visit = nextBookVisit({ day: bookShop.day, hour: hourOf(scene.period, new Date().getHours()) }, bookShop.sales, bookShop.cubbies, onLoan(bookShop.loans)?.book ?? null);
+  const visit = nextBookVisit({ day: bookShop.day, hour: hourOf(scene.period, new Date().getHours()) }, bookShop.sales, shelfNow(), onLoan(bookShop.loans)?.book ?? null, collected().books);
   if (!visit) return;
   const { buy, visit: browse } = riverBook();
   const chat = visit.book
@@ -465,9 +470,44 @@ const flowerBuyers = (): Chat[] => {
  * The bookshop's books (plan-2.0.md J13): the bookcase filled a cubby to each book list made, its catalogue, the one
  * book that can be at home, and Uncle Page coming round for it a week later.
  */
-const bookShop: { day: string; cubbies: Cubby[]; loans: readonly Loan[]; sales: BookSale[]; synced: number; collecting: boolean; cameAt: number; lastVisit: number; visiting: { who: string; book: string | null } | null } = {
-  day: '', cubbies: [], loans: [], sales: [], synced: 0, collecting: false, cameAt: 0, lastVisit: 0, visiting: null,
+const bookShop: { day: string; cubbies: Cubby[]; loans: readonly Loan[]; sales: BookSale[]; synced: number; collecting: boolean; cameAt: number; lastVisit: number; visiting: { who: string; book: string | null } | null; round: string } = {
+  day: '', cubbies: [], loans: [], sales: [], synced: 0, collecting: false, cameAt: 0, lastVisit: 0, visiting: null, round: '',
 };
+/** The books Uncle Page brought back from his last round (plan-2.0.md J37): its day, and four not on the lists' shelf. */
+const collected = (): { day: string; books: string[] } => {
+  const day = lastRound(towerClock.now());
+  return { day, books: collectedOn(day, new Set(bookShop.cubbies.flatMap((c) => c.books))) };
+};
+/** The shelf as it stands: the lists' cubbies, and the one he brought back. */
+const shelfNow = (): Cubby[] => {
+  const c = collected();
+  return withCollected(bookShop.cubbies, c.day, c.books);
+};
+/** The bookcase drawn as the shelf stands, with a gap for the book at home and each sold and not back (J33). */
+function drawShelf() {
+  bookShop.round = lastRound(towerClock.now());
+  const loan = onLoan(bookShop.loans);
+  const away = new Set([...(loan ? [loan.book] : []), ...offShelf(bookShop.sales, bookShop.day)]);
+  for (const [, r] of rooms) r.scene.bookcase?.setShelf(shelfNow().map((c) => c.books), away);
+}
+/**
+ * Uncle Page goes out of the bookshop's door when his round starts, if he is in it, and comes back to his place once it
+ * is over. True while he is out.
+ */
+function keepRound(): boolean {
+  const out = roundNow() !== null;
+  const at = scene.anchorOf('jianbo');
+  if (out && at !== null && at !== 'door' && !scene.hasGuest()) void scene.walkTo('jianbo', 'door');
+  if (!out && at === null) void scene.walkTo('jianbo', ACTORS.find((a) => a.id === 'jianbo')!.home);
+  return out;
+}
+/** Back from the round today: the bookshop says what came in, the shops he stopped at that he came. */
+const backToday = (): boolean => {
+  const now = towerClock.now();
+  return bookShop.cubbies.length > 0 && lastRound(now) === localDay(now);
+};
+/** Where he is on his round, if he is out: only once a book list has the shelf going. */
+const roundNow = () => (bookShop.cubbies.length ? roundAt(towerClock.now()) : null);
 /** Looked at again this often while at home, so a new day brings Uncle Page round for the book that is due. */
 const BOOKS_SYNC_MS = 60_000;
 function applyBooks(state: ShopState) {
@@ -477,9 +517,7 @@ function applyBooks(state: ShopState) {
   bookShop.sales = readBookSales(state.town?.bookSales);
   bookShop.synced = Date.now();
   const loan = onLoan(bookShop.loans);
-  // The book at home and those sold and not back yet (J33) each leave a gap.
-  const away = new Set([...(loan ? [loan.book] : []), ...offShelf(bookShop.sales, bookShop.day)]);
-  for (const [, r] of rooms) r.scene.bookcase?.setShelf(bookShop.cubbies.map((c) => c.books), away);
+  drawShelf();
   home.lentBook?.set(loan ? { id: loan.book, title: bookName(loan.book).title } : null);
   // Looked at as often as the book at home, so the bouquet wilts and goes with the days.
   applyBouquet(state);
@@ -511,7 +549,7 @@ async function syncBooks() {
 }
 function openCatalogue(page?: number) {
   showCatalogue({
-    cubbies: bookShop.cubbies, loans: bookShop.loans, sales: bookShop.sales, day: bookShop.day, page,
+    cubbies: shelfNow(), loans: bookShop.loans, sales: bookShop.sales, day: bookShop.day, page,
     onBorrow: async (book, at) => {
       await window.lamplight.borrowBook(book);
       await syncBooks();
@@ -523,7 +561,7 @@ function openCatalogue(page?: number) {
 }
 home.onLentBook = () => {
   const loan = onLoan(bookShop.loans);
-  if (loan) openCatalogue(pageOf(bookShop.cubbies, loan.book));
+  if (loan) openCatalogue(pageOf(shelfNow(), loan.book));
 };
 let loanBook: { lang: string; chats: Chat[] } | null = null;
 const bookLoans = (): Chat[] => {
@@ -1570,6 +1608,7 @@ async function openShop() {
   street.hour = () => hourOf(scene.period, new Date().getHours());
   street.now = () => towerClock.now();
   street.delivery = () => deliveryWalk(giftsHere(), Date.now());
+  street.bookRound = roundNow;
   street.setTower(towerAt);
   hearingFrom = () => (outside ? { street: streetAt(street.cameras.main.scrollX + CANVAS.width / 2) } : { room: scene.room });
   street.onActor = (id) => scene.onActorClick(id);
@@ -1602,7 +1641,7 @@ async function openShop() {
     const lower = locale().startsWith('en');
     const line = boardLine(shop, {
       day, holiday: scene.outside().holiday, fresh: freshOn(day), back: backOn(day, bookShop.sales),
-      shelf: bookShop.cubbies.flatMap((c) => c.books),
+      shelf: shelfNow().flatMap((c) => c.books),
     }, strings.ui.boards as unknown as BoardStrings, {
       flower: (id) => (lower ? names[id].toLowerCase() : names[id]), book: (id) => bookName(id).title,
     }, (xs) => new Intl.ListFormat(locale(), { style: 'long', type: 'conjunction' }).format(xs));
@@ -1883,6 +1922,8 @@ window.lamplight.envStatus().then(({ hasApiKey, hasClaude, debug }) => {
     // `books`: the bookshop's shelf and loans as worked out, what is drawn, and a fresh look at the shop (plan-2.0.md J13).
     const books = {
       state: () => ({ day: bookShop.day, cubbies: bookShop.cubbies.map((c) => ({ topic: c.topic, books: c.books })), loans: bookShop.loans }),
+      /** Uncle Page's round (J37): where he is, the shelf with what he brought back, and whether he is out of the shop. */
+      round: () => ({ walk: roundNow(), shelf: shelfNow().map((c) => ({ collected: !!c.collected, day: c.day, books: c.books })), out: rooms.get('bookshop')?.scene.anchorOf('jianbo') ?? null, street: street.rounding }),
       look: () => ({ shelf: rooms.get('bookshop')?.scene.bookcase?.look() ?? null, home: home.lentBook?.title ?? null }),
       sync: () => syncBooks(),
       /** Neighbours in the bookshop (J33): who has come this week, and the next one in without waiting. */
