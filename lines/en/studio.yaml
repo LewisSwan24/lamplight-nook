@@ -233,3 +233,5 @@ shop_idle:
   - { id: st_cin_09, speaker: xiaozhe, bubbles: ["Cinnabar, leave the weed alone."] }
   - { id: st_cin_10, speaker: xiaozhe, bubbles: ["Cinnabar needs a pinch of food. No more."] }
   - { id: st_cin_11, speaker: xiaozhe, when: period_dawn, bubbles: ["Each morning, I check on Cinnabar first."] }
+  - { id: st_round_01, speaker: xiaozhe, when: books_round, bubbles: ["Uncle Page took a pile of old art books."] }
+  - { id: st_round_02, speaker: xiaozhe, when: books_round, bubbles: ["Better on the bookshop shelf than here."] }

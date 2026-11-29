@@ -33,7 +33,9 @@
     "hens": "The hens",
     "bun": "Bun",
     "stamp": "Stamp",
-    "cinnabar": "Cinnabar"
+    "cinnabar": "Cinnabar",
+    "burr": "Burr",
+    "folio": "Folio"
   },
   "guests": {
     "baker": "Auntie Olive",
@@ -1184,11 +1186,14 @@
       "empty": "The bookcase is still empty. Have a book list made and Uncle Page buys four old books on its subject.",
       "cubby": "Cubby {n} · {topic}",
       "from": "From the list \"{title}\", in on {day}",
+      "collected": "Collected on Uncle Page's round, {day}",
+      "collectedTopic": "Just collected",
       "page": "{n} / {of}",
       "prev": "Back",
       "next": "Next",
       "borrow": "Take it home",
       "lent": "At home till {day}",
+      "sold": "Sold to {name}. Another copy on {day}",
       "busy": "\"{title}\" is still at home",
       "read": "Read",
       "home": "Borrowed: {title}",
@@ -1542,7 +1547,10 @@
         "staff": "The staff’s stories",
         "grown": "What has grown",
         "holidays": "Festivals",
-        "postcards": "Postcards"
+        "postcards": "Postcards",
+        "fish": "Fish caught",
+        "pressed": "Pressed flowers",
+        "club": "Book club"
       },
       "hints": {
         "year": "A chapter comes with a new month, or after ten more commissions.",
@@ -1550,8 +1558,15 @@
         "staff": "The staff tell their own in their shops, once enough commissions have been done together.",
         "grown": "Things grow in the shop and out on the street as commissions are done.",
         "holidays": "Keep the shop open on a festival day and it is written down here.",
-        "postcards": "Postcards come from friends’ shops. Open one at the post office and it stays here for good."
+        "postcards": "Postcards come from friends’ shops. Open one at the post office and it stays here for good.",
+        "fish": "At dawn or dusk, sit on the dock and fish with the old angler.",
+        "pressed": "When the bunch at home wilts, press it here.",
+        "club": "On a Friday evening, take the empty stool."
       },
+      "fishCount": "{n} caught",
+      "pressedCount": "pressed ×{n}",
+      "clubNight": "An evening on {book}",
+      "clubNightAny": "An evening at the book club",
       "count": "{n} of {all}",
       "blank": "Not yet",
       "postcard": "From {name}, at {shop}",
@@ -1704,6 +1719,740 @@
       "streets": {
         "main": "The first street",
         "river": "The river street"
+      }
+    },
+    "shopthings": {
+      "flowershop": {
+        "stand": {
+          "plain": [
+            "The flowers on the stand change every day.",
+            "Wilted ones get dried, not thrown out."
+          ],
+          "spring": "The stand is fullest in spring.",
+          "winter": "Mostly branches on the stand in winter."
+        },
+        "worktable": {
+          "plain": [
+            "The wrapping paper is stacked by colour.",
+            "The scissors go back on the left.",
+            "A few bouquets today. Leaves all over the table."
+          ],
+          "new_year": "New Year bouquets get a red string.",
+          "night": "Dark already. Time to clear the table."
+        },
+        "buckets": {
+          "plain": [
+            "Fresh water in the buckets this morning.",
+            "Tall ones at the back, short ones in front.",
+            "The buckets are heavy. Mind they don't tip."
+          ],
+          "mid_autumn": "Extra osmanthus for the Mid-Autumn Festival.",
+          "spring": "The buckets are fullest in spring.",
+          "summer": "In summer the water gets changed twice a day.",
+          "winter": "Flowers open slowly in winter."
+        },
+        "wreath": {
+          "plain": [
+            "The wreath was made last autumn.",
+            "Dried flowers look nice too."
+          ],
+          "christmas": "A little bell on the wreath for Christmas.",
+          "halloween": "Two bits of straw tucked in for Halloween."
+        },
+        "wallshelf": {
+          "plain": [
+            "Succulents in the little pots. They hardly need water.",
+            "These pots are for windowsills."
+          ],
+          "winter": "In winter the little pots move further in."
+        },
+        "window": {
+          "plain": [
+            "The river is just outside the window.",
+            "You can see the bridge from here."
+          ],
+          "rain": "Rain. No watering outside today.",
+          "snow": "Snow falling on the river.",
+          "fog": "Too foggy to see the bridge.",
+          "night": "The lights across the river are on."
+        },
+        "sidewindow": {
+          "plain": [
+            "The side window faces the clock tower.",
+            "The tower's shadow falls on the sill."
+          ],
+          "rain": "A little rain blows in at the side window.",
+          "night": "At night the tower is dark."
+        },
+        "clock": {
+          "plain": [
+            "It's {time}.",
+            "{time}. Time to change the water."
+          ],
+          "night": "{time}. Nearly closing time."
+        },
+        "door": {
+          "plain": [
+            "The bell on the door was from Auntie Olive.",
+            "With the door open, the scent drifts out."
+          ],
+          "rain": "Rain. The umbrella bucket is out by the door.",
+          "snow": "The snow by the door is swept."
+        },
+        "plants": {
+          "plain": [
+            "These two belong to the shop. Not for sale.",
+            "Green plants suit the corners."
+          ],
+          "summer": "The leaves grow fast in summer."
+        }
+      },
+      "bookshop": {
+        "readingtable": {
+          "plain": [
+            "Someone finished this one and left it here.",
+            "Sit and read if you like. No charge.",
+            "The books on the table came in today."
+          ],
+          "rain": "More readers on rainy days.",
+          "night": "It's dark. Read with the lamp on."
+        },
+        "globe": {
+          "plain": [
+            "This globe is older than I am.",
+            "Some of these countries changed their names long ago.",
+            "Give it a spin. See where it stops."
+          ],
+          "new_year": "New Year. A spin for luck."
+        },
+        "lowshelf": {
+          "plain": [
+            "Children's books on the low shelf.",
+            "The cheap ones go here, two each."
+          ],
+          "summer": "In the summer holidays the children come for these."
+        },
+        "wallshelf": {
+          "plain": [
+            "The bookcase by the wall is not for sale.",
+            "Those few are my own."
+          ],
+          "christmas": "An old picture book on the bookcase by the wall for Christmas."
+        },
+        "window": {
+          "plain": [
+            "The river is right outside. Rest your eyes on it.",
+            "You can see the flower shop from here."
+          ],
+          "rain": "Rain. Keep the books away from the window.",
+          "snow": "The riverside is quiet in snow.",
+          "fog": "Too foggy to see the river.",
+          "night": "A boat's lamp on the river."
+        },
+        "sidewindow": {
+          "plain": [
+            "You can see the top of the tower from the side window.",
+            "Morning light comes in at the side window."
+          ],
+          "night": "Dark outside the side window at night."
+        },
+        "clock": {
+          "plain": [
+            "It's {time}.",
+            "{time}. The shop is still open."
+          ],
+          "night": "{time}. Time to head home."
+        },
+        "door": {
+          "plain": [
+            "The old books by the door are one each.",
+            "Wipe your feet. The floor is old."
+          ],
+          "rain": "Rain. The books by the door came in.",
+          "snow": "Door shut in snow. Books hate the damp."
+        },
+        "plants": {
+          "plain": [
+            "Fern gave me the plants.",
+            "A bit of green is easy on the eyes."
+          ],
+          "autumn": "In autumn leaves fall on the books."
+        }
+      }
+    ,
+      "print": {
+        "shelf": {
+          "plain": [
+            "Paper goes by weight, three shelves.",
+            "That stack is the good paper. It's yours."
+          ],
+          "rain": "Rain gets in the paper. Cloth over the rack.",
+          "new_year": "New year cards need the red paper."
+        },
+        "table": {
+          "plain": [
+            "Keep the blade sharp, keep the edge clean.",
+            "Measure twice, cut once."
+          ],
+          "night": "No cutting at night. Hands get tired."
+        },
+        "corner": {
+          "plain": [
+            "Thread binding takes four holes.",
+            "The spine sits pressed overnight."
+          ],
+          "autumn": "Dry autumn air. The glue sets fast."
+        },
+        "window": {
+          "plain": [
+            "Good light here for reading proofs.",
+            "Umber's drying paintings next door."
+          ],
+          "rain": "Rain on the glass sounds like setting type.",
+          "fog": "Can't see across the street in this fog."
+        },
+        "clock": {
+          "plain": [
+            "{time}. Time to mix the ink.",
+            "{time}. The press needs a rest."
+          ],
+          "night": "{time}. Last sheet, then we close."
+        },
+        "door": {
+          "plain": [
+            "The doorbell's melted-down old type.",
+            "Wipe your hands. Mind the ink."
+          ],
+          "snow": "Old newspaper on the floor for the snow."
+        },
+        "plants": {
+          "plain": [
+            "This one doesn't mind the ink smell.",
+            "Paper dust on the leaves."
+          ],
+          "spring": "Spring. Time for a bigger pot."
+        },
+        "cup": {
+          "plain": [
+            "Tea's gone cold. Got busy.",
+            "An inky thumbprint on the cup."
+          ],
+          "winter": "Cold hands. Holding the cup first."
+        }
+      },
+      "studio": {
+        "shelf": {
+          "plain": [
+            "More empty frames than paintings.",
+            "These frames came from the flea market."
+          ],
+          "spring": "Spring paintings. Not enough frames."
+        },
+        "table": {
+          "plain": [
+            "Paints set out, a dish each.",
+            "The table's colours won't wash off."
+          ],
+          "summer": "Summer dries the paint. A drop of water."
+        },
+        "corner": {
+          "plain": [
+            "Up on the stool you see further out.",
+            "One leg's short. There's a book under it."
+          ],
+          "autumn": "Autumn. I sit here and paint the leaves."
+        },
+        "window": {
+          "plain": [
+            "The best light comes in this window.",
+            "The roofs opposite change colour daily."
+          ],
+          "rain": "Grey light in the rain. No bright colours.",
+          "snow": "Snow light is the whitest."
+        },
+        "clock": {
+          "plain": [
+            "{time}. The light's about to change.",
+            "{time}. Let this coat dry first."
+          ],
+          "night": "{time}. Dark now. More tomorrow."
+        },
+        "door": {
+          "plain": [
+            "The paint on the door came off my hands.",
+            "Mind the one by the door. Still wet."
+          ],
+          "halloween": "I painted a pumpkin on the door."
+        },
+        "plants": {
+          "plain": [
+            "I've painted this one a few times.",
+            "Leaf green is the hardest to mix."
+          ],
+          "winter": "It doesn't grow in winter. Holds still."
+        },
+        "cup": {
+          "plain": [
+            "Don't mix up the brush water and the tea.",
+            "Paint marks all over the cup."
+          ],
+          "night": "More tea when I paint at night."
+        }
+      },
+      "workshop": {
+        "shelf": {
+          "plain": [
+            "One screw size per drawer.",
+            "Old parts, taken off and kept."
+          ],
+          "rain": "Rain means rust. Drawers shut tight."
+        },
+        "table": {
+          "plain": [
+            "I built this table myself.",
+            "The marks are from measuring."
+          ],
+          "spring": "Spring wood's damp. A few days to dry."
+        },
+        "corner": {
+          "plain": [
+            "This computer's older than me.",
+            "It takes a cup of tea to start up."
+          ],
+          "night": "Its fan is loudest at night."
+        },
+        "window": {
+          "plain": [
+            "Sawdust blew out once. Neighbours said.",
+            "You can see the bakery's smoke."
+          ],
+          "fog": "Fog. Lights on to measure."
+        },
+        "clock": {
+          "plain": [
+            "{time}. I've fixed this clock three times.",
+            "{time}. Running low on nails."
+          ],
+          "night": "{time}. No sawing now. Neighbours sleep."
+        },
+        "door": {
+          "plain": [
+            "Oiled the hinges. No more squeak.",
+            "I fixed this door. It shuts tight."
+          ],
+          "snow": "Ice on the step. Mind how you go."
+        },
+        "plants": {
+          "plain": [
+            "The pot's an old crate, nailed up.",
+            "Sawdust on the soil keeps it damp."
+          ],
+          "summer": "Twice a day in summer."
+        },
+        "cup": {
+          "plain": [
+            "Dropped it once. Glued it back.",
+            "Sawdust in the tea. Don't mind it."
+          ],
+          "winter": "Winter. The tea sits by the stove."
+        }
+      },
+      "bakery": {
+        "shelf": {
+          "plain": [
+            "Loaves go up as they come out.",
+            "Top shelf is today's first batch."
+          ],
+          "mid_autumn": "Mid-autumn. The rack's all mooncakes."
+        },
+        "table": {
+          "plain": [
+            "Knead from the wrist.",
+            "Flour on the top so it won't stick."
+          ],
+          "winter": "Slow rising in winter. Knead longer."
+        },
+        "corner": {
+          "plain": [
+            "The mixer's older than I am.",
+            "Loud, but it never slacks off."
+          ],
+          "night": "Not at night. Too loud."
+        },
+        "window": {
+          "plain": [
+            "Open the window, the street smells of bread.",
+            "Tomorrow's starter on the sill."
+          ],
+          "rain": "Rainy days, the dough rises well."
+        },
+        "clock": {
+          "plain": [
+            "{time}. Next batch is nearly done.",
+            "{time}. Time to check the oven."
+          ],
+          "night": "{time}. Tomorrow's dough goes in tonight."
+        },
+        "door": {
+          "plain": [
+            "Today's bread is on the sign outside.",
+            "Smell as you come in. Guess the bake."
+          ],
+          "christmas": "A wreath made of bread for Christmas."
+        },
+        "plants": {
+          "plain": [
+            "Rosemary. It goes in the bread.",
+            "Pinch two leaves. Smell that."
+          ],
+          "spring": "Spring. The herbs are back."
+        },
+        "cup": {
+          "plain": [
+            "Warm milk in this one.",
+            "Flour on the rim. Never comes off."
+          ],
+          "winter": "Ginger tea in winter. Warms you."
+        }
+      },
+      "post": {
+        "shelf": {
+          "plain": [
+            "Parcels go by street name.",
+            "This one's waited three days."
+          ],
+          "christmas": "Before Christmas they stack to the top."
+        },
+        "table": {
+          "plain": [
+            "Twice round with string, then a knot.",
+            "Press the flap down flat."
+          ],
+          "new_year": "New year. Packing every day."
+        },
+        "corner": {
+          "plain": [
+            "The postbox is emptied twice a day.",
+            "Peek inside. Any letters?"
+          ],
+          "rain": "Lid over the slot in the rain."
+        },
+        "window": {
+          "plain": [
+            "You can read every door number from here.",
+            "Stamp's sunning on the sill."
+          ],
+          "snow": "Snow. I check the road before my round."
+        },
+        "clock": {
+          "plain": [
+            "{time}. Next post's nearly in.",
+            "{time}. Time to close the bags."
+          ],
+          "night": "{time}. All delivered."
+        },
+        "door": {
+          "plain": [
+            "The box by the door is for posting.",
+            "Bell rings, someone's posting a letter."
+          ],
+          "lantern": "A lantern by the door for the festival."
+        },
+        "plants": {
+          "plain": [
+            "Sent to the wrong address. Nobody came.",
+            "I water it with the stamp sponge."
+          ],
+          "autumn": "Autumn leaves land on the letters."
+        },
+        "cup": {
+          "plain": [
+            "A letter under the cup.",
+            "Back from the round. Tea first."
+          ],
+          "summer": "Cold tea in summer."
+        }
+      }
+    },
+    "bouquet": {
+      "button": "Make up a bunch to take home",
+      "title": "Make up a bunch",
+      "intro": "One stem each of today's flowers, three kinds at most.",
+      "pick": "Flowers",
+      "vase": "Vase",
+      "vases": {
+        "glass": "Glass vase",
+        "jug": "Clay jug",
+        "pot": "Little blue pot"
+      },
+      "take": "Take it home",
+      "already": "Today's is made. Here it is.",
+      "none": "Nothing left on the stand to make one from today.",
+      "full": "Three kinds at most.",
+      "said": "Wrapped. Hold it steady on the way.",
+      "label": "Flowers on the table",
+      "home": {
+        "fresh": "{flowers}, just right.",
+        "fading": "{flowers}. Some are going over.",
+        "wilted": "{flowers}. All gone over."
+      }
+    },
+    "gift": {
+      "heading": "Send it to a neighbour",
+      "to": {
+        "baker": "Send to Auntie Olive",
+        "postman": "Send to Pip",
+        "bookseller": "Send to Uncle Page"
+      },
+      "sent": "Fern will wrap it and take it over. Look out on the street.",
+      "said": "I'll wrap it and take it over. Look out on the street.",
+      "already": "You've sent one today already.",
+      "label": "The flowers you sent",
+      "thanks": {
+        "baker": "Got your flowers. They're on the counter.",
+        "postman": "Fern brought your flowers over. Thank you.",
+        "bookseller": "Your flowers came. The shop looks brighter."
+      },
+      "look": {
+        "baker": {
+          "fresh": "{flowers}, at their best.",
+          "fading": "{flowers}. A few are going, but a day or two yet.",
+          "wilted": "{flowers}, all over. I'll clear them tomorrow."
+        },
+        "postman": {
+          "fresh": "{flowers} in the window. People stop to look.",
+          "fading": "{flowers}, past their best. I changed the water.",
+          "wilted": "{flowers}, all over. I'm keeping the vase."
+        },
+        "bookseller": {
+          "fresh": "{flowers} by the books. Just right.",
+          "fading": "{flowers}. Petals on the books now.",
+          "wilted": "{flowers}, over. I pressed one in a book."
+        }
+      }
+    },
+    "ducks": {
+      "label": "Bread crusts",
+      "bag": "Crusts left: {left}",
+      "give": {
+        "plain": [
+          "Here, crusts for the ducks by the river.",
+          "Today's crusts. The ducks are waiting.",
+          "Ends of the loaves, for the ducks."
+        ],
+        "rain": "Fewer ducks out in the rain today.",
+        "snow": "Mind the path by the river, it is slippery.",
+        "winter": "Cold days make the ducks hungry.",
+        "spring": "The ducks are lively this time of year."
+      },
+      "scatter": {
+        "plain": [
+          "The ducks paddle over for it.",
+          "Two ducks squabble over one crust.",
+          "The crumbs drift, and the ducks chase them."
+        ],
+        "rain": "Only two ducks come out in the rain.",
+        "snow": "Snow on the water. The ducks still come.",
+        "fog": "You hear the ducks before you see them.",
+        "winter": "Only two ducks come out in the cold."
+      },
+      "last": "Last handful gone. Come back tomorrow.",
+      "empty": "The bag is empty. Ask Auntie Olive tomorrow.",
+      "night": "The ducks are asleep. Feed them tomorrow.",
+      "storm": "Too windy. The ducks are hiding.",
+      "ice": "The river is frozen. No ducks today."
+    },
+    "boards": {
+      "say": {
+        "flowershop": "On the florist's board: {line}",
+        "bookshop": "On the bookshop's board: {line}"
+      },
+      "flowershop": {
+        "fresh": "Fresh in today: {flowers}.",
+        "none": "Flowers on the stand. Come in and choose.",
+        "holiday": {
+          "halloween": "Flowers to go with your pumpkins.",
+          "christmas": "Poinsettias are in for Christmas.",
+          "new_year": "A new year, a fresh bunch.",
+          "lantern": "Flowers for the lantern festival.",
+          "dragon_boat": "Mugwort and calamus for the boat races.",
+          "mid_autumn": "Flowers for the moon festival."
+        }
+      },
+      "bookshop": {
+        "back": "{book} is back on the shelf.",
+        "pick": "Today's pick: {book}",
+        "none": "The shelves are waiting for a book list.",
+        "club": "Book club tonight: {book}",
+        "clubAny": "Book club tonight, six o'clock",
+        "holiday": {
+          "halloween": "Ghost stories tonight. Come and listen.",
+          "christmas": "A book makes a good present.",
+          "new_year": "A new year, a new book.",
+          "lantern": "Riddles tonight. The answers are in books.",
+          "dragon_boat": "Read some Qu Yuan for the boat races.",
+          "mid_autumn": "A moon poem for the moon festival."
+        }
+      }
+    },
+    "orders": {
+      "title": "Festival orders",
+      "intro": "Neighbours' orders for the festival. Make each one up to its slip, and Fern will wrap it.",
+      "slip": "{who}: {stems}",
+      "stem": "{flower} ×{n}",
+      "make": "Make this one",
+      "made": "Wrapped",
+      "wrap": "Wrap it",
+      "again": "Start again",
+      "picked": "In hand: {stems}",
+      "nothing": "Nothing in hand yet.",
+      "wrapped": "Wrapped. They'll collect it tomorrow.",
+      "handed": "Here you are. Happy holidays.",
+      "label": "Orders on Fern's worktable",
+      "wall": "{who}'s {holiday} order",
+      "read": "The slip says: {stems}",
+      "collect": {
+        "lantern": "I've come for my lantern festival flowers.",
+        "mid_autumn": "Are my moon festival flowers ready?",
+        "christmas": "I'm here for my Christmas bunch."
+      },
+      "holidays": {
+        "lantern": "lantern festival",
+        "mid_autumn": "mid-autumn",
+        "christmas": "Christmas"
+      }
+    },
+    "club": {
+      "label": "Book club",
+      "open": "Tonight it's {book}.",
+      "openAny": "Tonight it's the book on our guide.",
+      "close": "That's eight. See you next Friday.",
+      "stool": "The empty stool",
+      "ask": "Have you read {book} too?",
+      "askAny": "Have you read this one too?",
+      "answers": {
+        "read": "I have",
+        "half": "Halfway through",
+        "not": "Not yet"
+      },
+      "replies": {
+        "read": "Then say a word next time.",
+        "half": "The second half is the better one.",
+        "not": "Borrow it from the shelf."
+      },
+      "remarks": [
+        "I read the opening twice.",
+        "I liked the second half better.",
+        "The river in it is carefully written.",
+        "I didn't follow the ending.",
+        "I finished it on the bus.",
+        "You could skip chapter three.",
+        "Nobody in it quite says what they mean.",
+        "I copied one line into my notebook.",
+        "Halfway through I got out a map.",
+        "It's a book for winter evenings.",
+        "The translation felt a bit slow to me.",
+        "I'd like to read it again sometime."
+      ]
+    },
+    "pressed": {
+      "title": "Pressed flowers",
+      "intro": "Every stem has wilted. Press them flat.",
+      "press": "Press them",
+      "done": "Pressed, and in the town record.",
+      "fern": "Pressed a wilting stem of {flower} for you.",
+      "label": "A pressed flower"
+    },
+    "libcard": {
+      "open": "Library card",
+      "close": "Back to the books",
+      "title": "Your library card",
+      "empty": "No books borrowed yet.",
+      "lent": "out {day}",
+      "back": "back {day}",
+      "due": "due {day}",
+      "marks": {
+        "3": "That's your third. It's all on the card.",
+        "6": "Six now. Time to turn the card over.",
+        "10": "Ten now. You'll need a fresh card."
+      }
+    },
+    "oldmap": {
+      "title": "The old map",
+      "intro": "Uncle Page's old map is in twelve pieces. Pick a piece, then the place it goes.",
+      "count": "{placed} of twelve pieces in place.",
+      "hand": "Pieces to hand",
+      "empty": "No pieces to hand. Another turns up when the next chapter of the tower story is told, or a book list is made.",
+      "wrong": "Not there.",
+      "pickFirst": "Pick a piece first.",
+      "slot": "Space {n}",
+      "piece": "Piece {n}",
+      "done": "Done. Uncle Page hangs it on the wall.",
+      "hung": "All twelve. I'll put it up on the wall.",
+      "wall": "The old map on the wall",
+      "then": "When the clock still ran",
+      "show": "The old map",
+      "back": "The town now",
+      "was": {
+        "cafe": "The tea house",
+        "study": "The schoolroom",
+        "print": "The engraver's",
+        "studio": "The photographer's",
+        "workshop": "The smithy",
+        "bakery": "The mill",
+        "post": "The coaching inn",
+        "flowershop": "The ferry shed",
+        "bookshop": "The clockmaker's"
+      }
+    },
+    "ride": {
+      "offer": "Hop in. I'll row you up the river.",
+      "go": "Get in",
+      "no": "Not now",
+      "off": "Back to shore",
+      "end": "That's the cafe's back. Time to row home.",
+      "festival": {
+        "lantern": "Lanterns all over the river tonight. We'll go slow.",
+        "moon": "Moon lanterns floating down, and the moon in the water.",
+        "dragon": "Dragon boats out today. We'll keep to the side."
+      },
+      "stops": {
+        "dock": ["This dock is where I sit every day.", "Fish bite best at dusk. They can wait."],
+        "bookshop": ["Uncle Page's round window, open first thing.", "The bookshop's lit. Uncle Page is still reading."],
+        "tower": ["Not many people see the tower's back.", "The tower's shadow nearly reaches across."],
+        "flowershop": ["Fern's glasshouse. Watered first thing.", "Lights in the glasshouse. Fern's trimming stems."],
+        "bridge": ["The canal comes out under this arch.", "Past the arch is the first street."],
+        "post": ["The post office back. Mail bags loaded early.", "The post cart's in. Today's letters are out."],
+        "bakery": ["The bakery's oven is lit before dawn.", "The oven's out. The chimney's still warm."],
+        "workshop": ["Flint split every log of that woodpile.", "Still sawing in the workshop."],
+        "studio": ["The studio's big window faces north. Steady light.", "Canvases drying against the wall."],
+        "print": ["The print shop hangs fresh sheets to dry.", "The sheets are in. Just the line left."],
+        "study": ["The ivy on the study climbs higher every year.", "The study's lit. Someone's writing."],
+        "cafe": ["The cafe's back door, coffee sacks piled up.", "Your back windows are lit. Time to head home."]
+      }
+    },
+    "fishing": {
+      "sit": "Sit and fish a while",
+      "title": "Fishing with the old angler",
+      "wait": "Line's out. Pull when the float goes under.",
+      "nibble": "The float twitched. Just a nibble.",
+      "bite": "The float's gone under.",
+      "pull": "Pull",
+      "early": "Too soon. It hadn't taken the bait.",
+      "late": "Too late. It got away.",
+      "caught": "You caught a {fish}.",
+      "first": "The first of its kind. It's in the town record now.",
+      "again": "Cast again",
+      "done": "That's enough",
+      "fish": {
+        "crucian": { "name": "Crucian carp", "about": "Crucians bite all year. Good for soup." },
+        "bleak": { "name": "Bleak", "about": "Bleak swim in shoals and bite quick." },
+        "carp": { "name": "Carp", "about": "Carp pull hard. Keep a steady grip." },
+        "loach": { "name": "Loach", "about": "Slippery things, loach. Hold on tight." },
+        "catfish": { "name": "Catfish", "about": "Catfish only come out once it's getting dark." },
+        "perch": { "name": "Perch", "about": "Perch are fattest in autumn." },
+        "mandarin": { "name": "Mandarin fish", "about": "Mandarin fish come with the peach blossom." },
+        "goldcarp": { "name": "Golden carp", "about": "The golden carp only shows on festival days." }
       }
     },
     "town": {
@@ -2521,6 +3270,14 @@
         "corner": "the binding table"
       },
       "ui": {
+        "objects": {
+          "names": {
+            "shelf": "Paper rack",
+            "table": "Cutting table",
+            "workbench": "Binding table",
+            "cup": "Teacup"
+          }
+        },
         "access": {
           "hotspotCounter": "Composing desk: hand in a commission"
         }
@@ -2535,6 +3292,14 @@
         "corner": "the stool by the window"
       },
       "ui": {
+        "objects": {
+          "names": {
+            "shelf": "Frame rack",
+            "table": "Low table",
+            "workbench": "Stool by the window",
+            "cup": "Teacup"
+          }
+        },
         "access": {
           "hotspotCounter": "Long table: hand in a commission"
         }
@@ -2549,6 +3314,14 @@
         "corner": "the old computer"
       },
       "ui": {
+        "objects": {
+          "names": {
+            "shelf": "Parts cabinet",
+            "table": "Big table",
+            "workbench": "Old computer",
+            "cup": "Teacup"
+          }
+        },
         "access": {
           "hotspotCounter": "Workbench: hand in a commission"
         }
@@ -2563,6 +3336,14 @@
         "corner": "the dough mixer"
       },
       "ui": {
+        "objects": {
+          "names": {
+            "shelf": "Bread rack",
+            "table": "Kneading table",
+            "workbench": "Dough mixer",
+            "cup": "Teacup"
+          }
+        },
         "access": {
           "hotspotCounter": "Bread counter: hand in a commission"
         }
@@ -2577,6 +3358,14 @@
         "corner": "the postbox"
       },
       "ui": {
+        "objects": {
+          "names": {
+            "shelf": "Parcel shelf",
+            "table": "Packing table",
+            "workbench": "Postbox",
+            "cup": "Teacup"
+          }
+        },
         "access": {
           "hotspotCounter": "Post office counter: hand in a commission"
         }
@@ -2593,6 +3382,18 @@
       "ui": {
         "access": {
           "hotspotCounter": "Flower counter: hand in a commission"
+        },
+        "objects": {
+          "names": {
+            "shelf": "Flower stand",
+            "table": "Work table",
+            "workbench": "Flower buckets",
+            "wreath": "Wreath",
+            "wallshelf": "Shelf of little pots",
+            "sidewindow": "Side window",
+            "plant": "Pot plant",
+            "plant2": "Pot plant"
+          }
         }
       }
     },
@@ -2607,6 +3408,18 @@
       "ui": {
         "access": {
           "hotspotCounter": "Bookshop counter: hand in a commission"
+        },
+        "objects": {
+          "names": {
+            "shelf": "Tall bookcase",
+            "table": "Reading table",
+            "workbench": "Low bookcase",
+            "globe": "Globe",
+            "wallshelf": "Bookcase by the wall",
+            "sidewindow": "Side window",
+            "plant": "Pot plant",
+            "plant2": "Pot plant"
+          }
         }
       }
     }

@@ -5,6 +5,7 @@ import type { GuestId } from '../../shared/types';
 import { GUEST_IDS } from '../game/guests';
 import { el } from './dom';
 import { closeButton, replaceOpen } from './panels';
+import { pressedSlip } from './pressed';
 import { toldChapter } from './story';
 
 /**
@@ -41,9 +42,11 @@ const nameOf = (who: string) => (GUEST_IDS.includes(who as GuestId) ? strings.gu
 function pageOf(part: ChroniclePart, entries: ChronicleEntry[]): HTMLElement {
   const C = strings.ui.chronicle;
   const seen = entries.filter((e) => e.date !== null).length;
-  const blanks = part === 'postcards' ? entries.length === 0 : seen < entries.length;
+  // Postcards and book club evenings (plan-2.0.md J42) are only those there are, with no blanks to count.
+  const open = part === 'postcards' || part === 'club';
+  const blanks = open ? entries.length === 0 : seen < entries.length;
   const head = el('h4.chronicle-part', {}, C.parts[part],
-    part === 'postcards' ? null : el('span.chronicle-count', {}, fill(C.count, { n: seen, all: entries.length })));
+    open ? null : el('span.chronicle-count', {}, fill(C.count, { n: seen, all: entries.length })));
   const hint = blanks ? el('p.chronicle-hint', {}, C.hints[part]) : null;
   let rows: HTMLElement[];
   if (part === 'year' || part === 'stories' || part === 'staff') {
@@ -59,15 +62,26 @@ function pageOf(part: ChroniclePart, entries: ChronicleEntry[]): HTMLElement {
     const tellers = part === 'year' ? [null] : [...new Set(entries.map((e) => e.who!))];
     rows = tellers.map((who) => el('div.chronicle-teller', who ? { 'data-who': who } : {},
       who ? el('b', {}, nameOf(who)) : null, ...entries.filter((e) => !who || e.who === who).map(chapter)));
+  } else if (part === 'club') {
+    rows = entries.map((e) => el('div.chronicle-entry', { 'data-id': e.id },
+      el('span', {}, e.who ? fill(C.clubNight, { book: e.who }) : C.clubNightAny), el('span.chronicle-date', {}, dayOf(e.date))));
   } else if (part === 'postcards') {
     rows = entries.map((e) => el('div.chronicle-entry', { 'data-id': e.id },
       el('span', {}, fill(C.postcard, { name: e.who!, shop: strings.ui.town.shops[e.home!] })), el('span.chronicle-date', {}, dayOf(e.date))));
   } else {
+    const fish = strings.ui.fishing.fish as Record<string, { name: string }>;
+    const flowers = strings.ui.flowers.names as Record<string, string>;
     const name = (e: ChronicleEntry) => part === 'holidays'
       ? C.holidays[e.id as Holiday]
+      : part === 'fish' ? fish[e.id].name
+      : part === 'pressed' ? flowers[e.id]
       : e.id.startsWith('street-') ? C.street[e.id.slice(7) as keyof typeof C.street] : strings.growth[e.id as keyof typeof strings.growth];
+    // A fish caught says how many since the first (plan-2.0.md J31); a flower pressed shows its slip and how often (J40).
     const dated = entries.filter((e) => e.date !== null).map((e) =>
-      el('div.chronicle-entry', { 'data-id': e.id }, el('span', {}, name(e)), el('span.chronicle-date', {}, dayOf(e.date))));
+      el('div.chronicle-entry', { 'data-id': e.id }, part === 'pressed' ? pressedSlip(e.id) : null, el('span', {}, name(e)),
+        part === 'fish' ? el('span.chronicle-fishcount', {}, fill(C.fishCount, { n: e.n! })) : null,
+        part === 'pressed' ? el('span.chronicle-fishcount', {}, fill(C.pressedCount, { n: e.n! })) : null,
+        el('span.chronicle-date', {}, dayOf(e.date))));
     // A festival is no secret, only whether the shop was open for it. What grows is kept back until it does: an empty
     // slot each, in a row.
     const blank = entries.filter((e) => e.date === null);

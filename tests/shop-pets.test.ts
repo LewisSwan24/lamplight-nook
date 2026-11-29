@@ -10,8 +10,8 @@ import { readPng } from './png';
 // brings it up now and then.
 
 describe('who lives where', () => {
-  it('a dog in the bakery, a pigeon at the post office, a goldfish in the studio, and nobody new elsewhere', () => {
-    expect(SHOP_PET).toEqual({ bakery: 'bun', post: 'stamp', studio: 'cinnabar' });
+  it('a dog in the bakery, a pigeon at the post office, a goldfish in the studio, and on the river street only the two of J27', () => {
+    expect(SHOP_PET).toEqual({ bakery: 'bun', post: 'stamp', studio: 'cinnabar', flowershop: 'burr', bookshop: 'folio' });
     expect(strings.animals.bun).toBe('馒头');
     expect(LOCALES.en.animals).toMatchObject({ bun: 'Bun', stamp: 'Stamp', cinnabar: 'Cinnabar' });
   });

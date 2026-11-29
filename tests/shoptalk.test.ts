@@ -106,8 +106,11 @@ describe('the keepers\' own lines', () => {
   const known = new Set(['period_dawn', 'period_day', 'period_dusk', 'period_night', 'sky_clear', 'sky_rain', 'sky_snow', 'sky_petals', 'sky_leaves', 'sky_fog', 'sky_wind', 'sky_storm',
     'season_spring', 'season_summer', 'season_autumn', 'season_winter', ...HOLIDAYS.map((h) => `holiday_${h}`)]);
   for (const [shop, keeper] of Object.entries(KEEPER)) {
-    // Each keeper's own birthday (plan-1.7.md G3) is a condition in their own shop.
-    const knownHere = new Set([...known, `birthday_${keeper}`]);
+    // Each keeper's own birthday (plan-1.7.md G3) is a condition in their own shop, and in the bakery and the post office
+    // a bouquet you sent them standing on the counter (plan-2.0.md J32).
+    const knownHere = new Set([...known, `birthday_${keeper}`, ...(shop === 'bakery' || shop === 'post' ? ['gift_here'] : []),
+      // The four shops Uncle Page stops at on his round for old books (J37).
+      ...(shop === 'workshop' ? [] : ['books_round'])]);
     const zh = parseLines(readFileSync(`lines/${shop}.yaml`, 'utf8'));
     const en = parseLines(readFileSync(`lines/en/${shop}.yaml`, 'utf8'));
     it(`lines/${shop}.yaml: greetings and idle words from ${keeper} alone, for every hour, weather and season, in both languages`, () => {

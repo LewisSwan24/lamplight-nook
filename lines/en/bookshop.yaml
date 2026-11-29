@@ -223,6 +223,34 @@ shop_idle:
   - { id: bs_river_11, speaker: jianbo, when: holiday_mid_autumn, bubbles: ["There's a moon in the water too."] }
   - { id: bs_river_12, speaker: jianbo, when: holiday_mid_autumn, bubbles: ["Lanterns on the river at mid-autumn.", "An old custom on this street."] }
   - { id: bs_river_13, speaker: jianbo, when: period_dawn, bubbles: ["Mist on the river this early."] }
+  - { id: bs_folio_01, speaker: jianbo, bubbles: ["Folio was on this street before I was."] }
+  - { id: bs_folio_02, speaker: jianbo, bubbles: ["Folio doesn't get far in a day."] }
+  - { id: bs_folio_03, speaker: jianbo, bubbles: ["Folio likes greens. Fern brings some."] }
+  - { id: bs_folio_04, speaker: jianbo, when: period_night, bubbles: ["Folio's tucked in for the night."] }
+  - { id: bs_folio_05, speaker: jianbo, when: season_winter, bubbles: ["Folio sleeps the winter in the box."] }
+  - { id: bs_folio_06, speaker: jianbo, when: season_winter, bubbles: ["Mind the straw. Folio's in there."] }
+  - { id: bs_folio_07, speaker: jianbo, when: season_spring, bubbles: ["Spring. Folio should wake soon."] }
+  - { id: bs_folio_08, speaker: jianbo, when: season_summer, bubbles: ["In summer Folio finds the cool boards."] }
+  - { id: bs_folio_09, speaker: jianbo, bubbles: ["Watch your step. Folio's down there."] }
+  - { id: bs_folio_10, speaker: jianbo, bubbles: ["Folio has an old scar on its shell."] }
+  - { id: bs_folio_11, speaker: jianbo, when: sky_rain, bubbles: ["Folio's even slower on rainy days."] }
+  - { id: bs_oldmap_01, speaker: jianbo, when: oldmap_new, bubbles: ["Found another map piece. It's on the table."] }
+  - { id: bs_oldmap_02, speaker: jianbo, when: oldmap_new, bubbles: ["This one was under a stack of books."] }
+  - { id: bs_oldmap_03, speaker: jianbo, when: oldmap_new, bubbles: ["There's a new piece on the table. Have a go."] }
+  - { id: bs_oldmap_04, speaker: jianbo, when: oldmap_part, bubbles: ["The rest haven't turned up yet."] }
+  - { id: bs_oldmap_05, speaker: jianbo, when: oldmap_part, bubbles: ["My grandfather drew that map."] }
+  - { id: bs_oldmap_06, speaker: jianbo, when: oldmap_part, bubbles: ["Half done. You can see where the river runs."] }
+  - { id: bs_oldmap_07, speaker: jianbo, when: oldmap_done, bubbles: ["In the old map, the clock still runs."] }
+  - { id: bs_oldmap_08, speaker: jianbo, when: oldmap_done, bubbles: ["Back then there was a ferry, and no bridge."] }
+  - { id: bs_oldmap_09, speaker: jianbo, when: oldmap_done, bubbles: ["Everyone who comes in looks at that map."] }
+  - { id: bs_gift_01, speaker: jianbo, when: gift_here, bubbles: ["Flowers by the books. The room's brighter."] }
+  - { id: bs_gift_02, speaker: jianbo, when: gift_here, bubbles: ["Folio crawled over to sniff them."] }
+  - { id: bs_gift_03, speaker: jianbo, when: gift_here, bubbles: ["Books and flowers both like the shade."] }
+  - { id: bs_gift_04, speaker: jianbo, when: gift_here, bubbles: ["I'll remember who sent these."] }
+  - { id: bs_round_01, speaker: jianbo, when: books_in, bubbles: ["Took the cart out today. Came back full."] }
+  - { id: bs_round_02, speaker: jianbo, when: books_in, bubbles: ["Have a look at the new cubby first."] }
+  - { id: bs_round_03, speaker: jianbo, when: books_in, bubbles: ["Every shop on the old street gave a few."] }
+  - { id: bs_round_04, speaker: jianbo, when: books_in, bubbles: ["Old books need a dust before the shelf."] }
 
 # Uncle Page lends a book from the catalogue (plan-2.0.md J13).
 lend:

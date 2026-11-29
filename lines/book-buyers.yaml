@@ -1,0 +1,16 @@
+# Neighbours coming into the bookshop for a book (plan-2.0.md J33; lines/en/book-buyers.yaml in English).
+# Same shape and writing rules as chats.yaml: the neighbour first, then Uncle Page, who names the book ({book}) as he
+# hands it over. Who comes and which book they buy: app/shared/rivervisits.ts nextBookVisit.
+
+- { id: bb_granny_1, when: idle, guest: granny, turns: [{ granny: "老花镜带了，想找本旧书。" }, { jianbo: "《{book}》，字印得大。" }] }
+- { id: bb_granny_2, when: idle, guest: granny, turns: [{ granny: "晚上睡不着，拿本书翻翻。" }, { jianbo: "那就《{book}》，慢慢看。" }] }
+- { id: bb_student_1, when: idle, guest: student, turns: [{ student: "简伯，有便宜点的书吗？" }, { jianbo: "《{book}》，旧了点，不贵。" }] }
+- { id: bb_student_2, when: idle, guest: student, turns: [{ student: "老师让我们多读课外书。" }, { jianbo: "先读《{book}》。" }] }
+- { id: bb_mechanic_1, when: idle, guest: mechanic, turns: [{ mechanic: "修车等零件，找本书打发时间。" }, { jianbo: "《{book}》，一章一章能断开看。" }] }
+- { id: bb_mechanic_2, when: idle, guest: mechanic, turns: [{ mechanic: "我手上有油，你帮我拿。" }, { jianbo: "《{book}》，包上纸给你。" }] }
+- { id: bb_baker_1, when: idle, guest: baker, turns: [{ baker: "等面发的工夫，想看点书。" }, { jianbo: "《{book}》，放在烤炉边上看。" }] }
+- { id: bb_baker_2, when: idle, guest: baker, turns: [{ baker: "给外孙女挑一本。" }, { jianbo: "《{book}》，孩子爱看。" }] }
+- { id: bb_postman_1, when: idle, guest: postman, turns: [{ postman: "送信路过，顺手买一本。" }, { jianbo: "《{book}》，装得进邮包。" }] }
+- { id: bb_postman_2, when: idle, guest: postman, turns: [{ postman: "下个月休假，带本书出门。" }, { jianbo: "《{book}》，路上看正好。" }] }
+- { id: bb_florist_1, when: idle, guest: florist, turns: [{ florist: "店里闲，想找本书看。" }, { jianbo: "《{book}》，里头有画。" }] }
+- { id: bb_florist_2, when: idle, guest: florist, turns: [{ florist: "简伯，拿束花换本书？" }, { jianbo: "行，《{book}》你拿去。" }] }

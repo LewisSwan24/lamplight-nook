@@ -1,4 +1,13 @@
+import type { Crusts } from './ducks';
+import type { OrderRecord } from './orders';
 import type { Loan } from './books';
+import type { Bouquet } from './bouquet';
+import type { OldMap } from './oldmap';
+import type { Catch } from './fishing';
+import type { Pressed } from './pressed';
+import type { ClubNight } from './clubnights';
+import type { Gift } from './gift';
+import type { BookSale } from './rivervisits';
 import type { FlowerSale } from './flowers';
 import type { YearDays } from './mainstory';
 import type { StaffStories } from './staffstories';
@@ -51,6 +60,26 @@ export type TownDays = {
   flowers?: FlowerSale[];
   /** The bookshop's books taken home, one at a time, and when each went back (plan-2.0.md J13, shared/books.ts). Absent before. */
   loans?: Loan[];
+  /** The bouquet you made up at the flower shop and took home (plan-2.0.md J28, shared/bouquet.ts). Absent before. */
+  bouquet?: Bouquet;
+  /** Uncle Page's old map, the pieces put in and the day it was done (plan-2.0.md J29, shared/oldmap.ts). Absent before. */
+  oldmap?: OldMap;
+  /** Each kind of fish caught off the dock: the first day and how many since (plan-2.0.md J31, shared/fishing.ts). */
+  fish?: Catch[];
+  /** Each kind of flower pressed: the first day and how many since (plan-2.0.md J40, shared/pressed.ts). */
+  pressed?: Pressed[];
+  /** The day Fern last pressed a stem from her stand for you (J40). Absent before. */
+  pressedGift?: string;
+  /** The book club evenings you sat in on, and how you answered (plan-2.0.md J42, shared/clubnights.ts). */
+  clubNights?: ClubNight[];
+  /** The bouquets sent to neighbours, the latest to each (plan-2.0.md J32, shared/gift.ts). Absent before. */
+  gifts?: Gift[];
+  /** Who came into the bookshop this past week and what they bought (plan-2.0.md J33, shared/rivervisits.ts). */
+  bookSales?: BookSale[];
+  /** Today's bag of bread crusts for the ducks: the day it was given, handfuls left (plan-2.0.md J35, shared/ducks.ts). */
+  crusts?: Crusts;
+  /** The festival orders made up for the flower shop, and collected (plan-2.0.md J38, shared/orders.ts). */
+  orders?: OrderRecord[];
 };
 
 export const emptyTown = (): TownDays => ({ shops: {}, street: [], stories: {} });

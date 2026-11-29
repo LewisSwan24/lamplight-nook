@@ -31,8 +31,22 @@ import { answerFirst, boardSteps, budgetLine, clearWorkSigns, commissionFormOpen
 import { ACTIVE_FPS, applyFps, framesPerSecond, type Loop } from './game/pacer';
 import { closeRunning, hasFailureCard, onCapGo, refreshRunning, showFailure, showInterrupted, showPending, showRunning } from './ui/run';
 import { type ObjectId, objectReaction } from './game/objects';
+import { shopThing, shopThingLine, THING_MOVES, type ShopThingId, type ShopThingStrings, type ThingShop } from './game/shopthings';
 import { showChronicle } from './ui/chronicle';
 import { showTodayFlowers } from './ui/flowers';
+import { showBouquetCard } from './ui/bouquet';
+import { showPressCard } from './ui/pressed';
+import { markOn } from '../shared/libcard';
+import { giftDue, giftFlower, pressable } from '../shared/pressed';
+import { giftIn, GIFT_ROOM, KEEPER, readGifts, RECIPIENTS, recipientIn, sentToday, type Gift, type Recipient } from '../shared/gift';
+import { arrivesAt, arrived, deliveryWalk } from './game/delivery';
+import { showOldMapPuzzle, showOldTown } from './ui/oldmap';
+import { rideStrip, showRideOffer } from './ui/ride';
+import { showFishing, type FishingState } from './ui/fishing';
+import { RiverRide } from './game/RiverRide';
+import { rideLine, rideOpening, type RideStop } from './game/ride';
+import { mapDone, mapMoment, piecesEarned, readOldMap, type OldMap } from '../shared/oldmap';
+import { arrangedToday, bouquetLook, onTable, pickable, readBouquet, type Bouquet } from '../shared/bouquet';
 import { bookName, pageOf, showCatalogue } from './ui/catalogue';
 import zhBookLoans from '../../lines/book-loans.yaml?raw';
 import enBookLoans from '../../lines/en/book-loans.yaml?raw';
@@ -41,6 +55,11 @@ import { nextFlowerDay } from '../shared/holidays';
 import { slipFills } from '../shared/templates';
 import zhFlowerBuyers from '../../lines/flower-buyers.yaml?raw';
 import enFlowerBuyers from '../../lines/en/flower-buyers.yaml?raw';
+import zhBookBuyers from '../../lines/book-buyers.yaml?raw';
+import enBookBuyers from '../../lines/en/book-buyers.yaml?raw';
+import zhRiverVisits from '../../lines/river-visits.yaml?raw';
+import enRiverVisits from '../../lines/en/river-visits.yaml?raw';
+import { nextBookVisit, nextDropIn, offShelf, readBookSales, type BookSale } from '../shared/rivervisits';
 import { nextBuyer, shelfOn, soldOn, type FlowerSale } from '../shared/flowers';
 import { showLegal, showNotReady, showSettings, showTrialEnd, showWelcome } from './ui/setup';
 import { onNotebookForget, showDataTrouble, onNotebookRevise, showMonthCapNews, showNotebook } from './ui/notebook';
@@ -60,7 +79,16 @@ import { emoteEl } from './ui/emotes';
 import { mountToolbar, noteEvent, setCalling, setOutsideButton, setWorking, syncToolbar, view } from './ui/toolbar';
 import { el, layer } from './ui/dom';
 import { MOVERS, OPEN, RIVER, entering, followsOrder, roomFor, streetAt } from './game/town';
-import { anglerOut, DOCK_AT, riversideLine, type RiversideId, type RiversideStrings } from './game/riverside';
+import { anglerOut, dayLine, DOCK_AT, riversideLine, SKY_LINE, type RiversideId, type RiversideStrings } from './game/riverside';
+import { duckCount, waterOf } from './game/riverlife';
+import { backOn, boardLine, freshOn, type BoardStrings } from './game/boards';
+import { collectedOn, lastRound, ROUND_STOPS, roundAt, withCollected } from './game/bookround';
+import { ASKER, askNow, clubBeat, clubBook, clubReaders, clubStart, remarkOf } from './game/bookclub';
+import { showClubAsk } from './ui/clubask';
+import type { ClubAnswer } from '../shared/clubnights';
+import { dueOn, onWall, orderOf, ordersOn, readOrders, withMade, withTaken, type OrderRecord, type Stem } from '../shared/orders';
+import { showOrdersCard } from './ui/orders';
+import { crustsLeft, givenToday, HANDFULS, readCrusts, type Crusts } from '../shared/ducks';
 import { townMap, type MapInput } from './game/townmap';
 import { waitAt } from './game/TownStories';
 import { showTownMap } from './ui/townmap';
@@ -96,8 +124,14 @@ const home = new CafeScene(homeScene());
 let scene: CafeScene = home;
 /** What the page hangs on a room (clicks, sounds, lines said): set on the home shop below, copied to a room gone into. */
 const ROOM_HOOKS = ['onGuestIn', 'onView', 'onBellClick', 'onActorClick', 'onSound', 'onSay', 'onStreet', 'onObjectClick', 'onYouClick',
-  'boardInUse', 'onBoardClick', 'onWorksClick', 'onCounterClick', 'onWallCard', 'onFlowers', 'onFlowerCard', 'onLentBook'] as const satisfies readonly (keyof CafeScene)[];
+  'boardInUse', 'onBoardClick', 'onWorksClick', 'onCounterClick', 'onWallCard', 'onFlowers', 'onFlowerCard', 'onOrderSlip', 'onClubReader', 'onClubStool', 'onLentBook', 'onBouquet', 'onOldMap'] as const satisfies readonly (keyof CafeScene)[];
 const street = new StreetScene();
+/** The boat ride up the river, over the street while it lasts (plan-2.0.md J30). */
+const ride = new RiverRide();
+/** The ride's controls, set once the street is wired, for the acceptance scenarios. */
+const rideDebug = { start: () => {}, end: () => {}, state: (): unknown => null };
+/** The fishing card's state while one is open, and the rolls it is to use next, for the acceptance scenarios (J31). */
+const fishingDebug: { state: (() => FishingState) | null; rolls: number[] } = { state: null, rolls: [] };
 const game = new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'game',
@@ -105,7 +139,7 @@ const game = new Phaser.Game({
   height: CANVAS.height,
   pixelArt: true,
   backgroundColor: '#1b1712',
-  scene: [home, street],
+  scene: [home, street, ride],
   scale: { mode: Phaser.Scale.NONE },
   // Only clicks on the canvas itself reach the shop; a click on a card must not go through to whoever stands behind it.
   input: { windowEvents: false },
@@ -297,6 +331,7 @@ setInterval(() => {
   if (atHome()) dropIn(!busy && !blocked && scene.view === 'shop');
   talkInShop(!busy && !blocked && scene.view === 'shop');
   if (scene.room === 'flowershop') void tendFlowers(!busy && !blocked && scene.view === 'shop');
+  if (scene.room === 'bookshop') void tendBooks(!busy && !blocked && scene.view === 'shop');
   if (scene === home) void collectBook(!busy && !blocked && scene.view === 'shop');
   nudgeStaff();
   nudgeYear();
@@ -324,10 +359,16 @@ function tendGarden(quiet: boolean) {
 // The keeper of a shop along the street (plan-1.6.md F5): a word as you walk in that fits the hour, the weather, the
 // season or the holiday, and now and then something while the shop is quiet. The home shop has its chatter instead.
 const shopTalk = new ShopTalk(Date.now());
-const momentNow = (): Moment => ({ period: scene.period, ...scene.outside(), birthdays: birthdayOn(new Date()) });
+const momentNow = (): Moment => ({ period: scene.period, ...scene.outside(), birthdays: birthdayOn(new Date()), bouquet: !!home.bouquet?.shown, gift: !!recipientIn(scene.room) && !!scene.bouquet?.shown, oldmap: mapMoment(oldMap.map, oldMap.earned),
+  booksIn: scene.room === 'bookshop' && backToday(), booksRound: (ROUND_STOPS as string[]).includes(scene.room) && backToday() });
 async function sayLine(line: Line) {
   const at = stage;
-  for (const text of line.bubbles) await at.answer(line.speaker, text);
+  const here = scene;
+  for (const [i, text] of line.bubbles.entries()) {
+    // Clicked meanwhile and answering that (J34): the rest of this line is dropped, not said over the answer.
+    if (i > 0 && here.busyTalking(line.speaker)) return;
+    await at.answer(line.speaker, text);
+  }
 }
 function greetIn(room: RoomId) {
   shopTalk.enter(Date.now());
@@ -353,16 +394,69 @@ async function syncFlowers(room: CafeScene) {
   flowerShop.sales = state.town?.flowers ?? [];
   flowerShop.cards = state.works.filter((w) => w.template === 'flowercard');
   flowerShop.synced = Date.now();
+  applyBouquet(state);
   const at = room.flowers;
   at?.setStand(shelfOn(flowerShop.day, flowerShop.sales), flowerShop.day);
   at?.setCards(flowerShop.cards.map((w) => w.title));
+  orders.recs = readOrders(state.town?.orders);
+  showOrders(room);
+}
+/**
+ * The flower shop's festival orders (plan-2.0.md J38): on an eve the slips in a pile on the worktable, which opens
+ * them; on the festival's first day whoever's was made up comes in for it; then the slip is pinned on the wall.
+ */
+const orders: { recs: OrderRecord[] } = { recs: [] };
+const stemsText = (stems: Stem[]): string => {
+  const names = strings.ui.flowers.names as Record<string, string>;
+  const lower = locale().startsWith('en');
+  const each = stems.map((s) => fill(strings.ui.orders.stem, { flower: lower ? names[s.flower].toLowerCase() : names[s.flower], n: String(s.n) }));
+  return new Intl.ListFormat(locale(), { style: 'long', type: 'conjunction' }).format(each);
+};
+const madeOn = (day: string) => new Set(orders.recs.filter((r) => r.eve === day).map((r) => r.who as string));
+function showOrders(room: CafeScene = scene) {
+  const O = strings.ui.orders;
+  const day = flowerShop.day;
+  room.flowers?.setPile(ordersOn(day).some((o) => !madeOn(day).has(o.who)));
+  room.flowers?.setSlips(onWall(orders.recs).map((r) => fill(O.wall, { who: (strings.guests as Record<string, string>)[r.who], holiday: O.holidays[orderOf(r)!.holiday] })));
+}
+const ordersOpen = () => scene.room === 'flowershop' && ordersOn(flowerShop.day).length > 0;
+function openOrders() {
+  const day = flowerShop.day;
+  showOrdersCard({ day, orders: ordersOn(day), made: madeOn(day) }, stemsText, async (who) => {
+    if (!(await window.lamplight.makeOrder(who))) return false;
+    orders.recs = withMade(orders.recs, day, who as OrderRecord['who']) ?? orders.recs;
+    showOrders();
+    if (scene.anchorOf('fangjie') !== null) void stage.answer('fangjie', strings.ui.orders.wrapped);
+    return true;
+  });
+}
+home.onOrderSlip = (i) => {
+  const r = onWall(orders.recs)[i];
+  const order = r && orderOf(r);
+  if (order && scene.anchorOf('fangjie') !== null) void stage.answer('fangjie', fill(strings.ui.orders.read, { stems: stemsText(order.stems) }));
+};
+/** On the festival's first day, a neighbour whose order was made up comes in for it, before anyone buying. */
+function collectOrder(now: number): boolean {
+  const due = dueOn(orders.recs, flowerShop.day)[0];
+  const order = due && orderOf(due);
+  if (!due || !order) return false;
+  const O = strings.ui.orders;
+  flowerShop.lastBuyer = now;
+  void scene.guestVisit(due.who, [{ speaker: due.who, text: O.collect[order.holiday] }, { speaker: 'fangjie', text: O.handed }], async () => {
+    if (!(await window.lamplight.takeOrder(due.who))) return;
+    orders.recs = withTaken(orders.recs, flowerShop.day, due.who) ?? orders.recs;
+    showOrders();
+  });
+  return true;
 }
 async function tendFlowers(quiet: boolean) {
   const now = Date.now();
   if (now - flowerShop.synced > FLOWERS_SYNC_MS) await syncFlowers(scene);
   if (!quiet || scene.hasGuest() || now - flowerShop.cameAt < FIRST_BUYER_MS || now - flowerShop.lastBuyer < BUYER_EVERY_MS) return;
-  const buyer = nextBuyer({ day: flowerShop.day, hour: hourOf(scene.period, new Date().getHours()) }, flowerShop.sales);
-  if (!buyer) return;
+  if (collectOrder(now)) return;
+  const at = { day: flowerShop.day, hour: hourOf(scene.period, new Date().getHours()) };
+  const buyer = nextBuyer(at, flowerShop.sales);
+  if (!buyer) return dropInOnFern(at);
   const chat = pickOne(flowerBuyers().filter((c) => c.guest === buyer.who));
   if (!chat) return;
   flowerShop.lastBuyer = now;
@@ -375,6 +469,58 @@ async function tendFlowers(quiet: boolean) {
     await syncFlowers(scene);
   });
 }
+/**
+ * The day's flowers sold, an old neighbour may still drop in on Fern for a word (plan-2.0.md J33). Who has, today, is
+ * kept while the shop is open: a new day starts the count again.
+ */
+const droppedIn: { day: string; who: GuestId[] } = { day: '', who: [] };
+function dropInOnFern(at: { day: string; hour: number }) {
+  if (droppedIn.day !== at.day) Object.assign(droppedIn, { day: at.day, who: [] });
+  const who = nextDropIn(at, flowerShop.sales, droppedIn.who);
+  const chat = who && pickOne(riverVisits().filter((c) => c.guest === who && c.turns.some((t) => t.speaker === 'fangjie')));
+  if (!who || !chat) return;
+  flowerShop.lastBuyer = Date.now();
+  droppedIn.who.push(who);
+  void scene.guestVisit(who, chat.turns);
+}
+let visitBook: { lang: string; buy: Chat[]; visit: Chat[] } | null = null;
+const riverBook = () => {
+  if (visitBook?.lang !== locale()) {
+    const en = locale() === 'en';
+    visitBook = { lang: locale(), buy: parseChats(en ? enBookBuyers : zhBookBuyers), visit: parseChats(en ? enRiverVisits : zhRiverVisits) };
+  }
+  return visitBook;
+};
+const riverVisits = (): Chat[] => riverBook().visit;
+/**
+ * Neighbours in the bookshop (plan-2.0.md J33): while someone is in and it is quiet, now and then one comes in, has a
+ * word with Uncle Page and buys a book off the shelf, which leaves its gap for a few days; with nothing for them there,
+ * they browse and go. Paced as the flower shop's buyers are.
+ */
+async function tendBooks(quiet: boolean) {
+  const now = Date.now();
+  if (now - bookShop.synced > BOOKS_SYNC_MS) await syncBooks();
+  // Out on his round (plan-2.0.md J37): nobody minds the shop, nobody comes in; back, the new cubby is on the shelf.
+  if (keepRound()) return;
+  // Friday evening's book club (J39): nobody else comes in while it meets.
+  if (keepClub()) return;
+  if (bookShop.round !== lastRound(towerClock.now())) drawShelf();
+  if (!quiet || scene.hasGuest() || now - bookShop.cameAt < FIRST_BUYER_MS || now - bookShop.lastVisit < BUYER_EVERY_MS) return;
+  const visit = nextBookVisit({ day: bookShop.day, hour: hourOf(scene.period, new Date().getHours()) }, bookShop.sales, shelfNow(), onLoan(bookShop.loans)?.book ?? null, collected().books);
+  if (!visit) return;
+  const { buy, visit: browse } = riverBook();
+  const chat = visit.book
+    ? pickOne(buy.filter((c) => c.guest === visit.who))
+    : pickOne(browse.filter((c) => c.guest === visit.who && c.turns.some((t) => t.speaker === 'jianbo')));
+  if (!chat) return;
+  bookShop.lastVisit = now;
+  bookShop.visiting = visit;
+  const book = visit.book ? bookName(visit.book).title : '';
+  void scene.guestVisit(visit.who, chat.turns.map((t) => ({ ...t, text: fill(t.text, { book }) })), async () => {
+    await window.lamplight.sellBook(visit.who, visit.book);
+    await syncBooks();
+  });
+}
 const pickOne = <T>(list: T[]): T | undefined => list[Math.floor(Math.random() * list.length)];
 let buyerBook: { lang: string; chats: Chat[] } | null = null;
 const flowerBuyers = (): Chat[] => {
@@ -385,38 +531,181 @@ const flowerBuyers = (): Chat[] => {
  * The bookshop's books (plan-2.0.md J13): the bookcase filled a cubby to each book list made, its catalogue, the one
  * book that can be at home, and Uncle Page coming round for it a week later.
  */
-const bookShop: { day: string; cubbies: Cubby[]; loans: readonly Loan[]; synced: number; collecting: boolean } = {
-  day: '', cubbies: [], loans: [], synced: 0, collecting: false,
+const bookShop: { day: string; cubbies: Cubby[]; loans: readonly Loan[]; sales: BookSale[]; synced: number; collecting: boolean; cameAt: number; lastVisit: number; visiting: { who: string; book: string | null } | null; round: string; guide: { title: string; want?: string } | null } = {
+  day: '', cubbies: [], loans: [], sales: [], synced: 0, collecting: false, cameAt: 0, lastVisit: 0, visiting: null, round: '', guide: null,
 };
+/** The books Uncle Page brought back from his last round (plan-2.0.md J37): its day, and four not on the lists' shelf. */
+const collected = (): { day: string; books: string[] } => {
+  const day = lastRound(towerClock.now());
+  return { day, books: collectedOn(day, new Set(bookShop.cubbies.flatMap((c) => c.books))) };
+};
+/** The shelf as it stands: the lists' cubbies, and the one he brought back. */
+const shelfNow = (): Cubby[] => {
+  const c = collected();
+  return withCollected(bookShop.cubbies, c.day, c.books);
+};
+/** The bookcase drawn as the shelf stands, with a gap for the book at home and each sold and not back (J33). */
+function drawShelf() {
+  bookShop.round = lastRound(towerClock.now());
+  const loan = onLoan(bookShop.loans);
+  const away = new Set([...(loan ? [loan.book] : []), ...offShelf(bookShop.sales, bookShop.day)]);
+  for (const [, r] of rooms) r.scene.bookcase?.setShelf(shelfNow().map((c) => c.books), away);
+}
+/**
+ * Uncle Page goes out of the bookshop's door when his round starts, if he is in it, and comes back to his place once it
+ * is over. True while he is out.
+ */
+function keepRound(): boolean {
+  const out = roundNow() !== null;
+  const at = scene.anchorOf('jianbo');
+  if (out && at !== null && at !== 'door' && !scene.hasGuest()) void scene.walkTo('jianbo', 'door');
+  if (!out && at === null) void scene.walkTo('jianbo', ACTORS.find((a) => a.id === 'jianbo')!.home);
+  return out;
+}
+/** Back from the round today: the bookshop says what came in, the shops he stopped at that he came. */
+const backToday = (): boolean => {
+  const now = towerClock.now();
+  return bookShop.cubbies.length > 0 && lastRound(now) === localDay(now);
+};
+/**
+ * The book club (plan-2.0.md J39): Friday evening at the reading table, once a guide has been made. Who sits and who
+ * talks are set by the shop's clock; the bookshop's scene is kept in step while it is the one shown. A line is said
+ * once per beat in each visit to the shop.
+ */
+const club: { said: string; scene: CafeScene | null; you: { sat: number; asked: boolean } | null; answered: string } = { said: '', scene: null, you: null, answered: '' };
+/** The guide's book, by the catalogue's name for it if it is one of the shop's. */
+const clubGuideBook = (): { title: string | null } | null => {
+  const g = bookShop.guide;
+  if (!g) return null;
+  const titles = Object.fromEntries(Object.entries(strings.ui.books.titles as Record<string, { title: string }>).map(([id, t]) => [id, t.title]));
+  const { book, title } = clubBook(`${g.want ?? ''} ${g.title}`, titles);
+  return { title: book ? bookName(book).title : title };
+};
+const clubTonight = () => (bookShop.guide ? clubBeat(towerClock.now()) : null);
+/** Keeps the readers at the table in step with the evening. True while the club meets. */
+function keepClub(): boolean {
+  const beat = clubTonight();
+  const table = scene.club;
+  if (!table) return beat !== null;
+  if (club.scene !== scene) {
+    club.said = '';
+    club.you = null;
+  }
+  club.scene = scene;
+  if (!beat) {
+    table.setStoolOpen(false);
+    table.seat([], 0);
+    return false;
+  }
+  const day = localDay(towerClock.now());
+  const readers = clubReaders(day);
+  table.seat(readers, beat.seated);
+  // The empty stool (J42): open while they sit and talk; at good night you get up.
+  table.setStoolOpen((beat.phase === 'open' || beat.phase === 'talk') && beat.seated === readers.length);
+  if (!table.youSeated()) club.you = null;
+  if (club.you && !club.you.asked && askNow(club.you.sat, beat)) askAtClub(day, readers);
+  const key = `${day}/${beat.phase}/${beat.turn}`;
+  if (key === club.said) return true;
+  club.said = key;
+  const C = strings.ui.club;
+  if (beat.speaker === 'jianbo' && scene.anchorOf('jianbo') !== null) {
+    const book = clubGuideBook()?.title;
+    void stage.answer('jianbo', beat.phase === 'open' ? (book ? fill(C.open, { book }) : C.openAny) : C.close);
+  } else if (typeof beat.speaker === 'number') {
+    table.say(readers[beat.speaker], C.remarks[remarkOf(day, beat.speaker, beat.remark)]);
+  }
+  return true;
+}
+home.onClubReader = (id) => scene.club?.again(id, strings.ui.objects.guest[id]);
+/** On the empty stool: sit down, or get up again. Asked about the book once a night. */
+home.onClubStool = () => {
+  const table = scene.club;
+  const beat = clubTonight();
+  if (!table || !beat) return;
+  if (table.youSeated()) {
+    table.standYou();
+    club.you = null;
+    return;
+  }
+  table.sitYou();
+  if (table.youSeated()) club.you = { sat: beat.phase === 'talk' ? beat.turn : -1, asked: club.answered === localDay(towerClock.now()) };
+};
+/** The reader beside the stool asks whether you have read the book; your answer goes into the town record. */
+function askAtClub(day: string, readers: GuestId[]) {
+  const C = strings.ui.club;
+  const book = clubGuideBook()?.title ?? null;
+  const asker = readers[ASKER];
+  club.you!.asked = true;
+  const ask = book ? fill(C.ask, { book }) : C.askAny;
+  scene.club?.say(asker, ask);
+  showClubAsk(ask, (answer: ClubAnswer) => {
+    club.answered = day;
+    scene.club?.say(asker, C.replies[answer]);
+    void window.lamplight.sitClub(answer, book);
+  });
+}
+/** Where he is on his round, if he is out: only once a book list has the shelf going. */
+const roundNow = () => (bookShop.cubbies.length ? roundAt(towerClock.now()) : null);
 /** Looked at again this often while at home, so a new day brings Uncle Page round for the book that is due. */
 const BOOKS_SYNC_MS = 60_000;
 function applyBooks(state: ShopState) {
   bookShop.day = state.today;
   bookShop.cubbies = shelfOf(state.works.filter((w) => w.template === 'booklist'));
+  // The latest book club guide (plan-2.0.md J39): the club reads its book.
+  bookShop.guide = state.works.filter((w) => w.template === 'bookclub').sort((a, b) => b.date.localeCompare(a.date))[0] ?? null;
   bookShop.loans = state.town?.loans ?? [];
+  bookShop.sales = readBookSales(state.town?.bookSales);
   bookShop.synced = Date.now();
   const loan = onLoan(bookShop.loans);
-  for (const [, r] of rooms) r.scene.bookcase?.setShelf(bookShop.cubbies.map((c) => c.books), loan?.book ?? null);
+  drawShelf();
   home.lentBook?.set(loan ? { id: loan.book, title: bookName(loan.book).title } : null);
+  // Looked at as often as the book at home, so the bouquet wilts and goes with the days.
+  applyBouquet(state);
+  applyOldMap(state);
 }
+/**
+ * Uncle Page's old map (plan-2.0.md J29): a piece for each chapter of the year told and each book list made, put
+ * together on the reading table, then up on the bookshop's wall; and the town as it was, from the wall or the town map.
+ */
+const oldMap: { map: OldMap; earned: number[] } = { map: { placed: [] }, earned: [] };
+function applyOldMap(state: ShopState) {
+  oldMap.map = readOldMap(state.town?.oldmap);
+  oldMap.earned = piecesEarned(state.town?.year?.length ?? 0, state.works.filter((w) => w.template === 'booklist').length);
+  for (const [, r] of rooms) r.scene.oldMap?.set(mapDone(oldMap.map));
+}
+const oldMapOpen = () => !mapDone(oldMap.map) && oldMap.earned.length > 0;
+function openOldMap() {
+  showOldMapPuzzle(oldMap, async (piece) => {
+    await window.lamplight.placeMapPiece(piece);
+    applyOldMap(await window.lamplight.shopState());
+    return oldMap.map;
+  }, () => {
+    if (scene.room === 'bookshop' && scene.anchorOf('jianbo') !== null) void stage.answer('jianbo', strings.ui.oldmap.hung);
+  });
+}
+home.onOldMap = () => showOldTown();
 async function syncBooks() {
   applyBooks(await window.lamplight.shopState());
 }
 function openCatalogue(page?: number) {
   showCatalogue({
-    cubbies: bookShop.cubbies, loans: bookShop.loans, page,
+    cubbies: shelfNow(), loans: bookShop.loans, sales: bookShop.sales, day: bookShop.day, page,
     onBorrow: async (book, at) => {
       await window.lamplight.borrowBook(book);
       await syncBooks();
       openCatalogue(at);
+      if (scene.room !== 'bookshop' || scene.anchorOf('jianbo') === null) return;
+      // The third, sixth and tenth book on the library card (plan-2.0.md J41): his word for it, in place of the usual.
+      const mark = markOn(bookShop.loans.length);
+      if (mark) return void stage.answer('jianbo', strings.ui.libcard.marks[String(mark) as keyof typeof strings.ui.libcard.marks]);
       const line = pickOne(ruleBook('bookshop').lines.lend ?? []);
-      if (line && scene.room === 'bookshop' && scene.anchorOf('jianbo') !== null) void stage.talk(line.bubbles.map((text) => ({ speaker: line.speaker, text })));
+      if (line) void stage.talk(line.bubbles.map((text) => ({ speaker: line.speaker, text })));
     },
   });
 }
 home.onLentBook = () => {
   const loan = onLoan(bookShop.loans);
-  if (loan) openCatalogue(pageOf(bookShop.cubbies, loan.book));
+  if (loan) openCatalogue(pageOf(shelfNow(), loan.book));
 };
 let loanBook: { lang: string; chats: Chat[] } | null = null;
 const bookLoans = (): Chat[] => {
@@ -438,7 +727,157 @@ async function collectBook(quiet: boolean) {
   });
   bookShop.collecting = false;
 }
-home.onFlowers = () => showTodayFlowers({ day: flowerShop.day, vases: shelfOn(flowerShop.day, flowerShop.sales), sold: soldOn(flowerShop.day, flowerShop.sales) });
+/**
+ * A bunch of your own (plan-2.0.md J28): made up from today's stand on the flower card, one a day, and on the big table
+ * at home until every stem is over. Clicked there, someone at home says what is in it and how it is doing.
+ */
+const bouquetHeld: { b: Bouquet | undefined; day: string; pressedGift?: string; sales: FlowerSale[] } = { b: undefined, day: '', sales: [] };
+function applyBouquet(state: ShopState) {
+  bouquetHeld.b = readBouquet(state.town?.bouquet);
+  // What Fern might press for you (J40) goes by the stand as last read, before the flower shop has been looked in.
+  bouquetHeld.pressedGift = state.town?.pressedGift;
+  bouquetHeld.sales = state.town?.flowers ?? [];
+  bouquetHeld.day = state.today;
+  home.bouquet?.set(onTable(bouquetHeld.b, state.today), state.today);
+  giftsHeld.list = readGifts(state.town?.gifts);
+  applyGifts();
+}
+/**
+ * The bouquets sent to neighbours (plan-2.0.md J32). Fern walks only with one sent while the shop has been open: the
+ * moment it was sent here is kept, and one from before is on their counter already.
+ */
+const giftsHeld: { list: Gift[]; sentHere: Map<string, number>; timer: number } = { list: [], sentHere: new Map(), timer: 0 };
+const giftKey = (g: Pick<Gift, 'to' | 'day'>) => `${g.to}|${g.day}`;
+const giftsHere = (): Gift[] => giftsHeld.list.map((g) => ({ ...g, sent: giftsHeld.sentHere.get(giftKey(g)) ?? -Infinity }));
+/** Each neighbour's counter as it is now, and a look again when the next one gets there. */
+function applyGifts() {
+  const now = Date.now();
+  window.clearTimeout(giftsHeld.timer);
+  for (const g of giftsHere()) if (!arrived(g, now)) giftsHeld.timer = window.setTimeout(applyGifts, arrivesAt(g) - now + 50);
+  for (const to of RECIPIENTS) {
+    const g = giftsHere().find((h) => h.to === to);
+    const on = g && arrived(g, now) ? giftIn(giftsHeld.list, to, bouquetHeld.day) : null;
+    rooms.get(GIFT_ROOM[to])?.scene.bouquet?.set(on, bouquetHeld.day);
+  }
+}
+/** Walking into their shop once it has come: they say thank you, the once. True if they did. */
+/**
+ * Feeding the ducks (plan-2.0.md J35): Auntie Olive's bag of crusts, given the first time each day you go into the
+ * bakery, hangs in the corner with the handfuls left; on the river street each click on the water scatters one there.
+ */
+const crusts: { bag: Crusts | null; today: string; turn: number } = { bag: null, today: '', turn: 0 };
+const crustBag = el('div.crust-bag.paper', { role: 'status', hidden: true });
+function applyCrusts(state: ShopState) {
+  crusts.bag = readCrusts(state.town?.crusts);
+  crusts.today = state.today;
+  showCrusts();
+}
+function showCrusts() {
+  const left = crustsLeft(crusts.bag, crusts.today);
+  if (!crustBag.isConnected) layer().append(crustBag);
+  crustBag.hidden = left === 0;
+  crustBag.textContent = fill(strings.ui.ducks.bag, { left: String(left) });
+}
+/** In the bakery the first time today, with Auntie Olive in: she hands over the bag with a word. True if she did. */
+function giveCrustsIn(room: RoomId): boolean {
+  if (room !== 'bakery' || !crusts.today || givenToday(crusts.bag, crusts.today) || scene.anchorOf('guiyi') === null) return false;
+  crusts.bag = { day: crusts.today, left: HANDFULS };
+  showCrusts();
+  void window.lamplight.takeCrusts().then(async (bag) => {
+    if (bag) crusts.bag = bag;
+    else applyCrusts(await window.lamplight.shopState());
+    showCrusts();
+  });
+  // The day's weather first; on a fine day the season's word or a plain one, turn and turn about by the date.
+  const G = strings.ui.ducks.give as Record<string, string | string[]>;
+  const out = scene.outside();
+  const sky = SKY_LINE[out.sky];
+  void stage.answer('guiyi', sky && typeof G[sky] === 'string' ? (G[sky] as string) : dayLine(G, [out.season], Number(crusts.today.slice(-2)) || 0));
+  return true;
+}
+/** A handful scattered on the river street's water at `x`: the ducks that are out come for it, and the note says so. */
+function scatterCrusts(x: number, say: (text: string) => void) {
+  const D = strings.ui.ducks;
+  const left = crustsLeft(crusts.bag, crusts.today);
+  if (left === 0) return say(D.empty);
+  const out = scene.outside();
+  const ducks = duckCount(out, scene.period);
+  // Nothing comes, and nothing is thrown away: on the ice, at night, in a storm.
+  if (ducks === 0) return say(waterOf(out, scene.period) === 'ice' ? D.ice : scene.period === 'night' ? D.night : D.storm);
+  street.river?.feed(x, ducks);
+  crusts.bag = { day: crusts.today, left: left - 1 };
+  showCrusts();
+  void window.lamplight.scatterCrust();
+  say(left === 1 ? D.last : dayLine(D.scatter as Record<string, string | string[]>, [SKY_LINE[out.sky] ?? null, out.season], crusts.turn++));
+}
+function thankFor(room: RoomId): boolean {
+  const to = recipientIn(room);
+  const g = to && giftIn(giftsHeld.list, to, bouquetHeld.day);
+  if (!to || !g || g.thanked || !scene.bouquet?.shown || scene.anchorOf(KEEPER[to]) === null) return false;
+  giftsHeld.list = giftsHeld.list.map((h) => (h.to === to ? { ...h, thanked: true } : h));
+  void window.lamplight.thankGift(to);
+  void stage.answer(KEEPER[to], strings.ui.gift.thanks[to]);
+  return true;
+}
+/** The flowers in a bouquet, as said at the start of a line: "Roses and tulips". */
+function flowersOf(b: Bouquet): string {
+  const names = strings.ui.flowers.names as Record<string, string>;
+  // The names are labels ("Peonies"); in the middle of a sentence they are not, and every line starts with them.
+  const list = new Intl.ListFormat(locale(), { style: 'long', type: 'conjunction' }).format(b.stems.map((s) => names[s.flower].toLowerCase()));
+  return list.charAt(0).toUpperCase() + list.slice(1);
+}
+function openBouquet() {
+  const day = flowerShop.day;
+  const today = arrangedToday(bouquetHeld.b, day) ? bouquetHeld.b! : null;
+  const fern = () => scene.room === 'flowershop' && scene.anchorOf('fangjie') !== null;
+  showBouquetCard({ day, can: pickable(day, flowerShop.sales), today, sent: sentToday(giftsHeld.list, day) }, async (flowers, vase) => {
+    if (!(await window.lamplight.arrangeBouquet(flowers, vase))) return;
+    applyBouquet(await window.lamplight.shopState());
+    if (fern()) void stage.answer('fangjie', strings.ui.bouquet.said);
+  }, async (flowers, vase, to: Recipient) => {
+    if (!(await window.lamplight.sendBouquet(flowers, vase, to))) return;
+    giftsHeld.sentHere.set(giftKey({ to, day }), Date.now());
+    applyBouquet(await window.lamplight.shopState());
+    // Fern says she will take it; anywhere else, whoever is about says she will.
+    if (fern()) void stage.answer('fangjie', strings.ui.gift.said);
+    else void stage.answer(STAFF.find((a) => scene.anchorOf(a) !== null) ?? 'adeng', strings.ui.gift.sent);
+  });
+}
+home.onFlowers = () => showTodayFlowers({ day: flowerShop.day, vases: shelfOn(flowerShop.day, flowerShop.sales), sold: soldOn(flowerShop.day, flowerShop.sales) }, openBouquet);
+home.onBouquet = () => {
+  const b = scene.bouquet?.shown;
+  if (!b) return;
+  const flowers = flowersOf(b);
+  // One sent to a neighbour: they say how it is doing (plan-2.0.md J32).
+  const to = recipientIn(scene.room);
+  if (to) return void stage.answer(KEEPER[to], fill(strings.ui.gift.look[to][bouquetLook(b, bouquetHeld.day)], { flowers }));
+  const who = STAFF.find((a) => scene.anchorOf(a) !== null) ?? 'adeng';
+  void stage.answer(who, fill(strings.ui.bouquet.home[bouquetLook(b, bouquetHeld.day)], { flowers }));
+  // Every stem wilted (plan-2.0.md J40): it can be pressed into the town record, and the table cleared.
+  if (pressable(bouquetHeld.b, bouquetHeld.day)) {
+    showPressCard(bouquetHeld.b, bouquetHeld.day, async () => {
+      if (!(await window.lamplight.pressBouquet())) return false;
+      applyBouquet(await window.lamplight.shopState());
+      return true;
+    });
+  }
+};
+/**
+ * In the flower shop with Fern in, a kind on her stand wilting today and none given this week (J40): she presses a stem
+ * of it for you, with a word. True if she does.
+ */
+function pressIn(room: RoomId): boolean {
+  const day = bouquetHeld.day;
+  const flower = room === 'flowershop' && day && scene.anchorOf('fangjie') !== null && giftDue(bouquetHeld.pressedGift, day) ? giftFlower(day, bouquetHeld.sales) : null;
+  if (!flower) return false;
+  bouquetHeld.pressedGift = day;
+  void window.lamplight.fernPress().then((got) => {
+    if (!got) return;
+    const name = (strings.ui.flowers.names as Record<string, string>)[got];
+    if (scene.anchorOf('fangjie') !== null) void stage.answer('fangjie', fill(strings.ui.pressed.fern, { flower: locale().startsWith('en') ? name.toLowerCase() : name }));
+  });
+  return true;
+}
 home.onFlowerCard = (i) => {
   const work = flowerShop.cards[i];
   if (work) void window.lamplight.openWork(work.id);
@@ -446,6 +885,8 @@ home.onFlowerCard = (i) => {
 
 function talkInShop(quiet: boolean) {
   if (atHome() || !isKeptRoom(scene.room)) return;
+  // Not over someone already talking, such as a keeper answering a click (J34): the line waits for a later turn.
+  if (ROOM_CREW[scene.room].some((a) => scene.busyTalking(a))) return;
   const line = shopTalk.next(Date.now(), quiet, [...(ruleBook(scene.room).lines.shop_idle ?? []), ...memoriesOf(ROOM_CREW[scene.room])], momentNow());
   if (line) void sayLine(line);
 }
@@ -659,6 +1100,7 @@ async function refreshShop(fresh: GrowthId[] = [], justFinished = false) {
   while (!home.growth) await new Promise((r) => setTimeout(r, 100));
   home.growth.setGrown(state.grown.map((g) => g.id), fresh);
   applyBooks(state);
+  applyCrusts(state);
   home.growth.setWorks(state.works.map((w) => w.icon));
   home.garden.setWorksDone(state.done);
   homeStage.setApprentice(apprenticeHere(state.done), justFinished && apprenticeNews(shopDays.done, state.done));
@@ -870,6 +1312,8 @@ const objectTurns = new Map<ObjectId, number>();
 function clickObject(id: ObjectId) {
   // The bookshop's bookcase opens its catalogue (plan-2.0.md J13).
   if (id === 'shelf' && scene.room === 'bookshop') return openCatalogue();
+  const thing = shopThing(scene.room, id);
+  if (thing) return clickShopThing(id, thing);
   const turn = objectTurns.get(id) ?? 0;
   objectTurns.set(id, turn + 1);
   const now = new Date();
@@ -891,6 +1335,31 @@ function clickObject(id: ObjectId) {
   if (r.wiggle) scene.wiggle(id);
   if (r.walk && !scene.reducedMotion) void scene.walkTo(speaker, r.walk);
   void stage.answer(speaker, r.say);
+}
+/**
+ * A thing in a river shop (plan-2.0.md J26): it moves, and the keeper says the line that fits the day first, then the
+ * plain ones in turn. The turn starts again when the day changes (a festival, rain, nightfall), as on the street (J15).
+ */
+const shopThingTurns = new Map<string, { day: string; turn: number }>();
+function clickShopThing(id: ObjectId, thing: ShopThingId) {
+  const room = scene.room as ThingShop;
+  const day = { ...scene.outside(), period: scene.period };
+  const key = Object.values(day).join('|');
+  const was = shopThingTurns.get(`${room}.${thing}`);
+  const turn = was?.day === key ? was.turn + 1 : 0;
+  shopThingTurns.set(`${room}.${thing}`, { day: key, turn });
+  const move = THING_MOVES[thing];
+  if (move === 'spin') scene.spinGlobe();
+  else if (move === 'wiggle') scene.wiggle(id);
+  // The reading table holds the old map while it is being put together (plan-2.0.md J29).
+  if (thing === 'readingtable' && oldMapOpen()) return openOldMap();
+  // On an eve, Fern's worktable has the festival orders on it (plan-2.0.md J38).
+  if (thing === 'worktable' && ordersOpen()) return openOrders();
+  const keeper = ROOM_CREW[room][0];
+  if (scene.anchorOf(keeper) === null) return;
+  const now = new Date();
+  const time = `${now.getHours()}:${String(now.getMinutes()).padStart(2, '0')}`;
+  void stage.answer(keeper, shopThingLine(room, thing, { ...day, time, turn }, strings.ui.shopthings as unknown as ShopThingStrings));
 }
 async function openRecord(page = 0) {
   const [shop, postcards] = await Promise.all([window.lamplight.shopState(), window.lamplight.receivedPostcards()]);
@@ -1311,6 +1780,8 @@ async function openShop() {
   street.calm = () => scene.reducedMotion;
   street.hour = () => hourOf(scene.period, new Date().getHours());
   street.now = () => towerClock.now();
+  street.delivery = () => deliveryWalk(giftsHere(), Date.now());
+  street.bookRound = roundNow;
   street.setTower(towerAt);
   hearingFrom = () => (outside ? { street: streetAt(street.cameras.main.scrollX + CANVAS.width / 2) } : { room: scene.room });
   street.onActor = (id) => scene.onActorClick(id);
@@ -1324,14 +1795,86 @@ async function openShop() {
   // The river street's things answer a click on the note, the line that fits the day first (plan-2.0.md J15): the count
   // goes round their lines, and starts again once the day has changed, so a festival or the rain is told first.
   const thingTurns = new Map<RiversideId, { day: string; turn: number }>();
-  street.onThing = (id) => {
+  street.onThing = (id, x) => {
+    // With crusts from the bakery today, a click on the water scatters a handful there (plan-2.0.md J35).
+    if (id === 'river' && givenToday(crusts.bag, crusts.today)) return scatterCrusts(x, say);
     const day = { ...scene.outside(), period: scene.period, tower: towerAt, angler: !!street.river?.anglerHere };
     const key = Object.values(day).join('|');
     const was = thingTurns.get(id);
     const turn = was?.day === key ? was.turn + 1 : 0;
     thingTurns.set(id, { day: key, turn });
     say(riversideLine(id, { ...day, turn }, strings.ui.riverside as unknown as RiversideStrings));
+    // At dawn and dusk the old angler will row you up the river (plan-2.0.md J30).
+    if (id === 'angler' && day.angler) showRideOffer(startRide, sitAndFish);
   };
+  // The river shops' blackboards (plan-2.0.md J36): the line chalked for the day, read out on the note.
+  street.onBoard = (shop) => {
+    const day = bookShop.day;
+    const names = strings.ui.flowers.names as Record<string, string>;
+    const lower = locale().startsWith('en');
+    const line = boardLine(shop, {
+      day, holiday: scene.outside().holiday, fresh: freshOn(day), back: backOn(day, bookShop.sales),
+      shelf: shelfNow().flatMap((c) => c.books),
+      club: shop === 'bookshop' && bookShop.guide && clubStart(towerClock.now()) ? clubGuideBook() : null,
+    }, strings.ui.boards as unknown as BoardStrings, {
+      flower: (id) => (lower ? names[id].toLowerCase() : names[id]), book: (id) => bookName(id).title,
+    }, (xs) => new Intl.ListFormat(locale(), { style: 'long', type: 'conjunction' }).format(xs));
+    say(fill(strings.ui.boards.say[shop], { line }));
+  };
+  /** Sitting on the dock with the old angler (plan-2.0.md J31): his season, the hour and the festival decide the fish. */
+  const sitAndFish = () => {
+    const out = scene.outside();
+    const card = showFishing({ season: out.season, period: scene.period, holiday: out.holiday, calm: scene.reducedMotion }, {
+      roll: () => fishingDebug.rolls.shift() ?? Math.random(),
+      keep: (fish) => window.lamplight.catchFish(fish),
+    });
+    fishingDebug.state = card.state;
+  };
+  /**
+   * The boat ride (plan-2.0.md J30): its scene over the street, the street's clicks and keys held off, and his words in a
+   * strip under the picture. Over at the cafe's back, a moment later the picture fades and you are on the dock again.
+   */
+  let riding = false;
+  const strip = rideStrip(() => endRide());
+  layer().append(strip.strip);
+  const startRide = () => {
+    if (riding || !outside) return;
+    riding = true;
+    movedAt = Date.now();
+    const period = scene.period;
+    const out = scene.outside();
+    const opening = rideOpening(out, period);
+    const R = strings.ui.ride;
+    ride.onStop = (stop: RideStop) => strip.say(stop === 'dock' && opening ? R.festival[opening] : rideLine(stop, period, R.stops as Record<RideStop, string[]>));
+    ride.onEnd = () => {
+      strip.say(R.end);
+      window.setTimeout(() => {
+        if (!riding) return;
+        ride.cameras.main.fadeOut(500);
+        window.setTimeout(endRide, 550);
+      }, 2500);
+    };
+    street.input.enabled = false;
+    game.scene.run('ride', { period, outside: out, calm: scene.reducedMotion });
+    game.scene.bringToTop('ride');
+    strip.show();
+    document.body.classList.add('riding');
+  };
+  const endRide = () => {
+    if (!riding) return;
+    riding = false;
+    game.scene.stop('ride');
+    street.input.enabled = true;
+    strip.hide();
+    document.body.classList.remove('riding');
+  };
+  Object.assign(rideDebug, { start: startRide, end: endRide, state: () => (riding ? { ...ride.state(), line: strip.text } : null) });
+  window.addEventListener('keydown', (e) => {
+    if (!riding || e.key !== 'Escape') return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    endRide();
+  }, true);
   /**
    * Into another room, on the same page (D2): built the first time, it becomes `scene` and `stage`. The room left behind
    * waits out of sight and goes on working (D3); one with nothing left to do is taken down, unless it is the home shop.
@@ -1355,7 +1898,9 @@ async function openShop() {
     if (outside) goOut(false, byUser);
     else scene.setOutside(false);
     tidyRooms();
-    if (!outside && isKeptRoom(room) && !running) greetIn(room);
+    // A bouquet you sent on their counter (plan-2.0.md J32): their thank-you comes first, the once.
+    if (recipientIn(room)) applyGifts();
+    if (!outside && isKeptRoom(room) && !running && !thankFor(room) && !giveCrustsIn(room) && !pressIn(room)) greetIn(room);
     // The postcards opened since last time are on the board by the time anyone looks.
     if (room === 'post') void window.lamplight.keptPostcards().then((cards) => next.scene.setPostcards(cards));
     // The flower shop's stand as it is this morning, and its flower cards on the wall (plan-2.0.md J12).
@@ -1363,7 +1908,10 @@ async function openShop() {
       flowerShop.cameAt = Date.now();
       void syncFlowers(next.scene);
     }
-    if (room === 'bookshop') void syncBooks();
+    if (room === 'bookshop') {
+      bookShop.cameAt = Date.now();
+      void syncBooks();
+    }
   };
   showRoom = enterRoom;
   const say = (text: string) => {
@@ -1427,16 +1975,16 @@ async function openShop() {
     showTownMap(townMap({ inside, out, here }), (id) => {
       street.travelTo(id);
       if (!outside) goOut(true);
-    });
+    }, mapDone(oldMap.map) ? () => showOldTown(openMap) : undefined);
   };
   window.addEventListener('keydown', (e) => {
-    if (e.key !== 'm' && e.key !== 'M') return;
+    if ((e.key !== 'm' && e.key !== 'M') || riding) return;
     if (e.ctrlKey || e.metaKey || e.altKey || (e.target as HTMLElement).closest?.('input, textarea, select, [contenteditable]')) return;
     e.preventDefault();
     openMap();
   });
   window.addEventListener('keydown', (e) => {
-    if (!outside || (e.target as HTMLElement).closest?.('input, textarea, select, button, [role=dialog]')) return;
+    if (!outside || riding || (e.target as HTMLElement).closest?.('input, textarea, select, button, [role=dialog]')) return;
     const keys: Record<string, () => void> = {
       ArrowLeft: () => street.pan(-1),
       ArrowRight: () => street.pan(1),
@@ -1538,6 +2086,10 @@ window.lamplight.envStatus().then(({ hasApiKey, hasClaude, debug }) => {
       look: () => scene.flowers?.look(),
       buyerNow: () => { flowerShop.cameAt = 0; flowerShop.lastBuyer = 0; },
       state: () => ({ day: flowerShop.day, sales: flowerShop.sales, cards: flowerShop.cards.map((w) => w.title) }),
+      /** The festival orders (J38): the day's, those kept, and the stand's pile and wall. */
+      orders: () => ({ day: flowerShop.day, today: ordersOn(flowerShop.day), recs: orders.recs, look: rooms.get('flowershop')?.scene.flowers?.look() ?? null }),
+      /** The stem Fern would press for you today (J40), if any, and the day she last did. */
+      pressGift: () => ({ day: bouquetHeld.day, flower: giftFlower(bouquetHeld.day, bouquetHeld.sales), last: bouquetHeld.pressedGift ?? null }),
       /** What is keeping a buyer out, if anything. */
       why: () => ({
         room: scene.room, view: scene.view, running, replaying, hidden: document.hidden, backdrop: !!document.querySelector('.backdrop'),
@@ -1548,10 +2100,18 @@ window.lamplight.envStatus().then(({ hasApiKey, hasClaude, debug }) => {
     // `books`: the bookshop's shelf and loans as worked out, what is drawn, and a fresh look at the shop (plan-2.0.md J13).
     const books = {
       state: () => ({ day: bookShop.day, cubbies: bookShop.cubbies.map((c) => ({ topic: c.topic, books: c.books })), loans: bookShop.loans }),
+      /** Uncle Page's round (J37): where he is, the shelf with what he brought back, and whether he is out of the shop. */
+      round: () => ({ walk: roundNow(), shelf: shelfNow().map((c) => ({ collected: !!c.collected, day: c.day, books: c.books })), out: rooms.get('bookshop')?.scene.anchorOf('jianbo') ?? null, street: street.rounding }),
       look: () => ({ shelf: rooms.get('bookshop')?.scene.bookcase?.look() ?? null, home: home.lentBook?.title ?? null }),
       sync: () => syncBooks(),
+      /** Neighbours in the bookshop (J33): who has come this week, and the next one in without waiting. */
+      sales: () => bookShop.sales,
+      visiting: () => bookShop.visiting,
+      visitNow: () => { bookShop.cameAt = 0; bookShop.lastVisit = 0; },
+      /** The book club (J39): the evening's beat, who comes, the book, and who sits at the table as drawn. */
+      club: () => ({ beat: clubTonight(), readers: clubReaders(localDay(towerClock.now())), book: clubGuideBook(), table: rooms.get('bookshop')?.scene.club?.state() ?? null, you: club.you, seated: rooms.get('bookshop')?.scene.club?.youSeated() ?? false }),
     };
-    Object.assign(window, { lamplightDebug: { get scene() { return scene; }, street, tower, year, flowers, books, get stage() { return stage; }, rooms, ui, view, replay: startReplay, pretendRunning, welcome, chatter, get shopDays() { return shopDays; }, get memories() { return memories; }, lines: () => ruleBook(scene.room).lines } });
+    Object.assign(window, { lamplightDebug: { get scene() { return scene; }, street, tower, year, flowers, books, bouquet: { open: openBouquet, state: () => ({ held: bouquetHeld.b ?? null, table: home.bouquet?.state() ?? null }) }, gift: { state: () => ({ list: giftsHeld.list, walk: street.delivering, counters: Object.fromEntries(RECIPIENTS.map((to) => [to, rooms.get(GIFT_ROOM[to])?.scene.bouquet?.state() ?? null])) }) }, oldmap: { state: () => ({ ...oldMap, wall: rooms.get('bookshop')?.scene.oldMap?.shown ?? null }), open: openOldMap }, ride: { start: () => rideDebug.start(), end: () => rideDebug.end(), jump: (p: number) => ride.jump(p), state: () => rideDebug.state() }, fishing: { state: () => (document.querySelector('.fishing-card') ? fishingDebug.state?.() ?? null : null), roll: (...r: number[]) => { fishingDebug.rolls.push(...r); } }, ducks: { state: () => ({ bag: crusts.bag, today: crusts.today, chip: crustBag.hidden ? null : crustBag.textContent, river: street.river?.seen() ?? null }) }, get stage() { return stage; }, rooms, ui, view, replay: startReplay, pretendRunning, welcome, chatter, get shopDays() { return shopDays; }, get memories() { return memories; }, lines: () => ruleBook(scene.room).lines } });
   }
   const env = $('env');
   env.textContent = [

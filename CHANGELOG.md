@@ -85,6 +85,65 @@
   street, with who is in it now and who is standing at its door. Someone on the bridge is on it too, and at dawn and dusk
   the old angler is on the dock. The shop you are in, or nearest to on the street, is marked. Click a shop's name and
   the view goes out and along the street to its door.
+- **The river shops' things answer.** Click the wreath, the work table, the flower buckets or the little pots in the
+  flower shop, or the reading table, the globe or the bookcases in the bookshop, and Fern or Uncle Page says something,
+  the line for a festival, the rain or the season first. The globe turns; the buckets, the tables and the plants give a
+  little shake. The clock tells the time, and the windows look out at the river. The flower stand no longer opens the
+  town's record by mistake.
+- **Burr and Folio.** A hedgehog comes into the flower shop at dusk: Burr trundles in from the door to the saucer Fern
+  leaves by the buckets, eats, stays the night and goes out again at dawn; in winter it sleeps under the hedge and the
+  saucer waits. The bookshop has an old tortoise, Folio, who walks a stretch of floor by day with long rests, tucks into
+  its shell at night and sleeps the winter in a box of straw. Click Burr and it curls into a ball; click Folio and it
+  pulls its head in, then peeks out. Fern and Uncle Page bring them up now and then.
+- **A bunch of your own.** Under today's flowers on the flower shop counter there is now "Make up a bunch to take
+  home": one stem each of up to three kinds from the stand, in a glass vase, a clay jug or a little blue pot, one bunch
+  a day. Fern wraps it and it stands on the big table at home. Each stem goes over on its own days, and once they all
+  have, it is gone. Click it and whoever is at home says what is in it; Fern asks after it now and then.
+- **The old map.** Uncle Page's old map of the town, from when the clock on the tower still ran, is in twelve pieces.
+  Another piece turns up each time a chapter of the tower story is told or a book list is made. Put them together on
+  the bookshop's reading table: pick a piece, then its place. Once all twelve are in, it hangs on the bookshop wall.
+  Click it, or open it from the town map, to see what each shop was back then.
+- **A boat ride.** At dawn and dusk the old angler on the dock will row you up the river. The backs of both streets
+  go by, from the bookshop and the clock tower, under the bridge and along the first street to the cafe's back door,
+  and he has a word about each. Ducks on the water by day; at dusk on the lantern festival and at mid-autumn the
+  river is full of lanterns, and on the dragon boat festival the dragon boat is out. Back to shore any time with the
+  button or Esc. With less motion turned on, the bank stops at each shop instead of sliding past.
+- **Fishing off the dock.** The old angler will also let you sit and fish with him. Cast, wait out the nibble, and pull
+  when the float goes under, with the button or the space bar. Eight kinds of fish come and go with the seasons,
+  some only toward evening, and the golden carp only on festival days. Each new kind goes into the town record, on
+  a new page that counts how many you have caught.
+- **Flowers for a neighbour.** The bunch you make up at the flower shop can now go to Auntie Olive, Pip or Uncle
+  Page instead, one a day. Fern wraps it and carries it along the street to their door, and it stands on their counter,
+  opening and wilting with the days. They thank you the first time you walk in, and mention it now and then after.
+- **Neighbours in the river shops.** While you are in the bookshop, a neighbour now comes in from time to time, has a
+  word with Uncle Page and buys a book to their taste. Its place on the shelf stays empty for three days, and the
+  catalogue says who bought it. When there is nothing on the shelf for them, they just browse. Once the flower shop
+  has sold its flowers for the day, an old neighbour may still drop in for a chat with Fern.
+- The things in the five shops of the first street answer a click. The shelf, the big table, the thing in the corner,
+  the windows, the clock, the door, the plants and the cup each have their keeper's words, with one for the day first,
+  and each is called by its own shop's name. A keeper's idle chatter no longer talks over what they just said to you.
+- The first time each day you go into the bakery, Auntie Olive gives you a bag of bread crusts, five handfuls. Click
+  the water on the river street to scatter one, and the ducks paddle over for it: four on a fine day, two in the rain,
+  the snow or the winter, none at night, in a storm or on the ice. The corner says how many handfuls are left.
+- A little blackboard stands outside the florist and the bookshop on the river street. Each day the keeper chalks a
+  line on it: the festival's, or the flowers that came in today, or the book back on the shelf or picked for the day.
+  Click a board to read it.
+- Every Wednesday at three, Uncle Page pushes his book cart out along both streets, stopping at the post office, the
+  bakery, the studio and the print shop. The bookshop stands empty while he is out. When he is back, a cubby of four
+  old books he collected is on the shelf until next week, and neighbours look there first. He goes once there is a
+  book list on the shelf.
+- The day before the lantern festival, mid-autumn and Christmas, three neighbours leave flower orders on Fern's
+  worktable. Click it to make each one up to its slip, stem by stem, and Fern wraps it. On the day they come in for
+  them, and the slips go up on the shop's wall, where Fern will read one out.
+- Once a book club guide has been made, three neighbours meet round the bookshop's reading table every Friday from six
+  to eight. Uncle Page names the guide's book, they take turns with a line each, and click one to hear it again. The
+  bookshop's board says which book tonight.
+- Once every stem of the bunch at home has wilted, click it to press them into the town record, which has a new page
+  of pressed flowers. Now and then Fern presses a wilting stem from her stand for you as you come in.
+- The bookshop's catalogue has a library card: every book you have borrowed, newest first, with the day it went home
+  and came back. Uncle Page has a word for your third, sixth and tenth book.
+- At the Friday book club the fourth stool is free: sit down, and after a round the reader beside you asks whether you
+  have read the book. Your answer and the evening go into a new book club page of the town record.
 
 ## 1.9.0 (2026-11-27)
 

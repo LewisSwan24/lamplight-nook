@@ -223,3 +223,18 @@ shop_idle:
   - { id: fl_river_11, speaker: fangjie, when: holiday_mid_autumn, bubbles: ["The moon and the lanterns, all in the water."] }
   - { id: fl_river_12, speaker: fangjie, when: period_dusk, bubbles: ["The river looks best at dusk."] }
   - { id: fl_river_13, speaker: fangjie, when: period_night, bubbles: ["At night you can hear the river."] }
+  - { id: fl_burr_01, speaker: fangjie, bubbles: ["Burr only comes at dusk. The saucer's ready."] }
+  - { id: fl_burr_02, speaker: fangjie, bubbles: ["Burr eats cat food. Don't tell anyone."] }
+  - { id: fl_burr_03, speaker: fangjie, bubbles: ["Burr knows the brick by the door."] }
+  - { id: fl_burr_04, speaker: fangjie, when: period_dusk, bubbles: ["Here's Burr. Listen to it rustle."] }
+  - { id: fl_burr_05, speaker: fangjie, when: period_night, bubbles: ["Burr naps by the buckets after supper."] }
+  - { id: fl_burr_06, speaker: fangjie, when: period_day, bubbles: ["Burr sleeps by day and comes at night."] }
+  - { id: fl_burr_07, speaker: fangjie, when: season_winter, bubbles: ["Burr's asleep under the hedge till spring."] }
+  - { id: fl_burr_08, speaker: fangjie, when: season_winter, bubbles: ["The saucer's put away. No Burr in winter."] }
+  - { id: fl_burr_09, speaker: fangjie, when: sky_rain, bubbles: ["On rainy days Burr comes early."] }
+  - { id: fl_burr_10, speaker: fangjie, bubbles: ["Burr doesn't like being touched. Just look."] }
+  - { id: fl_burr_11, speaker: fangjie, when: season_spring, bubbles: ["Spring. Burr should be back any day."] }
+  - { id: fl_bouquet_01, speaker: fangjie, when: bouquet_home, bubbles: ["Is the bunch at home holding up?"] }
+  - { id: fl_bouquet_02, speaker: fangjie, when: bouquet_home, bubbles: ["Change the water every other day."] }
+  - { id: fl_bouquet_03, speaker: fangjie, when: bouquet_home, bubbles: ["Trim the stems on a slant. They drink more."] }
+  - { id: fl_bouquet_04, speaker: fangjie, when: bouquet_home, bubbles: ["Keep the flowers out of the sun."] }

@@ -232,3 +232,5 @@ shop_idle:
   - { id: st_cin_09, speaker: xiaozhe, bubbles: ["朱砂，别啄水草了。"] }
   - { id: st_cin_10, speaker: xiaozhe, bubbles: ["喂朱砂，一小撮就够。"] }
   - { id: st_cin_11, speaker: xiaozhe, when: period_dawn, bubbles: ["早上第一眼，先看朱砂。"] }
+  - { id: st_round_01, speaker: xiaozhe, when: books_round, bubbles: ["简伯收走一摞旧画册。"] }
+  - { id: st_round_02, speaker: xiaozhe, when: books_round, bubbles: ["画册放书店，比堆在这儿强。"] }

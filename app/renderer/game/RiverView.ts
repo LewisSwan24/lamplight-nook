@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import lifeUrl from '../../../assets/sprites/river-life.png';
 import life from '../../../assets/sprites/river-life.json';
 import type { Period } from './daytime';
-import { riverOut, riverThings, WATER, type RiverOut, type Thing } from './riverlife';
+import { riverOut, riverThings, FEED, WATER, type Feeding, type RiverOut, type Thing } from './riverlife';
 import { ANGLER_AT, anglerOut, DOCK_AT } from './riverside';
 import type { Outside } from './streetdecor';
 import { RIVER } from './town';
@@ -38,6 +38,9 @@ export class RiverView {
   /** The dock at the far end, and the old angler on it at dawn and dusk when it is dry (plan-2.0.md J15). */
   private readonly angler: Phaser.GameObjects.Image;
   anglerHere = false;
+  /** A handful of crusts on the water just now, and the ducks that come for it (plan-2.0.md J35). */
+  private feeding: Feeding | null = null;
+  private now = 0;
 
   constructor(private scene: Phaser.Scene, private depth: { water: number; glow: number }) {
     const sheet = scene.textures.get('river-life');
@@ -65,21 +68,29 @@ export class RiverView {
     if (this.out.water === 'ripples' && !this.calm) this.rain(now);
     // The rod's tip dips and comes up again.
     if (this.anglerHere && !this.calm) this.angler.setFrame(`angler-${Math.floor(now / 900) % 2}`);
-    this.shown = riverThings(now, this.out, this.calm);
+    this.now = now;
+    if (this.feeding && now - this.feeding.at >= FEED.goMs) this.feeding = null;
+    this.shown = riverThings(now, this.out, this.calm, this.feeding);
     this.shown.forEach((t, i) => {
       const piece = (this.pieces[i] ??= this.scene.add.image(0, 0, 'river-life', 'duck-0').setOrigin(0.5, 1));
       const glows = t.kind === 'lantern' || t.kind === 'moonlantern';
-      piece.setTexture('river-life', t.kind === 'duck' ? `duck-${t.frame}` : t.kind).setPosition(RIVER.x + t.x, t.y)
+      const frame = t.kind === 'duck' || t.kind === 'crumbs' ? `${t.kind}-${t.frame}` : t.kind;
+      piece.setTexture('river-life', frame).setPosition(RIVER.x + t.x, t.y)
         .setFlipX(t.flip).setDepth(glows ? this.depth.glow : this.depth.water + t.y / 1000).setVisible(true);
     });
     for (let i = this.shown.length; i < this.pieces.length; i++) this.pieces[i].setVisible(false);
+  }
+
+  /** A handful of crusts thrown on the water at `x` in the town (J35): `ducks` of them come for it. */
+  feed(x: number, ducks: number) {
+    this.feeding = { x: Math.round(x - RIVER.x), at: this.now, ducks };
   }
 
   /** For the scenarios: the water, whether the ice and the glints are out, the rain's rings spreading, what is on it. */
   seen() {
     return {
       water: this.out.water, ice: this.ice.visible, glints: this.glints.filter((g) => g.visible).length,
-      ripples: this.ripples.filter((r) => r.image.visible).length, things: this.shown.map((t) => ({ kind: t.kind, x: t.x })),
+      ripples: this.ripples.filter((r) => r.image.visible).length, things: this.shown.map((t) => ({ kind: t.kind, x: t.x, y: t.y })),
       angler: this.angler.visible,
     };
   }

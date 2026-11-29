@@ -222,3 +222,5 @@ shop_idle:
   - { id: pr_idle_lantern_01, speaker: aqian, when: holiday_lantern, bubbles: ["灯谜我先猜了一条，没猜中。"] }
   - { id: pr_idle_dragon_boat_01, speaker: aqian, when: holiday_dragon_boat, bubbles: ["号码要印得大，岸上才看得见。"] }
   - { id: pr_idle_mid_autumn_01, speaker: aqian, when: holiday_mid_autumn, bubbles: ["月亮那版用了金墨，贵。"] }
+  - { id: pr_round_01, speaker: aqian, when: books_round, bubbles: ["简伯来收书，印坏的样书也要。"] }
+  - { id: pr_round_02, speaker: aqian, when: books_round, bubbles: ["旧样书给简伯了。"] }

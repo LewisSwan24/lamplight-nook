@@ -8,7 +8,7 @@ import { ANCHORS } from './layout';
 import type { Holiday, Season, Sky } from './weather';
 
 /**
- * Neighbours who drop in now and then while the shop is quiet: Auntie Gui from the bakery down the
+ * Neighbours who drop in now and then while the shop is quiet: Auntie Olive from the bakery down the
  * street with something fresh from the oven, and Axin the postman with the letters. They come in at
  * the front door, stop by the counter for a few words (lines/chats.yaml, chats with `guest:`) and go
  * again; they leave at once when a commission comes in. Pure: the caller asks every few seconds.

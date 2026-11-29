@@ -247,7 +247,92 @@ body.debug #debug { display: block; }
 .flower-name { min-width: 6em; }
 .flower-about { font-size: 12px; opacity: 0.75; }
 .flower-row[data-sold] .flower-name { opacity: 0.6; }
+.bouquet-open { align-self: flex-start; margin-top: 12px; }
+/* Making up a bunch to take home (plan-2.0.md J28): one stem of each kind picked, a vase, and the bunch as it will stand. */
+.bouquet-card { display: flex; flex-direction: column; }
+/* The flower shop's festival orders (plan-2.0.md J38): the slips, then the flowers to make one up from. */
+.order-slip { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px dashed rgba(60, 40, 30, 0.2); }
+.order-made { opacity: 0.7; font-style: italic; }
+.order-flowers { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.order-buttons { display: flex; gap: 8px; justify-content: flex-end; }
+.bouquet-intro, .bouquet-note { font-size: 13px; opacity: 0.8; margin: 4px 0 8px; min-height: 1em; }
+.bouquet-heading { margin: 8px 0 4px; }
+.bouquet-flowers, .bouquet-vases { display: flex; flex-wrap: wrap; gap: 6px; }
+.bouquet-flower, .bouquet-vase { display: flex; align-items: center; gap: 6px; padding: 3px 8px 3px 4px; }
+.bouquet-flower[aria-pressed='true'], .bouquet-vase[aria-pressed='true'] { outline: 2px solid var(--accent); outline-offset: -2px; }
+.bouquet-preview { display: flex; justify-content: center; min-height: 66px; margin: 10px 0 4px; }
+.bouquet-card > .card-scroll > .bouquet-picture { align-self: center; margin: 8px auto; }
+.bouquet-take { align-self: flex-start; }
+/* A book a neighbour bought, till another copy is in (plan-2.0.md J33). */
+.book-sold { font-size: 12px; opacity: 0.75; text-align: right; }
+/* Sending it to a neighbour (plan-2.0.md J32). */
+.gift-sends { display: flex; flex-wrap: wrap; gap: 6px; }
+.gift-note { font-size: 13px; opacity: 0.8; margin: 6px 0 0; min-height: 1em; }
+/* Uncle Page's old map (plan-2.0.md J29): the puzzle, four by three spaces over the pieces to hand, and the map whole. */
+.oldmap-card { display: flex; flex-direction: column; }
+.oldmap-intro, .oldmap-count, .oldmap-note, .oldmap-empty { font-size: 13px; opacity: 0.8; margin: 4px 0 8px; min-height: 1em; }
+.oldmap-heading { margin: 8px 0 4px; }
+.oldmap-art { display: block; image-rendering: pixelated; background-repeat: no-repeat; }
+.oldmap-grid { display: grid; grid-template-columns: repeat(4, 72px); gap: 2px; width: max-content; margin: 0 auto; padding: 2px; background: rgba(120, 90, 60, 0.25); }
+.oldmap-slot { width: 72px; height: 72px; padding: 0; border: 1px dashed rgba(120, 90, 60, 0.6); background: rgba(240, 225, 190, 0.5); border-radius: 0; }
+.oldmap-slot.placed { border: none; cursor: default; }
+.oldmap-hand { display: flex; flex-wrap: wrap; gap: 6px; }
+.oldmap-piece { padding: 2px; border-radius: 0; }
+.oldmap-piece[aria-pressed='true'] { outline: 3px solid var(--accent); outline-offset: -1px; }
+.oldmap-whole { align-self: center; margin: 8px auto; image-rendering: pixelated; background-repeat: no-repeat; box-shadow: 0 0 0 2px rgba(120, 90, 60, 0.5); }
+.oldmap-done { text-align: center; }
+.oldmap-list { list-style: none; margin: 4px 0; padding: 0; columns: 2; }
+.oldmap-was { display: flex; flex-direction: column; margin: 0 0 6px; break-inside: avoid; }
+.oldmap-now { font-size: 12px; opacity: 0.7; }
+.oldmap-back, .map-old { align-self: flex-start; margin-top: 8px; }
+/* The boat ride (plan-2.0.md J30): the angler's offer, and his words in a strip under the picture on the way. */
+.ride-offer { display: flex; flex-direction: column; max-width: 22em; }
+.ride-who::first-letter { text-transform: uppercase; }
+.ride-say { font-family: var(--hand); font-size: 19px; margin: 6px 0 10px; }
+.ride-buttons { display: flex; gap: 8px; }
+.ride-strip { position: fixed; left: 50%; bottom: calc(14px * var(--ui)); transform: translateX(-50%); display: flex; align-items: center; gap: 12px; padding: 8px 14px; max-width: min(90vw, 44em); z-index: 30; }
+.ride-strip[hidden] { display: none; }
+.ride-strip .ride-who { font-size: 12px; opacity: 0.75; white-space: nowrap; }
+.ride-strip .ride-line { font-family: var(--hand); font-size: 19px; flex: 1; min-height: 1.3em; }
+.ride-strip .ride-off { flex: none; }
+body.riding .toolbar, body.riding .street-note { visibility: hidden; }
+/* Fishing with the old angler (plan-2.0.md J31): the water with the float in it, then the fish. */
+.fishing-card { display: flex; flex-direction: column; max-width: 24em; }
+.fishing-water { position: relative; height: 96px; margin: 6px 0; border-radius: 4px; display: flex; align-items: center; justify-content: center; background: linear-gradient(#7fa8c4, #4f7a98); }
+.fishing-water[data-period='dusk'] { background: linear-gradient(#a8889a, #3e5677); }
+.fishing-water:not(.calm) .fishing-float[data-frame='float-idle'] { animation: fishing-bob 1.6s ease-in-out infinite; }
+@keyframes fishing-bob { 50% { transform: translateY(2px); } }
+.fishing-float, .fishing-fish { display: inline-block; }
+.fishing-float[hidden], .fishing-fish[hidden] { display: none; }
+.fishing-say { font-family: var(--hand); font-size: 19px; margin: 4px 0 2px; min-height: 1.3em; }
+.fishing-about { font-size: 13px; opacity: 0.8; margin: 0 0 8px; min-height: 1em; }
+.fishing-buttons { display: flex; gap: 8px; }
+.chronicle-fishcount { font-size: 12px; opacity: 0.7; margin-left: auto; margin-right: 8px; }
+/* The pressed flowers page (plan-2.0.md J40): each kind's slip before its name, and the card for pressing the bunch. */
+.chronicle-entry[data-id] .chronicle-pressed { display: inline-block; flex: none; image-rendering: pixelated; align-self: center; }
+.chronicle-entry:has(.chronicle-pressed) { justify-content: flex-start; align-items: center; }
+.chronicle-entry:has(.chronicle-pressed) .chronicle-date { margin-left: 0; }
+.press-card { display: flex; flex-direction: column; }
+.press-intro, .press-note { font-size: 13px; opacity: 0.8; margin: 4px 0 8px; min-height: 1em; }
+.press-picture { display: flex; justify-content: center; margin: 10px 0; }
+.press-go { align-self: center; }
 /* The bookshop's catalogue (plan-2.0.md J13): a page to each cubby of the bookcase. */
+/* Its library card (J41): the button beside the title, and the card in place of the pages. */
+.catalogue-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-right: 28px; }
+.catalogue-libcard { font-size: 13px; padding: 3px 10px; }
+.catalogue-turn[hidden] { display: none; }
+.libcard { display: flex; flex-direction: column; }
+.libcard-picture { align-self: center; image-rendering: pixelated; margin: 6px 0 4px; }
+.libcard-title { margin: 4px 0; }
+.libcard-rows { list-style: none; margin: 0; padding: 0; }
+.libcard-row { display: grid; grid-template-columns: 1fr auto auto; gap: 12px; padding: 4px 0; border-bottom: 1px solid rgba(120, 90, 60, 0.25); font-size: 14px; }
+.libcard-row[data-out] .libcard-day:last-child { font-weight: 600; }
+.libcard-day { font-size: 12px; opacity: 0.75; white-space: nowrap; }
+.libcard-empty { font-size: 13px; opacity: 0.8; }
+/* The book club's question at the empty stool (plan-2.0.md J42). */
+.club-ask { display: flex; flex-direction: column; align-items: center; gap: 10px; max-width: 360px; top: auto; bottom: calc(14px * var(--ui)); transform: translateX(-50%); }
+.club-question { margin: 4px 0 0; font-size: 15px; }
+.club-answers { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .catalogue-card { display: flex; flex-direction: column; }
 .catalogue-intro, .catalogue-empty, .catalogue-from, .catalogue-busy { font-size: 13px; opacity: 0.8; margin: 4px 0 8px; }
 .catalogue-cubby { margin: 8px 0 0; }
@@ -670,6 +755,10 @@ body.outside #labels { visibility: hidden; }
 body.outside #board, body.outside #board-pins { visibility: hidden; }
 .street-note { position: absolute; left: 50%; top: 18%; transform: translateX(-50%); max-width: 70%; padding: 8px 14px; z-index: 40; text-align: center; pointer-events: none; }
 .street-note[hidden] { display: none; }
+/* Auntie Olive's bag of crusts for the ducks (plan-2.0.md J35), in the corner with the handfuls left. */
+.crust-bag { position: absolute; right: 12px; top: 12px; padding: 4px 10px; z-index: 40; pointer-events: none; font-size: 13px; }
+.crust-bag[hidden] { display: none; }
+body.riding .crust-bag { visibility: hidden; }
 #ui > .street-note { pointer-events: none; }
 
 /* On a big window the cards, toolbar and notes grow with the scene (main.ts sets --ui from the window size),

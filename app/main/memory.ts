@@ -2,6 +2,17 @@ import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameS
 import { basename, dirname, join } from 'node:path';
 import { grownBy, workIcon, type GrowthId, madeOf } from '../shared/growth';
 import { type BookId, withLoan, withReturn } from '../shared/books';
+import { arrange, arrangedToday, readBouquet } from '../shared/bouquet';
+import { placePiece, readOldMap } from '../shared/oldmap';
+import { FISH_IDS, readCatches, recordCatch, type FishId } from '../shared/fishing';
+import { giftDue, giftFlower, kindsOf, pressable, pressInto, readPressed } from '../shared/pressed';
+import type { FlowerId } from '../shared/flowers';
+import { readNights, withNight, type ClubAnswer } from '../shared/clubnights';
+import { readGifts, RECIPIENTS, sendGift, thankGift, type Recipient } from '../shared/gift';
+import { BOOK_BUYERS, readBookSales, withBookSale, type BookBuyer } from '../shared/rivervisits';
+import { giveCrusts, readCrusts, scatterCrust, type Crusts } from '../shared/ducks';
+import { readOrders, withMade, withTaken, type OrderRecord } from '../shared/orders';
+import { BOOK_IDS } from '../shared/books';
 import { withSale } from '../shared/flowers';
 import { holidayOn } from '../shared/holidays';
 import { localDay } from '../shared/localday';
@@ -326,6 +337,164 @@ export class MemoryStore {
     shop.town.loans = [...withLoan(shop.town.loans ?? [], book, localDay(now))];
     this.data.shop = shop;
     this.save();
+  }
+
+  /**
+   * A bouquet made up at the flower shop and taken home (plan-2.0.md J28): from what is on the stand today, one a day.
+   * False, and nothing written, when it cannot be made or today's is already made.
+   */
+  arrangeBouquet(flowers: readonly string[], vase: string, now = new Date()): boolean {
+    const shop = this.shop();
+    if (!shop.town) return false;
+    const day = localDay(now);
+    if (arrangedToday(readBouquet(shop.town.bouquet), day)) return false;
+    const made = arrange(day, shop.town.flowers ?? [], flowers, vase);
+    if (!made) return false;
+    shop.town.bouquet = made;
+    this.data.shop = shop;
+    this.save();
+    return true;
+  }
+
+  /** A bouquet made up at the flower shop and sent to a neighbour (plan-2.0.md J32). False, and nothing written, if it cannot go. */
+  sendBouquet(flowers: readonly string[], vase: string, to: string, now = new Date()): boolean {
+    const shop = this.shop();
+    if (!shop.town) return false;
+    const gifts = sendGift(readGifts(shop.town.gifts), { day: localDay(now), sales: shop.town.flowers ?? [], flowers, vase, to, sent: now.getTime() });
+    if (!gifts) return false;
+    shop.town.gifts = gifts;
+    this.data.shop = shop;
+    this.save();
+    return true;
+  }
+
+  /** A neighbour came into the bookshop and bought `book`, or only looked (null) (plan-2.0.md J33). False if unknown. */
+  sellBook(who: string, book: string | null, now = new Date()): boolean {
+    const shop = this.shop();
+    if (!shop.town || !BOOK_BUYERS.includes(who as BookBuyer) || (book !== null && !BOOK_IDS.includes(book))) return false;
+    shop.town.bookSales = withBookSale(readBookSales(shop.town.bookSales), { day: localDay(now), who: who as BookBuyer, book });
+    this.data.shop = shop;
+    this.save();
+    return true;
+  }
+
+  /** A neighbour has said thank you for the bouquet on their counter (J32). False if there is none from you. */
+  thankGift(to: string): boolean {
+    const shop = this.shop();
+    const gifts = readGifts(shop.town?.gifts);
+    if (!shop.town || !RECIPIENTS.includes(to as Recipient) || !gifts.some((g) => g.to === to)) return false;
+    shop.town.gifts = thankGift(gifts, to as Recipient);
+    this.data.shop = shop;
+    this.save();
+    return true;
+  }
+
+  /** A festival order made up at the flower shop (plan-2.0.md J38). False if there is none of theirs today or it is made. */
+  makeOrder(who: string, now = new Date()): boolean {
+    return this.changeOrders((recs, day) => withMade(recs, day, who as GuestId), now);
+  }
+
+  /** A neighbour has collected their festival order (J38). False if nothing of theirs is due today. */
+  takeOrder(who: string, now = new Date()): boolean {
+    return this.changeOrders((recs, day) => withTaken(recs, day, who as GuestId), now);
+  }
+
+  private changeOrders(change: (recs: OrderRecord[], day: string) => OrderRecord[] | null, now: Date): boolean {
+    const shop = this.shop();
+    const next = shop.town ? change(readOrders(shop.town.orders), localDay(now)) : null;
+    if (!next || !shop.town) return false;
+    shop.town.orders = next;
+    this.data.shop = shop;
+    this.save();
+    return true;
+  }
+
+  /** Auntie Olive's bag of crusts for the ducks (plan-2.0.md J35): today's, full; null if given today already. */
+  takeCrusts(now = new Date()): Crusts | null {
+    const shop = this.shop();
+    const bag = shop.town ? giveCrusts(readCrusts(shop.town.crusts), localDay(now)) : null;
+    if (!bag || !shop.town) return null;
+    shop.town.crusts = bag;
+    this.data.shop = shop;
+    this.save();
+    return bag;
+  }
+
+  /** A handful of crusts scattered on the river (J35): how many are left, or null if there were none today. */
+  scatterCrust(now = new Date()): number | null {
+    const shop = this.shop();
+    const bag = shop.town ? scatterCrust(readCrusts(shop.town.crusts), localDay(now)) : null;
+    if (!bag || !shop.town) return null;
+    shop.town.crusts = bag;
+    this.data.shop = shop;
+    this.save();
+    return bag.left;
+  }
+
+  /**
+   * The bunch at home pressed (plan-2.0.md J40): once every stem has wilted, one of each kind goes into the record and the
+   * bunch leaves the table. The kinds pressed, or null, and nothing written, when there is no wilted bunch to press.
+   */
+  pressBouquet(now = new Date()): FlowerId[] | null {
+    const shop = this.shop();
+    const day = localDay(now);
+    const b = readBouquet(shop.town?.bouquet);
+    if (!shop.town || !pressable(b, day)) return null;
+    const kinds = kindsOf(b);
+    shop.town.pressed = pressInto(readPressed(shop.town.pressed), kinds, day);
+    delete shop.town.bouquet;
+    this.data.shop = shop;
+    this.save();
+    return kinds;
+  }
+
+  /** An evening at the book club, sat on its empty stool (plan-2.0.md J42). False, and nothing written, if not today. */
+  sitClub(answer: string, book: string | null, now = new Date()): boolean {
+    const shop = this.shop();
+    if (!shop.town) return false;
+    const log = withNight(readNights(shop.town.clubNights), { day: localDay(now), book: typeof book === 'string' ? book.slice(0, 200) : null, answer: answer as ClubAnswer });
+    if (!log) return false;
+    shop.town.clubNights = log;
+    this.data.shop = shop;
+    this.save();
+    return true;
+  }
+
+  /** Fern presses a wilting stem from her stand for you (J40), once a week at most: its kind, or null if not today. */
+  fernPress(now = new Date()): FlowerId | null {
+    const shop = this.shop();
+    const day = localDay(now);
+    if (!shop.town || !giftDue(shop.town.pressedGift, day)) return null;
+    const flower = giftFlower(day, shop.town.flowers ?? []);
+    if (!flower) return null;
+    shop.town.pressed = pressInto(readPressed(shop.town.pressed), [flower], day);
+    shop.town.pressedGift = day;
+    this.data.shop = shop;
+    this.save();
+    return flower;
+  }
+
+  /** A fish caught off the dock (plan-2.0.md J31): written down, and whether it was the first of its kind. */
+  catchFish(fish: string, now = new Date()): 'first' | 'more' | null {
+    const shop = this.shop();
+    if (!shop.town || !FISH_IDS.includes(fish as FishId)) return null;
+    const { log, first } = recordCatch(readCatches(shop.town.fish), fish as FishId, localDay(now));
+    shop.town.fish = log;
+    this.data.shop = shop;
+    this.save();
+    return first ? 'first' : 'more';
+  }
+
+  /** A piece of Uncle Page's old map put in its place (plan-2.0.md J29). False, and nothing written, if it is in already. */
+  placeMapPiece(piece: number, now = new Date()): boolean {
+    const shop = this.shop();
+    if (!shop.town) return false;
+    const map = placePiece(readOldMap(shop.town.oldmap), piece, localDay(now));
+    if (!map) return false;
+    shop.town.oldmap = map;
+    this.data.shop = shop;
+    this.save();
+    return true;
   }
 
   /** Uncle Page has taken the borrowed book back (plan-2.0.md J13). */

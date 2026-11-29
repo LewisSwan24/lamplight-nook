@@ -42,9 +42,26 @@
 | `grow-bookshop-bust.png` | J4 书店做满 8 单：托架上的小石膏像 | 手画 | `scripts/art/growth.py` |
 | `grow-bookshop-ladder.png` | J4 书店做满 20 单：挂起来的书梯 | 手画 | `scripts/art/growth.py` |
 | `grow-bookshop-listboard.png` | J4 开过书单以后：窗户和黑板之间钉书单的软木板 | 手画 | `scripts/art/growth.py` |
-| `river-life.png` | J5 河上的东西：两帧鸭子、小船、龙舟、莲花灯、月亮灯、阳光反光、三圈雨点涟漪、一整条薄冰 | 手画 | `scripts/art/riverlife.py` |
+| `river-life.png` | J5 河上的东西：两帧鸭子、小船、龙舟、莲花灯、月亮灯、阳光反光、三圈雨点涟漪、一整条薄冰。J15 加了码头和钓鱼的老人两帧。J35 加了水上漂着的面包屑，从多到少三个样子 | 手画 | `scripts/art/riverlife.py` |
+| `book-cart.png` | J37 简伯收旧书推的木头书车，两个把手一个轮子。车上书少和堆满两个样子，轮子各转两帧，朝右画，往左走时翻过来 | 手画 | `scripts/art/bookcart.py` |
+| `club-stool.png` | J39 读书会坐的小圆凳，木头凳面，三条腿中间一根横撑，跟阅读桌一样的木色。书店阅读桌两头各摆两张 | 手画 | `scripts/art/clubstool.py` |
+| `river-boards.png` | J36 河边街花店和书店门口的两块小黑板，支在人行道上，粉笔写着几行字。花店那块画一朵花，书店那块画一本书 | 手画 | `scripts/art/boards.py` |
 | `river-life.json` | J5 河上每样东西在 `river-life.png` 里的位置，游戏和测试都读它 | 手画，跟 `river-life.png` 一起算出来 | `scripts/art/riverlife.py` |
-| `flowers.png` | J12 花店花架上的花：十九种花各三个样子（花苞、开着、快谢了），插在蓝花瓶里。还有只剩水的空花瓶、柜台上的小卡片和墙上的四种花卡 | 手画 | `scripts/art/flowers.py` |
+| `flowers.png` | J12 花店花架上的花：十九种花各三个样子（花苞、开着、快谢了），插在蓝花瓶里。还有只剩水的空花瓶、柜台上的小卡片和墙上的四种花卡。J38 加了节日订单：钉在墙上的一张窄白单子，和工作台上叠着的一小摞 | 手画 | `scripts/art/flowers.py` |
 | `flowers.json` | J12 每样东西在 `flowers.png` 里的位置，游戏和测试都读它 | 手画，跟 `flowers.png` 一起算出来 | `scripts/art/flowers.py` |
 | `tower.png` | J6 老钟楼修的六个样子：停着、搭架子、换屋顶、拆架子擦钟面、装指针挂钟修门、修好亮灯。第七帧是天黑后亮的灯串和门边灯。指针不在图里，街上照着店里的钟画 | 手画 | `scripts/art/tower.py` |
 | `tower.json` | J6 钟楼每帧多大、各帧叫什么、钟面在哪儿，街上画指针时读它 | 手画，跟 `tower.png` 一起算出来 | `scripts/art/tower.py` |
+| `globe.png` | J26 书店墙角的地球仪转一圈，八帧。外框、铜圈和底座不动，只有海和陆地一格格往一边挪，亮的一面留在原处 | Modern Interiors：`5_Classroom_and_library` 的地球仪，同 `bookshop.png`。转的帧由脚本从它算出来 | `scripts/art/globe.py` |
+| `hedgehog.png` | J27 花店的刺猬刺球，朝左：走路四帧，低头吃两帧，缩成刺团三帧 | 手画 | `scripts/art/riverpets.py` |
+| `tortoise.png` | J27 书店的老乌龟老墨，朝左：走路四帧，缩在壳里一帧，探头两帧，冬天睡在铺稻草的木箱里一帧 | 手画 | `scripts/art/riverpets.py` |
+| `bouquet.png` | J28 自己插的一束花：每样花一枝，开着的和快谢的各一帧，还有玻璃瓶、陶壶、小蓝罐三个瓶子。花头跟花架上的一样。J32 加了一小束纸包的花，芳姐送花时抱着 | 手画 | `scripts/art/bouquet.py` |
+| `bouquet.json` | J28 每枝花、每个瓶子在 `bouquet.png` 里的位置，游戏和测试都照这个读 | 手画，跟 `bouquet.png` 一起算出来 | `scripts/art/bouquet.py` |
+| `pressed.png` | J40 镇志压花那一页的干花：每种花开着的那一枝压平，颜色褪浅往纸色靠，贴在一小张纸上，上面一条胶带 | 手画，从 `bouquet.png` 压出来 | `scripts/art/pressed.py` |
+| `pressed.json` | J40 每种干花在 `pressed.png` 里的位置，镇志照这个读 | 手画，跟 `pressed.png` 一起算出来 | `scripts/art/pressed.py` |
+| `library-card.png` | J41 书店的借书卡：一张牛皮纸卡片，画着横线和日期那一栏，插在小纸袋里，纸袋上盖着书店的红章 | 手画 | `scripts/art/libcard.py` |
+| `oldmap.png` | J29 简伯的老地图，钟楼还在走的时候：泛黄的纸，第一条街七间房、运河、河上的渡船、对岸的渡口茶棚、钟楼和钟表铺，角上一个指北针。四乘三切成十二片拼。旁边是挂在书店墙上的小画框 | 手画 | `scripts/art/oldmap.py` |
+| `oldmap.json` | J29 整张地图和墙上画框在 `oldmap.png` 里的位置，游戏和测试都照这个读 | 手画，跟 `oldmap.png` 一起算出来 | `scripts/art/oldmap.py` |
+| `ride.png` | J30 坐船时看见的对岸，一长条：石头河堤上是两条街各家的后墙，从柳树、咖啡馆一直到书店、码头和芦苇。傍晚的窗灯单独一层。还有老人划船的两帧和近岸的芦苇 | 手画 | `scripts/art/ride.py` |
+| `ride.json` | J30 每帧在 `ride.png` 里的位置，还有每间店后墙在对岸的哪一段，老人说话照这个算 | 手画，跟 `ride.png` 一起算出来 | `scripts/art/ride.py` |
+| `fish.png` | J31 码头上钓得到的八种鱼，侧着身子头朝左：鲫鱼、白条、鲤鱼、泥鳅、鲶鱼、鲈鱼、鳜鱼和金鲤。还有红白浮漂浮着、点一下、沉下去三个样子 | 手画 | `scripts/art/fish.py` |
+| `fish.json` | J31 每条鱼和浮漂在 `fish.png` 里的位置，游戏和测试都照这个读 | 手画，跟 `fish.png` 一起算出来 | `scripts/art/fish.py` |

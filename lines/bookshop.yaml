@@ -223,6 +223,34 @@ shop_idle:
   - { id: bs_river_11, speaker: jianbo, when: holiday_mid_autumn, bubbles: ["水里也有个月亮。"] }
   - { id: bs_river_12, speaker: jianbo, when: holiday_mid_autumn, bubbles: ["中秋放河灯，", "这条街的老规矩。"] }
   - { id: bs_river_13, speaker: jianbo, when: period_dawn, bubbles: ["清早河上有雾。"] }
+  - { id: bs_folio_01, speaker: jianbo, bubbles: ["老墨比我来这条街还早。"] }
+  - { id: bs_folio_02, speaker: jianbo, bubbles: ["老墨一天走不了几步。"] }
+  - { id: bs_folio_03, speaker: jianbo, bubbles: ["老墨爱吃菜叶，芳姐常送。"] }
+  - { id: bs_folio_04, speaker: jianbo, when: period_night, bubbles: ["老墨缩进壳里睡了。"] }
+  - { id: bs_folio_05, speaker: jianbo, when: season_winter, bubbles: ["老墨在木箱里睡一冬。"] }
+  - { id: bs_folio_06, speaker: jianbo, when: season_winter, bubbles: ["稻草别碰，老墨在里头。"] }
+  - { id: bs_folio_07, speaker: jianbo, when: season_spring, bubbles: ["开春，老墨该醒了。"] }
+  - { id: bs_folio_08, speaker: jianbo, when: season_summer, bubbles: ["夏天老墨爱趴在地板凉的地方。"] }
+  - { id: bs_folio_09, speaker: jianbo, bubbles: ["走路看着脚下，老墨在那儿。"] }
+  - { id: bs_folio_10, speaker: jianbo, bubbles: ["老墨的壳上有一道旧疤。"] }
+  - { id: bs_folio_11, speaker: jianbo, when: sky_rain, bubbles: ["下雨天老墨走得更慢。"] }
+  - { id: bs_oldmap_01, speaker: jianbo, when: oldmap_new, bubbles: ["又找出一片旧地图，放在桌上了。"] }
+  - { id: bs_oldmap_02, speaker: jianbo, when: oldmap_new, bubbles: ["这片压在一摞书底下。"] }
+  - { id: bs_oldmap_03, speaker: jianbo, when: oldmap_new, bubbles: ["桌上有新的一片，拼拼看。"] }
+  - { id: bs_oldmap_04, speaker: jianbo, when: oldmap_part, bubbles: ["剩下的几片还没找着。"] }
+  - { id: bs_oldmap_05, speaker: jianbo, when: oldmap_part, bubbles: ["那张图是我爷爷画的。"] }
+  - { id: bs_oldmap_06, speaker: jianbo, when: oldmap_part, bubbles: ["拼了一半，能看出河在哪儿。"] }
+  - { id: bs_oldmap_07, speaker: jianbo, when: oldmap_done, bubbles: ["墙上那张图里，钟楼还在走。"] }
+  - { id: bs_oldmap_08, speaker: jianbo, when: oldmap_done, bubbles: ["那时候河上有渡船，没有桥。"] }
+  - { id: bs_oldmap_09, speaker: jianbo, when: oldmap_done, bubbles: ["进来的人都要看一眼那张图。"] }
+  - { id: bs_gift_01, speaker: jianbo, when: gift_here, bubbles: ["花摆在书旁边，屋里亮堂。"] }
+  - { id: bs_gift_02, speaker: jianbo, when: gift_here, bubbles: ["老墨爬过去闻了闻花。"] }
+  - { id: bs_gift_03, speaker: jianbo, when: gift_here, bubbles: ["书和花，都要放阴凉处。"] }
+  - { id: bs_gift_04, speaker: jianbo, when: gift_here, bubbles: ["花是你送的，我记着。"] }
+  - { id: bs_round_01, speaker: jianbo, when: books_in, bubbles: ["今天推车出去，收回来一车旧书。"] }
+  - { id: bs_round_02, speaker: jianbo, when: books_in, bubbles: ["新收的那一格，先翻翻看。"] }
+  - { id: bs_round_03, speaker: jianbo, when: books_in, bubbles: ["老街几家店，都给了几本。"] }
+  - { id: bs_round_04, speaker: jianbo, when: books_in, bubbles: ["收回来的书，先擦一遍灰。"] }
 
 # Uncle Page lends a book from the catalogue (plan-2.0.md J13).
 lend:

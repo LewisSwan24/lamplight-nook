@@ -7319,6 +7319,8 @@ const SCENARIOS = {
       said = await touch('angler');
       check(said.startsWith(L.ui.riverside.angler) && said.includes(T.angler.summer), `the angler said: ${said}`);
       await shop.shot(join(out, 'riverside-angler.png'));
+      // He offers a ride now too (plan-2.0.md J30); not today.
+      await page.locator('.ride-no').click();
       // Rain sends the angler home.
       await turn('summer', 'rain', null, 'dawn');
       check(!(await page.evaluate(() => window.lamplightDebug.street.river.seen().angler)), 'the angler stayed out in the rain');
@@ -7350,6 +7352,1412 @@ const SCENARIOS = {
       await sleep(250);
       await shop.shot(join(out, `riverside-${name}-west.png`));
     }
+  },
+
+  /**
+   * The flower shop's festival orders (plan-2.0.md J38). The day before Christmas's first day three slips lie on Fern's
+   * worktable; clicking it opens them. A wrong stem keeps "wrap it" off, "start again" empties your hands, the slip's
+   * stems exactly let it be wrapped, and Fern says so. Two are made up; the next day each of those two neighbours comes
+   * in for theirs, the pile is gone, both slips are on the wall, and one clicked has Fern read out what was on it.
+   */
+  async orders(lang, out) {
+    const L = locale(lang);
+    const O = L.ui.orders;
+    const shop = await launch({ lang, home: freshHome({ 'settings.json': onboarded(lang) }), speed: SPEED, clock: '2027-12-17T10:00' });
+    const { page } = shop;
+    const state = () => page.evaluate(() => window.lamplightDebug.flowers.orders());
+    const room = () => page.evaluate(() => window.lamplightDebug.scene.room);
+    const go = async (where) => {
+      await page.evaluate((w) => window.lamplightDebug.street.onFront(w, true), where);
+      for (const end = Date.now() + 15_000; Date.now() < end && (await room().catch(() => null)) !== where; await sleep(300));
+      check(await room() === where, `did not go into the ${where}: ${await room()}`);
+      await page.evaluate(() => { const s = window.lamplightDebug.scene; s.setSeason('winter'); s.setWeather('clear', null, false); s.setPeriod('day', true); });
+      await sleep(1500);
+    };
+    const fern = (text, ms = 8000) => page.waitForFunction((t) => window.lamplightDebug.scene.isSaying('fangjie', t) || (t.endsWith('*') && window.lamplightDebug.scene.speech.get('fangjie')?.text?.startsWith(t.slice(0, -1))), text, { timeout: ms, polling: 100 }).then(() => true, () => false);
+    try {
+      await holdYear(page);
+      await sleep(2500);
+      await go('flowershop');
+      let s = await state();
+      check(s.day === '2027-12-17' && s.today.length === 3 && s.look?.pile === true, `the eve's orders: ${JSON.stringify(s)}`);
+
+      await shop.hotspot(L.sceneText.flowershop.ui.objects.names.table);
+      const card = page.locator('.orders-card');
+      await card.waitFor({ timeout: 5000 });
+      check(await card.locator('.order-slip').count() === 3, `the slips: ${await card.innerText()}`);
+      const made = [];
+      for (const order of s.today.slice(0, 2)) {
+        await card.locator(`.order-slip[data-who="${order.who}"] .order-make`).click();
+        const wrap = card.locator('.order-wrap');
+        // One stem too many of the first kind: not yet.
+        for (let i = 0; i <= order.stems[0].n; i++) await card.locator(`.order-flower[data-flower="${order.stems[0].flower}"]`).click();
+        check(await wrap.isDisabled(), 'wrapped with a stem too many');
+        await card.locator('.order-again').click();
+        for (const stem of order.stems) for (let i = 0; i < stem.n; i++) await card.locator(`.order-flower[data-flower="${stem.flower}"]`).click();
+        check(!(await wrap.isDisabled()), `cannot wrap the slip's stems: ${await card.innerText()}`);
+        if (!made.length) await shop.shot(join(out, 'orders-card.png'));
+        await wrap.click();
+        check(await fern(O.wrapped), 'Fern did not say it is wrapped');
+        await page.waitForFunction((w) => document.querySelector(`.order-slip[data-who="${w}"][data-made]`), order.who, { timeout: 5000 });
+        made.push(order.who);
+      }
+      await page.keyboard.press('Escape');
+      s = await state();
+      check(JSON.stringify(s.recs.map((r) => r.who)) === JSON.stringify(made) && s.look.pile === true, `the orders made: ${JSON.stringify(s)}`);
+
+      // The festival's first day: each comes in for theirs.
+      await page.evaluate(() => window.lamplightDebug.year.clock('2027-12-18T10:00'));
+      await go('bakery');
+      await go('flowershop');
+      for (let k = 0; k < 2; k++) {
+        await page.evaluate(() => window.lamplightDebug.flowers.buyerNow());
+        let guest = null;
+        for (const end = Date.now() + 30_000; Date.now() < end && !(guest = await page.evaluate(() => window.lamplightDebug.scene.guestId())); await sleep(300));
+        check(made.includes(guest), `not one of the orders came in: ${guest}`);
+        for (const end = Date.now() + 40_000; Date.now() < end && !(await state()).recs.find((r) => r.who === guest)?.taken; await sleep(400));
+        check((await state()).recs.find((r) => r.who === guest)?.taken === '2027-12-18', `${guest}'s order was not collected: ${JSON.stringify(await state())}`);
+        for (const end = Date.now() + 20_000; Date.now() < end && await page.evaluate(() => window.lamplightDebug.scene.hasGuest()); await sleep(300));
+      }
+      s = await state();
+      check(s.look.slips === 2 && s.look.pile === false, `the wall and the worktable: ${JSON.stringify(s.look)}`);
+      const label = O.wall.replace('{who}', L.guests[made[0]]).replace('{holiday}', O.holidays.christmas);
+      await shop.hotspot(label);
+      check(await fern(O.read.replace('{stems}', '*')), `Fern did not read the slip: ${await page.evaluate(() => window.lamplightDebug.scene.speech.get('fangjie')?.text ?? null)}`);
+      await shop.shot(join(out, 'orders-wall.png'));
+    } finally { await shop.close(); }
+  },
+
+  /**
+   * The book club's empty stool (plan-2.0.md J42). Mid-evening at the club the fourth stool answers a click: you sit on
+   * it, as yourself. Once each reader has had a turn, the one beside you asks whether you have read the guide's book; you
+   * answer, they reply, and the evening is written down. Clicked again you get up; at good night the stool closes.
+   */
+  async clubstool(lang, out) {
+    const L = locale(lang);
+    const C = L.ui.club;
+    const memory = JSON.stringify({
+      commissions: [{ id: 'c1775000000000', title: lang === 'en' ? 'Walden guide' : '读书会提纲', date: '2027-04-01', result: 'done', choices: {}, folder: 'C:/nowhere',
+        form: { want: lang === 'en' ? 'A discussion guide for Walden, for eight people' : '帮我为《瓦尔登湖》的读书会写一份讨论提纲，大概八人', template: 'bookclub' } }],
+      stuckNotes: [], greeted: 'c1',
+      shop: { done: 6, told: ['town-move'], grown: [], met: [], town: { shops: { bookshop: { done: 1, grown: [] } }, street: [], stories: {} } },
+    });
+    const home = freshHome({ 'settings.json': onboarded(lang), 'memory.json': memory });
+    const shop = await launch({ lang, home, speed: SPEED, clock: '2027-04-16T18:20' });
+    const { page } = shop;
+    const club = () => page.evaluate(() => window.lamplightDebug.books.club());
+    const tick = (iso) => page.evaluate((t) => window.lamplightDebug.tower.tick(t), iso);
+    const room = () => page.evaluate(() => window.lamplightDebug.scene.room);
+    const until = async (what, test, ms = 20_000) => {
+      let last;
+      for (const end = Date.now() + ms; Date.now() < end; await sleep(300)) if (test((last = await club()))) return last;
+      throw new Error(`${what}: ${JSON.stringify(last)}`);
+    };
+    const title = lang === 'en' ? 'Walden' : '瓦尔登湖';
+    try {
+      await holdYear(page);
+      await sleep(2500);
+      await tick('2027-04-16T18:20:00');
+      await page.evaluate(() => window.lamplightDebug.street.onFront('bookshop', true));
+      for (const end = Date.now() + 15_000; Date.now() < end && (await room().catch(() => null)) !== 'bookshop'; await sleep(300));
+      await page.evaluate(() => { const s = window.lamplightDebug.scene; s.setSeason('spring'); s.setWeather('clear', null, false); s.setPeriod('day', true); });
+      let c = await until('they are not seated', (x) => (x.table ?? []).filter((r) => r.seated).length === 3);
+      check(c.beat.phase === 'talk' && !c.seated, `before sitting: ${JSON.stringify(c)}`);
+
+      // Sit on the empty stool.
+      await shop.hotspot(C.stool);
+      c = await until('you did not sit down', (x) => x.seated, 4000);
+      check(c.you && c.you.sat === c.beat.turn && !c.you.asked, `sat down: ${JSON.stringify(c.you)}`);
+      await shop.shot(join(out, 'clubstool-sat.png'));
+
+      // A round later the reader beside you asks.
+      await tick('2027-04-16T18:21:40');
+      const ask = page.locator('.club-ask');
+      await ask.waitFor({ timeout: 8000 });
+      const question = C.ask.replace('{book}', title);
+      check((await ask.innerText()).includes(question), `the question: ${await ask.innerText()}`);
+      c = await club();
+      const asker = c.readers[1];
+      check(c.table.find((r) => r.id === asker)?.speech === question, `who asked: ${JSON.stringify(c.table)}`);
+      check(await ask.locator('.club-answer').count() === 3, 'not three answers');
+      await shop.shot(join(out, 'clubstool-ask.png'));
+      await ask.locator('.club-answer[data-answer="half"]').click();
+      c = await until('no reply', (x) => x.table.find((r) => r.id === asker)?.speech === C.replies.half, 4000);
+      await sleep(500);
+      const nights = JSON.parse(readFileSync(join(home.data, 'memory.json'), 'utf8')).shop?.town?.clubNights;
+      check(JSON.stringify(nights) === JSON.stringify([{ day: '2027-04-16', book: title, answer: 'half' }]), `the evening kept: ${JSON.stringify(nights)}`);
+
+      // Up again, and at good night the stool closes.
+      await shop.hotspot(C.stool);
+      c = await until('you did not get up', (x) => !x.seated, 3000);
+      await shop.hotspot(C.stool);
+      await until('you did not sit again', (x) => x.seated, 3000);
+      check((await club()).you.asked, 'asked twice in one night');
+      await tick('2027-04-16T19:59:00');
+      await until('still on the stool at good night', (x) => !x.seated, 8000);
+    } finally { await shop.close(); }
+  },
+
+  /**
+   * The bookshop's library card (plan-2.0.md J41). Two books borrowed and back: the catalogue's "library card" shows
+   * both, the newer on top, each with the day it went home and came back. Back to the books, the third goes home, Uncle
+   * Page marks it, and the card has it on top with the day it is due.
+   */
+  async libcard(lang, out) {
+    const L = locale(lang);
+    const C = L.ui.libcard;
+    const lists = [['历史书单', 'History list', '想读点历史方面的书'], ['自然书单', 'Nature list', 'books about birds and insects']];
+    const home = freshHome({
+      'settings.json': onboarded(lang),
+      'memory.json': JSON.stringify({
+        commissions: lists.map(([zh, en, want], i) => ({ id: `c${1772000000000 + i * 86400000}`, title: lang === 'en' ? en : zh, date: `2027-03-0${i + 1}`, result: 'done', choices: {}, folder: 'C:/nowhere', form: { want, template: 'booklist' } })),
+        stuckNotes: [], greeted: 'c1',
+        shop: { done: 6, told: ['town-move'], grown: [], met: [], town: { shops: { bookshop: { done: 2, grown: [] } }, street: [], stories: {},
+          loans: [{ book: 'shiji', day: '2027-02-01', back: '2027-02-08' }, { book: 'walden', day: '2027-02-10', back: '2027-02-17' }] } },
+      }),
+    });
+    const shop = await launch({ lang, home, speed: SPEED, clock: '2027-03-11T10:00' });
+    const { page } = shop;
+    const room = () => page.evaluate(() => window.lamplightDebug.scene.room);
+    try {
+      await holdYear(page);
+      await sleep(2500);
+      await page.evaluate(() => window.lamplightDebug.street.onFront('bookshop', true));
+      for (const end = Date.now() + 15_000; Date.now() < end && (await room().catch(() => null)) !== 'bookshop'; await sleep(300));
+      await page.evaluate(() => { window.lamplightDebug.scene.setWeather('clear', null, false); window.lamplightDebug.scene.setPeriod('day', true); });
+      await sleep(1500);
+      await shop.hotspot(L.sceneText.bookshop.ui.objects.names.shelf);
+      const card = page.locator('.catalogue-card');
+      await card.waitFor({ timeout: 5000 });
+      const button = card.locator('.catalogue-libcard');
+      check((await button.innerText()) === C.open, `the card button: ${await button.innerText()}`);
+      await button.click();
+      let rows = card.locator('.libcard-row');
+      check(await rows.count() === 2 && await rows.first().getAttribute('data-book') === 'walden' && await rows.nth(1).getAttribute('data-book') === 'shiji', `the card: ${await card.innerText()}`);
+      check((await rows.first().innerText()).includes(L.ui.books.titles.walden.title) && await card.locator('.catalogue-turn').isHidden(), `the first row: ${await rows.first().innerText()}`);
+      check((await button.innerText()) === C.close, 'no way back to the books');
+      await shop.shot(join(out, 'libcard-card.png'));
+
+      // Back to the books; the third goes home and Uncle Page marks it.
+      await button.click();
+      await card.locator('.book-borrow').first().waitFor({ timeout: 3000 });
+      const book = await card.locator('.book-borrow').first().getAttribute('data-book');
+      await card.locator('.book-borrow').first().click();
+      const said = await page.waitForFunction((t) => window.lamplightDebug.scene.isSaying('jianbo', t), C.marks['3'], { timeout: 8000, polling: 100 }).then(() => true, () => false);
+      check(said, `Uncle Page did not mark the third book: ${await page.evaluate(() => window.lamplightDebug.scene.speech.get('jianbo')?.text ?? null)}`);
+      const again = page.locator('.catalogue-card');
+      await again.locator('.catalogue-libcard').click();
+      rows = again.locator('.libcard-row');
+      check(await rows.count() === 3 && await rows.first().getAttribute('data-book') === book && await rows.first().getAttribute('data-out') === 'true', `after borrowing: ${await again.innerText()}`);
+      await shop.shot(join(out, 'libcard-third.png'));
+    } finally { await shop.close(); }
+  },
+
+  /**
+   * Pressed flowers (plan-2.0.md J40). The bunch at home, a rose and a carnation in the jug: clicked while the carnation
+   * is still open there is nothing to press; the next day both have wilted, so the card offers to press them, and once
+   * pressed the table is clear and the record's last page has both, each with its slip. Then, on the first day Fern's
+   * stand has a kind wilting, she presses a stem of it for you as you come in.
+   */
+  async pressed(lang, out) {
+    const L = locale(lang);
+    const P = L.ui.pressed;
+    const B = L.ui.bouquet;
+    const C = L.ui.chronicle;
+    const home = freshHome({
+      'settings.json': onboarded(lang),
+      'memory.json': JSON.stringify({
+        commissions: [], stuckNotes: [],
+        shop: { done: 6, told: ['town-move'], grown: [], met: [], town: { shops: { flowershop: { done: 2, grown: [] } }, street: [], stories: {},
+          bouquet: { day: '2027-05-02', vase: 'jug', stems: [{ flower: 'rose', came: '2027-05-01' }, { flower: 'carnation', came: '2027-05-01' }] } } },
+      }),
+    });
+    const shop = await launch({ lang, home, speed: SPEED, clock: '2027-05-06T10:00' });
+    const { page } = shop;
+    const town = () => JSON.parse(readFileSync(join(home.data, 'memory.json'), 'utf8')).shop.town;
+    const room = () => page.evaluate(() => window.lamplightDebug.scene.room);
+    const go = async (where) => {
+      await page.evaluate((w) => window.lamplightDebug.street.onFront(w, true), where);
+      for (const end = Date.now() + 20_000; Date.now() < end && (await room().catch(() => null)) !== where; await sleep(300));
+      check(await room() === where, `did not go into the ${where}: ${await room()}`);
+      await page.evaluate(() => { window.lamplightDebug.scene.setWeather('clear', null, false); window.lamplightDebug.scene.setPeriod('day', true); });
+      await sleep(1500);
+    };
+    const labels = () => page.evaluate(() => [...document.querySelectorAll('button.hotspot:not([hidden])')].map((b) => b.getAttribute('aria-label')));
+    try {
+      await holdYear(page);
+      await sleep(2500);
+      await page.evaluate(() => { window.lamplightDebug.scene.setWeather('clear', null, false); window.lamplightDebug.scene.setPeriod('day', true); });
+      // The carnation is still open: a word about the bunch, nothing to press.
+      await shop.hotspot(B.label);
+      await sleep(1200);
+      check(await page.locator('.press-card').count() === 0, 'a press card for a bunch not all wilted');
+
+      // The next day both have wilted.
+      await page.evaluate(() => window.lamplightDebug.year.clock('2027-05-07T10:00'));
+      // The table at home is looked at again once a minute; now, instead of waiting.
+      await page.evaluate(() => window.lamplightDebug.books.sync());
+      await sleep(1500);
+      await shop.hotspot(B.label);
+      const card = page.locator('.press-card');
+      await card.waitFor({ timeout: 5000 });
+      check((await card.innerText()).includes(P.intro) && await card.locator('.bouquet-piece').count() === 3, `the press card: ${await card.innerText()}`);
+      await shop.shot(join(out, 'pressed-card.png'));
+      await card.locator('.press-go').click();
+      await page.waitForFunction((t) => document.querySelector('.press-note')?.textContent === t, P.done, { timeout: 5000 });
+      let t = town();
+      check(t.bouquet === undefined && JSON.stringify(t.pressed) === JSON.stringify([{ id: 'rose', date: '2027-05-07', n: 1 }, { id: 'carnation', date: '2027-05-07', n: 1 }]), `pressed: ${JSON.stringify(t)}`);
+      await page.keyboard.press('Escape');
+      for (const end = Date.now() + 3000; Date.now() < end && (await labels()).includes(B.label); await sleep(200));
+      check(!(await labels()).includes(B.label), 'the bunch is still on the table');
+
+      // The record's last page.
+      const book = page.locator('.chronicle-card');
+      for (let i = 0; i < 5 && (await book.count()) === 0; i++) { await shop.hotspot(L.ui.objects.names.shelf); await sleep(600); }
+      for (let i = 0; i < 12 && (await book.getAttribute('data-part')) !== 'pressed'; i++) { await book.locator('.chronicle-next').click(); await sleep(200); }
+      check(await book.getAttribute('data-part') === 'pressed' && (await book.locator('.chronicle-part').innerText()).includes(C.parts.pressed), 'no pressed flowers page');
+      check(await book.locator('.chronicle-pressed').count() === 2 && (await book.innerText()).includes(C.pressedCount.replace('{n}', '1')), `the page: ${await book.innerText()}`);
+      await shop.shot(join(out, 'pressed-page.png'));
+      await page.keyboard.press('Escape');
+
+      // Fern: the first day her stand has a kind wilting, she presses a stem of it as you come in.
+      let gift = null;
+      for (let d = 8; d < 20 && !gift?.flower; d++) {
+        const day = `2027-05-${String(d).padStart(2, '0')}`;
+        await page.evaluate((iso) => window.lamplightDebug.year.clock(iso), `${day}T10:00`);
+        await go('bakery');
+        await page.evaluate(() => window.lamplightDebug.books.sync());
+        gift = await page.evaluate(() => window.lamplightDebug.flowers.pressGift());
+        check(gift.day === day, `the flower shop's day: ${JSON.stringify(gift)}`);
+      }
+      check(gift?.flower, 'no day with a kind wilting on the stand');
+      await go('flowershop');
+      const name = L.ui.flowers.names[gift.flower];
+      const line = P.fern.replace('{flower}', lang === 'en' ? name.toLowerCase() : name);
+      check(await page.waitForFunction((x) => window.lamplightDebug.scene.isSaying('fangjie', x), line, { timeout: 8000, polling: 100 }).then(() => true, () => false), `Fern did not say: ${line}`);
+      t = town();
+      check(t.pressedGift === gift.day && t.pressed.find((p) => p.id === gift.flower)?.n >= 1, `Fern's stem: ${JSON.stringify(t)}`);
+      await shop.shot(join(out, 'pressed-fern.png'));
+    } finally { await shop.close(); }
+  },
+
+  /**
+   * The book club's Friday evening (plan-2.0.md J39). A guide for Walden was made, so at six by the shop's clock three
+   * neighbours come into the bookshop one by one and sit at the ends of the reading table; Uncle Page opens with the book
+   * and they take turns. A reader clicked says their line again; coming back into the shop mid-evening they are already
+   * seated; the bookshop's board says which book tonight; a minute before eight Uncle Page says good night and they go.
+   * Nothing on Saturday.
+   */
+  async bookclub(lang, out) {
+    const L = locale(lang);
+    const C = L.ui.club;
+    const B = L.ui.boards;
+    const memory = JSON.stringify({
+      commissions: [{ id: 'c1775000000000', title: lang === 'en' ? 'Walden guide' : '读书会提纲', date: '2027-04-01', result: 'done', choices: {}, folder: 'C:/nowhere',
+        form: { want: lang === 'en' ? 'A discussion guide for Walden, for eight people' : '帮我为《瓦尔登湖》的读书会写一份讨论提纲，大概八人', template: 'bookclub' } }],
+      stuckNotes: [], greeted: 'c1',
+      shop: { done: 6, told: ['town-move'], grown: [], met: [], town: { shops: { bookshop: { done: 1, grown: [] } }, street: [], stories: {} } },
+    });
+    const shop = await launch({ lang, home: freshHome({ 'settings.json': onboarded(lang), 'memory.json': memory }), speed: SPEED, clock: '2027-04-16T17:50' });
+    const { page } = shop;
+    const club = () => page.evaluate(() => window.lamplightDebug.books.club());
+    const tick = (iso) => page.evaluate((t) => window.lamplightDebug.tower.tick(t), iso);
+    const room = () => page.evaluate(() => window.lamplightDebug.scene.room);
+    const go = async (where) => {
+      await page.evaluate((w) => window.lamplightDebug.street.onFront(w, true), where);
+      for (const end = Date.now() + 15_000; Date.now() < end && (await room().catch(() => null)) !== where; await sleep(300));
+      check(await room() === where, `did not go into the ${where}: ${await room()}`);
+      await page.evaluate(() => { const s = window.lamplightDebug.scene; s.setSeason('spring'); s.setWeather('clear', null, false); s.setPeriod('day', true); });
+    };
+    const until = async (what, test, ms = 30_000) => {
+      let last;
+      for (const end = Date.now() + ms; Date.now() < end; await sleep(400)) if (test((last = await club()))) return last;
+      throw new Error(`${what}: ${JSON.stringify(last)}`);
+    };
+    const uncle = (text, ms) => page.waitForFunction((t) => window.lamplightDebug.scene.isSaying('jianbo', t), text, { timeout: ms, polling: 100 }).then(() => true, () => false);
+    const seated = (c) => (c.table ?? []).filter((r) => r.seated);
+    const title = lang === 'en' ? 'Walden' : '瓦尔登湖';
+    try {
+      await holdYear(page);
+      await sleep(2500);
+      await tick('2027-04-16T17:59:56');
+      await go('bookshop');
+      let c = await club();
+      check(c.beat === null && (c.table ?? []).length === 0, `a club before six: ${JSON.stringify(c)}`);
+      check(c.book?.title === title, `the guide's book: ${JSON.stringify(c.book)}`);
+      const readers = c.readers;
+
+      // Six o'clock: in they come, one by one, to the first three stools.
+      c = await until('nobody came in', (x) => (x.table ?? []).length >= 1, 20_000);
+      check(c.table[0].id === readers[0] && !c.table[0].seated, `the first one in: ${JSON.stringify(c.table)}`);
+      c = await until('they did not all sit down', (x) => seated(x).length === 3, 60_000);
+      check(JSON.stringify(seated(c).map((r) => r.id)) === JSON.stringify(readers) && JSON.stringify(seated(c).map((r) => r.seat)) === '[0,1,2]', `who sits where: ${JSON.stringify(c.table)}`);
+      check(await uncle(C.open.replace('{book}', title), 30_000), 'Uncle Page did not open with the book');
+
+      // Then they take turns, the first reader first.
+      c = await until('nobody said a line', (x) => (x.table ?? []).some((r) => r.speech), 40_000);
+      const speaking = c.table.find((r) => r.speech);
+      check(speaking.id === readers[0] && C.remarks.includes(speaking.speech), `the first line: ${JSON.stringify(c.table)}`);
+      await shop.shot(join(out, 'bookclub-table.png'));
+      // Said again when clicked, once the bubble has gone.
+      await until('the bubble did not go', (x) => !x.table.find((r) => r.id === readers[0]).speech, 15_000);
+      await shop.hotspot(L.guests[readers[0]]);
+      c = await until('the clicked reader said nothing', (x) => !!x.table.find((r) => r.id === readers[0]).speech, 3000);
+      check(c.table.find((r) => r.id === readers[0]).speech === speaking.speech, `said again: ${JSON.stringify(c.table)}`);
+
+      // Away and back mid-evening: already seated.
+      await tick('2027-04-16T18:40:00');
+      await go('bakery');
+      await go('bookshop');
+      // The first look at the table finds all three sitting: nobody walks in from the door.
+      c = await until('nobody at the table', (x) => (x.table ?? []).length > 0, 8000);
+      check(seated(c).length === 3 && c.beat?.phase === 'talk', `back in the shop: ${JSON.stringify(c)}`);
+
+      // The board outside says which book tonight.
+      await page.locator(`.toolbar button.tool-btn[aria-label="${L.ui.toolbar.street}"]`).click();
+      await sleep(800);
+      check(await page.evaluate(() => window.lamplightDebug.street.touchBoard('bookshop')), 'nothing to click for the bookshop board');
+      await sleep(250);
+      const note = await page.locator('.street-note').innerText().catch(() => '');
+      check(note === B.say.bookshop.replace('{line}', B.bookshop.club.replace('{book}', title)), `the bookshop's board: ${note}`);
+
+      // Good night, and they go one by one.
+      await go('bookshop');
+      await tick('2027-04-16T19:58:50');
+      check(await uncle(C.close, 30_000), 'Uncle Page did not say good night');
+      c = await until('they did not all go', (x) => (x.table ?? []).length === 0, 60_000);
+      check(c.beat === null || c.beat.phase === 'leave', `after the club: ${JSON.stringify(c.beat)}`);
+      await shop.shot(join(out, 'bookclub-after.png'));
+
+      // Saturday evening: nobody.
+      await tick('2027-04-17T18:30:00');
+      await sleep(3000);
+      c = await club();
+      check(c.beat === null && (c.table ?? []).length === 0, `a club on Saturday: ${JSON.stringify(c)}`);
+    } finally { await shop.close(); }
+  },
+
+  /**
+   * Uncle Page's round for old books (plan-2.0.md J37). On a Wednesday at three by the shop's clock he pushes his cart
+   * out: on the street it is him walking, stopping at the post office, the bakery, the studio and the print shop in
+   * turn, the cart piled up after the first. Meanwhile the bookshop is empty; once he is back he is at his place again,
+   * the shelf has a cubby collected today, and the next neighbour in buys from it.
+   */
+  async bookround(lang, out) {
+    const L = locale(lang);
+    // One book list made, so the bookshop has a shelf going.
+    const memory = JSON.stringify({
+      commissions: [{ id: 'c1775000000000', title: lang === 'en' ? 'History list' : '历史书单', date: '2027-04-01', result: 'done', choices: {}, folder: 'C:/nowhere', form: { want: 'history', template: 'booklist' } }],
+      stuckNotes: [], greeted: 'c1',
+      shop: { done: 6, told: ['town-move'], grown: [], met: [], town: { shops: { bookshop: { done: 1, grown: [] } }, street: [], stories: {} } },
+    });
+    const shop = await launch({ lang, home: freshHome({ 'settings.json': onboarded(lang), 'memory.json': memory }), speed: SPEED, clock: '2027-04-14T14:58' });
+    const { page } = shop;
+    const round = () => page.evaluate(() => window.lamplightDebug.books.round());
+    const tick = (iso) => page.evaluate((t) => window.lamplightDebug.tower.tick(t), iso);
+    const room = () => page.evaluate(() => window.lamplightDebug.scene.room);
+    const go = async (where) => {
+      await page.evaluate((w) => window.lamplightDebug.street.onFront(w, true), where);
+      for (const end = Date.now() + 15_000; Date.now() < end && (await room().catch(() => null)) !== where; await sleep(300));
+      check(await room() === where, `did not go into the ${where}: ${await room()}`);
+      await page.evaluate(() => { const s = window.lamplightDebug.scene; s.setSeason('spring'); s.setWeather('clear', null, false); s.setPeriod('day', true); });
+    };
+    const until = async (what, test, ms = 30_000) => {
+      let last;
+      for (const end = Date.now() + ms; Date.now() < end; await sleep(500)) if (test((last = await round()))) return last;
+      throw new Error(`${what}: ${JSON.stringify(last)}`);
+    };
+    const at = (s) => `2027-04-14T15:${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+    try {
+      await holdYear(page);
+      await sleep(2500);
+      await page.evaluate(() => { const s = window.lamplightDebug.scene; s.setSeason('spring'); s.setWeather('clear', null, false); s.setPeriod('day', true); });
+      await tick('2027-04-14T14:58:00');
+      let r = await round();
+      check(r.walk === null, `out before three: ${JSON.stringify(r.walk)}`);
+      check(r.shelf.at(-1)?.collected && r.shelf.at(-1).day === '2027-04-07', `last week's cubby: ${JSON.stringify(r.shelf)}`);
+
+      // On the street: him and his cart, door by door.
+      await page.locator(`.toolbar button.tool-btn[aria-label="${L.ui.toolbar.street}"]`).click();
+      await sleep(800);
+      const stops = [];
+      let full = null;
+      for (let s = 0; s <= 6 * 60; s += 4) {
+        await tick(at(s));
+        await sleep(60);
+        r = await round();
+        if (!r.walk) break;
+        if (r.walk.stopped && stops.at(-1) !== r.walk.stopped) {
+          stops.push(r.walk.stopped);
+          if (stops.length === 1) {
+            await page.evaluate((x) => { window.lamplightDebug.street.cameras.main.scrollX = x - 160; }, r.walk.x);
+            await sleep(500);
+            const st = await round();
+            check(st.street?.stopped === 'post', `not drawn at the post office: ${JSON.stringify(st.street)}`);
+            check(await page.evaluate(() => window.lamplightDebug.street.strolling?.who) === 'bookseller', 'someone else is walking');
+            await shop.shot(join(out, 'bookround-street.png'));
+          }
+        }
+        if (stops.length && !r.walk.stopped && full === null) full = r.walk.full;
+      }
+      check(JSON.stringify(stops) === JSON.stringify(['post', 'bakery', 'studio', 'print']), `the stops: ${JSON.stringify(stops)}`);
+      check(full === true, 'the cart was not full after the first stop');
+
+      // The bookshop while he is out, and when he is back.
+      await tick(at(30));
+      await go('bookshop');
+      await until('Uncle Page did not go out', (x) => x.out === null);
+      await tick('2027-04-14T15:20:00');
+      r = await until('Uncle Page did not come back', (x) => x.out !== null && x.shelf.at(-1)?.day === '2027-04-14');
+      const fresh = r.shelf.at(-1).books;
+      check(fresh.length === 4, `the cubby collected today: ${JSON.stringify(r.shelf)}`);
+      await sleep(2000);
+      await shop.shot(join(out, 'bookround-back.png'));
+      await page.evaluate(() => window.lamplightDebug.books.visitNow());
+      let coming = null;
+      for (const end = Date.now() + 30_000; Date.now() < end && !(coming = await page.evaluate(() => window.lamplightDebug.books.visiting())); await sleep(300));
+      check(coming && fresh.includes(coming.book), `the neighbour did not pick from the new cubby: ${JSON.stringify(coming)} of ${JSON.stringify(fresh)}`);
+    } finally { await shop.close(); }
+  },
+
+  /**
+   * The river shops' blackboards (plan-2.0.md J36). Both stand on the pavement; a real click on the flower shop's reads
+   * the flowers that came in today (or that all are on the stand), the same twice; the bookshop's, with no book list
+   * yet, says it is waiting for one; on a festival each says the festival's line.
+   */
+  async boards(lang, out) {
+    const L = locale(lang);
+    const B = L.ui.boards;
+    const town = JSON.parse(readFileSync(join(ROOT, 'assets/sprites/town.json'), 'utf8'));
+    const shop = await launch({ lang, home: freshHome({ 'settings.json': onboarded(lang) }), speed: SPEED, clock: '2027-04-12T10:00' });
+    const { page } = shop;
+    const note = () => page.locator('.street-note').innerText().catch(() => '');
+    const day = (holiday) => page.evaluate((h) => { const s = window.lamplightDebug.scene; s.setSeason('spring'); s.setWeather('clear', h, false); s.setPeriod('day', true); }, holiday);
+    const read = async (b) => {
+      check(await page.evaluate((x) => window.lamplightDebug.street.touchBoard(x), b), `nothing to click for the ${b} board`);
+      await sleep(250);
+      return note();
+    };
+    const said = (b, line) => B.say[b].replace('{line}', line);
+    const literal = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    try {
+      await holdYear(page);
+      await sleep(2500);
+      await day(null);
+      await page.locator(`.toolbar button.tool-btn[aria-label="${L.ui.toolbar.street}"]`).click();
+      await sleep(800);
+      await page.evaluate((sx) => { window.lamplightDebug.street.cameras.main.scrollX = sx; }, town.width + 220);
+      await sleep(600);
+      const drawn = await page.evaluate(() => window.lamplightDebug.street.children.list.filter((o) => o.texture?.key === 'river-boards' && o.visible).length);
+      check(drawn === 2, `boards drawn: ${drawn}`);
+
+      // A real click where the flower shop's board is drawn.
+      const box = await page.locator('#game canvas').boundingBox();
+      const scroll = await page.evaluate(() => window.lamplightDebug.street.cameras.main.scrollX);
+      const scale = box.width / 320;
+      await page.mouse.click(box.x + (town.width + 268 + 7 - scroll) * scale, box.y + (112 + 9) * scale);
+      await sleep(300);
+      const flowers = await note();
+      const fresh = new RegExp(`^${literal(said('flowershop', B.flowershop.fresh)).replace('\\{flowers\\}', '.+')}$`);
+      check(fresh.test(flowers) || flowers === said('flowershop', B.flowershop.none), `the flower shop's board: ${flowers}`);
+      check(await read('flowershop') === flowers, `a second look: ${await note()}`);
+      check(await read('bookshop') === said('bookshop', B.bookshop.none), `the bookshop's board: ${await note()}`);
+      await shop.shot(join(out, 'boards.png'));
+
+      await day('christmas');
+      await sleep(600);
+      check(await read('flowershop') === said('flowershop', B.flowershop.holiday.christmas), `Christmas at the flower shop: ${await note()}`);
+      check(await read('bookshop') === said('bookshop', B.bookshop.holiday.christmas), `Christmas at the bookshop: ${await note()}`);
+    } finally { await shop.close(); }
+  },
+
+  /**
+   * Feeding the ducks (plan-2.0.md J35). In the bakery the first time today Auntie Olive hands over a bag of crusts, and
+   * the corner says five handfuls. On the river street a click on the water scatters one: two ducks come in the rain,
+   * four on a fine day, round the crumbs. The last handful says come back tomorrow, then the bag is empty, and back in
+   * the bakery the same day there is no second bag.
+   */
+  async ducks(lang, out) {
+    const L = locale(lang);
+    const D = L.ui.ducks;
+    const town = JSON.parse(readFileSync(join(ROOT, 'assets/sprites/town.json'), 'utf8'));
+    const shop = await launch({ lang, home: freshHome({ 'settings.json': onboarded(lang) }), speed: SPEED, clock: '2027-04-12T10:00' });
+    const { page } = shop;
+    const state = () => page.evaluate(() => window.lamplightDebug.ducks.state());
+    const room = () => page.evaluate(() => window.lamplightDebug.scene.room);
+    const sky = (k) => page.evaluate((w) => { const s = window.lamplightDebug.scene; s.setSeason('spring'); s.setWeather(w, null, false); s.setPeriod('day', true); }, k);
+    const note = () => page.locator('.street-note').innerText().catch(() => '');
+    const bag = (left) => D.bag.replace('{left}', String(left));
+    const go = async (where) => {
+      await page.evaluate((w) => window.lamplightDebug.street.onFront(w, true), where);
+      for (const end = Date.now() + 15_000; Date.now() < end && (await room().catch(() => null)) !== where; await sleep(300));
+      check(await room() === where, `did not go into the ${where}: ${await room()}`);
+    };
+    // Where the crumbs fall: the middle of the river's click box, in the river street's own picture.
+    const AT = 112 + 672 / 2;
+    const scatter = async () => {
+      check(await page.evaluate(() => window.lamplightDebug.street.touchThing('river')), 'nothing to click on the river');
+      await sleep(250);
+      return note();
+    };
+    const ducksAt = async () => {
+      await sleep(3200);
+      const river = (await state()).river;
+      return { crumbs: river.things.filter((t) => t.kind === 'crumbs'), ducks: river.things.filter((t) => t.kind === 'duck') };
+    };
+    try {
+      await holdYear(page);
+      await sleep(2500);
+      await page.evaluate(() => { const s = window.lamplightDebug.scene; s.setSeason('spring'); s.setWeather('clear', null, false); s.setPeriod('day', true); });
+      check((await state()).chip === null, `a bag before the bakery: ${JSON.stringify(await state())}`);
+
+      await go('bakery');
+      const gives = Object.values(D.give).flat();
+      const said = await page.waitForFunction((g) => g.includes(window.lamplightDebug.scene.speech.get('guiyi')?.text), gives, { timeout: 8000, polling: 100 }).then(() => true, () => false);
+      check(said, `Auntie Olive said: ${await page.evaluate(() => window.lamplightDebug.scene.speech.get('guiyi')?.text ?? null)}`);
+      await sleep(600);
+      check((await state()).chip === bag(5), `the bag: ${JSON.stringify(await state())}`);
+      check((await state()).bag?.left === 5, `the bag kept: ${JSON.stringify(await state())}`);
+      await shop.shot(join(out, 'ducks-bakery.png'));
+
+      await page.locator(`.toolbar button.tool-btn[aria-label="${L.ui.toolbar.street}"]`).click();
+      await sleep(800);
+      await page.evaluate((sx) => { window.lamplightDebug.street.cameras.main.scrollX = sx; }, town.width + 300);
+      await sleep(600);
+
+      // In the rain two come.
+      await sky('rain');
+      await sleep(600);
+      check(await scatter() === D.scatter.rain, `the rain's word: ${await note()}`);
+      let seen = await ducksAt();
+      check(seen.crumbs.length === 1 && seen.crumbs[0].x === AT, `the crumbs in the rain: ${JSON.stringify(seen)}`);
+      check(seen.ducks.length === 2 && seen.ducks.every((d) => Math.abs(d.x - AT) <= 12), `two ducks at the crumbs: ${JSON.stringify(seen)}`);
+      check((await state()).chip === bag(4), `four left: ${(await state()).chip}`);
+      await sleep(7500);
+
+      // On a fine day four, all round the crumbs.
+      await sky('clear');
+      await sleep(600);
+      check(D.scatter.plain.includes(await scatter()), `a fine day's word: ${await note()}`);
+      seen = await ducksAt();
+      check(seen.ducks.length === 4 && seen.ducks.every((d) => Math.abs(d.x - AT) <= 12), `four ducks at the crumbs: ${JSON.stringify(seen)}`);
+      await shop.shot(join(out, 'ducks-river.png'));
+
+      // Down to the last handful, then an empty bag.
+      await scatter();
+      await scatter();
+      check(await scatter() === D.last, `the last handful: ${await note()}`);
+      check((await state()).chip === null, `the bag still shows: ${(await state()).chip}`);
+      await sleep(3200);
+      check(await scatter() === D.empty, `an empty bag: ${await note()}`);
+
+      // No second bag the same day.
+      await go('bakery');
+      await sleep(3000);
+      check((await state()).bag?.left === 0 && (await state()).chip === null, `a second bag: ${JSON.stringify(await state())}`);
+    } finally { await shop.close(); }
+  },
+
+  /**
+   * The things in the first street's shops (plan-2.0.md J34). In each of the five, the shop's own names are on the
+   * hotspots and nothing of the home shop's; the shelf says spring's line, the table and the thing in the corner say
+   * their first plain lines and shake, the clock tells the time, and in the rain the window says so. The lamp is still
+   * a switch.
+   */
+  async oldthings(lang, out) {
+    const L = locale(lang);
+    const S = L.ui.shopthings;
+    const shop = await launch({ lang, home: freshHome({ 'settings.json': onboarded(lang) }), speed: SPEED, clock: '2027-03-10T10:00' });
+    const { page } = shop;
+    const room = () => page.evaluate(() => window.lamplightDebug.scene.room);
+    const go = async (where) => {
+      await page.evaluate((w) => window.lamplightDebug.street.onFront(w, true), where);
+      for (const end = Date.now() + 15_000; Date.now() < end && (await room().catch(() => null)) !== where; await sleep(300));
+      check(await room() === where, `did not go into the ${where}: ${await room()}`);
+      await page.evaluate(() => { const s = window.lamplightDebug.scene; s.setSeason('spring'); s.setWeather('clear', null, false); s.setPeriod('day', true); });
+      await sleep(1500);
+    };
+    const literal = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    // What the keeper is saying, read off the scene: a bubble can be hidden for a moment where two would overlap.
+    const keeper = { print: 'aqian', studio: 'xiaozhe', workshop: 'xiaoding', bakery: 'guiyi', post: 'axin' };
+    let who = 'aqian';
+    const heard = (line) => page.waitForFunction(([w, src]) => new RegExp(src).test(window.lamplightDebug.scene.speech.get(w)?.text ?? ''), [who, line instanceof RegExp ? line.source : `^${literal(line)}$`], { timeout: 8000, polling: 100 })
+      .then(() => true, async () => { console.log(`  ${who} says: ${JSON.stringify(await page.evaluate((w) => { const s = window.lamplightDebug.scene; const a = s.actors.get(w); return { text: s.speech.get(w)?.text ?? null, at: s.anchorOf(w), outside: a?.outside, garden: a?.inGarden, room: s.room }; }, who))}`); return false; });
+    const labels = () => page.evaluate(() => [...document.querySelectorAll('button.hotspot:not([hidden])')].map((b) => b.getAttribute('aria-label')));
+    try {
+      await holdYear(page);
+      await sleep(2500);
+      for (const shopId of ['print', 'studio', 'workshop', 'bakery', 'post']) {
+        await go(shopId);
+        who = keeper[shopId];
+        const T = S[shopId];
+        const names = L.sceneText[shopId].ui.objects.names;
+        const here = await labels();
+        for (const n of [names.shelf, names.table, names.workbench]) check(here.includes(n), `${shopId}: no hotspot "${n}" in ${JSON.stringify(here)}`);
+        check(!here.some((n) => /老石|Flint|沙发|Sofa/.test(n ?? '')), `${shopId}: the home shop's names: ${JSON.stringify(here)}`);
+        await shop.hotspot(names.shelf);
+        check(await heard(T.shelf.spring ?? T.shelf.plain[0]), `${shopId}: the shelf did not say: ${T.shelf.spring ?? T.shelf.plain[0]}`);
+        await shop.hotspot(names.table);
+        check(await heard(T.table.spring ?? T.table.plain[0]), `${shopId}: the table did not say: ${T.table.spring ?? T.table.plain[0]}`);
+        await shop.hotspot(names.workbench);
+        check(await heard(T.corner.spring ?? T.corner.plain[0]), `${shopId}: the corner did not say: ${T.corner.spring ?? T.corner.plain[0]}`);
+        await shop.hotspot(L.ui.objects.names.clock);
+        check(await heard(new RegExp(literal(T.clock.plain[0]).replace('\\{time\\}', '\\d{1,2}:\\d{2}'))), `${shopId}: the clock did not tell the time`);
+        if (T.window.rain) {
+          await page.evaluate(() => window.lamplightDebug.scene.setWeather('rain', null, false));
+          await sleep(800);
+          await shop.hotspot(L.ui.objects.names.window);
+          check(await heard(T.window.rain), `${shopId}: the window in the rain did not say: ${T.window.rain}`);
+        }
+        await shop.shot(join(out, `oldthings-${shopId}.png`));
+      }
+    } finally { await shop.close(); }
+  },
+
+  /**
+   * The things in the river shops (plan-2.0.md J26), on a spring morning. In the flower shop the wreath, the work table
+   * and the flower stand answer through Fern, the stand without opening the town's record any more; a real click on the
+   * buckets gives spring's line first; rain changes what the window says. In the bookshop a real click on the globe
+   * turns it and Uncle Page speaks, the clock tells the time, and the tall bookcase still opens its catalogue.
+   */
+  async shopthings(lang, out) {
+    const L = locale(lang);
+    const S = L.ui.shopthings;
+    const names = (room) => L.sceneText[room].ui.objects.names;
+    const shop = await launch({ lang, home: freshHome({ 'settings.json': onboarded(lang) }), speed: SPEED, clock: '2027-03-10T10:00' });
+    const { page } = shop;
+    const room = () => page.evaluate(() => window.lamplightDebug.scene.room);
+    const go = async (where) => {
+      await page.evaluate((w) => window.lamplightDebug.street.onFront(w, true), where);
+      for (const end = Date.now() + 15_000; Date.now() < end && (await room().catch(() => null)) !== where; await sleep(300));
+      check(await room() === where, `did not go into the ${where}: ${await room()}`);
+      await page.evaluate(() => { const s = window.lamplightDebug.scene; s.setSeason('spring'); s.setWeather('clear', null, false); s.setPeriod('day', true); });
+      await sleep(1500);
+    };
+    // A bubble saying `line` (a pattern when it has the time in it) shows within a few seconds.
+    const literal = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const heard = (line) => page.waitForFunction((src) => {
+      const re = new RegExp(src);
+      return [...document.querySelectorAll('.label.bubble')].some((e) => getComputedStyle(e).visibility !== 'hidden' && re.test(e.textContent));
+    }, line instanceof RegExp ? line.source : literal(line), { timeout: 8000 }).then(() => true, () => false);
+    // A real click at a spot in the room (320x180).
+    const clickAt = async (x, y) => {
+      const box = await page.locator('#game canvas').boundingBox();
+      await page.mouse.click(box.x + x * (box.width / 320), box.y + y * (box.height / 180));
+      await sleep(300);
+    };
+    try {
+      await holdYear(page);
+      await sleep(2500);
+      await go('flowershop');
+      const F = S.flowershop;
+      await shop.hotspot(names('flowershop').wreath);
+      check(await heard(F.wreath.plain[0]), `the wreath did not say: ${F.wreath.plain[0]}`);
+      await shop.hotspot(names('flowershop').table);
+      check(await heard(F.worktable.plain[0]), `the work table did not say: ${F.worktable.plain[0]}`);
+      await shop.hotspot(names('flowershop').shelf);
+      check(await heard(F.stand.spring), `the stand did not say spring's line: ${F.stand.spring}`);
+      check(!(await page.locator('.chronicle-card').count()), 'the flower stand opened the town\'s record');
+      await clickAt(149, 146);
+      check(await heard(F.buckets.spring), `the buckets did not say spring's line: ${F.buckets.spring}`);
+      await page.evaluate(() => window.lamplightDebug.scene.setWeather('rain', null, false));
+      await sleep(800);
+      await shop.hotspot(L.ui.objects.names.window);
+      check(await heard(F.window.rain), `the window in the rain did not say: ${F.window.rain}`);
+      await shop.shot(join(out, 'shopthings-flowershop.png'));
+
+      await go('bookshop');
+      const B = S.bookshop;
+      await clickAt(176, 150);
+      check(await heard(B.globe.plain[0]), `the globe did not say: ${B.globe.plain[0]}`);
+      check(await page.evaluate(() => window.lamplightDebug.scene.globe.anims.isPlaying), 'the globe did not turn');
+      await sleep(200);
+      await shop.shot(join(out, 'shopthings-globe.png'));
+      await shop.hotspot(L.ui.objects.names.clock);
+      check(await heard(new RegExp(literal(B.clock.plain[0]).replace('\\{time\\}', '\\d{1,2}:\\d{2}'))), `the clock did not tell the time: ${B.clock.plain[0]}`);
+      await shop.hotspot(names('bookshop').table);
+      check(await heard(B.readingtable.plain[0]), `the reading table did not say: ${B.readingtable.plain[0]}`);
+      await shop.hotspot(names('bookshop').shelf);
+      await page.locator('.catalogue-card').waitFor({ timeout: 5000 });
+      await shop.shot(join(out, 'shopthings-bookshop.png'));
+    } finally { await shop.close(); }
+  },
+
+  /**
+   * The river shops' animals (plan-2.0.md J27). In the flower shop on a summer's day there is no Burr; at dusk Burr
+   * walks in from the shop door to the saucer and eats, curls up when clicked, and in winter walks back out. In the
+   * bookshop Folio is tucked in at rest, walks the floor, pulls its head in when clicked, and in winter sleeps in the box.
+   */
+  async riverpets(lang, out) {
+    const L = locale(lang);
+    const petLabel = (id) => L.ui.access.hotspotPet.replace('{name}', L.animals[id]);
+    const shop = await launch({ lang, home: freshHome({ 'settings.json': onboarded(lang) }), speed: SPEED, clock: '2027-07-10T10:00' });
+    const { page } = shop;
+    const room = () => page.evaluate(() => window.lamplightDebug.scene.room);
+    const pet = () => page.evaluate(() => window.lamplightDebug.scene.pet?.state() ?? null);
+    const set = (season, period) => page.evaluate(([s, p]) => { const sc = window.lamplightDebug.scene; sc.setSeason(s); sc.setPeriod(p, true); }, [season, period]);
+    const go = async (where) => {
+      await page.evaluate((w) => window.lamplightDebug.street.onFront(w, true), where);
+      for (const end = Date.now() + 15_000; Date.now() < end && (await room().catch(() => null)) !== where; await sleep(300));
+      check(await room() === where, `did not go into the ${where}: ${await room()}`);
+      await page.evaluate(() => window.lamplightDebug.scene.setWeather('clear', null, false));
+      await set('summer', 'day');
+      await sleep(1200);
+      // Opened at night by the game's own clock, Burr may still be on the way out.
+      for (const end = Date.now() + 7000; Date.now() < end && (await pet())?.walking; await sleep(300));
+    };
+    try {
+      await holdYear(page);
+      await sleep(2500);
+
+      await go('flowershop');
+      let p = await pet();
+      check(p?.pet === 'burr' && !p.shown, `Burr is in the flower shop by day: ${JSON.stringify(p)}`);
+      await set('summer', 'dusk');
+      await sleep(600);
+      p = await pet();
+      check(p.shown && p.walking && p.y > 175, `Burr did not come in from the door at dusk: ${JSON.stringify(p)}`);
+      await shop.shot(join(out, 'riverpets-burr-coming.png'));
+      await sleep(5200);
+      p = await pet();
+      check(!p.walking && p.anim.endsWith('-eat') && Math.abs(p.x - 114) < 1, `Burr is not at the saucer: ${JSON.stringify(p)}`);
+      await shop.hotspot(petLabel('burr'));
+      p = await pet();
+      check(p.anim.endsWith('-curl'), `Burr did not curl up: ${JSON.stringify(p)}`);
+      await sleep(300);
+      await shop.shot(join(out, 'riverpets-burr-ball.png'));
+      await sleep(1600);
+      check((await pet()).anim.endsWith('-eat'), 'Burr did not go back to the saucer');
+      await set('winter', 'dusk');
+      await sleep(5800);
+      p = await pet();
+      check(!p.shown && p.pose === 'away', `Burr stayed in for winter: ${JSON.stringify(p)}`);
+
+      await go('bookshop');
+      p = await pet();
+      check(p?.pet === 'folio' && p.pose === 'stroll' && p.anim.endsWith('-tucked'), `Folio at rest: ${JSON.stringify(p)}`);
+      const x0 = p.x;
+      await page.evaluate(() => window.lamplightDebug.scene.pet.strollOn());
+      await sleep(3000);
+      p = await pet();
+      check(p.walking && p.anim.endsWith('-walk') && p.x > x0 && p.flipped, `Folio did not walk off to the right: ${JSON.stringify(p)}`);
+      await shop.shot(join(out, 'riverpets-folio-walk.png'));
+      await shop.hotspot(petLabel('folio'));
+      p = await pet();
+      check(!p.walking && p.anim.endsWith('-peek'), `Folio did not stop and pull in its head: ${JSON.stringify(p)}`);
+      await set('summer', 'night');
+      await sleep(2200);
+      p = await pet();
+      check(p.pose === 'tucked' && !p.walking, `Folio is not tucked in at night: ${JSON.stringify(p)}`);
+      await set('winter', 'day');
+      await sleep(600);
+      p = await pet();
+      check(p.pose === 'hibernate' && p.anim.endsWith('-box') && p.x === 66, `Folio is not asleep in the box: ${JSON.stringify(p)}`);
+      await shop.shot(join(out, 'riverpets-folio-box.png'));
+    } finally { await shop.close(); }
+  },
+
+  /**
+   * A bunch of your own (plan-2.0.md J28). On today's flowers card in the flower shop, make up a bunch: two kinds from
+   * the stand in the clay jug. Fern wraps it, it is written down, and the card shows it now instead of another. At home
+   * it stands on the big table; clicked, someone there says what is in it. A month on it is gone.
+   */
+  async bouquet(lang, out) {
+    const L = locale(lang);
+    const F = L.ui.flowers;
+    const B = L.ui.bouquet;
+    const home = freshHome({
+      'settings.json': onboarded(lang),
+      'memory.json': JSON.stringify({
+        commissions: [], stuckNotes: [],
+        shop: { done: 6, told: ['town-move'], grown: [], met: [], town: { shops: { flowershop: { done: 2, grown: [] } }, street: [], stories: {} } },
+      }),
+    });
+    const shop = await launch({ lang, home, speed: SPEED, clock: '2027-05-03T10:00' });
+    const { page } = shop;
+    const room = () => page.evaluate(() => window.lamplightDebug.scene.room);
+    const held = () => page.evaluate(() => window.lamplightDebug.bouquet.state());
+    const go = async (where) => {
+      await page.evaluate((w) => window.lamplightDebug.street.onFront(w, true), where);
+      for (const end = Date.now() + 20_000; Date.now() < end && (await room().catch(() => null)) !== where; await sleep(300));
+      check(await room() === where, `did not go into the ${where}: ${await room()}`);
+      await page.evaluate(() => { window.lamplightDebug.scene.setWeather('clear', null, false); window.lamplightDebug.scene.setPeriod('day', true); });
+      await sleep(1500);
+    };
+    const openCard = async () => {
+      await shop.hotspot(F.label);
+      await page.locator('.flowers-card').waitFor({ timeout: 5000 });
+      await page.locator('.bouquet-open').click();
+      await page.locator('.bouquet-card').waitFor({ timeout: 5000 });
+      return page.locator('.bouquet-card');
+    };
+    try {
+      await holdYear(page);
+      await sleep(2500);
+      await go('flowershop');
+
+      let card = await openCard();
+      const chips = card.locator('.bouquet-flower');
+      const n = await chips.count();
+      check(n >= 2 && n <= 6, `flowers to pick from: ${n}`);
+      check(await card.locator('.bouquet-take').isDisabled(), 'can take a bunch with nothing in it');
+      if (n >= 4) {
+        for (const i of [0, 1, 2, 3]) await chips.nth(i).click();
+        check((await card.locator('.bouquet-note').innerText()).includes(B.full), 'a fourth kind went in');
+        await chips.nth(2).click();
+      } else await chips.nth(0).click(), await chips.nth(1).click();
+      check(await card.locator('.bouquet-flower[aria-pressed="true"]').count() === 2, 'two kinds are not picked');
+      await card.locator('.bouquet-vase[data-vase="jug"]').click();
+      check(await card.locator('.bouquet-preview .bouquet-piece').count() === 3, `the preview: ${await card.locator('.bouquet-preview').innerHTML()}`);
+      check(await card.locator('.bouquet-preview [data-frame="vase-jug"]').count() === 1, 'the preview is not in the jug');
+      const picked = await card.locator('.bouquet-flower[aria-pressed="true"]').evaluateAll((els) => els.map((e) => e.dataset.flower));
+      await shop.shot(join(out, 'bouquet-card.png'));
+      await card.locator('.bouquet-take').click();
+      await card.waitFor({ state: 'detached', timeout: 5000 });
+      const wrapped = await page.waitForFunction((line) => window.lamplightDebug.scene.isSaying('fangjie', line), B.said, { timeout: 8000, polling: 200 }).then(() => true, () => false);
+      check(wrapped, `Fern did not say: ${B.said}`);
+      const kept = JSON.parse(readFileSync(join(home.data, 'memory.json'), 'utf8')).shop.town.bouquet;
+      check(kept?.day === '2027-05-03' && kept.vase === 'jug' && JSON.stringify(kept.stems.map((s) => s.flower)) === JSON.stringify(picked), `the bouquet was not written down: ${JSON.stringify(kept)}`);
+      await shop.shot(join(out, 'bouquet-wrapped.png'));
+
+      // One a day: the card shows today's.
+      card = await openCard();
+      // Since J32 the flowers can still be picked to send to a neighbour, but not to take home again.
+      check((await card.innerText()).includes(B.already) && await card.locator('.bouquet-picture .bouquet-piece').count() >= 3 && await card.locator('.bouquet-take').count() === 0, `the card after: ${await card.innerText()}`);
+      await page.keyboard.press('Escape');
+
+      // At home, on the big table.
+      await go('cafe');
+      let h = await held();
+      check(h.table?.shown && JSON.stringify(h.table.frames) === JSON.stringify([...picked.map((f) => `sprig-${f}-open`), 'vase-jug']), `the table: ${JSON.stringify(h)}`);
+      await shop.shot(join(out, 'bouquet-home.png'));
+      const list = new Intl.ListFormat(lang, { style: 'long', type: 'conjunction' }).format(picked.map((f) => F.names[f].toLowerCase()));
+      const line = B.home.fresh.replace('{flowers}', list.charAt(0).toUpperCase() + list.slice(1));
+      await shop.hotspot(B.label);
+      const told = await page.waitForFunction((t) => ['adeng', 'xiaoju', 'laoshi', 'qingdai', 'xiaodou'].some((w) => window.lamplightDebug.scene.isSaying(w, t)), line, { timeout: 8000, polling: 200 }).then(() => true, () => false);
+      check(told, `nobody said: ${line}`);
+      await shop.shot(join(out, 'bouquet-told.png'));
+
+      // A month on, every stem is over and it is gone.
+      await page.evaluate(() => window.lamplightDebug.year.clock('2027-06-03T10:00'));
+      await page.evaluate(() => window.lamplightDebug.books.sync());
+      h = await held();
+      const labels = () => page.evaluate(() => [...document.querySelectorAll('button.hotspot:not([hidden])')].map((b) => b.getAttribute('aria-label')));
+      for (const end = Date.now() + 3000; Date.now() < end && (await labels()).includes(B.label); await sleep(200));
+      check(h.table && !h.table.shown && !(await labels()).includes(B.label), `still on the table: ${JSON.stringify(h)} ${JSON.stringify(await labels())}`);
+    } finally { await shop.close(); }
+  },
+
+  /**
+   * Sending a bouquet (plan-2.0.md J32). Made up on the flower card and sent to Auntie Gui: Fern says she will take it,
+   * it is written down, and the card will not send a second today. A moment later Fern is on the street with the bunch
+   * in her arms, walking towards the bakery; once she is there it stands on the bakery's counter. Walking in, Auntie Gui
+   * says thank you, the once, and clicked, says how it is doing; the post office has none. A month on it is gone.
+   */
+  async gift(lang, out) {
+    const L = locale(lang);
+    const F = L.ui.flowers;
+    const G = L.ui.gift;
+    const home = freshHome({
+      'settings.json': onboarded(lang),
+      'memory.json': JSON.stringify({
+        commissions: [], stuckNotes: [],
+        shop: { done: 6, told: ['town-move'], grown: [], met: [], town: { shops: { flowershop: { done: 2, grown: [] } }, street: [], stories: {} } },
+      }),
+    });
+    const shop = await launch({ lang, home, speed: SPEED, clock: '2027-05-03T10:00' });
+    const { page } = shop;
+    const room = () => page.evaluate(() => window.lamplightDebug.scene.room);
+    const gifts = () => page.evaluate(() => window.lamplightDebug.gift.state());
+    const kept = () => JSON.parse(readFileSync(join(home.data, 'memory.json'), 'utf8')).shop.town.gifts;
+    const saying = (who, line, ms = 8000) => page.waitForFunction(([w, t]) => window.lamplightDebug.scene.isSaying(w, t), [who, line], { timeout: ms, polling: 200 }).then(() => true, () => false);
+    const go = async (where) => {
+      await page.evaluate((w) => window.lamplightDebug.street.onFront(w, true), where);
+      for (const end = Date.now() + 20_000; Date.now() < end && (await room().catch(() => null)) !== where; await sleep(300));
+      check(await room() === where, `did not go into the ${where}: ${await room()}`);
+      await page.evaluate(() => { window.lamplightDebug.scene.setWeather('clear', null, false); window.lamplightDebug.scene.setPeriod('day', true); });
+    };
+    const openCard = async () => {
+      await shop.hotspot(F.label);
+      await page.locator('.flowers-card').waitFor({ timeout: 5000 });
+      await page.locator('.bouquet-open').click();
+      await page.locator('.bouquet-card').waitFor({ timeout: 5000 });
+      return page.locator('.bouquet-card');
+    };
+    try {
+      await holdYear(page);
+      await sleep(2500);
+      await go('flowershop');
+      await sleep(1500);
+
+      let card = await openCard();
+      const sends = card.locator('.gift-send');
+      check(await sends.count() === 3 && (await sends.allInnerTexts()).join('|') === [G.to.baker, G.to.postman, G.to.bookseller].join('|'), `the send buttons: ${await sends.allInnerTexts()}`);
+      check(await sends.first().isDisabled(), 'can send a bunch with nothing in it');
+      const chips = card.locator('.bouquet-flower');
+      await chips.nth(0).click();
+      await chips.nth(1).click();
+      await card.locator('.bouquet-vase[data-vase="pot"]').click();
+      const picked = await card.locator('.bouquet-flower[aria-pressed="true"]').evaluateAll((els) => els.map((e) => e.dataset.flower));
+      await shop.shot(join(out, 'gift-card.png'));
+      await card.locator('.gift-send[data-to="baker"]').click();
+      await card.waitFor({ state: 'detached', timeout: 5000 });
+      check(await saying('fangjie', G.said), `Fern did not say: ${G.said}`);
+      let k = kept();
+      check(k?.length === 1 && k[0].to === 'baker' && k[0].day === '2027-05-03' && k[0].vase === 'pot' && JSON.stringify(k[0].stems.map((s) => s.flower)) === JSON.stringify(picked) && typeof k[0].sent === 'number', `not written down: ${JSON.stringify(k)}`);
+
+      // One a day: the card will not send another, but a bunch can still go home.
+      card = await openCard();
+      check(await card.locator('.gift-send:not([disabled])').count() === 0 && (await card.locator('.gift-note').innerText()).includes(G.already) && await card.locator('.bouquet-take').count() === 1, `the card after: ${await card.innerText()}`);
+      await page.keyboard.press('Escape');
+
+      // Fern on the street, the bunch in her arms, on her way to the bakery.
+      await page.locator(`.toolbar button.tool-btn[aria-label="${L.ui.toolbar.street}"]`).click();
+      let s;
+      for (const end = Date.now() + 15_000; Date.now() < end && !(s = await gifts()).walk; await sleep(200));
+      check(s.walk?.to === 'baker' && s.walk.carrying && s.walk.dir === -1, `Fern is not on her way: ${JSON.stringify(s.walk)}`);
+      await page.evaluate(() => window.lamplightDebug.scene.setPeriod('day', true));
+      await sleep(4000);
+      s = await gifts();
+      await page.evaluate((x) => { window.lamplightDebug.street.cameras.main.scrollX = Math.round(x - 160); }, s.walk.x);
+      await sleep(400);
+      check((await page.evaluate(() => window.lamplightDebug.street.strolling?.who)) === 'florist', 'Fern is not the one walking');
+      await shop.shot(join(out, 'gift-carried.png'));
+
+      // There, she walks back with her hands empty, and it is on the bakery's counter.
+      for (const end = Date.now() + 40_000; Date.now() < end && (s = await gifts()).walk?.carrying; await sleep(500));
+      check(s.walk && !s.walk.carrying && s.walk.dir === 1, `not walking back: ${JSON.stringify(s.walk)}`);
+      await page.evaluate((x) => { window.lamplightDebug.street.cameras.main.scrollX = Math.round(x - 160); }, s.walk.x);
+      await sleep(400);
+      await shop.shot(join(out, 'gift-back.png'));
+
+      // Auntie Gui says thank you on walking in, the once, and says how it is doing.
+      await go('bakery');
+      s = await gifts();
+      check(s.counters.baker?.shown && JSON.stringify(s.counters.baker.frames) === JSON.stringify([...picked.map((f) => `sprig-${f}-open`), 'vase-pot']), `not on the counter: ${JSON.stringify(s)}`);
+      check(await saying('guiyi', G.thanks.baker), `no thank you: ${G.thanks.baker}`);
+      for (const end = Date.now() + 3000; Date.now() < end && !kept()[0].thanked; await sleep(200));
+      check(kept()[0].thanked === true, 'the thank you was not written down');
+      await sleep(2500);
+      await shop.shot(join(out, 'gift-counter.png'));
+      const list = new Intl.ListFormat(lang, { style: 'long', type: 'conjunction' }).format(picked.map((f) => F.names[f].toLowerCase()));
+      const line = G.look.baker.fresh.replace('{flowers}', list.charAt(0).toUpperCase() + list.slice(1));
+      await shop.hotspot(G.label);
+      check(await saying('guiyi', line), `Auntie Gui did not say: ${line}`);
+      await shop.shot(join(out, 'gift-told.png'));
+
+      // The post office has none; back in the bakery, no second thank you.
+      await go('post');
+      await sleep(1500);
+      s = await gifts();
+      check(!s.counters.postman?.shown, `flowers at the post office: ${JSON.stringify(s.counters.postman)}`);
+      await go('bakery');
+      check(!(await saying('guiyi', G.thanks.baker, 3000)), 'thanked twice');
+
+      // A month on every stem is over and it is gone.
+      await page.evaluate(() => window.lamplightDebug.year.clock('2027-06-03T10:00'));
+      await page.evaluate(() => window.lamplightDebug.books.sync());
+      for (const end = Date.now() + 3000; Date.now() < end && (await gifts()).counters.baker?.shown; await sleep(200));
+      check(!(await gifts()).counters.baker?.shown, 'still on the counter a month on');
+    } finally { await shop.close(); }
+  },
+
+  /**
+   * Neighbours in the river street's shops (plan-2.0.md J33). Two book lists made: a neighbour comes into the bookshop,
+   * has a word with Uncle Page, who names the book, and buys it; it is written down, its cubby has a gap, and the
+   * catalogue says who bought it and has no way to borrow it. With no lists made, whoever comes only browses. In the
+   * flower shop, with the day's three bunches sold, an old neighbour who has not bought today drops in on Fern.
+   */
+  async rivervisits(lang, out) {
+    const L = locale(lang);
+    const B = L.ui.books;
+    const book = parseYaml(readFileSync(join(ROOT, lang === 'en' ? 'lines/en/book-buyers.yaml' : 'lines/book-buyers.yaml'), 'utf8'));
+    const visits = parseYaml(readFileSync(join(ROOT, lang === 'en' ? 'lines/en/river-visits.yaml' : 'lines/river-visits.yaml'), 'utf8'));
+    const BUYERS = ['granny', 'student', 'mechanic', 'baker', 'postman', 'florist'];
+    const lists = [['历史书单', 'History list', '想读点历史方面的书'], ['自然书单', 'Nature list', 'books about birds and insects']];
+    const memory = (withLists, flowers) => JSON.stringify({
+      commissions: withLists ? lists.map(([zh, en, want], i) => ({ id: `c${1772000000000 + i * 86400000}`, title: lang === 'en' ? en : zh, date: `2027-03-0${i + 1}`, result: 'done', choices: {}, folder: 'C:/nowhere', form: { want, template: 'booklist' } })) : [],
+      stuckNotes: [], greeted: 'c1',
+      shop: { done: 6, told: ['town-move'], grown: [], met: [], town: { shops: { bookshop: { done: 2, grown: [] } }, street: [], stories: {}, ...(flowers ? { flowers } : {}) } },
+    });
+    const open = async (memoryJson) => {
+      const home = freshHome({ 'settings.json': onboarded(lang), 'memory.json': memoryJson });
+      const shop = await launch({ lang, home, speed: SPEED, clock: '2027-03-10T11:00' });
+      const { page } = shop;
+      await holdYear(page);
+      await sleep(2500);
+      return { shop, page, home, kept: () => JSON.parse(readFileSync(join(home.data, 'memory.json'), 'utf8')).shop.town };
+    };
+    const go = async (page, where) => {
+      await page.evaluate((w) => window.lamplightDebug.street.onFront(w, true), where);
+      for (const end = Date.now() + 15_000; Date.now() < end && (await page.evaluate(() => window.lamplightDebug.scene.room).catch(() => null)) !== where; await sleep(300));
+      check(await page.evaluate(() => window.lamplightDebug.scene.room) === where, `did not go into the ${where}`);
+      await page.evaluate(() => { window.lamplightDebug.scene.setWeather('clear', null, false); window.lamplightDebug.scene.setPeriod('day', true); });
+      await sleep(1500);
+    };
+    // The keepers speak in bubbles of their own; a guest's words are the guest's.
+    const said = (page, who, texts, ms = 45_000) => page.waitForFunction(([w, ts]) => ts.some((t) => (['jianbo', 'fangjie'].includes(w) ? window.lamplightDebug.scene.isSaying(w, t) : window.lamplightDebug.scene.guestSaying() === t)), [who, texts], { timeout: ms, polling: 200 }).then(() => true, () => false);
+
+    // A book bought.
+    let s = await open(memory(true));
+    try {
+      await go(s.page, 'bookshop');
+      const before = (await s.page.evaluate(() => window.lamplightDebug.books.look())).shelf;
+      // The two lists' cubbies and last Wednesday's collected one (J37).
+      check(JSON.stringify(before) === '[4,4,4]', `the shelf before: ${JSON.stringify(before)}`);
+      await s.page.evaluate(() => window.lamplightDebug.books.visitNow());
+      let guest = null;
+      for (const end = Date.now() + 30_000; Date.now() < end && !(guest = await s.page.evaluate(() => window.lamplightDebug.scene.guestId())); await sleep(300));
+      check(BUYERS.includes(guest), `nobody came into the bookshop: ${guest}`);
+      const coming = await s.page.evaluate(() => window.lamplightDebug.books.visiting());
+      check(coming?.who === guest && typeof coming.book === 'string', `the visit: ${JSON.stringify(coming)}`);
+      const title = L.ui.books.titles[coming.book].title;
+      const theirs = book.filter((c) => c.guest === guest);
+      check(await said(s.page, guest, theirs.map((c) => Object.values(c.turns[0])[0])), `${guest} did not ask for a book`);
+      check(await said(s.page, 'jianbo', theirs.map((c) => Object.values(c.turns.at(-1))[0].replace('{book}', title)), 15_000), `Uncle Page did not name ${title}`);
+      await sleep(1200);
+      await s.shop.shot(join(out, 'rivervisits-book.png'));
+      for (const end = Date.now() + 30_000; Date.now() < end && !(s.kept().bookSales?.length); await sleep(400));
+      const sale = s.kept().bookSales?.[0];
+      check(sale?.who === guest && sale.day === '2027-03-10' && sale.book === coming.book, `not written down: ${JSON.stringify(s.kept().bookSales)}`);
+      for (const end = Date.now() + 5000; Date.now() < end && JSON.stringify((await s.page.evaluate(() => window.lamplightDebug.books.look())).shelf) === '[4,4,4]'; await sleep(300));
+      const after = (await s.page.evaluate(() => window.lamplightDebug.books.look())).shelf;
+      check(after.reduce((a, b) => a + b, 0) === 11, `no gap on the shelf: ${JSON.stringify(after)}`);
+      for (const end = Date.now() + 20_000; Date.now() < end && await s.page.evaluate(() => window.lamplightDebug.scene.hasGuest()); await sleep(300));
+      await s.shop.hotspot(L.sceneText.bookshop.ui.objects.names.shelf);
+      const card = s.page.locator('.catalogue-card');
+      await card.waitFor({ timeout: 5000 });
+      for (let i = 0; i < 3 && await card.locator(`.book-row[data-book="${sale.book}"]`).count() === 0; i++) await card.locator('.catalogue-next').click();
+      const row = card.locator(`.book-row[data-book="${sale.book}"]`);
+      check(await row.getAttribute('data-sold') === guest && (await row.innerText()).includes(L.guests[guest]) && await row.locator('.book-borrow').count() === 0, `the catalogue row: ${await row.innerText().catch(() => '')}`);
+      await s.shop.shot(join(out, 'rivervisits-catalogue.png'));
+    } finally { await s.shop.close(); }
+
+    // Nothing on the shelf: they browse.
+    s = await open(memory(false));
+    try {
+      await go(s.page, 'bookshop');
+      await s.page.evaluate(() => window.lamplightDebug.books.visitNow());
+      let guest = null;
+      for (const end = Date.now() + 30_000; Date.now() < end && !(guest = await s.page.evaluate(() => window.lamplightDebug.scene.guestId())); await sleep(300));
+      check(BUYERS.includes(guest), `nobody came in to browse: ${guest}`);
+      const browse = visits.filter((c) => c.guest === guest && c.turns.some((t) => 'jianbo' in t)).map((c) => Object.values(c.turns[0])[0]);
+      check(await said(s.page, guest, browse), `${guest} did not browse`);
+      await sleep(1200);
+      await s.shop.shot(join(out, 'rivervisits-browse.png'));
+      for (const end = Date.now() + 30_000; Date.now() < end && !(s.kept().bookSales?.length); await sleep(400));
+      check(JSON.stringify(s.kept().bookSales) === JSON.stringify([{ day: '2027-03-10', who: guest, book: null }]), `the browse: ${JSON.stringify(s.kept().bookSales)}`);
+    } finally { await s.shop.close(); }
+
+    // The flower shop sold out: an old neighbour drops in on Fern.
+    const sold = [{ day: '2027-03-10', slot: 0, who: 'granny' }, { day: '2027-03-10', slot: 1, who: 'student' }, { day: '2027-03-10', slot: 2, who: 'mechanic' }];
+    s = await open(memory(false, sold));
+    try {
+      await go(s.page, 'flowershop');
+      await s.page.evaluate(() => window.lamplightDebug.flowers.buyerNow());
+      let guest = null;
+      for (const end = Date.now() + 30_000; Date.now() < end && !(guest = await s.page.evaluate(() => window.lamplightDebug.scene.guestId())); await sleep(300));
+      check(['baker', 'postman', 'bookseller'].includes(guest), `nobody dropped in, or someone who bought: ${guest}`);
+      const words = visits.filter((c) => c.guest === guest && c.turns.some((t) => 'fangjie' in t)).map((c) => Object.values(c.turns[0])[0]);
+      check(await said(s.page, guest, words), `${guest} did not drop in on Fern`);
+      await sleep(1200);
+      await s.shop.shot(join(out, 'rivervisits-dropin.png'));
+      check(s.kept().flowers.length === 3, 'a drop-in bought flowers');
+    } finally { await s.shop.close(); }
+  },
+
+  /**
+   * Uncle Page's old map (plan-2.0.md J29). Three chapters of the year told and two book lists made: five pieces. The
+   * reading table opens the puzzle; a space with no piece picked asks for one, a piece in the wrong space is not taken,
+   * each in its own is, and written down. With eleven in and the twelfth to hand, it is done: Uncle Page says so, the
+   * map goes up on the wall, and it and the town map show the town as it was.
+   */
+  async oldmap(lang, out) {
+    const L = locale(lang);
+    const O = L.ui.oldmap;
+    const ORDER = [5, 0, 11, 2, 7, 9, 1, 10, 4, 3, 8, 6];
+    const memory = (told, lists, placed) => JSON.stringify({
+      commissions: Array.from({ length: lists }, (_, i) => ({ id: `c${1760000000000 + i * 86400000}`, title: `List ${i + 1}`, date: `2027-05-1${i}`, result: 'done', choices: {}, folder: 'C:/nowhere', form: { want: 'x', template: 'booklist' } })),
+      stuckNotes: [], greeted: 'c1',
+      shop: {
+        done: 12, told: ['town-move'], grown: [], met: [],
+        town: { shops: { bookshop: { done: lists, grown: [] } }, street: [], stories: {}, year: Array.from({ length: told }, (_, i) => ({ day: `2027-0${i % 5 + 1}-0${i % 9 + 1}`, done: i + 1 })), oldmap: { placed } },
+      },
+    });
+    const run = async (home, body) => {
+      const shop = await launch({ lang, home, speed: SPEED, clock: '2027-06-02T10:00' });
+      const { page } = shop;
+      const room = () => page.evaluate(() => window.lamplightDebug.scene.room);
+      try {
+        await holdYear(page);
+        await sleep(2500);
+        await page.evaluate(() => window.lamplightDebug.street.onFront('bookshop', true));
+        for (const end = Date.now() + 15_000; Date.now() < end && (await room().catch(() => null)) !== 'bookshop'; await sleep(300));
+        check(await room() === 'bookshop', `did not go into the bookshop: ${await room()}`);
+        await page.evaluate(() => { window.lamplightDebug.scene.setWeather('clear', null, false); window.lamplightDebug.scene.setPeriod('day', true); });
+        await sleep(1500);
+        await body(shop, page);
+      } finally { await shop.close(); }
+    };
+    const table = L.sceneText.bookshop.ui.objects.names.table;
+    const state = (page) => page.evaluate(() => window.lamplightDebug.oldmap.state());
+    const labels = (page) => page.evaluate(() => [...document.querySelectorAll('button.hotspot:not([hidden])')].map((b) => b.getAttribute('aria-label')));
+
+    const first = freshHome({ 'settings.json': onboarded(lang), 'memory.json': memory(3, 2, []) });
+    await run(first, async (shop, page) => {
+      check(JSON.stringify((await state(page)).earned) === JSON.stringify(ORDER.slice(0, 5)), `pieces found: ${JSON.stringify(await state(page))}`);
+      check(!(await labels(page)).includes(O.wall), 'the map is on the wall already');
+      await shop.hotspot(table);
+      const card = page.locator('.oldmap-card');
+      await card.waitFor({ timeout: 5000 });
+      check(await card.locator('.oldmap-slot').count() === 12 && await card.locator('.oldmap-piece').count() === 5, `the puzzle: ${await card.innerText()}`);
+      await card.locator('.oldmap-slot[data-slot="0"]').click();
+      check((await card.locator('.oldmap-note').innerText()).includes(O.pickFirst), 'no word about picking a piece first');
+      await card.locator('.oldmap-piece[data-piece="5"]').click();
+      await card.locator('.oldmap-slot[data-slot="0"]').click();
+      check((await card.locator('.oldmap-note').innerText()).includes(O.wrong) && await card.locator('.oldmap-slot.placed').count() === 0, 'a piece went in the wrong space');
+      await card.locator('.oldmap-slot[data-slot="5"]').click();
+      await card.locator('.oldmap-slot[data-slot="5"].placed').waitFor({ timeout: 5000 });
+      check(await card.locator('.oldmap-piece').count() === 4, 'the piece is still to hand');
+      await shop.shot(join(out, 'oldmap-first.png'));
+      for (const p of ORDER.slice(1, 5)) {
+        await card.locator(`.oldmap-piece[data-piece="${p}"]`).click();
+        await card.locator(`.oldmap-slot[data-slot="${p}"]`).click();
+        await card.locator(`.oldmap-slot[data-slot="${p}"].placed`).waitFor({ timeout: 5000 });
+      }
+      check(await card.locator('.oldmap-piece').count() === 0 && (await card.innerText()).includes(O.empty), `the hand after: ${await card.innerText()}`);
+      check((await card.locator('.oldmap-count').innerText()).includes('5'), `the count: ${await card.locator('.oldmap-count').innerText()}`);
+      await shop.shot(join(out, 'oldmap-five.png'));
+      await page.keyboard.press('Escape');
+      const kept = JSON.parse(readFileSync(join(first.data, 'memory.json'), 'utf8')).shop.town.oldmap;
+      check(JSON.stringify(kept) === JSON.stringify({ placed: ORDER.slice(0, 5) }), `not written down: ${JSON.stringify(kept)}`);
+    });
+
+    const last = freshHome({ 'settings.json': onboarded(lang), 'memory.json': memory(10, 2, ORDER.slice(0, 11)) });
+    await run(last, async (shop, page) => {
+      await shop.hotspot(table);
+      const card = page.locator('.oldmap-card');
+      await card.waitFor({ timeout: 5000 });
+      await card.locator('.oldmap-piece[data-piece="6"]').click();
+      await card.locator('.oldmap-slot[data-slot="6"]').click();
+      await card.locator('.oldmap-done').waitFor({ timeout: 5000 });
+      check((await card.innerText()).includes(O.done) && await card.locator('.oldmap-whole').count() === 1, `not done: ${await card.innerText()}`);
+      const said = await page.waitForFunction((t) => window.lamplightDebug.scene.isSaying('jianbo', t), O.hung, { timeout: 8000, polling: 200 }).then(() => true, () => false);
+      check(said, `Uncle Page did not say: ${O.hung}`);
+      await shop.shot(join(out, 'oldmap-done.png'));
+      await page.keyboard.press('Escape');
+      check((await state(page)).wall === true, `not on the wall: ${JSON.stringify(await state(page))}`);
+      for (const end = Date.now() + 3000; Date.now() < end && !(await labels(page)).includes(O.wall); await sleep(200));
+      await shop.shot(join(out, 'oldmap-wall.png'));
+      await shop.hotspot(O.wall);
+      const then = page.locator('.oldtown-card');
+      await then.waitFor({ timeout: 5000 });
+      check(await then.locator('.oldmap-was').count() === 9 && (await then.innerText()).includes(O.was.bookshop) && await then.locator('.oldmap-back').count() === 0, `the town then: ${await then.innerText()}`);
+      await shop.shot(join(out, 'oldmap-then.png'));
+      await page.keyboard.press('Escape');
+      // The reading table is a table again.
+      await shop.hotspot(table);
+      await sleep(800);
+      check(await page.locator('.oldmap-card').count() === 0, 'the puzzle opened again once done');
+      // The town map shows the town as it was, and comes back.
+      await page.keyboard.press('m');
+      await page.locator('.map-card').waitFor({ timeout: 5000 });
+      await page.locator('.map-old').click();
+      await then.waitFor({ timeout: 5000 });
+      await page.locator('.oldmap-back').click();
+      await page.locator('.map-card').waitFor({ timeout: 5000 });
+      await page.keyboard.press('Escape');
+    });
+  },
+
+  /**
+   * A boat ride up the river (plan-2.0.md J30). At dawn the old angler on the dock offers a ride; in the boat, the far
+   * bank goes by with the angler's word at each shop's back, ducks on the water, the street's keys and toolbar held off.
+   * At the cafe's back he says so, and you are on the dock again. At dusk on the lantern festival the lanterns are out,
+   * the windows lit, and he says so first; Esc takes you back to shore at once. With less motion the bank stops at each.
+   */
+  async boatride(lang, out) {
+    const L = locale(lang);
+    const R = L.ui.ride;
+    const town = JSON.parse(readFileSync(join(ROOT, 'assets/sprites/town.json'), 'utf8'));
+    const shop = await launch({ lang, home: freshHome({ 'settings.json': onboarded(lang) }), speed: SPEED });
+    const { page } = shop;
+    const state = () => page.evaluate(() => window.lamplightDebug.ride.state());
+    const turn = async (season, sky, holiday, period) => {
+      await page.evaluate(([se, k, h, pe]) => {
+        const scene = window.lamplightDebug.scene;
+        scene.setSeason(se);
+        scene.setWeather(k, h, false);
+        scene.setPeriod(pe, true);
+      }, [season, sky, holiday, period]);
+      await sleep(900);
+    };
+    const board = async () => {
+      check(await page.evaluate(() => window.lamplightDebug.street.touchThing('angler')), 'no angler to click');
+      const offer = page.locator('.ride-offer');
+      await offer.waitFor({ timeout: 5000 });
+      check((await offer.innerText()).includes(R.offer), `the offer: ${await offer.innerText()}`);
+      return offer;
+    };
+    const ashore = async () => {
+      for (const end = Date.now() + 8000; Date.now() < end && (await state()) !== null; await sleep(200));
+      check((await state()) === null, 'still on the water');
+      check(await page.evaluate(() => window.lamplightDebug.street.input.enabled && document.body.classList.contains('outside')), 'not back on the street');
+    };
+    try {
+      await holdYear(page);
+      await sleep(2500);
+      await turn('summer', 'clear', null, 'dawn');
+      await page.locator(`.toolbar button.tool-btn[aria-label="${L.ui.toolbar.street}"]`).click();
+      await sleep(800);
+      await page.evaluate((x) => { window.lamplightDebug.street.cameras.main.scrollX = x; }, town.width + 784 - 320);
+      await sleep(600);
+
+      await board();
+      await shop.shot(join(out, 'boatride-offer.png'));
+      await page.locator('.ride-go').click();
+      await sleep(1500);
+      let s = await state();
+      check(s && s.said[0] === 'dock' && s.line === R.stops.dock[0] && s.ducks === 2 && !s.lights && s.floats === 0, `setting off: ${JSON.stringify(s)}`);
+      check(await page.locator('.toolbar').evaluate((e) => getComputedStyle(e).visibility) === 'hidden', 'the toolbar is showing on the water');
+      const p0 = s.p;
+      await sleep(2500);
+      s = await state();
+      check(s.p > p0 && s.scroll < 1008, `the boat is not moving: ${JSON.stringify(s)}`);
+      await shop.shot(join(out, 'boatride-dawn.png'));
+      await page.evaluate(() => window.lamplightDebug.ride.jump(0.55));
+      for (const end = Date.now() + 8000; Date.now() < end && ((s = await state()).said.length < 2 || !s.stop); await sleep(300));
+      check(s.stop && s.stop !== 'dock' && s.line === R.stops[s.stop][0], `halfway: ${JSON.stringify(s)}`);
+      await shop.shot(join(out, 'boatride-half.png'));
+      // The arrow keys stay with the boat, not the street.
+      const before = await page.evaluate(() => window.lamplightDebug.street.cameras.main.scrollX);
+      await page.keyboard.press('ArrowLeft');
+      check(await page.evaluate(() => window.lamplightDebug.street.cameras.main.scrollX) === before, 'the street moved under the boat');
+      await page.evaluate(() => window.lamplightDebug.ride.jump(1));
+      await sleep(800);
+      s = await state();
+      check(s.ended && s.stop === 'cafe' && s.line === R.end, `at the cafe: ${JSON.stringify(s)}`);
+      await shop.shot(join(out, 'boatride-end.png'));
+      await ashore();
+
+      // Dusk on the lantern festival.
+      await turn('winter', 'clear', 'lantern', 'dusk');
+      await board();
+      await page.locator('.ride-go').click();
+      await sleep(1200);
+      s = await state();
+      check(s.floats > 10 && s.lights && s.ducks === 0 && s.line === R.festival.lantern, `the lantern festival: ${JSON.stringify(s)}`);
+      await shop.shot(join(out, 'boatride-lanterns.png'));
+      await page.keyboard.press('Escape');
+      await ashore();
+
+      // With less motion asked for, the bank stops at each shop in turn.
+      await page.evaluate(() => { window.lamplightDebug.scene.reducedMotion = true; });
+      await turn('autumn', 'clear', null, 'dusk');
+      await board();
+      await page.locator('.ride-go').click();
+      await sleep(1200);
+      s = await state();
+      const still = s.scroll;
+      await sleep(2000);
+      const s2 = await state();
+      check(s.stop === 'dock' && s2.scroll === still && s2.line === R.stops.dock[1], `less motion: ${JSON.stringify(s2)}`);
+      await page.locator('.ride-off').click();
+      await ashore();
+      await page.evaluate(() => { window.lamplightDebug.scene.reducedMotion = false; });
+    } finally { await shop.close(); }
+  },
+
+  /**
+   * Fishing with the old angler (plan-2.0.md J31). At dawn in summer, the angler's card has "sit and fish": pulled at the
+   * nibble it is too soon; pulled while the float is under, a crucian, the first, written down; another, not the first;
+   * left too long, it gets away; the space bar pulls too.
+   */
+  async fishing(lang, out) {
+    const L = locale(lang);
+    const F = L.ui.fishing;
+    const town = JSON.parse(readFileSync(join(ROOT, 'assets/sprites/town.json'), 'utf8'));
+    const home = freshHome({ 'settings.json': onboarded(lang) });
+    const shop = await launch({ lang, home, speed: SPEED });
+    const { page } = shop;
+    const state = () => page.evaluate(() => window.lamplightDebug.fishing.state());
+    const until = async (phase, ms = 9000) => {
+      for (const end = Date.now() + ms; Date.now() < end && (await state())?.phase !== phase; await sleep(100));
+      check((await state())?.phase === phase, `never got to ${phase}: ${JSON.stringify(await state())}`);
+    };
+    const kept = () => JSON.parse(readFileSync(join(home.data, 'memory.json'), 'utf8')).shop.town.fish;
+    const card = page.locator('.fishing-card');
+    const name = (id) => (lang === 'en' ? F.fish[id].name.toLowerCase() : F.fish[id].name);
+    try {
+      await holdYear(page);
+      await sleep(2500);
+      await page.evaluate(() => {
+        const scene = window.lamplightDebug.scene;
+        scene.setSeason('summer');
+        scene.setWeather('clear', null, false);
+        scene.setPeriod('dawn', true);
+      });
+      await sleep(900);
+      await page.locator(`.toolbar button.tool-btn[aria-label="${L.ui.toolbar.street}"]`).click();
+      await sleep(800);
+      await page.evaluate((x) => { window.lamplightDebug.street.cameras.main.scrollX = x; }, town.width + 784 - 320);
+      await sleep(600);
+      check(await page.evaluate(() => window.lamplightDebug.street.touchThing('angler')), 'no angler to click');
+      await page.locator('.ride-offer').waitFor({ timeout: 5000 });
+
+      // A nibble first: pulled then, it is too soon.
+      await page.evaluate(() => window.lamplightDebug.fishing.roll(0.9));
+      await page.locator('.fish-sit').click();
+      await card.waitFor({ timeout: 5000 });
+      check((await card.locator('.fishing-say').innerText()).includes(F.wait), 'no word to wait');
+      await until('nibble');
+      check((await card.locator('.fishing-say').innerText()).includes(F.nibble) && await card.locator('.fishing-float').getAttribute('data-frame') === 'float-nibble', 'the float did not twitch');
+      await shop.shot(join(out, 'fishing-nibble.png'));
+      await card.locator('.fishing-pull').click();
+      check((await state()).phase === 'early' && (await card.locator('.fishing-say').innerText()).includes(F.early), `not too soon: ${JSON.stringify(await state())}`);
+
+      // Pulled while the float is under: a crucian, the first, written down.
+      await page.evaluate(() => window.lamplightDebug.fishing.roll(0.1, 0));
+      await card.locator('.fishing-again').click();
+      await until('bite');
+      check(await card.locator('.fishing-float').getAttribute('data-frame') === 'float-bite', 'the float is not under');
+      await shop.shot(join(out, 'fishing-bite.png'));
+      await card.locator('.fishing-pull').click();
+      await until('caught', 3000);
+      let s = await state();
+      let said = await card.locator('.fishing-say').innerText();
+      check(s.fish === 'crucian' && s.first && said.includes(F.caught.replace('{fish}', name('crucian'))) && said.includes(F.first), `the first catch: ${JSON.stringify(s)} ${said}`);
+      check((await card.locator('.fishing-about').innerText()).includes(F.fish.crucian.about) && await card.locator('.fishing-fish').getAttribute('data-frame') === 'fish-crucian' && await card.locator('.fishing-float').isHidden(), 'the crucian is not shown, or the float still is');
+      check(kept()?.length === 1 && kept()[0].id === 'crucian' && kept()[0].n === 1 && /^\d{4}-\d{2}-\d{2}$/.test(kept()[0].date), `not written down: ${JSON.stringify(kept())}`);
+      await shop.shot(join(out, 'fishing-caught.png'));
+
+      // Another of the same: not the first.
+      await page.evaluate(() => window.lamplightDebug.fishing.roll(0.1, 0));
+      await card.locator('.fishing-again').click();
+      await until('bite');
+      await card.locator('.fishing-pull').click();
+      await until('caught', 3000);
+      s = await state();
+      said = await card.locator('.fishing-say').innerText();
+      check(s.fish === 'crucian' && !s.first && !said.includes(F.first) && kept()[0].n === 2, `the second: ${JSON.stringify(s)} ${JSON.stringify(kept())}`);
+
+      // Left too long, it gets away.
+      await page.evaluate(() => window.lamplightDebug.fishing.roll(0.1));
+      await card.locator('.fishing-again').click();
+      await until('late', 8000);
+      check((await card.locator('.fishing-say').innerText()).includes(F.late), 'it did not get away');
+
+      // The space bar pulls: the last kind that bites at dawn in summer, a loach.
+      await page.evaluate(() => window.lamplightDebug.fishing.roll(0.1, 0.99));
+      await card.locator('.fishing-again').click();
+      await until('bite');
+      await page.keyboard.press('Space');
+      await until('caught', 3000);
+      s = await state();
+      check(s.fish === 'loach' && s.first && kept().length === 2, `the space bar: ${JSON.stringify(s)}`);
+      await card.locator('.fishing-done').click();
+      check(await card.count() === 0, 'the card stayed open');
+    } finally { await shop.close(); }
   },
 
   /**
@@ -7761,7 +9169,7 @@ const SCENARIOS = {
   async chronicle(lang, out) {
     const L = locale(lang);
     const C = L.ui.chronicle;
-    const PARTS = ['year', 'stories', 'staff', 'grown', 'holidays', 'postcards'];
+    const PARTS = ['year', 'stories', 'staff', 'grown', 'holidays', 'postcards', 'fish', 'pressed', 'club'];
     const yaml = (name) => parseYaml(readFileSync(join(ROOT, 'lines', ...(lang === 'en' ? ['en'] : []), name), 'utf8'));
     const year = yaml('year.yaml');
     const stories = yaml('stories.yaml');
@@ -7771,6 +9179,8 @@ const SCENARIOS = {
     const growth = Object.keys(L.growth);
     const street = Object.keys(C.street);
     const holidays = Object.keys(C.holidays);
+    const fish = Object.keys(L.ui.fishing.fish);
+    const pressed = Object.keys(L.ui.flowers.names);
     const friends = Array.from({ length: 8 }, (_, i) => ({ name: `Friend ${i + 1}`, home: i % 2 ? 'cafe' : 'study', date: i === 0 ? null : day(i), key: `k${i}` }));
     const full = {
       'settings.json': onboarded(lang),
@@ -7781,6 +9191,9 @@ const SCENARIOS = {
           town: {
             shops: {}, street: street.map((id, i) => ({ id, date: day(i) })), stories: told(stories), staff: told(staff),
             year: year.map((_, i) => ({ day: day(i), done: 1 + i * 10 })), holidays: holidays.map((id, i) => ({ id, date: day(i) })),
+            fish: fish.map((id, i) => ({ id, date: day(i), n: i + 1 })),
+            pressed: pressed.map((id, i) => ({ id, date: day(i % 8), n: 1 + (i % 3) })),
+            clubNights: [{ day: '2027-04-16', book: 'Walden', answer: 'read' }, { day: '2027-04-23', book: null, answer: 'half' }],
           },
         },
       }),
@@ -7791,7 +9204,7 @@ const SCENARIOS = {
       'memory.json': JSON.stringify({ commissions: [], stuckNotes: [], greeted: 'c1', shop: { done: 0, told: ['town-move'], grown: [], met: [], town: { shops: {}, street: [], stories: {} } } }),
     };
     const count = (book) => Object.values(book).reduce((n, c) => n + c.length, 0);
-    const SIZE = { year: year.length, stories: count(stories), staff: count(staff), grown: growth.length + street.length, holidays: holidays.length };
+    const SIZE = { year: year.length, stories: count(stories), staff: count(staff), grown: growth.length + street.length, holidays: holidays.length, fish: fish.length, pressed: pressed.length, club: 2 };
 
     for (const [kind, seed, clock] of [['full', full, '2027-12-20T10:00'], ['fresh', fresh, '2027-02-20T10:00']]) {
       const home = freshHome(seed);
@@ -7814,6 +9227,7 @@ const SCENARIOS = {
           const hint = await at.locator('.chronicle-hint').count();
           if (kind === 'full') {
             const want = part === 'postcards' ? friends.length : SIZE[part];
+            if (part === 'club') check((await at.innerText()).includes(C.clubNight.replace('{book}', 'Walden')) && (await at.innerText()).includes(C.clubNightAny), `full: the book club page: ${await at.innerText()}`);
             check(dated === want && blank === 0 && hint === 0, `full: ${part} has ${dated} dated, ${blank} blank, hint ${hint}; wanted ${want} dated`);
             if (part === 'year') {
               // A chapter unfolds to read again: its title, its first line, what changed.
@@ -7826,12 +9240,14 @@ const SCENARIOS = {
               const text = await at.innerText();
               check(friends.every((f) => text.includes(f.name)) && text.includes(C.undated), `full: the postcards page is missing a card: ${text}`);
             }
-            if (['grown', 'postcards'].includes(part)) await shop.shot(join(out, `chronicle-full-${part}.png`));
+            if (part === 'fish') check((await at.innerText()).includes(C.fishCount.replace('{n}', String(fish.length))), `full: no count on the fish page: ${await at.innerText()}`);
+            if (part === 'pressed') check(await at.locator('.chronicle-pressed').count() === pressed.length, `full: no pressed flowers drawn: ${await at.innerText()}`);
+            if (['grown', 'postcards', 'fish', 'pressed'].includes(part)) await shop.shot(join(out, `chronicle-full-${part}.png`));
           } else {
             // A new shop: blanks everywhere, each page with its line on how things come and no names given away. The
             // Lantern Festival, the day the shop opened, is the one thing written down.
             const lantern = part === 'holidays' ? 1 : 0;
-            const want = part === 'postcards' ? 0 : SIZE[part] - lantern;
+            const want = part === 'postcards' || part === 'club' ? 0 : SIZE[part] - lantern;
             check(dated === lantern && blank === want && hint === 1, `fresh: ${part} has ${dated} dated, ${blank} blank, hint ${hint}`);
             check((await at.locator('.chronicle-hint').innerText()).includes(C.hints[part]), `fresh: the ${part} hint is wrong`);
             if (part === 'holidays') check((await at.locator('.chronicle-entry').innerText()).includes(C.holidays.lantern), 'fresh: the Lantern Festival is not written down');
@@ -7842,8 +9258,7 @@ const SCENARIOS = {
           const kept = JSON.parse(readFileSync(join(home.data, 'memory.json'), 'utf8')).shop.town.holidays;
           check(JSON.stringify(kept) === JSON.stringify([{ id: 'lantern', date: '2027-02-20' }]), `fresh: the festival kept is ${JSON.stringify(kept)}`);
           // What has not grown gives nothing away.
-          await book.locator('.chronicle-prev').click();
-          await book.locator('.chronicle-prev').click();
+          for (let i = 0; i < 3; i++) await book.locator('.chronicle-prev').click();
           const grown = await page.locator('.chronicle-card').innerText();
           check(street.every((id) => !grown.includes(C.street[id])), `fresh: the grown page names what has not grown: ${grown}`);
         }
@@ -7958,11 +9373,12 @@ const SCENARIOS = {
       await sleep(2500);
       await go('bookshop');
       check(JSON.stringify((await state()).cubbies.map((c) => c.topic)) === '["history","nature"]', `the cubbies: ${JSON.stringify(await state())}`);
-      check(JSON.stringify((await look()).shelf) === '[4,4]', `the bookcase: ${JSON.stringify(await look())}`);
+      // The two lists' cubbies and last Wednesday's collected one (J37).
+      check(JSON.stringify((await look()).shelf) === '[4,4,4]', `the bookcase: ${JSON.stringify(await look())}`);
       await shop.shot(join(out, 'bookshelf-case.png'));
 
       // The catalogue, a page to a cubby.
-      await shop.hotspot(L.ui.objects.names.shelf);
+      await shop.hotspot(L.sceneText.bookshop.ui.objects.names.shelf);
       const card = page.locator('.catalogue-card');
       await card.waitFor({ timeout: 5000 });
       const cubby = card.locator('.catalogue-cubby');
@@ -7980,7 +9396,7 @@ const SCENARIOS = {
       check(JSON.stringify(loans()) === JSON.stringify([{ book, day: '2027-03-10' }]), `the loan was not written down: ${JSON.stringify(loans())}`);
       for (const end = Date.now() + 3000; Date.now() < end && await card.locator('.book-row[data-lent]').count() === 0; await sleep(200));
       check(await card.locator('.book-row[data-lent]').count() === 1 && await card.locator('.book-borrow').count() === 0, `the page after taking it: ${await card.innerText()}`);
-      check(JSON.stringify((await look()).shelf) === '[4,3]', `no gap on the shelf: ${JSON.stringify(await look())}`);
+      check(JSON.stringify((await look()).shelf) === '[4,3,4]', `no gap on the shelf: ${JSON.stringify(await look())}`);
       await shop.shot(join(out, 'bookshelf-lent.png'));
       await page.keyboard.press('Escape');
 

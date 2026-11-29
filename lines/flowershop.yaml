@@ -223,3 +223,18 @@ shop_idle:
   - { id: fl_river_11, speaker: fangjie, when: holiday_mid_autumn, bubbles: ["月亮和河灯，都在水里。"] }
   - { id: fl_river_12, speaker: fangjie, when: period_dusk, bubbles: ["傍晚的河，颜色最好看。"] }
   - { id: fl_river_13, speaker: fangjie, when: period_night, bubbles: ["夜里听得见河水声。"] }
+  - { id: fl_burr_01, speaker: fangjie, bubbles: ["刺球傍晚才来，碟子先放好。"] }
+  - { id: fl_burr_02, speaker: fangjie, bubbles: ["刺球吃的是猫粮，别告诉别人。"] }
+  - { id: fl_burr_03, speaker: fangjie, bubbles: ["刺球认得门口那块砖。"] }
+  - { id: fl_burr_04, speaker: fangjie, when: period_dusk, bubbles: ["刺球来了，走路沙沙响。"] }
+  - { id: fl_burr_05, speaker: fangjie, when: period_night, bubbles: ["刺球吃饱就在花桶边上趴着。"] }
+  - { id: fl_burr_06, speaker: fangjie, when: period_day, bubbles: ["刺球白天睡觉，晚上才来。"] }
+  - { id: fl_burr_07, speaker: fangjie, when: season_winter, bubbles: ["刺球在树篱底下睡着，开春再来。"] }
+  - { id: fl_burr_08, speaker: fangjie, when: season_winter, bubbles: ["冬天碟子收起来，刺球不来。"] }
+  - { id: fl_burr_09, speaker: fangjie, when: sky_rain, bubbles: ["下雨天刺球来得早。"] }
+  - { id: fl_burr_10, speaker: fangjie, bubbles: ["刺球不爱让人摸，看看就好。"] }
+  - { id: fl_burr_11, speaker: fangjie, when: season_spring, bubbles: ["开春，刺球又该来了。"] }
+  - { id: fl_bouquet_01, speaker: fangjie, when: bouquet_home, bubbles: ["家里那束花还精神吗？"] }
+  - { id: fl_bouquet_02, speaker: fangjie, when: bouquet_home, bubbles: ["瓶里的水两天换一次。"] }
+  - { id: fl_bouquet_03, speaker: fangjie, when: bouquet_home, bubbles: ["花茎斜着剪一刀，喝水多。"] }
+  - { id: fl_bouquet_04, speaker: fangjie, when: bouquet_home, bubbles: ["花别放在太阳底下。"] }

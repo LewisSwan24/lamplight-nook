@@ -267,3 +267,9 @@ shop_idle:
   - { id: bk_bun_09, speaker: guiyi, bubbles: ["Bun hardly barks. Just watches people."] }
   - { id: bk_bun_10, speaker: guiyi, when: period_dawn, bubbles: ["Bun is up before I am."] }
   - { id: bk_bun_11, speaker: guiyi, bubbles: ["Bun, leave the flour sack alone."] }
+  - { id: bk_gift_01, speaker: guiyi, when: gift_here, bubbles: ["The flowers on the counter are from you."] }
+  - { id: bk_gift_02, speaker: guiyi, when: gift_here, bubbles: ["People buying bread ask about the flowers."] }
+  - { id: bk_gift_03, speaker: guiyi, when: gift_here, bubbles: ["I change the vase water every day."] }
+  - { id: bk_gift_04, speaker: guiyi, when: gift_here, bubbles: ["Must keep the flour off the flowers."] }
+  - { id: bk_round_01, speaker: guiyi, when: books_round, bubbles: ["Uncle Page bought a roll on the round."] }
+  - { id: bk_round_02, speaker: guiyi, when: books_round, bubbles: ["Gave Uncle Page my old recipe books."] }

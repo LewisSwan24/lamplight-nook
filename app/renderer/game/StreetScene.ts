@@ -6,6 +6,10 @@ import streetUrl from '../../../assets/sprites/town-street.png';
 import riverStreetUrl from '../../../assets/sprites/river-street.png';
 import riverFrontsUrl from '../../../assets/sprites/river-fronts.png';
 import riverPropsUrl from '../../../assets/sprites/river-props.png';
+import riverBoardsUrl from '../../../assets/sprites/river-boards.png';
+import bookCartUrl from '../../../assets/sprites/book-cart.png';
+import type { RoundWalk } from './bookround';
+import { BOARD, BOARD_AT, boardAt, BOARDS, type BoardShop } from './boards';
 import { streetGrown, type TownCounts } from '../../shared/towngrow';
 import type { ActorId } from '../../shared/types';
 import { CANVAS } from './layout';
@@ -19,6 +23,12 @@ import { preloadTownStories, TownStories } from './TownStories';
 import { preloadRiverLife, RiverView } from './RiverView';
 import { preloadTower, TowerView } from './TowerView';
 import { strollAt, type Stroll } from './strolls';
+import type { Delivery } from './delivery';
+import { preloadBouquet } from './HomeBouquet';
+import bouquetData from '../../../assets/sprites/bouquet.json';
+
+/** How far above her feet Fern holds the bunch (plan-2.0.md J32). */
+const CARRY_UP = 5;
 import type { TowerStage } from '../../shared/tower';
 import type { Teller } from '../../shared/stories';
 import { FALLING, FLASH_GAP_MS, flashesFor, fogFor } from './weather';
@@ -71,7 +81,9 @@ export class StreetScene extends Phaser.Scene {
   /** A front was clicked; `open` says whether it can be gone into. */
   onFront: (id: ShopId, open: boolean) => void = () => {};
   /** One of the river street's things was clicked (plan-2.0.md J15). */
-  onThing: (id: RiversideId) => void = () => {};
+  onThing: (id: RiversideId, x: number) => void = () => {};
+  /** A shop's blackboard on the river street was clicked (plan-2.0.md J36). */
+  onBoard: (shop: BoardShop) => void = () => {};
   /** The colour the shop lays over everything at this hour (CafeScene.tint). */
   tint: () => number = () => 0xffffff;
   /** Who is out on an errand and where, as the shop's inset has her (CafeScene.streetWalker). */
@@ -114,6 +126,15 @@ export class StreetScene extends Phaser.Scene {
   strolling: Stroll | null = null;
   private stroller?: Phaser.GameObjects.Sprite;
   private strollUmbrella?: Phaser.GameObjects.Image;
+  /** Fern taking a bouquet to a neighbour (plan-2.0.md J32, delivery.ts), as main.ts has it; null when she is not. */
+  delivery: () => Delivery | null = () => null;
+  /** The walk as last drawn, and the bunch in her arms on the way there. */
+  delivering: Delivery | null = null;
+  /** Uncle Page out with his book cart on a Wednesday (plan-2.0.md J37, bookround.ts), as main.ts has it. */
+  bookRound: () => RoundWalk | null = () => null;
+  rounding: RoundWalk | null = null;
+  private cart?: Phaser.GameObjects.Image;
+  private carried?: Phaser.GameObjects.Image;
   /** The shop's clock, which the tower's hands keep and the neighbours' walks go by. */
   now: () => Date = () => new Date();
   private tales: { waiting: Teller[]; left: string[] } = { waiting: [], left: [] };
@@ -137,7 +158,10 @@ export class StreetScene extends Phaser.Scene {
     if (!this.textures.exists('town-decor')) preloadTownDecor(this.load);
     if (!this.textures.exists('town-story')) preloadTownStories(this.load);
     if (!this.textures.exists('river-life')) preloadRiverLife(this.load);
+    if (!this.textures.exists('river-boards')) this.load.spritesheet('river-boards', riverBoardsUrl, { frameWidth: BOARD.w, frameHeight: BOARD.h });
+    if (!this.textures.exists('book-cart')) this.load.spritesheet('book-cart', bookCartUrl, { frameWidth: 22, frameHeight: 14 });
     if (!this.textures.exists('tower')) preloadTower(this.load);
+    if (!this.textures.exists('bouquet')) preloadBouquet(this.load);
     PASSER_SHEETS.forEach((url, i) => {
       if (!this.textures.exists(passerKey(i + 1))) this.load.spritesheet(passerKey(i + 1), url, { frameWidth: STAFF_FRAME.width, frameHeight: STAFF_FRAME.height });
     });
@@ -150,6 +174,8 @@ export class StreetScene extends Phaser.Scene {
     this.add.image(RIVER.x, 0, 'river-street').setOrigin(0).setDepth(DEPTH.street);
     this.add.image(RIVER.x, 0, 'river-fronts').setOrigin(0).setDepth(DEPTH.fronts);
     this.add.image(RIVER.x, 0, 'river-props').setOrigin(0).setDepth(DEPTH.fronts);
+    // The two river shops' blackboards on the pavement (J36).
+    BOARDS.forEach((b, i) => this.add.image(RIVER.x + BOARD_AT[b].x, BOARD_AT[b].y, 'river-boards', i).setOrigin(0).setDepth(DEPTH.up));
     this.tower = new TowerView(this, { tower: DEPTH.fronts, glow: RIVER_DEPTH.glow });
     this.tower.set(this.towerStage, periodAt(this.hour()));
     this.growth = new TownGrowth(this);
@@ -161,7 +187,7 @@ export class StreetScene extends Phaser.Scene {
     if (this.counts) this.decor.setGrown(streetGrown(this.counts.total));
     this.river = new RiverView(this, RIVER_DEPTH);
     this.stories = new TownStories(this, { things: DEPTH.story, people: DEPTH.people });
-    this.stories.show(this.tales.waiting, this.tales.left, this.calm());
+    this.showTales();
     this.umbrella = addUmbrella(this).setDepth(DEPTH.people + 0.5);
     this.passerAnims();
     this.dressed = '';
@@ -195,8 +221,13 @@ export class StreetScene extends Phaser.Scene {
 
   /** A click on one of the river street's things answers it; true if there was one at (x, y). */
   touch(x: number, y: number): boolean {
+    const board = boardAt(x, y);
+    if (board) {
+      this.onBoard(board);
+      return true;
+    }
     const thing = riversideAt(x, y, !!this.river?.anglerHere);
-    if (thing) this.onThing(thing);
+    if (thing) this.onThing(thing, x);
     return thing !== null;
   }
 
@@ -204,6 +235,11 @@ export class StreetScene extends Phaser.Scene {
   touchThing(id: RiversideId): boolean {
     const s = SPOTS.find((p) => p.id === id)!;
     return this.touch(s.x + s.w / 2, s.y + s.h / 2);
+  }
+
+  /** For the scenarios: click the middle of a shop's blackboard. */
+  touchBoard(shop: BoardShop): boolean {
+    return this.touch(RIVER.x + BOARD_AT[shop].x + BOARD.w / 2, BOARD_AT[shop].y + BOARD.h / 2);
   }
 
   /** What the town has done, so the street shows what has grown with it (D5). */
@@ -222,7 +258,16 @@ export class StreetScene extends Phaser.Scene {
   /** Who has a chapter waiting and what the chapters told have left (D4). */
   setStories(waiting: Teller[], left: string[]) {
     this.tales = { waiting, left };
-    this.stories?.show(waiting, left, this.calm());
+    this.showTales();
+  }
+
+  /**
+   * The neighbours waiting with a chapter, but not Fern while she is out with a bouquet (plan-2.0.md J32), nor Uncle
+   * Page while he is out with his cart (J37).
+   */
+  private showTales() {
+    const waiting = this.tales.waiting.filter((who) => !(who === 'florist' && this.delivering) && !(who === 'bookseller' && this.rounding));
+    this.stories?.show(waiting, this.tales.left, this.calm());
   }
 
   update(_time: number, delta: number) {
@@ -292,11 +337,29 @@ export class StreetScene extends Phaser.Scene {
     }
   }
 
-  /** A neighbour walking over the bridge to the other street or back (strolls.ts), under an umbrella in the rain. */
+  /**
+   * A neighbour walking over the bridge to the other street or back (strolls.ts), under an umbrella in the rain. While
+   * Fern is taking a bouquet to someone (J32) it is her, whatever the hour or the weather, the bunch in her arms.
+   */
   private walkNeighbour() {
     const sky = this.outside().sky;
-    const s = strollAt(this.now().getTime(), { hour: this.hour(), sky, away: this.tales.waiting });
+    const was = [!!this.delivering, !!this.rounding];
+    const d = (this.delivering = this.delivery());
+    const r = (this.rounding = d ? null : this.bookRound());
+    if (was[0] !== !!d || was[1] !== !!r) this.showTales();
+    const s: Stroll | null = d ? { who: 'florist', x: d.x, y: d.y, dir: d.dir }
+      : r ? { who: 'bookseller', x: r.x, y: r.y, dir: r.dir }
+      : strollAt(this.now().getTime(), { hour: this.hour(), sky, away: this.tales.waiting });
     this.strolling = s;
+    this.cart ??= this.add.image(0, 0, 'book-cart', 0).setOrigin(0.5, 1).setVisible(false);
+    this.cart.setVisible(!!r);
+    if (!this.carried) {
+      const sheet = this.textures.get('bouquet');
+      const [x, y, w, h] = (bouquetData as { frames: Record<string, number[]> }).frames.wrapped;
+      if (!sheet.has('wrapped')) sheet.add('wrapped', 0, x, y, w, h);
+      this.carried = this.add.image(0, 0, 'bouquet', 'wrapped').setOrigin(0.5, 1).setVisible(false);
+    }
+    this.carried.setVisible(!!d?.carrying);
     if (!s) {
       this.stroller?.setVisible(false);
       this.strollUmbrella?.setVisible(false);
@@ -306,8 +369,14 @@ export class StreetScene extends Phaser.Scene {
     this.strollUmbrella ??= addUmbrella(this);
     if (this.stroller.texture.key !== s.who) this.stroller.setTexture(s.who);
     const depth = DEPTH.people - 1 + s.y / 1000;
-    this.stroller.setVisible(true).setPosition(Math.round(s.x), s.y).setDepth(depth).play(animKey(s.who, 'walk', s.dir > 0 ? 'right' : 'left'), true);
+    // At a door on his round he stands facing it; otherwise walking.
+    const anim = r?.stopped ? animKey(s.who, 'idle', 'up') : animKey(s.who, 'walk', s.dir > 0 ? 'right' : 'left');
+    this.stroller.setVisible(true).setPosition(Math.round(s.x), s.y).setDepth(depth).play(anim, true);
+    // The cart ahead of him, the way he goes; its wheel turns as it rolls.
+    if (r) this.cart.setPosition(Math.round(s.x) + 13 * s.dir, s.y).setFlipX(s.dir < 0).setDepth(depth + 0.0003)
+      .setFrame((r.full ? 2 : 0) + (r.stopped ? 0 : Math.floor(s.x / 4) % 2));
     holdUmbrella(this.strollUmbrella.setVisible(umbrellaUp(sky)).setDepth(depth + 0.0005), s.x, s.y);
+    if (d?.carrying) this.carried.setPosition(Math.round(s.x) + 4 * s.dir, s.y - CARRY_UP).setDepth(depth + 0.0004);
   }
 
   private passerAnim(p: Passer): string {
