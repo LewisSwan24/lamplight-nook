@@ -85,6 +85,11 @@
   street, with who is in it now and who is standing at its door. Someone on the bridge is on it too, and at dawn and dusk
   the old angler is on the dock. The shop you are in, or nearest to on the street, is marked. Click a shop's name and
   the view goes out and along the street to its door.
+- **The river shops' things answer.** Click the wreath, the work table, the flower buckets or the little pots in the
+  flower shop, or the reading table, the globe or the bookcases in the bookshop, and Fern or Uncle Page says something,
+  the line for a festival, the rain or the season first. The globe turns; the buckets, the tables and the plants give a
+  little shake. The clock tells the time, and the windows look out at the river. The flower stand no longer opens the
+  town's record by mistake.
 
 ## 1.9.0 (2026-11-27)
 

@@ -16,8 +16,9 @@ const PLACES: Partial<Record<Target, string>> = {
   dog: fill(A.hotspotCat, { name: strings.animals.dog }), hens: A.hotspotHens, beds: A.hotspotBeds, works: A.hotspotWorks, board: A.hotspotBoard,
 };
 const O = strings.ui.objects;
-const objectName = (id: string): string | undefined =>
-  id.startsWith('grow-') ? O.grown[id.slice(5) as keyof typeof O.grown] : O.names[id as keyof typeof O.names];
+/** A thing's name as its room calls it: the river shops name their own (plan-2.0.md J26). */
+const objectName = (id: string, scene: CafeScene): string | undefined =>
+  id.startsWith('grow-') ? O.grown[id.slice(5) as keyof typeof O.grown] : (wordsIn(scene.room).ui.objects.names as Record<string, string>)[id];
 const wall = (id: Target, scene: CafeScene) => (id === 'cork' ? strings.ui.visit.wallEmpty : /^wall-\d$/.test(id) ? scene.wallLabel(Number(id.slice(5))) : undefined);
 /** The flower shop's counter card and the flower cards on its wall (plan-2.0.md J12). */
 const flowers = (id: Target, scene: CafeScene): string | undefined => {
@@ -29,7 +30,7 @@ const flowers = (id: Target, scene: CafeScene): string | undefined => {
 };
 /** The street shop's animal (plan-1.9.md I3), by its name. */
 const pet = (scene: CafeScene) => fill(A.hotspotPet, { name: strings.animals[SHOP_PET[scene.room]!] });
-const label = (id: Target, scene: CafeScene) => (id === 'counter' ? wordsIn(scene.room).ui.access.hotspotCounter : id === 'pet' ? pet(scene) : PLACES[id] ?? wall(id, scene) ?? flowers(id, scene)) ?? objectName(id) ?? fill(id === 'cat' ? A.hotspotCat : A.hotspotActor, { name: strings.actors[id as ActorId] });
+const label = (id: Target, scene: CafeScene) => (id === 'counter' ? wordsIn(scene.room).ui.access.hotspotCounter : id === 'pet' ? pet(scene) : PLACES[id] ?? wall(id, scene) ?? flowers(id, scene)) ?? objectName(id, scene) ?? fill(id === 'cat' ? A.hotspotCat : A.hotspotActor, { name: strings.actors[id as ActorId] });
 
 /**
  * Invisible buttons over the counter, the doors and each character, so the shop works from the keyboard:

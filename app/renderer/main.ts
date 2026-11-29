@@ -31,6 +31,7 @@ import { answerFirst, boardSteps, budgetLine, clearWorkSigns, commissionFormOpen
 import { ACTIVE_FPS, applyFps, framesPerSecond, type Loop } from './game/pacer';
 import { closeRunning, hasFailureCard, onCapGo, refreshRunning, showFailure, showInterrupted, showPending, showRunning } from './ui/run';
 import { type ObjectId, objectReaction } from './game/objects';
+import { shopThing, shopThingLine, THING_MOVES, type ShopThingId, type ShopThingStrings, type ThingShop } from './game/shopthings';
 import { showChronicle } from './ui/chronicle';
 import { showTodayFlowers } from './ui/flowers';
 import { bookName, pageOf, showCatalogue } from './ui/catalogue';
@@ -870,6 +871,8 @@ const objectTurns = new Map<ObjectId, number>();
 function clickObject(id: ObjectId) {
   // The bookshop's bookcase opens its catalogue (plan-2.0.md J13).
   if (id === 'shelf' && scene.room === 'bookshop') return openCatalogue();
+  const thing = shopThing(scene.room, id);
+  if (thing) return clickShopThing(id, thing);
   const turn = objectTurns.get(id) ?? 0;
   objectTurns.set(id, turn + 1);
   const now = new Date();
@@ -891,6 +894,27 @@ function clickObject(id: ObjectId) {
   if (r.wiggle) scene.wiggle(id);
   if (r.walk && !scene.reducedMotion) void scene.walkTo(speaker, r.walk);
   void stage.answer(speaker, r.say);
+}
+/**
+ * A thing in a river shop (plan-2.0.md J26): it moves, and the keeper says the line that fits the day first, then the
+ * plain ones in turn. The turn starts again when the day changes (a festival, rain, nightfall), as on the street (J15).
+ */
+const shopThingTurns = new Map<string, { day: string; turn: number }>();
+function clickShopThing(id: ObjectId, thing: ShopThingId) {
+  const room = scene.room as ThingShop;
+  const day = { ...scene.outside(), period: scene.period };
+  const key = Object.values(day).join('|');
+  const was = shopThingTurns.get(`${room}.${thing}`);
+  const turn = was?.day === key ? was.turn + 1 : 0;
+  shopThingTurns.set(`${room}.${thing}`, { day: key, turn });
+  const move = THING_MOVES[thing];
+  if (move === 'spin') scene.spinGlobe();
+  else if (move === 'wiggle') scene.wiggle(id);
+  const keeper = ROOM_CREW[room][0];
+  if (scene.anchorOf(keeper) === null) return;
+  const now = new Date();
+  const time = `${now.getHours()}:${String(now.getMinutes()).padStart(2, '0')}`;
+  void stage.answer(keeper, shopThingLine(room, thing, { ...day, time, turn }, strings.ui.shopthings as unknown as ShopThingStrings));
 }
 async function openRecord(page = 0) {
   const [shop, postcards] = await Promise.all([window.lamplight.shopState(), window.lamplight.receivedPostcards()]);

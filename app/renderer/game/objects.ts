@@ -5,6 +5,7 @@ import type { ActorId, AnchorId } from '../../shared/types';
 import type { Period } from './daytime';
 import { CUP_AT } from './layout';
 import { pieceData } from './pieces';
+import { extraBoxes, type ExtraId } from './shopthings';
 import type { Sky } from './weather';
 
 /**
@@ -14,7 +15,7 @@ import type { Sky } from './weather';
 const FIXED = ['clock', 'window', 'sidewindow', 'frontdoor', 'table', 'shelf', 'workbench', 'lamp', 'plant', 'plant2', 'cup', 'board', 'sofa'] as const;
 export const OBJECT_IDS = FIXED;
 export type FixedObject = (typeof FIXED)[number];
-export type ObjectId = FixedObject | `grow-${GrowthId}`;
+export type ObjectId = FixedObject | ExtraId | `grow-${GrowthId}`;
 
 export type ObjectBox = { id: ObjectId; x: number; y: number; w: number; h: number };
 
@@ -43,6 +44,8 @@ export function objectBoxes(scene: RoomId): ObjectBox[] {
   }
   // What the shop gathered stands in the home shop only (D7).
   if (isScene(scene)) for (const g of GROWTH) out.push({ id: `grow-${g.id}`, ...(grow as Record<string, { x: number; y: number; w: number; h: number }>)[g.id] });
+  // What only the river shops have to click on (plan-2.0.md J26).
+  out.push(...extraBoxes(scene));
   return out;
 }
 

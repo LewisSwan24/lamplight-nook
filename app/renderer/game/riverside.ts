@@ -64,20 +64,29 @@ export type RiversideCtx = {
  */
 export type RiversideStrings = { angler: string; say: string; things: Record<RiversideId, Record<string, string | string[]>> };
 
-const SKY_LINE: Partial<Record<Sky, string>> = { rain: 'rain', storm: 'rain', snow: 'snow', fog: 'fog' };
+/** Which line a sky asks for: a storm is the rain's. */
+export const SKY_LINE: Partial<Record<Sky, string>> = { rain: 'rain', storm: 'rain', snow: 'snow', fog: 'fog' };
+
+/**
+ * A thing's line for a click: the lines for the `keys` that fit now come first, in that order, then the plain ones,
+ * going round with `turn`. Also the river shops' things (plan-2.0.md J26, game/shopthings.ts).
+ */
+export function dayLine(T: Record<string, string | string[]>, keys: (string | null)[], turn: number): string {
+  const fits = keys.flatMap((k) => (k && typeof T[k] === 'string' ? [T[k] as string] : []));
+  const pool = [...fits, ...(T.plain as string[])];
+  return pool[turn % pool.length];
+}
 
 /** What a click on a thing says: the lines that fit now come first, then the plain ones, going round with `turn`. */
 export function riversideLine(id: RiversideId, ctx: RiversideCtx, R: RiversideStrings): string {
   const T = R.things[id];
-  const fits = [
+  const line = dayLine(T, [
     id === 'dock' && !ctx.angler ? 'waiting' : null,
     id === 'tower' ? ctx.tower : null,
     ctx.holiday,
     SKY_LINE[ctx.sky] ?? null,
     ctx.period === 'night' ? 'night' : null,
     ctx.season,
-  ].flatMap((k) => (k && typeof T[k] === 'string' ? [T[k] as string] : []));
-  const pool = [...fits, ...(T.plain as string[])];
-  const line = pool[ctx.turn % pool.length];
+  ], ctx.turn);
   return id === 'angler' ? fill(R.say, { who: R.angler, line }) : line;
 }
