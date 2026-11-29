@@ -90,6 +90,11 @@
   the line for a festival, the rain or the season first. The globe turns; the buckets, the tables and the plants give a
   little shake. The clock tells the time, and the windows look out at the river. The flower stand no longer opens the
   town's record by mistake.
+- **Burr and Folio.** A hedgehog comes into the flower shop at dusk: Burr trundles in from the door to the saucer Fern
+  leaves by the buckets, eats, stays the night and goes out again at dawn; in winter it sleeps under the hedge and the
+  saucer waits. The bookshop has an old tortoise, Folio, who walks a stretch of floor by day with long rests, tucks into
+  its shell at night and sleeps the winter in a box of straw. Click Burr and it curls into a ball; click Folio and it
+  pulls its head in, then peeks out. Fern and Uncle Page bring them up now and then.
 
 ## 1.9.0 (2026-11-27)
 

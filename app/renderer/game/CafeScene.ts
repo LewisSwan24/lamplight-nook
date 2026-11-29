@@ -947,6 +947,7 @@ export class CafeScene extends Phaser.Scene {
     this.weather.setSeason(season);
     this.menu?.setFrame(menuFrame(season));
     this.garden.setSeason(season);
+    this.pet?.setOutdoors(this.weather.sky, this.period, season);
     this.street?.setOutside(this.outside());
   }
 
@@ -966,7 +967,7 @@ export class CafeScene extends Phaser.Scene {
     const from = fromLook ?? withWeather(LOOKS[this.period], this.weather?.sky ?? 'clear');
     this.period = period;
     this.garden?.setOutdoors(this.weather?.sky ?? 'clear', period);
-    this.pet?.setOutdoors(this.weather?.sky ?? 'clear', period);
+    this.pet?.setOutdoors(this.weather?.sky ?? 'clear', period, this.outside().season);
     this.weather?.setPeriod(period);
     const apply = (t: number) => {
       const mix = (a: number, b: number) => Phaser.Display.Color.Interpolate.ColorWithColor(
@@ -1122,7 +1123,7 @@ export class CafeScene extends Phaser.Scene {
     const cork = this.room !== 'post' ? [] : this.wallCards.length
       ? this.wallCards.map((c, i) => ({ id: `wall-${i}` as const, x: c.x, y: c.y, w: WALL_CARD.w, h: WALL_CARD.h }))
       : [{ id: 'cork' as const, ...CORK }];
-    const pet = this.pet ? [{ id: 'pet' as const, ...this.pet.bounds() }] : [];
+    const pet = this.pet?.shown ? [{ id: 'pet' as const, ...this.pet.bounds() }] : [];
     return [{ id: 'counter' as const, x: counter.x, y: counter.y, w: counter.w, h: counter.h }, ...bell, back, ...objects, ...guest, ...you, ...works, ...board, ...cork, ...(this.flowers?.targets() ?? []), ...(this.lentBook?.targets() ?? []), ...pet, ...people, ...out];
   }
 
