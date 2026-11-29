@@ -41,13 +41,17 @@ export const backOn = (day: string, sales: readonly BookSale[]): string | null =
   sales.find((s) => s.book !== null && restockOn(s) === day)?.book ?? null;
 
 /** What a board has to go on for the day. */
-export type BoardDay = { day: string; holiday: Holiday | null; fresh: FlowerId[]; back: string | null; shelf: readonly string[] };
+export type BoardDay = {
+  day: string; holiday: Holiday | null; fresh: FlowerId[]; back: string | null; shelf: readonly string[];
+  /** The book club meets tonight (plan-2.0.md J39), and the guide's book if it is known. */
+  club?: { title: string | null } | null;
+};
 
 /** `ui.boards`: what the note says before the line, and each shop's lines. */
 export type BoardStrings = {
   say: Record<BoardShop, string>;
   flowershop: { fresh: string; none: string; holiday: Record<Holiday, string> };
-  bookshop: { back: string; pick: string; none: string; holiday: Record<Holiday, string> };
+  bookshop: { back: string; pick: string; none: string; club: string; clubAny: string; holiday: Record<Holiday, string> };
 };
 
 /** The line chalked on a shop's board for the day. `names` gives each thing's name, `list` joins several. */
@@ -55,6 +59,7 @@ export function boardLine(shop: BoardShop, d: BoardDay, S: BoardStrings,
   names: { flower: (id: FlowerId) => string; book: (id: string) => string }, list: (xs: string[]) => string): string {
   if (d.holiday) return S[shop].holiday[d.holiday];
   if (shop === 'flowershop') return d.fresh.length ? fill(S.flowershop.fresh, { flowers: list(d.fresh.map(names.flower)) }) : S.flowershop.none;
+  if (d.club) return d.club.title ? fill(S.bookshop.club, { book: d.club.title }) : S.bookshop.clubAny;
   if (d.back) return fill(S.bookshop.back, { book: names.book(d.back) });
   if (!d.shelf.length) return S.bookshop.none;
   // A different one each day, the same all day.

@@ -44,7 +44,7 @@ describe('sending a postcard', () => {
   it('carries no dates, no works and nothing it does not need', () => {
     const text = postcardText(card());
     expect(text).not.toMatch(/\d{4}-\d{2}-\d{2}/);
-    // The bakery is a shop since plan-1.6.md F1, so its count is on the card; the neighbour Auntie Gui (`baker`) is not.
+    // The bakery is a shop since plan-1.6.md F1, so its count is on the card; the neighbour Auntie Olive (`baker`) is not.
     expect(text).not.toMatch(/birthday|\bbaker\b|town-move/);
     expect(Object.keys(JSON.parse(text)).sort()).toEqual(['done', 'furnish', 'grown', 'home', 'name', 'postcard', 'shops', 'stories', 'version']);
   });
