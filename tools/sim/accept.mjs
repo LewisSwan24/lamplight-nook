@@ -7429,6 +7429,61 @@ const SCENARIOS = {
   },
 
   /**
+   * The bookshop's library card (plan-2.0.md J41). Two books borrowed and back: the catalogue's "library card" shows
+   * both, the newer on top, each with the day it went home and came back. Back to the books, the third goes home, Uncle
+   * Page marks it, and the card has it on top with the day it is due.
+   */
+  async libcard(lang, out) {
+    const L = locale(lang);
+    const C = L.ui.libcard;
+    const lists = [['历史书单', 'History list', '想读点历史方面的书'], ['自然书单', 'Nature list', 'books about birds and insects']];
+    const home = freshHome({
+      'settings.json': onboarded(lang),
+      'memory.json': JSON.stringify({
+        commissions: lists.map(([zh, en, want], i) => ({ id: `c${1772000000000 + i * 86400000}`, title: lang === 'en' ? en : zh, date: `2027-03-0${i + 1}`, result: 'done', choices: {}, folder: 'C:/nowhere', form: { want, template: 'booklist' } })),
+        stuckNotes: [], greeted: 'c1',
+        shop: { done: 6, told: ['town-move'], grown: [], met: [], town: { shops: { bookshop: { done: 2, grown: [] } }, street: [], stories: {},
+          loans: [{ book: 'shiji', day: '2027-02-01', back: '2027-02-08' }, { book: 'walden', day: '2027-02-10', back: '2027-02-17' }] } },
+      }),
+    });
+    const shop = await launch({ lang, home, speed: SPEED, clock: '2027-03-11T10:00' });
+    const { page } = shop;
+    const room = () => page.evaluate(() => window.lamplightDebug.scene.room);
+    try {
+      await holdYear(page);
+      await sleep(2500);
+      await page.evaluate(() => window.lamplightDebug.street.onFront('bookshop', true));
+      for (const end = Date.now() + 15_000; Date.now() < end && (await room().catch(() => null)) !== 'bookshop'; await sleep(300));
+      await page.evaluate(() => { window.lamplightDebug.scene.setWeather('clear', null, false); window.lamplightDebug.scene.setPeriod('day', true); });
+      await sleep(1500);
+      await shop.hotspot(L.sceneText.bookshop.ui.objects.names.shelf);
+      const card = page.locator('.catalogue-card');
+      await card.waitFor({ timeout: 5000 });
+      const button = card.locator('.catalogue-libcard');
+      check((await button.innerText()) === C.open, `the card button: ${await button.innerText()}`);
+      await button.click();
+      let rows = card.locator('.libcard-row');
+      check(await rows.count() === 2 && await rows.first().getAttribute('data-book') === 'walden' && await rows.nth(1).getAttribute('data-book') === 'shiji', `the card: ${await card.innerText()}`);
+      check((await rows.first().innerText()).includes(L.ui.books.titles.walden.title) && await card.locator('.catalogue-turn').isHidden(), `the first row: ${await rows.first().innerText()}`);
+      check((await button.innerText()) === C.close, 'no way back to the books');
+      await shop.shot(join(out, 'libcard-card.png'));
+
+      // Back to the books; the third goes home and Uncle Page marks it.
+      await button.click();
+      await card.locator('.book-borrow').first().waitFor({ timeout: 3000 });
+      const book = await card.locator('.book-borrow').first().getAttribute('data-book');
+      await card.locator('.book-borrow').first().click();
+      const said = await page.waitForFunction((t) => window.lamplightDebug.scene.isSaying('jianbo', t), C.marks['3'], { timeout: 8000, polling: 100 }).then(() => true, () => false);
+      check(said, `Uncle Page did not mark the third book: ${await page.evaluate(() => window.lamplightDebug.scene.speech.get('jianbo')?.text ?? null)}`);
+      const again = page.locator('.catalogue-card');
+      await again.locator('.catalogue-libcard').click();
+      rows = again.locator('.libcard-row');
+      check(await rows.count() === 3 && await rows.first().getAttribute('data-book') === book && await rows.first().getAttribute('data-out') === 'true', `after borrowing: ${await again.innerText()}`);
+      await shop.shot(join(out, 'libcard-third.png'));
+    } finally { await shop.close(); }
+  },
+
+  /**
    * Pressed flowers (plan-2.0.md J40). The bunch at home, a rose and a carnation in the jug: clicked while the carnation
    * is still open there is nothing to press; the next day both have wilted, so the card offers to press them, and once
    * pressed the table is clear and the record's last page has both, each with its slip. Then, on the first day Fern's

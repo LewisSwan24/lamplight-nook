@@ -317,6 +317,18 @@ body.riding .toolbar, body.riding .street-note { visibility: hidden; }
 .press-picture { display: flex; justify-content: center; margin: 10px 0; }
 .press-go { align-self: center; }
 /* The bookshop's catalogue (plan-2.0.md J13): a page to each cubby of the bookcase. */
+/* Its library card (J41): the button beside the title, and the card in place of the pages. */
+.catalogue-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-right: 28px; }
+.catalogue-libcard { font-size: 13px; padding: 3px 10px; }
+.catalogue-turn[hidden] { display: none; }
+.libcard { display: flex; flex-direction: column; }
+.libcard-picture { align-self: center; image-rendering: pixelated; margin: 6px 0 4px; }
+.libcard-title { margin: 4px 0; }
+.libcard-rows { list-style: none; margin: 0; padding: 0; }
+.libcard-row { display: grid; grid-template-columns: 1fr auto auto; gap: 12px; padding: 4px 0; border-bottom: 1px solid rgba(120, 90, 60, 0.25); font-size: 14px; }
+.libcard-row[data-out] .libcard-day:last-child { font-weight: 600; }
+.libcard-day { font-size: 12px; opacity: 0.75; white-space: nowrap; }
+.libcard-empty { font-size: 13px; opacity: 0.8; }
 .catalogue-card { display: flex; flex-direction: column; }
 .catalogue-intro, .catalogue-empty, .catalogue-from, .catalogue-busy { font-size: 13px; opacity: 0.8; margin: 4px 0 8px; }
 .catalogue-cubby { margin: 8px 0 0; }

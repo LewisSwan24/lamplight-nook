@@ -2346,6 +2346,20 @@
       "fern": "Pressed a wilting stem of {flower} for you.",
       "label": "A pressed flower"
     },
+    "libcard": {
+      "open": "Library card",
+      "close": "Back to the books",
+      "title": "Your library card",
+      "empty": "No books borrowed yet.",
+      "lent": "out {day}",
+      "back": "back {day}",
+      "due": "due {day}",
+      "marks": {
+        "3": "That's your third. It's all on the card.",
+        "6": "Six now. Time to turn the card over.",
+        "10": "Ten now. You'll need a fresh card."
+      }
+    },
     "oldmap": {
       "title": "The old map",
       "intro": "Uncle Page's old map is in twelve pieces. Pick a piece, then the place it goes.",
