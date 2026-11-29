@@ -4,6 +4,7 @@ import type { CafeScene, Target } from '../game/CafeScene';
 import { SHOP_PET } from '../game/shoppets';
 import { el, layer } from './dom';
 import { flowerCardIndex, orderSlipIndex } from '../game/FlowerStand';
+import { readerOf } from '../game/ClubTable';
 import { recipientIn } from '../../shared/gift';
 
 const A = strings.ui.access;
@@ -30,6 +31,9 @@ const flowers = (id: Target, scene: CafeScene): string | undefined => {
   // At home it is the bunch on the table; in a neighbour's shop, the one you sent them (plan-2.0.md J32).
   if (id === 'bouquet') return scene.bouquet?.shown ? (recipientIn(scene.room) ? strings.ui.gift.label : strings.ui.bouquet.label) : undefined;
   if (id === 'oldmap') return scene.oldMap?.shown ? strings.ui.oldmap.wall : undefined;
+  // A book club reader at the reading table, by name (plan-2.0.md J39).
+  const reader = readerOf(id);
+  if (reader) return strings.guests[reader];
   // A festival order slip collected and pinned on the wall (plan-2.0.md J38).
   const slip = orderSlipIndex(id);
   if (slip !== null) return scene.flowers?.slips[slip];

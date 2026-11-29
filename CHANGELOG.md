@@ -135,6 +135,9 @@
 - The day before the lantern festival, mid-autumn and Christmas, three neighbours leave flower orders on Fern's
   worktable. Click it to make each one up to its slip, stem by stem, and Fern wraps it. On the day they come in for
   them, and the slips go up on the shop's wall, where Fern will read one out.
+- Once a book club guide has been made, three neighbours meet round the bookshop's reading table every Friday from six
+  to eight. Uncle Page names the guide's book, they take turns with a line each, and click one to hear it again. The
+  bookshop's board says which book tonight.
 
 ## 1.9.0 (2026-11-27)
 

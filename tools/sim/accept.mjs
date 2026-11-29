@@ -7429,6 +7429,102 @@ const SCENARIOS = {
   },
 
   /**
+   * The book club's Friday evening (plan-2.0.md J39). A guide for Walden was made, so at six by the shop's clock three
+   * neighbours come into the bookshop one by one and sit at the ends of the reading table; Uncle Page opens with the book
+   * and they take turns. A reader clicked says their line again; coming back into the shop mid-evening they are already
+   * seated; the bookshop's board says which book tonight; a minute before eight Uncle Page says good night and they go.
+   * Nothing on Saturday.
+   */
+  async bookclub(lang, out) {
+    const L = locale(lang);
+    const C = L.ui.club;
+    const B = L.ui.boards;
+    const memory = JSON.stringify({
+      commissions: [{ id: 'c1775000000000', title: lang === 'en' ? 'Walden guide' : '读书会提纲', date: '2027-04-01', result: 'done', choices: {}, folder: 'C:/nowhere',
+        form: { want: lang === 'en' ? 'A discussion guide for Walden, for eight people' : '帮我为《瓦尔登湖》的读书会写一份讨论提纲，大概八人', template: 'bookclub' } }],
+      stuckNotes: [], greeted: 'c1',
+      shop: { done: 6, told: ['town-move'], grown: [], met: [], town: { shops: { bookshop: { done: 1, grown: [] } }, street: [], stories: {} } },
+    });
+    const shop = await launch({ lang, home: freshHome({ 'settings.json': onboarded(lang), 'memory.json': memory }), speed: SPEED, clock: '2027-04-16T17:50' });
+    const { page } = shop;
+    const club = () => page.evaluate(() => window.lamplightDebug.books.club());
+    const tick = (iso) => page.evaluate((t) => window.lamplightDebug.tower.tick(t), iso);
+    const room = () => page.evaluate(() => window.lamplightDebug.scene.room);
+    const go = async (where) => {
+      await page.evaluate((w) => window.lamplightDebug.street.onFront(w, true), where);
+      for (const end = Date.now() + 15_000; Date.now() < end && (await room().catch(() => null)) !== where; await sleep(300));
+      check(await room() === where, `did not go into the ${where}: ${await room()}`);
+      await page.evaluate(() => { const s = window.lamplightDebug.scene; s.setSeason('spring'); s.setWeather('clear', null, false); s.setPeriod('day', true); });
+    };
+    const until = async (what, test, ms = 30_000) => {
+      let last;
+      for (const end = Date.now() + ms; Date.now() < end; await sleep(400)) if (test((last = await club()))) return last;
+      throw new Error(`${what}: ${JSON.stringify(last)}`);
+    };
+    const uncle = (text, ms) => page.waitForFunction((t) => window.lamplightDebug.scene.isSaying('jianbo', t), text, { timeout: ms, polling: 100 }).then(() => true, () => false);
+    const seated = (c) => (c.table ?? []).filter((r) => r.seated);
+    const title = lang === 'en' ? 'Walden' : '瓦尔登湖';
+    try {
+      await holdYear(page);
+      await sleep(2500);
+      await tick('2027-04-16T17:59:56');
+      await go('bookshop');
+      let c = await club();
+      check(c.beat === null && (c.table ?? []).length === 0, `a club before six: ${JSON.stringify(c)}`);
+      check(c.book?.title === title, `the guide's book: ${JSON.stringify(c.book)}`);
+      const readers = c.readers;
+
+      // Six o'clock: in they come, one by one, to the first three stools.
+      c = await until('nobody came in', (x) => (x.table ?? []).length >= 1, 20_000);
+      check(c.table[0].id === readers[0] && !c.table[0].seated, `the first one in: ${JSON.stringify(c.table)}`);
+      c = await until('they did not all sit down', (x) => seated(x).length === 3, 60_000);
+      check(JSON.stringify(seated(c).map((r) => r.id)) === JSON.stringify(readers) && JSON.stringify(seated(c).map((r) => r.seat)) === '[0,1,2]', `who sits where: ${JSON.stringify(c.table)}`);
+      check(await uncle(C.open.replace('{book}', title), 30_000), 'Uncle Page did not open with the book');
+
+      // Then they take turns, the first reader first.
+      c = await until('nobody said a line', (x) => (x.table ?? []).some((r) => r.speech), 40_000);
+      const speaking = c.table.find((r) => r.speech);
+      check(speaking.id === readers[0] && C.remarks.includes(speaking.speech), `the first line: ${JSON.stringify(c.table)}`);
+      await shop.shot(join(out, 'bookclub-table.png'));
+      // Said again when clicked, once the bubble has gone.
+      await until('the bubble did not go', (x) => !x.table.find((r) => r.id === readers[0]).speech, 15_000);
+      await shop.hotspot(L.guests[readers[0]]);
+      c = await until('the clicked reader said nothing', (x) => !!x.table.find((r) => r.id === readers[0]).speech, 3000);
+      check(c.table.find((r) => r.id === readers[0]).speech === speaking.speech, `said again: ${JSON.stringify(c.table)}`);
+
+      // Away and back mid-evening: already seated.
+      await tick('2027-04-16T18:40:00');
+      await go('bakery');
+      await go('bookshop');
+      // The first look at the table finds all three sitting: nobody walks in from the door.
+      c = await until('nobody at the table', (x) => (x.table ?? []).length > 0, 8000);
+      check(seated(c).length === 3 && c.beat?.phase === 'talk', `back in the shop: ${JSON.stringify(c)}`);
+
+      // The board outside says which book tonight.
+      await page.locator(`.toolbar button.tool-btn[aria-label="${L.ui.toolbar.street}"]`).click();
+      await sleep(800);
+      check(await page.evaluate(() => window.lamplightDebug.street.touchBoard('bookshop')), 'nothing to click for the bookshop board');
+      await sleep(250);
+      const note = await page.locator('.street-note').innerText().catch(() => '');
+      check(note === B.say.bookshop.replace('{line}', B.bookshop.club.replace('{book}', title)), `the bookshop's board: ${note}`);
+
+      // Good night, and they go one by one.
+      await go('bookshop');
+      await tick('2027-04-16T19:58:50');
+      check(await uncle(C.close, 30_000), 'Uncle Page did not say good night');
+      c = await until('they did not all go', (x) => (x.table ?? []).length === 0, 60_000);
+      check(c.beat === null || c.beat.phase === 'leave', `after the club: ${JSON.stringify(c.beat)}`);
+      await shop.shot(join(out, 'bookclub-after.png'));
+
+      // Saturday evening: nobody.
+      await tick('2027-04-17T18:30:00');
+      await sleep(3000);
+      c = await club();
+      check(c.beat === null && (c.table ?? []).length === 0, `a club on Saturday: ${JSON.stringify(c)}`);
+    } finally { await shop.close(); }
+  },
+
+  /**
    * Uncle Page's round for old books (plan-2.0.md J37). On a Wednesday at three by the shop's clock he pushes his cart
    * out: on the street it is him walking, stopping at the post office, the bakery, the studio and the print shop in
    * turn, the cart piled up after the first. Meanwhile the bookshop is empty; once he is back he is at his place again,

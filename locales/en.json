@@ -2276,6 +2276,8 @@
         "back": "{book} is back on the shelf.",
         "pick": "Today's pick: {book}",
         "none": "The shelves are waiting for a book list.",
+        "club": "Book club tonight: {book}",
+        "clubAny": "Book club tonight, six o'clock",
         "holiday": {
           "halloween": "Ghost stories tonight. Come and listen.",
           "christmas": "A book makes a good present.",
@@ -2312,6 +2314,26 @@
         "mid_autumn": "mid-autumn",
         "christmas": "Christmas"
       }
+    },
+    "club": {
+      "label": "Book club",
+      "open": "Tonight it's {book}.",
+      "openAny": "Tonight it's the book on our guide.",
+      "close": "That's eight. See you next Friday.",
+      "remarks": [
+        "I read the opening twice.",
+        "I liked the second half better.",
+        "The river in it is carefully written.",
+        "I didn't follow the ending.",
+        "I finished it on the bus.",
+        "You could skip chapter three.",
+        "Nobody in it quite says what they mean.",
+        "I copied one line into my notebook.",
+        "Halfway through I got out a map.",
+        "It's a book for winter evenings.",
+        "The translation felt a bit slow to me.",
+        "I'd like to read it again sometime."
+      ]
     },
     "oldmap": {
       "title": "The old map",
