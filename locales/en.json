@@ -1576,6 +1576,120 @@
         "mid_autumn": "Mid-Autumn Festival"
       }
     },
+    "riverside": {
+      "angler": "The old angler",
+      "say": "{who}: \"{line}\"",
+      "things": {
+        "bridge": {
+          "plain": [
+            "The stone bridge joins the two streets over the canal.",
+            "The railing is worn smooth by hands."
+          ],
+          "rain": "Rain darkens the stones of the bridge.",
+          "snow": "A path is trodden through the snow on the bridge.",
+          "night": "Nobody on the bridge, the lamp lighting the railing.",
+          "new_year": "Red silk tied along the railing, lifting in the wind.",
+          "lantern": "A string of lanterns hangs along the bridge.",
+          "dragon_boat": "Flags on the railing, waiting for the dragon boat.",
+          "christmas": "Little lights wound round the railing, twinkling."
+        },
+        "lamp": {
+          "plain": [
+            "An old street lamp with a tin shade.",
+            "A lost-cat notice is stuck to the post."
+          ],
+          "night": "The lamp is on, lighting a small patch of pavement.",
+          "fog": "In the fog, only a yellow glow."
+        },
+        "flowers": {
+          "plain": [
+            "Fern carries the pots out every morning.",
+            "Today's flowers, just put in.",
+            "The soil in the box is still wet from watering."
+          ],
+          "spring": "The tulips in the pots are out.",
+          "winter": "In winter the pots hold pine and holly.",
+          "mid_autumn": "A small pot of osmanthus by the door. It smells sweet."
+        },
+        "tower": {
+          "plain": [
+            "The clock tower is the oldest building on the street.",
+            "The year it was built is cut into the stone at its foot."
+          ],
+          "stopped": "The door is boarded up. The clock stopped years ago.",
+          "scaffold": "Scaffolding is up, and someone is hammering inside.",
+          "roof": "The roof is mended. No more leaks.",
+          "face": "The clock face is clean and the numbers clear.",
+          "hands": "The hands are back on. It's nearly ready to go.",
+          "lit": "The clock is going again and strikes the hour."
+        },
+        "tree": {
+          "plain": [
+            "An old tree, its bark cracked into squares.",
+            "There's a bird's nest up in the branches."
+          ],
+          "spring": "White blossom, falling with every breeze.",
+          "summer": "Cool in the shade under the tree.",
+          "autumn": "The leaves have turned red and are falling.",
+          "winter": "Snow on the branches. Touch one and it falls.",
+          "rain": "A good place to wait out the rain."
+        },
+        "bench": {
+          "plain": [
+            "The bench faces the river and the trees across it.",
+            "Two names are carved into the seat."
+          ],
+          "rain": "Soaked through. Not for sitting on today.",
+          "snow": "A layer of snow on the bench.",
+          "night": "The bench is empty and the river is quiet.",
+          "autumn": "A few red leaves have settled on the bench.",
+          "mid_autumn": "A rabbit lantern sits on the bench.",
+          "halloween": "A pile of pumpkins beside the bench."
+        },
+        "wildflowers": {
+          "plain": [
+            "Wildflowers on the bank. Nobody planted them.",
+            "A few bees are busy among the flowers."
+          ],
+          "spring": "The bank is yellow and white with flowers.",
+          "winter": "The wildflowers are gone until spring."
+        },
+        "river": {
+          "plain": [
+            "The river flows slowly east.",
+            "Two ducks paddle to and fro.",
+            "Now and then a little boat rows by."
+          ],
+          "rain": "Rain rings the water.",
+          "snow": "A thin skin of ice on the river.",
+          "night": "Dark water. Only the sound of it.",
+          "dragon_boat": "The dragon boat rows past here today.",
+          "lantern": "Tonight lotus lanterns float on the river.",
+          "mid_autumn": "Tonight moon lanterns float on the river."
+        },
+        "dock": {
+          "plain": [
+            "A little wooden dock reaching out over the river.",
+            "The boards are loose and creak underfoot."
+          ],
+          "waiting": "The dock is empty. The old angler comes at dawn and dusk.",
+          "snow": "Snow on the dock."
+        },
+        "angler": {
+          "plain": [
+            "Not many fish today. Sitting's nice too.",
+            "Forty years fishing, always this dock.",
+            "Shh. One's about to bite."
+          ],
+          "spring": "Spring's here. The fish are waking up.",
+          "summer": "Too hot. The fish stay deep.",
+          "autumn": "Autumn fish are the fattest.",
+          "winter": "Cold. The fish don't want to move.",
+          "fog": "Can't even see the float in this fog.",
+          "dragon_boat": "Once the dragon boat goes by, the fish all scatter."
+        }
+      }
+    },
     "town": {
       "moving": "The shop is moving onto the street. Click to skip.",
       "moved": "All moved in, {name}. Everything is where it was.",

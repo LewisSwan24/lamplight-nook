@@ -7256,6 +7256,103 @@ const SCENARIOS = {
   },
 
   /**
+   * The river street's things and its year (plan-2.0.md J15). A click on the bench, the tower and the dock says a line
+   * on the street's note, the bench going round its lines. At dawn the old angler sits on the dock and speaks when
+   * clicked; by day the dock is empty and says when to come. The street dresses for spring, autumn, a winter's snow and
+   * the festivals: blossom, red leaves, snow on the roofs and the bench, lanterns on the bridge, a rabbit lantern on the
+   * bench.
+   */
+  async riverside(lang, out) {
+    const L = locale(lang);
+    const T = L.ui.riverside.things;
+    const town = JSON.parse(readFileSync(join(ROOT, 'assets/sprites/town.json'), 'utf8'));
+    const shop = await launch({ lang, home: freshHome({ 'settings.json': onboarded(lang) }), speed: SPEED });
+    const { page } = shop;
+    const note = () => page.locator('.street-note').innerText().catch(() => '');
+    const look = (x) => page.evaluate((sx) => { window.lamplightDebug.street.cameras.main.scrollX = sx; }, x);
+    const turn = async (season, sky, holiday, period) => {
+      await page.evaluate(([s, k, h, p]) => {
+        const scene = window.lamplightDebug.scene;
+        scene.setSeason(s);
+        scene.setWeather(k, h, false);
+        scene.setPeriod(p, true);
+      }, [season, sky, holiday, period]);
+      await sleep(900);
+    };
+    const touch = async (id) => {
+      check(await page.evaluate((t) => window.lamplightDebug.street.touchThing(t), id), `nothing to click for ${id}`);
+      await sleep(250);
+      return note();
+    };
+    try {
+      await holdYear(page);
+      await sleep(2500);
+      await turn('summer', 'clear', null, 'day');
+      await page.locator(`.toolbar button.tool-btn[aria-label="${L.ui.toolbar.street}"]`).click();
+      await sleep(800);
+      await look(town.width + 450);
+      await sleep(600);
+
+      // A real click on the bench, where it is drawn: the note says its first line, a second click the next.
+      const box = await page.locator('#game canvas').boundingBox();
+      const scroll = await page.evaluate(() => window.lamplightDebug.street.cameras.main.scrollX);
+      const scale = box.width / 320;
+      await page.mouse.click(box.x + (town.width + 611 - scroll) * scale, box.y + 128 * scale);
+      await sleep(250);
+      let said = await note();
+      check(said === T.bench.plain[0], `the bench said: ${said}`);
+      said = await touch('bench');
+      check(said === T.bench.plain[1], `the bench a second time: ${said}`);
+      said = await touch('tower');
+      check(said === T.tower.stopped, `the tower said: ${said}`);
+      await shop.shot(join(out, 'riverside-bench.png'));
+
+      // By day nobody is on the dock, and it says when to come.
+      await look(town.width + 784 - 320);
+      await sleep(300);
+      check(!(await page.evaluate(() => window.lamplightDebug.street.river.seen().angler)), 'the angler is out by day');
+      said = await touch('dock');
+      check(said === T.dock.waiting, `the empty dock said: ${said}`);
+      // At dawn the old angler is out on it, and speaks.
+      await turn('summer', 'clear', null, 'dawn');
+      check(await page.evaluate(() => window.lamplightDebug.street.river.seen().angler), 'no angler on the dock at dawn');
+      said = await touch('angler');
+      check(said.startsWith(L.ui.riverside.angler) && said.includes(T.angler.summer), `the angler said: ${said}`);
+      await shop.shot(join(out, 'riverside-angler.png'));
+      // Rain sends the angler home.
+      await turn('summer', 'rain', null, 'dawn');
+      check(!(await page.evaluate(() => window.lamplightDebug.street.river.seen().angler)), 'the angler stayed out in the rain');
+
+      // The street through the year.
+      await page.evaluate(() => window.lamplightDebug.street.lookAt('bookshop'));
+      for (const [season, sky, holiday, period, name] of [
+        ['spring', 'clear', null, 'day', 'spring'], ['autumn', 'clear', null, 'day', 'autumn'], ['winter', 'snow', null, 'day', 'snow'],
+        ['autumn', 'clear', 'mid_autumn', 'dusk', 'mid-autumn'], ['winter', 'clear', 'new_year', 'day', 'new-year'],
+      ]) {
+        await turn(season, sky, holiday, period);
+        for (const id of [season, holiday].filter(Boolean)) check(await page.evaluate((i) => window.lamplightDebug.street.decor.shows(i), id), `${id} is not out on the street`);
+        await shot(name);
+      }
+      // The bench's festival line comes first on its day.
+      await turn('autumn', 'clear', 'mid_autumn', 'dusk');
+      said = await touch('bench');
+      check(said === T.bench.mid_autumn, `the bench at mid-autumn said: ${said}`);
+      await look(town.width);
+      await turn('winter', 'clear', 'new_year', 'day');
+      await shop.shot(join(out, 'riverside-bridge-new-year.png'));
+    } finally { await shop.close(); }
+
+    async function shot(name) {
+      await look(town.width + 400);
+      await sleep(250);
+      await shop.shot(join(out, `riverside-${name}-east.png`));
+      await look(town.width + 100);
+      await sleep(250);
+      await shop.shot(join(out, `riverside-${name}-west.png`));
+    }
+  },
+
+  /**
    * The river through the year (plan-2.0.md J5): out on the river street with the clock turned to a fine day, rain, a
    * winter's snow, the dragon boat festival and mid-autumn night. The sun glints and the ducks swim; the rain rings the
    * water; the snow freezes it and nothing is out on it; the dragon boat rows by; moon lanterns float in the dark.

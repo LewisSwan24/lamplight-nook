@@ -60,6 +60,7 @@ import { emoteEl } from './ui/emotes';
 import { mountToolbar, noteEvent, setCalling, setOutsideButton, setWorking, syncToolbar, view } from './ui/toolbar';
 import { el, layer } from './ui/dom';
 import { MOVERS, OPEN, entering, followsOrder, roomFor, streetAt } from './game/town';
+import { riversideLine, type RiversideId, type RiversideStrings } from './game/riverside';
 import type { StreetShop } from '../shared/dispatch';
 import { TOWN_MOVE } from '../shared/town';
 import { chimeKey, chimeLevel, strokesAt, towerNews, towerStage, type TowerStage } from '../shared/tower';
@@ -1316,6 +1317,17 @@ async function openShop() {
     if (go === 'back') return goOut(false);
     if (go === 'visit') return void enterRoom(id as RoomId, true);
     say(strings.ui.town.notes[id]);
+  };
+  // The river street's things answer a click on the note, the line that fits the day first (plan-2.0.md J15): the count
+  // goes round their lines, and starts again once the day has changed, so a festival or the rain is told first.
+  const thingTurns = new Map<RiversideId, { day: string; turn: number }>();
+  street.onThing = (id) => {
+    const day = { ...scene.outside(), period: scene.period, tower: towerAt, angler: !!street.river?.anglerHere };
+    const key = Object.values(day).join('|');
+    const was = thingTurns.get(id);
+    const turn = was?.day === key ? was.turn + 1 : 0;
+    thingTurns.set(id, { day: key, turn });
+    say(riversideLine(id, { ...day, turn }, strings.ui.riverside as unknown as RiversideStrings));
   };
   /**
    * Into another room, on the same page (D2): built the first time, it becomes `scene` and `stage`. The room left behind
