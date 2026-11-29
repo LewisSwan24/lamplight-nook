@@ -8,6 +8,8 @@
   glint            a glint of sun on the water
   ripple-0..2      a raindrop's ring as it spreads
   ice              the thin ice over the river in the winter's snow, from the bridge to the end of the river street
+  dock             a little wooden dock out over the river at the far end of the street (plan-2.0.md J15)
+  angler-0, -1     the old angler sitting at the end of it, legs over the edge, the rod's tip and float bobbing
 
 Writes assets/sprites/river-life.png (the pieces packed into one sheet) and river-life.json (where each is on it),
 read by app/renderer/game/RiverView.ts; where they go on the water is app/renderer/game/riverlife.ts.
@@ -111,6 +113,51 @@ def dragon_boat():
     return img
 
 
+def dock():
+    """Planks from the river's stone edge out over the water, their front edge and two posts down into it."""
+    img = Image.new('RGBA', (40, 30), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rectangle((5, 23, 7, 29), fill=C['B'])
+    d.rectangle((32, 23, 34, 29), fill=C['B'])
+    d.rectangle((4, 0, 35, 19), fill=C['m'], outline=C['M'])
+    for y in range(3, 19, 4):
+        d.line((5, y, 34, y), fill=C['M'])
+    for x, y in ((11, 1), (27, 5), (17, 9), (30, 13), (8, 17)):
+        d.point((x, y), fill=C['B'])
+    d.rectangle((4, 20, 35, 22), fill=C['B'])
+    d.line((4, 20, 35, 20), fill=C['M'])
+    return img
+
+
+def angler(bob):
+    """The old angler at the end of the dock, facing the river and us: a straw hat, a green jacket, legs over the
+    edge, the rod held out to the left, its line down into the water and a red float on it. `bob`: the tip dipped."""
+    img = Image.new('RGBA', (24, 24), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    tip = 1 + 2 * bob
+    d.line((1, tip, 1, 22), fill=(214, 220, 226, 190))
+    d.rectangle((0, 17 + bob, 2, 17 + bob), fill=C['r'])
+    d.point((1, 16 + bob), fill=C['w'])
+    d.line((12, 11, 1, tip), fill=C['M'])
+    d.rectangle((15, 14, 16, 20), fill=C['B'])
+    d.rectangle((19, 14, 20, 20), fill=C['B'])
+    d.rectangle((15, 21, 16, 22), fill=C['k'])
+    d.rectangle((19, 21, 20, 22), fill=C['k'])
+    d.rectangle((14, 7, 21, 13), fill=C['g'])
+    d.line((17, 7, 17, 13), fill=(34, 92, 60, 255))
+    d.line((14, 8, 12, 11), fill=C['g'])
+    d.point((12, 11), fill=C['s'])
+    d.point((13, 11), fill=C['s'])
+    d.rectangle((15, 3, 20, 6), fill=C['s'])
+    d.point((16, 4), fill=C['k'])
+    d.point((19, 4), fill=C['k'])
+    d.line((16, 6, 19, 6), fill=(220, 220, 220, 255))
+    d.rectangle((15, 0, 20, 1), fill=C['o'])
+    d.line((13, 2, 22, 2), fill=C['o'])
+    d.line((15, 1, 20, 1), fill=C['L'])
+    return img
+
+
 def ripple(w, h):
     img = Image.new('RGBA', (w, h), (0, 0, 0, 0))
     ImageDraw.Draw(img).ellipse((0, 0, w - 1, h - 1), outline=(200, 222, 236, 210))
@@ -140,6 +187,7 @@ def main():
         ('duck-0', rows(DUCK)), ('duck-1', rows(DUCK_1)), ('boat', boat()), ('dragonboat', dragon_boat()),
         ('lantern', rows(LOTUS)), ('moonlantern', rows(MOON)), ('glint', rows(GLINT)),
         ('ripple-0', ripple(5, 2)), ('ripple-1', ripple(9, 3)), ('ripple-2', ripple(13, 4)),
+        ('dock', dock()), ('angler-0', angler(0)), ('angler-1', angler(1)),
     ]
     row_h = max(p.height for _, p in pieces)
     width = max(RIVER_W, sum(p.width + 1 for _, p in pieces))

@@ -3,6 +3,7 @@ import lifeUrl from '../../../assets/sprites/river-life.png';
 import life from '../../../assets/sprites/river-life.json';
 import type { Period } from './daytime';
 import { riverOut, riverThings, WATER, type RiverOut, type Thing } from './riverlife';
+import { ANGLER_AT, anglerOut, DOCK_AT } from './riverside';
 import type { Outside } from './streetdecor';
 import { RIVER } from './town';
 
@@ -34,12 +35,18 @@ export class RiverView {
   private nextRipple = 0;
   /** What is on the water now, for the scenarios. */
   shown: Thing[] = [];
+  /** The dock at the far end, and the old angler on it at dawn and dusk when it is dry (plan-2.0.md J15). */
+  private readonly angler: Phaser.GameObjects.Image;
+  anglerHere = false;
 
   constructor(private scene: Phaser.Scene, private depth: { water: number; glow: number }) {
     const sheet = scene.textures.get('river-life');
     for (const [name, [x, y, w, h]] of Object.entries(FRAMES)) if (!sheet.has(name)) sheet.add(name, 0, x, y, w, h);
     this.ice = scene.add.image(RIVER.x + WATER.left, WATER.top, 'river-life', 'ice').setOrigin(0).setDepth(depth.water).setVisible(false);
     this.glints = GLINTS.map((g) => scene.add.image(RIVER.x + g.x, g.y, 'river-life', 'glint').setDepth(depth.water).setVisible(false));
+    // Over the ice and the ducks swimming under it; the angler over the dock.
+    scene.add.image(RIVER.x + DOCK_AT.x, DOCK_AT.y, 'river-life', 'dock').setOrigin(0).setDepth(depth.water + 0.25);
+    this.angler = scene.add.image(RIVER.x + ANGLER_AT.x, ANGLER_AT.y, 'river-life', 'angler-0').setOrigin(0).setDepth(depth.water + 0.3).setVisible(false);
   }
 
   /** The day changed: the weather, the festival, the hour, or less motion asked for. */
@@ -49,11 +56,15 @@ export class RiverView {
     this.ice.setVisible(this.out.water === 'ice');
     for (const g of this.glints) g.setVisible(this.out.water === 'glint').setAlpha(0.7);
     if (this.out.water !== 'ripples' || calm) for (const r of this.ripples) r.image.setVisible(false);
+    this.anglerHere = anglerOut(period, outside.sky);
+    this.angler.setVisible(this.anglerHere);
   }
 
   update(now: number) {
     if (this.out.water === 'glint' && !this.calm) this.glints.forEach((g, i) => g.setAlpha(0.35 + 0.65 * Math.max(0, Math.sin(now / 650 + i * 1.7))));
     if (this.out.water === 'ripples' && !this.calm) this.rain(now);
+    // The rod's tip dips and comes up again.
+    if (this.anglerHere && !this.calm) this.angler.setFrame(`angler-${Math.floor(now / 900) % 2}`);
     this.shown = riverThings(now, this.out, this.calm);
     this.shown.forEach((t, i) => {
       const piece = (this.pieces[i] ??= this.scene.add.image(0, 0, 'river-life', 'duck-0').setOrigin(0.5, 1));
@@ -69,6 +80,7 @@ export class RiverView {
     return {
       water: this.out.water, ice: this.ice.visible, glints: this.glints.filter((g) => g.visible).length,
       ripples: this.ripples.filter((r) => r.image.visible).length, things: this.shown.map((t) => ({ kind: t.kind, x: t.x })),
+      angler: this.angler.visible,
     };
   }
 

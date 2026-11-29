@@ -1,0 +1,83 @@
+import type { Season } from '../../shared/growth';
+import type { Holiday } from '../../shared/holidays';
+import { fill } from '../../shared/i18n';
+import type { TowerStage } from '../../shared/tower';
+import type { Period } from './daytime';
+import { RIVER } from './town';
+import type { Sky } from './weather';
+
+/**
+ * What can be clicked on the river street (plan-2.0.md J15), like the things in a shop: each answers with a line on the
+ * street's note, the one that fits the day first. Where each stands is where scripts/art/river.py and riverlife.py draw
+ * it; the old angler sits on the dock at dawn and dusk when it is dry.
+ */
+
+export const RIVERSIDE = ['bridge', 'lamp', 'flowers', 'tower', 'tree', 'bench', 'wildflowers', 'river', 'dock', 'angler'] as const;
+export type RiversideId = (typeof RIVERSIDE)[number];
+
+/** Where a thing is, on the river street's own picture (river.json, river-props.png, riverlife.py's dock). */
+type Spot = { id: RiversideId; x: number; y: number; w: number; h: number };
+const ON_RIVER: Spot[] = [
+  // The angler before the dock under them, the lamps before the bridge one stands on, the dock before the river.
+  { id: 'angler', x: 710, y: 154, w: 16, h: 24 },
+  { id: 'dock', x: 704, y: 150, w: 40, h: 30 },
+  { id: 'lamp', x: 90, y: 72, w: 18, h: 62 },
+  { id: 'lamp', x: 498, y: 72, w: 18, h: 62 },
+  { id: 'bridge', x: 0, y: 96, w: 112, h: 60 },
+  { id: 'flowers', x: 126, y: 100, w: 48, h: 32 },
+  { id: 'flowers', x: 212, y: 116, w: 48, h: 18 },
+  { id: 'flowers', x: 448, y: 122, w: 14, h: 13 },
+  { id: 'tower', x: 292, y: 2, w: 56, h: 122 },
+  { id: 'tree', x: 536, y: 82, w: 42, h: 54 },
+  { id: 'tree', x: 680, y: 82, w: 42, h: 54 },
+  { id: 'bench', x: 588, y: 114, w: 46, h: 25 },
+  { id: 'wildflowers', x: 646, y: 116, w: 20, h: 18 },
+  { id: 'wildflowers', x: 732, y: 114, w: 20, h: 20 },
+  { id: 'river', x: 112, y: 156, w: 672, h: 24 },
+];
+/** Where riverlife.py's dock and angler are put on the river street: their top-left. */
+export const DOCK_AT = { x: 704, y: 150 } as const;
+export const ANGLER_AT = { x: 700, y: 154 } as const;
+/** The same, in the town's coordinates: the river street starts at RIVER.x. */
+export const SPOTS: readonly Spot[] = ON_RIVER.map((s) => ({ ...s, x: RIVER.x + s.x }));
+
+/** What is under a point on the street, if anything; the angler only while out on the dock. */
+export function riversideAt(x: number, y: number, anglerHere: boolean): RiversideId | null {
+  const s = SPOTS.find((p) => (anglerHere || p.id !== 'angler') && x >= p.x && x < p.x + p.w && y >= p.y && y < p.y + p.h);
+  return s?.id ?? null;
+}
+
+/** The old angler fishes at dawn and dusk, and stays home in rain, snow and storms. */
+export const anglerOut = (period: Period, sky: Sky): boolean =>
+  (period === 'dawn' || period === 'dusk') && sky !== 'rain' && sky !== 'snow' && sky !== 'storm';
+
+export type RiversideCtx = {
+  season: Season; holiday: Holiday | null; sky: Sky; period: Period; tower: TowerStage; angler: boolean;
+  /** How many times this thing has been clicked before. */
+  turn: number;
+};
+
+/**
+ * Each thing's lines (`ui.riverside.things.<id>`): `plain` to go round, and one each for a festival, rain or snow, the
+ * night and a season, as it has them; the tower one for each stage of its mending, the dock one for while the angler is
+ * not there (`waiting`).
+ */
+export type RiversideStrings = { angler: string; say: string; things: Record<RiversideId, Record<string, string | string[]>> };
+
+const SKY_LINE: Partial<Record<Sky, string>> = { rain: 'rain', storm: 'rain', snow: 'snow', fog: 'fog' };
+
+/** What a click on a thing says: the lines that fit now come first, then the plain ones, going round with `turn`. */
+export function riversideLine(id: RiversideId, ctx: RiversideCtx, R: RiversideStrings): string {
+  const T = R.things[id];
+  const fits = [
+    id === 'dock' && !ctx.angler ? 'waiting' : null,
+    id === 'tower' ? ctx.tower : null,
+    ctx.holiday,
+    SKY_LINE[ctx.sky] ?? null,
+    ctx.period === 'night' ? 'night' : null,
+    ctx.season,
+  ].flatMap((k) => (k && typeof T[k] === 'string' ? [T[k] as string] : []));
+  const pool = [...fits, ...(T.plain as string[])];
+  const line = pool[ctx.turn % pool.length];
+  return id === 'angler' ? fill(R.say, { who: R.angler, line }) : line;
+}
