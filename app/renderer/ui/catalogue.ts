@@ -76,8 +76,9 @@ export function showCatalogue(at: CatalogueAt) {
       return;
     }
     body.append(
-      el('h4.catalogue-cubby', {}, fill(B.cubby, { n: page + 1, topic: B.topics[cubby.topic] })),
-      el('p.catalogue-from', {}, fill(B.from, { title: cubby.title, day: dayText(cubby.day) })),
+      // The books Uncle Page brought back from his round (plan-2.0.md J37) have no list behind them.
+      el('h4.catalogue-cubby', {}, fill(B.cubby, { n: page + 1, topic: cubby.collected ? B.collectedTopic : B.topics[cubby.topic] })),
+      el('p.catalogue-from', {}, cubby.collected ? fill(B.collected, { day: dayText(cubby.day) }) : fill(B.from, { title: cubby.title, day: dayText(cubby.day) })),
       el('ul.catalogue-books', {}, ...cubby.books.map(row)),
     );
     if (loan && !cubby.books.includes(loan.book)) body.append(el('p.catalogue-busy', {}, fill(B.busy, { title: bookName(loan.book).title })));

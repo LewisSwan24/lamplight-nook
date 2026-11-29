@@ -1186,6 +1186,8 @@
       "empty": "书柜还空着。开一份书单，简伯就照着题目收四本旧书回来。",
       "cubby": "第 {n} 格 · {topic}",
       "from": "书单《{title}》带来的，{day} 收进来",
+      "collected": "简伯 {day} 推车收回来的旧书",
+      "collectedTopic": "新收的旧书",
       "page": "{n} / {of}",
       "prev": "上一页",
       "next": "下一页",

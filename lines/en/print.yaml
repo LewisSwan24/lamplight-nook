@@ -223,3 +223,5 @@ shop_idle:
   - { id: pr_idle_lantern_01, speaker: aqian, when: holiday_lantern, bubbles: ["I tried one riddle myself. Got it wrong."] }
   - { id: pr_idle_dragon_boat_01, speaker: aqian, when: holiday_dragon_boat, bubbles: ["Big numbers. They're read from the bank."] }
   - { id: pr_idle_mid_autumn_01, speaker: aqian, when: holiday_mid_autumn, bubbles: ["Gold ink for the moon. Not cheap."] }
+  - { id: pr_round_01, speaker: aqian, when: books_round, bubbles: ["Uncle Page even takes our misprints."] }
+  - { id: pr_round_02, speaker: aqian, when: books_round, bubbles: ["Gave Uncle Page the old sample books."] }

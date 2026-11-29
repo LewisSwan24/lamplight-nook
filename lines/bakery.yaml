@@ -270,3 +270,5 @@ shop_idle:
   - { id: bk_gift_02, speaker: guiyi, when: gift_here, bubbles: ["买面包的都问这花。"] }
   - { id: bk_gift_03, speaker: guiyi, when: gift_here, bubbles: ["花瓶的水我每天换。"] }
   - { id: bk_gift_04, speaker: guiyi, when: gift_here, bubbles: ["面粉别落到花上。"] }
+  - { id: bk_round_01, speaker: guiyi, when: books_round, bubbles: ["简伯来收书，顺手买了个面包。"] }
+  - { id: bk_round_02, speaker: guiyi, when: books_round, bubbles: ["旧菜谱给简伯了。"] }

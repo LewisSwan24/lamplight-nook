@@ -34,6 +34,7 @@ assets/sprites/*.png
 !assets/sprites/grow-flowershop-*.png
 !assets/sprites/grow-bookshop-*.png
 !assets/sprites/river-boards.png
+!assets/sprites/book-cart.png
 !assets/sprites/river-life.png
 !assets/sprites/hedgehog.png
 !assets/sprites/tortoise.png

@@ -49,8 +49,9 @@ export const restockOn = (sale: BookSale): string => addDays(sale.day, RESTOCK_D
 /**
  * The next neighbour into the bookshop and the book they buy (null: they browse): while it is open, up to
  * BOOK_VISITS_A_DAY a day, someone who has not been in today. Never the book at home (`lent`) or one sold and not back.
+ * The books Uncle Page has just collected (`first`, plan-2.0.md J37) are looked through first.
  */
-export function nextBookVisit(at: { day: string; hour: number }, sales: readonly BookSale[], cubbies: readonly Cubby[], lent: BookId | null): { who: BookBuyer; book: BookId | null } | null {
+export function nextBookVisit(at: { day: string; hour: number }, sales: readonly BookSale[], cubbies: readonly Cubby[], lent: BookId | null, first: readonly BookId[] = []): { who: BookBuyer; book: BookId | null } | null {
   if (at.hour < BOOK_OPENS || at.hour >= BOOK_CLOSES) return null;
   const today = sales.filter((s) => s.day === at.day);
   if (today.length >= BOOK_VISITS_A_DAY) return null;
@@ -58,7 +59,9 @@ export function nextBookVisit(at: { day: string; hour: number }, sales: readonly
   const waiting = BOOK_BUYERS.filter((b) => !came.has(b));
   const who = waiting[hash(at.day, today.length) % waiting.length];
   const gone = offShelf(sales, at.day);
-  const there = cubbies.slice(0, CUBBIES).flatMap((c) => c.books.slice(0, PER_CUBBY)).filter((b) => b !== lent && !gone.has(b));
+  const all = cubbies.slice(0, CUBBIES).flatMap((c) => c.books.slice(0, PER_CUBBY)).filter((b) => b !== lent && !gone.has(b));
+  const fresh = all.filter((b) => first.includes(b));
+  const there = fresh.length ? fresh : all;
   const liked = TASTES[who].map((t) => there.filter((b) => bookOf(b).topic === t)).find((l) => l.length) ?? [];
   const from = liked.length ? liked : there;
   return { who, book: from.length ? from[hash(at.day, today.length + 7) % from.length] : null };
