@@ -9,7 +9,7 @@ import { closeButton, closePanel, replaceOpen } from './panels';
  * The town map card (plan-2.0.md J16): the first street, the bridge and the river street, each shop a tile with who
  * is in it and who is at its door. A shop's name closes the card and walks the view there (`go`).
  */
-export function showTownMap(streets: MapStreet[], go: (id: ShopId) => void) {
+export function showTownMap(streets: MapStreet[], go: (id: ShopId) => void, old?: () => void) {
   const M = strings.ui.map;
   const list = new Intl.ListFormat(locale(), { style: 'short', type: 'conjunction' });
   const names = (ids: string[]) => list.format(ids.map(nameOf));
@@ -29,7 +29,9 @@ export function showTownMap(streets: MapStreet[], go: (id: ShopId) => void) {
     el('div.card-scroll', {},
       el('div.card-title', {}, M.title),
       el('p.map-hint', {}, M.hint),
-      street(main), bridge, street(river))));
+      street(main), bridge, street(river),
+      // Once Uncle Page's old map is put together, the town as it was (plan-2.0.md J29).
+      ...(old ? [el('button.map-old', { type: 'button', onclick: old }, strings.ui.oldmap.show)] : []))));
 }
 
 /** Someone on the map: one of the staff, a neighbour, or the old angler on the dock (plan-2.0.md J15). */

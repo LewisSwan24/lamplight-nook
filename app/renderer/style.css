@@ -258,6 +258,23 @@ body.debug #debug { display: block; }
 .bouquet-preview { display: flex; justify-content: center; min-height: 66px; margin: 10px 0 4px; }
 .bouquet-card > .card-scroll > .bouquet-picture { align-self: center; margin: 8px auto; }
 .bouquet-take { align-self: flex-start; }
+/* Uncle Page's old map (plan-2.0.md J29): the puzzle, four by three spaces over the pieces to hand, and the map whole. */
+.oldmap-card { display: flex; flex-direction: column; }
+.oldmap-intro, .oldmap-count, .oldmap-note, .oldmap-empty { font-size: 13px; opacity: 0.8; margin: 4px 0 8px; min-height: 1em; }
+.oldmap-heading { margin: 8px 0 4px; }
+.oldmap-art { display: block; image-rendering: pixelated; background-repeat: no-repeat; }
+.oldmap-grid { display: grid; grid-template-columns: repeat(4, 72px); gap: 2px; width: max-content; margin: 0 auto; padding: 2px; background: rgba(120, 90, 60, 0.25); }
+.oldmap-slot { width: 72px; height: 72px; padding: 0; border: 1px dashed rgba(120, 90, 60, 0.6); background: rgba(240, 225, 190, 0.5); border-radius: 0; }
+.oldmap-slot.placed { border: none; cursor: default; }
+.oldmap-hand { display: flex; flex-wrap: wrap; gap: 6px; }
+.oldmap-piece { padding: 2px; border-radius: 0; }
+.oldmap-piece[aria-pressed='true'] { outline: 3px solid var(--accent); outline-offset: -1px; }
+.oldmap-whole { align-self: center; margin: 8px auto; image-rendering: pixelated; background-repeat: no-repeat; box-shadow: 0 0 0 2px rgba(120, 90, 60, 0.5); }
+.oldmap-done { text-align: center; }
+.oldmap-list { list-style: none; margin: 4px 0; padding: 0; columns: 2; }
+.oldmap-was { display: flex; flex-direction: column; margin: 0 0 6px; break-inside: avoid; }
+.oldmap-now { font-size: 12px; opacity: 0.7; }
+.oldmap-back, .map-old { align-self: flex-start; margin-top: 8px; }
 /* The bookshop's catalogue (plan-2.0.md J13): a page to each cubby of the bookcase. */
 .catalogue-card { display: flex; flex-direction: column; }
 .catalogue-intro, .catalogue-empty, .catalogue-from, .catalogue-busy { font-size: 13px; opacity: 0.8; margin: 4px 0 8px; }

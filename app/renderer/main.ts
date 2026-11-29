@@ -35,6 +35,8 @@ import { shopThing, shopThingLine, THING_MOVES, type ShopThingId, type ShopThing
 import { showChronicle } from './ui/chronicle';
 import { showTodayFlowers } from './ui/flowers';
 import { showBouquetCard } from './ui/bouquet';
+import { showOldMapPuzzle, showOldTown } from './ui/oldmap';
+import { mapDone, mapMoment, piecesEarned, readOldMap, type OldMap } from '../shared/oldmap';
 import { arrangedToday, bouquetLook, onTable, pickable, readBouquet, type Bouquet } from '../shared/bouquet';
 import { bookName, pageOf, showCatalogue } from './ui/catalogue';
 import zhBookLoans from '../../lines/book-loans.yaml?raw';
@@ -99,7 +101,7 @@ const home = new CafeScene(homeScene());
 let scene: CafeScene = home;
 /** What the page hangs on a room (clicks, sounds, lines said): set on the home shop below, copied to a room gone into. */
 const ROOM_HOOKS = ['onGuestIn', 'onView', 'onBellClick', 'onActorClick', 'onSound', 'onSay', 'onStreet', 'onObjectClick', 'onYouClick',
-  'boardInUse', 'onBoardClick', 'onWorksClick', 'onCounterClick', 'onWallCard', 'onFlowers', 'onFlowerCard', 'onLentBook', 'onBouquet'] as const satisfies readonly (keyof CafeScene)[];
+  'boardInUse', 'onBoardClick', 'onWorksClick', 'onCounterClick', 'onWallCard', 'onFlowers', 'onFlowerCard', 'onLentBook', 'onBouquet', 'onOldMap'] as const satisfies readonly (keyof CafeScene)[];
 const street = new StreetScene();
 const game = new Phaser.Game({
   type: Phaser.AUTO,
@@ -327,7 +329,7 @@ function tendGarden(quiet: boolean) {
 // The keeper of a shop along the street (plan-1.6.md F5): a word as you walk in that fits the hour, the weather, the
 // season or the holiday, and now and then something while the shop is quiet. The home shop has its chatter instead.
 const shopTalk = new ShopTalk(Date.now());
-const momentNow = (): Moment => ({ period: scene.period, ...scene.outside(), birthdays: birthdayOn(new Date()), bouquet: !!home.bouquet?.shown });
+const momentNow = (): Moment => ({ period: scene.period, ...scene.outside(), birthdays: birthdayOn(new Date()), bouquet: !!home.bouquet?.shown, oldmap: mapMoment(oldMap.map, oldMap.earned) });
 async function sayLine(line: Line) {
   const at = stage;
   for (const text of line.bubbles) await at.answer(line.speaker, text);
@@ -404,7 +406,29 @@ function applyBooks(state: ShopState) {
   home.lentBook?.set(loan ? { id: loan.book, title: bookName(loan.book).title } : null);
   // Looked at as often as the book at home, so the bouquet wilts and goes with the days.
   applyBouquet(state);
+  applyOldMap(state);
 }
+/**
+ * Uncle Page's old map (plan-2.0.md J29): a piece for each chapter of the year told and each book list made, put
+ * together on the reading table, then up on the bookshop's wall; and the town as it was, from the wall or the town map.
+ */
+const oldMap: { map: OldMap; earned: number[] } = { map: { placed: [] }, earned: [] };
+function applyOldMap(state: ShopState) {
+  oldMap.map = readOldMap(state.town?.oldmap);
+  oldMap.earned = piecesEarned(state.town?.year?.length ?? 0, state.works.filter((w) => w.template === 'booklist').length);
+  for (const [, r] of rooms) r.scene.oldMap?.set(mapDone(oldMap.map));
+}
+const oldMapOpen = () => !mapDone(oldMap.map) && oldMap.earned.length > 0;
+function openOldMap() {
+  showOldMapPuzzle(oldMap, async (piece) => {
+    await window.lamplight.placeMapPiece(piece);
+    applyOldMap(await window.lamplight.shopState());
+    return oldMap.map;
+  }, () => {
+    if (scene.room === 'bookshop' && scene.anchorOf('jianbo') !== null) void stage.answer('jianbo', strings.ui.oldmap.hung);
+  });
+}
+home.onOldMap = () => showOldTown();
 async function syncBooks() {
   applyBooks(await window.lamplight.shopState());
 }
@@ -943,6 +967,8 @@ function clickShopThing(id: ObjectId, thing: ShopThingId) {
   const move = THING_MOVES[thing];
   if (move === 'spin') scene.spinGlobe();
   else if (move === 'wiggle') scene.wiggle(id);
+  // The reading table holds the old map while it is being put together (plan-2.0.md J29).
+  if (thing === 'readingtable' && oldMapOpen()) return openOldMap();
   const keeper = ROOM_CREW[room][0];
   if (scene.anchorOf(keeper) === null) return;
   const now = new Date();
@@ -1484,7 +1510,7 @@ async function openShop() {
     showTownMap(townMap({ inside, out, here }), (id) => {
       street.travelTo(id);
       if (!outside) goOut(true);
-    });
+    }, mapDone(oldMap.map) ? () => showOldTown(openMap) : undefined);
   };
   window.addEventListener('keydown', (e) => {
     if (e.key !== 'm' && e.key !== 'M') return;
@@ -1608,7 +1634,7 @@ window.lamplight.envStatus().then(({ hasApiKey, hasClaude, debug }) => {
       look: () => ({ shelf: rooms.get('bookshop')?.scene.bookcase?.look() ?? null, home: home.lentBook?.title ?? null }),
       sync: () => syncBooks(),
     };
-    Object.assign(window, { lamplightDebug: { get scene() { return scene; }, street, tower, year, flowers, books, bouquet: { open: openBouquet, state: () => ({ held: bouquetHeld.b ?? null, table: home.bouquet?.state() ?? null }) }, get stage() { return stage; }, rooms, ui, view, replay: startReplay, pretendRunning, welcome, chatter, get shopDays() { return shopDays; }, get memories() { return memories; }, lines: () => ruleBook(scene.room).lines } });
+    Object.assign(window, { lamplightDebug: { get scene() { return scene; }, street, tower, year, flowers, books, bouquet: { open: openBouquet, state: () => ({ held: bouquetHeld.b ?? null, table: home.bouquet?.state() ?? null }) }, oldmap: { state: () => ({ ...oldMap, wall: rooms.get('bookshop')?.scene.oldMap?.shown ?? null }), open: openOldMap }, get stage() { return stage; }, rooms, ui, view, replay: startReplay, pretendRunning, welcome, chatter, get shopDays() { return shopDays; }, get memories() { return memories; }, lines: () => ruleBook(scene.room).lines } });
   }
   const env = $('env');
   env.textContent = [

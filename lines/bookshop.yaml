@@ -234,6 +234,15 @@ shop_idle:
   - { id: bs_folio_09, speaker: jianbo, bubbles: ["走路看着脚下，老墨在那儿。"] }
   - { id: bs_folio_10, speaker: jianbo, bubbles: ["老墨的壳上有一道旧疤。"] }
   - { id: bs_folio_11, speaker: jianbo, when: sky_rain, bubbles: ["下雨天老墨走得更慢。"] }
+  - { id: bs_oldmap_01, speaker: jianbo, when: oldmap_new, bubbles: ["又找出一片旧地图，放在桌上了。"] }
+  - { id: bs_oldmap_02, speaker: jianbo, when: oldmap_new, bubbles: ["这片压在一摞书底下。"] }
+  - { id: bs_oldmap_03, speaker: jianbo, when: oldmap_new, bubbles: ["桌上有新的一片，拼拼看。"] }
+  - { id: bs_oldmap_04, speaker: jianbo, when: oldmap_part, bubbles: ["剩下的几片还没找着。"] }
+  - { id: bs_oldmap_05, speaker: jianbo, when: oldmap_part, bubbles: ["那张图是我爷爷画的。"] }
+  - { id: bs_oldmap_06, speaker: jianbo, when: oldmap_part, bubbles: ["拼了一半，能看出河在哪儿。"] }
+  - { id: bs_oldmap_07, speaker: jianbo, when: oldmap_done, bubbles: ["墙上那张图里，钟楼还在走。"] }
+  - { id: bs_oldmap_08, speaker: jianbo, when: oldmap_done, bubbles: ["那时候河上有渡船，没有桥。"] }
+  - { id: bs_oldmap_09, speaker: jianbo, when: oldmap_done, bubbles: ["进来的人都要看一眼那张图。"] }
 
 # Uncle Page lends a book from the catalogue (plan-2.0.md J13).
 lend:

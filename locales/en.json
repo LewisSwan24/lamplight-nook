@@ -1890,6 +1890,34 @@
         "wilted": "{flowers}. All gone over."
       }
     },
+    "oldmap": {
+      "title": "The old map",
+      "intro": "Uncle Page's old map is in twelve pieces. Pick a piece, then the place it goes.",
+      "count": "{placed} of twelve pieces in place.",
+      "hand": "Pieces to hand",
+      "empty": "No pieces to hand. Another turns up when the next chapter of the tower story is told, or a book list is made.",
+      "wrong": "Not there.",
+      "pickFirst": "Pick a piece first.",
+      "slot": "Space {n}",
+      "piece": "Piece {n}",
+      "done": "Done. Uncle Page hangs it on the wall.",
+      "hung": "All twelve. I'll put it up on the wall.",
+      "wall": "The old map on the wall",
+      "then": "When the clock still ran",
+      "show": "The old map",
+      "back": "The town now",
+      "was": {
+        "cafe": "The tea house",
+        "study": "The schoolroom",
+        "print": "The engraver's",
+        "studio": "The photographer's",
+        "workshop": "The smithy",
+        "bakery": "The mill",
+        "post": "The coaching inn",
+        "flowershop": "The ferry shed",
+        "bookshop": "The clockmaker's"
+      }
+    },
     "town": {
       "moving": "The shop is moving onto the street. Click to skip.",
       "moved": "All moved in, {name}. Everything is where it was.",
