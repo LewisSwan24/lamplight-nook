@@ -268,6 +268,10 @@ export interface LamplightApi {
   arrangeBouquet(flowers: string[], vase: string): Promise<boolean>;
   placeMapPiece(piece: number): Promise<boolean>;
   catchFish(fish: string): Promise<'first' | 'more' | null>;
+  /** The wilted bunch at home pressed (plan-2.0.md J40): the kinds pressed, or null. */
+  pressBouquet(): Promise<string[] | null>;
+  /** Fern presses a wilting stem from her stand for you (J40): its kind, or null if not today. */
+  fernPress(): Promise<string | null>;
   /** Auntie Olive's bag of crusts for the ducks (plan-2.0.md J35): today's, or null if given today already. */
   takeCrusts(): Promise<{ day: string; left: number } | null>;
   /** A handful scattered on the river (J35): how many are left, or null if there were none. */
@@ -644,6 +648,8 @@ export const IPC = {
   arrangeBouquet: 'shop:arrange-bouquet',
   placeMapPiece: 'shop:place-map-piece',
   catchFish: 'shop:catch-fish',
+  pressBouquet: 'shop:press-bouquet',
+  fernPress: 'shop:fern-press',
   takeCrusts: 'shop:take-crusts',
   scatterCrust: 'shop:scatter-crust',
   makeOrder: 'shop:make-order',

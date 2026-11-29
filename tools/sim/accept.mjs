@@ -7429,6 +7429,94 @@ const SCENARIOS = {
   },
 
   /**
+   * Pressed flowers (plan-2.0.md J40). The bunch at home, a rose and a carnation in the jug: clicked while the carnation
+   * is still open there is nothing to press; the next day both have wilted, so the card offers to press them, and once
+   * pressed the table is clear and the record's last page has both, each with its slip. Then, on the first day Fern's
+   * stand has a kind wilting, she presses a stem of it for you as you come in.
+   */
+  async pressed(lang, out) {
+    const L = locale(lang);
+    const P = L.ui.pressed;
+    const B = L.ui.bouquet;
+    const C = L.ui.chronicle;
+    const home = freshHome({
+      'settings.json': onboarded(lang),
+      'memory.json': JSON.stringify({
+        commissions: [], stuckNotes: [],
+        shop: { done: 6, told: ['town-move'], grown: [], met: [], town: { shops: { flowershop: { done: 2, grown: [] } }, street: [], stories: {},
+          bouquet: { day: '2027-05-02', vase: 'jug', stems: [{ flower: 'rose', came: '2027-05-01' }, { flower: 'carnation', came: '2027-05-01' }] } } },
+      }),
+    });
+    const shop = await launch({ lang, home, speed: SPEED, clock: '2027-05-06T10:00' });
+    const { page } = shop;
+    const town = () => JSON.parse(readFileSync(join(home.data, 'memory.json'), 'utf8')).shop.town;
+    const room = () => page.evaluate(() => window.lamplightDebug.scene.room);
+    const go = async (where) => {
+      await page.evaluate((w) => window.lamplightDebug.street.onFront(w, true), where);
+      for (const end = Date.now() + 20_000; Date.now() < end && (await room().catch(() => null)) !== where; await sleep(300));
+      check(await room() === where, `did not go into the ${where}: ${await room()}`);
+      await page.evaluate(() => { window.lamplightDebug.scene.setWeather('clear', null, false); window.lamplightDebug.scene.setPeriod('day', true); });
+      await sleep(1500);
+    };
+    const labels = () => page.evaluate(() => [...document.querySelectorAll('button.hotspot:not([hidden])')].map((b) => b.getAttribute('aria-label')));
+    try {
+      await holdYear(page);
+      await sleep(2500);
+      await page.evaluate(() => { window.lamplightDebug.scene.setWeather('clear', null, false); window.lamplightDebug.scene.setPeriod('day', true); });
+      // The carnation is still open: a word about the bunch, nothing to press.
+      await shop.hotspot(B.label);
+      await sleep(1200);
+      check(await page.locator('.press-card').count() === 0, 'a press card for a bunch not all wilted');
+
+      // The next day both have wilted.
+      await page.evaluate(() => window.lamplightDebug.year.clock('2027-05-07T10:00'));
+      // The table at home is looked at again once a minute; now, instead of waiting.
+      await page.evaluate(() => window.lamplightDebug.books.sync());
+      await sleep(1500);
+      await shop.hotspot(B.label);
+      const card = page.locator('.press-card');
+      await card.waitFor({ timeout: 5000 });
+      check((await card.innerText()).includes(P.intro) && await card.locator('.bouquet-piece').count() === 3, `the press card: ${await card.innerText()}`);
+      await shop.shot(join(out, 'pressed-card.png'));
+      await card.locator('.press-go').click();
+      await page.waitForFunction((t) => document.querySelector('.press-note')?.textContent === t, P.done, { timeout: 5000 });
+      let t = town();
+      check(t.bouquet === undefined && JSON.stringify(t.pressed) === JSON.stringify([{ id: 'rose', date: '2027-05-07', n: 1 }, { id: 'carnation', date: '2027-05-07', n: 1 }]), `pressed: ${JSON.stringify(t)}`);
+      await page.keyboard.press('Escape');
+      for (const end = Date.now() + 3000; Date.now() < end && (await labels()).includes(B.label); await sleep(200));
+      check(!(await labels()).includes(B.label), 'the bunch is still on the table');
+
+      // The record's last page.
+      const book = page.locator('.chronicle-card');
+      for (let i = 0; i < 5 && (await book.count()) === 0; i++) { await shop.hotspot(L.ui.objects.names.shelf); await sleep(600); }
+      for (let i = 0; i < 12 && (await book.getAttribute('data-part')) !== 'pressed'; i++) { await book.locator('.chronicle-next').click(); await sleep(200); }
+      check(await book.getAttribute('data-part') === 'pressed' && (await book.locator('.chronicle-part').innerText()).includes(C.parts.pressed), 'no pressed flowers page');
+      check(await book.locator('.chronicle-pressed').count() === 2 && (await book.innerText()).includes(C.pressedCount.replace('{n}', '1')), `the page: ${await book.innerText()}`);
+      await shop.shot(join(out, 'pressed-page.png'));
+      await page.keyboard.press('Escape');
+
+      // Fern: the first day her stand has a kind wilting, she presses a stem of it as you come in.
+      let gift = null;
+      for (let d = 8; d < 20 && !gift?.flower; d++) {
+        const day = `2027-05-${String(d).padStart(2, '0')}`;
+        await page.evaluate((iso) => window.lamplightDebug.year.clock(iso), `${day}T10:00`);
+        await go('bakery');
+        await page.evaluate(() => window.lamplightDebug.books.sync());
+        gift = await page.evaluate(() => window.lamplightDebug.flowers.pressGift());
+        check(gift.day === day, `the flower shop's day: ${JSON.stringify(gift)}`);
+      }
+      check(gift?.flower, 'no day with a kind wilting on the stand');
+      await go('flowershop');
+      const name = L.ui.flowers.names[gift.flower];
+      const line = P.fern.replace('{flower}', lang === 'en' ? name.toLowerCase() : name);
+      check(await page.waitForFunction((x) => window.lamplightDebug.scene.isSaying('fangjie', x), line, { timeout: 8000, polling: 100 }).then(() => true, () => false), `Fern did not say: ${line}`);
+      t = town();
+      check(t.pressedGift === gift.day && t.pressed.find((p) => p.id === gift.flower)?.n >= 1, `Fern's stem: ${JSON.stringify(t)}`);
+      await shop.shot(join(out, 'pressed-fern.png'));
+    } finally { await shop.close(); }
+  },
+
+  /**
    * The book club's Friday evening (plan-2.0.md J39). A guide for Walden was made, so at six by the shop's clock three
    * neighbours come into the bookshop one by one and sit at the ends of the reading table; Uncle Page opens with the book
    * and they take turns. A reader clicked says their line again; coming back into the shop mid-evening they are already
@@ -8956,7 +9044,7 @@ const SCENARIOS = {
   async chronicle(lang, out) {
     const L = locale(lang);
     const C = L.ui.chronicle;
-    const PARTS = ['year', 'stories', 'staff', 'grown', 'holidays', 'postcards', 'fish'];
+    const PARTS = ['year', 'stories', 'staff', 'grown', 'holidays', 'postcards', 'fish', 'pressed'];
     const yaml = (name) => parseYaml(readFileSync(join(ROOT, 'lines', ...(lang === 'en' ? ['en'] : []), name), 'utf8'));
     const year = yaml('year.yaml');
     const stories = yaml('stories.yaml');
@@ -8967,6 +9055,7 @@ const SCENARIOS = {
     const street = Object.keys(C.street);
     const holidays = Object.keys(C.holidays);
     const fish = Object.keys(L.ui.fishing.fish);
+    const pressed = Object.keys(L.ui.flowers.names);
     const friends = Array.from({ length: 8 }, (_, i) => ({ name: `Friend ${i + 1}`, home: i % 2 ? 'cafe' : 'study', date: i === 0 ? null : day(i), key: `k${i}` }));
     const full = {
       'settings.json': onboarded(lang),
@@ -8978,6 +9067,7 @@ const SCENARIOS = {
             shops: {}, street: street.map((id, i) => ({ id, date: day(i) })), stories: told(stories), staff: told(staff),
             year: year.map((_, i) => ({ day: day(i), done: 1 + i * 10 })), holidays: holidays.map((id, i) => ({ id, date: day(i) })),
             fish: fish.map((id, i) => ({ id, date: day(i), n: i + 1 })),
+            pressed: pressed.map((id, i) => ({ id, date: day(i % 8), n: 1 + (i % 3) })),
           },
         },
       }),
@@ -8988,7 +9078,7 @@ const SCENARIOS = {
       'memory.json': JSON.stringify({ commissions: [], stuckNotes: [], greeted: 'c1', shop: { done: 0, told: ['town-move'], grown: [], met: [], town: { shops: {}, street: [], stories: {} } } }),
     };
     const count = (book) => Object.values(book).reduce((n, c) => n + c.length, 0);
-    const SIZE = { year: year.length, stories: count(stories), staff: count(staff), grown: growth.length + street.length, holidays: holidays.length, fish: fish.length };
+    const SIZE = { year: year.length, stories: count(stories), staff: count(staff), grown: growth.length + street.length, holidays: holidays.length, fish: fish.length, pressed: pressed.length };
 
     for (const [kind, seed, clock] of [['full', full, '2027-12-20T10:00'], ['fresh', fresh, '2027-02-20T10:00']]) {
       const home = freshHome(seed);
@@ -9024,7 +9114,8 @@ const SCENARIOS = {
               check(friends.every((f) => text.includes(f.name)) && text.includes(C.undated), `full: the postcards page is missing a card: ${text}`);
             }
             if (part === 'fish') check((await at.innerText()).includes(C.fishCount.replace('{n}', String(fish.length))), `full: no count on the fish page: ${await at.innerText()}`);
-            if (['grown', 'postcards', 'fish'].includes(part)) await shop.shot(join(out, `chronicle-full-${part}.png`));
+            if (part === 'pressed') check(await at.locator('.chronicle-pressed').count() === pressed.length, `full: no pressed flowers drawn: ${await at.innerText()}`);
+            if (['grown', 'postcards', 'fish', 'pressed'].includes(part)) await shop.shot(join(out, `chronicle-full-${part}.png`));
           } else {
             // A new shop: blanks everywhere, each page with its line on how things come and no names given away. The
             // Lantern Festival, the day the shop opened, is the one thing written down.
