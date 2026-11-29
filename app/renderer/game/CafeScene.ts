@@ -308,6 +308,8 @@ export class CafeScene extends Phaser.Scene {
   streetWalker(): Walker | null { return this.street?.walkerState() ?? null; }
   /** Who is visiting, if anyone (for the town map, plan-2.0.md J16). */
   guestId(): GuestId | null { return this.guest?.id ?? null; }
+  /** What the guest is saying now, if anything (for the acceptance scenarios, plan-2.0.md J33). */
+  guestSaying(): string | null { return this.guest?.speech ?? null; }
   /** What the town has grown, in the inset (D5); kept for when the inset is built. */
   setTown(counts: TownCounts) {
     this.town = counts;

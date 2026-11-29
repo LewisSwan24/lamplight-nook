@@ -7703,6 +7703,109 @@ const SCENARIOS = {
   },
 
   /**
+   * Neighbours in the river street's shops (plan-2.0.md J33). Two book lists made: a neighbour comes into the bookshop,
+   * has a word with Uncle Page, who names the book, and buys it; it is written down, its cubby has a gap, and the
+   * catalogue says who bought it and has no way to borrow it. With no lists made, whoever comes only browses. In the
+   * flower shop, with the day's three bunches sold, an old neighbour who has not bought today drops in on Fern.
+   */
+  async rivervisits(lang, out) {
+    const L = locale(lang);
+    const B = L.ui.books;
+    const book = parseYaml(readFileSync(join(ROOT, lang === 'en' ? 'lines/en/book-buyers.yaml' : 'lines/book-buyers.yaml'), 'utf8'));
+    const visits = parseYaml(readFileSync(join(ROOT, lang === 'en' ? 'lines/en/river-visits.yaml' : 'lines/river-visits.yaml'), 'utf8'));
+    const BUYERS = ['granny', 'student', 'mechanic', 'baker', 'postman', 'florist'];
+    const lists = [['历史书单', 'History list', '想读点历史方面的书'], ['自然书单', 'Nature list', 'books about birds and insects']];
+    const memory = (withLists, flowers) => JSON.stringify({
+      commissions: withLists ? lists.map(([zh, en, want], i) => ({ id: `c${1772000000000 + i * 86400000}`, title: lang === 'en' ? en : zh, date: `2027-03-0${i + 1}`, result: 'done', choices: {}, folder: 'C:/nowhere', form: { want, template: 'booklist' } })) : [],
+      stuckNotes: [], greeted: 'c1',
+      shop: { done: 6, told: ['town-move'], grown: [], met: [], town: { shops: { bookshop: { done: 2, grown: [] } }, street: [], stories: {}, ...(flowers ? { flowers } : {}) } },
+    });
+    const open = async (memoryJson) => {
+      const home = freshHome({ 'settings.json': onboarded(lang), 'memory.json': memoryJson });
+      const shop = await launch({ lang, home, speed: SPEED, clock: '2027-03-10T11:00' });
+      const { page } = shop;
+      await holdYear(page);
+      await sleep(2500);
+      return { shop, page, home, kept: () => JSON.parse(readFileSync(join(home.data, 'memory.json'), 'utf8')).shop.town };
+    };
+    const go = async (page, where) => {
+      await page.evaluate((w) => window.lamplightDebug.street.onFront(w, true), where);
+      for (const end = Date.now() + 15_000; Date.now() < end && (await page.evaluate(() => window.lamplightDebug.scene.room).catch(() => null)) !== where; await sleep(300));
+      check(await page.evaluate(() => window.lamplightDebug.scene.room) === where, `did not go into the ${where}`);
+      await page.evaluate(() => { window.lamplightDebug.scene.setWeather('clear', null, false); window.lamplightDebug.scene.setPeriod('day', true); });
+      await sleep(1500);
+    };
+    // The keepers speak in bubbles of their own; a guest's words are the guest's.
+    const said = (page, who, texts, ms = 45_000) => page.waitForFunction(([w, ts]) => ts.some((t) => (['jianbo', 'fangjie'].includes(w) ? window.lamplightDebug.scene.isSaying(w, t) : window.lamplightDebug.scene.guestSaying() === t)), [who, texts], { timeout: ms, polling: 200 }).then(() => true, () => false);
+
+    // A book bought.
+    let s = await open(memory(true));
+    try {
+      await go(s.page, 'bookshop');
+      const before = (await s.page.evaluate(() => window.lamplightDebug.books.look())).shelf;
+      check(JSON.stringify(before) === '[4,4]', `the shelf before: ${JSON.stringify(before)}`);
+      await s.page.evaluate(() => window.lamplightDebug.books.visitNow());
+      let guest = null;
+      for (const end = Date.now() + 30_000; Date.now() < end && !(guest = await s.page.evaluate(() => window.lamplightDebug.scene.guestId())); await sleep(300));
+      check(BUYERS.includes(guest), `nobody came into the bookshop: ${guest}`);
+      const coming = await s.page.evaluate(() => window.lamplightDebug.books.visiting());
+      check(coming?.who === guest && typeof coming.book === 'string', `the visit: ${JSON.stringify(coming)}`);
+      const title = L.ui.books.titles[coming.book].title;
+      const theirs = book.filter((c) => c.guest === guest);
+      check(await said(s.page, guest, theirs.map((c) => Object.values(c.turns[0])[0])), `${guest} did not ask for a book`);
+      check(await said(s.page, 'jianbo', theirs.map((c) => Object.values(c.turns.at(-1))[0].replace('{book}', title)), 15_000), `Uncle Page did not name ${title}`);
+      await sleep(1200);
+      await s.shop.shot(join(out, 'rivervisits-book.png'));
+      for (const end = Date.now() + 30_000; Date.now() < end && !(s.kept().bookSales?.length); await sleep(400));
+      const sale = s.kept().bookSales?.[0];
+      check(sale?.who === guest && sale.day === '2027-03-10' && sale.book === coming.book, `not written down: ${JSON.stringify(s.kept().bookSales)}`);
+      for (const end = Date.now() + 5000; Date.now() < end && JSON.stringify((await s.page.evaluate(() => window.lamplightDebug.books.look())).shelf) === '[4,4]'; await sleep(300));
+      const after = (await s.page.evaluate(() => window.lamplightDebug.books.look())).shelf;
+      check(after[0] + after[1] === 7, `no gap on the shelf: ${JSON.stringify(after)}`);
+      for (const end = Date.now() + 20_000; Date.now() < end && await s.page.evaluate(() => window.lamplightDebug.scene.hasGuest()); await sleep(300));
+      await s.shop.hotspot(L.sceneText.bookshop.ui.objects.names.shelf);
+      const card = s.page.locator('.catalogue-card');
+      await card.waitFor({ timeout: 5000 });
+      for (let i = 0; i < 2 && await card.locator(`.book-row[data-book="${sale.book}"]`).count() === 0; i++) await card.locator('.catalogue-next').click();
+      const row = card.locator(`.book-row[data-book="${sale.book}"]`);
+      check(await row.getAttribute('data-sold') === guest && (await row.innerText()).includes(L.guests[guest]) && await row.locator('.book-borrow').count() === 0, `the catalogue row: ${await row.innerText().catch(() => '')}`);
+      await s.shop.shot(join(out, 'rivervisits-catalogue.png'));
+    } finally { await s.shop.close(); }
+
+    // Nothing on the shelf: they browse.
+    s = await open(memory(false));
+    try {
+      await go(s.page, 'bookshop');
+      await s.page.evaluate(() => window.lamplightDebug.books.visitNow());
+      let guest = null;
+      for (const end = Date.now() + 30_000; Date.now() < end && !(guest = await s.page.evaluate(() => window.lamplightDebug.scene.guestId())); await sleep(300));
+      check(BUYERS.includes(guest), `nobody came in to browse: ${guest}`);
+      const browse = visits.filter((c) => c.guest === guest && c.turns.some((t) => 'jianbo' in t)).map((c) => Object.values(c.turns[0])[0]);
+      check(await said(s.page, guest, browse), `${guest} did not browse`);
+      await sleep(1200);
+      await s.shop.shot(join(out, 'rivervisits-browse.png'));
+      for (const end = Date.now() + 30_000; Date.now() < end && !(s.kept().bookSales?.length); await sleep(400));
+      check(JSON.stringify(s.kept().bookSales) === JSON.stringify([{ day: '2027-03-10', who: guest, book: null }]), `the browse: ${JSON.stringify(s.kept().bookSales)}`);
+    } finally { await s.shop.close(); }
+
+    // The flower shop sold out: an old neighbour drops in on Fern.
+    const sold = [{ day: '2027-03-10', slot: 0, who: 'granny' }, { day: '2027-03-10', slot: 1, who: 'student' }, { day: '2027-03-10', slot: 2, who: 'mechanic' }];
+    s = await open(memory(false, sold));
+    try {
+      await go(s.page, 'flowershop');
+      await s.page.evaluate(() => window.lamplightDebug.flowers.buyerNow());
+      let guest = null;
+      for (const end = Date.now() + 30_000; Date.now() < end && !(guest = await s.page.evaluate(() => window.lamplightDebug.scene.guestId())); await sleep(300));
+      check(['baker', 'postman', 'bookseller'].includes(guest), `nobody dropped in, or someone who bought: ${guest}`);
+      const words = visits.filter((c) => c.guest === guest && c.turns.some((t) => 'fangjie' in t)).map((c) => Object.values(c.turns[0])[0]);
+      check(await said(s.page, guest, words), `${guest} did not drop in on Fern`);
+      await sleep(1200);
+      await s.shop.shot(join(out, 'rivervisits-dropin.png'));
+      check(s.kept().flowers.length === 3, 'a drop-in bought flowers');
+    } finally { await s.shop.close(); }
+  },
+
+  /**
    * Uncle Page's old map (plan-2.0.md J29). Three chapters of the year told and two book lists made: five pieces. The
    * reading table opens the puzzle; a space with no piece picked asks for one, a piece in the wrong space is not taken,
    * each in its own is, and written down. With eleven in and the twelfth to hand, it is done: Uncle Page says so, the

@@ -63,14 +63,14 @@ export class BookCase {
     }
   }
 
-  /** The books in each cubby, as many cubbies as there are; a book out on loan leaves its gap. */
-  setShelf(cubbies: BookId[][], lent: BookId | null) {
-    this.shown = cubbies.slice(0, CUBBIES).map((books) => books.slice(0, PER_CUBBY).filter((b) => b !== lent));
+  /** The books in each cubby, as many cubbies as there are; a book out on loan, or sold and not back yet (J33), leaves its gap. */
+  setShelf(cubbies: BookId[][], away: ReadonlySet<BookId>) {
+    this.shown = cubbies.slice(0, CUBBIES).map((books) => books.slice(0, PER_CUBBY).filter((b) => !away.has(b)));
     this.spines.clear();
     cubbies.slice(0, CUBBIES).forEach((books, i) => {
       const at = cubbyAt(i);
       books.slice(0, PER_CUBBY).forEach((book, n) => {
-        if (book === lent) return;
+        if (away.has(book)) return;
         const s = spineOf(book);
         const x = at.x + n * SPINE_W;
         const top = at.y + at.h - s.h;

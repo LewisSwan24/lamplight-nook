@@ -1,0 +1,15 @@
+# Neighbours dropping in on the river street's shops without buying (plan-2.0.md J33), in English: lines/river-visits.yaml
+# is the Chinese set. Same shape and writing rules as chats.yaml.
+
+- { id: rv_book_granny, when: idle, guest: granny, turns: [{ granny: "Just looking. Not buying." }, { jianbo: "Look away. There's a chair." }] }
+- { id: rv_book_student, when: idle, guest: student, turns: [{ student: "Is my book in yet?" }, { jianbo: "I'll look out for it next time." }] }
+- { id: rv_book_mechanic, when: idle, guest: mechanic, turns: [{ mechanic: "Why's the shelf half empty?" }, { jianbo: "Books come with the book lists." }] }
+- { id: rv_book_baker, when: idle, guest: baker, turns: [{ baker: "Just in to warm up." }, { jianbo: "Sit. The kettle's boiled." }] }
+- { id: rv_book_postman, when: idle, guest: postman, turns: [{ postman: "A letter for you. And a browse." }, { jianbo: "Letter on the desk. Browse away." }] }
+- { id: rv_book_florist, when: idle, guest: florist, turns: [{ florist: "No books about flowers?" }, { jianbo: "I'll look when I'm out buying." }] }
+- { id: rv_flower_granny, when: idle, guest: granny, turns: [{ granny: "Sold out? I'll just sit a while." }, { fangjie: "Sit. Tomorrow's will be better." }] }
+- { id: rv_flower_student, when: idle, guest: student, turns: [{ student: "Teach me a few flowers, Fern?" }, { fangjie: "Learn the leaves first. They don't change." }] }
+- { id: rv_flower_mechanic, when: idle, guest: mechanic, turns: [{ mechanic: "Those shears want sharpening." }, { fangjie: "Please. Bring them back tomorrow." }] }
+- { id: rv_flower_baker, when: idle, guest: baker, turns: [{ baker: "Two buns left over. For you." }, { fangjie: "Just right. I missed lunch." }] }
+- { id: rv_flower_postman, when: idle, guest: postman, turns: [{ postman: "Seeds came, from down south." }, { fangjie: "Leave them here. In they go in spring." }] }
+- { id: rv_flower_bookseller, when: idle, guest: bookseller, turns: [{ bookseller: "Empty stand. Good day, then." }, { fangjie: "Come early tomorrow. I'll save two stems." }] }

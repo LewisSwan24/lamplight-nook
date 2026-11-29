@@ -1191,6 +1191,7 @@
       "next": "下一页",
       "borrow": "借回家",
       "lent": "在家里，{day} 简伯来拿",
+      "sold": "卖给{name}了，{day}补一本",
       "busy": "家里还放着《{title}》，还了再借",
       "read": "读过",
       "home": "借来的书：《{title}》",

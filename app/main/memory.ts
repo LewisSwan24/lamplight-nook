@@ -6,6 +6,8 @@ import { arrange, arrangedToday, readBouquet } from '../shared/bouquet';
 import { placePiece, readOldMap } from '../shared/oldmap';
 import { FISH_IDS, readCatches, recordCatch, type FishId } from '../shared/fishing';
 import { readGifts, RECIPIENTS, sendGift, thankGift, type Recipient } from '../shared/gift';
+import { BOOK_BUYERS, readBookSales, withBookSale, type BookBuyer } from '../shared/rivervisits';
+import { BOOK_IDS } from '../shared/books';
 import { withSale } from '../shared/flowers';
 import { holidayOn } from '../shared/holidays';
 import { localDay } from '../shared/localday';
@@ -356,6 +358,16 @@ export class MemoryStore {
     const gifts = sendGift(readGifts(shop.town.gifts), { day: localDay(now), sales: shop.town.flowers ?? [], flowers, vase, to, sent: now.getTime() });
     if (!gifts) return false;
     shop.town.gifts = gifts;
+    this.data.shop = shop;
+    this.save();
+    return true;
+  }
+
+  /** A neighbour came into the bookshop and bought `book`, or only looked (null) (plan-2.0.md J33). False if unknown. */
+  sellBook(who: string, book: string | null, now = new Date()): boolean {
+    const shop = this.shop();
+    if (!shop.town || !BOOK_BUYERS.includes(who as BookBuyer) || (book !== null && !BOOK_IDS.includes(book))) return false;
+    shop.town.bookSales = withBookSale(readBookSales(shop.town.bookSales), { day: localDay(now), who: who as BookBuyer, book });
     this.data.shop = shop;
     this.save();
     return true;
