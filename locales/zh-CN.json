@@ -1893,6 +1893,40 @@
         "wilted": "{flowers}，都谢了。"
       }
     },
+    "gift": {
+      "heading": "送给街坊",
+      "to": {
+        "baker": "送给桂姨",
+        "postman": "送给阿信",
+        "bookseller": "送给简伯"
+      },
+      "sent": "芳姐包好就送过去，到街上能看见。",
+      "said": "我包好就送过去，到街上能看见。",
+      "already": "今天已经送过一束了。",
+      "label": "你送的花",
+      "thanks": {
+        "baker": "花收到了，摆在柜台上。",
+        "postman": "芳姐把花送来了，谢谢你。",
+        "bookseller": "花收到了，书店里多了点颜色。"
+      },
+      "look": {
+        "baker": {
+          "fresh": "{flowers}，开得正好。",
+          "fading": "{flowers}谢了几枝，还能摆两天。",
+          "wilted": "{flowers}都谢了，明天收起来。"
+        },
+        "postman": {
+          "fresh": "{flowers}摆在窗口，寄信的都看。",
+          "fading": "{flowers}开过头了，我换了水。",
+          "wilted": "{flowers}都谢了，瓶子我留着。"
+        },
+        "bookseller": {
+          "fresh": "{flowers}放在书旁边，正合适。",
+          "fading": "{flowers}落了几片花瓣在书上。",
+          "wilted": "{flowers}谢了，我夹一片在书里。"
+        }
+      }
+    },
     "oldmap": {
       "title": "老地图",
       "intro": "简伯的旧地图碎成了十二片。先点一片，再点它在图上的位置。",

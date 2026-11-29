@@ -112,6 +112,9 @@
   when the float goes under, with the button or the space bar. Eight kinds of fish come and go with the seasons,
   some only toward evening, and the golden carp only on festival days. Each new kind goes into the town record, on
   a new page that counts how many you have caught.
+- **Flowers for a neighbour.** The bunch you make up at the flower shop can now go to Auntie Olive, Pip or Uncle
+  Page instead, one a day. Fern wraps it and carries it along the street to their door, and it stands on their counter,
+  opening and wilting with the days. They thank you the first time you walk in, and mention it now and then after.
 
 ## 1.9.0 (2026-11-27)
 

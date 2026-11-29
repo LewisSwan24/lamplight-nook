@@ -105,7 +105,7 @@ import { PET_SHEETS, SHOP_PET } from './shoppets';
 import type { SceneId } from '../../shared/scenes';
 import type { GrowthId } from '../../shared/growth';
 import { walkBetween } from './layout';
-import { ACTORS, CUP_AT, MAILSLOT, OUTBOX, ZONES, pathBetween, standPoint, type Facing } from './layout';
+import { ACTORS, CUP_AT, GIFT_AT, MAILSLOT, OUTBOX, ZONES, pathBetween, standPoint, type Facing } from './layout';
 import { LOOKS, type Look, type Period, msToNextHour, periodAt } from './daytime';
 import { WALK_SPEED, glanceFacing, idleDelay, napDelay } from './life';
 import { GardenView } from './GardenView';
@@ -128,7 +128,7 @@ import { BookCase, LentBook, lentSpot } from './BookCase';
 import { extraBoxes, GLOBE, WIGGLES } from './shopthings';
 import { HomeBouquet, preloadBouquet } from './HomeBouquet';
 import { OLDMAP_WALL, OldMapFrame, preloadOldMap } from './OldMapFrame';
-import { BOUQUET, BOUQUET_AT } from '../../shared/bouquet';
+import { BOUQUET } from '../../shared/bouquet';
 import { HAND_OVER_MS, PICK_UP_MS, YOU_COUNTER, YOU_DOOR, YOU_SEAT, YOU_SPEED } from './you';
 import { CAT_FRAME, CAT_WALK_FRAME, DIRECTIONS, STAFF_ANIMS, STAFF_FRAME, STAFF_IDS, animKey, facingTowards, staffFrames } from './sprites';
 
@@ -273,7 +273,7 @@ export class CafeScene extends Phaser.Scene {
   onLentBook: () => void = () => {};
   /** The bookshop's bookcase, filled a cubby to a book list; in the bookshop only. */
   bookcase?: BookCase;
-  /** The bouquet from the flower shop on the big table, at home only (plan-2.0.md J28). */
+  /** The bouquet from the flower shop on the big table at home (plan-2.0.md J28), or one sent to this neighbour (J32). */
   bouquet?: HomeBouquet;
   onBouquet: () => void = () => {};
   /** Uncle Page's old map on the bookshop's wall, once it is put together (plan-2.0.md J29). */
@@ -407,7 +407,7 @@ export class CafeScene extends Phaser.Scene {
     const pet = SHOP_PET[this.room];
     if (pet && !this.textures.exists(PET_SHEETS[pet].key)) preloadPet(this.load, pet);
     if ((this.room === 'cafe' || this.room === 'study') && !this.textures.exists('cake')) this.load.image('cake', cakeUrl);
-    if ((this.room === 'cafe' || this.room === 'study') && !this.textures.exists('bouquet')) preloadBouquet(this.load);
+    if ((this.room === 'cafe' || this.room === 'study' || this.room in GIFT_AT) && !this.textures.exists('bouquet')) preloadBouquet(this.load);
     if (this.room === 'bookshop' && !this.textures.exists('oldmap')) preloadOldMap(this.load);
     if (this.room === 'bookshop' && !this.textures.exists('globe')) this.load.spritesheet('globe', globeUrl, { frameWidth: GLOBE.w, frameHeight: GLOBE.h });
     if (this.room === MENU_BOARD.room && !this.textures.exists('bakery-board')) {
@@ -492,6 +492,9 @@ export class CafeScene extends Phaser.Scene {
         activate: () => this.activate('lentbook'),
         hover: (on) => (on ? this.highlight('lentbook') : this.hovered === 'lentbook' && this.highlight(null)),
       });
+    }
+    // Home's bouquet on the big table (plan-2.0.md J28), or one sent to a neighbour on their counter (J32).
+    if (this.room === 'cafe' || this.room === 'study' || this.room in GIFT_AT) {
       this.bouquet = new HomeBouquet(this, this.room, {
         activate: () => this.activate('bouquet'),
         hover: (on) => (on ? this.highlight('bouquet') : this.hovered === 'bouquet' && this.highlight(null)),
@@ -1782,7 +1785,7 @@ export class CafeScene extends Phaser.Scene {
       zones.push({ key: 'z-lentbook', text: fill(strings.ui.books.home, { title: this.lentBook.title }), x: at.x + at.w / 2, y: at.y - 2, kind: 'zone' as const });
     }
     if (this.hovered === 'oldmap' && this.oldMap?.shown) zones.push({ key: 'z-oldmap', text: strings.ui.oldmap.wall, x: OLDMAP_WALL.x + OLDMAP_WALL.w / 2, y: OLDMAP_WALL.y - 2, kind: 'zone' as const });
-    if (this.hovered === 'bouquet' && this.bouquet?.shown) zones.push({ key: 'z-bouquet', text: strings.ui.bouquet.label, x: BOUQUET_AT.x + BOUQUET.w / 2, y: BOUQUET_AT.y - 2, kind: 'zone' as const });
+    if (this.hovered === 'bouquet' && this.bouquet?.shown) zones.push({ key: 'z-bouquet', text: this.room in GIFT_AT ? strings.ui.gift.label : strings.ui.bouquet.label, x: this.bouquet.at.x + BOUQUET.w / 2, y: this.bouquet.at.y - 2, kind: 'zone' as const });
     if (this.hovered === 'cork') zones.push({ key: 'z-cork', text: strings.ui.visit.wallEmpty, x: CORK.x + CORK.w / 2, y: CORK.y - 2, kind: 'zone' as const });
     if (this.hovered === 'bell') zones.push({ key: 'z-bell', text: strings.zones.bell, x: BELL_POS.x + 3, y: BELL_POS.y - 2, kind: 'zone' as const });
     if (this.hovered === 'backdoor') zones.push({ key: 'z-garden', text: strings.zones.garden, x: BACK_DOOR.x + 8, y: BACK_DOOR.y - 2, kind: 'zone' as const });

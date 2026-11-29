@@ -8,13 +8,14 @@ import type { Line } from '../translator/lines';
  * keeper says a word (lines group `shop_in`); while the shop is quiet they say something now and then (`shop_idle`).
  * A line's `when` ties it to the moment: `period_<dawn|day|dusk|night>`, `sky_<sky>`, `holiday_<holiday>` or
  * `season_<season>`, or `bouquet_home` while a bouquet from the flower shop is on the table at home (plan-2.0.md J28),
+ * `gift_here` while one you sent stands on this keeper's counter (J32),
  * or `oldmap_new`, `oldmap_part`, `oldmap_done` as Uncle Page's old map comes together (J29); a line without one fits
  * any time. Pure: the caller asks `next` every few seconds and says what
  * comes back.
  */
 
 /** Whose birthday it is (plan-1.7.md G3, shared/calendar.ts): a keeper says so in their own shop before anything else. */
-export type Moment = { period: Period; sky: Sky; holiday: Holiday | null; season: Season; birthdays?: readonly string[]; bouquet?: boolean; oldmap?: 'new' | 'part' | 'done' | null };
+export type Moment = { period: Period; sky: Sky; holiday: Holiday | null; season: Season; birthdays?: readonly string[]; bouquet?: boolean; gift?: boolean; oldmap?: 'new' | 'part' | 'done' | null };
 
 /** How long after walking in before the first idle word, and the gap between one and the next. */
 export const ENTER_QUIET_MS = [15_000, 25_000] as const;
@@ -22,7 +23,7 @@ export const SHOP_TALK_GAP_MS = [45_000, 90_000] as const;
 
 /** What holds right now, most particular first. */
 export const momentFlags = (m: Moment): string[] =>
-  [...(m.birthdays ?? []).map((b) => `birthday_${b}`), ...(m.holiday ? [`holiday_${m.holiday}`] : []), `sky_${m.sky}`, `period_${m.period}`, `season_${m.season}`, ...(m.bouquet ? ['bouquet_home'] : []), ...(m.oldmap ? [`oldmap_${m.oldmap}`] : [])];
+  [...(m.birthdays ?? []).map((b) => `birthday_${b}`), ...(m.holiday ? [`holiday_${m.holiday}`] : []), `sky_${m.sky}`, `period_${m.period}`, `season_${m.season}`, ...(m.bouquet ? ['bouquet_home'] : []), ...(m.gift ? ['gift_here'] : []), ...(m.oldmap ? [`oldmap_${m.oldmap}`] : [])];
 
 export const fitsMoment = (line: Line, m: Moment): boolean => !line.when || momentFlags(m).includes(line.when);
 

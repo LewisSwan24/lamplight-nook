@@ -5,6 +5,7 @@ import { type BookId, withLoan, withReturn } from '../shared/books';
 import { arrange, arrangedToday, readBouquet } from '../shared/bouquet';
 import { placePiece, readOldMap } from '../shared/oldmap';
 import { FISH_IDS, readCatches, recordCatch, type FishId } from '../shared/fishing';
+import { readGifts, RECIPIENTS, sendGift, thankGift, type Recipient } from '../shared/gift';
 import { withSale } from '../shared/flowers';
 import { holidayOn } from '../shared/holidays';
 import { localDay } from '../shared/localday';
@@ -343,6 +344,29 @@ export class MemoryStore {
     const made = arrange(day, shop.town.flowers ?? [], flowers, vase);
     if (!made) return false;
     shop.town.bouquet = made;
+    this.data.shop = shop;
+    this.save();
+    return true;
+  }
+
+  /** A bouquet made up at the flower shop and sent to a neighbour (plan-2.0.md J32). False, and nothing written, if it cannot go. */
+  sendBouquet(flowers: readonly string[], vase: string, to: string, now = new Date()): boolean {
+    const shop = this.shop();
+    if (!shop.town) return false;
+    const gifts = sendGift(readGifts(shop.town.gifts), { day: localDay(now), sales: shop.town.flowers ?? [], flowers, vase, to, sent: now.getTime() });
+    if (!gifts) return false;
+    shop.town.gifts = gifts;
+    this.data.shop = shop;
+    this.save();
+    return true;
+  }
+
+  /** A neighbour has said thank you for the bouquet on their counter (J32). False if there is none from you. */
+  thankGift(to: string): boolean {
+    const shop = this.shop();
+    const gifts = readGifts(shop.town?.gifts);
+    if (!shop.town || !RECIPIENTS.includes(to as Recipient) || !gifts.some((g) => g.to === to)) return false;
+    shop.town.gifts = thankGift(gifts, to as Recipient);
     this.data.shop = shop;
     this.save();
     return true;

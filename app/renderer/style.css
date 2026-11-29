@@ -258,6 +258,9 @@ body.debug #debug { display: block; }
 .bouquet-preview { display: flex; justify-content: center; min-height: 66px; margin: 10px 0 4px; }
 .bouquet-card > .card-scroll > .bouquet-picture { align-self: center; margin: 8px auto; }
 .bouquet-take { align-self: flex-start; }
+/* Sending it to a neighbour (plan-2.0.md J32). */
+.gift-sends { display: flex; flex-wrap: wrap; gap: 6px; }
+.gift-note { font-size: 13px; opacity: 0.8; margin: 6px 0 0; min-height: 1em; }
 /* Uncle Page's old map (plan-2.0.md J29): the puzzle, four by three spaces over the pieces to hand, and the map whole. */
 .oldmap-card { display: flex; flex-direction: column; }
 .oldmap-intro, .oldmap-count, .oldmap-note, .oldmap-empty { font-size: 13px; opacity: 0.8; margin: 4px 0 8px; min-height: 1em; }

@@ -19,6 +19,12 @@ import { preloadTownStories, TownStories } from './TownStories';
 import { preloadRiverLife, RiverView } from './RiverView';
 import { preloadTower, TowerView } from './TowerView';
 import { strollAt, type Stroll } from './strolls';
+import type { Delivery } from './delivery';
+import { preloadBouquet } from './HomeBouquet';
+import bouquetData from '../../../assets/sprites/bouquet.json';
+
+/** How far above her feet Fern holds the bunch (plan-2.0.md J32). */
+const CARRY_UP = 5;
 import type { TowerStage } from '../../shared/tower';
 import type { Teller } from '../../shared/stories';
 import { FALLING, FLASH_GAP_MS, flashesFor, fogFor } from './weather';
@@ -114,6 +120,11 @@ export class StreetScene extends Phaser.Scene {
   strolling: Stroll | null = null;
   private stroller?: Phaser.GameObjects.Sprite;
   private strollUmbrella?: Phaser.GameObjects.Image;
+  /** Fern taking a bouquet to a neighbour (plan-2.0.md J32, delivery.ts), as main.ts has it; null when she is not. */
+  delivery: () => Delivery | null = () => null;
+  /** The walk as last drawn, and the bunch in her arms on the way there. */
+  delivering: Delivery | null = null;
+  private carried?: Phaser.GameObjects.Image;
   /** The shop's clock, which the tower's hands keep and the neighbours' walks go by. */
   now: () => Date = () => new Date();
   private tales: { waiting: Teller[]; left: string[] } = { waiting: [], left: [] };
@@ -138,6 +149,7 @@ export class StreetScene extends Phaser.Scene {
     if (!this.textures.exists('town-story')) preloadTownStories(this.load);
     if (!this.textures.exists('river-life')) preloadRiverLife(this.load);
     if (!this.textures.exists('tower')) preloadTower(this.load);
+    if (!this.textures.exists('bouquet')) preloadBouquet(this.load);
     PASSER_SHEETS.forEach((url, i) => {
       if (!this.textures.exists(passerKey(i + 1))) this.load.spritesheet(passerKey(i + 1), url, { frameWidth: STAFF_FRAME.width, frameHeight: STAFF_FRAME.height });
     });
@@ -161,7 +173,7 @@ export class StreetScene extends Phaser.Scene {
     if (this.counts) this.decor.setGrown(streetGrown(this.counts.total));
     this.river = new RiverView(this, RIVER_DEPTH);
     this.stories = new TownStories(this, { things: DEPTH.story, people: DEPTH.people });
-    this.stories.show(this.tales.waiting, this.tales.left, this.calm());
+    this.showTales();
     this.umbrella = addUmbrella(this).setDepth(DEPTH.people + 0.5);
     this.passerAnims();
     this.dressed = '';
@@ -222,7 +234,13 @@ export class StreetScene extends Phaser.Scene {
   /** Who has a chapter waiting and what the chapters told have left (D4). */
   setStories(waiting: Teller[], left: string[]) {
     this.tales = { waiting, left };
-    this.stories?.show(waiting, left, this.calm());
+    this.showTales();
+  }
+
+  /** The neighbours waiting with a chapter, but not Fern while she is out with a bouquet (plan-2.0.md J32). */
+  private showTales() {
+    const waiting = this.delivering ? this.tales.waiting.filter((who) => who !== 'florist') : this.tales.waiting;
+    this.stories?.show(waiting, this.tales.left, this.calm());
   }
 
   update(_time: number, delta: number) {
@@ -292,11 +310,24 @@ export class StreetScene extends Phaser.Scene {
     }
   }
 
-  /** A neighbour walking over the bridge to the other street or back (strolls.ts), under an umbrella in the rain. */
+  /**
+   * A neighbour walking over the bridge to the other street or back (strolls.ts), under an umbrella in the rain. While
+   * Fern is taking a bouquet to someone (J32) it is her, whatever the hour or the weather, the bunch in her arms.
+   */
   private walkNeighbour() {
     const sky = this.outside().sky;
-    const s = strollAt(this.now().getTime(), { hour: this.hour(), sky, away: this.tales.waiting });
+    const was = !!this.delivering;
+    const d = (this.delivering = this.delivery());
+    if (was !== !!d) this.showTales();
+    const s: Stroll | null = d ? { who: 'florist', x: d.x, y: d.y, dir: d.dir } : strollAt(this.now().getTime(), { hour: this.hour(), sky, away: this.tales.waiting });
     this.strolling = s;
+    if (!this.carried) {
+      const sheet = this.textures.get('bouquet');
+      const [x, y, w, h] = (bouquetData as { frames: Record<string, number[]> }).frames.wrapped;
+      if (!sheet.has('wrapped')) sheet.add('wrapped', 0, x, y, w, h);
+      this.carried = this.add.image(0, 0, 'bouquet', 'wrapped').setOrigin(0.5, 1).setVisible(false);
+    }
+    this.carried.setVisible(!!d?.carrying);
     if (!s) {
       this.stroller?.setVisible(false);
       this.strollUmbrella?.setVisible(false);
@@ -308,6 +339,7 @@ export class StreetScene extends Phaser.Scene {
     const depth = DEPTH.people - 1 + s.y / 1000;
     this.stroller.setVisible(true).setPosition(Math.round(s.x), s.y).setDepth(depth).play(animKey(s.who, 'walk', s.dir > 0 ? 'right' : 'left'), true);
     holdUmbrella(this.strollUmbrella.setVisible(umbrellaUp(sky)).setDepth(depth + 0.0005), s.x, s.y);
+    if (d?.carrying) this.carried.setPosition(Math.round(s.x) + 4 * s.dir, s.y - CARRY_UP).setDepth(depth + 0.0004);
   }
 
   private passerAnim(p: Passer): string {

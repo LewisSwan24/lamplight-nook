@@ -267,3 +267,7 @@ shop_idle:
   - { id: po_stamp_09, speaker: axin, bubbles: ["Auntie Olive saved Stamp half a biscuit."] }
   - { id: po_stamp_10, speaker: axin, bubbles: ["Stamp goes sill, rack, sill, all day."] }
   - { id: po_stamp_11, speaker: axin, when: period_dawn, bubbles: ["Stamp's on the sill by first light."] }
+  - { id: po_gift_01, speaker: axin, when: gift_here, bubbles: ["The flowers in the window are yours."] }
+  - { id: po_gift_02, speaker: axin, when: gift_here, bubbles: ["People sniff them while they post."] }
+  - { id: po_gift_03, speaker: axin, when: gift_here, bubbles: ["Keep the stamps clear of the vase."] }
+  - { id: po_gift_04, speaker: axin, when: gift_here, bubbles: ["Fern brought them with dew still on."] }

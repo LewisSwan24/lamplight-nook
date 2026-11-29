@@ -5,6 +5,7 @@
              of flowers.py, so a stem looks like one from the bunch on the stand
   vase-glass, vase-jug, vase-pot
              11x9: a clear glass vase with water in it, a cream clay jug with a handle, a little blue pot
+  wrapped    7x10: a bunch wrapped in paper with a ribbon, as Fern carries one to a neighbour's shop (plan-2.0.md J32)
 
 The game puts a vase on the table and up to three stems in its neck (BOUQUET in app/shared/bouquet.ts says where).
 Writes assets/sprites/bouquet.png (one row) and bouquet.json (where each is on it).
@@ -105,6 +106,22 @@ def vase(kind):
     return p.img
 
 
+def wrapped():
+    # A cone of paper, wide at the top and tied at the bottom, three blooms and a leaf showing over its edge.
+    p = F.Pen(7, 10)
+    for y in range(3, 10):
+        half = max(0, (9 - y) // 2)
+        p.fill(3 - half, y, 3 + half, y, F.PAPER)
+        p.dot(3 - half, y, F.PAPER_D)
+        p.dot(3 + half, y, F.PAPER_D)
+    p.fill(2, 7, 4, 7, CLAY_BAND)
+    p.dot(0, 2, F.LEAF)
+    p.dot(6, 2, F.LEAF_D)
+    for x, y, c in [(1, 1, (226, 92, 112, 255)), (3, 0, (250, 246, 236, 255)), (5, 1, (244, 196, 64, 255)), (2, 2, (196, 64, 92, 255)), (4, 2, (226, 92, 112, 255))]:
+        p.dot(x, y, c)
+    return p.img
+
+
 def main():
     pieces = []
     for flower in F.FLOWERS:
@@ -112,6 +129,7 @@ def main():
             pieces.append((f'sprig-{flower[0]}-{stage}', sprig(flower, stage)))
     for kind in ('glass', 'jug', 'pot'):
         pieces.append((f'vase-{kind}', vase(kind)))
+    pieces.append(('wrapped', wrapped()))
     sheet = Image.new('RGBA', (sum(im.width for _, im in pieces), max(im.height for _, im in pieces)))
     frames, x = {}, 0
     for name, im in pieces:

@@ -1893,6 +1893,40 @@
         "wilted": "{flowers}. All gone over."
       }
     },
+    "gift": {
+      "heading": "Send it to a neighbour",
+      "to": {
+        "baker": "Send to Auntie Olive",
+        "postman": "Send to Pip",
+        "bookseller": "Send to Uncle Page"
+      },
+      "sent": "Fern will wrap it and take it over. Look out on the street.",
+      "said": "I'll wrap it and take it over. Look out on the street.",
+      "already": "You've sent one today already.",
+      "label": "The flowers you sent",
+      "thanks": {
+        "baker": "Got your flowers. They're on the counter.",
+        "postman": "Fern brought your flowers over. Thank you.",
+        "bookseller": "Your flowers came. The shop looks brighter."
+      },
+      "look": {
+        "baker": {
+          "fresh": "{flowers}, at their best.",
+          "fading": "{flowers}. A few are going, but a day or two yet.",
+          "wilted": "{flowers}, all over. I'll clear them tomorrow."
+        },
+        "postman": {
+          "fresh": "{flowers} in the window. People stop to look.",
+          "fading": "{flowers}, past their best. I changed the water.",
+          "wilted": "{flowers}, all over. I'm keeping the vase."
+        },
+        "bookseller": {
+          "fresh": "{flowers} by the books. Just right.",
+          "fading": "{flowers}. Petals on the books now.",
+          "wilted": "{flowers}, over. I pressed one in a book."
+        }
+      }
+    },
     "oldmap": {
       "title": "The old map",
       "intro": "Uncle Page's old map is in twelve pieces. Pick a piece, then the place it goes.",

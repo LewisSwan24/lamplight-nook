@@ -243,6 +243,10 @@ shop_idle:
   - { id: bs_oldmap_07, speaker: jianbo, when: oldmap_done, bubbles: ["In the old map, the clock still runs."] }
   - { id: bs_oldmap_08, speaker: jianbo, when: oldmap_done, bubbles: ["Back then there was a ferry, and no bridge."] }
   - { id: bs_oldmap_09, speaker: jianbo, when: oldmap_done, bubbles: ["Everyone who comes in looks at that map."] }
+  - { id: bs_gift_01, speaker: jianbo, when: gift_here, bubbles: ["Flowers by the books. The room's brighter."] }
+  - { id: bs_gift_02, speaker: jianbo, when: gift_here, bubbles: ["Folio crawled over to sniff them."] }
+  - { id: bs_gift_03, speaker: jianbo, when: gift_here, bubbles: ["Books and flowers both like the shade."] }
+  - { id: bs_gift_04, speaker: jianbo, when: gift_here, bubbles: ["I'll remember who sent these."] }
 
 # Uncle Page lends a book from the catalogue (plan-2.0.md J13).
 lend:

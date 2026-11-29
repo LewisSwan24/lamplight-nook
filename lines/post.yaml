@@ -266,3 +266,7 @@ shop_idle:
   - { id: po_stamp_09, speaker: axin, bubbles: ["桂姨给邮票留了半块饼。"] }
   - { id: po_stamp_10, speaker: axin, bubbles: ["邮票在窗台和信架间来回飞。"] }
   - { id: po_stamp_11, speaker: axin, when: period_dawn, bubbles: ["天一亮，邮票就在窗台等我。"] }
+  - { id: po_gift_01, speaker: axin, when: gift_here, bubbles: ["窗口那束花，是你送的。"] }
+  - { id: po_gift_02, speaker: axin, when: gift_here, bubbles: ["寄信的人都闻一闻花。"] }
+  - { id: po_gift_03, speaker: axin, when: gift_here, bubbles: ["邮票离花瓶远点，别沾水。"] }
+  - { id: po_gift_04, speaker: axin, when: gift_here, bubbles: ["芳姐送来的时候还带着露水。"] }

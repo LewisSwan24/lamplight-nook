@@ -51,7 +51,7 @@
 | `globe.png` | J26 书店墙角的地球仪转一圈，八帧。外框、铜圈和底座不动，只有海和陆地一格格往一边挪，亮的一面留在原处 | Modern Interiors：`5_Classroom_and_library` 的地球仪，同 `bookshop.png`。转的帧由脚本从它算出来 | `scripts/art/globe.py` |
 | `hedgehog.png` | J27 花店的刺猬刺球，朝左：走路四帧，低头吃两帧，缩成刺团三帧 | 手画 | `scripts/art/riverpets.py` |
 | `tortoise.png` | J27 书店的老乌龟老墨，朝左：走路四帧，缩在壳里一帧，探头两帧，冬天睡在铺稻草的木箱里一帧 | 手画 | `scripts/art/riverpets.py` |
-| `bouquet.png` | J28 自己插的一束花：每样花一枝，开着的和快谢的各一帧，还有玻璃瓶、陶壶、小蓝罐三个瓶子。花头跟花架上的一样 | 手画 | `scripts/art/bouquet.py` |
+| `bouquet.png` | J28 自己插的一束花：每样花一枝，开着的和快谢的各一帧，还有玻璃瓶、陶壶、小蓝罐三个瓶子。花头跟花架上的一样。J32 加了一小束纸包的花，芳姐送花时抱着 | 手画 | `scripts/art/bouquet.py` |
 | `bouquet.json` | J28 每枝花、每个瓶子在 `bouquet.png` 里的位置，游戏和测试都照这个读 | 手画，跟 `bouquet.png` 一起算出来 | `scripts/art/bouquet.py` |
 | `oldmap.png` | J29 简伯的老地图，钟楼还在走的时候：泛黄的纸，第一条街七间房、运河、河上的渡船、对岸的渡口茶棚、钟楼和钟表铺，角上一个指北针。四乘三切成十二片拼。旁边是挂在书店墙上的小画框 | 手画 | `scripts/art/oldmap.py` |
 | `oldmap.json` | J29 整张地图和墙上画框在 `oldmap.png` 里的位置，游戏和测试都照这个读 | 手画，跟 `oldmap.png` 一起算出来 | `scripts/art/oldmap.py` |

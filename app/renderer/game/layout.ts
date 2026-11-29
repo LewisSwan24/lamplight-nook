@@ -38,6 +38,11 @@ export const OUTBOX = { cafe: { x: 262, y: 79, w: 8, h: 5 }, study: { x: 256, y:
   print: { x: 248, y: 80, w: 8, h: 5 }, studio: { x: 258, y: 80, w: 8, h: 5 }, workshop: { x: 258, y: 78, w: 8, h: 5 },
   bakery: { x: 258, y: 80, w: 8, h: 5 }, post: { x: 258, y: 80, w: 8, h: 5 },
   flowershop: { x: 258, y: 80, w: 8, h: 5 }, bookshop: { x: 258, y: 80, w: 8, h: 5 } } as const;
+/**
+ * Where a bouquet sent to a neighbour stands on their counter (plan-2.0.md J32): its box's top left, the vase between
+ * the cup and the till, the same in all three shops.
+ */
+export const GIFT_AT = { bakery: { x: 248, y: 64 }, post: { x: 248, y: 64 }, bookshop: { x: 248, y: 64 } } as const;
 /** Where the cup stands on the counter in each room (its picture's top left). */
 export const CUP_AT = { cafe: { x: 256, y: 64 }, study: { x: 232, y: 62 }, print: { x: 236, y: 64 }, studio: { x: 236, y: 60 }, workshop: { x: 244, y: 60 }, bakery: { x: 240, y: 62 }, post: { x: 244, y: 62 }, flowershop: { x: 240, y: 62 }, bookshop: { x: 240, y: 62 } } as const;
 
