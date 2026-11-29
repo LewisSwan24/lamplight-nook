@@ -726,6 +726,10 @@ body.outside #labels { visibility: hidden; }
 body.outside #board, body.outside #board-pins { visibility: hidden; }
 .street-note { position: absolute; left: 50%; top: 18%; transform: translateX(-50%); max-width: 70%; padding: 8px 14px; z-index: 40; text-align: center; pointer-events: none; }
 .street-note[hidden] { display: none; }
+/* Auntie Olive's bag of crusts for the ducks (plan-2.0.md J35), in the corner with the handfuls left. */
+.crust-bag { position: absolute; right: 12px; top: 12px; padding: 4px 10px; z-index: 40; pointer-events: none; font-size: 13px; }
+.crust-bag[hidden] { display: none; }
+body.riding .crust-bag { visibility: hidden; }
 #ui > .street-note { pointer-events: none; }
 
 /* On a big window the cards, toolbar and notes grow with the scene (main.ts sets --ui from the window size),

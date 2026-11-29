@@ -2222,6 +2222,37 @@
         }
       }
     },
+    "ducks": {
+      "label": "Bread crusts",
+      "bag": "Crusts left: {left}",
+      "give": {
+        "plain": [
+          "Here, crusts for the ducks by the river.",
+          "Today's crusts. The ducks are waiting.",
+          "Ends of the loaves, for the ducks."
+        ],
+        "rain": "Fewer ducks out in the rain today.",
+        "snow": "Mind the path by the river, it is slippery.",
+        "winter": "Cold days make the ducks hungry.",
+        "spring": "The ducks are lively this time of year."
+      },
+      "scatter": {
+        "plain": [
+          "The ducks paddle over for it.",
+          "Two ducks squabble over one crust.",
+          "The crumbs drift, and the ducks chase them."
+        ],
+        "rain": "Only two ducks come out in the rain.",
+        "snow": "Snow on the water. The ducks still come.",
+        "fog": "You hear the ducks before you see them.",
+        "winter": "Only two ducks come out in the cold."
+      },
+      "last": "Last handful gone. Come back tomorrow.",
+      "empty": "The bag is empty. Ask Auntie Olive tomorrow.",
+      "night": "The ducks are asleep. Feed them tomorrow.",
+      "storm": "Too windy. The ducks are hiding.",
+      "ice": "The river is frozen. No ducks today."
+    },
     "oldmap": {
       "title": "The old map",
       "intro": "Uncle Page's old map is in twelve pieces. Pick a piece, then the place it goes.",

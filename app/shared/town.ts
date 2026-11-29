@@ -1,3 +1,4 @@
+import type { Crusts } from './ducks';
 import type { Loan } from './books';
 import type { Bouquet } from './bouquet';
 import type { OldMap } from './oldmap';
@@ -66,6 +67,8 @@ export type TownDays = {
   gifts?: Gift[];
   /** Who came into the bookshop this past week and what they bought (plan-2.0.md J33, shared/rivervisits.ts). */
   bookSales?: BookSale[];
+  /** Today's bag of bread crusts for the ducks: the day it was given, handfuls left (plan-2.0.md J35, shared/ducks.ts). */
+  crusts?: Crusts;
 };
 
 export const emptyTown = (): TownDays => ({ shops: {}, street: [], stories: {} });

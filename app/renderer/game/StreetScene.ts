@@ -77,7 +77,7 @@ export class StreetScene extends Phaser.Scene {
   /** A front was clicked; `open` says whether it can be gone into. */
   onFront: (id: ShopId, open: boolean) => void = () => {};
   /** One of the river street's things was clicked (plan-2.0.md J15). */
-  onThing: (id: RiversideId) => void = () => {};
+  onThing: (id: RiversideId, x: number) => void = () => {};
   /** The colour the shop lays over everything at this hour (CafeScene.tint). */
   tint: () => number = () => 0xffffff;
   /** Who is out on an errand and where, as the shop's inset has her (CafeScene.streetWalker). */
@@ -208,7 +208,7 @@ export class StreetScene extends Phaser.Scene {
   /** A click on one of the river street's things answers it; true if there was one at (x, y). */
   touch(x: number, y: number): boolean {
     const thing = riversideAt(x, y, !!this.river?.anglerHere);
-    if (thing) this.onThing(thing);
+    if (thing) this.onThing(thing, x);
     return thing !== null;
   }
 

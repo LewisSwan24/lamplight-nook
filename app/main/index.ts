@@ -1365,6 +1365,8 @@ ipcMain.handle(IPC.returnBook, () => memory.returnBook(now()));
 ipcMain.handle(IPC.arrangeBouquet, (_e, flowers: string[], vase: string) => memory.arrangeBouquet(Array.isArray(flowers) ? flowers.map(String) : [], String(vase), now()));
 ipcMain.handle(IPC.placeMapPiece, (_e, piece: number) => memory.placeMapPiece(Number(piece), now()));
 ipcMain.handle(IPC.catchFish, (_e, fish: string) => memory.catchFish(String(fish), now()));
+ipcMain.handle(IPC.takeCrusts, () => memory.takeCrusts(now()));
+ipcMain.handle(IPC.scatterCrust, () => memory.scatterCrust(now()));
 ipcMain.handle(IPC.sendBouquet, (_e, flowers: string[], vase: string, to: string) => memory.sendBouquet(Array.isArray(flowers) ? flowers.map(String) : [], String(vase), String(to), now()));
 ipcMain.handle(IPC.thankGift, (_e, to: string) => memory.thankGift(String(to)));
 ipcMain.handle(IPC.sellBook, (_e, who: string, book: string | null) => memory.sellBook(String(who), book === null ? null : String(book), now()));

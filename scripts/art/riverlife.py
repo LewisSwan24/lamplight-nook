@@ -10,6 +10,7 @@
   ice              the thin ice over the river in the winter's snow, from the bridge to the end of the river street
   dock             a little wooden dock out over the river at the far end of the street (plan-2.0.md J15)
   angler-0, -1     the old angler sitting at the end of it, legs over the edge, the rod's tip and float bobbing
+  crumbs-0..2      a handful of bread crusts afloat, fewer in each as the ducks eat them (plan-2.0.md J35)
 
 Writes assets/sprites/river-life.png (the pieces packed into one sheet) and river-life.json (where each is on it),
 read by app/renderer/game/RiverView.ts; where they go on the water is app/renderer/game/riverlife.ts.
@@ -164,6 +165,20 @@ def ripple(w, h):
     return img
 
 
+# Where each bit of crust floats in a handful, the ones eaten last first: the left end of each, on a 14 by 4 picture.
+CRUMBS = [(6, 2), (2, 3), (10, 3), (3, 1), (9, 1), (0, 2), (12, 2)]
+
+
+def crumbs(n):
+    """`n` bits of crust on the water, each two pixels long, golden brown with a darker crust end."""
+    img = Image.new('RGBA', (14, 4), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    for x, y in CRUMBS[:n]:
+        d.point((x, y), fill=(230, 182, 108, 255))
+        d.point((x + 1, y), fill=(176, 118, 56, 255))
+    return img
+
+
 def ice():
     """Pale ice from bank to bank, a lighter line along its edge, cracks and a few drifts of snow on it."""
     img = Image.new('RGBA', (RIVER_W, WATER_H), (214, 230, 240, 238))
@@ -188,6 +203,7 @@ def main():
         ('lantern', rows(LOTUS)), ('moonlantern', rows(MOON)), ('glint', rows(GLINT)),
         ('ripple-0', ripple(5, 2)), ('ripple-1', ripple(9, 3)), ('ripple-2', ripple(13, 4)),
         ('dock', dock()), ('angler-0', angler(0)), ('angler-1', angler(1)),
+        ('crumbs-0', crumbs(7)), ('crumbs-1', crumbs(4)), ('crumbs-2', crumbs(2)),
     ]
     row_h = max(p.height for _, p in pieces)
     width = max(RIVER_W, sum(p.width + 1 for _, p in pieces))

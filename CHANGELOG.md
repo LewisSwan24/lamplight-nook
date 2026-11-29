@@ -122,6 +122,9 @@
 - The things in the five shops of the first street answer a click. The shelf, the big table, the thing in the corner,
   the windows, the clock, the door, the plants and the cup each have their keeper's words, with one for the day first,
   and each is called by its own shop's name. A keeper's idle chatter no longer talks over what they just said to you.
+- The first time each day you go into the bakery, Auntie Olive gives you a bag of bread crusts, five handfuls. Click
+  the water on the river street to scatter one, and the ducks paddle over for it: four on a fine day, two in the rain,
+  the snow or the winter, none at night, in a storm or on the ice. The corner says how many handfuls are left.
 
 ## 1.9.0 (2026-11-27)
 
