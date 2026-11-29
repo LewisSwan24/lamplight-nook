@@ -84,6 +84,7 @@ const api: LamplightApi = {
   catchFish: (fish: string) => ipcRenderer.invoke(IPC.catchFish, fish),
   pressBouquet: () => ipcRenderer.invoke(IPC.pressBouquet),
   fernPress: () => ipcRenderer.invoke(IPC.fernPress),
+  sitClub: (answer: string, book: string | null) => ipcRenderer.invoke(IPC.sitClub, answer, book),
   takeCrusts: () => ipcRenderer.invoke(IPC.takeCrusts),
   scatterCrust: () => ipcRenderer.invoke(IPC.scatterCrust),
   makeOrder: (who: string) => ipcRenderer.invoke(IPC.makeOrder, who),

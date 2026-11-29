@@ -121,7 +121,7 @@ import type { TownCounts } from '../../shared/towngrow';
 import { BACK_DOOR, BACK_DOOR_SPOT, GARDEN_DOOR, GARDEN_X, type GardenSpot, type SpotId, pathToBackDoor } from './garden';
 import { DOG_FRAME, HEN_FRAME } from './animals';
 import { GUEST_DOOR, GUEST_IDS, GUEST_SPEED, GUEST_SPOT, POST_SPOT } from './guests';
-import { ClubTable, readerOf, readerTarget } from './ClubTable';
+import { ClubTable, readerOf, readerTarget, STOOL_TARGET } from './ClubTable';
 import { PASSER_FEET, WINDOW_PANES, passBy } from './passers';
 import { HOLIDAYS, SEASONS, type Holiday, type Season, type Sky, holidayOn, seasonOf, skyOn, withWeather } from './weather';
 import { MENU_BOARD, menuFrame } from '../../shared/menu';
@@ -192,7 +192,7 @@ const BELL = ['...k...', '..ggg..', '.ghggg.', '.ghggs.', 'gggggss', 'bbbbbbb'];
 const BELL_COLORS: Record<string, number> = { k: 0x8a5a1c, g: 0xe2b04a, h: 0xfff0b0, s: 0xb07d2a, b: 0x5a3b28 };
 /** `backdoor` looks out at the garden; `shopdoor` (the same door, from the garden) comes back in; `dog` and `hens` live out there. */
 export type HintSpot = 'counter' | 'bell' | 'board';
-export type Target = ActorId | ObjectId | 'counter' | 'bell' | 'backdoor' | 'shopdoor' | 'dog' | 'hens' | 'beds' | 'works' | 'guest' | 'you' | 'cork' | 'pet' | `wall-${number}` | 'flowers' | `flowercard-${number}` | `orderslip-${number}` | `reader-${string}` | 'lentbook' | 'bouquet' | 'oldmap';
+export type Target = ActorId | ObjectId | 'counter' | 'bell' | 'backdoor' | 'shopdoor' | 'dog' | 'hens' | 'beds' | 'works' | 'guest' | 'you' | 'cork' | 'pet' | `wall-${number}` | 'flowers' | `flowercard-${number}` | `orderslip-${number}` | `reader-${string}` | 'clubstool' | 'lentbook' | 'bouquet' | 'oldmap';
 
 type Guest = { id: GuestId; sprite: Phaser.GameObjects.Sprite; shadow: Phaser.GameObjects.Ellipse; tween?: Phaser.Tweens.Tween; speech?: string; hovered?: boolean };
 
@@ -273,6 +273,8 @@ export class CafeScene extends Phaser.Scene {
   onOrderSlip: (i: number) => void = () => {};
   /** A book club reader at the reading table was clicked (plan-2.0.md J39). */
   onClubReader: (id: GuestId) => void = () => {};
+  /** The book club's empty stool was clicked (plan-2.0.md J42). */
+  onClubStool: () => void = () => {};
   /** The flower shop's stand, its counter card and its wall of cards; in the flower shop only. */
   flowers?: FlowerStand;
   /** The book borrowed from the bookshop, on top of the shelf at home, was clicked (plan-2.0.md J13). */
@@ -495,6 +497,7 @@ export class CafeScene extends Phaser.Scene {
         openDoor: () => this.openDoor(), closeDoor: () => this.closeDoor(),
         activate: (id) => this.activate(readerTarget(id)),
         hover: (id, on) => (on ? this.highlight(readerTarget(id)) : this.hovered === readerTarget(id) && this.highlight(null)),
+        youKey: () => avatarKey(this.youLook),
       });
       if (!this.anims.exists('globe-spin')) this.anims.create({ key: 'globe-spin', frames: this.anims.generateFrameNumbers('globe', {}), duration: GLOBE.ms });
       this.globe = this.add.sprite(GLOBE.x, GLOBE.y, 'globe', 0).setOrigin(0).setDepth(this.pieceImages.get('workbench')!.depth + 0.01);
@@ -1111,6 +1114,7 @@ export class CafeScene extends Phaser.Scene {
     if (target === 'works') return this.growth.hasWorks ? this.onWorksClick() : undefined;
     if (target === 'board') return this.boardInUse() ? this.onBoardClick() : this.onObjectClick('board');
     if (target === 'guest') return this.guestHello();
+    if (target === STOOL_TARGET) return this.onClubStool();
     const reader = readerOf(target);
     if (reader) return this.onClubReader(reader);
     if (target === 'pet') return this.pet?.poke();
@@ -1836,7 +1840,7 @@ export class CafeScene extends Phaser.Scene {
     const you = this.you?.hovered
       ? [{ key: 'a-you', text: this.youName || strings.you.label, x: this.you.sprite.x, y: this.you.sprite.y - (this.you.seated ? 26 : 31), kind: 'actor' as const }]
       : [];
-    const club = this.club?.labels(this.hovered, (id) => strings.guests[id]) ?? [];
+    const club = this.club?.labels(this.hovered, (id) => strings.guests[id], strings.ui.club.stool) ?? [];
     return [...zones, ...actors, ...bubbles, ...guest, ...club, ...you];
   }
 

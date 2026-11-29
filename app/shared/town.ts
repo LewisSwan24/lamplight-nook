@@ -5,6 +5,7 @@ import type { Bouquet } from './bouquet';
 import type { OldMap } from './oldmap';
 import type { Catch } from './fishing';
 import type { Pressed } from './pressed';
+import type { ClubNight } from './clubnights';
 import type { Gift } from './gift';
 import type { BookSale } from './rivervisits';
 import type { FlowerSale } from './flowers';
@@ -69,6 +70,8 @@ export type TownDays = {
   pressed?: Pressed[];
   /** The day Fern last pressed a stem from her stand for you (J40). Absent before. */
   pressedGift?: string;
+  /** The book club evenings you sat in on, and how you answered (plan-2.0.md J42, shared/clubnights.ts). */
+  clubNights?: ClubNight[];
   /** The bouquets sent to neighbours, the latest to each (plan-2.0.md J32, shared/gift.ts). Absent before. */
   gifts?: Gift[];
   /** Who came into the bookshop this past week and what they bought (plan-2.0.md J33, shared/rivervisits.ts). */

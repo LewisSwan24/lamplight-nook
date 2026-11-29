@@ -42,9 +42,11 @@ const nameOf = (who: string) => (GUEST_IDS.includes(who as GuestId) ? strings.gu
 function pageOf(part: ChroniclePart, entries: ChronicleEntry[]): HTMLElement {
   const C = strings.ui.chronicle;
   const seen = entries.filter((e) => e.date !== null).length;
-  const blanks = part === 'postcards' ? entries.length === 0 : seen < entries.length;
+  // Postcards and book club evenings (plan-2.0.md J42) are only those there are, with no blanks to count.
+  const open = part === 'postcards' || part === 'club';
+  const blanks = open ? entries.length === 0 : seen < entries.length;
   const head = el('h4.chronicle-part', {}, C.parts[part],
-    part === 'postcards' ? null : el('span.chronicle-count', {}, fill(C.count, { n: seen, all: entries.length })));
+    open ? null : el('span.chronicle-count', {}, fill(C.count, { n: seen, all: entries.length })));
   const hint = blanks ? el('p.chronicle-hint', {}, C.hints[part]) : null;
   let rows: HTMLElement[];
   if (part === 'year' || part === 'stories' || part === 'staff') {
@@ -60,6 +62,9 @@ function pageOf(part: ChroniclePart, entries: ChronicleEntry[]): HTMLElement {
     const tellers = part === 'year' ? [null] : [...new Set(entries.map((e) => e.who!))];
     rows = tellers.map((who) => el('div.chronicle-teller', who ? { 'data-who': who } : {},
       who ? el('b', {}, nameOf(who)) : null, ...entries.filter((e) => !who || e.who === who).map(chapter)));
+  } else if (part === 'club') {
+    rows = entries.map((e) => el('div.chronicle-entry', { 'data-id': e.id },
+      el('span', {}, e.who ? fill(C.clubNight, { book: e.who }) : C.clubNightAny), el('span.chronicle-date', {}, dayOf(e.date))));
   } else if (part === 'postcards') {
     rows = entries.map((e) => el('div.chronicle-entry', { 'data-id': e.id },
       el('span', {}, fill(C.postcard, { name: e.who!, shop: strings.ui.town.shops[e.home!] })), el('span.chronicle-date', {}, dayOf(e.date))));

@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import type { GuestId } from '../../shared/types';
-import { CLUB_SEATS, SEAT_OF } from './bookclub';
+import { CLUB_SEATS, SEAT_OF, STOOL_SEAT } from './bookclub';
 import { GUEST_DOOR, GUEST_SPEED } from './guests';
 import { walkBetween } from './layout';
 import { animKey, facingTowards } from './sprites';
@@ -26,7 +26,12 @@ type Hooks = {
   /** A reader was clicked. */
   activate: (id: GuestId) => void;
   hover: (id: GuestId, on: boolean) => void;
+  /** The player's sprite sheet, for sitting on the empty stool (plan-2.0.md J42). */
+  youKey: () => string;
 };
+
+/** The empty stool's click target (J42). */
+export const STOOL_TARGET = 'clubstool' as const;
 
 export const readerTarget = (id: GuestId) => `reader-${id}` as const;
 export const readerOf = (target: string): GuestId | null => (target.startsWith('reader-') ? (target.slice(7) as GuestId) : null);
@@ -34,6 +39,9 @@ export const readerOf = (target: string): GuestId | null => (target.startsWith('
 export class ClubTable {
   private readers: Reader[] = [];
   private stools: Phaser.GameObjects.Image[];
+  /** The empty stool can be sat on (main.ts says when), and you on it. */
+  private stoolOpen = false;
+  private you?: Phaser.GameObjects.Sprite;
   /** The first word from main.ts places everyone at once: the evening was already under way. */
   private synced = false;
 
@@ -80,25 +88,53 @@ export class ClubTable {
     return this.readers.filter((r) => !r.going).map((r) => ({ id: r.id, seat: r.seat, seated: r.seated, speech: r.speech ?? null }));
   }
 
+  /** Whether the empty stool can be sat on now; once it cannot, you get up. */
+  setStoolOpen(on: boolean) {
+    this.stoolOpen = on;
+    if (!on) this.standYou();
+  }
+
+  /** You sit down on the empty stool, as yourself, facing the table. */
+  sitYou() {
+    if (this.you || !this.stoolOpen) return;
+    const s = CLUB_SEATS[STOOL_SEAT];
+    const key = this.hooks.youKey();
+    this.you = this.scene.add.sprite(s.x, s.y, key).setOrigin(0.5, 1).setDepth(s.y);
+    this.you.play(animKey(key as Parameters<typeof animKey>[0], 'sit', s.facing), true);
+  }
+
+  standYou() {
+    this.you?.destroy();
+    this.you = undefined;
+  }
+
+  youSeated(): boolean {
+    return !!this.you;
+  }
+
   update() {
-    this.stools.forEach((stool, i) => stool.setVisible(!this.readers.some((r) => r.seat === i && r.seated)));
+    this.stools.forEach((stool, i) => stool.setVisible(!this.readers.some((r) => r.seat === i && r.seated) && !(i === STOOL_SEAT && this.you)));
     for (const r of this.readers) r.shadow.setPosition(r.sprite.x, r.sprite.y - 1).setDepth(r.sprite.depth - 0.5).setAlpha(0.28 * r.sprite.alpha);
   }
 
   /** Click boxes over the seated readers. */
-  targets(): { id: ReturnType<typeof readerTarget>; x: number; y: number; w: number; h: number }[] {
-    return this.readers.filter((r) => r.seated && !r.going).map((r) => ({ id: readerTarget(r.id), x: r.sprite.x - 8, y: r.sprite.y - 28, w: 16, h: 28 }));
+  targets(): { id: ReturnType<typeof readerTarget> | typeof STOOL_TARGET; x: number; y: number; w: number; h: number }[] {
+    const s = CLUB_SEATS[STOOL_SEAT];
+    const stool = this.stoolOpen ? [{ id: STOOL_TARGET, x: s.x - 8, y: s.y - (this.you ? 28 : 12), w: 16, h: this.you ? 28 : 12 }] : [];
+    return [...this.readers.filter((r) => r.seated && !r.going).map((r) => ({ id: readerTarget(r.id), x: r.sprite.x - 8, y: r.sprite.y - 28, w: 16, h: 28 })), ...stool];
   }
 
   /** Name on hover and the bubbles, placed over each reader's head. */
-  labels(hovered: string | null, name: (id: GuestId) => string) {
-    return this.readers.filter((r) => !r.going || r.speech).flatMap((r) => {
+  labels(hovered: string | null, name: (id: GuestId) => string, stool: string) {
+    const s = CLUB_SEATS[STOOL_SEAT];
+    const empty = hovered === STOOL_TARGET && this.stoolOpen && !this.you ? [{ key: 'z-clubstool', text: stool, x: s.x, y: s.y - 12, kind: 'zone' as const }] : [];
+    return [...empty, ...this.readers.filter((r) => !r.going || r.speech).flatMap((r) => {
       const top = r.sprite.y - (r.seated ? 26 : 31);
       return [
         ...(r.hovered || hovered === readerTarget(r.id) ? [{ key: `a-club-${r.id}`, text: name(r.id), x: r.sprite.x, y: top, kind: 'actor' as const }] : []),
         ...(r.speech ? [{ key: `b-club-${r.id}`, text: r.speech, x: r.sprite.x, y: top - 1, kind: 'bubble' as const }] : []),
       ];
-    });
+    })];
   }
 
   private async in(id: GuestId, seat: number, instant: boolean) {
