@@ -350,7 +350,12 @@ const shopTalk = new ShopTalk(Date.now());
 const momentNow = (): Moment => ({ period: scene.period, ...scene.outside(), birthdays: birthdayOn(new Date()), bouquet: !!home.bouquet?.shown, gift: !!recipientIn(scene.room) && !!scene.bouquet?.shown, oldmap: mapMoment(oldMap.map, oldMap.earned) });
 async function sayLine(line: Line) {
   const at = stage;
-  for (const text of line.bubbles) await at.answer(line.speaker, text);
+  const here = scene;
+  for (const [i, text] of line.bubbles.entries()) {
+    // Clicked meanwhile and answering that (J34): the rest of this line is dropped, not said over the answer.
+    if (i > 0 && here.busyTalking(line.speaker)) return;
+    await at.answer(line.speaker, text);
+  }
 }
 function greetIn(room: RoomId) {
   shopTalk.enter(Date.now());
@@ -619,6 +624,8 @@ home.onFlowerCard = (i) => {
 
 function talkInShop(quiet: boolean) {
   if (atHome() || !isKeptRoom(scene.room)) return;
+  // Not over someone already talking, such as a keeper answering a click (J34): the line waits for a later turn.
+  if (ROOM_CREW[scene.room].some((a) => scene.busyTalking(a))) return;
   const line = shopTalk.next(Date.now(), quiet, [...(ruleBook(scene.room).lines.shop_idle ?? []), ...memoriesOf(ROOM_CREW[scene.room])], momentNow());
   if (line) void sayLine(line);
 }

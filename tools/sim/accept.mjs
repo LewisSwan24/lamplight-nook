@@ -7355,6 +7355,62 @@ const SCENARIOS = {
   },
 
   /**
+   * The things in the first street's shops (plan-2.0.md J34). In each of the five, the shop's own names are on the
+   * hotspots and nothing of the home shop's; the shelf says spring's line, the table and the thing in the corner say
+   * their first plain lines and shake, the clock tells the time, and in the rain the window says so. The lamp is still
+   * a switch.
+   */
+  async oldthings(lang, out) {
+    const L = locale(lang);
+    const S = L.ui.shopthings;
+    const shop = await launch({ lang, home: freshHome({ 'settings.json': onboarded(lang) }), speed: SPEED, clock: '2027-03-10T10:00' });
+    const { page } = shop;
+    const room = () => page.evaluate(() => window.lamplightDebug.scene.room);
+    const go = async (where) => {
+      await page.evaluate((w) => window.lamplightDebug.street.onFront(w, true), where);
+      for (const end = Date.now() + 15_000; Date.now() < end && (await room().catch(() => null)) !== where; await sleep(300));
+      check(await room() === where, `did not go into the ${where}: ${await room()}`);
+      await page.evaluate(() => { const s = window.lamplightDebug.scene; s.setSeason('spring'); s.setWeather('clear', null, false); s.setPeriod('day', true); });
+      await sleep(1500);
+    };
+    const literal = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    // What the keeper is saying, read off the scene: a bubble can be hidden for a moment where two would overlap.
+    const keeper = { print: 'aqian', studio: 'xiaozhe', workshop: 'xiaoding', bakery: 'guiyi', post: 'axin' };
+    let who = 'aqian';
+    const heard = (line) => page.waitForFunction(([w, src]) => new RegExp(src).test(window.lamplightDebug.scene.speech.get(w)?.text ?? ''), [who, line instanceof RegExp ? line.source : `^${literal(line)}$`], { timeout: 8000, polling: 100 })
+      .then(() => true, async () => { console.log(`  ${who} says: ${JSON.stringify(await page.evaluate((w) => { const s = window.lamplightDebug.scene; const a = s.actors.get(w); return { text: s.speech.get(w)?.text ?? null, at: s.anchorOf(w), outside: a?.outside, garden: a?.inGarden, room: s.room }; }, who))}`); return false; });
+    const labels = () => page.evaluate(() => [...document.querySelectorAll('button.hotspot:not([hidden])')].map((b) => b.getAttribute('aria-label')));
+    try {
+      await holdYear(page);
+      await sleep(2500);
+      for (const shopId of ['print', 'studio', 'workshop', 'bakery', 'post']) {
+        await go(shopId);
+        who = keeper[shopId];
+        const T = S[shopId];
+        const names = L.sceneText[shopId].ui.objects.names;
+        const here = await labels();
+        for (const n of [names.shelf, names.table, names.workbench]) check(here.includes(n), `${shopId}: no hotspot "${n}" in ${JSON.stringify(here)}`);
+        check(!here.some((n) => /老石|Flint|沙发|Sofa/.test(n ?? '')), `${shopId}: the home shop's names: ${JSON.stringify(here)}`);
+        await shop.hotspot(names.shelf);
+        check(await heard(T.shelf.spring ?? T.shelf.plain[0]), `${shopId}: the shelf did not say: ${T.shelf.spring ?? T.shelf.plain[0]}`);
+        await shop.hotspot(names.table);
+        check(await heard(T.table.spring ?? T.table.plain[0]), `${shopId}: the table did not say: ${T.table.spring ?? T.table.plain[0]}`);
+        await shop.hotspot(names.workbench);
+        check(await heard(T.corner.spring ?? T.corner.plain[0]), `${shopId}: the corner did not say: ${T.corner.spring ?? T.corner.plain[0]}`);
+        await shop.hotspot(L.ui.objects.names.clock);
+        check(await heard(new RegExp(literal(T.clock.plain[0]).replace('\\{time\\}', '\\d{1,2}:\\d{2}'))), `${shopId}: the clock did not tell the time`);
+        if (T.window.rain) {
+          await page.evaluate(() => window.lamplightDebug.scene.setWeather('rain', null, false));
+          await sleep(800);
+          await shop.hotspot(L.ui.objects.names.window);
+          check(await heard(T.window.rain), `${shopId}: the window in the rain did not say: ${T.window.rain}`);
+        }
+        await shop.shot(join(out, `oldthings-${shopId}.png`));
+      }
+    } finally { await shop.close(); }
+  },
+
+  /**
    * The things in the river shops (plan-2.0.md J26), on a spring morning. In the flower shop the wreath, the work table
    * and the flower stand answer through Fern, the stand without opening the town's record any more; a real click on the
    * buckets gives spring's line first; rain changes what the window says. In the bookshop a real click on the globe
