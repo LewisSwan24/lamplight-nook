@@ -140,6 +140,8 @@
   bookshop's board says which book tonight.
 - Once every stem of the bunch at home has wilted, click it to press them into the town record, which has a new page
   of pressed flowers. Now and then Fern presses a wilting stem from her stand for you as you come in.
+- The bookshop's catalogue has a library card: every book you have borrowed, newest first, with the day it went home
+  and came back. Uncle Page has a word for your third, sixth and tenth book.
 
 ## 1.9.0 (2026-11-27)
 

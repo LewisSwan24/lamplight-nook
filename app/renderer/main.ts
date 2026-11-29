@@ -36,6 +36,7 @@ import { showChronicle } from './ui/chronicle';
 import { showTodayFlowers } from './ui/flowers';
 import { showBouquetCard } from './ui/bouquet';
 import { showPressCard } from './ui/pressed';
+import { markOn } from '../shared/libcard';
 import { giftDue, giftFlower, pressable } from '../shared/pressed';
 import { giftIn, GIFT_ROOM, KEEPER, readGifts, RECIPIENTS, recipientIn, sentToday, type Gift, type Recipient } from '../shared/gift';
 import { arrivesAt, arrived, deliveryWalk } from './game/delivery';
@@ -656,8 +657,12 @@ function openCatalogue(page?: number) {
       await window.lamplight.borrowBook(book);
       await syncBooks();
       openCatalogue(at);
+      if (scene.room !== 'bookshop' || scene.anchorOf('jianbo') === null) return;
+      // The third, sixth and tenth book on the library card (plan-2.0.md J41): his word for it, in place of the usual.
+      const mark = markOn(bookShop.loans.length);
+      if (mark) return void stage.answer('jianbo', strings.ui.libcard.marks[String(mark) as keyof typeof strings.ui.libcard.marks]);
       const line = pickOne(ruleBook('bookshop').lines.lend ?? []);
-      if (line && scene.room === 'bookshop' && scene.anchorOf('jianbo') !== null) void stage.talk(line.bubbles.map((text) => ({ speaker: line.speaker, text })));
+      if (line) void stage.talk(line.bubbles.map((text) => ({ speaker: line.speaker, text })));
     },
   });
 }

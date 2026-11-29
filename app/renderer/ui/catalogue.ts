@@ -1,4 +1,6 @@
+import libraryCardUrl from '../../../assets/sprites/library-card.png';
 import { conditionOf, dueOn, onLoan, readBooks, type BookId, type Cubby, type Loan } from '../../shared/books';
+import { cardRows } from '../../shared/libcard';
 import { offShelf, restockOn, type BookSale } from '../../shared/rivervisits';
 import { fill, locale, strings } from '../../shared/i18n';
 import { spineOf } from '../game/BookCase';
@@ -44,6 +46,29 @@ export function showCatalogue(at: CatalogueAt) {
   const count = el('span.catalogue-count', {});
   const prev = el('button.catalogue-prev', { type: 'button' }, B.prev) as HTMLButtonElement;
   const next = el('button.catalogue-next', { type: 'button' }, B.next) as HTMLButtonElement;
+  const turn = el('div.catalogue-turn', {}, prev, count, next);
+  // The library card (plan-2.0.md J41) in place of the shelf's pages, and back.
+  const C = strings.ui.libcard;
+  let onCard = false;
+  const cardBtn = el('button.catalogue-libcard', { type: 'button', 'aria-pressed': 'false' }, C.open) as HTMLButtonElement;
+  const libraryCard = () => {
+    const rows = cardRows(at.loans);
+    return el('div.libcard', {},
+      el('img.libcard-picture', { src: libraryCardUrl, alt: '', width: 120, height: 78 }),
+      el('h4.libcard-title', {}, C.title),
+      rows.length
+        ? el('ol.libcard-rows', {}, ...rows.map((r) => el('li.libcard-row', { 'data-book': r.book, ...(r.due ? { 'data-out': 'true' } : {}) },
+            el('span.libcard-book', {}, bookName(r.book).title),
+            el('span.libcard-day', {}, fill(C.lent, { day: dayText(r.day) })),
+            el('span.libcard-day', {}, r.back ? fill(C.back, { day: dayText(r.back) }) : fill(C.due, { day: dayText(r.due!) })))))
+        : el('p.libcard-empty', {}, C.empty));
+  };
+  cardBtn.addEventListener('click', () => {
+    onCard = !onCard;
+    cardBtn.textContent = onCard ? C.close : C.open;
+    cardBtn.setAttribute('aria-pressed', String(onCard));
+    draw();
+  });
 
   const row = (book: BookId) => {
     const { title, author } = bookName(book);
@@ -68,6 +93,11 @@ export function showCatalogue(at: CatalogueAt) {
 
   const draw = () => {
     body.replaceChildren();
+    turn.hidden = onCard;
+    if (onCard) {
+      body.append(libraryCard());
+      return;
+    }
     const cubby = at.cubbies[page];
     if (!cubby) {
       body.append(el('p.catalogue-empty', {}, B.empty));
@@ -93,8 +123,8 @@ export function showCatalogue(at: CatalogueAt) {
   replaceOpen(el('div.card.paper.catalogue-card', {},
     closeButton(),
     el('div.card-scroll', {},
-      el('div.card-title', {}, B.title),
+      el('div.catalogue-head', {}, el('div.card-title', {}, B.title), cardBtn),
       el('p.catalogue-intro', {}, B.intro),
       body,
-      el('div.catalogue-turn', {}, prev, count, next))));
+      turn)));
 }
