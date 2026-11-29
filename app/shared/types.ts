@@ -268,6 +268,8 @@ export interface LamplightApi {
   arrangeBouquet(flowers: string[], vase: string): Promise<boolean>;
   placeMapPiece(piece: number): Promise<boolean>;
   catchFish(fish: string): Promise<'first' | 'more' | null>;
+  sendBouquet(flowers: string[], vase: string, to: string): Promise<boolean>;
+  thankGift(to: string): Promise<boolean>;
   /** Unpackaged builds only: move the shop's clock (main/clock.ts), for the simulations. */
   debugClock(at: string): Promise<void>;
   /** The home-network connection (docs/plan-1.5.md E1): where it listens and the paired devices. */
@@ -634,6 +636,8 @@ export const IPC = {
   arrangeBouquet: 'shop:arrange-bouquet',
   placeMapPiece: 'shop:place-map-piece',
   catchFish: 'shop:catch-fish',
+  sendBouquet: 'shop:send-bouquet',
+  thankGift: 'shop:thank-gift',
   debugClock: 'debug:clock',
   lanState: 'lan:state',
   lanPair: 'lan:pair',

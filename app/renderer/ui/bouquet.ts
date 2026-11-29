@@ -2,13 +2,15 @@ import bouquetUrl from '../../../assets/sprites/bouquet.png';
 import bouquetData from '../../../assets/sprites/bouquet.json';
 import { BOUQUET, bouquetPieces, MAX_STEMS, VASES, type Bouquet, type VaseId } from '../../shared/bouquet';
 import type { Bunch, FlowerId } from '../../shared/flowers';
+import { RECIPIENTS, type Recipient } from '../../shared/gift';
 import { strings } from '../../shared/i18n';
 import { el } from './dom';
 import { closeButton, closePanel, replaceOpen } from './panels';
 
 /**
  * Making up a bunch to take home (plan-2.0.md J28): one stem each of up to three kinds from today's stand, a vase, and
- * the bunch drawn as it will stand on the table at home. Once today's is made the card shows it instead.
+ * the bunch drawn as it will stand on the table at home. Once today's is made the card shows it at the top. Or it is
+ * sent to one of the neighbours with a shop (J32), one a day apart from the one taken home.
  */
 const FRAMES = (bouquetData as { frames: Record<string, number[]> }).frames;
 const SHEET_W = Math.max(...Object.values(FRAMES).map(([x, , w]) => x + w));
@@ -30,12 +32,18 @@ export function bouquetPicture(b: Pick<Bouquet, 'vase' | 'stems'>, day: string):
     ...bouquetPieces(b, day).map((p) => piece(p.frame, p)));
 }
 
-export function showBouquetCard(at: { day: string; can: Bunch[]; today: Bouquet | null }, take: (flowers: FlowerId[], vase: VaseId) => Promise<void>) {
+export function showBouquetCard(
+  at: { day: string; can: Bunch[]; today: Bouquet | null; sent: boolean },
+  take: (flowers: FlowerId[], vase: VaseId) => Promise<void>,
+  send: (flowers: FlowerId[], vase: VaseId, to: Recipient) => Promise<void>,
+) {
   const B = strings.ui.bouquet;
+  const G = strings.ui.gift;
   const names = strings.ui.flowers.names as Record<string, string>;
+  const made = at.today ? [el('p.bouquet-note', {}, B.already), bouquetPicture(at.today, at.day)] : [];
   const card = (...body: (HTMLElement | string)[]) => replaceOpen(el('div.card.paper.bouquet-card', {},
-    closeButton(), el('div.card-scroll', {}, el('div.card-title', {}, B.title), ...body)));
-  if (at.today) return card(el('p.bouquet-note', {}, B.already), bouquetPicture(at.today, at.day));
+    closeButton(), el('div.card-scroll', {}, el('div.card-title', {}, B.title), ...made, ...body)));
+  if (at.today && at.sent) return card(el('p.gift-note', {}, G.already));
   if (!at.can.length) return card(el('p.bouquet-note', {}, B.none));
 
   const picked: FlowerId[] = [];
@@ -43,9 +51,11 @@ export function showBouquetCard(at: { day: string; can: Bunch[]; today: Bouquet 
   const preview = el('div.bouquet-preview', {});
   const note = el('p.bouquet-note', { 'aria-live': 'polite' });
   const go = el('button.primary.bouquet-take', { type: 'button', disabled: true }, B.take) as HTMLButtonElement;
+  const sends = RECIPIENTS.map((to) => el('button.gift-send', { type: 'button', disabled: true, 'data-to': to }, G.to[to]) as HTMLButtonElement);
   const redraw = () => {
     preview.replaceChildren(...(picked.length ? [bouquetPicture({ vase, stems: picked.map((f) => at.can.find((b) => b.flower === f)!) }, at.day)] : []));
     go.disabled = !picked.length;
+    for (const s of sends) s.disabled = !picked.length || at.sent;
   };
   const chips = at.can.map((b) => {
     const chip = el('button.bouquet-flower', { type: 'button', 'aria-pressed': 'false', 'data-flower': b.flower },
@@ -76,6 +86,13 @@ export function showBouquetCard(at: { day: string; can: Bunch[]; today: Bouquet 
     await take([...picked], vase);
     closePanel();
   };
+  for (const s of sends) {
+    s.onclick = async () => {
+      for (const other of sends) other.disabled = true;
+      await send([...picked], vase, s.dataset.to as Recipient);
+      closePanel();
+    };
+  }
   card(
     el('p.bouquet-intro', {}, B.intro),
     el('h4.bouquet-heading', {}, B.pick),
@@ -84,6 +101,9 @@ export function showBouquetCard(at: { day: string; can: Bunch[]; today: Bouquet 
     vasesRow,
     preview,
     note,
-    go,
+    ...(at.today ? [] : [go]),
+    el('h4.bouquet-heading', {}, G.heading),
+    el('div.gift-sends', { role: 'group', 'aria-label': G.heading }, ...sends),
+    el('p.gift-note', {}, at.sent ? G.already : ''),
   );
 }

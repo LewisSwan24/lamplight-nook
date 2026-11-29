@@ -243,6 +243,10 @@ shop_idle:
   - { id: bs_oldmap_07, speaker: jianbo, when: oldmap_done, bubbles: ["墙上那张图里，钟楼还在走。"] }
   - { id: bs_oldmap_08, speaker: jianbo, when: oldmap_done, bubbles: ["那时候河上有渡船，没有桥。"] }
   - { id: bs_oldmap_09, speaker: jianbo, when: oldmap_done, bubbles: ["进来的人都要看一眼那张图。"] }
+  - { id: bs_gift_01, speaker: jianbo, when: gift_here, bubbles: ["花摆在书旁边，屋里亮堂。"] }
+  - { id: bs_gift_02, speaker: jianbo, when: gift_here, bubbles: ["老墨爬过去闻了闻花。"] }
+  - { id: bs_gift_03, speaker: jianbo, when: gift_here, bubbles: ["书和花，都要放阴凉处。"] }
+  - { id: bs_gift_04, speaker: jianbo, when: gift_here, bubbles: ["花是你送的，我记着。"] }
 
 # Uncle Page lends a book from the catalogue (plan-2.0.md J13).
 lend:

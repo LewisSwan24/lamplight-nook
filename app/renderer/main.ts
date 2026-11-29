@@ -35,6 +35,8 @@ import { shopThing, shopThingLine, THING_MOVES, type ShopThingId, type ShopThing
 import { showChronicle } from './ui/chronicle';
 import { showTodayFlowers } from './ui/flowers';
 import { showBouquetCard } from './ui/bouquet';
+import { giftIn, GIFT_ROOM, KEEPER, readGifts, RECIPIENTS, recipientIn, sentToday, type Gift, type Recipient } from '../shared/gift';
+import { arrivesAt, arrived, deliveryWalk } from './game/delivery';
 import { showOldMapPuzzle, showOldTown } from './ui/oldmap';
 import { rideStrip, showRideOffer } from './ui/ride';
 import { showFishing, type FishingState } from './ui/fishing';
@@ -339,7 +341,7 @@ function tendGarden(quiet: boolean) {
 // The keeper of a shop along the street (plan-1.6.md F5): a word as you walk in that fits the hour, the weather, the
 // season or the holiday, and now and then something while the shop is quiet. The home shop has its chatter instead.
 const shopTalk = new ShopTalk(Date.now());
-const momentNow = (): Moment => ({ period: scene.period, ...scene.outside(), birthdays: birthdayOn(new Date()), bouquet: !!home.bouquet?.shown, oldmap: mapMoment(oldMap.map, oldMap.earned) });
+const momentNow = (): Moment => ({ period: scene.period, ...scene.outside(), birthdays: birthdayOn(new Date()), bouquet: !!home.bouquet?.shown, gift: !!recipientIn(scene.room) && !!scene.bouquet?.shown, oldmap: mapMoment(oldMap.map, oldMap.earned) });
 async function sayLine(line: Line) {
   const at = stage;
   for (const text of line.bubbles) await at.answer(line.speaker, text);
@@ -487,23 +489,69 @@ function applyBouquet(state: ShopState) {
   bouquetHeld.b = readBouquet(state.town?.bouquet);
   bouquetHeld.day = state.today;
   home.bouquet?.set(onTable(bouquetHeld.b, state.today), state.today);
+  giftsHeld.list = readGifts(state.town?.gifts);
+  applyGifts();
+}
+/**
+ * The bouquets sent to neighbours (plan-2.0.md J32). Fern walks only with one sent while the shop has been open: the
+ * moment it was sent here is kept, and one from before is on their counter already.
+ */
+const giftsHeld: { list: Gift[]; sentHere: Map<string, number>; timer: number } = { list: [], sentHere: new Map(), timer: 0 };
+const giftKey = (g: Pick<Gift, 'to' | 'day'>) => `${g.to}|${g.day}`;
+const giftsHere = (): Gift[] => giftsHeld.list.map((g) => ({ ...g, sent: giftsHeld.sentHere.get(giftKey(g)) ?? -Infinity }));
+/** Each neighbour's counter as it is now, and a look again when the next one gets there. */
+function applyGifts() {
+  const now = Date.now();
+  window.clearTimeout(giftsHeld.timer);
+  for (const g of giftsHere()) if (!arrived(g, now)) giftsHeld.timer = window.setTimeout(applyGifts, arrivesAt(g) - now + 50);
+  for (const to of RECIPIENTS) {
+    const g = giftsHere().find((h) => h.to === to);
+    const on = g && arrived(g, now) ? giftIn(giftsHeld.list, to, bouquetHeld.day) : null;
+    rooms.get(GIFT_ROOM[to])?.scene.bouquet?.set(on, bouquetHeld.day);
+  }
+}
+/** Walking into their shop once it has come: they say thank you, the once. True if they did. */
+function thankFor(room: RoomId): boolean {
+  const to = recipientIn(room);
+  const g = to && giftIn(giftsHeld.list, to, bouquetHeld.day);
+  if (!to || !g || g.thanked || !scene.bouquet?.shown || scene.anchorOf(KEEPER[to]) === null) return false;
+  giftsHeld.list = giftsHeld.list.map((h) => (h.to === to ? { ...h, thanked: true } : h));
+  void window.lamplight.thankGift(to);
+  void stage.answer(KEEPER[to], strings.ui.gift.thanks[to]);
+  return true;
+}
+/** The flowers in a bouquet, as said at the start of a line: "Roses and tulips". */
+function flowersOf(b: Bouquet): string {
+  const names = strings.ui.flowers.names as Record<string, string>;
+  // The names are labels ("Peonies"); in the middle of a sentence they are not, and every line starts with them.
+  const list = new Intl.ListFormat(locale(), { style: 'long', type: 'conjunction' }).format(b.stems.map((s) => names[s.flower].toLowerCase()));
+  return list.charAt(0).toUpperCase() + list.slice(1);
 }
 function openBouquet() {
   const day = flowerShop.day;
-  showBouquetCard({ day, can: pickable(day, flowerShop.sales), today: arrangedToday(bouquetHeld.b, day) ? bouquetHeld.b! : null }, async (flowers, vase) => {
+  const today = arrangedToday(bouquetHeld.b, day) ? bouquetHeld.b! : null;
+  const fern = () => scene.room === 'flowershop' && scene.anchorOf('fangjie') !== null;
+  showBouquetCard({ day, can: pickable(day, flowerShop.sales), today, sent: sentToday(giftsHeld.list, day) }, async (flowers, vase) => {
     if (!(await window.lamplight.arrangeBouquet(flowers, vase))) return;
     applyBouquet(await window.lamplight.shopState());
-    if (scene.room === 'flowershop' && scene.anchorOf('fangjie') !== null) void stage.answer('fangjie', strings.ui.bouquet.said);
+    if (fern()) void stage.answer('fangjie', strings.ui.bouquet.said);
+  }, async (flowers, vase, to: Recipient) => {
+    if (!(await window.lamplight.sendBouquet(flowers, vase, to))) return;
+    giftsHeld.sentHere.set(giftKey({ to, day }), Date.now());
+    applyBouquet(await window.lamplight.shopState());
+    // Fern says she will take it; anywhere else, whoever is about says she will.
+    if (fern()) void stage.answer('fangjie', strings.ui.gift.said);
+    else void stage.answer(STAFF.find((a) => scene.anchorOf(a) !== null) ?? 'adeng', strings.ui.gift.sent);
   });
 }
 home.onFlowers = () => showTodayFlowers({ day: flowerShop.day, vases: shelfOn(flowerShop.day, flowerShop.sales), sold: soldOn(flowerShop.day, flowerShop.sales) }, openBouquet);
 home.onBouquet = () => {
-  const b = home.bouquet?.shown;
+  const b = scene.bouquet?.shown;
   if (!b) return;
-  const names = strings.ui.flowers.names as Record<string, string>;
-  // The names are labels ("Peonies"); in the middle of a sentence they are not, and every line starts with them.
-  const list = new Intl.ListFormat(locale(), { style: 'long', type: 'conjunction' }).format(b.stems.map((s) => names[s.flower].toLowerCase()));
-  const flowers = list.charAt(0).toUpperCase() + list.slice(1);
+  const flowers = flowersOf(b);
+  // One sent to a neighbour: they say how it is doing (plan-2.0.md J32).
+  const to = recipientIn(scene.room);
+  if (to) return void stage.answer(KEEPER[to], fill(strings.ui.gift.look[to][bouquetLook(b, bouquetHeld.day)], { flowers }));
   const who = STAFF.find((a) => scene.anchorOf(a) !== null) ?? 'adeng';
   void stage.answer(who, fill(strings.ui.bouquet.home[bouquetLook(b, bouquetHeld.day)], { flowers }));
 };
@@ -1404,6 +1452,7 @@ async function openShop() {
   street.calm = () => scene.reducedMotion;
   street.hour = () => hourOf(scene.period, new Date().getHours());
   street.now = () => towerClock.now();
+  street.delivery = () => deliveryWalk(giftsHere(), Date.now());
   street.setTower(towerAt);
   hearingFrom = () => (outside ? { street: streetAt(street.cameras.main.scrollX + CANVAS.width / 2) } : { room: scene.room });
   street.onActor = (id) => scene.onActorClick(id);
@@ -1504,7 +1553,9 @@ async function openShop() {
     if (outside) goOut(false, byUser);
     else scene.setOutside(false);
     tidyRooms();
-    if (!outside && isKeptRoom(room) && !running) greetIn(room);
+    // A bouquet you sent on their counter (plan-2.0.md J32): their thank-you comes first, the once.
+    if (recipientIn(room)) applyGifts();
+    if (!outside && isKeptRoom(room) && !running && !thankFor(room)) greetIn(room);
     // The postcards opened since last time are on the board by the time anyone looks.
     if (room === 'post') void window.lamplight.keptPostcards().then((cards) => next.scene.setPostcards(cards));
     // The flower shop's stand as it is this morning, and its flower cards on the wall (plan-2.0.md J12).
@@ -1700,7 +1751,7 @@ window.lamplight.envStatus().then(({ hasApiKey, hasClaude, debug }) => {
       look: () => ({ shelf: rooms.get('bookshop')?.scene.bookcase?.look() ?? null, home: home.lentBook?.title ?? null }),
       sync: () => syncBooks(),
     };
-    Object.assign(window, { lamplightDebug: { get scene() { return scene; }, street, tower, year, flowers, books, bouquet: { open: openBouquet, state: () => ({ held: bouquetHeld.b ?? null, table: home.bouquet?.state() ?? null }) }, oldmap: { state: () => ({ ...oldMap, wall: rooms.get('bookshop')?.scene.oldMap?.shown ?? null }), open: openOldMap }, ride: { start: () => rideDebug.start(), end: () => rideDebug.end(), jump: (p: number) => ride.jump(p), state: () => rideDebug.state() }, fishing: { state: () => (document.querySelector('.fishing-card') ? fishingDebug.state?.() ?? null : null), roll: (...r: number[]) => { fishingDebug.rolls.push(...r); } }, get stage() { return stage; }, rooms, ui, view, replay: startReplay, pretendRunning, welcome, chatter, get shopDays() { return shopDays; }, get memories() { return memories; }, lines: () => ruleBook(scene.room).lines } });
+    Object.assign(window, { lamplightDebug: { get scene() { return scene; }, street, tower, year, flowers, books, bouquet: { open: openBouquet, state: () => ({ held: bouquetHeld.b ?? null, table: home.bouquet?.state() ?? null }) }, gift: { state: () => ({ list: giftsHeld.list, walk: street.delivering, counters: Object.fromEntries(RECIPIENTS.map((to) => [to, rooms.get(GIFT_ROOM[to])?.scene.bouquet?.state() ?? null])) }) }, oldmap: { state: () => ({ ...oldMap, wall: rooms.get('bookshop')?.scene.oldMap?.shown ?? null }), open: openOldMap }, ride: { start: () => rideDebug.start(), end: () => rideDebug.end(), jump: (p: number) => ride.jump(p), state: () => rideDebug.state() }, fishing: { state: () => (document.querySelector('.fishing-card') ? fishingDebug.state?.() ?? null : null), roll: (...r: number[]) => { fishingDebug.rolls.push(...r); } }, get stage() { return stage; }, rooms, ui, view, replay: startReplay, pretendRunning, welcome, chatter, get shopDays() { return shopDays; }, get memories() { return memories; }, lines: () => ruleBook(scene.room).lines } });
   }
   const env = $('env');
   env.textContent = [

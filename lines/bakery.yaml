@@ -266,3 +266,7 @@ shop_idle:
   - { id: bk_bun_09, speaker: guiyi, bubbles: ["馒头不爱叫，就爱看人。"] }
   - { id: bk_bun_10, speaker: guiyi, when: period_dawn, bubbles: ["馒头比我起得还早。"] }
   - { id: bk_bun_11, speaker: guiyi, bubbles: ["馒头，别舔面粉袋。"] }
+  - { id: bk_gift_01, speaker: guiyi, when: gift_here, bubbles: ["柜台上那束花，是你送的。"] }
+  - { id: bk_gift_02, speaker: guiyi, when: gift_here, bubbles: ["买面包的都问这花。"] }
+  - { id: bk_gift_03, speaker: guiyi, when: gift_here, bubbles: ["花瓶的水我每天换。"] }
+  - { id: bk_gift_04, speaker: guiyi, when: gift_here, bubbles: ["面粉别落到花上。"] }

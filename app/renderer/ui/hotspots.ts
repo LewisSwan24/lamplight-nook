@@ -4,6 +4,7 @@ import type { CafeScene, Target } from '../game/CafeScene';
 import { SHOP_PET } from '../game/shoppets';
 import { el, layer } from './dom';
 import { flowerCardIndex } from '../game/FlowerStand';
+import { recipientIn } from '../../shared/gift';
 
 const A = strings.ui.access;
 const buttons = new Map<Target, HTMLButtonElement>();
@@ -26,7 +27,8 @@ const flowers = (id: Target, scene: CafeScene): string | undefined => {
   // The book borrowed from the bookshop, on the shelf at home (plan-2.0.md J13).
   if (id === 'lentbook') return scene.lentBook?.title ? fill(strings.ui.books.home, { title: scene.lentBook.title }) : undefined;
   // The bouquet from the flower shop, on the big table at home (plan-2.0.md J28).
-  if (id === 'bouquet') return scene.bouquet?.shown ? strings.ui.bouquet.label : undefined;
+  // At home it is the bunch on the table; in a neighbour's shop, the one you sent them (plan-2.0.md J32).
+  if (id === 'bouquet') return scene.bouquet?.shown ? (recipientIn(scene.room) ? strings.ui.gift.label : strings.ui.bouquet.label) : undefined;
   if (id === 'oldmap') return scene.oldMap?.shown ? strings.ui.oldmap.wall : undefined;
   const i = flowerCardIndex(id);
   return i !== null && scene.flowers?.titles[i] ? fill(strings.ui.flowers.wall, { title: scene.flowers.titles[i] }) : undefined;

@@ -7562,7 +7562,8 @@ const SCENARIOS = {
 
       // One a day: the card shows today's.
       card = await openCard();
-      check((await card.innerText()).includes(B.already) && await card.locator('.bouquet-picture .bouquet-piece').count() === 3 && await card.locator('.bouquet-flower').count() === 0, `the card after: ${await card.innerText()}`);
+      // Since J32 the flowers can still be picked to send to a neighbour, but not to take home again.
+      check((await card.innerText()).includes(B.already) && await card.locator('.bouquet-picture .bouquet-piece').count() >= 3 && await card.locator('.bouquet-take').count() === 0, `the card after: ${await card.innerText()}`);
       await page.keyboard.press('Escape');
 
       // At home, on the big table.
@@ -7584,6 +7585,120 @@ const SCENARIOS = {
       const labels = () => page.evaluate(() => [...document.querySelectorAll('button.hotspot:not([hidden])')].map((b) => b.getAttribute('aria-label')));
       for (const end = Date.now() + 3000; Date.now() < end && (await labels()).includes(B.label); await sleep(200));
       check(h.table && !h.table.shown && !(await labels()).includes(B.label), `still on the table: ${JSON.stringify(h)} ${JSON.stringify(await labels())}`);
+    } finally { await shop.close(); }
+  },
+
+  /**
+   * Sending a bouquet (plan-2.0.md J32). Made up on the flower card and sent to Auntie Gui: Fern says she will take it,
+   * it is written down, and the card will not send a second today. A moment later Fern is on the street with the bunch
+   * in her arms, walking towards the bakery; once she is there it stands on the bakery's counter. Walking in, Auntie Gui
+   * says thank you, the once, and clicked, says how it is doing; the post office has none. A month on it is gone.
+   */
+  async gift(lang, out) {
+    const L = locale(lang);
+    const F = L.ui.flowers;
+    const G = L.ui.gift;
+    const home = freshHome({
+      'settings.json': onboarded(lang),
+      'memory.json': JSON.stringify({
+        commissions: [], stuckNotes: [],
+        shop: { done: 6, told: ['town-move'], grown: [], met: [], town: { shops: { flowershop: { done: 2, grown: [] } }, street: [], stories: {} } },
+      }),
+    });
+    const shop = await launch({ lang, home, speed: SPEED, clock: '2027-05-03T10:00' });
+    const { page } = shop;
+    const room = () => page.evaluate(() => window.lamplightDebug.scene.room);
+    const gifts = () => page.evaluate(() => window.lamplightDebug.gift.state());
+    const kept = () => JSON.parse(readFileSync(join(home.data, 'memory.json'), 'utf8')).shop.town.gifts;
+    const saying = (who, line, ms = 8000) => page.waitForFunction(([w, t]) => window.lamplightDebug.scene.isSaying(w, t), [who, line], { timeout: ms, polling: 200 }).then(() => true, () => false);
+    const go = async (where) => {
+      await page.evaluate((w) => window.lamplightDebug.street.onFront(w, true), where);
+      for (const end = Date.now() + 20_000; Date.now() < end && (await room().catch(() => null)) !== where; await sleep(300));
+      check(await room() === where, `did not go into the ${where}: ${await room()}`);
+      await page.evaluate(() => { window.lamplightDebug.scene.setWeather('clear', null, false); window.lamplightDebug.scene.setPeriod('day', true); });
+    };
+    const openCard = async () => {
+      await shop.hotspot(F.label);
+      await page.locator('.flowers-card').waitFor({ timeout: 5000 });
+      await page.locator('.bouquet-open').click();
+      await page.locator('.bouquet-card').waitFor({ timeout: 5000 });
+      return page.locator('.bouquet-card');
+    };
+    try {
+      await holdYear(page);
+      await sleep(2500);
+      await go('flowershop');
+      await sleep(1500);
+
+      let card = await openCard();
+      const sends = card.locator('.gift-send');
+      check(await sends.count() === 3 && (await sends.allInnerTexts()).join('|') === [G.to.baker, G.to.postman, G.to.bookseller].join('|'), `the send buttons: ${await sends.allInnerTexts()}`);
+      check(await sends.first().isDisabled(), 'can send a bunch with nothing in it');
+      const chips = card.locator('.bouquet-flower');
+      await chips.nth(0).click();
+      await chips.nth(1).click();
+      await card.locator('.bouquet-vase[data-vase="pot"]').click();
+      const picked = await card.locator('.bouquet-flower[aria-pressed="true"]').evaluateAll((els) => els.map((e) => e.dataset.flower));
+      await shop.shot(join(out, 'gift-card.png'));
+      await card.locator('.gift-send[data-to="baker"]').click();
+      await card.waitFor({ state: 'detached', timeout: 5000 });
+      check(await saying('fangjie', G.said), `Fern did not say: ${G.said}`);
+      let k = kept();
+      check(k?.length === 1 && k[0].to === 'baker' && k[0].day === '2027-05-03' && k[0].vase === 'pot' && JSON.stringify(k[0].stems.map((s) => s.flower)) === JSON.stringify(picked) && typeof k[0].sent === 'number', `not written down: ${JSON.stringify(k)}`);
+
+      // One a day: the card will not send another, but a bunch can still go home.
+      card = await openCard();
+      check(await card.locator('.gift-send:not([disabled])').count() === 0 && (await card.locator('.gift-note').innerText()).includes(G.already) && await card.locator('.bouquet-take').count() === 1, `the card after: ${await card.innerText()}`);
+      await page.keyboard.press('Escape');
+
+      // Fern on the street, the bunch in her arms, on her way to the bakery.
+      await page.locator(`.toolbar button.tool-btn[aria-label="${L.ui.toolbar.street}"]`).click();
+      let s;
+      for (const end = Date.now() + 15_000; Date.now() < end && !(s = await gifts()).walk; await sleep(200));
+      check(s.walk?.to === 'baker' && s.walk.carrying && s.walk.dir === -1, `Fern is not on her way: ${JSON.stringify(s.walk)}`);
+      await page.evaluate(() => window.lamplightDebug.scene.setPeriod('day', true));
+      await sleep(4000);
+      s = await gifts();
+      await page.evaluate((x) => { window.lamplightDebug.street.cameras.main.scrollX = Math.round(x - 160); }, s.walk.x);
+      await sleep(400);
+      check((await page.evaluate(() => window.lamplightDebug.street.strolling?.who)) === 'florist', 'Fern is not the one walking');
+      await shop.shot(join(out, 'gift-carried.png'));
+
+      // There, she walks back with her hands empty, and it is on the bakery's counter.
+      for (const end = Date.now() + 40_000; Date.now() < end && (s = await gifts()).walk?.carrying; await sleep(500));
+      check(s.walk && !s.walk.carrying && s.walk.dir === 1, `not walking back: ${JSON.stringify(s.walk)}`);
+      await page.evaluate((x) => { window.lamplightDebug.street.cameras.main.scrollX = Math.round(x - 160); }, s.walk.x);
+      await sleep(400);
+      await shop.shot(join(out, 'gift-back.png'));
+
+      // Auntie Gui says thank you on walking in, the once, and says how it is doing.
+      await go('bakery');
+      s = await gifts();
+      check(s.counters.baker?.shown && JSON.stringify(s.counters.baker.frames) === JSON.stringify([...picked.map((f) => `sprig-${f}-open`), 'vase-pot']), `not on the counter: ${JSON.stringify(s)}`);
+      check(await saying('guiyi', G.thanks.baker), `no thank you: ${G.thanks.baker}`);
+      for (const end = Date.now() + 3000; Date.now() < end && !kept()[0].thanked; await sleep(200));
+      check(kept()[0].thanked === true, 'the thank you was not written down');
+      await sleep(2500);
+      await shop.shot(join(out, 'gift-counter.png'));
+      const list = new Intl.ListFormat(lang, { style: 'long', type: 'conjunction' }).format(picked.map((f) => F.names[f].toLowerCase()));
+      const line = G.look.baker.fresh.replace('{flowers}', list.charAt(0).toUpperCase() + list.slice(1));
+      await shop.hotspot(G.label);
+      check(await saying('guiyi', line), `Auntie Gui did not say: ${line}`);
+      await shop.shot(join(out, 'gift-told.png'));
+
+      // The post office has none; back in the bakery, no second thank you.
+      await go('post');
+      await sleep(1500);
+      s = await gifts();
+      check(!s.counters.postman?.shown, `flowers at the post office: ${JSON.stringify(s.counters.postman)}`);
+      await go('bakery');
+      check(!(await saying('guiyi', G.thanks.baker, 3000)), 'thanked twice');
+
+      // A month on every stem is over and it is gone.
+      await page.evaluate(() => window.lamplightDebug.year.clock('2027-06-03T10:00'));
+      await page.evaluate(() => window.lamplightDebug.books.sync());
+      for (const end = Date.now() + 3000; Date.now() < end && (await gifts()).counters.baker?.shown; await sleep(200));
+      check(!(await gifts()).counters.baker?.shown, 'still on the counter a month on');
     } finally { await shop.close(); }
   },
 
