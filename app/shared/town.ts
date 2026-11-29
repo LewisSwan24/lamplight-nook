@@ -3,6 +3,7 @@ import type { Bouquet } from './bouquet';
 import type { OldMap } from './oldmap';
 import type { Catch } from './fishing';
 import type { Gift } from './gift';
+import type { BookSale } from './rivervisits';
 import type { FlowerSale } from './flowers';
 import type { YearDays } from './mainstory';
 import type { StaffStories } from './staffstories';
@@ -63,6 +64,8 @@ export type TownDays = {
   fish?: Catch[];
   /** The bouquets sent to neighbours, the latest to each (plan-2.0.md J32, shared/gift.ts). Absent before. */
   gifts?: Gift[];
+  /** Who came into the bookshop this past week and what they bought (plan-2.0.md J33, shared/rivervisits.ts). */
+  bookSales?: BookSale[];
 };
 
 export const emptyTown = (): TownDays => ({ shops: {}, street: [], stories: {} });

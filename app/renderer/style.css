@@ -258,6 +258,8 @@ body.debug #debug { display: block; }
 .bouquet-preview { display: flex; justify-content: center; min-height: 66px; margin: 10px 0 4px; }
 .bouquet-card > .card-scroll > .bouquet-picture { align-self: center; margin: 8px auto; }
 .bouquet-take { align-self: flex-start; }
+/* A book a neighbour bought, till another copy is in (plan-2.0.md J33). */
+.book-sold { font-size: 12px; opacity: 0.75; text-align: right; }
 /* Sending it to a neighbour (plan-2.0.md J32). */
 .gift-sends { display: flex; flex-wrap: wrap; gap: 6px; }
 .gift-note { font-size: 13px; opacity: 0.8; margin: 6px 0 0; min-height: 1em; }

@@ -115,6 +115,10 @@
 - **Flowers for a neighbour.** The bunch you make up at the flower shop can now go to Auntie Olive, Pip or Uncle
   Page instead, one a day. Fern wraps it and carries it along the street to their door, and it stands on their counter,
   opening and wilting with the days. They thank you the first time you walk in, and mention it now and then after.
+- **Neighbours in the river shops.** While you are in the bookshop, a neighbour now comes in from time to time, has a
+  word with Uncle Page and buys a book to their taste. Its place on the shelf stays empty for three days, and the
+  catalogue says who bought it. When there is nothing on the shelf for them, they just browse. Once the flower shop
+  has sold its flowers for the day, an old neighbour may still drop in for a chat with Fern.
 
 ## 1.9.0 (2026-11-27)
 

@@ -1191,6 +1191,7 @@
       "next": "Next",
       "borrow": "Take it home",
       "lent": "At home till {day}",
+      "sold": "Sold to {name}. Another copy on {day}",
       "busy": "\"{title}\" is still at home",
       "read": "Read",
       "home": "Borrowed: {title}",

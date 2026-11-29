@@ -1,0 +1,15 @@
+# Neighbours coming into the bookshop for a book (plan-2.0.md J33), in English: lines/book-buyers.yaml is the Chinese
+# set. Same shape and writing rules as chats.yaml. Uncle Page names the book ({book}, its title) as he hands it over.
+
+- { id: bb_granny_1, when: idle, guest: granny, turns: [{ granny: "I've my glasses. An old book, please." }, { jianbo: "{book}. The print is large." }] }
+- { id: bb_granny_2, when: idle, guest: granny, turns: [{ granny: "Something for the nights I can't sleep." }, { jianbo: "{book}. Take it slowly." }] }
+- { id: bb_student_1, when: idle, guest: student, turns: [{ student: "Anything cheap, Uncle Page?" }, { jianbo: "{book}. Worn, so not much." }] }
+- { id: bb_student_2, when: idle, guest: student, turns: [{ student: "Our teacher says read more." }, { jianbo: "Start with {book}." }] }
+- { id: bb_mechanic_1, when: idle, guest: mechanic, turns: [{ mechanic: "Waiting on parts. Something to read." }, { jianbo: "{book}. It reads in short bits." }] }
+- { id: bb_mechanic_2, when: idle, guest: mechanic, turns: [{ mechanic: "Oil on my hands. You pick it up." }, { jianbo: "{book}. I'll wrap it in paper." }] }
+- { id: bb_baker_1, when: idle, guest: baker, turns: [{ baker: "Something to read while the dough rises." }, { jianbo: "{book}. Read it by the oven." }] }
+- { id: bb_baker_2, when: idle, guest: baker, turns: [{ baker: "One for my granddaughter." }, { jianbo: "{book}. Children love it." }] }
+- { id: bb_postman_1, when: idle, guest: postman, turns: [{ postman: "Passing on my round. One book." }, { jianbo: "{book}. It fits in the mailbag." }] }
+- { id: bb_postman_2, when: idle, guest: postman, turns: [{ postman: "I'm off next month. Something for the trip." }, { jianbo: "{book}. Good for the road." }] }
+- { id: bb_florist_1, when: idle, guest: florist, turns: [{ florist: "The shop's quiet. Something to read." }, { jianbo: "{book}. There are pictures." }] }
+- { id: bb_florist_2, when: idle, guest: florist, turns: [{ florist: "A bunch of flowers for a book?" }, { jianbo: "Done. {book} is yours." }] }

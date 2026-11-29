@@ -84,6 +84,7 @@ const api: LamplightApi = {
   catchFish: (fish: string) => ipcRenderer.invoke(IPC.catchFish, fish),
   sendBouquet: (flowers: string[], vase: string, to: string) => ipcRenderer.invoke(IPC.sendBouquet, flowers, vase, to),
   thankGift: (to: string) => ipcRenderer.invoke(IPC.thankGift, to),
+  sellBook: (who: string, book: string | null) => ipcRenderer.invoke(IPC.sellBook, who, book),
   debugClock: (at) => ipcRenderer.invoke(IPC.debugClock, at),
   lanState: () => ipcRenderer.invoke(IPC.lanState),
   lanPair: () => ipcRenderer.invoke(IPC.lanPair),

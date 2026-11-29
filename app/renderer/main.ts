@@ -52,6 +52,11 @@ import { nextFlowerDay } from '../shared/holidays';
 import { slipFills } from '../shared/templates';
 import zhFlowerBuyers from '../../lines/flower-buyers.yaml?raw';
 import enFlowerBuyers from '../../lines/en/flower-buyers.yaml?raw';
+import zhBookBuyers from '../../lines/book-buyers.yaml?raw';
+import enBookBuyers from '../../lines/en/book-buyers.yaml?raw';
+import zhRiverVisits from '../../lines/river-visits.yaml?raw';
+import enRiverVisits from '../../lines/en/river-visits.yaml?raw';
+import { nextBookVisit, nextDropIn, offShelf, readBookSales, type BookSale } from '../shared/rivervisits';
 import { nextBuyer, shelfOn, soldOn, type FlowerSale } from '../shared/flowers';
 import { showLegal, showNotReady, showSettings, showTrialEnd, showWelcome } from './ui/setup';
 import { onNotebookForget, showDataTrouble, onNotebookRevise, showMonthCapNews, showNotebook } from './ui/notebook';
@@ -314,6 +319,7 @@ setInterval(() => {
   if (atHome()) dropIn(!busy && !blocked && scene.view === 'shop');
   talkInShop(!busy && !blocked && scene.view === 'shop');
   if (scene.room === 'flowershop') void tendFlowers(!busy && !blocked && scene.view === 'shop');
+  if (scene.room === 'bookshop') void tendBooks(!busy && !blocked && scene.view === 'shop');
   if (scene === home) void collectBook(!busy && !blocked && scene.view === 'shop');
   nudgeStaff();
   nudgeYear();
@@ -379,8 +385,9 @@ async function tendFlowers(quiet: boolean) {
   const now = Date.now();
   if (now - flowerShop.synced > FLOWERS_SYNC_MS) await syncFlowers(scene);
   if (!quiet || scene.hasGuest() || now - flowerShop.cameAt < FIRST_BUYER_MS || now - flowerShop.lastBuyer < BUYER_EVERY_MS) return;
-  const buyer = nextBuyer({ day: flowerShop.day, hour: hourOf(scene.period, new Date().getHours()) }, flowerShop.sales);
-  if (!buyer) return;
+  const at = { day: flowerShop.day, hour: hourOf(scene.period, new Date().getHours()) };
+  const buyer = nextBuyer(at, flowerShop.sales);
+  if (!buyer) return dropInOnFern(at);
   const chat = pickOne(flowerBuyers().filter((c) => c.guest === buyer.who));
   if (!chat) return;
   flowerShop.lastBuyer = now;
@@ -393,6 +400,53 @@ async function tendFlowers(quiet: boolean) {
     await syncFlowers(scene);
   });
 }
+/**
+ * The day's flowers sold, an old neighbour may still drop in on Fern for a word (plan-2.0.md J33). Who has, today, is
+ * kept while the shop is open: a new day starts the count again.
+ */
+const droppedIn: { day: string; who: GuestId[] } = { day: '', who: [] };
+function dropInOnFern(at: { day: string; hour: number }) {
+  if (droppedIn.day !== at.day) Object.assign(droppedIn, { day: at.day, who: [] });
+  const who = nextDropIn(at, flowerShop.sales, droppedIn.who);
+  const chat = who && pickOne(riverVisits().filter((c) => c.guest === who && c.turns.some((t) => t.speaker === 'fangjie')));
+  if (!who || !chat) return;
+  flowerShop.lastBuyer = Date.now();
+  droppedIn.who.push(who);
+  void scene.guestVisit(who, chat.turns);
+}
+let visitBook: { lang: string; buy: Chat[]; visit: Chat[] } | null = null;
+const riverBook = () => {
+  if (visitBook?.lang !== locale()) {
+    const en = locale() === 'en';
+    visitBook = { lang: locale(), buy: parseChats(en ? enBookBuyers : zhBookBuyers), visit: parseChats(en ? enRiverVisits : zhRiverVisits) };
+  }
+  return visitBook;
+};
+const riverVisits = (): Chat[] => riverBook().visit;
+/**
+ * Neighbours in the bookshop (plan-2.0.md J33): while someone is in and it is quiet, now and then one comes in, has a
+ * word with Uncle Page and buys a book off the shelf, which leaves its gap for a few days; with nothing for them there,
+ * they browse and go. Paced as the flower shop's buyers are.
+ */
+async function tendBooks(quiet: boolean) {
+  const now = Date.now();
+  if (now - bookShop.synced > BOOKS_SYNC_MS) await syncBooks();
+  if (!quiet || scene.hasGuest() || now - bookShop.cameAt < FIRST_BUYER_MS || now - bookShop.lastVisit < BUYER_EVERY_MS) return;
+  const visit = nextBookVisit({ day: bookShop.day, hour: hourOf(scene.period, new Date().getHours()) }, bookShop.sales, bookShop.cubbies, onLoan(bookShop.loans)?.book ?? null);
+  if (!visit) return;
+  const { buy, visit: browse } = riverBook();
+  const chat = visit.book
+    ? pickOne(buy.filter((c) => c.guest === visit.who))
+    : pickOne(browse.filter((c) => c.guest === visit.who && c.turns.some((t) => t.speaker === 'jianbo')));
+  if (!chat) return;
+  bookShop.lastVisit = now;
+  bookShop.visiting = visit;
+  const book = visit.book ? bookName(visit.book).title : '';
+  void scene.guestVisit(visit.who, chat.turns.map((t) => ({ ...t, text: fill(t.text, { book }) })), async () => {
+    await window.lamplight.sellBook(visit.who, visit.book);
+    await syncBooks();
+  });
+}
 const pickOne = <T>(list: T[]): T | undefined => list[Math.floor(Math.random() * list.length)];
 let buyerBook: { lang: string; chats: Chat[] } | null = null;
 const flowerBuyers = (): Chat[] => {
@@ -403,8 +457,8 @@ const flowerBuyers = (): Chat[] => {
  * The bookshop's books (plan-2.0.md J13): the bookcase filled a cubby to each book list made, its catalogue, the one
  * book that can be at home, and Uncle Page coming round for it a week later.
  */
-const bookShop: { day: string; cubbies: Cubby[]; loans: readonly Loan[]; synced: number; collecting: boolean } = {
-  day: '', cubbies: [], loans: [], synced: 0, collecting: false,
+const bookShop: { day: string; cubbies: Cubby[]; loans: readonly Loan[]; sales: BookSale[]; synced: number; collecting: boolean; cameAt: number; lastVisit: number; visiting: { who: string; book: string | null } | null } = {
+  day: '', cubbies: [], loans: [], sales: [], synced: 0, collecting: false, cameAt: 0, lastVisit: 0, visiting: null,
 };
 /** Looked at again this often while at home, so a new day brings Uncle Page round for the book that is due. */
 const BOOKS_SYNC_MS = 60_000;
@@ -412,9 +466,12 @@ function applyBooks(state: ShopState) {
   bookShop.day = state.today;
   bookShop.cubbies = shelfOf(state.works.filter((w) => w.template === 'booklist'));
   bookShop.loans = state.town?.loans ?? [];
+  bookShop.sales = readBookSales(state.town?.bookSales);
   bookShop.synced = Date.now();
   const loan = onLoan(bookShop.loans);
-  for (const [, r] of rooms) r.scene.bookcase?.setShelf(bookShop.cubbies.map((c) => c.books), loan?.book ?? null);
+  // The book at home and those sold and not back yet (J33) each leave a gap.
+  const away = new Set([...(loan ? [loan.book] : []), ...offShelf(bookShop.sales, bookShop.day)]);
+  for (const [, r] of rooms) r.scene.bookcase?.setShelf(bookShop.cubbies.map((c) => c.books), away);
   home.lentBook?.set(loan ? { id: loan.book, title: bookName(loan.book).title } : null);
   // Looked at as often as the book at home, so the bouquet wilts and goes with the days.
   applyBouquet(state);
@@ -446,7 +503,7 @@ async function syncBooks() {
 }
 function openCatalogue(page?: number) {
   showCatalogue({
-    cubbies: bookShop.cubbies, loans: bookShop.loans, page,
+    cubbies: bookShop.cubbies, loans: bookShop.loans, sales: bookShop.sales, day: bookShop.day, page,
     onBorrow: async (book, at) => {
       await window.lamplight.borrowBook(book);
       await syncBooks();
@@ -1563,7 +1620,10 @@ async function openShop() {
       flowerShop.cameAt = Date.now();
       void syncFlowers(next.scene);
     }
-    if (room === 'bookshop') void syncBooks();
+    if (room === 'bookshop') {
+      bookShop.cameAt = Date.now();
+      void syncBooks();
+    }
   };
   showRoom = enterRoom;
   const say = (text: string) => {
@@ -1750,6 +1810,10 @@ window.lamplight.envStatus().then(({ hasApiKey, hasClaude, debug }) => {
       state: () => ({ day: bookShop.day, cubbies: bookShop.cubbies.map((c) => ({ topic: c.topic, books: c.books })), loans: bookShop.loans }),
       look: () => ({ shelf: rooms.get('bookshop')?.scene.bookcase?.look() ?? null, home: home.lentBook?.title ?? null }),
       sync: () => syncBooks(),
+      /** Neighbours in the bookshop (J33): who has come this week, and the next one in without waiting. */
+      sales: () => bookShop.sales,
+      visiting: () => bookShop.visiting,
+      visitNow: () => { bookShop.cameAt = 0; bookShop.lastVisit = 0; },
     };
     Object.assign(window, { lamplightDebug: { get scene() { return scene; }, street, tower, year, flowers, books, bouquet: { open: openBouquet, state: () => ({ held: bouquetHeld.b ?? null, table: home.bouquet?.state() ?? null }) }, gift: { state: () => ({ list: giftsHeld.list, walk: street.delivering, counters: Object.fromEntries(RECIPIENTS.map((to) => [to, rooms.get(GIFT_ROOM[to])?.scene.bouquet?.state() ?? null])) }) }, oldmap: { state: () => ({ ...oldMap, wall: rooms.get('bookshop')?.scene.oldMap?.shown ?? null }), open: openOldMap }, ride: { start: () => rideDebug.start(), end: () => rideDebug.end(), jump: (p: number) => ride.jump(p), state: () => rideDebug.state() }, fishing: { state: () => (document.querySelector('.fishing-card') ? fishingDebug.state?.() ?? null : null), roll: (...r: number[]) => { fishingDebug.rolls.push(...r); } }, get stage() { return stage; }, rooms, ui, view, replay: startReplay, pretendRunning, welcome, chatter, get shopDays() { return shopDays; }, get memories() { return memories; }, lines: () => ruleBook(scene.room).lines } });
   }

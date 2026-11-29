@@ -1,4 +1,5 @@
 import { conditionOf, dueOn, onLoan, readBooks, type BookId, type Cubby, type Loan } from '../../shared/books';
+import { offShelf, restockOn, type BookSale } from '../../shared/rivervisits';
 import { fill, locale, strings } from '../../shared/i18n';
 import { spineOf } from '../game/BookCase';
 import { el } from './dom';
@@ -6,7 +7,8 @@ import { closeButton, replaceOpen } from './panels';
 
 /**
  * The bookshop's catalogue (plan-2.0.md J13): a page to each cubby of the bookcase, what it is about, the book list that
- * filled it and when, and its four books, each of which can be taken home while nothing else is out.
+ * filled it and when, and its four books, each of which can be taken home while nothing else is out. A book a neighbour
+ * has just bought (J33) says who, and when another copy will be in; it cannot be borrowed till then.
  */
 export const bookName = (id: BookId): { title: string; author: string } =>
   (strings.ui.books.titles as Record<string, { title: string; author: string }>)[id];
@@ -20,6 +22,9 @@ const dayText = (day: string): string => {
 export type CatalogueAt = {
   cubbies: Cubby[];
   loans: readonly Loan[];
+  /** Who has come in for books this past week, and the day it is. */
+  sales: readonly BookSale[];
+  day: string;
   /** The page to open on, counted from 0: a cubby's place. */
   page?: number;
   onBorrow: (book: BookId, page: number) => void;
@@ -32,6 +37,8 @@ export function showCatalogue(at: CatalogueAt) {
   const B = strings.ui.books;
   const loan = onLoan(at.loans);
   const read = readBooks(at.loans);
+  const gone = offShelf(at.sales, at.day);
+  const soldTo = (book: BookId) => [...at.sales].reverse().find((s) => s.book === book && gone.has(book));
   let page = Math.min(Math.max(0, at.page ?? 0), Math.max(0, at.cubbies.length - 1));
   const body = el('div.catalogue-page', {});
   const count = el('span.catalogue-count', {});
@@ -41,13 +48,16 @@ export function showCatalogue(at: CatalogueAt) {
   const row = (book: BookId) => {
     const { title, author } = bookName(book);
     const out = loan?.book === book;
+    const sold = soldTo(book);
     const action = out
       ? el('span.book-lent', {}, fill(B.lent, { day: dayText(dueOn(loan)) }))
-      : loan
-        ? null
-        : el('button.book-borrow', { type: 'button', 'data-book': book }, B.borrow);
+      : sold
+        ? el('span.book-sold', {}, fill(B.sold, { name: strings.guests[sold.who], day: dayText(restockOn(sold)) }))
+        : loan
+          ? null
+          : el('button.book-borrow', { type: 'button', 'data-book': book }, B.borrow);
     action?.addEventListener('click', () => at.onBorrow(book, page));
-    return el('li.book-row', { 'data-book': book, ...(out ? { 'data-lent': 'true' } : {}), ...(read.has(book) ? { 'data-read': 'true' } : {}) },
+    return el('li.book-row', { 'data-book': book, ...(out ? { 'data-lent': 'true' } : {}), ...(sold ? { 'data-sold': sold.who } : {}), ...(read.has(book) ? { 'data-read': 'true' } : {}) },
       el('span.book-spine', { style: `background:#${spineOf(book).color.toString(16).padStart(6, '0')}` }),
       el('span.book-text', {},
         el('span.book-title', {}, title),

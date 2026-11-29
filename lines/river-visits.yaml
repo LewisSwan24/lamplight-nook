@@ -1,0 +1,16 @@
+# Neighbours dropping in on the river street's shops without buying (plan-2.0.md J33; lines/en/river-visits.yaml in
+# English). Same shape and writing rules as chats.yaml. With Uncle Page: someone browsing when the shelf has nothing
+# for them. With Fern: an old neighbour dropping in once the day's flowers are sold. Who: app/shared/rivervisits.ts.
+
+- { id: rv_book_granny, when: idle, guest: granny, turns: [{ granny: "我来翻翻，不买。" }, { jianbo: "翻吧，椅子在那儿。" }] }
+- { id: rv_book_student, when: idle, guest: student, turns: [{ student: "我要的那本还没到？" }, { jianbo: "下回收书给你留意着。" }] }
+- { id: rv_book_mechanic, when: idle, guest: mechanic, turns: [{ mechanic: "架子上怎么空了一块？" }, { jianbo: "书单做出来才有书。" }] }
+- { id: rv_book_baker, when: idle, guest: baker, turns: [{ baker: "进来暖和一下。" }, { jianbo: "坐，水刚烧开。" }] }
+- { id: rv_book_postman, when: idle, guest: postman, turns: [{ postman: "有你的信，顺便看看书。" }, { jianbo: "信放桌上，书随便看。" }] }
+- { id: rv_book_florist, when: idle, guest: florist, turns: [{ florist: "没有讲花的书吗？" }, { jianbo: "等着，我出去收的时候找。" }] }
+- { id: rv_flower_granny, when: idle, guest: granny, turns: [{ granny: "花卖完了？我就来坐坐。" }, { fangjie: "坐，明天早上的花更好。" }] }
+- { id: rv_flower_student, when: idle, guest: student, turns: [{ student: "芳姐，教我认几种花吧。" }, { fangjie: "先认叶子，花会变，叶子不变。" }] }
+- { id: rv_flower_mechanic, when: idle, guest: mechanic, turns: [{ mechanic: "你那把剪子该磨了。" }, { fangjie: "那就拜托了，明天来拿。" }] }
+- { id: rv_flower_baker, when: idle, guest: baker, turns: [{ baker: "卖剩的面包，给你带了两个。" }, { fangjie: "正好，忙得没吃饭。" }] }
+- { id: rv_flower_postman, when: idle, guest: postman, turns: [{ postman: "种子到了，从南边寄来的。" }, { fangjie: "放这儿，开春就种。" }] }
+- { id: rv_flower_bookseller, when: idle, guest: bookseller, turns: [{ bookseller: "空架子了，生意好啊。" }, { fangjie: "明天早点来，给你留两枝。" }] }
