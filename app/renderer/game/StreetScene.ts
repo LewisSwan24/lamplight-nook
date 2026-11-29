@@ -24,6 +24,7 @@ import type { Teller } from '../../shared/stories';
 import { FALLING, FLASH_GAP_MS, flashesFor, fogFor } from './weather';
 import { periodAt } from './daytime';
 import { riversideAt, SPOTS, type RiversideId } from './riverside';
+import { travelMs } from './townmap';
 import { Crowd, PASSER_LOOKS, type Passer } from './crowd';
 import { umbrellaUp } from './streetdecor';
 import { DIRECTIONS, STAFF_ANIMS, STAFF_FRAME, staffFrames } from './sprites';
@@ -225,6 +226,10 @@ export class StreetScene extends Phaser.Scene {
   }
 
   update(_time: number, delta: number) {
+    if (this.going) {
+      this.startTravel(this.going);
+      this.going = null;
+    }
     this.shade.setFillStyle(this.tint());
     this.dress();
     this.walkCrowd(delta);
@@ -395,6 +400,25 @@ export class StreetScene extends Phaser.Scene {
   /** Cut the move short: everyone is in. */
   endParade() {
     this.paradeEnd?.(true);
+  }
+
+  /**
+   * Walk the view along the street to a shop's door (plan-2.0.md J16): quick when near, two seconds at most, at once when
+   * less motion is asked for. Started on the next frame, so it works on the way out of a room as well.
+   */
+  travelTo(id: ShopId) {
+    this.going = id;
+  }
+  private going: ShopId | null = null;
+  private travel?: Phaser.Tweens.Tween;
+
+  private startTravel(id: ShopId) {
+    const cam = this.cameras.main;
+    const to = cameraFor(doorOf(id).x);
+    this.travel?.stop();
+    const ms = travelMs(cam.scrollX, to);
+    if (this.calm() || ms === 0) cam.scrollX = to;
+    else this.travel = this.tweens.add({ targets: cam, scrollX: to, duration: ms, ease: 'Sine.easeInOut' });
   }
 
   /** Stand in front of a shop's door. */

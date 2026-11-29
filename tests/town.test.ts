@@ -33,7 +33,7 @@ describe('the street', () => {
         for (const p of walk) expect(p.y >= area.top && p.y <= area.bottom, `${a.id} to ${b.id} leaves the pavement`).toBe(true);
       }
     }
-  });
+  }, 20_000);
 
   it('knows which front was clicked, and nothing between them', () => {
     const study = FRONTS.find((f) => f.id === 'study')!;

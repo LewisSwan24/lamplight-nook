@@ -218,6 +218,26 @@ ICONS = {
         '................',
         '................',
     ],
+    # The town map (plan-2.0.md J16): a folded paper map, the first street across it, the river below crossed by the
+    # bridge, and a red pin where you are.
+    'map': [
+        '................',
+        '.xxxxxxxxxxxxxx.',
+        '.xppppssssppppx.',
+        '.xprppssssppppx.',
+        '.xrrrpssssppppx.',
+        '.xprppssssppppx.',
+        '.xaaaaaaaaaaaax.',
+        '.xppppssssbpppx.',
+        '.xppppssssbpppx.',
+        '.xmmmmmmmmbmmmx.',
+        '.xmmmmmmmmbmmmx.',
+        '.xppppssssppppx.',
+        '.xxxxxxxxxxxxxx.',
+        '................',
+        '................',
+        '................',
+    ],
 }
 
 

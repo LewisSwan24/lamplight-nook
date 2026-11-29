@@ -14,6 +14,8 @@ import { animKey } from './sprites';
 
 type Wait = { x: number; y: number; anim: string; facing: string };
 const WAITS = data.waits as Record<Teller, Wait>;
+/** Where a neighbour waits with a story, on the street (for the town map, plan-2.0.md J16). */
+export const waitAt = (who: Teller): { x: number; y: number } => WAITS[who];
 /** How far above the feet the bubble floats, over the head (sitting is lower). */
 const BUBBLE_UP = { stand: 36, sit: 30 };
 /** The bubble bobs a little, unless less motion is asked for. */

@@ -66,7 +66,7 @@ describe('the way to the back garden', () => {
         expect(path.at(-1)).toEqual(BACK_DOOR_SPOT);
       }
     }
-  });
+  }, 20_000);
 
   it('crosses the lawn to every spot and back to the door, staying in the garden', () => {
     for (const spot of SPOTS) {

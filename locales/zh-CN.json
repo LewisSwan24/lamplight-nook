@@ -1690,6 +1690,22 @@
         }
       }
     },
+    "map": {
+      "button": "小镇地图",
+      "title": "小镇地图",
+      "hint": "点店名，走过去看看。",
+      "here": "你在这儿",
+      "nobody": "没人",
+      "door": "门口：{names}",
+      "bridge": "桥上：{names}",
+      "bridgeName": "桥",
+      "angler": "钓鱼的老人",
+      "dock": "码头上：{names}",
+      "streets": {
+        "main": "第一条街",
+        "river": "河边街"
+      }
+    },
     "town": {
       "moving": "店搬到街上来了。点一下就跳过。",
       "moved": "{name}，东西都搬过来了，摆得和原来一样。",
