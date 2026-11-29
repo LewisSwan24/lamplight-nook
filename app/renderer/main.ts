@@ -36,6 +36,9 @@ import { showChronicle } from './ui/chronicle';
 import { showTodayFlowers } from './ui/flowers';
 import { showBouquetCard } from './ui/bouquet';
 import { showOldMapPuzzle, showOldTown } from './ui/oldmap';
+import { rideStrip, showRideOffer } from './ui/ride';
+import { RiverRide } from './game/RiverRide';
+import { rideLine, rideOpening, type RideStop } from './game/ride';
 import { mapDone, mapMoment, piecesEarned, readOldMap, type OldMap } from '../shared/oldmap';
 import { arrangedToday, bouquetLook, onTable, pickable, readBouquet, type Bouquet } from '../shared/bouquet';
 import { bookName, pageOf, showCatalogue } from './ui/catalogue';
@@ -103,6 +106,10 @@ let scene: CafeScene = home;
 const ROOM_HOOKS = ['onGuestIn', 'onView', 'onBellClick', 'onActorClick', 'onSound', 'onSay', 'onStreet', 'onObjectClick', 'onYouClick',
   'boardInUse', 'onBoardClick', 'onWorksClick', 'onCounterClick', 'onWallCard', 'onFlowers', 'onFlowerCard', 'onLentBook', 'onBouquet', 'onOldMap'] as const satisfies readonly (keyof CafeScene)[];
 const street = new StreetScene();
+/** The boat ride up the river, over the street while it lasts (plan-2.0.md J30). */
+const ride = new RiverRide();
+/** The ride's controls, set once the street is wired, for the acceptance scenarios. */
+const rideDebug = { start: () => {}, end: () => {}, state: (): unknown => null };
 const game = new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'game',
@@ -110,7 +117,7 @@ const game = new Phaser.Game({
   height: CANVAS.height,
   pixelArt: true,
   backgroundColor: '#1b1712',
-  scene: [home, street],
+  scene: [home, street, ride],
   scale: { mode: Phaser.Scale.NONE },
   // Only clicks on the canvas itself reach the shop; a click on a card must not go through to whoever stands behind it.
   input: { windowEvents: false },
@@ -1414,7 +1421,54 @@ async function openShop() {
     const turn = was?.day === key ? was.turn + 1 : 0;
     thingTurns.set(id, { day: key, turn });
     say(riversideLine(id, { ...day, turn }, strings.ui.riverside as unknown as RiversideStrings));
+    // At dawn and dusk the old angler will row you up the river (plan-2.0.md J30).
+    if (id === 'angler' && day.angler) showRideOffer(startRide);
   };
+  /**
+   * The boat ride (plan-2.0.md J30): its scene over the street, the street's clicks and keys held off, and his words in a
+   * strip under the picture. Over at the cafe's back, a moment later the picture fades and you are on the dock again.
+   */
+  let riding = false;
+  const strip = rideStrip(() => endRide());
+  layer().append(strip.strip);
+  const startRide = () => {
+    if (riding || !outside) return;
+    riding = true;
+    movedAt = Date.now();
+    const period = scene.period;
+    const out = scene.outside();
+    const opening = rideOpening(out, period);
+    const R = strings.ui.ride;
+    ride.onStop = (stop: RideStop) => strip.say(stop === 'dock' && opening ? R.festival[opening] : rideLine(stop, period, R.stops as Record<RideStop, string[]>));
+    ride.onEnd = () => {
+      strip.say(R.end);
+      window.setTimeout(() => {
+        if (!riding) return;
+        ride.cameras.main.fadeOut(500);
+        window.setTimeout(endRide, 550);
+      }, 2500);
+    };
+    street.input.enabled = false;
+    game.scene.run('ride', { period, outside: out, calm: scene.reducedMotion });
+    game.scene.bringToTop('ride');
+    strip.show();
+    document.body.classList.add('riding');
+  };
+  const endRide = () => {
+    if (!riding) return;
+    riding = false;
+    game.scene.stop('ride');
+    street.input.enabled = true;
+    strip.hide();
+    document.body.classList.remove('riding');
+  };
+  Object.assign(rideDebug, { start: startRide, end: endRide, state: () => (riding ? { ...ride.state(), line: strip.text } : null) });
+  window.addEventListener('keydown', (e) => {
+    if (!riding || e.key !== 'Escape') return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    endRide();
+  }, true);
   /**
    * Into another room, on the same page (D2): built the first time, it becomes `scene` and `stage`. The room left behind
    * waits out of sight and goes on working (D3); one with nothing left to do is taken down, unless it is the home shop.
@@ -1513,13 +1567,13 @@ async function openShop() {
     }, mapDone(oldMap.map) ? () => showOldTown(openMap) : undefined);
   };
   window.addEventListener('keydown', (e) => {
-    if (e.key !== 'm' && e.key !== 'M') return;
+    if ((e.key !== 'm' && e.key !== 'M') || riding) return;
     if (e.ctrlKey || e.metaKey || e.altKey || (e.target as HTMLElement).closest?.('input, textarea, select, [contenteditable]')) return;
     e.preventDefault();
     openMap();
   });
   window.addEventListener('keydown', (e) => {
-    if (!outside || (e.target as HTMLElement).closest?.('input, textarea, select, button, [role=dialog]')) return;
+    if (!outside || riding || (e.target as HTMLElement).closest?.('input, textarea, select, button, [role=dialog]')) return;
     const keys: Record<string, () => void> = {
       ArrowLeft: () => street.pan(-1),
       ArrowRight: () => street.pan(1),
@@ -1634,7 +1688,7 @@ window.lamplight.envStatus().then(({ hasApiKey, hasClaude, debug }) => {
       look: () => ({ shelf: rooms.get('bookshop')?.scene.bookcase?.look() ?? null, home: home.lentBook?.title ?? null }),
       sync: () => syncBooks(),
     };
-    Object.assign(window, { lamplightDebug: { get scene() { return scene; }, street, tower, year, flowers, books, bouquet: { open: openBouquet, state: () => ({ held: bouquetHeld.b ?? null, table: home.bouquet?.state() ?? null }) }, oldmap: { state: () => ({ ...oldMap, wall: rooms.get('bookshop')?.scene.oldMap?.shown ?? null }), open: openOldMap }, get stage() { return stage; }, rooms, ui, view, replay: startReplay, pretendRunning, welcome, chatter, get shopDays() { return shopDays; }, get memories() { return memories; }, lines: () => ruleBook(scene.room).lines } });
+    Object.assign(window, { lamplightDebug: { get scene() { return scene; }, street, tower, year, flowers, books, bouquet: { open: openBouquet, state: () => ({ held: bouquetHeld.b ?? null, table: home.bouquet?.state() ?? null }) }, oldmap: { state: () => ({ ...oldMap, wall: rooms.get('bookshop')?.scene.oldMap?.shown ?? null }), open: openOldMap }, ride: { start: () => rideDebug.start(), end: () => rideDebug.end(), jump: (p: number) => ride.jump(p), state: () => rideDebug.state() }, get stage() { return stage; }, rooms, ui, view, replay: startReplay, pretendRunning, welcome, chatter, get shopDays() { return shopDays; }, get memories() { return memories; }, lines: () => ruleBook(scene.room).lines } });
   }
   const env = $('env');
   env.textContent = [

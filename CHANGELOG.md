@@ -103,6 +103,11 @@
   Another piece turns up each time a chapter of the tower story is told or a book list is made. Put them together on
   the bookshop's reading table: pick a piece, then its place. Once all twelve are in, it hangs on the bookshop wall.
   Click it, or open it from the town map, to see what each shop was back then.
+- **A boat ride.** At dawn and dusk the old angler on the dock will row you up the river. The backs of both streets
+  go by, from the bookshop and the clock tower, under the bridge and along the first street to the cafe's back door,
+  and he has a word about each. Ducks on the water by day; at dusk on the lantern festival and at mid-autumn the
+  river is full of lanterns, and on the dragon boat festival the dragon boat is out. Back to shore any time with the
+  button or Esc. With less motion turned on, the bank stops at each shop instead of sliding past.
 
 ## 1.9.0 (2026-11-27)
 

@@ -7319,6 +7319,8 @@ const SCENARIOS = {
       said = await touch('angler');
       check(said.startsWith(L.ui.riverside.angler) && said.includes(T.angler.summer), `the angler said: ${said}`);
       await shop.shot(join(out, 'riverside-angler.png'));
+      // He offers a ride now too (plan-2.0.md J30); not today.
+      await page.locator('.ride-no').click();
       // Rain sends the angler home.
       await turn('summer', 'rain', null, 'dawn');
       check(!(await page.evaluate(() => window.lamplightDebug.street.river.seen().angler)), 'the angler stayed out in the rain');
@@ -7687,6 +7689,104 @@ const SCENARIOS = {
       await page.locator('.map-card').waitFor({ timeout: 5000 });
       await page.keyboard.press('Escape');
     });
+  },
+
+  /**
+   * A boat ride up the river (plan-2.0.md J30). At dawn the old angler on the dock offers a ride; in the boat, the far
+   * bank goes by with the angler's word at each shop's back, ducks on the water, the street's keys and toolbar held off.
+   * At the cafe's back he says so, and you are on the dock again. At dusk on the lantern festival the lanterns are out,
+   * the windows lit, and he says so first; Esc takes you back to shore at once. With less motion the bank stops at each.
+   */
+  async boatride(lang, out) {
+    const L = locale(lang);
+    const R = L.ui.ride;
+    const town = JSON.parse(readFileSync(join(ROOT, 'assets/sprites/town.json'), 'utf8'));
+    const shop = await launch({ lang, home: freshHome({ 'settings.json': onboarded(lang) }), speed: SPEED });
+    const { page } = shop;
+    const state = () => page.evaluate(() => window.lamplightDebug.ride.state());
+    const turn = async (season, sky, holiday, period) => {
+      await page.evaluate(([se, k, h, pe]) => {
+        const scene = window.lamplightDebug.scene;
+        scene.setSeason(se);
+        scene.setWeather(k, h, false);
+        scene.setPeriod(pe, true);
+      }, [season, sky, holiday, period]);
+      await sleep(900);
+    };
+    const board = async () => {
+      check(await page.evaluate(() => window.lamplightDebug.street.touchThing('angler')), 'no angler to click');
+      const offer = page.locator('.ride-offer');
+      await offer.waitFor({ timeout: 5000 });
+      check((await offer.innerText()).includes(R.offer), `the offer: ${await offer.innerText()}`);
+      return offer;
+    };
+    const ashore = async () => {
+      for (const end = Date.now() + 8000; Date.now() < end && (await state()) !== null; await sleep(200));
+      check((await state()) === null, 'still on the water');
+      check(await page.evaluate(() => window.lamplightDebug.street.input.enabled && document.body.classList.contains('outside')), 'not back on the street');
+    };
+    try {
+      await holdYear(page);
+      await sleep(2500);
+      await turn('summer', 'clear', null, 'dawn');
+      await page.locator(`.toolbar button.tool-btn[aria-label="${L.ui.toolbar.street}"]`).click();
+      await sleep(800);
+      await page.evaluate((x) => { window.lamplightDebug.street.cameras.main.scrollX = x; }, town.width + 784 - 320);
+      await sleep(600);
+
+      await board();
+      await shop.shot(join(out, 'boatride-offer.png'));
+      await page.locator('.ride-go').click();
+      await sleep(1500);
+      let s = await state();
+      check(s && s.said[0] === 'dock' && s.line === R.stops.dock[0] && s.ducks === 2 && !s.lights && s.floats === 0, `setting off: ${JSON.stringify(s)}`);
+      check(await page.locator('.toolbar').evaluate((e) => getComputedStyle(e).visibility) === 'hidden', 'the toolbar is showing on the water');
+      const p0 = s.p;
+      await sleep(2500);
+      s = await state();
+      check(s.p > p0 && s.scroll < 1008, `the boat is not moving: ${JSON.stringify(s)}`);
+      await shop.shot(join(out, 'boatride-dawn.png'));
+      await page.evaluate(() => window.lamplightDebug.ride.jump(0.55));
+      for (const end = Date.now() + 8000; Date.now() < end && ((s = await state()).said.length < 2 || !s.stop); await sleep(300));
+      check(s.stop && s.stop !== 'dock' && s.line === R.stops[s.stop][0], `halfway: ${JSON.stringify(s)}`);
+      await shop.shot(join(out, 'boatride-half.png'));
+      // The arrow keys stay with the boat, not the street.
+      const before = await page.evaluate(() => window.lamplightDebug.street.cameras.main.scrollX);
+      await page.keyboard.press('ArrowLeft');
+      check(await page.evaluate(() => window.lamplightDebug.street.cameras.main.scrollX) === before, 'the street moved under the boat');
+      await page.evaluate(() => window.lamplightDebug.ride.jump(1));
+      await sleep(800);
+      s = await state();
+      check(s.ended && s.stop === 'cafe' && s.line === R.end, `at the cafe: ${JSON.stringify(s)}`);
+      await shop.shot(join(out, 'boatride-end.png'));
+      await ashore();
+
+      // Dusk on the lantern festival.
+      await turn('winter', 'clear', 'lantern', 'dusk');
+      await board();
+      await page.locator('.ride-go').click();
+      await sleep(1200);
+      s = await state();
+      check(s.floats > 10 && s.lights && s.ducks === 0 && s.line === R.festival.lantern, `the lantern festival: ${JSON.stringify(s)}`);
+      await shop.shot(join(out, 'boatride-lanterns.png'));
+      await page.keyboard.press('Escape');
+      await ashore();
+
+      // With less motion asked for, the bank stops at each shop in turn.
+      await page.evaluate(() => { window.lamplightDebug.scene.reducedMotion = true; });
+      await turn('autumn', 'clear', null, 'dusk');
+      await board();
+      await page.locator('.ride-go').click();
+      await sleep(1200);
+      s = await state();
+      const still = s.scroll;
+      await sleep(2000);
+      const s2 = await state();
+      check(s.stop === 'dock' && s2.scroll === still && s2.line === R.stops.dock[1], `less motion: ${JSON.stringify(s2)}`);
+      await page.locator('.ride-off').click();
+      await ashore();
+      await page.evaluate(() => { window.lamplightDebug.scene.reducedMotion = false; });
+    } finally { await shop.close(); }
   },
 
   /**

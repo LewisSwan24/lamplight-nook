@@ -1918,6 +1918,32 @@
         "bookshop": "The clockmaker's"
       }
     },
+    "ride": {
+      "offer": "Hop in. I'll row you up the river.",
+      "go": "Get in",
+      "no": "Not now",
+      "off": "Back to shore",
+      "end": "That's the cafe's back. Time to row home.",
+      "festival": {
+        "lantern": "Lanterns all over the river tonight. We'll go slow.",
+        "moon": "Moon lanterns floating down, and the moon in the water.",
+        "dragon": "Dragon boats out today. We'll keep to the side."
+      },
+      "stops": {
+        "dock": ["This dock is where I sit every day.", "Fish bite best at dusk. They can wait."],
+        "bookshop": ["Uncle Page's round window, open first thing.", "The bookshop's lit. Uncle Page is still reading."],
+        "tower": ["Not many people see the tower's back.", "The tower's shadow nearly reaches across."],
+        "flowershop": ["Fern's glasshouse. Watered first thing.", "Lights in the glasshouse. Fern's trimming stems."],
+        "bridge": ["The canal comes out under this arch.", "Past the arch is the first street."],
+        "post": ["The post office back. Mail bags loaded early.", "The post cart's in. Today's letters are out."],
+        "bakery": ["The bakery's oven is lit before dawn.", "The oven's out. The chimney's still warm."],
+        "workshop": ["Flint split every log of that woodpile.", "Still sawing in the workshop."],
+        "studio": ["The studio's big window faces north. Steady light.", "Canvases drying against the wall."],
+        "print": ["The print shop hangs fresh sheets to dry.", "The sheets are in. Just the line left."],
+        "study": ["The ivy on the study climbs higher every year.", "The study's lit. Someone's writing."],
+        "cafe": ["The cafe's back door, coffee sacks piled up.", "Your back windows are lit. Time to head home."]
+      }
+    },
     "town": {
       "moving": "The shop is moving onto the street. Click to skip.",
       "moved": "All moved in, {name}. Everything is where it was.",
