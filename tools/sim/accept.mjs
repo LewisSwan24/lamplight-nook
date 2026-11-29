@@ -7355,6 +7355,80 @@ const SCENARIOS = {
   },
 
   /**
+   * The flower shop's festival orders (plan-2.0.md J38). The day before Christmas's first day three slips lie on Fern's
+   * worktable; clicking it opens them. A wrong stem keeps "wrap it" off, "start again" empties your hands, the slip's
+   * stems exactly let it be wrapped, and Fern says so. Two are made up; the next day each of those two neighbours comes
+   * in for theirs, the pile is gone, both slips are on the wall, and one clicked has Fern read out what was on it.
+   */
+  async orders(lang, out) {
+    const L = locale(lang);
+    const O = L.ui.orders;
+    const shop = await launch({ lang, home: freshHome({ 'settings.json': onboarded(lang) }), speed: SPEED, clock: '2027-12-17T10:00' });
+    const { page } = shop;
+    const state = () => page.evaluate(() => window.lamplightDebug.flowers.orders());
+    const room = () => page.evaluate(() => window.lamplightDebug.scene.room);
+    const go = async (where) => {
+      await page.evaluate((w) => window.lamplightDebug.street.onFront(w, true), where);
+      for (const end = Date.now() + 15_000; Date.now() < end && (await room().catch(() => null)) !== where; await sleep(300));
+      check(await room() === where, `did not go into the ${where}: ${await room()}`);
+      await page.evaluate(() => { const s = window.lamplightDebug.scene; s.setSeason('winter'); s.setWeather('clear', null, false); s.setPeriod('day', true); });
+      await sleep(1500);
+    };
+    const fern = (text, ms = 8000) => page.waitForFunction((t) => window.lamplightDebug.scene.isSaying('fangjie', t) || (t.endsWith('*') && window.lamplightDebug.scene.speech.get('fangjie')?.text?.startsWith(t.slice(0, -1))), text, { timeout: ms, polling: 100 }).then(() => true, () => false);
+    try {
+      await holdYear(page);
+      await sleep(2500);
+      await go('flowershop');
+      let s = await state();
+      check(s.day === '2027-12-17' && s.today.length === 3 && s.look?.pile === true, `the eve's orders: ${JSON.stringify(s)}`);
+
+      await shop.hotspot(L.sceneText.flowershop.ui.objects.names.table);
+      const card = page.locator('.orders-card');
+      await card.waitFor({ timeout: 5000 });
+      check(await card.locator('.order-slip').count() === 3, `the slips: ${await card.innerText()}`);
+      const made = [];
+      for (const order of s.today.slice(0, 2)) {
+        await card.locator(`.order-slip[data-who="${order.who}"] .order-make`).click();
+        const wrap = card.locator('.order-wrap');
+        // One stem too many of the first kind: not yet.
+        for (let i = 0; i <= order.stems[0].n; i++) await card.locator(`.order-flower[data-flower="${order.stems[0].flower}"]`).click();
+        check(await wrap.isDisabled(), 'wrapped with a stem too many');
+        await card.locator('.order-again').click();
+        for (const stem of order.stems) for (let i = 0; i < stem.n; i++) await card.locator(`.order-flower[data-flower="${stem.flower}"]`).click();
+        check(!(await wrap.isDisabled()), `cannot wrap the slip's stems: ${await card.innerText()}`);
+        if (!made.length) await shop.shot(join(out, 'orders-card.png'));
+        await wrap.click();
+        check(await fern(O.wrapped), 'Fern did not say it is wrapped');
+        await page.waitForFunction((w) => document.querySelector(`.order-slip[data-who="${w}"][data-made]`), order.who, { timeout: 5000 });
+        made.push(order.who);
+      }
+      await page.keyboard.press('Escape');
+      s = await state();
+      check(JSON.stringify(s.recs.map((r) => r.who)) === JSON.stringify(made) && s.look.pile === true, `the orders made: ${JSON.stringify(s)}`);
+
+      // The festival's first day: each comes in for theirs.
+      await page.evaluate(() => window.lamplightDebug.year.clock('2027-12-18T10:00'));
+      await go('bakery');
+      await go('flowershop');
+      for (let k = 0; k < 2; k++) {
+        await page.evaluate(() => window.lamplightDebug.flowers.buyerNow());
+        let guest = null;
+        for (const end = Date.now() + 30_000; Date.now() < end && !(guest = await page.evaluate(() => window.lamplightDebug.scene.guestId())); await sleep(300));
+        check(made.includes(guest), `not one of the orders came in: ${guest}`);
+        for (const end = Date.now() + 40_000; Date.now() < end && !(await state()).recs.find((r) => r.who === guest)?.taken; await sleep(400));
+        check((await state()).recs.find((r) => r.who === guest)?.taken === '2027-12-18', `${guest}'s order was not collected: ${JSON.stringify(await state())}`);
+        for (const end = Date.now() + 20_000; Date.now() < end && await page.evaluate(() => window.lamplightDebug.scene.hasGuest()); await sleep(300));
+      }
+      s = await state();
+      check(s.look.slips === 2 && s.look.pile === false, `the wall and the worktable: ${JSON.stringify(s.look)}`);
+      const label = O.wall.replace('{who}', L.guests[made[0]]).replace('{holiday}', O.holidays.christmas);
+      await shop.hotspot(label);
+      check(await fern(O.read.replace('{stems}', '*')), `Fern did not read the slip: ${await page.evaluate(() => window.lamplightDebug.scene.speech.get('fangjie')?.text ?? null)}`);
+      await shop.shot(join(out, 'orders-wall.png'));
+    } finally { await shop.close(); }
+  },
+
+  /**
    * Uncle Page's round for old books (plan-2.0.md J37). On a Wednesday at three by the shop's clock he pushes his cart
    * out: on the street it is him walking, stopping at the post office, the bakery, the studio and the print shop in
    * turn, the cart piled up after the first. Meanwhile the bookshop is empty; once he is back he is at his place again,

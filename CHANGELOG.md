@@ -132,6 +132,9 @@
   bakery, the studio and the print shop. The bookshop stands empty while he is out. When he is back, a cubby of four
   old books he collected is on the shelf until next week, and neighbours look there first. He goes once there is a
   book list on the shelf.
+- The day before the lantern festival, mid-autumn and Christmas, three neighbours leave flower orders on Fern's
+  worktable. Click it to make each one up to its slip, stem by stem, and Fern wraps it. On the day they come in for
+  them, and the slips go up on the shop's wall, where Fern will read one out.
 
 ## 1.9.0 (2026-11-27)
 

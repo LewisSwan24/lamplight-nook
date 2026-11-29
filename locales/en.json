@@ -2286,6 +2286,33 @@
         }
       }
     },
+    "orders": {
+      "title": "Festival orders",
+      "intro": "Neighbours' orders for the festival. Make each one up to its slip, and Fern will wrap it.",
+      "slip": "{who}: {stems}",
+      "stem": "{flower} ×{n}",
+      "make": "Make this one",
+      "made": "Wrapped",
+      "wrap": "Wrap it",
+      "again": "Start again",
+      "picked": "In hand: {stems}",
+      "nothing": "Nothing in hand yet.",
+      "wrapped": "Wrapped. They'll collect it tomorrow.",
+      "handed": "Here you are. Happy holidays.",
+      "label": "Orders on Fern's worktable",
+      "wall": "{who}'s {holiday} order",
+      "read": "The slip says: {stems}",
+      "collect": {
+        "lantern": "I've come for my lantern festival flowers.",
+        "mid_autumn": "Are my moon festival flowers ready?",
+        "christmas": "I'm here for my Christmas bunch."
+      },
+      "holidays": {
+        "lantern": "lantern festival",
+        "mid_autumn": "mid-autumn",
+        "christmas": "Christmas"
+      }
+    },
     "oldmap": {
       "title": "The old map",
       "intro": "Uncle Page's old map is in twelve pieces. Pick a piece, then the place it goes.",

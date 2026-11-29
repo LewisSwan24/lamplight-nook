@@ -2286,6 +2286,33 @@
         }
       }
     },
+    "orders": {
+      "title": "节日订单",
+      "intro": "街坊订的节日花。照单子配好，芳姐来包。",
+      "slip": "{who}：{stems}",
+      "stem": "{flower} {n} 枝",
+      "make": "配这张",
+      "made": "包好了",
+      "wrap": "包好",
+      "again": "重来",
+      "picked": "手上：{stems}",
+      "nothing": "手上还没有花。",
+      "wrapped": "包好了，明天来取。",
+      "handed": "拿好，节日好。",
+      "label": "芳姐工作台上的订单",
+      "wall": "{who}{holiday}订的花",
+      "read": "单子上写着：{stems}",
+      "collect": {
+        "lantern": "来取元宵订的花。",
+        "mid_autumn": "我订的中秋花好了吗？",
+        "christmas": "来取圣诞订的那束。"
+      },
+      "holidays": {
+        "lantern": "元宵",
+        "mid_autumn": "中秋",
+        "christmas": "圣诞"
+      }
+    },
     "oldmap": {
       "title": "老地图",
       "intro": "简伯的旧地图碎成了十二片。先点一片，再点它在图上的位置。",

@@ -8,6 +8,7 @@ import { FISH_IDS, readCatches, recordCatch, type FishId } from '../shared/fishi
 import { readGifts, RECIPIENTS, sendGift, thankGift, type Recipient } from '../shared/gift';
 import { BOOK_BUYERS, readBookSales, withBookSale, type BookBuyer } from '../shared/rivervisits';
 import { giveCrusts, readCrusts, scatterCrust, type Crusts } from '../shared/ducks';
+import { readOrders, withMade, withTaken, type OrderRecord } from '../shared/orders';
 import { BOOK_IDS } from '../shared/books';
 import { withSale } from '../shared/flowers';
 import { holidayOn } from '../shared/holidays';
@@ -385,7 +386,27 @@ export class MemoryStore {
     return true;
   }
 
-  /** Auntie Gui's bag of crusts for the ducks (plan-2.0.md J35): today's, full; null if given today already. */
+  /** A festival order made up at the flower shop (plan-2.0.md J38). False if there is none of theirs today or it is made. */
+  makeOrder(who: string, now = new Date()): boolean {
+    return this.changeOrders((recs, day) => withMade(recs, day, who as GuestId), now);
+  }
+
+  /** A neighbour has collected their festival order (J38). False if nothing of theirs is due today. */
+  takeOrder(who: string, now = new Date()): boolean {
+    return this.changeOrders((recs, day) => withTaken(recs, day, who as GuestId), now);
+  }
+
+  private changeOrders(change: (recs: OrderRecord[], day: string) => OrderRecord[] | null, now: Date): boolean {
+    const shop = this.shop();
+    const next = shop.town ? change(readOrders(shop.town.orders), localDay(now)) : null;
+    if (!next || !shop.town) return false;
+    shop.town.orders = next;
+    this.data.shop = shop;
+    this.save();
+    return true;
+  }
+
+  /** Auntie Olive's bag of crusts for the ducks (plan-2.0.md J35): today's, full; null if given today already. */
   takeCrusts(now = new Date()): Crusts | null {
     const shop = this.shop();
     const bag = shop.town ? giveCrusts(readCrusts(shop.town.crusts), localDay(now)) : null;

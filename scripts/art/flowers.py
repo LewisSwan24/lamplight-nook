@@ -8,6 +8,9 @@ bunch at three ages, and the stand needs nineteen kinds.
   wallcard-0..3
                a flower card pinned on the wall, one of the shop's finished flower-card commissions, each with a
                different flower painted on it
+  slip         a festival order slip pinned on the wall once it is collected (plan-2.0.md J38): narrow and white,
+               a pin, a heading and three lines of writing
+  slips        the day's three order slips in a little pile on Fern's worktable, seen from above
 
 The flowers are those of app/shared/flowers.ts, in its order. Writes assets/sprites/flowers.png (one row) and
 flowers.json (where each is on it), read by app/renderer/game/FlowerStand.ts.
@@ -250,9 +253,33 @@ def wall_card(i):
     return p.img
 
 
+def order_slip():
+    """An order slip pinned to the wall: narrow white paper, a blue pin, a heading and lines of writing."""
+    p = Pen(6, 9)
+    p.fill(1, 1, 6, 9, (42, 34, 51, 80))
+    p.fill(0, 0, 5, 8, (246, 244, 236, 255))
+    p.line(0, 8, 5, 8, PAPER_D)
+    p.line(2, 0, 2, 0, (70, 110, 170, 255))
+    p.line(1, 2, 3, 2, (120, 96, 90, 255))
+    for y in (4, 5, 6):
+        p.line(1, y, 3 if y % 2 else 4, y, (160, 150, 140, 255))
+    return p.img
+
+
+def slip_pile():
+    """Three order slips lying in a little pile, a little askew, seen from above."""
+    p = Pen(10, 5)
+    for i, (x, y) in enumerate([(0, 1), (2, 0), (4, 1)]):
+        p.fill(x, y, x + 6, y + 4, PAPER_D if i < 2 else (246, 244, 236, 255))
+        p.line(x + 1, y + 1, x + 4, y + 1, (150, 138, 128, 255))
+    p.line(5, 3, 8, 3, (150, 138, 128, 255))
+    return p.img
+
+
 def main():
     pieces = [(f'{f[0]}-{s}', bunch(f, s)) for f in FLOWERS for s in STAGES]
     pieces += [('vase', empty_vase()), ('card', counter_card())] + [(f'wallcard-{i}', wall_card(i)) for i in range(4)]
+    pieces += [('slip', order_slip()), ('slips', slip_pile())]
     width = sum(p.width + 1 for _, p in pieces)
     sheet = Image.new('RGBA', (width, max(p.height for _, p in pieces)), (0, 0, 0, 0))
     frames, x = {}, 0
