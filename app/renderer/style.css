@@ -308,6 +308,14 @@ body.riding .toolbar, body.riding .street-note { visibility: hidden; }
 .fishing-about { font-size: 13px; opacity: 0.8; margin: 0 0 8px; min-height: 1em; }
 .fishing-buttons { display: flex; gap: 8px; }
 .chronicle-fishcount { font-size: 12px; opacity: 0.7; margin-left: auto; margin-right: 8px; }
+/* The pressed flowers page (plan-2.0.md J40): each kind's slip before its name, and the card for pressing the bunch. */
+.chronicle-entry[data-id] .chronicle-pressed { display: inline-block; flex: none; image-rendering: pixelated; align-self: center; }
+.chronicle-entry:has(.chronicle-pressed) { justify-content: flex-start; align-items: center; }
+.chronicle-entry:has(.chronicle-pressed) .chronicle-date { margin-left: 0; }
+.press-card { display: flex; flex-direction: column; }
+.press-intro, .press-note { font-size: 13px; opacity: 0.8; margin: 4px 0 8px; min-height: 1em; }
+.press-picture { display: flex; justify-content: center; margin: 10px 0; }
+.press-go { align-self: center; }
 /* The bookshop's catalogue (plan-2.0.md J13): a page to each cubby of the bookcase. */
 .catalogue-card { display: flex; flex-direction: column; }
 .catalogue-intro, .catalogue-empty, .catalogue-from, .catalogue-busy { font-size: 13px; opacity: 0.8; margin: 4px 0 8px; }

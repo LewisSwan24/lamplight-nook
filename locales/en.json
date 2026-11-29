@@ -1548,7 +1548,8 @@
         "grown": "What has grown",
         "holidays": "Festivals",
         "postcards": "Postcards",
-        "fish": "Fish caught"
+        "fish": "Fish caught",
+        "pressed": "Pressed flowers"
       },
       "hints": {
         "year": "A chapter comes with a new month, or after ten more commissions.",
@@ -1557,9 +1558,11 @@
         "grown": "Things grow in the shop and out on the street as commissions are done.",
         "holidays": "Keep the shop open on a festival day and it is written down here.",
         "postcards": "Postcards come from friends’ shops. Open one at the post office and it stays here for good.",
-        "fish": "At dawn or dusk, sit on the dock and fish with the old angler."
+        "fish": "At dawn or dusk, sit on the dock and fish with the old angler.",
+        "pressed": "When the bunch at home wilts, press it here."
       },
       "fishCount": "{n} caught",
+      "pressedCount": "pressed ×{n}",
       "count": "{n} of {all}",
       "blank": "Not yet",
       "postcard": "From {name}, at {shop}",
@@ -2334,6 +2337,14 @@
         "The translation felt a bit slow to me.",
         "I'd like to read it again sometime."
       ]
+    },
+    "pressed": {
+      "title": "Pressed flowers",
+      "intro": "Every stem has wilted. Press them flat.",
+      "press": "Press them",
+      "done": "Pressed, and in the town record.",
+      "fern": "Pressed a wilting stem of {flower} for you.",
+      "label": "A pressed flower"
     },
     "oldmap": {
       "title": "The old map",

@@ -5,6 +5,8 @@ import { type BookId, withLoan, withReturn } from '../shared/books';
 import { arrange, arrangedToday, readBouquet } from '../shared/bouquet';
 import { placePiece, readOldMap } from '../shared/oldmap';
 import { FISH_IDS, readCatches, recordCatch, type FishId } from '../shared/fishing';
+import { giftDue, giftFlower, kindsOf, pressable, pressInto, readPressed } from '../shared/pressed';
+import type { FlowerId } from '../shared/flowers';
 import { readGifts, RECIPIENTS, sendGift, thankGift, type Recipient } from '../shared/gift';
 import { BOOK_BUYERS, readBookSales, withBookSale, type BookBuyer } from '../shared/rivervisits';
 import { giveCrusts, readCrusts, scatterCrust, type Crusts } from '../shared/ducks';
@@ -426,6 +428,37 @@ export class MemoryStore {
     this.data.shop = shop;
     this.save();
     return bag.left;
+  }
+
+  /**
+   * The bunch at home pressed (plan-2.0.md J40): once every stem has wilted, one of each kind goes into the record and the
+   * bunch leaves the table. The kinds pressed, or null, and nothing written, when there is no wilted bunch to press.
+   */
+  pressBouquet(now = new Date()): FlowerId[] | null {
+    const shop = this.shop();
+    const day = localDay(now);
+    const b = readBouquet(shop.town?.bouquet);
+    if (!shop.town || !pressable(b, day)) return null;
+    const kinds = kindsOf(b);
+    shop.town.pressed = pressInto(readPressed(shop.town.pressed), kinds, day);
+    delete shop.town.bouquet;
+    this.data.shop = shop;
+    this.save();
+    return kinds;
+  }
+
+  /** Fern presses a wilting stem from her stand for you (J40), once a week at most: its kind, or null if not today. */
+  fernPress(now = new Date()): FlowerId | null {
+    const shop = this.shop();
+    const day = localDay(now);
+    if (!shop.town || !giftDue(shop.town.pressedGift, day)) return null;
+    const flower = giftFlower(day, shop.town.flowers ?? []);
+    if (!flower) return null;
+    shop.town.pressed = pressInto(readPressed(shop.town.pressed), [flower], day);
+    shop.town.pressedGift = day;
+    this.data.shop = shop;
+    this.save();
+    return flower;
   }
 
   /** A fish caught off the dock (plan-2.0.md J31): written down, and whether it was the first of its kind. */

@@ -138,6 +138,8 @@
 - Once a book club guide has been made, three neighbours meet round the bookshop's reading table every Friday from six
   to eight. Uncle Page names the guide's book, they take turns with a line each, and click one to hear it again. The
   bookshop's board says which book tonight.
+- Once every stem of the bunch at home has wilted, click it to press them into the town record, which has a new page
+  of pressed flowers. Now and then Fern presses a wilting stem from her stand for you as you come in.
 
 ## 1.9.0 (2026-11-27)
 

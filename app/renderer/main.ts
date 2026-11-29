@@ -35,6 +35,8 @@ import { shopThing, shopThingLine, THING_MOVES, type ShopThingId, type ShopThing
 import { showChronicle } from './ui/chronicle';
 import { showTodayFlowers } from './ui/flowers';
 import { showBouquetCard } from './ui/bouquet';
+import { showPressCard } from './ui/pressed';
+import { giftDue, giftFlower, pressable } from '../shared/pressed';
 import { giftIn, GIFT_ROOM, KEEPER, readGifts, RECIPIENTS, recipientIn, sentToday, type Gift, type Recipient } from '../shared/gift';
 import { arrivesAt, arrived, deliveryWalk } from './game/delivery';
 import { showOldMapPuzzle, showOldTown } from './ui/oldmap';
@@ -687,9 +689,12 @@ async function collectBook(quiet: boolean) {
  * A bunch of your own (plan-2.0.md J28): made up from today's stand on the flower card, one a day, and on the big table
  * at home until every stem is over. Clicked there, someone at home says what is in it and how it is doing.
  */
-const bouquetHeld: { b: Bouquet | undefined; day: string } = { b: undefined, day: '' };
+const bouquetHeld: { b: Bouquet | undefined; day: string; pressedGift?: string; sales: FlowerSale[] } = { b: undefined, day: '', sales: [] };
 function applyBouquet(state: ShopState) {
   bouquetHeld.b = readBouquet(state.town?.bouquet);
+  // What Fern might press for you (J40) goes by the stand as last read, before the flower shop has been looked in.
+  bouquetHeld.pressedGift = state.town?.pressedGift;
+  bouquetHeld.sales = state.town?.flowers ?? [];
   bouquetHeld.day = state.today;
   home.bouquet?.set(onTable(bouquetHeld.b, state.today), state.today);
   giftsHeld.list = readGifts(state.town?.gifts);
@@ -806,7 +811,31 @@ home.onBouquet = () => {
   if (to) return void stage.answer(KEEPER[to], fill(strings.ui.gift.look[to][bouquetLook(b, bouquetHeld.day)], { flowers }));
   const who = STAFF.find((a) => scene.anchorOf(a) !== null) ?? 'adeng';
   void stage.answer(who, fill(strings.ui.bouquet.home[bouquetLook(b, bouquetHeld.day)], { flowers }));
+  // Every stem wilted (plan-2.0.md J40): it can be pressed into the town record, and the table cleared.
+  if (pressable(bouquetHeld.b, bouquetHeld.day)) {
+    showPressCard(bouquetHeld.b, bouquetHeld.day, async () => {
+      if (!(await window.lamplight.pressBouquet())) return false;
+      applyBouquet(await window.lamplight.shopState());
+      return true;
+    });
+  }
 };
+/**
+ * In the flower shop with Fern in, a kind on her stand wilting today and none given this week (J40): she presses a stem
+ * of it for you, with a word. True if she does.
+ */
+function pressIn(room: RoomId): boolean {
+  const day = bouquetHeld.day;
+  const flower = room === 'flowershop' && day && scene.anchorOf('fangjie') !== null && giftDue(bouquetHeld.pressedGift, day) ? giftFlower(day, bouquetHeld.sales) : null;
+  if (!flower) return false;
+  bouquetHeld.pressedGift = day;
+  void window.lamplight.fernPress().then((got) => {
+    if (!got) return;
+    const name = (strings.ui.flowers.names as Record<string, string>)[got];
+    if (scene.anchorOf('fangjie') !== null) void stage.answer('fangjie', fill(strings.ui.pressed.fern, { flower: locale().startsWith('en') ? name.toLowerCase() : name }));
+  });
+  return true;
+}
 home.onFlowerCard = (i) => {
   const work = flowerShop.cards[i];
   if (work) void window.lamplight.openWork(work.id);
@@ -1829,7 +1858,7 @@ async function openShop() {
     tidyRooms();
     // A bouquet you sent on their counter (plan-2.0.md J32): their thank-you comes first, the once.
     if (recipientIn(room)) applyGifts();
-    if (!outside && isKeptRoom(room) && !running && !thankFor(room) && !giveCrustsIn(room)) greetIn(room);
+    if (!outside && isKeptRoom(room) && !running && !thankFor(room) && !giveCrustsIn(room) && !pressIn(room)) greetIn(room);
     // The postcards opened since last time are on the board by the time anyone looks.
     if (room === 'post') void window.lamplight.keptPostcards().then((cards) => next.scene.setPostcards(cards));
     // The flower shop's stand as it is this morning, and its flower cards on the wall (plan-2.0.md J12).
@@ -2017,6 +2046,8 @@ window.lamplight.envStatus().then(({ hasApiKey, hasClaude, debug }) => {
       state: () => ({ day: flowerShop.day, sales: flowerShop.sales, cards: flowerShop.cards.map((w) => w.title) }),
       /** The festival orders (J38): the day's, those kept, and the stand's pile and wall. */
       orders: () => ({ day: flowerShop.day, today: ordersOn(flowerShop.day), recs: orders.recs, look: rooms.get('flowershop')?.scene.flowers?.look() ?? null }),
+      /** The stem Fern would press for you today (J40), if any, and the day she last did. */
+      pressGift: () => ({ day: bouquetHeld.day, flower: giftFlower(bouquetHeld.day, bouquetHeld.sales), last: bouquetHeld.pressedGift ?? null }),
       /** What is keeping a buyer out, if anything. */
       why: () => ({
         room: scene.room, view: scene.view, running, replaying, hidden: document.hidden, backdrop: !!document.querySelector('.backdrop'),
