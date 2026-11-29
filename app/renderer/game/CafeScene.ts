@@ -15,6 +15,7 @@ import bakeryUrl from '../../../assets/sprites/bakery-room.png';
 import bakeryPiecesUrl from '../../../assets/sprites/bakery-pieces.png';
 import bakeryBoardUrl from '../../../assets/sprites/bakery-board.png';
 import cakeUrl from '../../../assets/sprites/cake.png';
+import globeUrl from '../../../assets/sprites/globe.png';
 import postUrl from '../../../assets/sprites/post-room.png';
 import postPiecesUrl from '../../../assets/sprites/post-pieces.png';
 import flowershopUrl from '../../../assets/sprites/flowershop-room.png';
@@ -124,6 +125,7 @@ import { HOLIDAYS, SEASONS, type Holiday, type Season, type Sky, holidayOn, seas
 import { MENU_BOARD, menuFrame } from '../../shared/menu';
 import { COUNTER_CARD, FlowerStand, cardSpot, flowerCardIndex, preloadFlowers } from './FlowerStand';
 import { BookCase, LentBook, lentSpot } from './BookCase';
+import { extraBoxes, GLOBE, WIGGLES } from './shopthings';
 import { HAND_OVER_MS, PICK_UP_MS, YOU_COUNTER, YOU_DOOR, YOU_SEAT, YOU_SPEED } from './you';
 import { CAT_FRAME, CAT_WALK_FRAME, DIRECTIONS, STAFF_ANIMS, STAFF_FRAME, STAFF_IDS, animKey, facingTowards, staffFrames } from './sprites';
 
@@ -268,6 +270,8 @@ export class CafeScene extends Phaser.Scene {
   onLentBook: () => void = () => {};
   /** The bookshop's bookcase, filled a cubby to a book list; in the bookshop only. */
   bookcase?: BookCase;
+  /** The bookshop's globe, drawn over the one in the room so it can turn (plan-2.0.md J26). */
+  private globe?: Phaser.GameObjects.Sprite;
   /** The book borrowed from the bookshop, lying on the shelf; at home only. */
   lentBook?: LentBook;
   /** The postcards pinned on the cork board, in the post office only. */
@@ -394,6 +398,7 @@ export class CafeScene extends Phaser.Scene {
     const pet = SHOP_PET[this.room];
     if (pet && !this.textures.exists(PET_SHEETS[pet].key)) preloadPet(this.load, pet);
     if ((this.room === 'cafe' || this.room === 'study') && !this.textures.exists('cake')) this.load.image('cake', cakeUrl);
+    if (this.room === 'bookshop' && !this.textures.exists('globe')) this.load.spritesheet('globe', globeUrl, { frameWidth: GLOBE.w, frameHeight: GLOBE.h });
     if (this.room === MENU_BOARD.room && !this.textures.exists('bakery-board')) {
       this.load.spritesheet('bakery-board', bakeryBoardUrl, { frameWidth: MENU_BOARD.w, frameHeight: MENU_BOARD.h });
     }
@@ -462,7 +467,11 @@ export class CafeScene extends Phaser.Scene {
         hover: (target) => (target ? this.highlight(target as Target) : this.hovered?.startsWith('flower') && this.highlight(null)),
       });
     }
-    if (this.room === 'bookshop') this.bookcase = new BookCase(this);
+    if (this.room === 'bookshop') {
+      this.bookcase = new BookCase(this);
+      if (!this.anims.exists('globe-spin')) this.anims.create({ key: 'globe-spin', frames: this.anims.generateFrameNumbers('globe', {}), duration: GLOBE.ms });
+      this.globe = this.add.sprite(GLOBE.x, GLOBE.y, 'globe', 0).setOrigin(0).setDepth(this.pieceImages.get('workbench')!.depth + 0.01);
+    }
     if (this.room === 'cafe' || this.room === 'study') {
       this.lentBook = new LentBook(this, this.room, {
         activate: () => this.activate('lentbook'),
@@ -657,7 +666,9 @@ export class CafeScene extends Phaser.Scene {
   private addObjects() {
     for (const box of this.objects) {
       if (box.id === 'board') continue;
-      const zone = this.add.zone(box.x, box.y, box.w, box.h).setOrigin(0).setDepth(box.id.startsWith('grow-') ? 0.6 : 0.5)
+      // What only the river shops have lies over the furniture it is part of (the globe on the corner piece).
+      const depth = box.id.startsWith('grow-') ? 0.6 : extraBoxes(this.room).some((b) => b.id === box.id) ? 0.55 : 0.5;
+      const zone = this.add.zone(box.x, box.y, box.w, box.h).setOrigin(0).setDepth(depth)
         .setInteractive({ useHandCursor: true })
         .on('pointerover', () => this.highlight(box.id))
         .on('pointerout', () => this.hovered === box.id && this.highlight(null))
@@ -678,11 +689,18 @@ export class CafeScene extends Phaser.Scene {
     return g.base > 0;
   }
 
-  /** A little shake of a plant or the cup; nothing at all with reduced motion. */
+  /** A little shake of a plant, the cup, or a river shop's table or buckets (J26); nothing at all with reduced motion. */
   wiggle(id: ObjectId) {
-    const target = id === 'cup' ? this.cup : this.pieceImages.get(id === 'plant2' ? 'plant_r' : 'plant_l');
+    const piece = WIGGLES[id];
+    const target = id === 'cup' ? this.cup : piece ? this.pieceImages.get(piece) : undefined;
     if (!target || this.reducedMotion) return;
     this.tweens.add({ targets: target, x: target.x + 1, duration: 70, yoyo: true, repeat: 3 });
+  }
+
+  /** The bookshop's globe goes round once (plan-2.0.md J26); it stays still with reduced motion. */
+  spinGlobe() {
+    if (!this.globe || this.reducedMotion || this.globe.anims.isPlaying) return;
+    this.globe.play('globe-spin');
   }
 
   /**

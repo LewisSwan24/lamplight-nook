@@ -1706,6 +1706,165 @@
         "river": "The river street"
       }
     },
+    "shopthings": {
+      "flowershop": {
+        "stand": {
+          "plain": [
+            "The flowers on the stand change every day.",
+            "Wilted ones get dried, not thrown out."
+          ],
+          "spring": "The stand is fullest in spring.",
+          "winter": "Mostly branches on the stand in winter."
+        },
+        "worktable": {
+          "plain": [
+            "The wrapping paper is stacked by colour.",
+            "The scissors go back on the left.",
+            "A few bouquets today. Leaves all over the table."
+          ],
+          "new_year": "New Year bouquets get a red string.",
+          "night": "Dark already. Time to clear the table."
+        },
+        "buckets": {
+          "plain": [
+            "Fresh water in the buckets this morning.",
+            "Tall ones at the back, short ones in front.",
+            "The buckets are heavy. Mind they don't tip."
+          ],
+          "mid_autumn": "Extra osmanthus for the Mid-Autumn Festival.",
+          "spring": "The buckets are fullest in spring.",
+          "summer": "In summer the water gets changed twice a day.",
+          "winter": "Flowers open slowly in winter."
+        },
+        "wreath": {
+          "plain": [
+            "The wreath was made last autumn.",
+            "Dried flowers look nice too."
+          ],
+          "christmas": "A little bell on the wreath for Christmas.",
+          "halloween": "Two bits of straw tucked in for Halloween."
+        },
+        "wallshelf": {
+          "plain": [
+            "Succulents in the little pots. They hardly need water.",
+            "These pots are for windowsills."
+          ],
+          "winter": "In winter the little pots move further in."
+        },
+        "window": {
+          "plain": [
+            "The river is just outside the window.",
+            "You can see the bridge from here."
+          ],
+          "rain": "Rain. No watering outside today.",
+          "snow": "Snow falling on the river.",
+          "fog": "Too foggy to see the bridge.",
+          "night": "The lights across the river are on."
+        },
+        "sidewindow": {
+          "plain": [
+            "The side window faces the clock tower.",
+            "The tower's shadow falls on the sill."
+          ],
+          "rain": "A little rain blows in at the side window.",
+          "night": "At night the tower is dark."
+        },
+        "clock": {
+          "plain": [
+            "It's {time}.",
+            "{time}. Time to change the water."
+          ],
+          "night": "{time}. Nearly closing time."
+        },
+        "door": {
+          "plain": [
+            "The bell on the door was from Auntie Olive.",
+            "With the door open, the scent drifts out."
+          ],
+          "rain": "Rain. The umbrella bucket is out by the door.",
+          "snow": "The snow by the door is swept."
+        },
+        "plants": {
+          "plain": [
+            "These two belong to the shop. Not for sale.",
+            "Green plants suit the corners."
+          ],
+          "summer": "The leaves grow fast in summer."
+        }
+      },
+      "bookshop": {
+        "readingtable": {
+          "plain": [
+            "Someone finished this one and left it here.",
+            "Sit and read if you like. No charge.",
+            "The books on the table came in today."
+          ],
+          "rain": "More readers on rainy days.",
+          "night": "It's dark. Read with the lamp on."
+        },
+        "globe": {
+          "plain": [
+            "This globe is older than I am.",
+            "Some of these countries changed their names long ago.",
+            "Give it a spin. See where it stops."
+          ],
+          "new_year": "New Year. A spin for luck."
+        },
+        "lowshelf": {
+          "plain": [
+            "Children's books on the low shelf.",
+            "The cheap ones go here, two each."
+          ],
+          "summer": "In the summer holidays the children come for these."
+        },
+        "wallshelf": {
+          "plain": [
+            "The bookcase by the wall is not for sale.",
+            "Those few are my own."
+          ],
+          "christmas": "An old picture book on the bookcase by the wall for Christmas."
+        },
+        "window": {
+          "plain": [
+            "The river is right outside. Rest your eyes on it.",
+            "You can see the flower shop from here."
+          ],
+          "rain": "Rain. Keep the books away from the window.",
+          "snow": "The riverside is quiet in snow.",
+          "fog": "Too foggy to see the river.",
+          "night": "A boat's lamp on the river."
+        },
+        "sidewindow": {
+          "plain": [
+            "You can see the top of the tower from the side window.",
+            "Morning light comes in at the side window."
+          ],
+          "night": "Dark outside the side window at night."
+        },
+        "clock": {
+          "plain": [
+            "It's {time}.",
+            "{time}. The shop is still open."
+          ],
+          "night": "{time}. Time to head home."
+        },
+        "door": {
+          "plain": [
+            "The old books by the door are one each.",
+            "Wipe your feet. The floor is old."
+          ],
+          "rain": "Rain. The books by the door came in.",
+          "snow": "Door shut in snow. Books hate the damp."
+        },
+        "plants": {
+          "plain": [
+            "Fern gave me the plants.",
+            "A bit of green is easy on the eyes."
+          ],
+          "autumn": "In autumn leaves fall on the books."
+        }
+      }
+    },
     "town": {
       "moving": "The shop is moving onto the street. Click to skip.",
       "moved": "All moved in, {name}. Everything is where it was.",
@@ -2593,6 +2752,18 @@
       "ui": {
         "access": {
           "hotspotCounter": "Flower counter: hand in a commission"
+        },
+        "objects": {
+          "names": {
+            "shelf": "Flower stand",
+            "table": "Work table",
+            "workbench": "Flower buckets",
+            "wreath": "Wreath",
+            "wallshelf": "Shelf of little pots",
+            "sidewindow": "Side window",
+            "plant": "Pot plant",
+            "plant2": "Pot plant"
+          }
         }
       }
     },
@@ -2607,6 +2778,18 @@
       "ui": {
         "access": {
           "hotspotCounter": "Bookshop counter: hand in a commission"
+        },
+        "objects": {
+          "names": {
+            "shelf": "Tall bookcase",
+            "table": "Reading table",
+            "workbench": "Low bookcase",
+            "globe": "Globe",
+            "wallshelf": "Bookcase by the wall",
+            "sidewindow": "Side window",
+            "plant": "Pot plant",
+            "plant2": "Pot plant"
+          }
         }
       }
     }

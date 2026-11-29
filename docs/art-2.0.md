@@ -48,3 +48,4 @@
 | `flowers.json` | J12 每样东西在 `flowers.png` 里的位置，游戏和测试都读它 | 手画，跟 `flowers.png` 一起算出来 | `scripts/art/flowers.py` |
 | `tower.png` | J6 老钟楼修的六个样子：停着、搭架子、换屋顶、拆架子擦钟面、装指针挂钟修门、修好亮灯。第七帧是天黑后亮的灯串和门边灯。指针不在图里，街上照着店里的钟画 | 手画 | `scripts/art/tower.py` |
 | `tower.json` | J6 钟楼每帧多大、各帧叫什么、钟面在哪儿，街上画指针时读它 | 手画，跟 `tower.png` 一起算出来 | `scripts/art/tower.py` |
+| `globe.png` | J26 书店墙角的地球仪转一圈，八帧。外框、铜圈和底座不动，只有海和陆地一格格往一边挪，亮的一面留在原处 | Modern Interiors：`5_Classroom_and_library` 的地球仪，同 `bookshop.png`。转的帧由脚本从它算出来 | `scripts/art/globe.py` |

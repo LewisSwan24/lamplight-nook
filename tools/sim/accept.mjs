@@ -7353,6 +7353,75 @@ const SCENARIOS = {
   },
 
   /**
+   * The things in the river shops (plan-2.0.md J26), on a spring morning. In the flower shop the wreath, the work table
+   * and the flower stand answer through Fern, the stand without opening the town's record any more; a real click on the
+   * buckets gives spring's line first; rain changes what the window says. In the bookshop a real click on the globe
+   * turns it and Uncle Page speaks, the clock tells the time, and the tall bookcase still opens its catalogue.
+   */
+  async shopthings(lang, out) {
+    const L = locale(lang);
+    const S = L.ui.shopthings;
+    const names = (room) => L.sceneText[room].ui.objects.names;
+    const shop = await launch({ lang, home: freshHome({ 'settings.json': onboarded(lang) }), speed: SPEED, clock: '2027-03-10T10:00' });
+    const { page } = shop;
+    const room = () => page.evaluate(() => window.lamplightDebug.scene.room);
+    const go = async (where) => {
+      await page.evaluate((w) => window.lamplightDebug.street.onFront(w, true), where);
+      for (const end = Date.now() + 15_000; Date.now() < end && (await room().catch(() => null)) !== where; await sleep(300));
+      check(await room() === where, `did not go into the ${where}: ${await room()}`);
+      await page.evaluate(() => { const s = window.lamplightDebug.scene; s.setSeason('spring'); s.setWeather('clear', null, false); s.setPeriod('day', true); });
+      await sleep(1500);
+    };
+    // A bubble saying `line` (a pattern when it has the time in it) shows within a few seconds.
+    const literal = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const heard = (line) => page.waitForFunction((src) => {
+      const re = new RegExp(src);
+      return [...document.querySelectorAll('.label.bubble')].some((e) => getComputedStyle(e).visibility !== 'hidden' && re.test(e.textContent));
+    }, line instanceof RegExp ? line.source : literal(line), { timeout: 8000 }).then(() => true, () => false);
+    // A real click at a spot in the room (320x180).
+    const clickAt = async (x, y) => {
+      const box = await page.locator('#game canvas').boundingBox();
+      await page.mouse.click(box.x + x * (box.width / 320), box.y + y * (box.height / 180));
+      await sleep(300);
+    };
+    try {
+      await holdYear(page);
+      await sleep(2500);
+      await go('flowershop');
+      const F = S.flowershop;
+      await shop.hotspot(names('flowershop').wreath);
+      check(await heard(F.wreath.plain[0]), `the wreath did not say: ${F.wreath.plain[0]}`);
+      await shop.hotspot(names('flowershop').table);
+      check(await heard(F.worktable.plain[0]), `the work table did not say: ${F.worktable.plain[0]}`);
+      await shop.hotspot(names('flowershop').shelf);
+      check(await heard(F.stand.spring), `the stand did not say spring's line: ${F.stand.spring}`);
+      check(!(await page.locator('.chronicle-card').count()), 'the flower stand opened the town\'s record');
+      await clickAt(149, 146);
+      check(await heard(F.buckets.spring), `the buckets did not say spring's line: ${F.buckets.spring}`);
+      await page.evaluate(() => window.lamplightDebug.scene.setWeather('rain', null, false));
+      await sleep(800);
+      await shop.hotspot(L.ui.objects.names.window);
+      check(await heard(F.window.rain), `the window in the rain did not say: ${F.window.rain}`);
+      await shop.shot(join(out, 'shopthings-flowershop.png'));
+
+      await go('bookshop');
+      const B = S.bookshop;
+      await clickAt(176, 150);
+      check(await heard(B.globe.plain[0]), `the globe did not say: ${B.globe.plain[0]}`);
+      check(await page.evaluate(() => window.lamplightDebug.scene.globe.anims.isPlaying), 'the globe did not turn');
+      await sleep(200);
+      await shop.shot(join(out, 'shopthings-globe.png'));
+      await shop.hotspot(L.ui.objects.names.clock);
+      check(await heard(new RegExp(literal(B.clock.plain[0]).replace('\\{time\\}', '\\d{1,2}:\\d{2}'))), `the clock did not tell the time: ${B.clock.plain[0]}`);
+      await shop.hotspot(names('bookshop').table);
+      check(await heard(B.readingtable.plain[0]), `the reading table did not say: ${B.readingtable.plain[0]}`);
+      await shop.hotspot(names('bookshop').shelf);
+      await page.locator('.catalogue-card').waitFor({ timeout: 5000 });
+      await shop.shot(join(out, 'shopthings-bookshop.png'));
+    } finally { await shop.close(); }
+  },
+
+  /**
    * The town map (plan-2.0.md J16): opened from the toolbar in the cafe, it has both streets with every shop on them, the
    * cafe marked as where you are and its people in it. A shop's name takes the view out and along the street to that
    * shop's door, over the bridge to the bookshop and back again; the M key opens it as well. At dawn the angler is on
@@ -7962,7 +8031,7 @@ const SCENARIOS = {
       await shop.shot(join(out, 'bookshelf-case.png'));
 
       // The catalogue, a page to a cubby.
-      await shop.hotspot(L.ui.objects.names.shelf);
+      await shop.hotspot(L.sceneText.bookshop.ui.objects.names.shelf);
       const card = page.locator('.catalogue-card');
       await card.waitFor({ timeout: 5000 });
       const cubby = card.locator('.catalogue-cubby');
