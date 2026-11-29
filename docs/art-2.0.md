@@ -55,3 +55,5 @@
 | `bouquet.json` | J28 每枝花、每个瓶子在 `bouquet.png` 里的位置，游戏和测试都照这个读 | 手画，跟 `bouquet.png` 一起算出来 | `scripts/art/bouquet.py` |
 | `oldmap.png` | J29 简伯的老地图，钟楼还在走的时候：泛黄的纸，第一条街七间房、运河、河上的渡船、对岸的渡口茶棚、钟楼和钟表铺，角上一个指北针。四乘三切成十二片拼。旁边是挂在书店墙上的小画框 | 手画 | `scripts/art/oldmap.py` |
 | `oldmap.json` | J29 整张地图和墙上画框在 `oldmap.png` 里的位置，游戏和测试都照这个读 | 手画，跟 `oldmap.png` 一起算出来 | `scripts/art/oldmap.py` |
+| `ride.png` | J30 坐船时看见的对岸，一长条：石头河堤上是两条街各家的后墙，从柳树、咖啡馆一直到书店、码头和芦苇。傍晚的窗灯单独一层。还有老人划船的两帧和近岸的芦苇 | 手画 | `scripts/art/ride.py` |
+| `ride.json` | J30 每帧在 `ride.png` 里的位置，还有每间店后墙在对岸的哪一段，老人说话照这个算 | 手画，跟 `ride.png` 一起算出来 | `scripts/art/ride.py` |
