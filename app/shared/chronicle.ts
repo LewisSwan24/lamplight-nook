@@ -1,3 +1,4 @@
+import { FISH_IDS } from './fishing';
 import { GROWTH } from './growth';
 import { HOLIDAYS } from './holidays';
 import { YEAR_TELLERS } from './mainstory';
@@ -12,7 +13,7 @@ import type { ShopDays } from './types';
  * day it came. What has not come yet is still there, as a blank. Pure: the parts and their entries, from the shop's
  * days and the postcards received; the book (ui/chronicle.ts) gives them their words.
  */
-export const CHRONICLE_PARTS = ['year', 'stories', 'staff', 'grown', 'holidays', 'postcards'] as const;
+export const CHRONICLE_PARTS = ['year', 'stories', 'staff', 'grown', 'holidays', 'postcards', 'fish'] as const;
 export type ChroniclePart = (typeof CHRONICLE_PARTS)[number];
 
 /** One thing in the record: whose chapter and which, or what it is; the day it came, or null for a blank. */
@@ -33,6 +34,8 @@ export function chronicle({ shop, postcards }: ChronicleInput): { id: ChronicleP
     ],
     holidays: HOLIDAYS.map((h) => ({ id: h, date: town?.holidays?.find((x) => x.id === h)?.date ?? null })),
     postcards: postcards.map((p, i) => ({ id: `postcard-${i + 1}`, who: p.name, home: p.home, date: p.date })),
+    // The fish caught off the dock (plan-2.0.md J31): the first day of each kind, and how many since.
+    fish: FISH_IDS.map((id) => { const c = town?.fish?.find((x) => x.id === id); return { id, date: c?.date ?? null, n: c?.n }; }),
   };
   return CHRONICLE_PARTS.map((id) => ({ id, entries: parts[id] }));
 }

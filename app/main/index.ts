@@ -1364,6 +1364,7 @@ ipcMain.handle(IPC.borrowBook, (_e, book: string) => memory.borrowBook(book, now
 ipcMain.handle(IPC.returnBook, () => memory.returnBook(now()));
 ipcMain.handle(IPC.arrangeBouquet, (_e, flowers: string[], vase: string) => memory.arrangeBouquet(Array.isArray(flowers) ? flowers.map(String) : [], String(vase), now()));
 ipcMain.handle(IPC.placeMapPiece, (_e, piece: number) => memory.placeMapPiece(Number(piece), now()));
+ipcMain.handle(IPC.catchFish, (_e, fish: string) => memory.catchFish(String(fish), now()));
 // The simulations step the shop through the year's months (plan-2.0.md J7); a packaged build keeps the computer's clock.
 ipcMain.handle(IPC.debugClock, (_e, at: string) => { if (!app.isPackaged) setClock(at); });
 ipcMain.handle(IPC.markMet, (_e, id: GuestId) => memory.markMet(id));

@@ -108,6 +108,10 @@
   and he has a word about each. Ducks on the water by day; at dusk on the lantern festival and at mid-autumn the
   river is full of lanterns, and on the dragon boat festival the dragon boat is out. Back to shore any time with the
   button or Esc. With less motion turned on, the bank stops at each shop instead of sliding past.
+- **Fishing off the dock.** The old angler will also let you sit and fish with him. Cast, wait out the nibble, and pull
+  when the float goes under, with the button or the space bar. Eight kinds of fish come and go with the seasons,
+  some only toward evening, and the golden carp only on festival days. Each new kind goes into the town record, on
+  a new page that counts how many you have caught.
 
 ## 1.9.0 (2026-11-27)
 

@@ -1,6 +1,7 @@
 import type { Loan } from './books';
 import type { Bouquet } from './bouquet';
 import type { OldMap } from './oldmap';
+import type { Catch } from './fishing';
 import type { FlowerSale } from './flowers';
 import type { YearDays } from './mainstory';
 import type { StaffStories } from './staffstories';
@@ -57,6 +58,8 @@ export type TownDays = {
   bouquet?: Bouquet;
   /** Uncle Page's old map, the pieces put in and the day it was done (plan-2.0.md J29, shared/oldmap.ts). Absent before. */
   oldmap?: OldMap;
+  /** Each kind of fish caught off the dock: the first day and how many since (plan-2.0.md J31, shared/fishing.ts). */
+  fish?: Catch[];
 };
 
 export const emptyTown = (): TownDays => ({ shops: {}, street: [], stories: {} });

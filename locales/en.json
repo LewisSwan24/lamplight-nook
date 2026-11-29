@@ -1544,7 +1544,8 @@
         "staff": "The staff’s stories",
         "grown": "What has grown",
         "holidays": "Festivals",
-        "postcards": "Postcards"
+        "postcards": "Postcards",
+        "fish": "Fish caught"
       },
       "hints": {
         "year": "A chapter comes with a new month, or after ten more commissions.",
@@ -1552,8 +1553,10 @@
         "staff": "The staff tell their own in their shops, once enough commissions have been done together.",
         "grown": "Things grow in the shop and out on the street as commissions are done.",
         "holidays": "Keep the shop open on a festival day and it is written down here.",
-        "postcards": "Postcards come from friends’ shops. Open one at the post office and it stays here for good."
+        "postcards": "Postcards come from friends’ shops. Open one at the post office and it stays here for good.",
+        "fish": "At dawn or dusk, sit on the dock and fish with the old angler."
       },
+      "fishCount": "{n} caught",
       "count": "{n} of {all}",
       "blank": "Not yet",
       "postcard": "From {name}, at {shop}",
@@ -1942,6 +1945,30 @@
         "print": ["The print shop hangs fresh sheets to dry.", "The sheets are in. Just the line left."],
         "study": ["The ivy on the study climbs higher every year.", "The study's lit. Someone's writing."],
         "cafe": ["The cafe's back door, coffee sacks piled up.", "Your back windows are lit. Time to head home."]
+      }
+    },
+    "fishing": {
+      "sit": "Sit and fish a while",
+      "title": "Fishing with the old angler",
+      "wait": "Line's out. Pull when the float goes under.",
+      "nibble": "The float twitched. Just a nibble.",
+      "bite": "The float's gone under.",
+      "pull": "Pull",
+      "early": "Too soon. It hadn't taken the bait.",
+      "late": "Too late. It got away.",
+      "caught": "You caught a {fish}.",
+      "first": "The first of its kind. It's in the town record now.",
+      "again": "Cast again",
+      "done": "That's enough",
+      "fish": {
+        "crucian": { "name": "Crucian carp", "about": "Crucians bite all year. Good for soup." },
+        "bleak": { "name": "Bleak", "about": "Bleak swim in shoals and bite quick." },
+        "carp": { "name": "Carp", "about": "Carp pull hard. Keep a steady grip." },
+        "loach": { "name": "Loach", "about": "Slippery things, loach. Hold on tight." },
+        "catfish": { "name": "Catfish", "about": "Catfish only come out once it's getting dark." },
+        "perch": { "name": "Perch", "about": "Perch are fattest in autumn." },
+        "mandarin": { "name": "Mandarin fish", "about": "Mandarin fish come with the peach blossom." },
+        "goldcarp": { "name": "Golden carp", "about": "The golden carp only shows on festival days." }
       }
     },
     "town": {

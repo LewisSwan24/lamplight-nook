@@ -63,11 +63,16 @@ function pageOf(part: ChroniclePart, entries: ChronicleEntry[]): HTMLElement {
     rows = entries.map((e) => el('div.chronicle-entry', { 'data-id': e.id },
       el('span', {}, fill(C.postcard, { name: e.who!, shop: strings.ui.town.shops[e.home!] })), el('span.chronicle-date', {}, dayOf(e.date))));
   } else {
+    const fish = strings.ui.fishing.fish as Record<string, { name: string }>;
     const name = (e: ChronicleEntry) => part === 'holidays'
       ? C.holidays[e.id as Holiday]
+      : part === 'fish' ? fish[e.id].name
       : e.id.startsWith('street-') ? C.street[e.id.slice(7) as keyof typeof C.street] : strings.growth[e.id as keyof typeof strings.growth];
+    // A fish caught says how many since the first (plan-2.0.md J31).
     const dated = entries.filter((e) => e.date !== null).map((e) =>
-      el('div.chronicle-entry', { 'data-id': e.id }, el('span', {}, name(e)), el('span.chronicle-date', {}, dayOf(e.date))));
+      el('div.chronicle-entry', { 'data-id': e.id }, el('span', {}, name(e)),
+        part === 'fish' ? el('span.chronicle-fishcount', {}, fill(C.fishCount, { n: e.n! })) : null,
+        el('span.chronicle-date', {}, dayOf(e.date))));
     // A festival is no secret, only whether the shop was open for it. What grows is kept back until it does: an empty
     // slot each, in a row.
     const blank = entries.filter((e) => e.date === null);

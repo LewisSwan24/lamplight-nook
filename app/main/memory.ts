@@ -4,6 +4,7 @@ import { grownBy, workIcon, type GrowthId, madeOf } from '../shared/growth';
 import { type BookId, withLoan, withReturn } from '../shared/books';
 import { arrange, arrangedToday, readBouquet } from '../shared/bouquet';
 import { placePiece, readOldMap } from '../shared/oldmap';
+import { FISH_IDS, readCatches, recordCatch, type FishId } from '../shared/fishing';
 import { withSale } from '../shared/flowers';
 import { holidayOn } from '../shared/holidays';
 import { localDay } from '../shared/localday';
@@ -345,6 +346,17 @@ export class MemoryStore {
     this.data.shop = shop;
     this.save();
     return true;
+  }
+
+  /** A fish caught off the dock (plan-2.0.md J31): written down, and whether it was the first of its kind. */
+  catchFish(fish: string, now = new Date()): 'first' | 'more' | null {
+    const shop = this.shop();
+    if (!shop.town || !FISH_IDS.includes(fish as FishId)) return null;
+    const { log, first } = recordCatch(readCatches(shop.town.fish), fish as FishId, localDay(now));
+    shop.town.fish = log;
+    this.data.shop = shop;
+    this.save();
+    return first ? 'first' : 'more';
   }
 
   /** A piece of Uncle Page's old map put in its place (plan-2.0.md J29). False, and nothing written, if it is in already. */
