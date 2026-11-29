@@ -25,6 +25,8 @@ const flowers = (id: Target, scene: CafeScene): string | undefined => {
   if (id === 'flowers') return strings.ui.flowers.label;
   // The book borrowed from the bookshop, on the shelf at home (plan-2.0.md J13).
   if (id === 'lentbook') return scene.lentBook?.title ? fill(strings.ui.books.home, { title: scene.lentBook.title }) : undefined;
+  // The bouquet from the flower shop, on the big table at home (plan-2.0.md J28).
+  if (id === 'bouquet') return scene.bouquet?.shown ? strings.ui.bouquet.label : undefined;
   const i = flowerCardIndex(id);
   return i !== null && scene.flowers?.titles[i] ? fill(strings.ui.flowers.wall, { title: scene.flowers.titles[i] }) : undefined;
 };

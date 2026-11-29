@@ -31,7 +31,7 @@ const cameWhen = (came: string, day: string): string => {
   return n <= 0 ? C.today : n === 1 ? C.yesterday : fill(C.ago, { n });
 };
 
-export function showTodayFlowers(at: { day: string; vases: Vase[]; sold: { who: GuestId; flower: FlowerId }[] }) {
+export function showTodayFlowers(at: { day: string; vases: Vase[]; sold: { who: GuestId; flower: FlowerId }[] }, arrange?: () => void) {
   const F = strings.ui.flowers;
   const rows = at.vases.map((v, slot) => {
     const b = v.bunch!;
@@ -51,5 +51,7 @@ export function showTodayFlowers(at: { day: string; vases: Vase[]; sold: { who: 
       el('p.flowers-intro', {}, F.intro),
       el('ul.flower-rows', {}, ...rows),
       el('h4.flowers-sold-title', {}, F.soldToday),
-      sold)));
+      sold,
+      // A bunch of your own to take home (plan-2.0.md J28).
+      ...(arrange ? [el('button.primary.bouquet-open', { type: 'button', onclick: arrange }, strings.ui.bouquet.button)] : []))));
 }

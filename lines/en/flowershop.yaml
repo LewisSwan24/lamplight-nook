@@ -234,3 +234,7 @@ shop_idle:
   - { id: fl_burr_09, speaker: fangjie, when: sky_rain, bubbles: ["On rainy days Burr comes early."] }
   - { id: fl_burr_10, speaker: fangjie, bubbles: ["Burr doesn't like being touched. Just look."] }
   - { id: fl_burr_11, speaker: fangjie, when: season_spring, bubbles: ["Spring. Burr should be back any day."] }
+  - { id: fl_bouquet_01, speaker: fangjie, when: bouquet_home, bubbles: ["Is the bunch at home holding up?"] }
+  - { id: fl_bouquet_02, speaker: fangjie, when: bouquet_home, bubbles: ["Change the water every other day."] }
+  - { id: fl_bouquet_03, speaker: fangjie, when: bouquet_home, bubbles: ["Trim the stems on a slant. They drink more."] }
+  - { id: fl_bouquet_04, speaker: fangjie, when: bouquet_home, bubbles: ["Keep the flowers out of the sun."] }

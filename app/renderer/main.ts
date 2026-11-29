@@ -34,6 +34,8 @@ import { type ObjectId, objectReaction } from './game/objects';
 import { shopThing, shopThingLine, THING_MOVES, type ShopThingId, type ShopThingStrings, type ThingShop } from './game/shopthings';
 import { showChronicle } from './ui/chronicle';
 import { showTodayFlowers } from './ui/flowers';
+import { showBouquetCard } from './ui/bouquet';
+import { arrangedToday, bouquetLook, onTable, pickable, readBouquet, type Bouquet } from '../shared/bouquet';
 import { bookName, pageOf, showCatalogue } from './ui/catalogue';
 import zhBookLoans from '../../lines/book-loans.yaml?raw';
 import enBookLoans from '../../lines/en/book-loans.yaml?raw';
@@ -97,7 +99,7 @@ const home = new CafeScene(homeScene());
 let scene: CafeScene = home;
 /** What the page hangs on a room (clicks, sounds, lines said): set on the home shop below, copied to a room gone into. */
 const ROOM_HOOKS = ['onGuestIn', 'onView', 'onBellClick', 'onActorClick', 'onSound', 'onSay', 'onStreet', 'onObjectClick', 'onYouClick',
-  'boardInUse', 'onBoardClick', 'onWorksClick', 'onCounterClick', 'onWallCard', 'onFlowers', 'onFlowerCard', 'onLentBook'] as const satisfies readonly (keyof CafeScene)[];
+  'boardInUse', 'onBoardClick', 'onWorksClick', 'onCounterClick', 'onWallCard', 'onFlowers', 'onFlowerCard', 'onLentBook', 'onBouquet'] as const satisfies readonly (keyof CafeScene)[];
 const street = new StreetScene();
 const game = new Phaser.Game({
   type: Phaser.AUTO,
@@ -325,7 +327,7 @@ function tendGarden(quiet: boolean) {
 // The keeper of a shop along the street (plan-1.6.md F5): a word as you walk in that fits the hour, the weather, the
 // season or the holiday, and now and then something while the shop is quiet. The home shop has its chatter instead.
 const shopTalk = new ShopTalk(Date.now());
-const momentNow = (): Moment => ({ period: scene.period, ...scene.outside(), birthdays: birthdayOn(new Date()) });
+const momentNow = (): Moment => ({ period: scene.period, ...scene.outside(), birthdays: birthdayOn(new Date()), bouquet: !!home.bouquet?.shown });
 async function sayLine(line: Line) {
   const at = stage;
   for (const text of line.bubbles) await at.answer(line.speaker, text);
@@ -354,6 +356,7 @@ async function syncFlowers(room: CafeScene) {
   flowerShop.sales = state.town?.flowers ?? [];
   flowerShop.cards = state.works.filter((w) => w.template === 'flowercard');
   flowerShop.synced = Date.now();
+  applyBouquet(state);
   const at = room.flowers;
   at?.setStand(shelfOn(flowerShop.day, flowerShop.sales), flowerShop.day);
   at?.setCards(flowerShop.cards.map((w) => w.title));
@@ -399,6 +402,8 @@ function applyBooks(state: ShopState) {
   const loan = onLoan(bookShop.loans);
   for (const [, r] of rooms) r.scene.bookcase?.setShelf(bookShop.cubbies.map((c) => c.books), loan?.book ?? null);
   home.lentBook?.set(loan ? { id: loan.book, title: bookName(loan.book).title } : null);
+  // Looked at as often as the book at home, so the bouquet wilts and goes with the days.
+  applyBouquet(state);
 }
 async function syncBooks() {
   applyBooks(await window.lamplight.shopState());
@@ -439,7 +444,35 @@ async function collectBook(quiet: boolean) {
   });
   bookShop.collecting = false;
 }
-home.onFlowers = () => showTodayFlowers({ day: flowerShop.day, vases: shelfOn(flowerShop.day, flowerShop.sales), sold: soldOn(flowerShop.day, flowerShop.sales) });
+/**
+ * A bunch of your own (plan-2.0.md J28): made up from today's stand on the flower card, one a day, and on the big table
+ * at home until every stem is over. Clicked there, someone at home says what is in it and how it is doing.
+ */
+const bouquetHeld: { b: Bouquet | undefined; day: string } = { b: undefined, day: '' };
+function applyBouquet(state: ShopState) {
+  bouquetHeld.b = readBouquet(state.town?.bouquet);
+  bouquetHeld.day = state.today;
+  home.bouquet?.set(onTable(bouquetHeld.b, state.today), state.today);
+}
+function openBouquet() {
+  const day = flowerShop.day;
+  showBouquetCard({ day, can: pickable(day, flowerShop.sales), today: arrangedToday(bouquetHeld.b, day) ? bouquetHeld.b! : null }, async (flowers, vase) => {
+    if (!(await window.lamplight.arrangeBouquet(flowers, vase))) return;
+    applyBouquet(await window.lamplight.shopState());
+    if (scene.room === 'flowershop' && scene.anchorOf('fangjie') !== null) void stage.answer('fangjie', strings.ui.bouquet.said);
+  });
+}
+home.onFlowers = () => showTodayFlowers({ day: flowerShop.day, vases: shelfOn(flowerShop.day, flowerShop.sales), sold: soldOn(flowerShop.day, flowerShop.sales) }, openBouquet);
+home.onBouquet = () => {
+  const b = home.bouquet?.shown;
+  if (!b) return;
+  const names = strings.ui.flowers.names as Record<string, string>;
+  // The names are labels ("Peonies"); in the middle of a sentence they are not, and every line starts with them.
+  const list = new Intl.ListFormat(locale(), { style: 'long', type: 'conjunction' }).format(b.stems.map((s) => names[s.flower].toLowerCase()));
+  const flowers = list.charAt(0).toUpperCase() + list.slice(1);
+  const who = STAFF.find((a) => scene.anchorOf(a) !== null) ?? 'adeng';
+  void stage.answer(who, fill(strings.ui.bouquet.home[bouquetLook(b, bouquetHeld.day)], { flowers }));
+};
 home.onFlowerCard = (i) => {
   const work = flowerShop.cards[i];
   if (work) void window.lamplight.openWork(work.id);
@@ -1575,7 +1608,7 @@ window.lamplight.envStatus().then(({ hasApiKey, hasClaude, debug }) => {
       look: () => ({ shelf: rooms.get('bookshop')?.scene.bookcase?.look() ?? null, home: home.lentBook?.title ?? null }),
       sync: () => syncBooks(),
     };
-    Object.assign(window, { lamplightDebug: { get scene() { return scene; }, street, tower, year, flowers, books, get stage() { return stage; }, rooms, ui, view, replay: startReplay, pretendRunning, welcome, chatter, get shopDays() { return shopDays; }, get memories() { return memories; }, lines: () => ruleBook(scene.room).lines } });
+    Object.assign(window, { lamplightDebug: { get scene() { return scene; }, street, tower, year, flowers, books, bouquet: { open: openBouquet, state: () => ({ held: bouquetHeld.b ?? null, table: home.bouquet?.state() ?? null }) }, get stage() { return stage; }, rooms, ui, view, replay: startReplay, pretendRunning, welcome, chatter, get shopDays() { return shopDays; }, get memories() { return memories; }, lines: () => ruleBook(scene.room).lines } });
   }
   const env = $('env');
   env.textContent = [

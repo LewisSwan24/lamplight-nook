@@ -2,6 +2,7 @@ import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameS
 import { basename, dirname, join } from 'node:path';
 import { grownBy, workIcon, type GrowthId, madeOf } from '../shared/growth';
 import { type BookId, withLoan, withReturn } from '../shared/books';
+import { arrange, arrangedToday, readBouquet } from '../shared/bouquet';
 import { withSale } from '../shared/flowers';
 import { holidayOn } from '../shared/holidays';
 import { localDay } from '../shared/localday';
@@ -326,6 +327,23 @@ export class MemoryStore {
     shop.town.loans = [...withLoan(shop.town.loans ?? [], book, localDay(now))];
     this.data.shop = shop;
     this.save();
+  }
+
+  /**
+   * A bouquet made up at the flower shop and taken home (plan-2.0.md J28): from what is on the stand today, one a day.
+   * False, and nothing written, when it cannot be made or today's is already made.
+   */
+  arrangeBouquet(flowers: readonly string[], vase: string, now = new Date()): boolean {
+    const shop = this.shop();
+    if (!shop.town) return false;
+    const day = localDay(now);
+    if (arrangedToday(readBouquet(shop.town.bouquet), day)) return false;
+    const made = arrange(day, shop.town.flowers ?? [], flowers, vase);
+    if (!made) return false;
+    shop.town.bouquet = made;
+    this.data.shop = shop;
+    this.save();
+    return true;
   }
 
   /** Uncle Page has taken the borrowed book back (plan-2.0.md J13). */
