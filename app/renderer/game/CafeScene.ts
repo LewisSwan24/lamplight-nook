@@ -123,7 +123,7 @@ import { GUEST_DOOR, GUEST_IDS, GUEST_SPEED, GUEST_SPOT, POST_SPOT } from './gue
 import { PASSER_FEET, WINDOW_PANES, passBy } from './passers';
 import { HOLIDAYS, SEASONS, type Holiday, type Season, type Sky, holidayOn, seasonOf, skyOn, withWeather } from './weather';
 import { MENU_BOARD, menuFrame } from '../../shared/menu';
-import { COUNTER_CARD, FlowerStand, cardSpot, flowerCardIndex, preloadFlowers } from './FlowerStand';
+import { COUNTER_CARD, FlowerStand, cardSpot, flowerCardIndex, orderSlipIndex, preloadFlowers, slipSpot } from './FlowerStand';
 import { BookCase, LentBook, lentSpot } from './BookCase';
 import { extraBoxes, GLOBE, WIGGLES } from './shopthings';
 import { HomeBouquet, preloadBouquet } from './HomeBouquet';
@@ -190,7 +190,7 @@ const BELL = ['...k...', '..ggg..', '.ghggg.', '.ghggs.', 'gggggss', 'bbbbbbb'];
 const BELL_COLORS: Record<string, number> = { k: 0x8a5a1c, g: 0xe2b04a, h: 0xfff0b0, s: 0xb07d2a, b: 0x5a3b28 };
 /** `backdoor` looks out at the garden; `shopdoor` (the same door, from the garden) comes back in; `dog` and `hens` live out there. */
 export type HintSpot = 'counter' | 'bell' | 'board';
-export type Target = ActorId | ObjectId | 'counter' | 'bell' | 'backdoor' | 'shopdoor' | 'dog' | 'hens' | 'beds' | 'works' | 'guest' | 'you' | 'cork' | 'pet' | `wall-${number}` | 'flowers' | `flowercard-${number}` | 'lentbook' | 'bouquet' | 'oldmap';
+export type Target = ActorId | ObjectId | 'counter' | 'bell' | 'backdoor' | 'shopdoor' | 'dog' | 'hens' | 'beds' | 'works' | 'guest' | 'you' | 'cork' | 'pet' | `wall-${number}` | 'flowers' | `flowercard-${number}` | `orderslip-${number}` | 'lentbook' | 'bouquet' | 'oldmap';
 
 type Guest = { id: GuestId; sprite: Phaser.GameObjects.Sprite; shadow: Phaser.GameObjects.Ellipse; tween?: Phaser.Tweens.Tween; speech?: string; hovered?: boolean };
 
@@ -267,6 +267,8 @@ export class CafeScene extends Phaser.Scene {
   onFlowers: () => void = () => {};
   /** One of the flower shop's finished flower cards on its wall was clicked, by its place, newest first. */
   onFlowerCard: (i: number) => void = () => {};
+  /** A festival order slip on the flower shop's wall was clicked (plan-2.0.md J38). */
+  onOrderSlip: (i: number) => void = () => {};
   /** The flower shop's stand, its counter card and its wall of cards; in the flower shop only. */
   flowers?: FlowerStand;
   /** The book borrowed from the bookshop, on top of the shelf at home, was clicked (plan-2.0.md J13). */
@@ -1105,6 +1107,8 @@ export class CafeScene extends Phaser.Scene {
     if (target === 'oldmap') return this.oldMap?.shown ? this.onOldMap() : undefined;
     const flowerCard = flowerCardIndex(target);
     if (flowerCard !== null) return this.onFlowerCard(flowerCard);
+    const slip = orderSlipIndex(target);
+    if (slip !== null) return this.onOrderSlip(slip);
     const card = wallIndex(target);
     if (card !== null) return this.onWallCard(card);
     const object = this.objects.find((b) => b.id === target);
@@ -1777,6 +1781,11 @@ export class CafeScene extends Phaser.Scene {
     const card = this.hovered ? wallIndex(this.hovered) : null;
     if (card !== null && this.wallCards[card]) zones.push({ key: `z-wall-${card}`, text: this.wallLabel(card), x: this.wallCards[card].x + WALL_CARD.w / 2, y: this.wallCards[card].y - 2, kind: 'zone' as const });
     if (this.hovered === 'flowers') zones.push({ key: 'z-flowers', text: strings.ui.flowers.label, x: COUNTER_CARD.x + COUNTER_CARD.w / 2, y: COUNTER_CARD.y - 2, kind: 'zone' as const });
+    const slip = this.hovered ? orderSlipIndex(this.hovered) : null;
+    if (slip !== null && this.flowers?.slips[slip]) {
+      const at = slipSpot(slip);
+      zones.push({ key: `z-orderslip-${slip}`, text: this.flowers.slips[slip], x: at.x + 3, y: at.y - 2, kind: 'zone' as const });
+    }
     const flowerCard = this.hovered ? flowerCardIndex(this.hovered) : null;
     if (flowerCard !== null && this.flowers?.titles[flowerCard]) {
       const at = cardSpot(flowerCard);

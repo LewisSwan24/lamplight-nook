@@ -250,6 +250,11 @@ body.debug #debug { display: block; }
 .bouquet-open { align-self: flex-start; margin-top: 12px; }
 /* Making up a bunch to take home (plan-2.0.md J28): one stem of each kind picked, a vase, and the bunch as it will stand. */
 .bouquet-card { display: flex; flex-direction: column; }
+/* The flower shop's festival orders (plan-2.0.md J38): the slips, then the flowers to make one up from. */
+.order-slip { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px dashed rgba(60, 40, 30, 0.2); }
+.order-made { opacity: 0.7; font-style: italic; }
+.order-flowers { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.order-buttons { display: flex; gap: 8px; justify-content: flex-end; }
 .bouquet-intro, .bouquet-note { font-size: 13px; opacity: 0.8; margin: 4px 0 8px; min-height: 1em; }
 .bouquet-heading { margin: 8px 0 4px; }
 .bouquet-flowers, .bouquet-vases { display: flex; flex-wrap: wrap; gap: 6px; }

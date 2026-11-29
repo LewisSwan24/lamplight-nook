@@ -19,7 +19,7 @@ export type AnchorId = 'door' | 'counter' | 'table' | 'board' | 'window' | 'shel
 
 export type ActorId = 'adeng' | 'xiaoju' | 'laoshi' | 'qingdai' | 'xiaodou' | 'aqian' | 'xiaozhe' | 'xiaoding' | 'guiyi' | 'axin' | 'fangjie' | 'jianbo' | 'cat';
 /**
- * Neighbours who drop in now and then: Auntie Gui from the bakery, Axin the postman, and those the work brings (game/guests.ts):
+ * Neighbours who drop in now and then: Auntie Olive from the bakery, Axin the postman, and those the work brings (game/guests.ts):
  * since plan-1.6.md F1 also Old Ma from the noodle bar (`cook`) and Lin who lives upstairs (`lodger`), and since F2 Fern
  * from the flower shop (`florist`) and Mrs Wu from the residents' committee (`organizer`); since plan-1.8.md H1 Lele, who
  * has exams coming (`pupil`), since H5 Auntie Qin, who keeps her household's accounts (`bookkeeper`), and since H2
@@ -268,10 +268,13 @@ export interface LamplightApi {
   arrangeBouquet(flowers: string[], vase: string): Promise<boolean>;
   placeMapPiece(piece: number): Promise<boolean>;
   catchFish(fish: string): Promise<'first' | 'more' | null>;
-  /** Auntie Gui's bag of crusts for the ducks (plan-2.0.md J35): today's, or null if given today already. */
+  /** Auntie Olive's bag of crusts for the ducks (plan-2.0.md J35): today's, or null if given today already. */
   takeCrusts(): Promise<{ day: string; left: number } | null>;
   /** A handful scattered on the river (J35): how many are left, or null if there were none. */
   scatterCrust(): Promise<number | null>;
+  /** A festival order made up, and one collected, at the flower shop (plan-2.0.md J38). False if it cannot be. */
+  makeOrder(who: string): Promise<boolean>;
+  takeOrder(who: string): Promise<boolean>;
   sendBouquet(flowers: string[], vase: string, to: string): Promise<boolean>;
   thankGift(to: string): Promise<boolean>;
   sellBook(who: string, book: string | null): Promise<boolean>;
@@ -643,6 +646,8 @@ export const IPC = {
   catchFish: 'shop:catch-fish',
   takeCrusts: 'shop:take-crusts',
   scatterCrust: 'shop:scatter-crust',
+  makeOrder: 'shop:make-order',
+  takeOrder: 'shop:take-order',
   sendBouquet: 'shop:send-bouquet',
   thankGift: 'shop:thank-gift',
   sellBook: 'shop:sell-book',

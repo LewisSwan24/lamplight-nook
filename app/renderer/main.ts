@@ -80,6 +80,8 @@ import { anglerOut, dayLine, DOCK_AT, riversideLine, SKY_LINE, type RiversideId,
 import { duckCount, waterOf } from './game/riverlife';
 import { backOn, boardLine, freshOn, type BoardStrings } from './game/boards';
 import { collectedOn, lastRound, ROUND_STOPS, roundAt, withCollected } from './game/bookround';
+import { dueOn, onWall, orderOf, ordersOn, readOrders, withMade, withTaken, type OrderRecord, type Stem } from '../shared/orders';
+import { showOrdersCard } from './ui/orders';
 import { crustsLeft, givenToday, HANDFULS, readCrusts, type Crusts } from '../shared/ducks';
 import { townMap, type MapInput } from './game/townmap';
 import { waitAt } from './game/TownStories';
@@ -116,7 +118,7 @@ const home = new CafeScene(homeScene());
 let scene: CafeScene = home;
 /** What the page hangs on a room (clicks, sounds, lines said): set on the home shop below, copied to a room gone into. */
 const ROOM_HOOKS = ['onGuestIn', 'onView', 'onBellClick', 'onActorClick', 'onSound', 'onSay', 'onStreet', 'onObjectClick', 'onYouClick',
-  'boardInUse', 'onBoardClick', 'onWorksClick', 'onCounterClick', 'onWallCard', 'onFlowers', 'onFlowerCard', 'onLentBook', 'onBouquet', 'onOldMap'] as const satisfies readonly (keyof CafeScene)[];
+  'boardInUse', 'onBoardClick', 'onWorksClick', 'onCounterClick', 'onWallCard', 'onFlowers', 'onFlowerCard', 'onOrderSlip', 'onLentBook', 'onBouquet', 'onOldMap'] as const satisfies readonly (keyof CafeScene)[];
 const street = new StreetScene();
 /** The boat ride up the river, over the street while it lasts (plan-2.0.md J30). */
 const ride = new RiverRide();
@@ -390,11 +392,62 @@ async function syncFlowers(room: CafeScene) {
   const at = room.flowers;
   at?.setStand(shelfOn(flowerShop.day, flowerShop.sales), flowerShop.day);
   at?.setCards(flowerShop.cards.map((w) => w.title));
+  orders.recs = readOrders(state.town?.orders);
+  showOrders(room);
+}
+/**
+ * The flower shop's festival orders (plan-2.0.md J38): on an eve the slips in a pile on the worktable, which opens
+ * them; on the festival's first day whoever's was made up comes in for it; then the slip is pinned on the wall.
+ */
+const orders: { recs: OrderRecord[] } = { recs: [] };
+const stemsText = (stems: Stem[]): string => {
+  const names = strings.ui.flowers.names as Record<string, string>;
+  const lower = locale().startsWith('en');
+  const each = stems.map((s) => fill(strings.ui.orders.stem, { flower: lower ? names[s.flower].toLowerCase() : names[s.flower], n: String(s.n) }));
+  return new Intl.ListFormat(locale(), { style: 'long', type: 'conjunction' }).format(each);
+};
+const madeOn = (day: string) => new Set(orders.recs.filter((r) => r.eve === day).map((r) => r.who as string));
+function showOrders(room: CafeScene = scene) {
+  const O = strings.ui.orders;
+  const day = flowerShop.day;
+  room.flowers?.setPile(ordersOn(day).some((o) => !madeOn(day).has(o.who)));
+  room.flowers?.setSlips(onWall(orders.recs).map((r) => fill(O.wall, { who: (strings.guests as Record<string, string>)[r.who], holiday: O.holidays[orderOf(r)!.holiday] })));
+}
+const ordersOpen = () => scene.room === 'flowershop' && ordersOn(flowerShop.day).length > 0;
+function openOrders() {
+  const day = flowerShop.day;
+  showOrdersCard({ day, orders: ordersOn(day), made: madeOn(day) }, stemsText, async (who) => {
+    if (!(await window.lamplight.makeOrder(who))) return false;
+    orders.recs = withMade(orders.recs, day, who as OrderRecord['who']) ?? orders.recs;
+    showOrders();
+    if (scene.anchorOf('fangjie') !== null) void stage.answer('fangjie', strings.ui.orders.wrapped);
+    return true;
+  });
+}
+home.onOrderSlip = (i) => {
+  const r = onWall(orders.recs)[i];
+  const order = r && orderOf(r);
+  if (order && scene.anchorOf('fangjie') !== null) void stage.answer('fangjie', fill(strings.ui.orders.read, { stems: stemsText(order.stems) }));
+};
+/** On the festival's first day, a neighbour whose order was made up comes in for it, before anyone buying. */
+function collectOrder(now: number): boolean {
+  const due = dueOn(orders.recs, flowerShop.day)[0];
+  const order = due && orderOf(due);
+  if (!due || !order) return false;
+  const O = strings.ui.orders;
+  flowerShop.lastBuyer = now;
+  void scene.guestVisit(due.who, [{ speaker: due.who, text: O.collect[order.holiday] }, { speaker: 'fangjie', text: O.handed }], async () => {
+    if (!(await window.lamplight.takeOrder(due.who))) return;
+    orders.recs = withTaken(orders.recs, flowerShop.day, due.who) ?? orders.recs;
+    showOrders();
+  });
+  return true;
 }
 async function tendFlowers(quiet: boolean) {
   const now = Date.now();
   if (now - flowerShop.synced > FLOWERS_SYNC_MS) await syncFlowers(scene);
   if (!quiet || scene.hasGuest() || now - flowerShop.cameAt < FIRST_BUYER_MS || now - flowerShop.lastBuyer < BUYER_EVERY_MS) return;
+  if (collectOrder(now)) return;
   const at = { day: flowerShop.day, hour: hourOf(scene.period, new Date().getHours()) };
   const buyer = nextBuyer(at, flowerShop.sales);
   if (!buyer) return dropInOnFern(at);
@@ -1182,6 +1235,8 @@ function clickShopThing(id: ObjectId, thing: ShopThingId) {
   else if (move === 'wiggle') scene.wiggle(id);
   // The reading table holds the old map while it is being put together (plan-2.0.md J29).
   if (thing === 'readingtable' && oldMapOpen()) return openOldMap();
+  // On an eve, Fern's worktable has the festival orders on it (plan-2.0.md J38).
+  if (thing === 'worktable' && ordersOpen()) return openOrders();
   const keeper = ROOM_CREW[room][0];
   if (scene.anchorOf(keeper) === null) return;
   const now = new Date();
@@ -1912,6 +1967,8 @@ window.lamplight.envStatus().then(({ hasApiKey, hasClaude, debug }) => {
       look: () => scene.flowers?.look(),
       buyerNow: () => { flowerShop.cameAt = 0; flowerShop.lastBuyer = 0; },
       state: () => ({ day: flowerShop.day, sales: flowerShop.sales, cards: flowerShop.cards.map((w) => w.title) }),
+      /** The festival orders (J38): the day's, those kept, and the stand's pile and wall. */
+      orders: () => ({ day: flowerShop.day, today: ordersOn(flowerShop.day), recs: orders.recs, look: rooms.get('flowershop')?.scene.flowers?.look() ?? null }),
       /** What is keeping a buyer out, if anything. */
       why: () => ({
         room: scene.room, view: scene.view, running, replaying, hidden: document.hidden, backdrop: !!document.querySelector('.backdrop'),

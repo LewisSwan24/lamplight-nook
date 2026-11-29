@@ -30,19 +30,34 @@ export const vaseSpot = (slot: number): { x: number; y: number } => ({ x: STAND.
 export const cardSpot = (i: number): { x: number; y: number } => ({ x: CARD_WALL.x + (i % PER_ROW) * CARD_WALL.w, y: CARD_WALL.y + Math.floor(i / PER_ROW) * (CARD_WALL.h + 1) });
 /** The picture for a vase on `day`: its bunch at its age, or only water once sold. */
 export const vaseFrame = (v: Vase, day: string): string => (!v.bunch || v.soldTo ? 'vase' : `${v.bunch.flower}-${stageOf(v.bunch, day)}`);
+/** Right of the side window, a row of the festival order slips collected (plan-2.0.md J38), newest first. */
+export const SLIP_WALL = { x: 228, y: 25, w: 7, h: 9 } as const;
+export const slipSpot = (i: number): { x: number; y: number } => ({ x: SLIP_WALL.x + i * SLIP_WALL.w, y: SLIP_WALL.y });
+/** The eve's slips in a pile on the worktable, its top left. */
+const PILE = { x: 150, y: 88 } as const;
+/** An order-slip target on the wall, by its place (`orderslip-<n>`). */
+export function orderSlipIndex(target: string): number | null {
+  const m = /^orderslip-(\d)$/.exec(target);
+  return m ? Number(m[1]) : null;
+}
 /** A flower-card target on the wall, by its place (`flowercard-<n>`). */
 export function flowerCardIndex(target: string): number | null {
   const m = /^flowercard-(\d)$/.exec(target);
   return m ? Number(m[1]) : null;
 }
 
-type Hooks = { activate: (target: 'flowers' | `flowercard-${number}`) => void; hover: (target: string | null) => void };
+type StandTarget = 'flowers' | `flowercard-${number}` | `orderslip-${number}`;
+type Hooks = { activate: (target: StandTarget) => void; hover: (target: string | null) => void };
 
 export class FlowerStand {
   private readonly vases: Phaser.GameObjects.Image[];
   private wall: { img: Phaser.GameObjects.Image; zone: Phaser.GameObjects.Zone }[] = [];
   /** The titles of the cards on the wall, newest first, for their labels. */
   titles: string[] = [];
+  /** The order slips on the wall (J38): each one's label, newest first; and the eve's pile on the worktable. */
+  slips: string[] = [];
+  private pinned: { img: Phaser.GameObjects.Image; zone: Phaser.GameObjects.Zone }[] = [];
+  private readonly pile: Phaser.GameObjects.Image;
 
   constructor(private scene: Phaser.Scene, private hooks: Hooks) {
     const sheet = scene.textures.get('flowers');
@@ -53,9 +68,10 @@ export class FlowerStand {
     });
     scene.add.image(COUNTER_CARD.x, COUNTER_CARD.y + COUNTER_CARD.h, 'flowers', 'card').setOrigin(0, 1).setDepth(96.5);
     this.zone(COUNTER_CARD.x, COUNTER_CARD.y, COUNTER_CARD.w, COUNTER_CARD.h, 'flowers', 96.6);
+    this.pile = scene.add.image(PILE.x, PILE.y, 'flowers', 'slips').setOrigin(0).setDepth(102.5).setVisible(false);
   }
 
-  private zone(x: number, y: number, w: number, h: number, target: 'flowers' | `flowercard-${number}`, depth: number) {
+  private zone(x: number, y: number, w: number, h: number, target: StandTarget, depth: number) {
     return this.scene.add.zone(x, y, w, h).setOrigin(0).setDepth(depth).setInteractive({ useHandCursor: true })
       .on('pointerdown', () => this.hooks.activate(target))
       .on('pointerover', () => this.hooks.hover(target))
@@ -83,13 +99,32 @@ export class FlowerStand {
     });
   }
 
-  /** The keyboard's and the labels' places: the card on the counter, then each card on the wall. */
-  targets(): { id: 'flowers' | `flowercard-${number}`; x: number; y: number; w: number; h: number }[] {
-    return [{ id: 'flowers' as const, ...COUNTER_CARD }, ...this.titles.map((_, i) => ({ id: `flowercard-${i}` as const, ...cardSpot(i), w: CARD_WALL.w - 1, h: CARD_WALL.h - 1 }))];
+  /** Pin the festival order slips collected on the wall, newest first, as many as fit (J38). */
+  setSlips(labels: string[]) {
+    for (const c of this.pinned) {
+      c.img.destroy();
+      c.zone.destroy();
+    }
+    this.slips = labels;
+    this.pinned = labels.map((_, i) => {
+      const at = slipSpot(i);
+      return { img: this.scene.add.image(at.x, at.y, 'flowers', 'slip').setOrigin(0).setDepth(0.6), zone: this.zone(at.x, at.y, SLIP_WALL.w - 1, SLIP_WALL.h - 1, `orderslip-${i}`, 0.65) };
+    });
+  }
+
+  /** The eve's orders in a pile on the worktable while any is still to be made up. */
+  setPile(on: boolean) {
+    this.pile.setVisible(on);
+  }
+
+  /** The keyboard's and the labels' places: the card on the counter, then each card on the wall, then each slip. */
+  targets(): { id: StandTarget; x: number; y: number; w: number; h: number }[] {
+    return [{ id: 'flowers' as const, ...COUNTER_CARD }, ...this.titles.map((_, i) => ({ id: `flowercard-${i}` as const, ...cardSpot(i), w: CARD_WALL.w - 1, h: CARD_WALL.h - 1 })),
+      ...this.slips.map((_, i) => ({ id: `orderslip-${i}` as const, ...slipSpot(i), w: SLIP_WALL.w - 1, h: SLIP_WALL.h - 1 }))];
   }
 
   /** What the stand shows, for the scenarios. */
-  look(): { vases: string[]; cards: number } {
-    return { vases: this.vases.map((v) => String(v.frame.name)), cards: this.wall.length };
+  look(): { vases: string[]; cards: number; slips: number; pile: boolean } {
+    return { vases: this.vases.map((v) => String(v.frame.name)), cards: this.wall.length, slips: this.pinned.length, pile: this.pile.visible };
   }
 }
