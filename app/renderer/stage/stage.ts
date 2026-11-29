@@ -475,7 +475,8 @@ export class Stage {
       // Whoever is listening turns to whoever is talking.
       for (const other of turns) if (other.speaker !== t.speaker) this.scene.lookAt(other.speaker, t.speaker);
       await new Promise((r) => setTimeout(r, 2000 + 150 * [...t.text].length));
-      this.scene.say(t.speaker, null);
+      // Only its own line: a click may have had them answer over it meanwhile (J34).
+      if (this.scene.isSaying(t.speaker, t.text)) this.scene.say(t.speaker, null);
       await new Promise((r) => setTimeout(r, 300));
     }
   }

@@ -1870,6 +1870,300 @@
           "autumn": "In autumn leaves fall on the books."
         }
       }
+    ,
+      "print": {
+        "shelf": {
+          "plain": [
+            "Paper goes by weight, three shelves.",
+            "That stack is the good paper. It's yours."
+          ],
+          "rain": "Rain gets in the paper. Cloth over the rack.",
+          "new_year": "New year cards need the red paper."
+        },
+        "table": {
+          "plain": [
+            "Keep the blade sharp, keep the edge clean.",
+            "Measure twice, cut once."
+          ],
+          "night": "No cutting at night. Hands get tired."
+        },
+        "corner": {
+          "plain": [
+            "Thread binding takes four holes.",
+            "The spine sits pressed overnight."
+          ],
+          "autumn": "Dry autumn air. The glue sets fast."
+        },
+        "window": {
+          "plain": [
+            "Good light here for reading proofs.",
+            "Umber's drying paintings next door."
+          ],
+          "rain": "Rain on the glass sounds like setting type.",
+          "fog": "Can't see across the street in this fog."
+        },
+        "clock": {
+          "plain": [
+            "{time}. Time to mix the ink.",
+            "{time}. The press needs a rest."
+          ],
+          "night": "{time}. Last sheet, then we close."
+        },
+        "door": {
+          "plain": [
+            "The doorbell's melted-down old type.",
+            "Wipe your hands. Mind the ink."
+          ],
+          "snow": "Old newspaper on the floor for the snow."
+        },
+        "plants": {
+          "plain": [
+            "This one doesn't mind the ink smell.",
+            "Paper dust on the leaves."
+          ],
+          "spring": "Spring. Time for a bigger pot."
+        },
+        "cup": {
+          "plain": [
+            "Tea's gone cold. Got busy.",
+            "An inky thumbprint on the cup."
+          ],
+          "winter": "Cold hands. Holding the cup first."
+        }
+      },
+      "studio": {
+        "shelf": {
+          "plain": [
+            "More empty frames than paintings.",
+            "These frames came from the flea market."
+          ],
+          "spring": "Spring paintings. Not enough frames."
+        },
+        "table": {
+          "plain": [
+            "Paints set out, a dish each.",
+            "The table's colours won't wash off."
+          ],
+          "summer": "Summer dries the paint. A drop of water."
+        },
+        "corner": {
+          "plain": [
+            "Up on the stool you see further out.",
+            "One leg's short. There's a book under it."
+          ],
+          "autumn": "Autumn. I sit here and paint the leaves."
+        },
+        "window": {
+          "plain": [
+            "The best light comes in this window.",
+            "The roofs opposite change colour daily."
+          ],
+          "rain": "Grey light in the rain. No bright colours.",
+          "snow": "Snow light is the whitest."
+        },
+        "clock": {
+          "plain": [
+            "{time}. The light's about to change.",
+            "{time}. Let this coat dry first."
+          ],
+          "night": "{time}. Dark now. More tomorrow."
+        },
+        "door": {
+          "plain": [
+            "The paint on the door came off my hands.",
+            "Mind the one by the door. Still wet."
+          ],
+          "halloween": "I painted a pumpkin on the door."
+        },
+        "plants": {
+          "plain": [
+            "I've painted this one a few times.",
+            "Leaf green is the hardest to mix."
+          ],
+          "winter": "It doesn't grow in winter. Holds still."
+        },
+        "cup": {
+          "plain": [
+            "Don't mix up the brush water and the tea.",
+            "Paint marks all over the cup."
+          ],
+          "night": "More tea when I paint at night."
+        }
+      },
+      "workshop": {
+        "shelf": {
+          "plain": [
+            "One screw size per drawer.",
+            "Old parts, taken off and kept."
+          ],
+          "rain": "Rain means rust. Drawers shut tight."
+        },
+        "table": {
+          "plain": [
+            "I built this table myself.",
+            "The marks are from measuring."
+          ],
+          "spring": "Spring wood's damp. A few days to dry."
+        },
+        "corner": {
+          "plain": [
+            "This computer's older than me.",
+            "It takes a cup of tea to start up."
+          ],
+          "night": "Its fan is loudest at night."
+        },
+        "window": {
+          "plain": [
+            "Sawdust blew out once. Neighbours said.",
+            "You can see the bakery's smoke."
+          ],
+          "fog": "Fog. Lights on to measure."
+        },
+        "clock": {
+          "plain": [
+            "{time}. I've fixed this clock three times.",
+            "{time}. Running low on nails."
+          ],
+          "night": "{time}. No sawing now. Neighbours sleep."
+        },
+        "door": {
+          "plain": [
+            "Oiled the hinges. No more squeak.",
+            "I fixed this door. It shuts tight."
+          ],
+          "snow": "Ice on the step. Mind how you go."
+        },
+        "plants": {
+          "plain": [
+            "The pot's an old crate, nailed up.",
+            "Sawdust on the soil keeps it damp."
+          ],
+          "summer": "Twice a day in summer."
+        },
+        "cup": {
+          "plain": [
+            "Dropped it once. Glued it back.",
+            "Sawdust in the tea. Don't mind it."
+          ],
+          "winter": "Winter. The tea sits by the stove."
+        }
+      },
+      "bakery": {
+        "shelf": {
+          "plain": [
+            "Loaves go up as they come out.",
+            "Top shelf is today's first batch."
+          ],
+          "mid_autumn": "Mid-autumn. The rack's all mooncakes."
+        },
+        "table": {
+          "plain": [
+            "Knead from the wrist.",
+            "Flour on the top so it won't stick."
+          ],
+          "winter": "Slow rising in winter. Knead longer."
+        },
+        "corner": {
+          "plain": [
+            "The mixer's older than I am.",
+            "Loud, but it never slacks off."
+          ],
+          "night": "Not at night. Too loud."
+        },
+        "window": {
+          "plain": [
+            "Open the window, the street smells of bread.",
+            "Tomorrow's starter on the sill."
+          ],
+          "rain": "Rainy days, the dough rises well."
+        },
+        "clock": {
+          "plain": [
+            "{time}. Next batch is nearly done.",
+            "{time}. Time to check the oven."
+          ],
+          "night": "{time}. Tomorrow's dough goes in tonight."
+        },
+        "door": {
+          "plain": [
+            "Today's bread is on the sign outside.",
+            "Smell as you come in. Guess the bake."
+          ],
+          "christmas": "A wreath made of bread for Christmas."
+        },
+        "plants": {
+          "plain": [
+            "Rosemary. It goes in the bread.",
+            "Pinch two leaves. Smell that."
+          ],
+          "spring": "Spring. The herbs are back."
+        },
+        "cup": {
+          "plain": [
+            "Warm milk in this one.",
+            "Flour on the rim. Never comes off."
+          ],
+          "winter": "Ginger tea in winter. Warms you."
+        }
+      },
+      "post": {
+        "shelf": {
+          "plain": [
+            "Parcels go by street name.",
+            "This one's waited three days."
+          ],
+          "christmas": "Before Christmas they stack to the top."
+        },
+        "table": {
+          "plain": [
+            "Twice round with string, then a knot.",
+            "Press the flap down flat."
+          ],
+          "new_year": "New year. Packing every day."
+        },
+        "corner": {
+          "plain": [
+            "The postbox is emptied twice a day.",
+            "Peek inside. Any letters?"
+          ],
+          "rain": "Lid over the slot in the rain."
+        },
+        "window": {
+          "plain": [
+            "You can read every door number from here.",
+            "Stamp's sunning on the sill."
+          ],
+          "snow": "Snow. I check the road before my round."
+        },
+        "clock": {
+          "plain": [
+            "{time}. Next post's nearly in.",
+            "{time}. Time to close the bags."
+          ],
+          "night": "{time}. All delivered."
+        },
+        "door": {
+          "plain": [
+            "The box by the door is for posting.",
+            "Bell rings, someone's posting a letter."
+          ],
+          "lantern": "A lantern by the door for the festival."
+        },
+        "plants": {
+          "plain": [
+            "Sent to the wrong address. Nobody came.",
+            "I water it with the stamp sponge."
+          ],
+          "autumn": "Autumn leaves land on the letters."
+        },
+        "cup": {
+          "plain": [
+            "A letter under the cup.",
+            "Back from the round. Tea first."
+          ],
+          "summer": "Cold tea in summer."
+        }
+      }
     },
     "bouquet": {
       "button": "Make up a bunch to take home",
@@ -2821,6 +3115,14 @@
         "corner": "the binding table"
       },
       "ui": {
+        "objects": {
+          "names": {
+            "shelf": "Paper rack",
+            "table": "Cutting table",
+            "workbench": "Binding table",
+            "cup": "Teacup"
+          }
+        },
         "access": {
           "hotspotCounter": "Composing desk: hand in a commission"
         }
@@ -2835,6 +3137,14 @@
         "corner": "the stool by the window"
       },
       "ui": {
+        "objects": {
+          "names": {
+            "shelf": "Frame rack",
+            "table": "Low table",
+            "workbench": "Stool by the window",
+            "cup": "Teacup"
+          }
+        },
         "access": {
           "hotspotCounter": "Long table: hand in a commission"
         }
@@ -2849,6 +3159,14 @@
         "corner": "the old computer"
       },
       "ui": {
+        "objects": {
+          "names": {
+            "shelf": "Parts cabinet",
+            "table": "Big table",
+            "workbench": "Old computer",
+            "cup": "Teacup"
+          }
+        },
         "access": {
           "hotspotCounter": "Workbench: hand in a commission"
         }
@@ -2863,6 +3181,14 @@
         "corner": "the dough mixer"
       },
       "ui": {
+        "objects": {
+          "names": {
+            "shelf": "Bread rack",
+            "table": "Kneading table",
+            "workbench": "Dough mixer",
+            "cup": "Teacup"
+          }
+        },
         "access": {
           "hotspotCounter": "Bread counter: hand in a commission"
         }
@@ -2877,6 +3203,14 @@
         "corner": "the postbox"
       },
       "ui": {
+        "objects": {
+          "names": {
+            "shelf": "Parcel shelf",
+            "table": "Packing table",
+            "workbench": "Postbox",
+            "cup": "Teacup"
+          }
+        },
         "access": {
           "hotspotCounter": "Post office counter: hand in a commission"
         }

@@ -119,6 +119,9 @@
   word with Uncle Page and buys a book to their taste. Its place on the shelf stays empty for three days, and the
   catalogue says who bought it. When there is nothing on the shelf for them, they just browse. Once the flower shop
   has sold its flowers for the day, an old neighbour may still drop in for a chat with Fern.
+- The things in the five shops of the first street answer a click. The shelf, the big table, the thing in the corner,
+  the windows, the clock, the door, the plants and the cup each have their keeper's words, with one for the day first,
+  and each is called by its own shop's name. A keeper's idle chatter no longer talks over what they just said to you.
 
 ## 1.9.0 (2026-11-27)
 
