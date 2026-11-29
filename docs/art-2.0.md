@@ -57,3 +57,5 @@
 | `oldmap.json` | J29 整张地图和墙上画框在 `oldmap.png` 里的位置，游戏和测试都照这个读 | 手画，跟 `oldmap.png` 一起算出来 | `scripts/art/oldmap.py` |
 | `ride.png` | J30 坐船时看见的对岸，一长条：石头河堤上是两条街各家的后墙，从柳树、咖啡馆一直到书店、码头和芦苇。傍晚的窗灯单独一层。还有老人划船的两帧和近岸的芦苇 | 手画 | `scripts/art/ride.py` |
 | `ride.json` | J30 每帧在 `ride.png` 里的位置，还有每间店后墙在对岸的哪一段，老人说话照这个算 | 手画，跟 `ride.png` 一起算出来 | `scripts/art/ride.py` |
+| `fish.png` | J31 码头上钓得到的八种鱼，侧着身子头朝左：鲫鱼、白条、鲤鱼、泥鳅、鲶鱼、鲈鱼、鳜鱼和金鲤。还有红白浮漂浮着、点一下、沉下去三个样子 | 手画 | `scripts/art/fish.py` |
+| `fish.json` | J31 每条鱼和浮漂在 `fish.png` 里的位置，游戏和测试都照这个读 | 手画，跟 `fish.png` 一起算出来 | `scripts/art/fish.py` |

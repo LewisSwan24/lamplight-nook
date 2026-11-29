@@ -7790,6 +7790,98 @@ const SCENARIOS = {
   },
 
   /**
+   * Fishing with the old angler (plan-2.0.md J31). At dawn in summer, the angler's card has "sit and fish": pulled at the
+   * nibble it is too soon; pulled while the float is under, a crucian, the first, written down; another, not the first;
+   * left too long, it gets away; the space bar pulls too.
+   */
+  async fishing(lang, out) {
+    const L = locale(lang);
+    const F = L.ui.fishing;
+    const town = JSON.parse(readFileSync(join(ROOT, 'assets/sprites/town.json'), 'utf8'));
+    const home = freshHome({ 'settings.json': onboarded(lang) });
+    const shop = await launch({ lang, home, speed: SPEED });
+    const { page } = shop;
+    const state = () => page.evaluate(() => window.lamplightDebug.fishing.state());
+    const until = async (phase, ms = 9000) => {
+      for (const end = Date.now() + ms; Date.now() < end && (await state())?.phase !== phase; await sleep(100));
+      check((await state())?.phase === phase, `never got to ${phase}: ${JSON.stringify(await state())}`);
+    };
+    const kept = () => JSON.parse(readFileSync(join(home.data, 'memory.json'), 'utf8')).shop.town.fish;
+    const card = page.locator('.fishing-card');
+    const name = (id) => (lang === 'en' ? F.fish[id].name.toLowerCase() : F.fish[id].name);
+    try {
+      await holdYear(page);
+      await sleep(2500);
+      await page.evaluate(() => {
+        const scene = window.lamplightDebug.scene;
+        scene.setSeason('summer');
+        scene.setWeather('clear', null, false);
+        scene.setPeriod('dawn', true);
+      });
+      await sleep(900);
+      await page.locator(`.toolbar button.tool-btn[aria-label="${L.ui.toolbar.street}"]`).click();
+      await sleep(800);
+      await page.evaluate((x) => { window.lamplightDebug.street.cameras.main.scrollX = x; }, town.width + 784 - 320);
+      await sleep(600);
+      check(await page.evaluate(() => window.lamplightDebug.street.touchThing('angler')), 'no angler to click');
+      await page.locator('.ride-offer').waitFor({ timeout: 5000 });
+
+      // A nibble first: pulled then, it is too soon.
+      await page.evaluate(() => window.lamplightDebug.fishing.roll(0.9));
+      await page.locator('.fish-sit').click();
+      await card.waitFor({ timeout: 5000 });
+      check((await card.locator('.fishing-say').innerText()).includes(F.wait), 'no word to wait');
+      await until('nibble');
+      check((await card.locator('.fishing-say').innerText()).includes(F.nibble) && await card.locator('.fishing-float').getAttribute('data-frame') === 'float-nibble', 'the float did not twitch');
+      await shop.shot(join(out, 'fishing-nibble.png'));
+      await card.locator('.fishing-pull').click();
+      check((await state()).phase === 'early' && (await card.locator('.fishing-say').innerText()).includes(F.early), `not too soon: ${JSON.stringify(await state())}`);
+
+      // Pulled while the float is under: a crucian, the first, written down.
+      await page.evaluate(() => window.lamplightDebug.fishing.roll(0.1, 0));
+      await card.locator('.fishing-again').click();
+      await until('bite');
+      check(await card.locator('.fishing-float').getAttribute('data-frame') === 'float-bite', 'the float is not under');
+      await shop.shot(join(out, 'fishing-bite.png'));
+      await card.locator('.fishing-pull').click();
+      await until('caught', 3000);
+      let s = await state();
+      let said = await card.locator('.fishing-say').innerText();
+      check(s.fish === 'crucian' && s.first && said.includes(F.caught.replace('{fish}', name('crucian'))) && said.includes(F.first), `the first catch: ${JSON.stringify(s)} ${said}`);
+      check((await card.locator('.fishing-about').innerText()).includes(F.fish.crucian.about) && await card.locator('.fishing-fish').getAttribute('data-frame') === 'fish-crucian' && await card.locator('.fishing-float').isHidden(), 'the crucian is not shown, or the float still is');
+      check(kept()?.length === 1 && kept()[0].id === 'crucian' && kept()[0].n === 1 && /^\d{4}-\d{2}-\d{2}$/.test(kept()[0].date), `not written down: ${JSON.stringify(kept())}`);
+      await shop.shot(join(out, 'fishing-caught.png'));
+
+      // Another of the same: not the first.
+      await page.evaluate(() => window.lamplightDebug.fishing.roll(0.1, 0));
+      await card.locator('.fishing-again').click();
+      await until('bite');
+      await card.locator('.fishing-pull').click();
+      await until('caught', 3000);
+      s = await state();
+      said = await card.locator('.fishing-say').innerText();
+      check(s.fish === 'crucian' && !s.first && !said.includes(F.first) && kept()[0].n === 2, `the second: ${JSON.stringify(s)} ${JSON.stringify(kept())}`);
+
+      // Left too long, it gets away.
+      await page.evaluate(() => window.lamplightDebug.fishing.roll(0.1));
+      await card.locator('.fishing-again').click();
+      await until('late', 8000);
+      check((await card.locator('.fishing-say').innerText()).includes(F.late), 'it did not get away');
+
+      // The space bar pulls: the last kind that bites at dawn in summer, a loach.
+      await page.evaluate(() => window.lamplightDebug.fishing.roll(0.1, 0.99));
+      await card.locator('.fishing-again').click();
+      await until('bite');
+      await page.keyboard.press('Space');
+      await until('caught', 3000);
+      s = await state();
+      check(s.fish === 'loach' && s.first && kept().length === 2, `the space bar: ${JSON.stringify(s)}`);
+      await card.locator('.fishing-done').click();
+      check(await card.count() === 0, 'the card stayed open');
+    } finally { await shop.close(); }
+  },
+
+  /**
    * The town map (plan-2.0.md J16): opened from the toolbar in the cafe, it has both streets with every shop on them, the
    * cafe marked as where you are and its people in it. A shop's name takes the view out and along the street to that
    * shop's door, over the bridge to the bookshop and back again; the M key opens it as well. At dawn the angler is on
@@ -8198,7 +8290,7 @@ const SCENARIOS = {
   async chronicle(lang, out) {
     const L = locale(lang);
     const C = L.ui.chronicle;
-    const PARTS = ['year', 'stories', 'staff', 'grown', 'holidays', 'postcards'];
+    const PARTS = ['year', 'stories', 'staff', 'grown', 'holidays', 'postcards', 'fish'];
     const yaml = (name) => parseYaml(readFileSync(join(ROOT, 'lines', ...(lang === 'en' ? ['en'] : []), name), 'utf8'));
     const year = yaml('year.yaml');
     const stories = yaml('stories.yaml');
@@ -8208,6 +8300,7 @@ const SCENARIOS = {
     const growth = Object.keys(L.growth);
     const street = Object.keys(C.street);
     const holidays = Object.keys(C.holidays);
+    const fish = Object.keys(L.ui.fishing.fish);
     const friends = Array.from({ length: 8 }, (_, i) => ({ name: `Friend ${i + 1}`, home: i % 2 ? 'cafe' : 'study', date: i === 0 ? null : day(i), key: `k${i}` }));
     const full = {
       'settings.json': onboarded(lang),
@@ -8218,6 +8311,7 @@ const SCENARIOS = {
           town: {
             shops: {}, street: street.map((id, i) => ({ id, date: day(i) })), stories: told(stories), staff: told(staff),
             year: year.map((_, i) => ({ day: day(i), done: 1 + i * 10 })), holidays: holidays.map((id, i) => ({ id, date: day(i) })),
+            fish: fish.map((id, i) => ({ id, date: day(i), n: i + 1 })),
           },
         },
       }),
@@ -8228,7 +8322,7 @@ const SCENARIOS = {
       'memory.json': JSON.stringify({ commissions: [], stuckNotes: [], greeted: 'c1', shop: { done: 0, told: ['town-move'], grown: [], met: [], town: { shops: {}, street: [], stories: {} } } }),
     };
     const count = (book) => Object.values(book).reduce((n, c) => n + c.length, 0);
-    const SIZE = { year: year.length, stories: count(stories), staff: count(staff), grown: growth.length + street.length, holidays: holidays.length };
+    const SIZE = { year: year.length, stories: count(stories), staff: count(staff), grown: growth.length + street.length, holidays: holidays.length, fish: fish.length };
 
     for (const [kind, seed, clock] of [['full', full, '2027-12-20T10:00'], ['fresh', fresh, '2027-02-20T10:00']]) {
       const home = freshHome(seed);
@@ -8263,7 +8357,8 @@ const SCENARIOS = {
               const text = await at.innerText();
               check(friends.every((f) => text.includes(f.name)) && text.includes(C.undated), `full: the postcards page is missing a card: ${text}`);
             }
-            if (['grown', 'postcards'].includes(part)) await shop.shot(join(out, `chronicle-full-${part}.png`));
+            if (part === 'fish') check((await at.innerText()).includes(C.fishCount.replace('{n}', String(fish.length))), `full: no count on the fish page: ${await at.innerText()}`);
+            if (['grown', 'postcards', 'fish'].includes(part)) await shop.shot(join(out, `chronicle-full-${part}.png`));
           } else {
             // A new shop: blanks everywhere, each page with its line on how things come and no names given away. The
             // Lantern Festival, the day the shop opened, is the one thing written down.
@@ -8279,8 +8374,7 @@ const SCENARIOS = {
           const kept = JSON.parse(readFileSync(join(home.data, 'memory.json'), 'utf8')).shop.town.holidays;
           check(JSON.stringify(kept) === JSON.stringify([{ id: 'lantern', date: '2027-02-20' }]), `fresh: the festival kept is ${JSON.stringify(kept)}`);
           // What has not grown gives nothing away.
-          await book.locator('.chronicle-prev').click();
-          await book.locator('.chronicle-prev').click();
+          for (let i = 0; i < 3; i++) await book.locator('.chronicle-prev').click();
           const grown = await page.locator('.chronicle-card').innerText();
           check(street.every((id) => !grown.includes(C.street[id])), `fresh: the grown page names what has not grown: ${grown}`);
         }

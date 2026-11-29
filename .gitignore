@@ -39,6 +39,7 @@ assets/sprites/*.png
 !assets/sprites/bouquet.png
 !assets/sprites/oldmap.png
 !assets/sprites/ride.png
+!assets/sprites/fish.png
 !assets/sprites/flowers.png
 !assets/sprites/season-*.png
 !assets/sprites/tale-*.png

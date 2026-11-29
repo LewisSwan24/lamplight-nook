@@ -6,7 +6,7 @@ import { closeButton, closePanel, replaceOpen } from './panels';
  * The boat ride (plan-2.0.md J30): the old angler's offer on the dock, and what he says on the way, under the picture
  * with a way back to shore.
  */
-export function showRideOffer(go: () => void) {
+export function showRideOffer(go: () => void, fish: () => void) {
   const R = strings.ui.ride;
   replaceOpen(el('div.card.paper.ride-offer', {},
     closeButton(),
@@ -14,6 +14,8 @@ export function showRideOffer(go: () => void) {
     el('p.ride-say', {}, R.offer),
     el('div.ride-buttons', {},
       el('button.primary.ride-go', { type: 'button', onclick: () => { closePanel(); go(); } }, R.go),
+      // Or sit on the dock with him and fish a while (plan-2.0.md J31).
+      el('button.fish-sit', { type: 'button', onclick: fish }, strings.ui.fishing.sit),
       el('button.ride-no', { type: 'button', onclick: () => closePanel() }, R.no))));
 }
 

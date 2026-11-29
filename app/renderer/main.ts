@@ -37,6 +37,7 @@ import { showTodayFlowers } from './ui/flowers';
 import { showBouquetCard } from './ui/bouquet';
 import { showOldMapPuzzle, showOldTown } from './ui/oldmap';
 import { rideStrip, showRideOffer } from './ui/ride';
+import { showFishing, type FishingState } from './ui/fishing';
 import { RiverRide } from './game/RiverRide';
 import { rideLine, rideOpening, type RideStop } from './game/ride';
 import { mapDone, mapMoment, piecesEarned, readOldMap, type OldMap } from '../shared/oldmap';
@@ -110,6 +111,8 @@ const street = new StreetScene();
 const ride = new RiverRide();
 /** The ride's controls, set once the street is wired, for the acceptance scenarios. */
 const rideDebug = { start: () => {}, end: () => {}, state: (): unknown => null };
+/** The fishing card's state while one is open, and the rolls it is to use next, for the acceptance scenarios (J31). */
+const fishingDebug: { state: (() => FishingState) | null; rolls: number[] } = { state: null, rolls: [] };
 const game = new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'game',
@@ -1422,7 +1425,16 @@ async function openShop() {
     thingTurns.set(id, { day: key, turn });
     say(riversideLine(id, { ...day, turn }, strings.ui.riverside as unknown as RiversideStrings));
     // At dawn and dusk the old angler will row you up the river (plan-2.0.md J30).
-    if (id === 'angler' && day.angler) showRideOffer(startRide);
+    if (id === 'angler' && day.angler) showRideOffer(startRide, sitAndFish);
+  };
+  /** Sitting on the dock with the old angler (plan-2.0.md J31): his season, the hour and the festival decide the fish. */
+  const sitAndFish = () => {
+    const out = scene.outside();
+    const card = showFishing({ season: out.season, period: scene.period, holiday: out.holiday, calm: scene.reducedMotion }, {
+      roll: () => fishingDebug.rolls.shift() ?? Math.random(),
+      keep: (fish) => window.lamplight.catchFish(fish),
+    });
+    fishingDebug.state = card.state;
   };
   /**
    * The boat ride (plan-2.0.md J30): its scene over the street, the street's clicks and keys held off, and his words in a
@@ -1688,7 +1700,7 @@ window.lamplight.envStatus().then(({ hasApiKey, hasClaude, debug }) => {
       look: () => ({ shelf: rooms.get('bookshop')?.scene.bookcase?.look() ?? null, home: home.lentBook?.title ?? null }),
       sync: () => syncBooks(),
     };
-    Object.assign(window, { lamplightDebug: { get scene() { return scene; }, street, tower, year, flowers, books, bouquet: { open: openBouquet, state: () => ({ held: bouquetHeld.b ?? null, table: home.bouquet?.state() ?? null }) }, oldmap: { state: () => ({ ...oldMap, wall: rooms.get('bookshop')?.scene.oldMap?.shown ?? null }), open: openOldMap }, ride: { start: () => rideDebug.start(), end: () => rideDebug.end(), jump: (p: number) => ride.jump(p), state: () => rideDebug.state() }, get stage() { return stage; }, rooms, ui, view, replay: startReplay, pretendRunning, welcome, chatter, get shopDays() { return shopDays; }, get memories() { return memories; }, lines: () => ruleBook(scene.room).lines } });
+    Object.assign(window, { lamplightDebug: { get scene() { return scene; }, street, tower, year, flowers, books, bouquet: { open: openBouquet, state: () => ({ held: bouquetHeld.b ?? null, table: home.bouquet?.state() ?? null }) }, oldmap: { state: () => ({ ...oldMap, wall: rooms.get('bookshop')?.scene.oldMap?.shown ?? null }), open: openOldMap }, ride: { start: () => rideDebug.start(), end: () => rideDebug.end(), jump: (p: number) => ride.jump(p), state: () => rideDebug.state() }, fishing: { state: () => (document.querySelector('.fishing-card') ? fishingDebug.state?.() ?? null : null), roll: (...r: number[]) => { fishingDebug.rolls.push(...r); } }, get stage() { return stage; }, rooms, ui, view, replay: startReplay, pretendRunning, welcome, chatter, get shopDays() { return shopDays; }, get memories() { return memories; }, lines: () => ruleBook(scene.room).lines } });
   }
   const env = $('env');
   env.textContent = [

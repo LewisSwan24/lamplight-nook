@@ -286,6 +286,18 @@ body.debug #debug { display: block; }
 .ride-strip .ride-line { font-family: var(--hand); font-size: 19px; flex: 1; min-height: 1.3em; }
 .ride-strip .ride-off { flex: none; }
 body.riding .toolbar, body.riding .street-note { visibility: hidden; }
+/* Fishing with the old angler (plan-2.0.md J31): the water with the float in it, then the fish. */
+.fishing-card { display: flex; flex-direction: column; max-width: 24em; }
+.fishing-water { position: relative; height: 96px; margin: 6px 0; border-radius: 4px; display: flex; align-items: center; justify-content: center; background: linear-gradient(#7fa8c4, #4f7a98); }
+.fishing-water[data-period='dusk'] { background: linear-gradient(#a8889a, #3e5677); }
+.fishing-water:not(.calm) .fishing-float[data-frame='float-idle'] { animation: fishing-bob 1.6s ease-in-out infinite; }
+@keyframes fishing-bob { 50% { transform: translateY(2px); } }
+.fishing-float, .fishing-fish { display: inline-block; }
+.fishing-float[hidden], .fishing-fish[hidden] { display: none; }
+.fishing-say { font-family: var(--hand); font-size: 19px; margin: 4px 0 2px; min-height: 1.3em; }
+.fishing-about { font-size: 13px; opacity: 0.8; margin: 0 0 8px; min-height: 1em; }
+.fishing-buttons { display: flex; gap: 8px; }
+.chronicle-fishcount { font-size: 12px; opacity: 0.7; margin-left: auto; margin-right: 8px; }
 /* The bookshop's catalogue (plan-2.0.md J13): a page to each cubby of the bookcase. */
 .catalogue-card { display: flex; flex-direction: column; }
 .catalogue-intro, .catalogue-empty, .catalogue-from, .catalogue-busy { font-size: 13px; opacity: 0.8; margin: 4px 0 8px; }
