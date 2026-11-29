@@ -95,6 +95,10 @@
   saucer waits. The bookshop has an old tortoise, Folio, who walks a stretch of floor by day with long rests, tucks into
   its shell at night and sleeps the winter in a box of straw. Click Burr and it curls into a ball; click Folio and it
   pulls its head in, then peeks out. Fern and Uncle Page bring them up now and then.
+- **A bunch of your own.** Under today's flowers on the flower shop counter there is now "Make up a bunch to take
+  home": one stem each of up to three kinds from the stand, in a glass vase, a clay jug or a little blue pot, one bunch
+  a day. Fern wraps it and it stands on the big table at home. Each stem goes over on its own days, and once they all
+  have, it is gone. Click it and whoever is at home says what is in it; Fern asks after it now and then.
 
 ## 1.9.0 (2026-11-27)
 

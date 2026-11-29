@@ -1867,6 +1867,29 @@
         }
       }
     },
+    "bouquet": {
+      "button": "Make up a bunch to take home",
+      "title": "Make up a bunch",
+      "intro": "One stem each of today's flowers, three kinds at most.",
+      "pick": "Flowers",
+      "vase": "Vase",
+      "vases": {
+        "glass": "Glass vase",
+        "jug": "Clay jug",
+        "pot": "Little blue pot"
+      },
+      "take": "Take it home",
+      "already": "Today's is made. Here it is.",
+      "none": "Nothing left on the stand to make one from today.",
+      "full": "Three kinds at most.",
+      "said": "Wrapped. Hold it steady on the way.",
+      "label": "Flowers on the table",
+      "home": {
+        "fresh": "{flowers}, just right.",
+        "fading": "{flowers}. Some are going over.",
+        "wilted": "{flowers}. All gone over."
+      }
+    },
     "town": {
       "moving": "The shop is moving onto the street. Click to skip.",
       "moved": "All moved in, {name}. Everything is where it was.",

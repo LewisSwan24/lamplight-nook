@@ -1,0 +1,250 @@
+{
+ "frames": {
+  "sprig-rose-open": [
+   0,
+   0,
+   7,
+   14
+  ],
+  "sprig-rose-wilting": [
+   7,
+   0,
+   7,
+   14
+  ],
+  "sprig-carnation-open": [
+   14,
+   0,
+   7,
+   14
+  ],
+  "sprig-carnation-wilting": [
+   21,
+   0,
+   7,
+   14
+  ],
+  "sprig-babysbreath-open": [
+   28,
+   0,
+   7,
+   14
+  ],
+  "sprig-babysbreath-wilting": [
+   35,
+   0,
+   7,
+   14
+  ],
+  "sprig-tulip-open": [
+   42,
+   0,
+   7,
+   14
+  ],
+  "sprig-tulip-wilting": [
+   49,
+   0,
+   7,
+   14
+  ],
+  "sprig-peony-open": [
+   56,
+   0,
+   7,
+   14
+  ],
+  "sprig-peony-wilting": [
+   63,
+   0,
+   7,
+   14
+  ],
+  "sprig-freesia-open": [
+   70,
+   0,
+   7,
+   14
+  ],
+  "sprig-freesia-wilting": [
+   77,
+   0,
+   7,
+   14
+  ],
+  "sprig-cherry-open": [
+   84,
+   0,
+   7,
+   14
+  ],
+  "sprig-cherry-wilting": [
+   91,
+   0,
+   7,
+   14
+  ],
+  "sprig-sunflower-open": [
+   98,
+   0,
+   7,
+   14
+  ],
+  "sprig-sunflower-wilting": [
+   105,
+   0,
+   7,
+   14
+  ],
+  "sprig-lily-open": [
+   112,
+   0,
+   7,
+   14
+  ],
+  "sprig-lily-wilting": [
+   119,
+   0,
+   7,
+   14
+  ],
+  "sprig-hydrangea-open": [
+   126,
+   0,
+   7,
+   14
+  ],
+  "sprig-hydrangea-wilting": [
+   133,
+   0,
+   7,
+   14
+  ],
+  "sprig-lotus-open": [
+   140,
+   0,
+   7,
+   14
+  ],
+  "sprig-lotus-wilting": [
+   147,
+   0,
+   7,
+   14
+  ],
+  "sprig-chrysanthemum-open": [
+   154,
+   0,
+   7,
+   14
+  ],
+  "sprig-chrysanthemum-wilting": [
+   161,
+   0,
+   7,
+   14
+  ],
+  "sprig-cosmos-open": [
+   168,
+   0,
+   7,
+   14
+  ],
+  "sprig-cosmos-wilting": [
+   175,
+   0,
+   7,
+   14
+  ],
+  "sprig-dahlia-open": [
+   182,
+   0,
+   7,
+   14
+  ],
+  "sprig-dahlia-wilting": [
+   189,
+   0,
+   7,
+   14
+  ],
+  "sprig-osmanthus-open": [
+   196,
+   0,
+   7,
+   14
+  ],
+  "sprig-osmanthus-wilting": [
+   203,
+   0,
+   7,
+   14
+  ],
+  "sprig-plum-open": [
+   210,
+   0,
+   7,
+   14
+  ],
+  "sprig-plum-wilting": [
+   217,
+   0,
+   7,
+   14
+  ],
+  "sprig-narcissus-open": [
+   224,
+   0,
+   7,
+   14
+  ],
+  "sprig-narcissus-wilting": [
+   231,
+   0,
+   7,
+   14
+  ],
+  "sprig-camellia-open": [
+   238,
+   0,
+   7,
+   14
+  ],
+  "sprig-camellia-wilting": [
+   245,
+   0,
+   7,
+   14
+  ],
+  "sprig-wintersweet-open": [
+   252,
+   0,
+   7,
+   14
+  ],
+  "sprig-wintersweet-wilting": [
+   259,
+   0,
+   7,
+   14
+  ],
+  "vase-glass": [
+   266,
+   0,
+   11,
+   9
+  ],
+  "vase-jug": [
+   277,
+   0,
+   11,
+   9
+  ],
+  "vase-pot": [
+   288,
+   0,
+   11,
+   9
+  ]
+ }
+}

@@ -247,6 +247,17 @@ body.debug #debug { display: block; }
 .flower-name { min-width: 6em; }
 .flower-about { font-size: 12px; opacity: 0.75; }
 .flower-row[data-sold] .flower-name { opacity: 0.6; }
+.bouquet-open { align-self: flex-start; margin-top: 12px; }
+/* Making up a bunch to take home (plan-2.0.md J28): one stem of each kind picked, a vase, and the bunch as it will stand. */
+.bouquet-card { display: flex; flex-direction: column; }
+.bouquet-intro, .bouquet-note { font-size: 13px; opacity: 0.8; margin: 4px 0 8px; min-height: 1em; }
+.bouquet-heading { margin: 8px 0 4px; }
+.bouquet-flowers, .bouquet-vases { display: flex; flex-wrap: wrap; gap: 6px; }
+.bouquet-flower, .bouquet-vase { display: flex; align-items: center; gap: 6px; padding: 3px 8px 3px 4px; }
+.bouquet-flower[aria-pressed='true'], .bouquet-vase[aria-pressed='true'] { outline: 2px solid var(--accent); outline-offset: -2px; }
+.bouquet-preview { display: flex; justify-content: center; min-height: 66px; margin: 10px 0 4px; }
+.bouquet-card > .card-scroll > .bouquet-picture { align-self: center; margin: 8px auto; }
+.bouquet-take { align-self: flex-start; }
 /* The bookshop's catalogue (plan-2.0.md J13): a page to each cubby of the bookcase. */
 .catalogue-card { display: flex; flex-direction: column; }
 .catalogue-intro, .catalogue-empty, .catalogue-from, .catalogue-busy { font-size: 13px; opacity: 0.8; margin: 4px 0 8px; }

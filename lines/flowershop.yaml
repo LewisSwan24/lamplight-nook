@@ -234,3 +234,7 @@ shop_idle:
   - { id: fl_burr_09, speaker: fangjie, when: sky_rain, bubbles: ["下雨天刺球来得早。"] }
   - { id: fl_burr_10, speaker: fangjie, bubbles: ["刺球不爱让人摸，看看就好。"] }
   - { id: fl_burr_11, speaker: fangjie, when: season_spring, bubbles: ["开春，刺球又该来了。"] }
+  - { id: fl_bouquet_01, speaker: fangjie, when: bouquet_home, bubbles: ["家里那束花还精神吗？"] }
+  - { id: fl_bouquet_02, speaker: fangjie, when: bouquet_home, bubbles: ["瓶里的水两天换一次。"] }
+  - { id: fl_bouquet_03, speaker: fangjie, when: bouquet_home, bubbles: ["花茎斜着剪一刀，喝水多。"] }
+  - { id: fl_bouquet_04, speaker: fangjie, when: bouquet_home, bubbles: ["花别放在太阳底下。"] }

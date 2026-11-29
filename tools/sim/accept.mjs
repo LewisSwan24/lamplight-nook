@@ -7496,6 +7496,96 @@ const SCENARIOS = {
   },
 
   /**
+   * A bunch of your own (plan-2.0.md J28). On today's flowers card in the flower shop, make up a bunch: two kinds from
+   * the stand in the clay jug. Fern wraps it, it is written down, and the card shows it now instead of another. At home
+   * it stands on the big table; clicked, someone there says what is in it. A month on it is gone.
+   */
+  async bouquet(lang, out) {
+    const L = locale(lang);
+    const F = L.ui.flowers;
+    const B = L.ui.bouquet;
+    const home = freshHome({
+      'settings.json': onboarded(lang),
+      'memory.json': JSON.stringify({
+        commissions: [], stuckNotes: [],
+        shop: { done: 6, told: ['town-move'], grown: [], met: [], town: { shops: { flowershop: { done: 2, grown: [] } }, street: [], stories: {} } },
+      }),
+    });
+    const shop = await launch({ lang, home, speed: SPEED, clock: '2027-05-03T10:00' });
+    const { page } = shop;
+    const room = () => page.evaluate(() => window.lamplightDebug.scene.room);
+    const held = () => page.evaluate(() => window.lamplightDebug.bouquet.state());
+    const go = async (where) => {
+      await page.evaluate((w) => window.lamplightDebug.street.onFront(w, true), where);
+      for (const end = Date.now() + 20_000; Date.now() < end && (await room().catch(() => null)) !== where; await sleep(300));
+      check(await room() === where, `did not go into the ${where}: ${await room()}`);
+      await page.evaluate(() => { window.lamplightDebug.scene.setWeather('clear', null, false); window.lamplightDebug.scene.setPeriod('day', true); });
+      await sleep(1500);
+    };
+    const openCard = async () => {
+      await shop.hotspot(F.label);
+      await page.locator('.flowers-card').waitFor({ timeout: 5000 });
+      await page.locator('.bouquet-open').click();
+      await page.locator('.bouquet-card').waitFor({ timeout: 5000 });
+      return page.locator('.bouquet-card');
+    };
+    try {
+      await holdYear(page);
+      await sleep(2500);
+      await go('flowershop');
+
+      let card = await openCard();
+      const chips = card.locator('.bouquet-flower');
+      const n = await chips.count();
+      check(n >= 2 && n <= 6, `flowers to pick from: ${n}`);
+      check(await card.locator('.bouquet-take').isDisabled(), 'can take a bunch with nothing in it');
+      if (n >= 4) {
+        for (const i of [0, 1, 2, 3]) await chips.nth(i).click();
+        check((await card.locator('.bouquet-note').innerText()).includes(B.full), 'a fourth kind went in');
+        await chips.nth(2).click();
+      } else await chips.nth(0).click(), await chips.nth(1).click();
+      check(await card.locator('.bouquet-flower[aria-pressed="true"]').count() === 2, 'two kinds are not picked');
+      await card.locator('.bouquet-vase[data-vase="jug"]').click();
+      check(await card.locator('.bouquet-preview .bouquet-piece').count() === 3, `the preview: ${await card.locator('.bouquet-preview').innerHTML()}`);
+      check(await card.locator('.bouquet-preview [data-frame="vase-jug"]').count() === 1, 'the preview is not in the jug');
+      const picked = await card.locator('.bouquet-flower[aria-pressed="true"]').evaluateAll((els) => els.map((e) => e.dataset.flower));
+      await shop.shot(join(out, 'bouquet-card.png'));
+      await card.locator('.bouquet-take').click();
+      await card.waitFor({ state: 'detached', timeout: 5000 });
+      const wrapped = await page.waitForFunction((line) => window.lamplightDebug.scene.isSaying('fangjie', line), B.said, { timeout: 8000, polling: 200 }).then(() => true, () => false);
+      check(wrapped, `Fern did not say: ${B.said}`);
+      const kept = JSON.parse(readFileSync(join(home.data, 'memory.json'), 'utf8')).shop.town.bouquet;
+      check(kept?.day === '2027-05-03' && kept.vase === 'jug' && JSON.stringify(kept.stems.map((s) => s.flower)) === JSON.stringify(picked), `the bouquet was not written down: ${JSON.stringify(kept)}`);
+      await shop.shot(join(out, 'bouquet-wrapped.png'));
+
+      // One a day: the card shows today's.
+      card = await openCard();
+      check((await card.innerText()).includes(B.already) && await card.locator('.bouquet-picture .bouquet-piece').count() === 3 && await card.locator('.bouquet-flower').count() === 0, `the card after: ${await card.innerText()}`);
+      await page.keyboard.press('Escape');
+
+      // At home, on the big table.
+      await go('cafe');
+      let h = await held();
+      check(h.table?.shown && JSON.stringify(h.table.frames) === JSON.stringify([...picked.map((f) => `sprig-${f}-open`), 'vase-jug']), `the table: ${JSON.stringify(h)}`);
+      await shop.shot(join(out, 'bouquet-home.png'));
+      const list = new Intl.ListFormat(lang, { style: 'long', type: 'conjunction' }).format(picked.map((f) => F.names[f].toLowerCase()));
+      const line = B.home.fresh.replace('{flowers}', list.charAt(0).toUpperCase() + list.slice(1));
+      await shop.hotspot(B.label);
+      const told = await page.waitForFunction((t) => ['adeng', 'xiaoju', 'laoshi', 'qingdai', 'xiaodou'].some((w) => window.lamplightDebug.scene.isSaying(w, t)), line, { timeout: 8000, polling: 200 }).then(() => true, () => false);
+      check(told, `nobody said: ${line}`);
+      await shop.shot(join(out, 'bouquet-told.png'));
+
+      // A month on, every stem is over and it is gone.
+      await page.evaluate(() => window.lamplightDebug.year.clock('2027-06-03T10:00'));
+      await page.evaluate(() => window.lamplightDebug.books.sync());
+      h = await held();
+      const labels = () => page.evaluate(() => [...document.querySelectorAll('button.hotspot:not([hidden])')].map((b) => b.getAttribute('aria-label')));
+      for (const end = Date.now() + 3000; Date.now() < end && (await labels()).includes(B.label); await sleep(200));
+      check(h.table && !h.table.shown && !(await labels()).includes(B.label), `still on the table: ${JSON.stringify(h)} ${JSON.stringify(await labels())}`);
+    } finally { await shop.close(); }
+  },
+
+  /**
    * The town map (plan-2.0.md J16): opened from the toolbar in the cafe, it has both streets with every shop on them, the
    * cafe marked as where you are and its people in it. A shop's name takes the view out and along the street to that
    * shop's door, over the bridge to the bookshop and back again; the M key opens it as well. At dawn the angler is on
