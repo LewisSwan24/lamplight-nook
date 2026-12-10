@@ -74,7 +74,7 @@ export class RiverView {
     this.shown.forEach((t, i) => {
       const piece = (this.pieces[i] ??= this.scene.add.image(0, 0, 'river-life', 'duck-0').setOrigin(0.5, 1));
       const glows = t.kind === 'lantern' || t.kind === 'moonlantern';
-      const frame = t.kind === 'duck' || t.kind === 'crumbs' ? `${t.kind}-${t.frame}` : t.kind;
+      const frame = t.kind === 'boat' || t.kind === 'dragonboat' || t.kind === 'lantern' || t.kind === 'moonlantern' ? t.kind : `${t.kind}-${t.frame}`;
       piece.setTexture('river-life', frame).setPosition(RIVER.x + t.x, t.y)
         .setFlipX(t.flip).setDepth(glows ? this.depth.glow : this.depth.water + t.y / 1000).setVisible(true);
     });
@@ -90,7 +90,7 @@ export class RiverView {
   seen() {
     return {
       water: this.out.water, ice: this.ice.visible, glints: this.glints.filter((g) => g.visible).length,
-      ripples: this.ripples.filter((r) => r.image.visible).length, things: this.shown.map((t) => ({ kind: t.kind, x: t.x, y: t.y })),
+      ripples: this.ripples.filter((r) => r.image.visible).length, season: this.out.season, things: this.shown.map((t) => ({ kind: t.kind, x: t.x, y: t.y })),
       angler: this.angler.visible,
     };
   }

@@ -25,7 +25,10 @@ export function waterOf(outside: Outside, period: Period): Water {
   return 'calm';
 }
 
-export type RiverOut = { water: Water; ducks: boolean; boat: boolean; dragonBoat: boolean; lanterns: 'lotus' | 'moon' | null };
+/** What the season puts on the river (plan-2.0.md J21): spring's petals and autumn's leaves drifting, summer's lotus leaves by the banks, skaters on winter's ice. */
+export type RiverSeason = 'petals' | 'pads' | 'leaves' | 'skaters';
+
+export type RiverOut = { water: Water; ducks: boolean; boat: boolean; dragonBoat: boolean; lanterns: 'lotus' | 'moon' | null; season: RiverSeason | null };
 
 /**
  * What is out on the river: nothing on the ice; the ducks asleep at night and sheltering in a storm, when nobody rows
@@ -39,7 +42,10 @@ export function riverOut(outside: Outside, period: Period): RiverOut {
   const dragonBoat = open && light && outside.holiday === 'dragon_boat';
   const evening = period === 'dusk' || period === 'night';
   const lanterns = !open || !evening ? null : outside.holiday === 'lantern' ? 'lotus' : outside.holiday === 'mid_autumn' ? 'moon' : null;
+  // Once it has frozen people skate on it, but not in the dark.
+  const season = !open ? (period === 'night' ? null : 'skaters') : outside.season === 'spring' ? 'petals' : outside.season === 'summer' ? 'pads' : outside.season === 'autumn' ? 'leaves' : null;
   return {
+    season,
     water,
     ducks: open && light && outside.sky !== 'storm',
     boat: open && light && outside.sky !== 'storm' && !dragonBoat,
@@ -49,7 +55,7 @@ export function riverOut(outside: Outside, period: Period): RiverOut {
 }
 
 /** A piece on the water: `x` its middle along the river street, `y` its waterline; `flip` when it faces left. */
-export type Thing = { kind: 'duck' | 'boat' | 'dragonboat' | 'lantern' | 'moonlantern' | 'crumbs'; x: number; y: number; flip: boolean; frame: number };
+export type Thing = { kind: 'duck' | 'boat' | 'dragonboat' | 'lantern' | 'moonlantern' | 'crumbs' | 'petal' | 'leaf' | 'pad' | 'skater'; x: number; y: number; flip: boolean; frame: number };
 
 /**
  * A handful of crusts scattered on the water (plan-2.0.md J35): where along the river street, when, and how many ducks
@@ -93,6 +99,20 @@ export const BOAT = { everyMs: 150_000, crossMs: 45_000, from: WATER.left + 16, 
 export const DRAGON_BOAT = { everyMs: 70_000, crossMs: 30_000, from: WATER.left + 34, to: RIVER.width - 34, y: WATER.bottom - 1 } as const;
 /** The lanterns, drifting slowly downstream (to the right), spread along the river street in three rows. */
 const LANTERNS = { count: 7, speed: 4, rows: [WATER.top + 9, WATER.top + 15, WATER.top + 21] } as const;
+/** Spring's petals and autumn's leaves, carried slowly down the river in loose rows; how many of each picture there are. */
+const DRIFT = { petal: { count: 10, speed: 5, pictures: 3 }, leaf: { count: 8, speed: 4, pictures: 2 } } as const;
+const DRIFT_ROWS = [WATER.top + 4, WATER.top + 9, WATER.top + 14, WATER.top + 18, WATER.top + 23] as const;
+/** Summer's lotus leaves, still in clumps along the near bank and the far edge, clear of the dock; frame 1 has a flower. */
+const PADS = [
+  [WATER.left + 10, 5, 0], [WATER.left + 19, 4, 1], [WATER.left + 27, 6, 0], [WATER.left + 160, 23, 0], [WATER.left + 170, 24, 1],
+  [300, 5, 0], [310, 4, 0], [318, 6, 1], [470, 24, 0], [480, 23, 0], [600, 5, 1], [610, 6, 0], [RIVER.width - 20, 23, 0], [RIVER.width - 11, 24, 1],
+] as const;
+/** Two skaters going up and down the ice, one quicker; their two pictures, the push with each foot. */
+const SKATERS = [
+  { left: WATER.left + 20, right: RIVER.width - 30, speed: 22, phase: 60, y: WATER.top + 12 },
+  { left: WATER.left + 50, right: RIVER.width - 60, speed: 15, phase: 420, y: WATER.top + 20 },
+] as const;
+const STRIDE_MS = 500;
 /** How long each of the ducks' two paddling pictures shows. */
 const PADDLE_MS = 400;
 
@@ -148,6 +168,23 @@ export function riverThings(now: number, out: RiverOut, calm: boolean, feeding: 
   if (!calm && out.dragonBoat) {
     const x = crossing(now, DRAGON_BOAT);
     if (x !== null) things.push({ kind: 'dragonboat', x: Math.round(x), y: DRAGON_BOAT.y, flip: false, frame: 0 });
+  }
+  if (out.season === 'petals' || out.season === 'leaves') {
+    const kind = out.season === 'petals' ? 'petal' : 'leaf';
+    const d = DRIFT[kind];
+    const span = RIVER.width - WATER.left;
+    for (let i = 0; i < d.count; i++) {
+      // Spread unevenly, so they do not go by like a fence.
+      const x = WATER.left + (((i * span) / d.count + ((i * 37) % 23) + (t * d.speed) / 1000) % span);
+      things.push({ kind, x: Math.round(x), y: DRIFT_ROWS[(i * 3) % DRIFT_ROWS.length], flip: i % 2 === 1, frame: i % d.pictures });
+    }
+  }
+  if (out.season === 'pads') for (const [x, dy, frame] of PADS) things.push({ kind: 'pad', x, y: WATER.top + dy, flip: x % 2 === 0, frame });
+  if (out.season === 'skaters') {
+    for (const k of SKATERS) {
+      const at = toAndFro(k.left, k.right, k.phase + (t * k.speed) / 1000);
+      things.push({ kind: 'skater', x: Math.round(at.x), y: k.y, flip: at.back, frame: Math.floor(t / STRIDE_MS) % 2 });
+    }
   }
   if (out.lanterns) {
     const kind = out.lanterns === 'lotus' ? 'lantern' : 'moonlantern';

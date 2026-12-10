@@ -159,6 +159,9 @@
   mechanic's sugar paintings, Uncle Page's old books and Fern's flowers, each keeper behind their own counter. Click a
   stall for a word about the festival. Once a festival you can take one thing home, and the last one stands on the
   bookcase in the cafe with a label saying where it came from.
+- The river changes with the year. Blossom petals drift down it in spring, lotus leaves lie along the banks in
+  summer with a few in flower, fallen leaves float by in autumn, and once winter's snow freezes it over two people
+  skate up and down the ice by day.
 - The two streets sound like themselves. The main street has a soft murmur of the town; walk towards the bridge and
   the river's water comes in as the murmur fades, until on the river street it is all water. Rain patters harder over
   the river, the oars dip on the boat ride, the ducks quack when you scatter crusts, and in the flower shop and the

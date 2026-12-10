@@ -11,6 +11,10 @@
   dock             a little wooden dock out over the river at the far end of the street (plan-2.0.md J15)
   angler-0, -1     the old angler sitting at the end of it, legs over the edge, the rod's tip and float bobbing
   crumbs-0..2      a handful of bread crusts afloat, fewer in each as the ducks eat them (plan-2.0.md J35)
+  petal-0..2       spring's blossom petals drifting down the river (plan-2.0.md J21)
+  leaf-0, -1       autumn's fallen leaves afloat, an orange one and a red-brown one
+  pad-0, -1        summer's lotus leaves lying on the water, the second with a pink flower standing up
+  skater-0, -1     someone skating on winter's ice in a blue coat and red scarf, pushing off one foot then the other
 
 Writes assets/sprites/river-life.png (the pieces packed into one sheet) and river-life.json (where each is on it),
 read by app/renderer/game/RiverView.ts; where they go on the water is app/renderer/game/riverlife.ts.
@@ -65,6 +69,27 @@ MOON = [
     '.mmmmm.',
 ]
 GLINT = ['..w..', '.www.', 'wwwww', '.www.', '..w..']
+C.update({'f': (176, 64, 40, 255), 'e': (66, 132, 92, 255), 'E': (40, 96, 64, 255), 'n': (60, 84, 140, 255), 'N': (40, 56, 100, 255), 'i': (226, 236, 244, 255)})
+PETALS = [['pP.', 'PPp'], ['.P', 'Pp'], ['PP.', '.pP']]
+LEAVES = [['.LL.', 'LLoL', '.L..'], ['ff.', 'fRf', '.f.']]
+PAD = ['..eeeee..', '.eEeeeee.', 'eeeee.eee', '.eeeeeee.']
+PAD_FLOWER = ['....p....', '...pPp...', '...pPp...', '....G....', '..eeGee..', '.eEeeeee.', 'eeeee.eee', '.eeeeeee.']
+# Leaning into the glide, facing right; in the first picture the left foot pushes back, in the second the right.
+SKATER_TOP = [
+    '...rrr...',
+    '...sss...',
+    '...sks...',
+    '..rrrr...',
+    '..nnnnr..',
+    '.snnnn...',
+    '..nnnns..',
+    '..nnnn...',
+    '..NNNN...',
+]
+SKATER = [
+    SKATER_TOP + ['..N..N...', '.N...N...', 'N....N...', 'ii...ii..'],
+    SKATER_TOP + ['...NN....', '...N.N...', '...N..N..', '..ii..ii.'],
+]
 
 
 def rows(art):
@@ -204,6 +229,8 @@ def main():
         ('ripple-0', ripple(5, 2)), ('ripple-1', ripple(9, 3)), ('ripple-2', ripple(13, 4)),
         ('dock', dock()), ('angler-0', angler(0)), ('angler-1', angler(1)),
         ('crumbs-0', crumbs(7)), ('crumbs-1', crumbs(4)), ('crumbs-2', crumbs(2)),
+        *((f'petal-{i}', rows(p)) for i, p in enumerate(PETALS)), *((f'leaf-{i}', rows(p)) for i, p in enumerate(LEAVES)),
+        ('pad-0', rows(PAD)), ('pad-1', rows(PAD_FLOWER)), ('skater-0', rows(SKATER[0])), ('skater-1', rows(SKATER[1])),
     ]
     row_h = max(p.height for _, p in pieces)
     width = max(RIVER_W, sum(p.width + 1 for _, p in pieces))
