@@ -959,6 +959,9 @@ async function runJob(run: string, grant: Grant, job: Job, again: boolean, proje
       if (entry) keepRound(entry);
       // A new commission done together is one more for the shop; a round of changes is part of the same one.
       const grew = result.ok && !r ? memory.finished(new Date(), finishOf(job.form.template)) : [];
+      // The neighbour this kind of work brings writes a line in the guestbook that day (plan-2.0.md J47).
+      const by = result.ok && !r && job.form.template ? template(job.form.template).guest : undefined;
+      if (by) memory.signGuestbook(by, now());
       // A research write-up is checked against its sources and against what this round searched or fetched (C7).
       const F = strings.ui.files;
       const citations = job.form.template === 'research' ? citationsIn(job.workDir, { summary: F.summary, sources: F.sources }, result.seenUrls ?? []) : undefined;
@@ -1375,6 +1378,7 @@ ipcMain.handle(IPC.buyAtMarket, (_e, stall: string, holiday: string, day: string
 ipcMain.handle(IPC.savePhoto, (_e, photo: Photo, png: string) => memory.savePhoto(photo, String(png)));
 ipcMain.handle(IPC.readPhoto, (_e, file: string) => memory.readPhoto(String(file)));
 ipcMain.handle(IPC.yearReview, () => memory.yearReview());
+ipcMain.handle(IPC.signGuestbook, (_e, who: string) => memory.signGuestbook(String(who), now()));
 // The year's review as one web page (plan-2.0.md J24), to a file the user picks.
 ipcMain.handle(IPC.exportReview, async (_e, html: string, name: string): Promise<boolean> => {
   if (!win) return false;

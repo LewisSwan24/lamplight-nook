@@ -2,6 +2,10 @@
 
 ## Unreleased (2.0)
 
+- **The shop's guestbook.** A guestbook lies open on the home shop's counter. A neighbour who drops in, or whose
+  kind of work the shop has just finished, writes a line in it that day, in their own words and their own hand; in a
+  festival's days the first line is for the festival. It opens at the latest day and pages back a day at a time, and
+  the town's record has a page of its latest lines.
 - **The river street.** The first street no longer stops at the post office: past it, a bridge goes over the canal to a
   street along the river, with the river where the road would be. On it stand the flower shop and the bookshop,
   and between them the old clock tower, stopped long ago, its roof half fallen in and its door boarded up. A stretch of

@@ -284,6 +284,8 @@ export interface LamplightApi {
   savePhoto(photo: { day: string; part: 'year' | 'holidays' | 'grown'; id: string }, png: string): Promise<{ day: string; part: string; id: string }[] | null>;
   /** A picture from the album as a data URL, or null. */
   readPhoto(file: string): Promise<string | null>;
+  /** A neighbour writes their line in the guestbook on the counter (plan-2.0.md J47): the line, or null if not today. */
+  signGuestbook(who: string): Promise<import('./guestbook').GuestbookEntry | null>;
   /** The year's review (plan-2.0.md J24), once the year's story is told; null before. */
   yearReview(): Promise<import('./review').YearReview | null>;
   /** The review saved as a web page where the user picks, named `name`; whether it was. */
@@ -669,6 +671,7 @@ export const IPC = {
   savePhoto: 'shop:save-photo',
   readPhoto: 'shop:read-photo',
   yearReview: 'shop:year-review',
+  signGuestbook: 'shop:sign-guestbook',
   exportReview: 'shop:export-review',
   makeOrder: 'shop:make-order',
   takeOrder: 'shop:take-order',

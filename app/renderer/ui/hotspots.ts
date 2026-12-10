@@ -31,6 +31,8 @@ const flowers = (id: Target, scene: CafeScene): string | undefined => {
   // At home it is the bunch on the table; in a neighbour's shop, the one you sent them (plan-2.0.md J32).
   if (id === 'bouquet') return scene.bouquet?.shown ? (recipientIn(scene.room) ? strings.ui.gift.label : strings.ui.bouquet.label) : undefined;
   if (id === 'oldmap') return scene.oldMap?.shown ? strings.ui.oldmap.wall : undefined;
+  // The guestbook on the home shop's counter (plan-2.0.md J47).
+  if (id === 'guestbook') return strings.ui.guestbook.label;
   // A book club reader at the reading table, by name (plan-2.0.md J39).
   const reader = readerOf(id);
   if (reader) return strings.guests[reader];

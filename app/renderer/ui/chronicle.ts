@@ -6,6 +6,7 @@ import { fill, locale, strings } from '../../shared/i18n';
 import type { GuestId } from '../../shared/types';
 import { GUEST_IDS } from '../game/guests';
 import { el } from './dom';
+import { guestbookEntry } from './guestbook';
 import { closeButton, replaceOpen } from './panels';
 import { pressedSlip } from './pressed';
 import { toldChapter } from './story';
@@ -39,13 +40,15 @@ const dayOf = (date: string | null) => {
   const [y, m, d] = date.split('-').map(Number);
   return new Intl.DateTimeFormat(locale(), { year: 'numeric', month: 'long', day: 'numeric' }).format(new Date(y, m - 1, d));
 };
+/** How many of the guestbook's latest lines the record's page shows (plan-2.0.md J47). */
+const GUESTBOOK_ON_PAGE = 12;
 const nameOf = (who: string) => (GUEST_IDS.includes(who as GuestId) ? strings.guests[who as GuestId] : strings.actors[who as keyof typeof strings.actors]);
 
 function pageOf(part: ChroniclePart, entries: ChronicleEntry[]): HTMLElement {
   const C = strings.ui.chronicle;
   const seen = entries.filter((e) => e.date !== null).length;
   // Postcards and book club evenings (plan-2.0.md J42) are only those there are, with no blanks to count.
-  const open = part === 'postcards' || part === 'club' || part === 'album' || part === 'review';
+  const open = part === 'postcards' || part === 'club' || part === 'album' || part === 'review' || part === 'guestbook';
   const blanks = open ? entries.length === 0 : seen < entries.length;
   const head = el('h4.chronicle-part', {}, C.parts[part],
     open ? null : el('span.chronicle-count', {}, fill(C.count, { n: seen, all: entries.length })));
@@ -67,6 +70,11 @@ function pageOf(part: ChroniclePart, entries: ChronicleEntry[]): HTMLElement {
   } else if (part === 'club') {
     rows = entries.map((e) => el('div.chronicle-entry', { 'data-id': e.id },
       el('span', {}, e.who ? fill(C.clubNight, { book: e.who }) : C.clubNightAny), el('span.chronicle-date', {}, dayOf(e.date))));
+  } else if (part === 'guestbook') {
+    // The latest lines in the guestbook (plan-2.0.md J47), newest first, each with its day; the whole book is on the counter.
+    const latest = entries.slice(0, GUESTBOOK_ON_PAGE).map((e) => el('div.chronicle-guestbook', { 'data-id': e.id },
+      guestbookEntry({ who: e.who as GuestId, n: e.n!, holiday: e.holiday }), el('span.chronicle-date', {}, dayOf(e.date))));
+    rows = entries.length ? [...latest, el('p.chronicle-hint', {}, strings.ui.guestbook.more)] : [];
   } else if (part === 'review') {
     rows = entries.length ? [reviewOf()] : [];
   } else if (part === 'album') {

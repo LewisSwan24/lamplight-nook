@@ -1656,6 +1656,7 @@
         "fish": "Fish caught",
         "pressed": "Pressed flowers",
         "club": "Book club",
+        "guestbook": "Guestbook",
         "album": "The album",
         "review": "The year"
       },
@@ -1669,6 +1670,7 @@
         "fish": "At dawn or dusk, sit on the dock and fish with the old angler.",
         "pressed": "When the bunch at home wilts, press it here.",
         "club": "On a Friday evening, take the empty stool.",
+        "guestbook": "Neighbours who drop in write a line in the guestbook on the counter.",
         "album": "Go out in the days after a chapter, a festival or something new, and a picture of the street is taken.",
         "review": "When the year's story is told, this page will sum the year up."
       },
@@ -2445,6 +2447,139 @@
         "lantern": "lantern festival",
         "mid_autumn": "mid-autumn",
         "christmas": "Christmas"
+      }
+    },
+    "guestbook": {
+      "title": "Guestbook",
+      "label": "Guestbook",
+      "empty": "Nobody has written yet. Neighbours who drop in leave a line.",
+      "prev": "‹ Day before",
+      "next": "Day after ›",
+      "page": "{n} / {all}",
+      "more": "The whole guestbook lies on the counter.",
+      "lines": {
+        "baker": [
+          "Left a loaf on the counter. Eat it warm.",
+          "The pretzels came out well today. Saved you two.",
+          "Smelled the coffee from the street and came in.",
+          "When the Nook’s lamp goes on, I know it’s time to close up."
+        ],
+        "postman": [
+          "Delivered, and a line while I’m here.",
+          "Three rounds of this street a day. Only here can I sit down.",
+          "No letters for you today. Just looking in.",
+          "Lighter bag, lighter feet."
+        ],
+        "mechanic": [
+          "The number on the web page has rung a few times.",
+          "Still shut on Sundays. It says so on the page.",
+          "Tired of cars. Came in for a glass of water.",
+          "Need a fix? Ask Old Zhou. The page says so too."
+        ],
+        "granny": [
+          "Wick looks thin again, poor thing.",
+          "Spent the evening with the album. He was handsome once.",
+          "Sat a while. It’s warm in here.",
+          "Everyone’s still in the photographs. That’s nice."
+        ],
+        "student": [
+          "Another section done. I write faster here.",
+          "Your lamp beats the library’s.",
+          "Checked the references again. All there.",
+          "The thesis is nearly done. Noting it here first."
+        ],
+        "cook": [
+          "Since the menu went up, people order twice as fast.",
+          "Noodles sold out today, so here I am.",
+          "Prices right to the penny. Thanks.",
+          "Come by the noodle bar. An egg on the house."
+        ],
+        "lodger": [
+          "Cooked your recipe again. Enough salt this time.",
+          "I can hear you all from upstairs. It’s nice.",
+          "Braised pork tonight. I’ll bring a bowl down.",
+          "Thanks, Clem. The recipe was so clear."
+        ],
+        "florist": [
+          "The card went out with the flowers.",
+          "The pot by your door wants watering.",
+          "The roses are lovely today.",
+          "Flowers fade. Cards keep."
+        ],
+        "organizer": [
+          "The whole block read that newsletter.",
+          "Forty people came to Saturday’s clinic.",
+          "I’ll be asking you for next month’s too.",
+          "Everyone says the newsletter is easy to read."
+        ],
+        "pupil": [
+          "Second time through the cards.",
+          "The red ones still won’t stick.",
+          "Ninety in today’s quiz!",
+          "Lele was here."
+        ],
+        "bookkeeper": [
+          "I write the accounts up every night. Not a penny missed.",
+          "Saved over a hundred this month.",
+          "The books balance. That’s a good feeling.",
+          "Kept them since the year I married."
+        ],
+        "dad": [
+          "Duoduo set a new record. Forty seconds.",
+          "She plays every day. I sneak a go too.",
+          "Walking past with Duoduo, she had to come in and see the cat.",
+          "Duoduo says she’ll work here when she grows up."
+        ],
+        "editor": [
+          "This week’s strip went out again.",
+          "Two hundred more readers than last week.",
+          "The comments all ask who’s in the drawing.",
+          "Still thinking about the next one."
+        ],
+        "mum": [
+          "Xiaoman heard that story again last night.",
+          "He’ll hear the same book ten times.",
+          "Xiaoman said thank you before he fell asleep.",
+          "The storybook’s corners are curling."
+        ],
+        "bookseller": [
+          "Did I leave my glasses here? Ah. On my head.",
+          "Your shelf is tidier than my shop’s.",
+          "More and more people borrowing books.",
+          "Finished a book today. Came in to say so."
+        ]
+      },
+      "holidays": {
+        "halloween": [
+          "The pumpkins are out. Frightful.",
+          "Bigger pumpkin at the door than last year.",
+          "Brought a handful of sweets. They’re on the counter."
+        ],
+        "christmas": [
+          "Merry Christmas, Nook!",
+          "Lovely snowflakes on the window.",
+          "The tree is full of lights this year."
+        ],
+        "new_year": [
+          "Happy New Year. May the Nook prosper.",
+          "The couplets are up. Red and bright.",
+          "Happy New Year. See you again next year."
+        ],
+        "lantern": [
+          "Happy Lantern Festival. Had your sweet dumplings?",
+          "The lanterns are up. The street is so bright.",
+          "Guessed a lantern riddle. Came to tell you."
+        ],
+        "dragon_boat": [
+          "Happy Dragon Boat Festival. Zongzi on the counter.",
+          "Mugwort over the door. Smells good.",
+          "Boats racing on the river. Such a noise."
+        ],
+        "mid_autumn": [
+          "Happy Mid-Autumn. Share the mooncakes.",
+          "Such a big, round moon tonight.",
+          "A night for families. The Nook counts as one."
+        ]
       }
     },
     "club": {

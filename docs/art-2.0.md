@@ -69,3 +69,4 @@
 | `belfry.json` | J17 每帧在 `belfry.png` 里的位置，齿轮、摆锤、钟和钟面在哪儿，还有每样能点的东西在哪一层的哪一块 | 手画，跟 `belfry.png` 一起算出来 | `scripts/art/belfry.py` |
 | `fish.png` | J31 码头上钓得到的八种鱼，侧着身子头朝左：鲫鱼、白条、鲤鱼、泥鳅、鲶鱼、鲈鱼、鳜鱼和金鲤。还有红白浮漂浮着、点一下、沉下去三个样子 | 手画 | `scripts/art/fish.py` |
 | `fish.json` | J31 每条鱼和浮漂在 `fish.png` 里的位置，游戏和测试都照这个读 | 手画，跟 `fish.png` 一起算出来 | `scripts/art/fish.py` |
+| `guestbook.png` | J47 店里柜台上摊开的留言簿，深红布面，两页米白纸上有几行字，一支笔斜放在右页上 | 手画 | `scripts/art/guestbook.py` |

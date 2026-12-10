@@ -91,6 +91,7 @@ const api: LamplightApi = {
   savePhoto: (photo: { day: string; part: 'year' | 'holidays' | 'grown'; id: string }, png: string) => ipcRenderer.invoke(IPC.savePhoto, photo, png),
   readPhoto: (file: string) => ipcRenderer.invoke(IPC.readPhoto, file),
   yearReview: () => ipcRenderer.invoke(IPC.yearReview),
+  signGuestbook: (who: string) => ipcRenderer.invoke(IPC.signGuestbook, who),
   exportReview: (html: string, name: string) => ipcRenderer.invoke(IPC.exportReview, html, name),
   makeOrder: (who: string) => ipcRenderer.invoke(IPC.makeOrder, who),
   takeOrder: (who: string) => ipcRenderer.invoke(IPC.takeOrder, who),
