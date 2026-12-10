@@ -1,7 +1,7 @@
 import type { Period } from '../game/daytime';
 
 /** Sound effects, as built by scripts/audio/sfx.py into assets/audio/<name>.ogg. */
-export const SFX = ['click', 'open', 'close', 'ask', 'success', 'fail', 'serious', 'door', 'mallet', 'pencil', 'ding', 'bell', 'quack'] as const;
+export const SFX = ['click', 'open', 'close', 'ask', 'success', 'fail', 'serious', 'door', 'mallet', 'pencil', 'ding', 'bell', 'quack', 'whistle', 'boom'] as const;
 export type Sfx = (typeof SFX)[number];
 
 /** Sounds of the shop itself (not the UI): softer, and never stacked on top of each other. */
@@ -11,6 +11,9 @@ const AMBIENT: Partial<Record<Sfx, { level: number; gapMs: number }>> = {
   pencil: { level: 0.5, gapMs: 8000 },
   // The ducks at the crusts (plan-2.0.md J20), not one on top of another.
   quack: { level: 0.6, gapMs: 2500 },
+  // Fireworks over the river on New Year's night (plan-2.0.md J45): a round's shells go up a little apart.
+  whistle: { level: 0.3, gapMs: 250 },
+  boom: { level: 0.6, gapMs: 250 },
 };
 /** Music sits well under the effects, and quieter as the evening goes on (design 8). */
 const MUSIC_LEVEL = 0.35;

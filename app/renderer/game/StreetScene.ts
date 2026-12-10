@@ -29,6 +29,7 @@ import { preloadTownGrowth, TownGrowth } from './TownGrowth';
 import { preloadTownStories, TownStories } from './TownStories';
 import { preloadRiverLife, RiverView } from './RiverView';
 import { FestivalView } from './FestivalView';
+import { FireworksView } from './FireworksView';
 import type { Boat, RacePlan } from './festivals';
 import { preloadTower, TowerView } from './TowerView';
 import { strollAt, type Stroll } from './strolls';
@@ -138,6 +139,8 @@ export class StreetScene extends Phaser.Scene {
   river?: RiverView;
   /** The festivals' small things on the river street (plan-2.0.md J25). */
   festival?: FestivalView;
+  /** Fireworks over the river on New Year's night (plan-2.0.md J45). */
+  fireworks?: FireworksView;
   /** The old clock tower (plan-2.0.md J6), once the scene is up, and the look the year's story has mended it to. */
   tower?: TowerView;
   private towerStage: TowerStage = 'stopped';
@@ -234,6 +237,7 @@ export class StreetScene extends Phaser.Scene {
     if (this.counts) this.decor.setGrown(streetGrown(this.counts.total));
     this.river = new RiverView(this, RIVER_DEPTH);
     this.festival = new FestivalView(this, { ...RIVER_DEPTH, bench: DEPTH.up + 0.1 });
+    this.fireworks = new FireworksView(this, RIVER_DEPTH.glow);
     this.stories = new TownStories(this, { things: DEPTH.story, people: DEPTH.people });
     this.showTales();
     this.umbrella = addUmbrella(this).setDepth(DEPTH.people + 0.5);
@@ -444,6 +448,7 @@ export class StreetScene extends Phaser.Scene {
     // The river street left behind rests (plan-2.0.md J10, road-to-1.4.md D8): nothing on the water moves out of sight.
     if (riverInView(this.cameras.main.scrollX)) {
       this.festival?.update(this.time.now);
+      this.fireworks?.update(Date.now());
       if (this.river) this.river.racing = !!this.festival?.racing;
       this.river?.update(this.time.now);
     }
@@ -573,6 +578,7 @@ export class StreetScene extends Phaser.Scene {
     this.decor.setOutside(outside);
     this.river?.set(outside, period, calm);
     this.festival?.set(outside, period, calm);
+    this.fireworks?.set(outside, period, calm);
     this.tower?.set(this.towerStage, period);
     this.growth?.putAway(putAway(outside));
     this.falling?.destroy();

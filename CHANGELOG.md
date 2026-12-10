@@ -2,6 +2,11 @@
 
 ## Unreleased (2.0)
 
+- **Fireworks over the river.** On New Year's night fireworks go up over the river every few seconds: a trail rises
+  from the water and bursts over the open sky beyond the street, a round peony, a drooping gold willow or a ring, and
+  the water lights up under it for a moment. Click the dock or the river to set off a round of four yourself. Each one
+  whistles up and booms, loud on the river street and softer from the first street. With less motion asked for nothing
+  flies; the water only glows.
 - **The river street.** The first street no longer stops at the post office: past it, a bridge goes over the canal to a
   street along the river, with the river where the road would be. On it stand the flower shop and the bookshop,
   and between them the old clock tower, stopped long ago, its roof half fallen in and its door boarded up. A stretch of

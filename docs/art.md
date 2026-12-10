@@ -87,7 +87,8 @@ no pixel changed, so compare pixels and restore unchanged files before committin
 
 Sounds are built by `scripts/audio/sfx.py`, which also needs ffmpeg with libvorbis. The streets' sounds (plan-2.0.md J20: the
 water, the main street's murmur, rain, the oars and a duck's quack) are synthesised by `scripts/audio/river.py` with numpy
-and ffmpeg, from no pack, and committed.
+and ffmpeg, from no pack, and committed. The fireworks on New Year's night (plan-2.0.md J45: a whistle and a boom) are
+synthesised the same way by `scripts/audio/fireworks.py`.
 
 ## What the packs do not have
 
