@@ -172,6 +172,12 @@ shop_in:
   - { id: st_in_mid_autumn, speaker: xiaozhe, when: holiday_mid_autumn, bubbles: ["Mid-Autumn.", "Painted the moon three times. Too round."] }
   - { id: st_in_halloween, speaker: xiaozhe, when: holiday_halloween, bubbles: ["I painted a pumpkin. Didn't carve it."] }
   - { id: st_in_christmas, speaker: xiaozhe, when: holiday_christmas, bubbles: ["Christmas.", "Snow on the window glass. It washes off."] }
+  - { id: j18_st_lunch_01, speaker: xiaozhe, when: hours_lunch, bubbles: ["Lunch.", "You look at paintings, I'll eat."] }
+  - { id: j18_st_lunch_02, speaker: xiaozhe, when: hours_lunch, bubbles: ["Lunch on the table, paint on the easel."] }
+  - { id: j18_st_closed_01, speaker: xiaozhe, when: hours_closed, bubbles: ["Closed.", "Colours lie by lamplight. Come tomorrow."] }
+  - { id: j18_st_closed_02, speaker: xiaozhe, when: hours_closed, bubbles: ["At this hour it's only me."] }
+  - { id: j18_st_rest_01, speaker: xiaozhe, when: hours_rest, bubbles: ["It's Monday. The studio rests.", "I paint for myself today."] }
+  - { id: j18_st_rest_02, speaker: xiaozhe, when: hours_rest, bubbles: ["My day off, and you've come anyway."] }
 
 # Umber now and then, while it's quiet: brushes, paint, the light at the window, the neighbours, closing up.
 shop_idle:

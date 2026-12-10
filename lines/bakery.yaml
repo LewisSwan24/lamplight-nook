@@ -188,6 +188,8 @@ shop_in:
   - { id: bk_in_dragon_boat_3, speaker: guiyi, when: holiday_dragon_boat, bubbles: ["我包了几个碱水粽，自己吃。"] }
   - { id: bk_in_mid_autumn_2, speaker: guiyi, when: holiday_mid_autumn, bubbles: ["中秋好，五仁的也有人要。"] }
   - { id: bk_in_mid_autumn_3, speaker: guiyi, when: holiday_mid_autumn, bubbles: ["月饼模子是我妈留下的。"] }
+  - { id: j18_bk_closed_01, speaker: guiyi, when: hours_closed, bubbles: ["打烊了，面包都卖完了。", "明早七点有新的。"] }
+  - { id: j18_bk_closed_02, speaker: guiyi, when: hours_closed, bubbles: ["炉子凉了，你进来暖暖手也行。"] }
 
 # 店里没活时桂姨隔一会儿说一句：天气、季节、客人来过、收摊。when 同上，不写就是什么时候都行。
 shop_idle:

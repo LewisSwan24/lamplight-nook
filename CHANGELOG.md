@@ -150,6 +150,11 @@
   at first; later new boards, polished brass gears ticking round, the pendulum swinging, the bell back on its yoke and
   the hands going round backwards behind the face. Seven things answer a click. Mended, the bell swings as it strikes
   the hour while you are up there, and rings once when clicked by day; lit, strings of bulbs glow after dark.
+- The shops along the two streets keep hours. A little sign on a post by each door shows a sun when it is open, a
+  steaming bowl at lunch, a moon when it is shut and a Z on its day off: Sundays at the post office, Mondays at the
+  studio. Click a sign to hear when it opens and closes. The bakery stays open through lunch, and at lunchtime the
+  postman, Fern and Uncle Page each walk over to it and back. The town map marks the shops that are not open, and the
+  keepers greet you differently when you drop in out of hours.
 
 ## 1.9.0 (2026-11-27)
 

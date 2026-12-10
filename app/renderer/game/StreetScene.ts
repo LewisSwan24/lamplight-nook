@@ -8,8 +8,12 @@ import riverFrontsUrl from '../../../assets/sprites/river-fronts.png';
 import riverPropsUrl from '../../../assets/sprites/river-props.png';
 import riverBoardsUrl from '../../../assets/sprites/river-boards.png';
 import bookCartUrl from '../../../assets/sprites/book-cart.png';
+import doorSignsUrl from '../../../assets/sprites/door-signs.png';
 import type { RoundWalk } from './bookround';
 import { BOARD, BOARD_AT, boardAt, BOARDS, type BoardShop } from './boards';
+import { SIGN, SIGN_FRAMES, signAt, signHit } from './doorsigns';
+import { HOURS_SHOPS, shopState, type HoursShop, type ShopState } from '../../shared/hours';
+import { lunchAt } from './lunch';
 import { streetGrown, type TownCounts } from '../../shared/towngrow';
 import type { ActorId } from '../../shared/types';
 import { CANVAS } from './layout';
@@ -84,6 +88,8 @@ export class StreetScene extends Phaser.Scene {
   onThing: (id: RiversideId, x: number) => void = () => {};
   /** A shop's blackboard on the river street was clicked (plan-2.0.md J36). */
   onBoard: (shop: BoardShop) => void = () => {};
+  /** A shop's sign by its door was clicked (plan-2.0.md J18). */
+  onSign: (shop: HoursShop) => void = () => {};
   /** The colour the shop lays over everything at this hour (CafeScene.tint). */
   tint: () => number = () => 0xffffff;
   /** Who is out on an errand and where, as the shop's inset has her (CafeScene.streetWalker). */
@@ -133,6 +139,9 @@ export class StreetScene extends Phaser.Scene {
   /** Uncle Page out with his book cart on a Wednesday (plan-2.0.md J37, bookround.ts), as main.ts has it. */
   bookRound: () => RoundWalk | null = () => null;
   rounding: RoundWalk | null = null;
+  /** The signs by the doors (J18) and what each shows. */
+  private doorSigns = new Map<HoursShop, Phaser.GameObjects.Image>();
+  signsShown: Partial<Record<HoursShop, ShopState>> = {};
   private cart?: Phaser.GameObjects.Image;
   private carried?: Phaser.GameObjects.Image;
   /** The shop's clock, which the tower's hands keep and the neighbours' walks go by. */
@@ -159,6 +168,7 @@ export class StreetScene extends Phaser.Scene {
     if (!this.textures.exists('town-story')) preloadTownStories(this.load);
     if (!this.textures.exists('river-life')) preloadRiverLife(this.load);
     if (!this.textures.exists('river-boards')) this.load.spritesheet('river-boards', riverBoardsUrl, { frameWidth: BOARD.w, frameHeight: BOARD.h });
+    if (!this.textures.exists('door-signs')) this.load.spritesheet('door-signs', doorSignsUrl, { frameWidth: SIGN.w, frameHeight: SIGN.h });
     if (!this.textures.exists('book-cart')) this.load.spritesheet('book-cart', bookCartUrl, { frameWidth: 22, frameHeight: 14 });
     if (!this.textures.exists('tower')) preloadTower(this.load);
     if (!this.textures.exists('bouquet')) preloadBouquet(this.load);
@@ -176,6 +186,10 @@ export class StreetScene extends Phaser.Scene {
     this.add.image(RIVER.x, 0, 'river-props').setOrigin(0).setDepth(DEPTH.fronts);
     // The two river shops' blackboards on the pavement (J36).
     BOARDS.forEach((b, i) => this.add.image(RIVER.x + BOARD_AT[b].x, BOARD_AT[b].y, 'river-boards', i).setOrigin(0).setDepth(DEPTH.up));
+    // The signs by the shops' doors, turned by the clock (J18).
+    this.signsShown = {};
+    for (const id of HOURS_SHOPS) this.doorSigns.set(id, this.add.image(signAt(id).x, signAt(id).y, 'door-signs', 0).setOrigin(0).setDepth(DEPTH.up));
+    this.turnSigns();
     this.tower = new TowerView(this, { tower: DEPTH.fronts, glow: RIVER_DEPTH.glow });
     this.tower.set(this.towerStage, periodAt(this.hour()));
     this.growth = new TownGrowth(this);
@@ -212,6 +226,8 @@ export class StreetScene extends Phaser.Scene {
       if (who) return this.onNeighbour(who);
       const passer = this.crowd.idAt(p.worldX, p.worldY);
       if (passer !== null) return this.crowd.glance(passer);
+      const sign = signHit(p.worldX, p.worldY);
+      if (sign) return this.onSign(sign);
       if (this.touch(p.worldX, p.worldY)) return;
       const id = frontAt(p.worldX, p.worldY);
       if (id) this.onFront(id, OPEN.has(id));
@@ -240,6 +256,22 @@ export class StreetScene extends Phaser.Scene {
   /** For the scenarios: click the middle of a shop's blackboard. */
   touchBoard(shop: BoardShop): boolean {
     return this.touch(RIVER.x + BOARD_AT[shop].x + BOARD.w / 2, BOARD_AT[shop].y + BOARD.h / 2);
+  }
+
+  /** For the scenarios: click a shop's sign by its door. */
+  touchSign(shop: HoursShop) {
+    this.onSign(shop);
+  }
+
+  /** Turn each door's sign to open, lunch, closed or rest by the shop's clock (J18). */
+  private turnSigns() {
+    const now = this.now();
+    for (const [id, image] of this.doorSigns) {
+      const state = shopState(id, now);
+      if (this.signsShown[id] === state) continue;
+      this.signsShown[id] = state;
+      image.setFrame(SIGN_FRAMES.indexOf(state));
+    }
   }
 
   /** What the town has done, so the street shows what has grown with it (D5). */
@@ -279,6 +311,7 @@ export class StreetScene extends Phaser.Scene {
     this.dress();
     this.walkCrowd(delta);
     this.walkNeighbour();
+    this.turnSigns();
     // The river street left behind rests (plan-2.0.md J10, road-to-1.4.md D8): nothing on the water moves out of sight.
     if (riverInView(this.cameras.main.scrollX)) this.river?.update(this.time.now);
     this.tower?.update(this.now());
@@ -349,7 +382,8 @@ export class StreetScene extends Phaser.Scene {
     if (was[0] !== !!d || was[1] !== !!r) this.showTales();
     const s: Stroll | null = d ? { who: 'florist', x: d.x, y: d.y, dir: d.dir }
       : r ? { who: 'bookseller', x: r.x, y: r.y, dir: r.dir }
-      : strollAt(this.now().getTime(), { hour: this.hour(), sky, away: this.tales.waiting });
+      // Walking to the bakery for lunch or back (J18), before anyone out for a stroll.
+      : lunchAt(this.now(), { sky, away: this.tales.waiting }) ?? strollAt(this.now().getTime(), { hour: this.hour(), sky, away: this.tales.waiting });
     this.strolling = s;
     this.cart ??= this.add.image(0, 0, 'book-cart', 0).setOrigin(0.5, 1).setVisible(false);
     this.cart.setVisible(!!r);

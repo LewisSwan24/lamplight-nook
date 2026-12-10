@@ -175,6 +175,10 @@ shop_in:
   - { id: fl_in_mid_autumn, speaker: fangjie, when: holiday_mid_autumn, bubbles: ["中秋好，桂花卖得最快。"] }
   - { id: fl_in_halloween, speaker: fangjie, when: holiday_halloween, bubbles: ["万圣节好，南瓜也摆出来了。"] }
   - { id: fl_in_christmas, speaker: fangjie, when: holiday_christmas, bubbles: ["圣诞好，一品红摆了一排。"] }
+  - { id: j18_fl_lunch_01, speaker: fangjie, when: hours_lunch, bubbles: ["刚从面包房回来。", "花我浇过了。"] }
+  - { id: j18_fl_lunch_02, speaker: fangjie, when: hours_lunch, bubbles: ["午休，花也歇一会儿。"] }
+  - { id: j18_fl_closed_01, speaker: fangjie, when: hours_closed, bubbles: ["关门了，花桶都收进来了。"] }
+  - { id: j18_fl_closed_02, speaker: fangjie, when: hours_closed, bubbles: ["这么晚，花都睡了。"] }
 
 # 店里没活时店主隔一会儿说一句。when 同上，不写就是什么时候都行。
 shop_idle:

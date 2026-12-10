@@ -45,6 +45,7 @@ assets/sprites/*.png
 !assets/sprites/oldmap.png
 !assets/sprites/ride.png
 !assets/sprites/belfry.png
+!assets/sprites/door-signs.png
 !assets/sprites/fish.png
 !assets/sprites/flowers.png
 !assets/sprites/season-*.png

@@ -237,6 +237,7 @@ body.debug #debug { display: block; }
 .map-inside { margin-top: 2px; }
 .map-inside.empty { opacity: 0.55; }
 .map-door { margin-top: 2px; opacity: 0.8; }
+.map-hours { display: inline-block; margin: 2px 0 2px 4px; padding: 0 4px; border-radius: 3px; border: 1px solid currentColor; font-size: 11px; opacity: 0.75; }
 .map-bridge, .map-dock { margin: 6px 0; padding: 3px 8px; border-left: 3px solid rgba(70, 110, 150, 0.6); font-size: 12px; }
 /* Today's flowers, the card on the flower shop's counter (plan-2.0.md J12): each vase as drawn, then who came in. */
 .flowers-card { display: flex; flex-direction: column; }

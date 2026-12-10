@@ -2548,6 +2548,38 @@
         }
       }
     },
+    "hours": {
+      "sign": "The sign at {shop}: {line}",
+      "state": {
+        "open": "Open till {close}.",
+        "lunch": "At lunch, back at {back}.",
+        "closed": "Closed. Opens {when} at {at}.",
+        "rest": "Day off. Opens {when} at {at}."
+      },
+      "when": {
+        "today": "today",
+        "tomorrow": "tomorrow",
+        "later": "on {day}"
+      },
+      "hours": "Hours {open} to {close},",
+      "lunch": "lunch {from} to {to}.",
+      "noLunch": "open through lunch.",
+      "rest": "Shut on {day}s.",
+      "days": [
+        "Sunday",
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday"
+      ],
+      "map": {
+        "lunch": "At lunch",
+        "closed": "Closed",
+        "rest": "Day off"
+      }
+    },
     "fishing": {
       "sit": "Sit and fish a while",
       "title": "Fishing with the old angler",

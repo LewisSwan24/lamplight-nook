@@ -172,6 +172,10 @@ shop_in:
   - { id: pr_in_mid_autumn, speaker: aqian, when: holiday_mid_autumn, bubbles: ["中秋好。", "桂姨的月饼纸签，是我印的。"] }
   - { id: pr_in_halloween, speaker: aqian, when: holiday_halloween, bubbles: ["南瓜灯的纸样，我印了一沓。"] }
   - { id: pr_in_christmas, speaker: aqian, when: holiday_christmas, bubbles: ["圣诞卡印两色，红的那版刚上机。"] }
+  - { id: j18_pr_lunch_01, speaker: aqian, when: hours_lunch, bubbles: ["刚吃完饭回来。", "铅字还在盘里，别碰。"] }
+  - { id: j18_pr_lunch_02, speaker: aqian, when: hours_lunch, bubbles: ["中午歇着，你进来吧。"] }
+  - { id: j18_pr_closed_01, speaker: aqian, when: hours_closed, bubbles: ["打烊了，机器歇了。", "进来坐会儿可以。"] }
+  - { id: j18_pr_closed_02, speaker: aqian, when: hours_closed, bubbles: ["门牌翻过来了，你还是进来了。"] }
 
 # 店里没活时阿铅隔一会儿说一句：铅字、墨、纸、街坊、收工。when 同上，不写就是什么时候都行。
 shop_idle:

@@ -2548,6 +2548,38 @@
         }
       }
     },
+    "hours": {
+      "sign": "{shop}门口的牌子：{line}",
+      "state": {
+        "open": "开着，{close}关门。",
+        "lunch": "午休，{back}回来。",
+        "closed": "关门了，{when}{at}开。",
+        "rest": "今天歇业，{when}{at}开。"
+      },
+      "when": {
+        "today": "今天",
+        "tomorrow": "明天",
+        "later": "{day}"
+      },
+      "hours": "平常{open}到{close}，",
+      "lunch": "{from}到{to}午休。",
+      "noLunch": "中午不歇。",
+      "rest": "{day}歇业。",
+      "days": [
+        "星期天",
+        "星期一",
+        "星期二",
+        "星期三",
+        "星期四",
+        "星期五",
+        "星期六"
+      ],
+      "map": {
+        "lunch": "午休",
+        "closed": "关门了",
+        "rest": "歇业"
+      }
+    },
     "fishing": {
       "sit": "坐下钓一会儿",
       "title": "跟老人钓鱼",

@@ -188,6 +188,12 @@ shop_in:
   - { id: po_in_dragon_boat_3, speaker: axin, when: holiday_dragon_boat, bubbles: ["端午好，门上挂了艾草。"] }
   - { id: po_in_mid_autumn_2, speaker: axin, when: holiday_mid_autumn, bubbles: ["中秋好，月饼寄出去要包两层。"] }
   - { id: po_in_mid_autumn_3, speaker: axin, when: holiday_mid_autumn, bubbles: ["今天的信，好几封写着团圆。"] }
+  - { id: j18_po_lunch_01, speaker: axin, when: hours_lunch, bubbles: ["刚从面包房回来。", "信等我吃完再分。"] }
+  - { id: j18_po_lunch_02, speaker: axin, when: hours_lunch, bubbles: ["午休，邮包挂起来了。"] }
+  - { id: j18_po_closed_01, speaker: axin, when: hours_closed, bubbles: ["五点就关了。", "信明天早上走。"] }
+  - { id: j18_po_closed_02, speaker: axin, when: hours_closed, bubbles: ["关门了，柜台的灯还亮着。"] }
+  - { id: j18_po_rest_01, speaker: axin, when: hours_rest, bubbles: ["星期天不收信。", "进来歇歇脚吧。"] }
+  - { id: j18_po_rest_02, speaker: axin, when: hours_rest, bubbles: ["今天歇业，我在补邮袋。"] }
 
 # 店里没活时阿信隔一会儿说一句：天气、季节、送信时的事、街坊、收工。when 同上，不写就是什么时候都行。
 shop_idle:

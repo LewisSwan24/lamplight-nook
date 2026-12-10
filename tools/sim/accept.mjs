@@ -8675,6 +8675,95 @@ const SCENARIOS = {
    * the pendulum swings; at three o'clock up by the bell, three strokes and the bell swinging; a click rings it once. At
    * night the bulbs are on and a click on the bell keeps quiet. With less motion the view cuts and the works stand still.
    */
+  async hours(lang, out) {
+    // plan-2.0.md J18: the signs by the doors turn by the clock, a click says the hours, three keepers walk to the bakery
+    // for lunch, and the town map says which shops are not open.
+    const L = locale(lang);
+    const H = L.ui.hours;
+    const town = JSON.parse(readFileSync(join(ROOT, 'assets/sprites/town.json'), 'utf8'));
+    const shop = await launch({ lang, home: freshHome({ 'settings.json': onboarded(lang) }), speed: SPEED });
+    const { page } = shop;
+    const tick = async (iso) => { await page.evaluate((t) => window.lamplightDebug.tower.tick(t), iso); await sleep(400); };
+    const signs = () => page.evaluate(() => ({ ...window.lamplightDebug.hours.signs() }));
+    const look = (x) => page.evaluate((v) => { window.lamplightDebug.street.cameras.main.scrollX = v; }, x - 160);
+    const note = () => page.locator('.street-note').innerText().catch(() => '');
+    const sign = async (id) => {
+      await page.evaluate((i) => window.lamplightDebug.hours.touch(i), id);
+      await sleep(300);
+      const n = await note();
+      check(n.includes(L.ui.town.shops[id]) && !/[{}]/.test(n), `the ${id} sign says: ${n}`);
+      return n;
+    };
+    const mapTag = async (id) => {
+      await page.locator(`.toolbar button.tool-btn[aria-label="${L.ui.map.button}"]`).click();
+      const card = page.locator('.map-card');
+      await card.waitFor({ timeout: 5000 });
+      const tag = card.locator(`.map-shop[data-shop="${id}"] .map-hours`);
+      const text = (await tag.count()) ? await tag.innerText() : null;
+      return { card, text };
+    };
+    try {
+      await holdYear(page);
+      await sleep(2500);
+      await page.evaluate(() => window.lamplightDebug.scene.setPeriod('day', true));
+      await tick('2026-12-08T10:00:00');
+      await page.locator(`.toolbar button.tool-btn[aria-label="${L.ui.toolbar.street}"]`).click();
+      await sleep(800);
+
+      // A Tuesday morning: every sign says open, and the post office's says till five.
+      let s = await signs();
+      check(Object.values(s).length === 7 && Object.values(s).every((v) => v === 'open'), `the signs at ten: ${JSON.stringify(s)}`);
+      await look(1056);
+      await sleep(300);
+      const open = await sign('post');
+      check(open.includes(H.state.open.split('{')[0]), `the post office open: ${open}`);
+      await shop.shot(join(out, 'hours-open.png'));
+
+      // Half past twelve: the post office and the florist at lunch, the bakery open, and Fern walking to the bakery.
+      await tick('2026-12-08T12:30:03');
+      s = await signs();
+      check(s.post === 'lunch' && s.flowershop === 'lunch' && s.bakery === 'open' && s.print === 'lunch', `the signs at lunch: ${JSON.stringify(s)}`);
+      const w = await page.evaluate(() => window.lamplightDebug.hours.walker());
+      check(w && w.who === 'florist' && w.dir < 0, `nobody walking to lunch: ${JSON.stringify(w)}`);
+      await look(Math.round(w.x));
+      await sleep(200);
+      await shop.shot(join(out, 'hours-lunch-walk.png'));
+      await look(1056);
+      await sleep(300);
+      check((await sign('post')).includes(H.state.lunch.split('{')[0]), 'the post office sign at lunch');
+      await shop.shot(join(out, 'hours-lunch.png'));
+      let m = await mapTag('post');
+      check(m.text === H.map.lunch, `the map's post office at lunch: ${m.text}`);
+      check(!(await m.card.locator('.map-shop[data-shop="bakery"] .map-hours').count()), 'the map has the bakery not open at lunch');
+      await shop.shot(join(out, 'hours-map.png'));
+      await page.keyboard.press('Escape');
+      await sleep(400);
+
+      // Sunday: the post office's day off, and it says it opens tomorrow.
+      await tick('2026-12-13T10:00:00');
+      s = await signs();
+      check(s.post === 'rest' && s.bakery === 'open', `the signs on Sunday: ${JSON.stringify(s)}`);
+      const rest = await sign('post');
+      check(rest.includes(H.days[0]) && rest.includes(H.when.tomorrow), `the post office on Sunday: ${rest}`);
+      await shop.shot(join(out, 'hours-rest.png'));
+
+      // Late at night every shop is shut.
+      await page.evaluate(() => window.lamplightDebug.scene.setPeriod('night', true));
+      await tick('2026-12-08T22:00:00');
+      s = await signs();
+      check(Object.values(s).every((v) => v === 'closed'), `the signs at night: ${JSON.stringify(s)}`);
+      await look(town.fronts.find((f) => f.id === 'studio').door);
+      await sleep(300);
+      check((await sign('studio')).includes(H.state.closed.split('{')[0]), 'the studio closed at night');
+      await shop.shot(join(out, 'hours-night.png'));
+      m = await mapTag('print');
+      check(m.text === H.map.closed, `the map's print shop at night: ${m.text}`);
+      await page.keyboard.press('Escape');
+    } finally {
+      await shop.close();
+    }
+  },
+
   async belfry(lang, out) {
     const L = locale(lang);
     const B = L.ui.belfry;

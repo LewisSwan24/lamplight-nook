@@ -172,6 +172,10 @@ shop_in:
   - { id: ws_in_mid_autumn, speaker: xiaoding, when: holiday_mid_autumn, bubbles: ["Mid-Autumn!", "Rabbit lantern lost a wheel. On it."] }
   - { id: ws_in_halloween, speaker: xiaoding, when: holiday_halloween, bubbles: ["I put a flickering bulb in the pumpkin."] }
   - { id: ws_in_christmas, speaker: xiaoding, when: holiday_christmas, bubbles: ["Christmas!", "One dead bulb and the whole string's out."] }
+  - { id: j18_ws_lunch_01, speaker: xiaoding, when: hours_lunch, bubbles: ["Two bites into lunch!", "Have a look round."] }
+  - { id: j18_ws_lunch_02, speaker: xiaoding, when: hours_lunch, bubbles: ["Lunch hour. The screwdrivers rest too."] }
+  - { id: j18_ws_closed_01, speaker: xiaoding, when: hours_closed, bubbles: ["Closed. I'm putting the tools away."] }
+  - { id: j18_ws_closed_02, speaker: xiaoding, when: hours_closed, bubbles: ["This late?", "Then pass me that spanner."] }
 
 # Tack now and then, while it's quiet: tools, parts, the old computer, the neighbours' repairs, closing up.
 shop_idle:

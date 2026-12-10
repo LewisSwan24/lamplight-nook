@@ -9,13 +9,15 @@ import { closeButton, closePanel, replaceOpen } from './panels';
  * The town map card (plan-2.0.md J16): the first street, the bridge and the river street, each shop a tile with who
  * is in it and who is at its door. A shop's name closes the card and walks the view there (`go`).
  */
-export function showTownMap(streets: MapStreet[], go: (id: ShopId) => void, old?: () => void) {
+export function showTownMap(streets: MapStreet[], go: (id: ShopId) => void, old?: () => void, hours: (id: ShopId) => string | null = () => null) {
   const M = strings.ui.map;
   const list = new Intl.ListFormat(locale(), { style: 'short', type: 'conjunction' });
   const names = (ids: string[]) => list.format(ids.map(nameOf));
   const tile = (s: MapShop) => el(`div.map-shop${s.here ? '.here' : ''}`, { 'data-shop': s.id },
     el('button.map-go', { type: 'button', onclick: () => { closePanel(); go(s.id); } }, strings.ui.town.shops[s.id]),
     ...(s.here ? [el('span.map-here', {}, M.here)] : []),
+    // At lunch, closed or on its day off (plan-2.0.md J18).
+    ...(hours(s.id) ? [el('span.map-hours', {}, hours(s.id)!)] : []),
     el(`div.map-inside${s.inside.length ? '' : '.empty'}`, {}, s.inside.length ? names(s.inside) : M.nobody),
     ...(s.door.length ? [el('div.map-door', {}, fill(M.door, { names: names(s.door) }))] : []));
   const street = (st: MapStreet) => el('section.map-street', { 'data-street': st.id },
