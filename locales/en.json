@@ -2580,6 +2580,95 @@
         "rest": "Day off"
       }
     },
+    "market": {
+      "say": "{name}: {line}",
+      "offer": "{name} asks: take {thing} home? One thing each festival.",
+      "take": "Take it home",
+      "leave": "Just looking",
+      "taken": "You took {thing} home. It stands on the bookcase.",
+      "holidays": {
+        "halloween": "Halloween",
+        "christmas": "Christmas",
+        "new_year": "New Year",
+        "lantern": "the Lantern Festival",
+        "dragon_boat": "the Dragon Boat Festival",
+        "mid_autumn": "Mid-Autumn"
+      },
+      "stalls": {
+        "lantern": {
+          "name": "the lantern stall",
+          "thing": "a paper lantern",
+          "lines": [
+            "I paste every one of these myself, and split the bamboo too.",
+            "Pick a bright one to light your way home.",
+            "Hold it steady in the wind. Paper tears."
+          ],
+          "holiday": {
+            "halloween": "I made a few like pumpkins today. The children love them.",
+            "christmas": "Red lanterns look lovely in the snow.",
+            "new_year": "It's the New Year. Red lanterns go up in pairs.",
+            "lantern": "This is the night for lanterns, and mine are out in force.",
+            "dragon_boat": "We light them for the boats too, to see them home.",
+            "mid_autumn": "A rabbit lantern, to carry round on Mid-Autumn night."
+          },
+          "home": "A paper lantern from the night market at {holiday}. Granny pasted it."
+        },
+        "sugar": {
+          "name": "the sugar painting stall",
+          "thing": "a sugar painting",
+          "lines": [
+            "Boil the sugar to this colour and it shines.",
+            "A steady hand. Once you start a line you don't stop.",
+            "What will it be? A bird, a fish, a dragon?"
+          ],
+          "holiday": {
+            "halloween": "Bats today. Just as sweet.",
+            "christmas": "A little tree with a star on top.",
+            "new_year": "A dragon for the New Year, for luck.",
+            "lantern": "A rabbit, to go with the lanterns.",
+            "dragon_boat": "A dragon boat, of course.",
+            "mid_autumn": "A round moon, and a rabbit beside it."
+          },
+          "home": "A sugar painting from the night market at {holiday}. Too pretty to eat."
+        },
+        "books": {
+          "name": "the old book stall",
+          "thing": "a little book",
+          "lines": [
+            "All bought in one at a time, and a price for each.",
+            "Have a look. You might find one you read as a child.",
+            "The stall stays open after dark. Read by the lamp."
+          ],
+          "holiday": {
+            "halloween": "I put the ghost stories at the front today.",
+            "christmas": "A book makes a good present, even an old one.",
+            "new_year": "A new book for the New Year. An old one counts.",
+            "lantern": "Lantern riddles tonight. The answers are all in books.",
+            "dragon_boat": "A few books about the river, for the boats.",
+            "mid_autumn": "A poem for the moon. This one has it."
+          },
+          "home": "A little book from Uncle Page's stall at {holiday}."
+        },
+        "flowers": {
+          "name": "the flower stall",
+          "thing": "a single stem",
+          "lines": [
+            "Fresh tonight too. I cut them this afternoon.",
+            "Pick one stem, for a little jar at home.",
+            "I changed the water in the buckets."
+          ],
+          "holiday": {
+            "halloween": "A few orange ones today, to go with the pumpkins.",
+            "christmas": "Christmas flowers, with a sprig of pine.",
+            "new_year": "One stem on the table and the room feels warm.",
+            "lantern": "Pick a red one for the lanterns.",
+            "dragon_boat": "Mugwort with it, to hang by the door.",
+            "mid_autumn": "Osmanthus for Mid-Autumn. Smell that."
+          },
+          "home": "A single stem from Fern's stall at {holiday}."
+        }
+      }
+    },
     "fishing": {
       "sit": "Sit and fish a while",
       "title": "Fishing with the old angler",

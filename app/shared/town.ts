@@ -1,5 +1,6 @@
 import type { Crusts } from './ducks';
 import type { OrderRecord } from './orders';
+import type { MarketBuy } from './market';
 import type { Loan } from './books';
 import type { Bouquet } from './bouquet';
 import type { OldMap } from './oldmap';
@@ -80,6 +81,8 @@ export type TownDays = {
   crusts?: Crusts;
   /** The festival orders made up for the flower shop, and collected (plan-2.0.md J38, shared/orders.ts). */
   orders?: OrderRecord[];
+  /** The things taken home from the night market on the bridge, one a festival (plan-2.0.md J19, shared/market.ts). */
+  market?: MarketBuy[];
 };
 
 export const emptyTown = (): TownDays => ({ shops: {}, street: [], stories: {} });

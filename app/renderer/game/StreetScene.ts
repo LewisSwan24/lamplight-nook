@@ -9,11 +9,14 @@ import riverPropsUrl from '../../../assets/sprites/river-props.png';
 import riverBoardsUrl from '../../../assets/sprites/river-boards.png';
 import bookCartUrl from '../../../assets/sprites/book-cart.png';
 import doorSignsUrl from '../../../assets/sprites/door-signs.png';
+import marketUrl from '../../../assets/sprites/market.png';
 import type { RoundWalk } from './bookround';
 import { BOARD, BOARD_AT, boardAt, BOARDS, type BoardShop } from './boards';
 import { SIGN, SIGN_FRAMES, signAt, signHit } from './doorsigns';
 import { HOURS_SHOPS, shopState, type HoursShop, type ShopState } from '../../shared/hours';
 import { lunchAt } from './lunch';
+import { keeperAt, marketFrame, stallAt, stallHit } from './market';
+import { marketOpen, STALL_KEEPER, STALLS, type StallId } from '../../shared/market';
 import { streetGrown, type TownCounts } from '../../shared/towngrow';
 import type { ActorId } from '../../shared/types';
 import { CANVAS } from './layout';
@@ -90,6 +93,8 @@ export class StreetScene extends Phaser.Scene {
   onBoard: (shop: BoardShop) => void = () => {};
   /** A shop's sign by its door was clicked (plan-2.0.md J18). */
   onSign: (shop: HoursShop) => void = () => {};
+  /** A stall at the night market on the bridge was clicked (plan-2.0.md J19). */
+  onStall: (stall: StallId) => void = () => {};
   /** The colour the shop lays over everything at this hour (CafeScene.tint). */
   tint: () => number = () => 0xffffff;
   /** Who is out on an errand and where, as the shop's inset has her (CafeScene.streetWalker). */
@@ -142,6 +147,9 @@ export class StreetScene extends Phaser.Scene {
   /** The signs by the doors (J18) and what each shows. */
   private doorSigns = new Map<HoursShop, Phaser.GameObjects.Image>();
   signsShown: Partial<Record<HoursShop, ShopState>> = {};
+  /** The night market's stalls and keepers (J19), and whether it is out. */
+  private market: Phaser.GameObjects.GameObject[] = [];
+  marketOn = false;
   private cart?: Phaser.GameObjects.Image;
   private carried?: Phaser.GameObjects.Image;
   /** The shop's clock, which the tower's hands keep and the neighbours' walks go by. */
@@ -169,6 +177,7 @@ export class StreetScene extends Phaser.Scene {
     if (!this.textures.exists('river-life')) preloadRiverLife(this.load);
     if (!this.textures.exists('river-boards')) this.load.spritesheet('river-boards', riverBoardsUrl, { frameWidth: BOARD.w, frameHeight: BOARD.h });
     if (!this.textures.exists('door-signs')) this.load.spritesheet('door-signs', doorSignsUrl, { frameWidth: SIGN.w, frameHeight: SIGN.h });
+    if (!this.textures.exists('market')) this.load.image('market', marketUrl);
     if (!this.textures.exists('book-cart')) this.load.spritesheet('book-cart', bookCartUrl, { frameWidth: 22, frameHeight: 14 });
     if (!this.textures.exists('tower')) preloadTower(this.load);
     if (!this.textures.exists('bouquet')) preloadBouquet(this.load);
@@ -190,6 +199,20 @@ export class StreetScene extends Phaser.Scene {
     this.signsShown = {};
     for (const id of HOURS_SHOPS) this.doorSigns.set(id, this.add.image(signAt(id).x, signAt(id).y, 'door-signs', 0).setOrigin(0).setDepth(DEPTH.up));
     this.turnSigns();
+    // The night market on the bridge (J19): each stall's back, its keeper, then its counter in front of them.
+    const sheet = this.textures.get('market');
+    this.market = [];
+    for (const id of STALLS) {
+      for (const part of ['back', 'front'] as const) if (!sheet.has(`${id}-${part}`)) sheet.add(`${id}-${part}`, 0, ...marketFrame(id, part));
+      const at = stallAt(id);
+      const k = keeperAt(id);
+      const who = STALL_KEEPER[id];
+      this.market.push(this.add.image(at.x, at.y, 'market', `${id}-back`).setOrigin(0).setDepth(DEPTH.up),
+        this.add.sprite(k.x, k.y, who).setOrigin(0.5, 1).setDepth(DEPTH.up + 0.1).play(animKey(who, 'idle', 'down')),
+        this.add.image(at.x, at.y, 'market', `${id}-front`).setOrigin(0).setDepth(DEPTH.up + 0.2));
+    }
+    this.marketOn = false;
+    for (const o of this.market) (o as Phaser.GameObjects.Image).setVisible(false);
     this.tower = new TowerView(this, { tower: DEPTH.fronts, glow: RIVER_DEPTH.glow });
     this.tower.set(this.towerStage, periodAt(this.hour()));
     this.growth = new TownGrowth(this);
@@ -226,6 +249,8 @@ export class StreetScene extends Phaser.Scene {
       if (who) return this.onNeighbour(who);
       const passer = this.crowd.idAt(p.worldX, p.worldY);
       if (passer !== null) return this.crowd.glance(passer);
+      const stall = this.marketOn ? stallHit(p.worldX, p.worldY) : null;
+      if (stall) return this.onStall(stall);
       const sign = signHit(p.worldX, p.worldY);
       if (sign) return this.onSign(sign);
       if (this.touch(p.worldX, p.worldY)) return;
@@ -263,6 +288,20 @@ export class StreetScene extends Phaser.Scene {
     this.onSign(shop);
   }
 
+  /** For the scenarios: click a stall at the night market. */
+  touchStall(stall: StallId) {
+    if (this.marketOn) this.onStall(stall);
+  }
+
+  /** Put the night market out on a festival evening, and away after (J19); its keepers are not at their doors meanwhile. */
+  private setMarket() {
+    const on = marketOpen(this.outside().holiday, this.now());
+    if (on === this.marketOn) return;
+    this.marketOn = on;
+    for (const o of this.market) (o as Phaser.GameObjects.Image).setVisible(on);
+    this.showTales();
+  }
+
   /** Turn each door's sign to open, lunch, closed or rest by the shop's clock (J18). */
   private turnSigns() {
     const now = this.now();
@@ -298,7 +337,8 @@ export class StreetScene extends Phaser.Scene {
    * Page while he is out with his cart (J37).
    */
   private showTales() {
-    const waiting = this.tales.waiting.filter((who) => !(who === 'florist' && this.delivering) && !(who === 'bookseller' && this.rounding));
+    const stalls: string[] = this.marketOn ? Object.values(STALL_KEEPER) : [];
+    const waiting = this.tales.waiting.filter((who) => !(who === 'florist' && this.delivering) && !(who === 'bookseller' && this.rounding) && !stalls.includes(who));
     this.stories?.show(waiting, this.tales.left, this.calm());
   }
 
@@ -312,6 +352,7 @@ export class StreetScene extends Phaser.Scene {
     this.walkCrowd(delta);
     this.walkNeighbour();
     this.turnSigns();
+    this.setMarket();
     // The river street left behind rests (plan-2.0.md J10, road-to-1.4.md D8): nothing on the water moves out of sight.
     if (riverInView(this.cameras.main.scrollX)) this.river?.update(this.time.now);
     this.tower?.update(this.now());
@@ -383,7 +424,7 @@ export class StreetScene extends Phaser.Scene {
     const s: Stroll | null = d ? { who: 'florist', x: d.x, y: d.y, dir: d.dir }
       : r ? { who: 'bookseller', x: r.x, y: r.y, dir: r.dir }
       // Walking to the bakery for lunch or back (J18), before anyone out for a stroll.
-      : lunchAt(this.now(), { sky, away: this.tales.waiting }) ?? strollAt(this.now().getTime(), { hour: this.hour(), sky, away: this.tales.waiting });
+      : lunchAt(this.now(), { sky, away: this.tales.waiting }) ?? strollAt(this.now().getTime(), { hour: this.hour(), sky, away: this.away() });
     this.strolling = s;
     this.cart ??= this.add.image(0, 0, 'book-cart', 0).setOrigin(0.5, 1).setVisible(false);
     this.cart.setVisible(!!r);
@@ -411,6 +452,11 @@ export class StreetScene extends Phaser.Scene {
       .setFrame((r.full ? 2 : 0) + (r.stopped ? 0 : Math.floor(s.x / 4) % 2));
     holdUmbrella(this.strollUmbrella.setVisible(umbrellaUp(sky)).setDepth(depth + 0.0005), s.x, s.y);
     if (d?.carrying) this.carried.setPosition(Math.round(s.x) + 4 * s.dir, s.y - CARRY_UP).setDepth(depth + 0.0004);
+  }
+
+  /** Who is not free for a stroll: those waiting with a story, and the night market's keepers while it is out (J19). */
+  private away(): Teller[] {
+    return this.marketOn ? [...this.tales.waiting, ...Object.values(STALL_KEEPER)] : this.tales.waiting;
   }
 
   private passerAnim(p: Passer): string {

@@ -87,6 +87,7 @@ const api: LamplightApi = {
   sitClub: (answer: string, book: string | null) => ipcRenderer.invoke(IPC.sitClub, answer, book),
   takeCrusts: () => ipcRenderer.invoke(IPC.takeCrusts),
   scatterCrust: () => ipcRenderer.invoke(IPC.scatterCrust),
+  buyAtMarket: (stall: string, holiday: string, day: string) => ipcRenderer.invoke(IPC.buyAtMarket, stall, holiday, day),
   makeOrder: (who: string) => ipcRenderer.invoke(IPC.makeOrder, who),
   takeOrder: (who: string) => ipcRenderer.invoke(IPC.takeOrder, who),
   sendBouquet: (flowers: string[], vase: string, to: string) => ipcRenderer.invoke(IPC.sendBouquet, flowers, vase, to),

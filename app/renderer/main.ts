@@ -49,6 +49,8 @@ import { TowerInside } from './game/TowerInside';
 import { canEnter, floorLine, insideLine, type BelfryStrings, type BelfryThing, type Floor } from './game/belfry';
 import { belfryStrip, showBelfryOffer } from './ui/belfry';
 import { hoursLine, keepsHours, shopState, type HoursShop, type HoursStrings } from '../shared/hours';
+import { buyAt, canBuy, latestBuy, readMarket, STALL_KEEPER, type MarketBuy, type StallId } from '../shared/market';
+import { showMarketOffer } from './ui/market';
 import { mapDone, mapMoment, piecesEarned, readOldMap, type OldMap } from '../shared/oldmap';
 import { arrangedToday, bouquetLook, onTable, pickable, readBouquet, type Bouquet } from '../shared/bouquet';
 import { bookName, pageOf, showCatalogue } from './ui/catalogue';
@@ -782,6 +784,25 @@ function applyGifts() {
  */
 const crusts: { bag: Crusts | null; today: string; turn: number } = { bag: null, today: '', turn: 0 };
 const crustBag = el('div.crust-bag.paper', { role: 'status', hidden: true });
+/**
+ * The night market on the bridge (plan-2.0.md J19): what was taken home, one thing a festival, and the last of them
+ * on the bookcase at home with its label.
+ */
+type MarketWords = {
+  say: string; offer: string; take: string; leave: string; taken: string; holidays: Record<string, string>;
+  stalls: Record<StallId, { name: string; thing: string; lines: string[]; holiday: Record<string, string>; home: string }>;
+};
+const marketWords = () => (strings.ui as unknown as { market: MarketWords }).market;
+const market: { list: MarketBuy[] } = { list: [] };
+function applyMarket(state: ShopState) {
+  market.list = readMarket(state.town?.market);
+  showKeepsake();
+}
+function showKeepsake() {
+  const b = latestBuy(market.list);
+  const M = marketWords();
+  home.keepsake?.set(b, b ? fill(M.stalls[b.stall].home, { holiday: M.holidays[b.holiday] }) : null);
+}
 function applyCrusts(state: ShopState) {
   crusts.bag = readCrusts(state.town?.crusts);
   crusts.today = state.today;
@@ -1116,6 +1137,7 @@ async function refreshShop(fresh: GrowthId[] = [], justFinished = false) {
   home.growth.setGrown(state.grown.map((g) => g.id), fresh);
   applyBooks(state);
   applyCrusts(state);
+  applyMarket(state);
   home.growth.setWorks(state.works.map((w) => w.icon));
   home.garden.setWorksDone(state.done);
   homeStage.setApprentice(apprenticeHere(state.done), justFinished && apprenticeNews(shopDays.done, state.done));
@@ -1810,6 +1832,33 @@ async function openShop() {
     if (go === 'visit') return void enterRoom(id as RoomId, true);
     say(strings.ui.town.notes[id]);
   };
+  // A stall at the night market (plan-2.0.md J19): its keeper's word for the festival first, then the everyday ones in
+  // turn; and while nothing has gone home this festival, the card to take one thing.
+  const stallTurns = new Map<StallId, number>();
+  street.onStall = (stall) => {
+    const holiday = scene.outside().holiday;
+    if (!holiday) return;
+    const M = marketWords();
+    const st = M.stalls[stall];
+    const turn = stallTurns.get(stall) ?? 0;
+    stallTurns.set(stall, turn + 1);
+    const who = STALL_KEEPER[stall];
+    const name = (strings.guests as Record<string, string>)[who] ?? who;
+    say(fill(M.say, { name, line: turn === 0 ? st.holiday[holiday] : st.lines[(turn - 1) % st.lines.length] }));
+    if (!canBuy(market.list, holiday, localDay(towerClock.now()))) return;
+    showMarketOffer(fill(M.offer, { name, thing: st.thing }), M, () => {
+      const day = localDay(towerClock.now());
+      const next = buyAt(market.list, stall, holiday, day);
+      if (!next) return;
+      market.list = next;
+      showKeepsake();
+      say(fill(M.taken, { thing: st.thing }));
+      void window.lamplight.buyAtMarket(stall, holiday, day).then((list) => {
+        if (list) market.list = readMarket(list);
+        showKeepsake();
+      });
+    });
+  };
   // A shop's sign by its door says whether it is open and its hours on the note (plan-2.0.md J18).
   street.onSign = (shop) => say(fill(strings.ui.hours.sign, { shop: strings.ui.town.shops[shop], line: hoursLine(shop, towerClock.now(), strings.ui.hours as unknown as HoursStrings, locale()) }));
   // The river street's things answer a click on the note, the line that fits the day first (plan-2.0.md J15): the count
@@ -2192,7 +2241,7 @@ window.lamplight.envStatus().then(({ hasApiKey, hasClaude, debug }) => {
       /** The book club (J39): the evening's beat, who comes, the book, and who sits at the table as drawn. */
       club: () => ({ beat: clubTonight(), readers: clubReaders(localDay(towerClock.now())), book: clubGuideBook(), table: rooms.get('bookshop')?.scene.club?.state() ?? null, you: club.you, seated: rooms.get('bookshop')?.scene.club?.youSeated() ?? false }),
     };
-    Object.assign(window, { lamplightDebug: { get scene() { return scene; }, street, tower, year, flowers, books, bouquet: { open: openBouquet, state: () => ({ held: bouquetHeld.b ?? null, table: home.bouquet?.state() ?? null }) }, gift: { state: () => ({ list: giftsHeld.list, walk: street.delivering, counters: Object.fromEntries(RECIPIENTS.map((to) => [to, rooms.get(GIFT_ROOM[to])?.scene.bouquet?.state() ?? null])) }) }, oldmap: { state: () => ({ ...oldMap, wall: rooms.get('bookshop')?.scene.oldMap?.shown ?? null }), open: openOldMap }, ride: { start: () => rideDebug.start(), end: () => rideDebug.end(), jump: (p: number) => ride.jump(p), state: () => rideDebug.state() }, hours: { signs: () => street.signsShown, touch: (shop: HoursShop) => street.touchSign(shop), walker: () => street.strolling, moment: () => momentNow().hours ?? null }, belfry: { enter: () => belfryDebug.enter(), leave: () => belfryDebug.leave(), step: (way: 1 | -1) => towerInside.step(way), touch: (id: BelfryThing) => towerInside.onThing(id), state: () => belfryDebug.state() }, fishing: { state: () => (document.querySelector('.fishing-card') ? fishingDebug.state?.() ?? null : null), roll: (...r: number[]) => { fishingDebug.rolls.push(...r); } }, ducks: { state: () => ({ bag: crusts.bag, today: crusts.today, chip: crustBag.hidden ? null : crustBag.textContent, river: street.river?.seen() ?? null }) }, get stage() { return stage; }, rooms, ui, view, replay: startReplay, pretendRunning, welcome, chatter, get shopDays() { return shopDays; }, get memories() { return memories; }, lines: () => ruleBook(scene.room).lines } });
+    Object.assign(window, { lamplightDebug: { get scene() { return scene; }, street, tower, year, flowers, books, bouquet: { open: openBouquet, state: () => ({ held: bouquetHeld.b ?? null, table: home.bouquet?.state() ?? null }) }, gift: { state: () => ({ list: giftsHeld.list, walk: street.delivering, counters: Object.fromEntries(RECIPIENTS.map((to) => [to, rooms.get(GIFT_ROOM[to])?.scene.bouquet?.state() ?? null])) }) }, oldmap: { state: () => ({ ...oldMap, wall: rooms.get('bookshop')?.scene.oldMap?.shown ?? null }), open: openOldMap }, ride: { start: () => rideDebug.start(), end: () => rideDebug.end(), jump: (p: number) => ride.jump(p), state: () => rideDebug.state() }, market: { on: () => street.marketOn, touch: (stall: StallId) => street.touchStall(stall), list: () => market.list, home: () => ({ shown: home.keepsake?.shown ?? null, text: home.keepsake?.text ?? null }) }, hours: { signs: () => street.signsShown, touch: (shop: HoursShop) => street.touchSign(shop), walker: () => street.strolling, moment: () => momentNow().hours ?? null }, belfry: { enter: () => belfryDebug.enter(), leave: () => belfryDebug.leave(), step: (way: 1 | -1) => towerInside.step(way), touch: (id: BelfryThing) => towerInside.onThing(id), state: () => belfryDebug.state() }, fishing: { state: () => (document.querySelector('.fishing-card') ? fishingDebug.state?.() ?? null : null), roll: (...r: number[]) => { fishingDebug.rolls.push(...r); } }, ducks: { state: () => ({ bag: crusts.bag, today: crusts.today, chip: crustBag.hidden ? null : crustBag.textContent, river: street.river?.seen() ?? null }) }, get stage() { return stage; }, rooms, ui, view, replay: startReplay, pretendRunning, welcome, chatter, get shopDays() { return shopDays; }, get memories() { return memories; }, lines: () => ruleBook(scene.room).lines } });
   }
   const env = $('env');
   env.textContent = [

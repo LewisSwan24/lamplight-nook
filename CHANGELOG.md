@@ -155,6 +155,10 @@
   studio. Click a sign to hear when it opens and closes. The bakery stays open through lunch, and at lunchtime the
   postman, Fern and Uncle Page each walk over to it and back. The town map marks the shops that are not open, and the
   keepers greet you differently when you drop in out of hours.
+- On a festival evening, from five until nine, a night market sets up on the bridge: Granny's paper lanterns, the
+  mechanic's sugar paintings, Uncle Page's old books and Fern's flowers, each keeper behind their own counter. Click a
+  stall for a word about the festival. Once a festival you can take one thing home, and the last one stands on the
+  bookcase in the cafe with a label saying where it came from.
 
 ## 1.9.0 (2026-11-27)
 
