@@ -1,7 +1,7 @@
 import type { Period } from '../game/daytime';
 
 /** Sound effects, as built by scripts/audio/sfx.py into assets/audio/<name>.ogg. */
-export const SFX = ['click', 'open', 'close', 'ask', 'success', 'fail', 'serious', 'door', 'mallet', 'pencil', 'ding', 'bell'] as const;
+export const SFX = ['click', 'open', 'close', 'ask', 'success', 'fail', 'serious', 'door', 'mallet', 'pencil', 'ding', 'bell', 'quack'] as const;
 export type Sfx = (typeof SFX)[number];
 
 /** Sounds of the shop itself (not the UI): softer, and never stacked on top of each other. */
@@ -9,6 +9,8 @@ const AMBIENT: Partial<Record<Sfx, { level: number; gapMs: number }>> = {
   door: { level: 0.7, gapMs: 1500 },
   mallet: { level: 0.6, gapMs: 6000 },
   pencil: { level: 0.5, gapMs: 8000 },
+  // The ducks at the crusts (plan-2.0.md J20), not one on top of another.
+  quack: { level: 0.6, gapMs: 2500 },
 };
 /** Music sits well under the effects, and quieter as the evening goes on (design 8). */
 const MUSIC_LEVEL = 0.35;
@@ -31,4 +33,13 @@ export function sfxVolume(name: Sfx, s: MixState, now: number, lastAt?: number):
   const ambient = AMBIENT[name];
   if (ambient && lastAt !== undefined && now - lastAt < ambient.gapMs) return 0;
   return (s.volume / 100) * (ambient?.level ?? 1);
+}
+
+/** The streets' loops sit under the effects (plan-2.0.md J20). */
+const LOOP_LEVEL = 0.5;
+
+/** Volume for a loop at `level` (audio/ambience.ts), 0-1: none when muted or serious. */
+export function loopVolume(level: number, s: MixState): number {
+  if (s.muted || s.serious || level <= 0) return 0;
+  return (s.volume / 100) * LOOP_LEVEL * level;
 }
