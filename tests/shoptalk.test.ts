@@ -110,7 +110,9 @@ describe('the keepers\' own lines', () => {
     // a bouquet you sent them standing on the counter (plan-2.0.md J32).
     const knownHere = new Set([...known, `birthday_${keeper}`, ...(shop === 'bakery' || shop === 'post' ? ['gift_here'] : []),
       // The four shops Uncle Page stops at on his round for old books (J37).
-      ...(shop === 'workshop' ? [] : ['books_round'])]);
+      ...(shop === 'workshop' ? [] : ['books_round']),
+      // The shop at lunch, closed or on its day off (J18).
+      'hours_lunch', 'hours_closed', 'hours_rest']);
     const zh = parseLines(readFileSync(`lines/${shop}.yaml`, 'utf8'));
     const en = parseLines(readFileSync(`lines/en/${shop}.yaml`, 'utf8'));
     it(`lines/${shop}.yaml: greetings and idle words from ${keeper} alone, for every hour, weather and season, in both languages`, () => {

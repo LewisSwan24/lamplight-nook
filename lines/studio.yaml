@@ -171,6 +171,12 @@ shop_in:
   - { id: st_in_mid_autumn, speaker: xiaozhe, when: holiday_mid_autumn, bubbles: ["中秋。", "月亮我画了三回，都太圆。"] }
   - { id: st_in_halloween, speaker: xiaozhe, when: holiday_halloween, bubbles: ["南瓜我画了，没刻。"] }
   - { id: st_in_christmas, speaker: xiaozhe, when: holiday_christmas, bubbles: ["圣诞。", "窗玻璃上画了点雪，洗得掉。"] }
+  - { id: j18_st_lunch_01, speaker: xiaozhe, when: hours_lunch, bubbles: ["午休。", "你看画，我吃饭。"] }
+  - { id: j18_st_lunch_02, speaker: xiaozhe, when: hours_lunch, bubbles: ["饭在桌上，颜料在架上。"] }
+  - { id: j18_st_closed_01, speaker: xiaozhe, when: hours_closed, bubbles: ["关门了。", "灯下颜色不准，明天再看。"] }
+  - { id: j18_st_closed_02, speaker: xiaozhe, when: hours_closed, bubbles: ["这个点，只有我还在。"] }
+  - { id: j18_st_rest_01, speaker: xiaozhe, when: hours_rest, bubbles: ["今天星期一，画室歇着。", "我自己画两笔。"] }
+  - { id: j18_st_rest_02, speaker: xiaozhe, when: hours_rest, bubbles: ["歇业的日子，你也来了。"] }
 
 # 店里没活时小赭隔一会儿说一句：笔、颜料、窗外的光、街坊、收工。when 同上，不写就是什么时候都行。
 shop_idle:

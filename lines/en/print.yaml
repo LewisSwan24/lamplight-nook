@@ -173,6 +173,10 @@ shop_in:
   - { id: pr_in_mid_autumn, speaker: aqian, when: holiday_mid_autumn, bubbles: ["Mid-Autumn.", "I printed Auntie Olive's mooncake tags."] }
   - { id: pr_in_halloween, speaker: aqian, when: holiday_halloween, bubbles: ["Pumpkin face stencils. I printed a stack."] }
   - { id: pr_in_christmas, speaker: aqian, when: holiday_christmas, bubbles: ["Two-colour Christmas cards. Red's on now."] }
+  - { id: j18_pr_lunch_01, speaker: aqian, when: hours_lunch, bubbles: ["Just back from lunch.", "The type's in the tray. Don't touch."] }
+  - { id: j18_pr_lunch_02, speaker: aqian, when: hours_lunch, bubbles: ["It's my lunch hour. Come in anyway."] }
+  - { id: j18_pr_closed_01, speaker: aqian, when: hours_closed, bubbles: ["We're closed. The press is resting.", "You can sit a while."] }
+  - { id: j18_pr_closed_02, speaker: aqian, when: hours_closed, bubbles: ["The sign says closed, and here you are."] }
 
 # Pica now and then, while it's quiet: type, ink, paper, the neighbours, closing up, closing up.
 shop_idle:

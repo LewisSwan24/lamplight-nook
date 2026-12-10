@@ -189,6 +189,8 @@ shop_in:
   - { id: bk_in_dragon_boat_3, speaker: guiyi, when: holiday_dragon_boat, bubbles: ["Made a few zongzi. Those are for me."] }
   - { id: bk_in_mid_autumn_2, speaker: guiyi, when: holiday_mid_autumn, bubbles: ["Someone still wants the five-nut ones."] }
   - { id: bk_in_mid_autumn_3, speaker: guiyi, when: holiday_mid_autumn, bubbles: ["The mooncake mould was my mother's."] }
+  - { id: j18_bk_closed_01, speaker: guiyi, when: hours_closed, bubbles: ["We're closed and the bread's all gone.", "Fresh at seven tomorrow."] }
+  - { id: j18_bk_closed_02, speaker: guiyi, when: hours_closed, bubbles: ["The oven's cold, but come in and sit."] }
 
 # Auntie Olive now and then, while it's quiet: the weather, the season, who came in, closing up.
 shop_idle:

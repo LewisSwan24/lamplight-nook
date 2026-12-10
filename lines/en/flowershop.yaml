@@ -175,6 +175,10 @@ shop_in:
   - { id: fl_in_mid_autumn, speaker: fangjie, when: holiday_mid_autumn, bubbles: ["Mid-Autumn. The osmanthus goes first."] }
   - { id: fl_in_halloween, speaker: fangjie, when: holiday_halloween, bubbles: ["Halloween. Even the pumpkins are out."] }
   - { id: fl_in_christmas, speaker: fangjie, when: holiday_christmas, bubbles: ["Christmas. A row of poinsettias out front."] }
+  - { id: j18_fl_lunch_01, speaker: fangjie, when: hours_lunch, bubbles: ["Just back from the bakery.", "The flowers are watered."] }
+  - { id: j18_fl_lunch_02, speaker: fangjie, when: hours_lunch, bubbles: ["Lunch hour. The flowers rest too."] }
+  - { id: j18_fl_closed_01, speaker: fangjie, when: hours_closed, bubbles: ["Closed. The buckets are all inside."] }
+  - { id: j18_fl_closed_02, speaker: fangjie, when: hours_closed, bubbles: ["This late, even the flowers sleep."] }
 
 # What the keeper says now and then when the shop is quiet. "when" as above; none means any time.
 shop_idle:

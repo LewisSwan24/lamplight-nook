@@ -189,6 +189,12 @@ shop_in:
   - { id: po_in_dragon_boat_3, speaker: axin, when: holiday_dragon_boat, bubbles: ["Mugwort's up on the door for the festival."] }
   - { id: po_in_mid_autumn_2, speaker: axin, when: holiday_mid_autumn, bubbles: ["Mooncakes go out double-wrapped."] }
   - { id: po_in_mid_autumn_3, speaker: axin, when: holiday_mid_autumn, bubbles: ["Half today's letters say come home."] }
+  - { id: j18_po_lunch_01, speaker: axin, when: hours_lunch, bubbles: ["Just back from the bakery.", "The letters wait till I've eaten."] }
+  - { id: j18_po_lunch_02, speaker: axin, when: hours_lunch, bubbles: ["Lunch hour. The mailbag's on its hook."] }
+  - { id: j18_po_closed_01, speaker: axin, when: hours_closed, bubbles: ["We shut at five.", "Your letter goes in the morning."] }
+  - { id: j18_po_closed_02, speaker: axin, when: hours_closed, bubbles: ["Closed, but the counter lamp's still on."] }
+  - { id: j18_po_rest_01, speaker: axin, when: hours_rest, bubbles: ["No post on Sundays.", "Come in and rest your feet."] }
+  - { id: j18_po_rest_02, speaker: axin, when: hours_rest, bubbles: ["Day off. I'm mending the mailbag."] }
 
 # Pip now and then, while it's quiet: the weather, the season, the round, the neighbours, knocking off.
 shop_idle:

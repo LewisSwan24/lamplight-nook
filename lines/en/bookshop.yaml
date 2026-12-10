@@ -175,6 +175,10 @@ shop_in:
   - { id: bs_in_mid_autumn, speaker: jianbo, when: holiday_mid_autumn, bubbles: ["Mid-Autumn. Moon poems up front."] }
   - { id: bs_in_halloween, speaker: jianbo, when: holiday_halloween, bubbles: ["Halloween. Ghost stories sell best."] }
   - { id: bs_in_christmas, speaker: jianbo, when: holiday_christmas, bubbles: ["Christmas. Old picture books, gift-wrapped."] }
+  - { id: j18_bs_lunch_01, speaker: jianbo, when: hours_lunch, bubbles: ["Just back from the bakery.", "Take your time with the books."] }
+  - { id: j18_bs_lunch_02, speaker: jianbo, when: hours_lunch, bubbles: ["Lunch hour. I read while I eat."] }
+  - { id: j18_bs_closed_01, speaker: jianbo, when: hours_closed, bubbles: ["We close at eight.", "Come in, the lamp's still on."] }
+  - { id: j18_bs_closed_02, speaker: jianbo, when: hours_closed, bubbles: ["At this hour the books should sleep."] }
 
 # What the keeper says now and then when the shop is quiet. "when" as above; none means any time.
 shop_idle:
