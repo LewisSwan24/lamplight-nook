@@ -2431,6 +2431,123 @@
         "cafe": ["The cafe's back door, coffee sacks piled up.", "Your back windows are lit. Time to head home."]
       }
     },
+    "belfry": {
+      "offer": "The door is open. Go in and look?",
+      "go": "Go in",
+      "no": "Not now",
+      "up": "Up",
+      "down": "Down",
+      "out": "Out",
+      "rang": "The bell rings. The boards shake.",
+      "quiet": "It is night. The bell keeps quiet.",
+      "names": {
+        "ground": "Ground floor",
+        "works": "The works",
+        "bell": "The bell"
+      },
+      "floors": {
+        "ground": {
+          "scaffold": "The boards are off the door. Crates wait.",
+          "roof": "The scaffolding is up. The floor is swept.",
+          "face": "The scaffolding is down. More light now.",
+          "hands": "Two weights hang down. The clock is going.",
+          "lit": "A lamp by the door, the bench wiped clean."
+        },
+        "works": {
+          "scaffold": "The gears are rusted fast together.",
+          "roof": "The gears are oiled, but still stuck.",
+          "face": "Half the rust is off the gears.",
+          "hands": "The gears tick. The pendulum swings.",
+          "lit": "The works shine and tick steadily."
+        },
+        "bell": {
+          "scaffold": "Sky through the roof. The bell sits below.",
+          "roof": "A new roof overhead. The bell still waits.",
+          "face": "Light comes through the face, back to front.",
+          "hands": "The bell hangs from its yoke again.",
+          "lit": "The bell is up. It strikes on the hour."
+        }
+      },
+      "things": {
+        "stairs": {
+          "scaffold": "A tread is missing. Take a long step.",
+          "roof": "The missing tread is back, in pale wood.",
+          "face": "Someone has wiped the handrail.",
+          "hands": "You can hear the ticking on the stairs.",
+          "lit": "Seventy-two steps. Someone counted.",
+          "plain": [
+            "The stairs creak underfoot.",
+            "Keep a hand on the wall going up."
+          ]
+        },
+        "corner": {
+          "scaffold": "A red tool box, the hammer on top.",
+          "roof": "Old gears and nails in the crates.",
+          "face": "Two crates gone. The nails are used up.",
+          "hands": "The crates are gone. There is a bench now.",
+          "lit": "A brass plate names all who helped.",
+          "plain": [
+            "The corner smells of damp stone.",
+            "A spider has moved to the window."
+          ]
+        },
+        "gears": {
+          "scaffold": "Rusted fast. They will not budge.",
+          "roof": "Freshly oiled. It smells of machines.",
+          "face": "Half brass, half rust.",
+          "hands": "Big gear turns small gear, tooth by tooth.",
+          "lit": "They turn smoothly, without a squeak.",
+          "plain": [
+            "A year is cut into the big gear.",
+            "The smallest gear has eight teeth."
+          ]
+        },
+        "pendulum": {
+          "scaffold": "The pendulum hangs still under dust.",
+          "roof": "Nobody has touched the pendulum yet.",
+          "face": "The pendulum is clean, not yet set going.",
+          "hands": "Left, right, a second each way.",
+          "lit": "It swings in time with the ticking.",
+          "plain": [
+            "A brass disc at the end of the rod.",
+            "Stand long enough and you count along."
+          ]
+        },
+        "bell": {
+          "scaffold": "The bell is on the boards, green at the rim.",
+          "roof": "The bell is cleaned but not hung yet.",
+          "face": "Ropes are tied round it, ready to lift.",
+          "hands": "Back on its yoke, bigger than it looked.",
+          "lit": "Polished bright. It strikes on the hour.",
+          "plain": [
+            "Words are cut inside the bell.",
+            "One stroke hums a long while."
+          ]
+        },
+        "face": {
+          "scaffold": "So grimed behind that no light comes in.",
+          "roof": "A crack across the glass, not yet mended.",
+          "face": "Clean now. Light comes in round the numbers.",
+          "hands": "From behind, the hands go backwards.",
+          "lit": "After dark the face glows from in here.",
+          "plain": [
+            "The numbers read back to front.",
+            "The face is bigger than it looks from below."
+          ]
+        },
+        "window": {
+          "scaffold": "Two louvres are broken. The wind gets in.",
+          "roof": "New louvres. The wind is quieter.",
+          "face": "The river and the bridge, between the slats.",
+          "hands": "Someone is down on the dock.",
+          "lit": "You can see the roofs of both streets.",
+          "plain": [
+            "Pigeons have perched on the slats.",
+            "The wind smells of the river."
+          ]
+        }
+      }
+    },
     "fishing": {
       "sit": "Sit and fish a while",
       "title": "Fishing with the old angler",

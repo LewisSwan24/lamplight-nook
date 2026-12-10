@@ -144,6 +144,12 @@
   and came back. Uncle Page has a word for your third, sixth and tenth book.
 - At the Friday book club the fourth stool is free: sit down, and after a round the reader beside you asks whether you
   have read the book. Your answer and the evening go into a new book club page of the town record.
+- Once the scaffolding is up, the clock tower's door is open: click the tower and go in. Three floors, the door at
+  the bottom, the clock's works in the middle and the bell at the top, climbed with the Up and Down buttons or the
+  arrow keys. Inside it is as far mended as it is outside: a holed roof, rusted gears and the bell down on the boards
+  at first; later new boards, polished brass gears ticking round, the pendulum swinging, the bell back on its yoke and
+  the hands going round backwards behind the face. Seven things answer a click. Mended, the bell swings as it strikes
+  the hour while you are up there, and rings once when clicked by day; lit, strings of bulbs glow after dark.
 
 ## 1.9.0 (2026-11-27)
 
