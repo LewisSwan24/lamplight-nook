@@ -85,7 +85,7 @@ import { type BubbleBox, placeBubbles } from './ui/bubble-layout';
 import { emoteEl } from './ui/emotes';
 import { mountToolbar, noteEvent, setCalling, setOutsideButton, setWorking, syncToolbar, view } from './ui/toolbar';
 import { el, layer } from './ui/dom';
-import { MOVERS, OPEN, RIVER, entering, followsOrder, roomFor, streetAt } from './game/town';
+import { MOVERS, OPEN, RIVER, doorOf, entering, followsOrder, roomFor, streetAt } from './game/town';
 import { anglerOut, dayLine, DOCK_AT, riversideLine, SKY_LINE, type RiversideId, type RiversideStrings } from './game/riverside';
 import { duckCount, waterOf } from './game/riverlife';
 import { backOn, boardLine, freshOn, type BoardStrings } from './game/boards';
@@ -103,6 +103,8 @@ import type { StreetShop } from '../shared/dispatch';
 import { TOWN_MOVE } from '../shared/town';
 import { chimeKey, chimeLevel, QUIET_HOURS, strokesAt, towerNews, towerStage, type TowerStage } from '../shared/tower';
 import { showFor, showTold, type Show } from './game/staging';
+import { photosDue, readAlbum, type AlbumPart } from '../shared/album';
+import { chronicle } from '../shared/chronicle';
 import { isStreetShop, roomGrown, townCounts, townNews, type TownCounts } from '../shared/towngrow';
 import { leftBehind, nextChapter, waiting, type Stories, type Teller } from '../shared/stories';
 import { showStaffStory, showStory, showYearChapter, yearOpening } from './ui/story';
@@ -1288,6 +1290,9 @@ let onTowerStep = () => {};
 /** The scenes played, and whether each was cut short; what the line along the bottom says. For the scenarios. */
 const shows: { show: Show; cut: boolean }[] = [];
 let showCaption = (): string | null => null;
+/** The pictures taken this run, and a way to take what is owed now; for the scenarios. */
+const photos: string[] = [];
+const albumDebug = { take: async () => {} };
 function setTower(stage: TowerStage) {
   const news = towerNews(towerAt, stage);
   const show = towerPinned ? null : showFor(towerAt, stage);
@@ -1826,7 +1831,8 @@ async function openShop() {
     if (out) void window.lamplight.shopState().then(tellAbout);
     if (out) game.scene.run('street', { at: scene.room });
     // The tower mended a step since you were last out: it is played out now (J22).
-    if (out) setTimeout(() => void playShow(), 400);
+    // Then, a picture of the street for each thing the record owes one (J23).
+    if (out) setTimeout(() => void playShow().then(takePhotos), 400);
     else game.scene.sleep('street');
     document.body.classList.toggle('outside', out);
     setOutsideButton(out);
@@ -1871,7 +1877,32 @@ async function openShop() {
     await api.markTold(showTold(show));
     showing = false;
   };
-  onTowerStep = () => void playShow();
+  onTowerStep = () => void playShow().then(takePhotos);
+  /**
+   * The album (plan-2.0.md J23): out on the street, a picture for each chapter, festival or thing grown in the last few
+   * days with none yet. The tower for a chapter of the year, the bridge for a festival, the home shop for what grew.
+   */
+  let photographing = false;
+  const photoAt = (part: AlbumPart) => (part === 'year' ? RIVER.tower.x + 28 : part === 'holidays' ? RIVER.bridge.x + RIVER.bridge.w / 2 : doorOf(home.room).x);
+  const takePhotos = async () => {
+    if (!outside || showing || photographing) return;
+    photographing = true;
+    const shop = await api.shopState();
+    const due = photosDue(chronicle({ shop, postcards: [] }), readAlbum(shop.town?.album), localDay(towerClock.now()));
+    let took = 0;
+    for (const d of due) {
+      if (!outside || showing) break;
+      const png = await street.takePhoto(photoAt(d.part));
+      if (await api.savePhoto({ day: localDay(towerClock.now()), part: d.part, id: d.id }, png.replace(/^data:image\/png;base64,/, ''))) {
+        took++;
+        photos.push(d.id);
+      }
+      await new Promise((r) => setTimeout(r, 900));
+    }
+    if (took) say(strings.ui.chronicle.album.taken);
+    photographing = false;
+  };
+  albumDebug.take = takePhotos;
   showCaption = () => (streetNote.hidden ? null : streetNote.firstChild?.textContent ?? null);
   street.tint = () => scene.tint;
   street.walker = () => scene.streetWalker();
@@ -2304,7 +2335,7 @@ window.lamplight.envStatus().then(({ hasApiKey, hasClaude, debug }) => {
       /** The book club (J39): the evening's beat, who comes, the book, and who sits at the table as drawn. */
       club: () => ({ beat: clubTonight(), readers: clubReaders(localDay(towerClock.now())), book: clubGuideBook(), table: rooms.get('bookshop')?.scene.club?.state() ?? null, you: club.you, seated: rooms.get('bookshop')?.scene.club?.youSeated() ?? false }),
     };
-    Object.assign(window, { lamplightDebug: { get scene() { return scene; }, street, tower, year, flowers, books, bouquet: { open: openBouquet, state: () => ({ held: bouquetHeld.b ?? null, table: home.bouquet?.state() ?? null }) }, gift: { state: () => ({ list: giftsHeld.list, walk: street.delivering, counters: Object.fromEntries(RECIPIENTS.map((to) => [to, rooms.get(GIFT_ROOM[to])?.scene.bouquet?.state() ?? null])) }) }, oldmap: { state: () => ({ ...oldMap, wall: rooms.get('bookshop')?.scene.oldMap?.shown ?? null }), open: openOldMap }, ride: { start: () => rideDebug.start(), end: () => rideDebug.end(), jump: (p: number) => ride.jump(p), state: () => rideDebug.state() }, sounds: () => heard(), shows: { waiting: () => showWaiting, step: (s: TowerStage) => { towerPinned = false; setTower(s); towerPinned = true; }, played: () => shows, seen: () => street.showSeen, caption: () => showCaption() }, market: { on: () => street.marketOn, touch: (stall: StallId) => street.touchStall(stall), list: () => market.list, home: () => ({ shown: home.keepsake?.shown ?? null, text: home.keepsake?.text ?? null }) }, hours: { signs: () => street.signsShown, touch: (shop: HoursShop) => street.touchSign(shop), walker: () => street.strolling, moment: () => momentNow().hours ?? null }, belfry: { enter: () => belfryDebug.enter(), leave: () => belfryDebug.leave(), step: (way: 1 | -1) => towerInside.step(way), touch: (id: BelfryThing) => towerInside.onThing(id), state: () => belfryDebug.state() }, fishing: { state: () => (document.querySelector('.fishing-card') ? fishingDebug.state?.() ?? null : null), roll: (...r: number[]) => { fishingDebug.rolls.push(...r); } }, ducks: { state: () => ({ bag: crusts.bag, today: crusts.today, chip: crustBag.hidden ? null : crustBag.textContent, river: street.river?.seen() ?? null }) }, get stage() { return stage; }, rooms, ui, view, replay: startReplay, pretendRunning, welcome, chatter, get shopDays() { return shopDays; }, get memories() { return memories; }, lines: () => ruleBook(scene.room).lines } });
+    Object.assign(window, { lamplightDebug: { get scene() { return scene; }, street, tower, year, flowers, books, bouquet: { open: openBouquet, state: () => ({ held: bouquetHeld.b ?? null, table: home.bouquet?.state() ?? null }) }, gift: { state: () => ({ list: giftsHeld.list, walk: street.delivering, counters: Object.fromEntries(RECIPIENTS.map((to) => [to, rooms.get(GIFT_ROOM[to])?.scene.bouquet?.state() ?? null])) }) }, oldmap: { state: () => ({ ...oldMap, wall: rooms.get('bookshop')?.scene.oldMap?.shown ?? null }), open: openOldMap }, ride: { start: () => rideDebug.start(), end: () => rideDebug.end(), jump: (p: number) => ride.jump(p), state: () => rideDebug.state() }, sounds: () => heard(), album: { take: () => albumDebug.take(), taken: () => photos }, shows: { waiting: () => showWaiting, step: (s: TowerStage) => { towerPinned = false; setTower(s); towerPinned = true; }, played: () => shows, seen: () => street.showSeen, caption: () => showCaption() }, market: { on: () => street.marketOn, touch: (stall: StallId) => street.touchStall(stall), list: () => market.list, home: () => ({ shown: home.keepsake?.shown ?? null, text: home.keepsake?.text ?? null }) }, hours: { signs: () => street.signsShown, touch: (shop: HoursShop) => street.touchSign(shop), walker: () => street.strolling, moment: () => momentNow().hours ?? null }, belfry: { enter: () => belfryDebug.enter(), leave: () => belfryDebug.leave(), step: (way: 1 | -1) => towerInside.step(way), touch: (id: BelfryThing) => towerInside.onThing(id), state: () => belfryDebug.state() }, fishing: { state: () => (document.querySelector('.fishing-card') ? fishingDebug.state?.() ?? null : null), roll: (...r: number[]) => { fishingDebug.rolls.push(...r); } }, ducks: { state: () => ({ bag: crusts.bag, today: crusts.today, chip: crustBag.hidden ? null : crustBag.textContent, river: street.river?.seen() ?? null }) }, get stage() { return stage; }, rooms, ui, view, replay: startReplay, pretendRunning, welcome, chatter, get shopDays() { return shopDays; }, get memories() { return memories; }, lines: () => ruleBook(scene.room).lines } });
   }
   const env = $('env');
   env.textContent = [

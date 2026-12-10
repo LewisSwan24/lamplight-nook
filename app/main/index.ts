@@ -1,3 +1,4 @@
+import type { Photo } from '../shared/album';
 import { isStaffTeller } from '../shared/staffstories';
 import { oldInstallerData } from './store-home';
 import './locale-boot';
@@ -1371,6 +1372,8 @@ ipcMain.handle(IPC.sitClub, (_e, answer: string, book: string | null) => memory.
 ipcMain.handle(IPC.takeCrusts, () => memory.takeCrusts(now()));
 ipcMain.handle(IPC.scatterCrust, () => memory.scatterCrust(now()));
 ipcMain.handle(IPC.buyAtMarket, (_e, stall: string, holiday: string, day: string) => memory.buyAtMarket(String(stall), String(holiday), String(day)));
+ipcMain.handle(IPC.savePhoto, (_e, photo: Photo, png: string) => memory.savePhoto(photo, String(png)));
+ipcMain.handle(IPC.readPhoto, (_e, file: string) => memory.readPhoto(String(file)));
 ipcMain.handle(IPC.makeOrder, (_e, who: string) => memory.makeOrder(String(who), now()));
 ipcMain.handle(IPC.takeOrder, (_e, who: string) => memory.takeOrder(String(who), now()));
 ipcMain.handle(IPC.sendBouquet, (_e, flowers: string[], vase: string, to: string) => memory.sendBouquet(Array.isArray(flowers) ? flowers.map(String) : [], String(vase), String(to), now()));

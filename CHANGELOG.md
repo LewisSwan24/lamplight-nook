@@ -159,6 +159,9 @@
   mechanic's sugar paintings, Uncle Page's old books and Fern's flowers, each keeper behind their own counter. Click a
   stall for a word about the festival. Once a festival you can take one thing home, and the last one stands on the
   bookcase in the cafe with a label saying where it came from.
+- The town's record has an album. In the days after a chapter of the year, a festival or something new growing, the
+  next time you go out a small picture of the street is taken: the tower for a chapter, the bridge for a festival,
+  the shop for what grew. The pictures are kept on this computer and fill the record's last page, newest first.
 - The clock tower's mending is played out on the street. Each time the year's story moves it on a step, the next
   time you go out the view goes over to the tower and the neighbours who did the work walk up. They say their piece
   while the scaffold goes up, the new roof goes on, the clock face is let down, or the hands are set. On the last step

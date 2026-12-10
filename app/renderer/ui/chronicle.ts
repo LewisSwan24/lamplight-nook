@@ -1,3 +1,4 @@
+import { photoFile, type AlbumPart } from '../../shared/album';
 import { chronicle, type ChronicleEntry, type ChronicleInput, type ChroniclePart } from '../../shared/chronicle';
 import type { Holiday } from '../../shared/holidays';
 import { fill, locale, strings } from '../../shared/i18n';
@@ -43,7 +44,7 @@ function pageOf(part: ChroniclePart, entries: ChronicleEntry[]): HTMLElement {
   const C = strings.ui.chronicle;
   const seen = entries.filter((e) => e.date !== null).length;
   // Postcards and book club evenings (plan-2.0.md J42) are only those there are, with no blanks to count.
-  const open = part === 'postcards' || part === 'club';
+  const open = part === 'postcards' || part === 'club' || part === 'album';
   const blanks = open ? entries.length === 0 : seen < entries.length;
   const head = el('h4.chronicle-part', {}, C.parts[part],
     open ? null : el('span.chronicle-count', {}, fill(C.count, { n: seen, all: entries.length })));
@@ -65,6 +66,16 @@ function pageOf(part: ChroniclePart, entries: ChronicleEntry[]): HTMLElement {
   } else if (part === 'club') {
     rows = entries.map((e) => el('div.chronicle-entry', { 'data-id': e.id },
       el('span', {}, e.who ? fill(C.clubNight, { book: e.who }) : C.clubNightAny), el('span.chronicle-date', {}, dayOf(e.date))));
+  } else if (part === 'album') {
+    // The pictures of the street (plan-2.0.md J23), two to a row, each read from its file as the page opens.
+    const of = (e: ChronicleEntry) => e.who === 'year' ? fill(C.album.year, { n: Number(e.id.slice(5)) })
+      : e.who === 'holidays' ? C.holidays[e.id as Holiday]
+      : e.id.startsWith('street-') ? C.street[e.id.slice(7) as keyof typeof C.street] : strings.growth[e.id as keyof typeof strings.growth];
+    rows = entries.length ? [el('div.chronicle-photos', {}, ...entries.map((e) => {
+      const img = el('img.chronicle-photo-img', { alt: C.album.alt, width: 320, height: 180 }) as HTMLImageElement;
+      void window.lamplight.readPhoto(photoFile({ day: e.date!, part: e.who as AlbumPart, id: e.id })).then((src) => { if (src) img.src = src; });
+      return el('figure.chronicle-photo', { 'data-id': e.id }, img, el('figcaption', {}, el('span', {}, of(e)), el('span.chronicle-date', {}, dayOf(e.date))));
+    }))] : [];
   } else if (part === 'postcards') {
     rows = entries.map((e) => el('div.chronicle-entry', { 'data-id': e.id },
       el('span', {}, fill(C.postcard, { name: e.who!, shop: strings.ui.town.shops[e.home!] })), el('span.chronicle-date', {}, dayOf(e.date))));

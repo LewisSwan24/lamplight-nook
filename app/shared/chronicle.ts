@@ -1,3 +1,4 @@
+import { readAlbum } from './album';
 import { FISH_IDS } from './fishing';
 import { FLOWER_IDS } from './flowers';
 import { GROWTH } from './growth';
@@ -14,7 +15,7 @@ import type { ShopDays } from './types';
  * day it came. What has not come yet is still there, as a blank. Pure: the parts and their entries, from the shop's
  * days and the postcards received; the book (ui/chronicle.ts) gives them their words.
  */
-export const CHRONICLE_PARTS = ['year', 'stories', 'staff', 'grown', 'holidays', 'postcards', 'fish', 'pressed', 'club'] as const;
+export const CHRONICLE_PARTS = ['year', 'stories', 'staff', 'grown', 'holidays', 'postcards', 'fish', 'pressed', 'club', 'album'] as const;
 export type ChroniclePart = (typeof CHRONICLE_PARTS)[number];
 
 /** One thing in the record: whose chapter and which, or what it is; the day it came, or null for a blank. */
@@ -40,6 +41,8 @@ export function chronicle({ shop, postcards }: ChronicleInput): { id: ChronicleP
     // The flowers pressed (plan-2.0.md J40): the first day of each kind, and how many times.
     // The book club evenings sat in on (J42), only those there were.
     club: (town?.clubNights ?? []).map((n, i) => ({ id: `club-${i + 1}`, date: n.day, who: n.book ?? undefined })),
+    // The pictures of the street (plan-2.0.md J23), newest first: what each is of, as `who`.
+    album: readAlbum(town?.album).reverse().map((p) => ({ id: p.id, date: p.day, who: p.part })),
     pressed: FLOWER_IDS.map((id) => { const p = town?.pressed?.find((x) => x.id === id); return { id, date: p?.date ?? null, n: p?.n }; }),
   };
   return CHRONICLE_PARTS.map((id) => ({ id, entries: parts[id] }));

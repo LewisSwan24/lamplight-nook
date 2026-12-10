@@ -371,6 +371,23 @@ export class StreetScene extends Phaser.Scene {
     });
   }
 
+  /**
+   * A picture of the street for the town's record (plan-2.0.md J23): the view centred on town x `at` for one frame, taken
+   * as a PNG data URL the size of the canvas, a flash, and the view back where it was.
+   */
+  takePhoto(at: number): Promise<string> {
+    const cam = this.cameras.main;
+    const was = cam.scrollX;
+    cam.scrollX = cameraFor(at);
+    return new Promise((done) => {
+      this.game.renderer.snapshot((shot) => {
+        cam.scrollX = was;
+        cam.flash(220, 255, 255, 255);
+        done((shot as HTMLImageElement).src);
+      });
+    });
+  }
+
   /** Cut the scene short: the new part is on and everyone has gone. */
   endShow() {
     this.showing?.end(true);

@@ -280,6 +280,10 @@ export interface LamplightApi {
   scatterCrust(): Promise<number | null>;
   /** One thing taken home from a stall at the night market (plan-2.0.md J19) on the shop clock's `day`: the list, or null if not this festival. */
   buyAtMarket(stall: string, holiday: string, day: string): Promise<{ day: string; holiday: string; stall: string }[] | null>;
+  /** A picture of the street kept in the town's record's album (plan-2.0.md J23), as base64 PNG; the album, or null. */
+  savePhoto(photo: { day: string; part: 'year' | 'holidays' | 'grown'; id: string }, png: string): Promise<{ day: string; part: string; id: string }[] | null>;
+  /** A picture from the album as a data URL, or null. */
+  readPhoto(file: string): Promise<string | null>;
   /** A festival order made up, and one collected, at the flower shop (plan-2.0.md J38). False if it cannot be. */
   makeOrder(who: string): Promise<boolean>;
   takeOrder(who: string): Promise<boolean>;
@@ -658,6 +662,8 @@ export const IPC = {
   takeCrusts: 'shop:take-crusts',
   scatterCrust: 'shop:scatter-crust',
   buyAtMarket: 'shop:buy-at-market',
+  savePhoto: 'shop:save-photo',
+  readPhoto: 'shop:read-photo',
   makeOrder: 'shop:make-order',
   takeOrder: 'shop:take-order',
   sendBouquet: 'shop:send-bouquet',

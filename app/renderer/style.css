@@ -782,3 +782,8 @@ body.riding .crust-bag { visibility: hidden; }
 .spend-book tr.spend-person { border-bottom: none; color: #6a5440; }
 .spend-book tr.spend-person th { padding-left: 12px; }
 .lan-choices { margin-right: 8px; }
+/* The album in the town's record (plan-2.0.md J23): small pictures of the street, two to a row, kept crisp. */
+.chronicle-photos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.chronicle-photo { margin: 0; }
+.chronicle-photo-img { display: block; width: 100%; height: auto; image-rendering: pixelated; border: 1px solid rgba(0, 0, 0, 0.2); border-radius: 2px; }
+.chronicle-photo figcaption { display: flex; justify-content: space-between; gap: 6px; font-size: 0.85em; margin-top: 3px; }
