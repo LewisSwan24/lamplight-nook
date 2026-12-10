@@ -159,6 +159,10 @@
   mechanic's sugar paintings, Uncle Page's old books and Fern's flowers, each keeper behind their own counter. Click a
   stall for a word about the festival. Once a festival you can take one thing home, and the last one stands on the
   bookcase in the cafe with a label saying where it came from.
+- Three festivals have something to do on the river street. On the lantern festival evening the lamps carry riddle
+  lanterns: click one to guess, three answers to a riddle. On the dragon boat festival, by day, click the bridge, guess
+  which of three boats will win, and watch the race down the river. At mid-autumn the moon comes up beyond the bridge
+  after dusk, and the bench takes a plate of mooncakes.
 - Once the year's story is told, the town's record ends with a page on that year: how many works were made, who on
   the staff was on the most of them, the one that took longest, and a bar for each month beside that month's first
   picture from the album. It can be saved as a single web page to keep, with the pictures inside it.

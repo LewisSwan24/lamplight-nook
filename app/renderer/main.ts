@@ -43,6 +43,8 @@ import { giftIn, GIFT_ROOM, KEEPER, readGifts, RECIPIENTS, recipientIn, sentToda
 import { arrivesAt, arrived, deliveryWalk } from './game/delivery';
 import { showOldMapPuzzle, showOldTown } from './ui/oldmap';
 import { rideStrip, showRideOffer } from './ui/ride';
+import { showMooncakeOffer, showRaceOffer, showRiddle } from './ui/festivals';
+import { racePlan, riddleOrder, type Boat } from './game/festivals';
 import { showFishing, type FishingState } from './ui/fishing';
 import { RiverRide } from './game/RiverRide';
 import { rideLine, rideOpening, type RideStop } from './game/ride';
@@ -146,6 +148,9 @@ const towerInside = new TowerInside();
 const belfryDebug = { enter: () => {}, leave: () => {}, state: (): unknown => null };
 /** The fishing card's state while one is open, and the rolls it is to use next, for the acceptance scenarios (J31). */
 const fishingDebug: { state: (() => FishingState) | null; rolls: number[] } = { state: null, rolls: [] };
+/** The festivals' small things (plan-2.0.md J25): the rolls for the next race, for the scenarios; the riddles solved tonight. */
+const festivalDebug: { rolls: number[] } = { rolls: [] };
+const riddleNight = { day: '', solved: new Set<number>() };
 const game = new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'game',
@@ -1963,10 +1968,36 @@ async function openShop() {
     const turn = was?.day === key ? was.turn + 1 : 0;
     thingTurns.set(id, { day: key, turn });
     say(riversideLine(id, { ...day, turn }, strings.ui.riverside as unknown as RiversideStrings));
+    // The festivals' small things (plan-2.0.md J25): the riddles under the lamps, the race from the bridge, the mooncakes.
+    const moment = street.festival?.moment;
+    if (id === 'lamp' && moment === 'riddles') askRiddle();
+    if (id === 'bridge' && moment === 'race' && !street.festival?.racing) showRaceOffer(runRace);
+    if (id === 'bench' && moment === 'moon') {
+      if (street.festival?.mooncakesOut) say(strings.ui.festivals.moon.again);
+      else showMooncakeOffer(() => { street.festival?.layMooncakes(); say(strings.ui.festivals.moon.laid); });
+    }
     // At dawn and dusk the old angler will row you up the river (plan-2.0.md J30).
     if (id === 'angler' && day.angler) showRideOffer(startRide, sitAndFish);
     // Once the scaffolding is up, the door is open and you can go in (plan-2.0.md J17).
     if (id === 'tower' && canEnter(towerAt)) showBelfryOffer(enterTower);
+  };
+  /** The lantern festival's riddles (J25): each asked in turn from where the day starts, until all are guessed tonight. */
+  const askRiddle = () => {
+    const day = localDay(towerClock.now());
+    if (riddleNight.day !== day) Object.assign(riddleNight, { day, solved: new Set<number>() });
+    const order = riddleOrder(day);
+    const next = () => order.find((i) => !riddleNight.solved.has(i)) ?? null;
+    const first = next();
+    if (first === null) return say(strings.ui.festivals.riddles.done);
+    say(strings.ui.festivals.riddles.says);
+    showRiddle(first, next, (i) => riddleNight.solved.add(i));
+  };
+  /** The dragon boat race (J25): off they go, and who was home first against the guess. */
+  const runRace = (guess: Boat) => {
+    const R = strings.ui.festivals.race;
+    say(R.start);
+    void street.startRace(racePlan(() => festivalDebug.rolls.shift() ?? Math.random()))
+      .then((winner) => say(fill(winner === guess ? R.won : R.lost, { boat: R.boats[winner] })));
   };
   // The river shops' blackboards (plan-2.0.md J36): the line chalked for the day, read out on the note.
   street.onBoard = (shop) => {
@@ -2335,7 +2366,7 @@ window.lamplight.envStatus().then(({ hasApiKey, hasClaude, debug }) => {
       /** The book club (J39): the evening's beat, who comes, the book, and who sits at the table as drawn. */
       club: () => ({ beat: clubTonight(), readers: clubReaders(localDay(towerClock.now())), book: clubGuideBook(), table: rooms.get('bookshop')?.scene.club?.state() ?? null, you: club.you, seated: rooms.get('bookshop')?.scene.club?.youSeated() ?? false }),
     };
-    Object.assign(window, { lamplightDebug: { get scene() { return scene; }, street, tower, year, flowers, books, bouquet: { open: openBouquet, state: () => ({ held: bouquetHeld.b ?? null, table: home.bouquet?.state() ?? null }) }, gift: { state: () => ({ list: giftsHeld.list, walk: street.delivering, counters: Object.fromEntries(RECIPIENTS.map((to) => [to, rooms.get(GIFT_ROOM[to])?.scene.bouquet?.state() ?? null])) }) }, oldmap: { state: () => ({ ...oldMap, wall: rooms.get('bookshop')?.scene.oldMap?.shown ?? null }), open: openOldMap }, ride: { start: () => rideDebug.start(), end: () => rideDebug.end(), jump: (p: number) => ride.jump(p), state: () => rideDebug.state() }, sounds: () => heard(), album: { take: () => albumDebug.take(), taken: () => photos }, shows: { waiting: () => showWaiting, step: (s: TowerStage) => { towerPinned = false; setTower(s); towerPinned = true; }, played: () => shows, seen: () => street.showSeen, caption: () => showCaption() }, market: { on: () => street.marketOn, touch: (stall: StallId) => street.touchStall(stall), list: () => market.list, home: () => ({ shown: home.keepsake?.shown ?? null, text: home.keepsake?.text ?? null }) }, hours: { signs: () => street.signsShown, touch: (shop: HoursShop) => street.touchSign(shop), walker: () => street.strolling, moment: () => momentNow().hours ?? null }, belfry: { enter: () => belfryDebug.enter(), leave: () => belfryDebug.leave(), step: (way: 1 | -1) => towerInside.step(way), touch: (id: BelfryThing) => towerInside.onThing(id), state: () => belfryDebug.state() }, fishing: { state: () => (document.querySelector('.fishing-card') ? fishingDebug.state?.() ?? null : null), roll: (...r: number[]) => { fishingDebug.rolls.push(...r); } }, ducks: { state: () => ({ bag: crusts.bag, today: crusts.today, chip: crustBag.hidden ? null : crustBag.textContent, river: street.river?.seen() ?? null }) }, get stage() { return stage; }, rooms, ui, view, replay: startReplay, pretendRunning, welcome, chatter, get shopDays() { return shopDays; }, get memories() { return memories; }, lines: () => ruleBook(scene.room).lines } });
+    Object.assign(window, { lamplightDebug: { get scene() { return scene; }, street, tower, year, flowers, books, bouquet: { open: openBouquet, state: () => ({ held: bouquetHeld.b ?? null, table: home.bouquet?.state() ?? null }) }, gift: { state: () => ({ list: giftsHeld.list, walk: street.delivering, counters: Object.fromEntries(RECIPIENTS.map((to) => [to, rooms.get(GIFT_ROOM[to])?.scene.bouquet?.state() ?? null])) }) }, oldmap: { state: () => ({ ...oldMap, wall: rooms.get('bookshop')?.scene.oldMap?.shown ?? null }), open: openOldMap }, ride: { start: () => rideDebug.start(), end: () => rideDebug.end(), jump: (p: number) => ride.jump(p), state: () => rideDebug.state() }, sounds: () => heard(), album: { take: () => albumDebug.take(), taken: () => photos }, shows: { waiting: () => showWaiting, step: (s: TowerStage) => { towerPinned = false; setTower(s); towerPinned = true; }, played: () => shows, seen: () => street.showSeen, caption: () => showCaption() }, market: { on: () => street.marketOn, touch: (stall: StallId) => street.touchStall(stall), list: () => market.list, home: () => ({ shown: home.keepsake?.shown ?? null, text: home.keepsake?.text ?? null }) }, hours: { signs: () => street.signsShown, touch: (shop: HoursShop) => street.touchSign(shop), walker: () => street.strolling, moment: () => momentNow().hours ?? null }, belfry: { enter: () => belfryDebug.enter(), leave: () => belfryDebug.leave(), step: (way: 1 | -1) => towerInside.step(way), touch: (id: BelfryThing) => towerInside.onThing(id), state: () => belfryDebug.state() }, festival: { seen: () => street.festival?.seen() ?? null, roll: (...r: number[]) => { festivalDebug.rolls.push(...r); }, touch: (id: RiversideId) => street.onThing(id, 0) }, fishing: { state: () => (document.querySelector('.fishing-card') ? fishingDebug.state?.() ?? null : null), roll: (...r: number[]) => { fishingDebug.rolls.push(...r); } }, ducks: { state: () => ({ bag: crusts.bag, today: crusts.today, chip: crustBag.hidden ? null : crustBag.textContent, river: street.river?.seen() ?? null }) }, get stage() { return stage; }, rooms, ui, view, replay: startReplay, pretendRunning, welcome, chatter, get shopDays() { return shopDays; }, get memories() { return memories; }, lines: () => ruleBook(scene.room).lines } });
   }
   const env = $('env');
   env.textContent = [

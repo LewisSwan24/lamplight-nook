@@ -1538,6 +1538,111 @@
         }
       }
     },
+    "festivals": {
+      "riddles": {
+        "title": "Lantern riddles",
+        "right": "Right!",
+        "wrong": "Not that one. Think again.",
+        "next": "Another",
+        "done": "That's every riddle for tonight.",
+        "says": "Riddles hang under the lamps, one to each lantern.",
+        "list": [
+          {
+            "q": "What has hands but cannot clap?",
+            "options": [
+              "a clock",
+              "a glove",
+              "a tree"
+            ],
+            "answer": 0
+          },
+          {
+            "q": "What has keys but can't open a lock?",
+            "options": [
+              "a door",
+              "a piano",
+              "a map"
+            ],
+            "answer": 1
+          },
+          {
+            "q": "What gets wetter the more it dries?",
+            "options": [
+              "a sponge",
+              "the rain",
+              "a towel"
+            ],
+            "answer": 2
+          },
+          {
+            "q": "What has an eye but cannot see?",
+            "options": [
+              "a needle",
+              "a button",
+              "a spoon"
+            ],
+            "answer": 0
+          },
+          {
+            "q": "What has to be broken before you can use it?",
+            "options": [
+              "a plate",
+              "an egg",
+              "a window"
+            ],
+            "answer": 1
+          },
+          {
+            "q": "What goes up but never comes down?",
+            "options": [
+              "a balloon",
+              "the moon",
+              "your age"
+            ],
+            "answer": 2
+          },
+          {
+            "q": "What has a neck but no head?",
+            "options": [
+              "a bottle",
+              "a hat",
+              "a fork"
+            ],
+            "answer": 0
+          },
+          {
+            "q": "Which month has twenty-eight days?",
+            "options": [
+              "February",
+              "all of them",
+              "none of them"
+            ],
+            "answer": 1
+          }
+        ]
+      },
+      "race": {
+        "title": "The dragon boat race",
+        "ask": "The race is about to start. Which boat will be home first?",
+        "boats": {
+          "red": "The red boat",
+          "yellow": "The yellow boat",
+          "blue": "The blue boat"
+        },
+        "no": "Just watch",
+        "start": "Boom, boom, boom: they are off!",
+        "won": "{boat} is home first. You guessed it!",
+        "lost": "{boat} is home first. Guess again next race."
+      },
+      "moon": {
+        "title": "Mid-autumn",
+        "ask": "The moon is coming up beyond the bridge. Put a plate of mooncakes on the bench?",
+        "lay": "Put them out",
+        "no": "Not now",
+        "laid": "The mooncakes are on the bench, to eat while watching the moon.",
+        "again": "There is a plate of mooncakes on the bench already."
+      }
+    },
     "chronicle": {
       "title": "The town’s record",
       "intro": "Everything the shop has seen, each with the day it came. What hasn’t come yet keeps its place, blank.",
