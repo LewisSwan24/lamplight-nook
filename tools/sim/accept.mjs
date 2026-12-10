@@ -9226,6 +9226,61 @@ const SCENARIOS = {
    * winter's snow, the dragon boat festival and mid-autumn night. The sun glints and the ducks swim; the rain rings the
    * water; the snow freezes it and nothing is out on it; the dragon boat rows by; moon lanterns float in the dark.
    */
+  async album(lang, out) {
+    // plan-2.0.md J23: the album in the town's record. A chapter told, a festival and a thing grown today: out on the
+    // street a picture of each is taken, kept as a file beside the save, and the record's last page shows them.
+    const L = locale(lang);
+    const C = L.ui.chronicle;
+    const n = new Date();
+    const today = `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`;
+    const home = freshHome({
+      'settings.json': onboarded(lang),
+      'data-version.json': JSON.stringify({ data: 5 }),
+      'memory.json': JSON.stringify({
+        commissions: [], stuckNotes: [], greeted: 'c1',
+        shop: { done: 6, told: ['town-move'], grown: [{ id: 'plant', date: today }], met: [],
+          town: { shops: {}, street: [], stories: {}, year: [{ day: today, done: 6 }], holidays: [{ id: 'lantern', date: today }] } },
+      }),
+    });
+    const shop = await launch({ lang, home, speed: SPEED });
+    const { page } = shop;
+    const taken = () => page.evaluate(() => window.lamplightDebug.album.taken());
+    const saved = () => JSON.parse(readFileSync(join(home.data, 'memory.json'), 'utf8')).shop.town.album ?? [];
+    const street = page.locator(`.toolbar button.tool-btn[aria-label="${L.ui.toolbar.street}"]`);
+    const back = page.locator(`.toolbar button.tool-btn[aria-label="${L.ui.toolbar.back}"]`);
+    try {
+      await sleep(2500);
+      await page.evaluate(() => { const s = window.lamplightDebug.scene; s.setWeather('clear', null, false); s.setPeriod('day', true); });
+      await street.click();
+      for (const end = Date.now() + 15_000; Date.now() < end && (await taken()).length < 3; await sleep(300));
+      check(JSON.stringify((await taken()).sort()) === JSON.stringify(['lantern', 'plant', 'year-1']), `pictures taken: ${JSON.stringify(await taken())}`);
+      check(await page.waitForFunction((t) => document.querySelector('.street-note')?.textContent === t, C.album.taken, { timeout: 5000 }).then(() => true, () => false), 'no word that a picture was taken');
+      const files = saved().map((p) => join(home.data, 'album', `${p.day}-${p.part}-${p.id}.png`));
+      check(files.length === 3 && files.every((f) => existsSync(f) && statSync(f).size > 2000), `the album folder: ${JSON.stringify(saved())}`);
+
+      // In and out again: nothing more is owed.
+      await back.click();
+      await sleep(1200);
+      await street.click();
+      await sleep(4000);
+      check((await taken()).length === 3 && saved().length === 3, `taken again: ${JSON.stringify(await taken())}`);
+      await back.click();
+      await sleep(1200);
+
+      // The record's last page: the three, newest first, each its picture.
+      const book = page.locator('.chronicle-card');
+      for (let i = 0; i < 5 && (await book.count()) === 0; i++) { await shop.hotspot(L.ui.objects.names.shelf); await sleep(600); }
+      for (let i = 0; i < 12 && (await book.getAttribute('data-part')) !== 'album'; i++) { await book.locator('.chronicle-next').click(); await sleep(200); }
+      check((await book.getAttribute('data-part')) === 'album' && (await book.locator('.chronicle-part').innerText()).includes(C.parts.album), 'no album page');
+      const shown = await page.waitForFunction(() => [...document.querySelectorAll('.chronicle-photo-img')].filter((i) => i.naturalWidth === 320).length, null, { timeout: 5000 }).then((h) => h.jsonValue(), () => 0);
+      check(shown === 3, `pictures on the page: ${shown}`);
+      check((await book.innerText()).includes(C.holidays.lantern) && (await book.innerText()).includes(C.album.year.replace('{n}', '1')), `the captions: ${await book.innerText()}`);
+      await shop.shot(join(out, 'album-page.png'));
+    } finally {
+      await shop.close();
+    }
+  },
+
   async towershows(lang, out) {
     // plan-2.0.md J22: each step the tower is mended is played out on the street once. The view goes to the tower, the
     // neighbours walk up and say their piece while the new part goes on, then walk off. A key cuts it short. When it is

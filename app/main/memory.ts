@@ -8,6 +8,7 @@ import { FISH_IDS, readCatches, recordCatch, type FishId } from '../shared/fishi
 import { giftDue, giftFlower, kindsOf, pressable, pressInto, readPressed } from '../shared/pressed';
 import type { FlowerId } from '../shared/flowers';
 import { readNights, withNight, type ClubAnswer } from '../shared/clubnights';
+import { addPhoto, photoFile, readAlbum, type Photo } from '../shared/album';
 import { readGifts, RECIPIENTS, sendGift, thankGift, type Recipient } from '../shared/gift';
 import { BOOK_BUYERS, readBookSales, withBookSale, type BookBuyer } from '../shared/rivervisits';
 import { giveCrusts, readCrusts, scatterCrust, type Crusts } from '../shared/ducks';
@@ -434,6 +435,30 @@ export class MemoryStore {
     this.data.shop = shop;
     this.save();
     return list;
+  }
+
+  /**
+   * A picture of the street for the town's record (plan-2.0.md J23), as base64 PNG: written into the album folder beside
+   * the save, and listed. Null if it is not sound or that thing has one already.
+   */
+  savePhoto(photo: Photo, png: string): Photo[] | null {
+    const shop = this.shop();
+    const album = shop.town ? addPhoto(readAlbum(shop.town.album), photo) : null;
+    if (!album || !shop.town || !/^[A-Za-z0-9+/=]+$/.test(png)) return null;
+    const dir = join(dirname(this.file), 'album');
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, photoFile(album.at(-1)!)), Buffer.from(png, 'base64'));
+    shop.town.album = album;
+    this.data.shop = shop;
+    this.save();
+    return album;
+  }
+
+  /** A picture from the album folder as a data URL to show, or null if there is no such picture. */
+  readPhoto(file: string): string | null {
+    if (!/^[A-Za-z0-9_-]+\.png$/.test(file)) return null;
+    const path = join(dirname(this.file), 'album', file);
+    return existsSync(path) ? `data:image/png;base64,${readFileSync(path).toString('base64')}` : null;
   }
 
   /** A handful of crusts scattered on the river (J35): how many are left, or null if there were none today. */
