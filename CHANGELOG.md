@@ -2,6 +2,11 @@
 
 ## Unreleased (2.0)
 
+- **A kite from the bridge.** On a spring day with a dry sky, click the bridge on the river street and pick a swallow,
+  a carp or a butterfly. The kite rises over the river on a string from a reel on the rail, sways in the wind and gets
+  tugged by the odd gust. A strip at the bottom lets it out higher, winds it lower or takes it in, and clicking the kite
+  lets it up too. Rain, fog, nightfall or the end of spring bring it down. Lele runs over for the first kite each spring.
+  With less motion it simply hangs at its height.
 - **The river street.** The first street no longer stops at the post office: past it, a bridge goes over the canal to a
   street along the river, with the river where the road would be. On it stand the flower shop and the bookshop,
   and between them the old clock tower, stopped long ago, its roof half fallen in and its door boarded up. A stretch of
