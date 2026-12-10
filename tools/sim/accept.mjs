@@ -9326,6 +9326,97 @@ const SCENARIOS = {
     }
   },
 
+  async snowman(lang, out) {
+    // plan-2.0.md J43: a snowman on the river street on a snowy day. A click on the wildflowers by the bench offers to
+    // build one; each click after adds a step, a picture each, up to the scarf. It stands into the night while it
+    // snows, and is gone once the sky clears. With less motion asked for the steps still go on, without the hop.
+    const L = locale(lang);
+    const S = L.ui.snowman;
+    const town = JSON.parse(readFileSync(join(ROOT, 'assets/sprites/town.json'), 'utf8'));
+    const shop = await launch({ lang, home: freshHome({ 'settings.json': onboarded(lang) }), speed: SPEED });
+    const { page } = shop;
+    const seen = () => page.evaluate(() => window.lamplightDebug.snowman.seen());
+    const touch = async () => { await page.evaluate(() => window.lamplightDebug.snowman.touch()); await sleep(500); };
+    const note = () => page.locator('.street-note').innerText().catch(() => '');
+    const offer = page.locator('.snowman-offer');
+    const turn = async (sky, period) => {
+      await page.evaluate(([s, p]) => {
+        const scene = window.lamplightDebug.scene;
+        scene.setSeason('winter');
+        scene.setWeather(s, null, false);
+        scene.setPeriod(p, true);
+      }, [sky, period]);
+      await sleep(1200);
+    };
+    try {
+      await sleep(2500);
+      await turn('snow', 'day');
+      await page.locator(`.toolbar button.tool-btn[aria-label="${L.ui.toolbar.street}"]`).click();
+      await sleep(800);
+      await page.evaluate((sx) => { window.lamplightDebug.street.cameras.main.scrollX = sx; }, town.width + 656 - 160);
+      await sleep(600);
+
+      let v = await seen();
+      check(v.step === 0 && v.frame === null, `a snowman before any was built: ${JSON.stringify(v)}`);
+      // No thanks: nothing built. Yes: the big ball.
+      await touch();
+      await offer.waitFor({ timeout: 5000 });
+      await shop.shot(join(out, 'snowman-offer.png'));
+      await page.locator('.snowman-no').click();
+      await sleep(300);
+      check((await seen()).step === 0, 'built one after no');
+      await touch();
+      await page.locator('.snowman-yes').click();
+      await sleep(500);
+      v = await seen();
+      check(v.step === 1 && v.frame === 'snowman-1' && (await note()).includes(S.steps[0]), `the ball: ${JSON.stringify(v)} ${await note()}`);
+      await shop.shot(join(out, 'snowman-ball.png'));
+      // The head, the face and arms, the scarf: no card again, a line each.
+      for (let i = 2; i <= 4; i++) {
+        await touch();
+        v = await seen();
+        check(v.step === i && v.frame === `snowman-${i}` && (await note()).includes(S.steps[i - 1]), `step ${i}: ${JSON.stringify(v)} ${await note()}`);
+        check((await offer.count()) === 0, `the card came back at step ${i}`);
+      }
+      await shop.shot(join(out, 'snowman-done.png'));
+      await touch();
+      check((await seen()).step === 4, 'the finished snowman grew');
+      const said = await note();
+      check(S.done.plain.some((l) => said.includes(l)), `a line about the finished snowman: ${said}`);
+
+      // Night falls and it still snows: it stands under the lamp.
+      await turn('snow', 'night');
+      v = await seen();
+      check(v.step === 4 && v.frame === 'snowman-4', `gone at nightfall: ${JSON.stringify(v)}`);
+      await touch();
+      check((await note()).includes(S.done.night), `the night line: ${await note()}`);
+      await shop.shot(join(out, 'snowman-night.png'));
+
+      // The sky clears: it is gone, and the wildflowers say their own line again.
+      await turn('clear', 'day');
+      v = await seen();
+      check(v.step === 0 && v.frame === null, `still there with the sky clear: ${JSON.stringify(v)}`);
+      await touch();
+      check((await offer.count()) === 0 && (await note()).includes(L.ui.riverside.things.wildflowers.winter), `offered one with no snow: ${await note()}`);
+      // Snow again at night: none to start in the dark.
+      await turn('snow', 'night');
+      await touch();
+      check((await offer.count()) === 0 && (await seen()).step === 0, 'offered one in the dark');
+
+      // Less motion: the steps still go on, without the hop.
+      await turn('snow', 'day');
+      await page.evaluate(() => { window.lamplightDebug.scene.reducedMotion = true; });
+      await sleep(400);
+      await touch();
+      await page.locator('.snowman-yes').click();
+      v = await page.evaluate(() => window.lamplightDebug.snowman.seen());
+      check(v.step === 1 && v.scale === 1, `with less motion: ${JSON.stringify(v)}`);
+      await page.evaluate(() => { window.lamplightDebug.scene.reducedMotion = false; });
+    } finally {
+      await shop.close();
+    }
+  },
+
   async review(lang, out) {
     // plan-2.0.md J24: the year in review. The year's story told, the record's last page sums the year up: how many,
     // who was on the most, the longest, a bar and the month's first picture; saved as one web page to keep.
