@@ -47,6 +47,8 @@ import { showMooncakeOffer, showRaceOffer, showRiddle } from './ui/festivals';
 import { showSnowmanOffer } from './ui/snowman';
 import { canStart, SNOWMAN_STEPS, snowmanSpot } from './game/snowman';
 import { racePlan, riddleOrder, type Boat } from './game/festivals';
+import { kiteStrip, kiteWords, showKiteOffer } from './ui/kites';
+import { kiteTold } from './game/kites';
 import { showFishing, type FishingState } from './ui/fishing';
 import { RiverRide } from './game/RiverRide';
 import { rideLine, rideOpening, type RideStop } from './game/ride';
@@ -1976,6 +1978,8 @@ async function openShop() {
     const moment = street.festival?.moment;
     if (id === 'lamp' && moment === 'riddles') askRiddle();
     if (id === 'bridge' && moment === 'race' && !street.festival?.racing) showRaceOffer(runRace);
+    // A kite from the bridge on a spring day (plan-2.0.md J44).
+    if (id === 'bridge' && street.kite?.canFly) offerKite();
     if (id === 'bench' && moment === 'moon') {
       if (street.festival?.mooncakesOut) say(strings.ui.festivals.moon.again);
       else showMooncakeOffer(() => { street.festival?.layMooncakes(); say(strings.ui.festivals.moon.laid); });
@@ -2023,6 +2027,40 @@ async function openShop() {
     say(R.start);
     void street.startRace(racePlan(() => festivalDebug.rolls.shift() ?? Math.random()))
       .then((winner) => say(fill(winner === guess ? R.won : R.lost, { boat: R.boats[winner] })));
+  };
+  // A kite from the bridge in spring (plan-2.0.md J44): a strip to reel it while it is up; the first of each spring greeted.
+  const reelKite = (way: 1 | -1) => {
+    const K = kiteWords();
+    say(street.kite?.reel(way) ? (way > 0 ? K.higher : K.lower) : way > 0 ? K.top : K.bottom);
+  };
+  const kiteBar = kiteStrip({
+    up: () => reelKite(1),
+    down: () => reelKite(-1),
+    take: () => {
+      street.kite?.takeIn();
+      kiteBar.hide();
+      say(kiteWords().taken);
+    },
+  });
+  layer().append(kiteBar.strip);
+  const offerKite = () => {
+    if (street.kite?.flying) return say(kiteWords().again);
+    showKiteOffer((kite) => {
+      const K = kiteWords();
+      street.kite?.fly(kite);
+      kiteBar.show(kite);
+      say(fill(K.flying, { kite: K.names[kite] }));
+      const told = kiteTold(localDay(towerClock.now()));
+      if (shopDays.told.has(told)) return;
+      shopDays.told.add(told);
+      void window.lamplight.markTold(told);
+      setTimeout(() => say(K.first), 2600);
+    });
+  };
+  street.onKite = () => reelKite(1);
+  street.onKiteDown = () => {
+    kiteBar.hide();
+    say(kiteWords().grounded);
   };
   // The river shops' blackboards (plan-2.0.md J36): the line chalked for the day, read out on the note.
   street.onBoard = (shop) => {
@@ -2391,7 +2429,7 @@ window.lamplight.envStatus().then(({ hasApiKey, hasClaude, debug }) => {
       /** The book club (J39): the evening's beat, who comes, the book, and who sits at the table as drawn. */
       club: () => ({ beat: clubTonight(), readers: clubReaders(localDay(towerClock.now())), book: clubGuideBook(), table: rooms.get('bookshop')?.scene.club?.state() ?? null, you: club.you, seated: rooms.get('bookshop')?.scene.club?.youSeated() ?? false }),
     };
-    Object.assign(window, { lamplightDebug: { get scene() { return scene; }, street, tower, year, flowers, books, bouquet: { open: openBouquet, state: () => ({ held: bouquetHeld.b ?? null, table: home.bouquet?.state() ?? null }) }, gift: { state: () => ({ list: giftsHeld.list, walk: street.delivering, counters: Object.fromEntries(RECIPIENTS.map((to) => [to, rooms.get(GIFT_ROOM[to])?.scene.bouquet?.state() ?? null])) }) }, oldmap: { state: () => ({ ...oldMap, wall: rooms.get('bookshop')?.scene.oldMap?.shown ?? null }), open: openOldMap }, ride: { start: () => rideDebug.start(), end: () => rideDebug.end(), jump: (p: number) => ride.jump(p), state: () => rideDebug.state() }, sounds: () => heard(), album: { take: () => albumDebug.take(), taken: () => photos }, shows: { waiting: () => showWaiting, step: (s: TowerStage) => { towerPinned = false; setTower(s); towerPinned = true; }, played: () => shows, seen: () => street.showSeen, caption: () => showCaption() }, market: { on: () => street.marketOn, touch: (stall: StallId) => street.touchStall(stall), list: () => market.list, home: () => ({ shown: home.keepsake?.shown ?? null, text: home.keepsake?.text ?? null }) }, hours: { signs: () => street.signsShown, touch: (shop: HoursShop) => street.touchSign(shop), walker: () => street.strolling, moment: () => momentNow().hours ?? null }, belfry: { enter: () => belfryDebug.enter(), leave: () => belfryDebug.leave(), step: (way: 1 | -1) => towerInside.step(way), touch: (id: BelfryThing) => towerInside.onThing(id), state: () => belfryDebug.state() }, festival: { seen: () => street.festival?.seen() ?? null, roll: (...r: number[]) => { festivalDebug.rolls.push(...r); }, touch: (id: RiversideId) => street.onThing(id, 0) }, snowman: { seen: () => street.snowman?.seen() ?? null, touch: () => street.touchThing('wildflowers') }, fishing: { state: () => (document.querySelector('.fishing-card') ? fishingDebug.state?.() ?? null : null), roll: (...r: number[]) => { fishingDebug.rolls.push(...r); } }, ducks: { state: () => ({ bag: crusts.bag, today: crusts.today, chip: crustBag.hidden ? null : crustBag.textContent, river: street.river?.seen() ?? null }) }, get stage() { return stage; }, rooms, ui, view, replay: startReplay, pretendRunning, welcome, chatter, get shopDays() { return shopDays; }, get memories() { return memories; }, lines: () => ruleBook(scene.room).lines } });
+    Object.assign(window, { lamplightDebug: { get scene() { return scene; }, street, tower, year, flowers, books, bouquet: { open: openBouquet, state: () => ({ held: bouquetHeld.b ?? null, table: home.bouquet?.state() ?? null }) }, gift: { state: () => ({ list: giftsHeld.list, walk: street.delivering, counters: Object.fromEntries(RECIPIENTS.map((to) => [to, rooms.get(GIFT_ROOM[to])?.scene.bouquet?.state() ?? null])) }) }, oldmap: { state: () => ({ ...oldMap, wall: rooms.get('bookshop')?.scene.oldMap?.shown ?? null }), open: openOldMap }, ride: { start: () => rideDebug.start(), end: () => rideDebug.end(), jump: (p: number) => ride.jump(p), state: () => rideDebug.state() }, sounds: () => heard(), album: { take: () => albumDebug.take(), taken: () => photos }, shows: { waiting: () => showWaiting, step: (s: TowerStage) => { towerPinned = false; setTower(s); towerPinned = true; }, played: () => shows, seen: () => street.showSeen, caption: () => showCaption() }, market: { on: () => street.marketOn, touch: (stall: StallId) => street.touchStall(stall), list: () => market.list, home: () => ({ shown: home.keepsake?.shown ?? null, text: home.keepsake?.text ?? null }) }, hours: { signs: () => street.signsShown, touch: (shop: HoursShop) => street.touchSign(shop), walker: () => street.strolling, moment: () => momentNow().hours ?? null }, belfry: { enter: () => belfryDebug.enter(), leave: () => belfryDebug.leave(), step: (way: 1 | -1) => towerInside.step(way), touch: (id: BelfryThing) => towerInside.onThing(id), state: () => belfryDebug.state() }, festival: { seen: () => street.festival?.seen() ?? null, roll: (...r: number[]) => { festivalDebug.rolls.push(...r); }, touch: (id: RiversideId) => street.onThing(id, 0) }, kite: { seen: () => street.kite?.seen() ?? null, click: () => street.onKite(), told: () => [...shopDays.told].filter((t) => t.startsWith('kite-')) }, snowman: { seen: () => street.snowman?.seen() ?? null, touch: () => street.touchThing('wildflowers') }, fishing: { state: () => (document.querySelector('.fishing-card') ? fishingDebug.state?.() ?? null : null), roll: (...r: number[]) => { fishingDebug.rolls.push(...r); } }, ducks: { state: () => ({ bag: crusts.bag, today: crusts.today, chip: crustBag.hidden ? null : crustBag.textContent, river: street.river?.seen() ?? null }) }, get stage() { return stage; }, rooms, ui, view, replay: startReplay, pretendRunning, welcome, chatter, get shopDays() { return shopDays; }, get memories() { return memories; }, lines: () => ruleBook(scene.room).lines } });
   }
   const env = $('env');
   env.textContent = [

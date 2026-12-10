@@ -1663,6 +1663,29 @@
         "night": "Night has come, and the snowman still stands by the bench."
       }
     },
+    "kites": {
+      "title": "A kite from the bridge",
+      "ask": "The wind is up over the river. Fly a kite from the bridge?",
+      "no": "Not now",
+      "names": {
+        "swallow": "Swallow",
+        "carp": "Carp",
+        "butterfly": "Butterfly"
+      },
+      "strip": "Kite",
+      "up": "Higher",
+      "down": "Lower",
+      "in": "Take it in",
+      "flying": "The {kite} kite climbs over the river.",
+      "higher": "You let out more string, and up it goes.",
+      "lower": "You wind a little in, and it comes down.",
+      "top": "That's all the string there is.",
+      "bottom": "Any lower and it would touch the water.",
+      "taken": "You wind it in and tuck it under your arm.",
+      "grounded": "The weather has turned, so you bring the kite down.",
+      "first": "Lele runs onto the bridge: “The first kite this spring! Can I hold it?”",
+      "again": "One kite is up already, and you only have the one reel."
+    },
     "chronicle": {
       "title": "The town’s record",
       "intro": "Everything the shop has seen, each with the day it came. What hasn’t come yet keeps its place, blank.",

@@ -806,3 +806,8 @@ body.riding .crust-bag { visibility: hidden; }
 .race-pick.race-red { border-color: #c8483c; }
 .race-pick.race-yellow { border-color: #e8b84a; }
 .race-pick.race-blue { border-color: #4868a0; }
+/* A kite from the bridge in spring (plan-2.0.md J44): the three kites to pick, and the strip to reel it while it is up. */
+.kite-offer { display: flex; flex-direction: column; max-width: 22em; }
+.kite-strip { position: fixed; left: 50%; bottom: calc(14px * var(--ui)); transform: translateX(-50%); display: flex; align-items: center; gap: 8px; padding: 6px 12px; z-index: 30; }
+.kite-strip[hidden], body:not(.outside) .kite-strip, body.riding .kite-strip, body.in-tower .kite-strip { display: none; }
+.kite-strip .kite-name { font-family: var(--hand); font-size: 18px; white-space: nowrap; margin-right: 4px; }
