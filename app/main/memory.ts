@@ -11,10 +11,11 @@ import { readNights, withNight, type ClubAnswer } from '../shared/clubnights';
 import { readGifts, RECIPIENTS, sendGift, thankGift, type Recipient } from '../shared/gift';
 import { BOOK_BUYERS, readBookSales, withBookSale, type BookBuyer } from '../shared/rivervisits';
 import { giveCrusts, readCrusts, scatterCrust, type Crusts } from '../shared/ducks';
+import { buyAt, readMarket, STALLS, type MarketBuy, type StallId } from '../shared/market';
 import { readOrders, withMade, withTaken, type OrderRecord } from '../shared/orders';
 import { BOOK_IDS } from '../shared/books';
 import { withSale } from '../shared/flowers';
-import { holidayOn } from '../shared/holidays';
+import { HOLIDAYS, holidayOn, type Holiday } from '../shared/holidays';
 import { localDay } from '../shared/localday';
 import { MAIN_FILES, shopOf } from '../shared/templates';
 import type { Shop } from '../shared/dispatch';
@@ -418,6 +419,21 @@ export class MemoryStore {
     this.data.shop = shop;
     this.save();
     return bag;
+  }
+
+  /**
+   * One thing taken home from the night market (plan-2.0.md J19) on `day` by the shop's clock, which the tower keeps:
+   * the list, or null if one was taken this festival.
+   */
+  buyAtMarket(stall: string, holiday: string, day: string): MarketBuy[] | null {
+    const shop = this.shop();
+    if (!shop.town || !/^\d{4}-\d{2}-\d{2}$/.test(day) || !(STALLS as readonly string[]).includes(stall) || !(HOLIDAYS as readonly string[]).includes(holiday)) return null;
+    const list = buyAt(readMarket(shop.town.market), stall as StallId, holiday as Holiday, day);
+    if (!list) return null;
+    shop.town.market = list;
+    this.data.shop = shop;
+    this.save();
+    return list;
   }
 
   /** A handful of crusts scattered on the river (J35): how many are left, or null if there were none today. */

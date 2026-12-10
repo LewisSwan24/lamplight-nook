@@ -299,7 +299,7 @@ body.debug #debug { display: block; }
 body.riding .toolbar, body.riding .street-note { visibility: hidden; }
 /* Inside the clock tower (plan-2.0.md J17): the same strip, with the way up, down and out. */
 body.in-tower .toolbar, body.in-tower .street-note, body.in-tower .crust-bag { visibility: hidden; }
-.belfry-offer { display: flex; flex-direction: column; max-width: 22em; }
+.belfry-offer, .market-offer { display: flex; flex-direction: column; max-width: 22em; }
 .belfry-strip button[hidden] { display: none; }
 /* Fishing with the old angler (plan-2.0.md J31): the water with the float in it, then the fish. */
 .fishing-card { display: flex; flex-direction: column; max-width: 24em; }

@@ -1370,6 +1370,7 @@ ipcMain.handle(IPC.fernPress, () => memory.fernPress(now()));
 ipcMain.handle(IPC.sitClub, (_e, answer: string, book: string | null) => memory.sitClub(String(answer), typeof book === 'string' ? book : null, now()));
 ipcMain.handle(IPC.takeCrusts, () => memory.takeCrusts(now()));
 ipcMain.handle(IPC.scatterCrust, () => memory.scatterCrust(now()));
+ipcMain.handle(IPC.buyAtMarket, (_e, stall: string, holiday: string, day: string) => memory.buyAtMarket(String(stall), String(holiday), String(day)));
 ipcMain.handle(IPC.makeOrder, (_e, who: string) => memory.makeOrder(String(who), now()));
 ipcMain.handle(IPC.takeOrder, (_e, who: string) => memory.takeOrder(String(who), now()));
 ipcMain.handle(IPC.sendBouquet, (_e, flowers: string[], vase: string, to: string) => memory.sendBouquet(Array.isArray(flowers) ? flowers.map(String) : [], String(vase), String(to), now()));

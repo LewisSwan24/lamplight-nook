@@ -278,6 +278,8 @@ export interface LamplightApi {
   takeCrusts(): Promise<{ day: string; left: number } | null>;
   /** A handful scattered on the river (J35): how many are left, or null if there were none. */
   scatterCrust(): Promise<number | null>;
+  /** One thing taken home from a stall at the night market (plan-2.0.md J19) on the shop clock's `day`: the list, or null if not this festival. */
+  buyAtMarket(stall: string, holiday: string, day: string): Promise<{ day: string; holiday: string; stall: string }[] | null>;
   /** A festival order made up, and one collected, at the flower shop (plan-2.0.md J38). False if it cannot be. */
   makeOrder(who: string): Promise<boolean>;
   takeOrder(who: string): Promise<boolean>;
@@ -655,6 +657,7 @@ export const IPC = {
   sitClub: 'shop:sit-club',
   takeCrusts: 'shop:take-crusts',
   scatterCrust: 'shop:scatter-crust',
+  buyAtMarket: 'shop:buy-at-market',
   makeOrder: 'shop:make-order',
   takeOrder: 'shop:take-order',
   sendBouquet: 'shop:send-bouquet',

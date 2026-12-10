@@ -8675,6 +8675,81 @@ const SCENARIOS = {
    * the pendulum swings; at three o'clock up by the bell, three strokes and the bell swinging; a click rings it once. At
    * night the bulbs are on and a click on the bell keeps quiet. With less motion the view cuts and the works stand still.
    */
+  async market(lang, out) {
+    // plan-2.0.md J19: on a festival evening four stalls stand on the bridge; a click says the keeper's word for the
+    // festival and offers one thing to take home, which then stands on the bookcase at home.
+    const L = locale(lang);
+    const M = L.ui.market;
+    const shop = await launch({ lang, home: freshHome({ 'settings.json': onboarded(lang) }), speed: SPEED });
+    const { page } = shop;
+    const tick = async (iso) => { await page.evaluate((t) => window.lamplightDebug.tower.tick(t), iso); await sleep(400); };
+    const on = () => page.evaluate(() => window.lamplightDebug.market.on());
+    const touch = async (id) => { await page.evaluate((i) => window.lamplightDebug.market.touch(i), id); await sleep(400); };
+    const note = () => page.locator('.street-note').innerText().catch(() => '');
+    const card = page.locator('.market-offer');
+    try {
+      await holdYear(page);
+      await sleep(2500);
+      await page.evaluate(() => { const s = window.lamplightDebug.scene; s.setWeather('clear', 'lantern', false); s.setPeriod('dusk', true); });
+      await tick('2027-02-20T16:30:00');
+      await page.locator(`.toolbar button.tool-btn[aria-label="${L.ui.toolbar.street}"]`).click();
+      await sleep(800);
+      await page.evaluate(() => { window.lamplightDebug.street.cameras.main.scrollX = 1128 + 56 - 160; });
+      check(!(await on()), 'the market is out before five');
+
+      // Five o'clock on the Lantern Festival: the stalls are out.
+      await tick('2027-02-20T18:00:00');
+      check(await on(), 'no market at six on a festival');
+      await shop.shot(join(out, 'market-dusk.png'));
+
+      // The sugar painter's word for the festival, and the card to take one thing home.
+      await touch('sugar');
+      let n = await note();
+      check(n.includes(L.guests.mechanic) && n.includes(M.stalls.sugar.holiday.lantern), `the sugar stall says: ${n}`);
+      await card.waitFor({ timeout: 5000 });
+      check((await card.innerText()).includes(M.stalls.sugar.thing), `the card: ${await card.innerText()}`);
+      await shop.shot(join(out, 'market-offer.png'));
+      await page.locator('.market-take').click();
+      await sleep(800);
+      n = await note();
+      check(n.includes(M.stalls.sugar.thing), `after taking it: ${n}`);
+      const list = await page.evaluate(() => window.lamplightDebug.market.list());
+      check(list.length === 1 && list[0].stall === 'sugar' && list[0].holiday === 'lantern', `kept: ${JSON.stringify(list)}`);
+
+      // One thing a festival: the bookshop's stall talks, and no card.
+      await touch('books');
+      check((await note()).includes(M.stalls.books.holiday.lantern), 'the book stall has no word for the lanterns');
+      await sleep(300);
+      check(!(await card.count()), 'a second card this festival');
+      // Again, an everyday word.
+      await touch('books');
+      const again = await note();
+      check(M.stalls.books.lines.some((l) => again.includes(l)), `the second word at the book stall: ${again}`);
+      await shop.shot(join(out, 'market-books.png'));
+
+      // At home it stands on the bookcase, and its label says where it came from.
+      await page.evaluate(() => window.lamplightDebug.street.onFront('cafe', true));
+      await sleep(1500);
+      const home = await page.evaluate(() => window.lamplightDebug.market.home());
+      check(home.shown?.stall === 'sugar' && home.text.includes(M.holidays.lantern), `at home: ${JSON.stringify(home)}`);
+      await page.evaluate(() => window.lamplightDebug.scene.activate('keepsake'));
+      await sleep(400);
+      await shop.shot(join(out, 'market-home.png'));
+
+      // Gone by nine, and not out on a day with no festival (back out on the street, which rests while you are in).
+      await page.locator(`.toolbar button.tool-btn[aria-label="${L.ui.toolbar.street}"]`).click();
+      await sleep(800);
+      await tick('2027-02-20T21:10:00');
+      check(!(await on()), 'the market is still out after nine');
+      await tick('2027-02-20T18:00:00');
+      await page.evaluate(() => window.lamplightDebug.scene.setWeather('clear', null, false));
+      await sleep(400);
+      check(!(await on()), 'a market with no festival');
+    } finally {
+      await shop.close();
+    }
+  },
+
   async hours(lang, out) {
     // plan-2.0.md J18: the signs by the doors turn by the clock, a click says the hours, three keepers walk to the bakery
     // for lunch, and the town map says which shops are not open.
