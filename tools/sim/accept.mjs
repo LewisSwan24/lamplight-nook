@@ -9226,6 +9226,106 @@ const SCENARIOS = {
    * winter's snow, the dragon boat festival and mid-autumn night. The sun glints and the ducks swim; the rain rings the
    * water; the snow freezes it and nothing is out on it; the dragon boat rows by; moon lanterns float in the dark.
    */
+  async festivals(lang, out) {
+    // plan-2.0.md J25: small things at the festivals on the river street. Riddle lanterns under the lamps on the lantern
+    // festival evening; a dragon boat race from the bridge, guessing the winner; the moon rising at mid-autumn and a
+    // plate of mooncakes on the bench.
+    const L = locale(lang);
+    const F = L.ui.festivals;
+    const town = JSON.parse(readFileSync(join(ROOT, 'assets/sprites/town.json'), 'utf8'));
+    const shop = await launch({ lang, home: freshHome({ 'settings.json': onboarded(lang) }), speed: SPEED });
+    const { page } = shop;
+    const seen = () => page.evaluate(() => window.lamplightDebug.festival.seen());
+    const touch = async (id) => { await page.evaluate((i) => window.lamplightDebug.festival.touch(i), id); await sleep(400); };
+    const note = () => page.locator('.street-note').innerText().catch(() => '');
+    const look = (x) => page.evaluate((sx) => { window.lamplightDebug.street.cameras.main.scrollX = sx; }, town.width + x);
+    const turn = async (season, holiday, period) => {
+      await page.evaluate(([s, h, p]) => {
+        const scene = window.lamplightDebug.scene;
+        scene.setSeason(s);
+        scene.setWeather('clear', h, false);
+        scene.setPeriod(p, true);
+      }, [season, holiday, period]);
+      await sleep(1200);
+    };
+    try {
+      await sleep(2500);
+      await turn('winter', 'lantern', 'night');
+      await page.locator(`.toolbar button.tool-btn[aria-label="${L.ui.toolbar.street}"]`).click();
+      await sleep(800);
+      await look(0);
+      await sleep(600);
+
+      // The lantern festival: riddles under both lamps. A wrong answer says so; the right one offers another.
+      let v = await seen();
+      check(v.moment === 'riddles' && v.riddles === 2, `the riddles: ${JSON.stringify(v)}`);
+      await touch('lamp');
+      const card = page.locator('.riddle-card');
+      await card.waitFor({ timeout: 5000 });
+      const q1 = await card.locator('.riddle-q').innerText();
+      check(F.riddles.list.some((r) => r.q === q1), `not a riddle: ${q1}`);
+      await card.locator('.riddle-option[data-right="false"]').first().click();
+      check((await card.locator('.riddle-said').innerText()) === F.riddles.wrong, 'a wrong answer was not told');
+      await shop.shot(join(out, 'festivals-riddle.png'));
+      await card.locator('.riddle-option[data-right="true"]').click();
+      check((await card.locator('.riddle-said').innerText()) === F.riddles.right, 'the right answer was not told');
+      await card.locator('.riddle-next').click();
+      const q2 = await page.locator('.riddle-card .riddle-q').innerText();
+      check(q2 !== q1 && F.riddles.list.some((r) => r.q === q2), `the next riddle: ${q2}`);
+      await page.keyboard.press('Escape');
+
+      // The dragon boat festival: guess red, the roll makes blue win; the camera goes down the river with the leader.
+      await turn('summer', 'dragon_boat', 'day');
+      await look(0);
+      await sleep(400);
+      v = await seen();
+      check(v.moment === 'race' && v.riddles === 0, `the race day: ${JSON.stringify(v)}`);
+      await page.evaluate(() => window.lamplightDebug.festival.roll(0.9, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7));
+      await touch('bridge');
+      await page.locator('.race-offer').waitFor({ timeout: 5000 });
+      check((await page.locator('.race-pick').count()) === 3, 'not three boats to pick');
+      await page.locator('.race-pick[data-boat="red"]').click();
+      await sleep(5000);
+      v = await seen();
+      check(v.race.length === 3 && new Set(v.race.map((b) => b.frame)).size === 3, `the race: ${JSON.stringify(v.race)}`);
+      const river = await page.evaluate(() => window.lamplightDebug.street.river.seen());
+      check(!river.things.some((t) => t.kind === 'dragonboat'), 'the everyday dragon boat is out in the race');
+      const cam = await page.evaluate(() => window.lamplightDebug.street.cameras.main.scrollX);
+      check(cam > town.width + 40, `the camera did not follow: ${cam}`);
+      await shop.shot(join(out, 'festivals-race.png'));
+      const lost = F.race.lost.replace('{boat}', F.race.boats.blue);
+      check(await page.waitForFunction((t) => document.querySelector('.street-note')?.textContent?.includes(t), lost, { timeout: 20000 }).then(() => true, () => false), `who won: ${await note()}`);
+
+      // Mid-autumn: the moon comes up beyond the bridge; mooncakes go on the bench, once.
+      await turn('autumn', 'mid_autumn', 'night');
+      await look(0);
+      v = await seen();
+      check(v.moment === 'moon' && v.moon, `the moon: ${JSON.stringify(v)}`);
+      const low = v.moon.y;
+      await sleep(15000);
+      v = await seen();
+      check(v.moon.y < low - 20 && v.moon.alpha === 1, `the moon did not rise: ${low} then ${JSON.stringify(v.moon)}`);
+      await shop.shot(join(out, 'festivals-moon.png'));
+      await touch('bench');
+      await page.locator('.moon-offer').waitFor({ timeout: 5000 });
+      await page.locator('.moon-lay').click();
+      await sleep(400);
+      check((await seen()).mooncakes && (await note()).includes(F.moon.laid), 'no mooncakes on the bench');
+      await look(611 - 160);
+      await sleep(400);
+      await shop.shot(join(out, 'festivals-mooncakes.png'));
+      await touch('bench');
+      check((await note()).includes(F.moon.again) && (await page.locator('.moon-offer').count()) === 0, 'offered the mooncakes twice');
+
+      // An ordinary night: none of it.
+      await turn('autumn', null, 'night');
+      v = await seen();
+      check(v.moment === null && !v.moon && !v.mooncakes && v.riddles === 0, `an ordinary night: ${JSON.stringify(v)}`);
+    } finally {
+      await shop.close();
+    }
+  },
+
   async review(lang, out) {
     // plan-2.0.md J24: the year in review. The year's story told, the record's last page sums the year up: how many,
     // who was on the most, the longest, a bar and the month's first picture; saved as one web page to keep.

@@ -41,6 +41,8 @@ export class RiverView {
   /** A handful of crusts on the water just now, and the ducks that come for it (plan-2.0.md J35). */
   private feeding: Feeding | null = null;
   private now = 0;
+  /** The dragon boat race is on (plan-2.0.md J25): the everyday dragon boat keeps off the water meanwhile. */
+  racing = false;
 
   constructor(private scene: Phaser.Scene, private depth: { water: number; glow: number }) {
     const sheet = scene.textures.get('river-life');
@@ -71,6 +73,7 @@ export class RiverView {
     this.now = now;
     if (this.feeding && now - this.feeding.at >= FEED.goMs) this.feeding = null;
     this.shown = riverThings(now, this.out, this.calm, this.feeding);
+    if (this.racing) this.shown = this.shown.filter((t) => t.kind !== 'dragonboat');
     this.shown.forEach((t, i) => {
       const piece = (this.pieces[i] ??= this.scene.add.image(0, 0, 'river-life', 'duck-0').setOrigin(0.5, 1));
       const glows = t.kind === 'lantern' || t.kind === 'moonlantern';

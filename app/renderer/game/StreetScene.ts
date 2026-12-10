@@ -28,6 +28,8 @@ import { addUmbrella, holdUmbrella, preloadTownDecor, TownDecor } from './TownDe
 import { preloadTownGrowth, TownGrowth } from './TownGrowth';
 import { preloadTownStories, TownStories } from './TownStories';
 import { preloadRiverLife, RiverView } from './RiverView';
+import { FestivalView } from './FestivalView';
+import type { Boat, RacePlan } from './festivals';
 import { preloadTower, TowerView } from './TowerView';
 import { strollAt, type Stroll } from './strolls';
 import { CAST, showAt, showPlan, type Show, type ShowFrame, type ShowPlan } from './staging';
@@ -134,6 +136,8 @@ export class StreetScene extends Phaser.Scene {
   stories?: TownStories;
   /** The river in front of the river street (plan-2.0.md J5), once the scene is up. */
   river?: RiverView;
+  /** The festivals' small things on the river street (plan-2.0.md J25). */
+  festival?: FestivalView;
   /** The old clock tower (plan-2.0.md J6), once the scene is up, and the look the year's story has mended it to. */
   tower?: TowerView;
   private towerStage: TowerStage = 'stopped';
@@ -229,6 +233,7 @@ export class StreetScene extends Phaser.Scene {
     for (const image of this.decor.up) image.setDepth(DEPTH.up);
     if (this.counts) this.decor.setGrown(streetGrown(this.counts.total));
     this.river = new RiverView(this, RIVER_DEPTH);
+    this.festival = new FestivalView(this, { ...RIVER_DEPTH, bench: DEPTH.up + 0.1 });
     this.stories = new TownStories(this, { things: DEPTH.story, people: DEPTH.people });
     this.showTales();
     this.umbrella = addUmbrella(this).setDepth(DEPTH.people + 0.5);
@@ -295,6 +300,11 @@ export class StreetScene extends Phaser.Scene {
   }
 
   /** For the scenarios: click a stall at the night market. */
+  /** The dragon boat race (plan-2.0.md J25): resolves with the winner once it is home. */
+  startRace(plan: RacePlan): Promise<Boat> {
+    return this.festival ? this.festival.startRace(plan) : Promise.resolve(plan.winner);
+  }
+
   touchStall(stall: StallId) {
     if (this.marketOn) this.onStall(stall);
   }
@@ -432,7 +442,14 @@ export class StreetScene extends Phaser.Scene {
     this.turnSigns();
     this.setMarket();
     // The river street left behind rests (plan-2.0.md J10, road-to-1.4.md D8): nothing on the water moves out of sight.
-    if (riverInView(this.cameras.main.scrollX)) this.river?.update(this.time.now);
+    if (riverInView(this.cameras.main.scrollX)) {
+      this.festival?.update(this.time.now);
+      if (this.river) this.river.racing = !!this.festival?.racing;
+      this.river?.update(this.time.now);
+    }
+    // The camera goes down the river with the boat in front (plan-2.0.md J25).
+    const leader = this.festival?.leader;
+    if (leader != null) this.cameras.main.scrollX = cameraFor(leader);
     this.tower?.update(this.now());
     const w = this.walker();
     if (!w) {
@@ -555,6 +572,7 @@ export class StreetScene extends Phaser.Scene {
     this.dressed = key;
     this.decor.setOutside(outside);
     this.river?.set(outside, period, calm);
+    this.festival?.set(outside, period, calm);
     this.tower?.set(this.towerStage, period);
     this.growth?.putAway(putAway(outside));
     this.falling?.destroy();

@@ -3,6 +3,10 @@
   duck-0, duck-1   a mallard paddling, two pictures, facing right (turned round in the game to face left)
   boat             a little rowing boat with someone at the oars
   dragonboat       the dragon boat: a red hull with a gold stripe, six rowers, a drummer and the dragon's head at the bow
+  raceboat-yellow  the same in yellow, and raceboat-blue in blue: the race at the dragon boat festival (plan-2.0.md J25)
+  riddles          three red lanterns on a cord with a riddle slip under each, hung from the lamps at the lantern festival
+  moon             the full moon rising over the bridge at mid-autumn
+  mooncakes        a plate of three mooncakes, put on the bench at mid-autumn
   lantern          a pink lotus lantern on a green leaf, for the lantern festival
   moonlantern      a round paper lantern on a little float, for mid-autumn
   glint            a glint of sun on the water
@@ -116,10 +120,10 @@ def boat():
     return img
 
 
-def dragon_boat():
+def dragon_boat(hull=C['r'], dark=C['R'], shirts=(C['r'], C['y'])):
     img = Image.new('RGBA', (64, 14), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
-    d.polygon([(3, 8), (57, 8), (53, 13), (8, 13)], fill=C['r'], outline=C['R'])
+    d.polygon([(3, 8), (57, 8), (53, 13), (8, 13)], fill=hull, outline=dark)
     d.line((5, 10, 55, 10), fill=C['o'])
     # The dragon's tail curling up at the stern, its neck and head at the bow.
     d.line((3, 8, 1, 4), fill=C['g'])
@@ -133,9 +137,52 @@ def dragon_boat():
     for i, x in enumerate(range(13, 50, 7)):
         d.rectangle((x - 1, 2, x + 1, 3), fill=C['s'])
         d.point((x, 2), fill=C['k'])
-        d.rectangle((x - 1, 4, x + 1, 7), fill=C['y'] if i % 2 else C['r'])
+        d.rectangle((x - 1, 4, x + 1, 7), fill=shirts[i % 2])
         d.line((x - 1, 6, x - 4, 12), fill=C['M'])
-    d.ellipse((5, 3, 9, 7), fill=C['R'], outline=C['k'])
+    d.ellipse((5, 3, 9, 7), fill=dark, outline=C['k'])
+    return img
+
+
+# The race at the dragon boat festival (plan-2.0.md J25): the red boat above, and a yellow and a blue one beside it.
+YELLOW_BOAT = dict(hull=C['y'], dark=(168, 116, 36, 255), shirts=(C['y'], C['w']))
+BLUE_BOAT = dict(hull=C['u'], dark=(40, 60, 108, 255), shirts=(C['u'], C['w']))
+
+
+def riddles():
+    """Three red lanterns on a cord under a lamp's arm at the lantern festival, a riddle on a white slip under each."""
+    img = Image.new('RGBA', (24, 17), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.line((0, 0, 23, 0), fill=C['k'])
+    for x in (3, 11, 19):
+        d.line((x, 1, x, 2), fill=C['k'])
+        d.ellipse((x - 3, 3, x + 3, 9), fill=C['r'], outline=C['R'])
+        d.line((x - 1, 3, x + 1, 3), fill=C['o'])
+        d.line((x - 1, 9, x + 1, 9), fill=C['o'])
+        d.point((x - 1, 5), fill=C['l'])
+        d.rectangle((x - 1, 11, x + 1, 16), fill=C['w'])
+        d.line((x, 10, x, 10), fill=C['k'])
+        d.point((x, 13), fill=C['k'])
+    return img
+
+
+def moon():
+    """The full moon at mid-autumn, pale gold with a few soft marks."""
+    img = Image.new('RGBA', (20, 20), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.ellipse((0, 0, 19, 19), fill=(250, 236, 190, 255), outline=(232, 210, 150, 255))
+    for (x, y, r) in ((6, 7, 2), (12, 11, 3), (8, 14, 1), (14, 5, 1)):
+        d.ellipse((x - r, y - r, x + r, y + r), fill=(236, 218, 166, 255))
+    return img
+
+
+def mooncakes():
+    """A plate of three mooncakes on the bench, the patterned tops golden brown."""
+    img = Image.new('RGBA', (16, 7), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.ellipse((0, 3, 15, 6), fill=C['w'], outline=(200, 196, 186, 255))
+    for x in (3, 8, 12):
+        d.rectangle((x - 2, 1, x + 2, 4), fill=C['L'], outline=C['M'])
+        d.point((x, 2), fill=C['o'])
     return img
 
 
@@ -225,6 +272,8 @@ def ice():
 def main():
     pieces = [
         ('duck-0', rows(DUCK)), ('duck-1', rows(DUCK_1)), ('boat', boat()), ('dragonboat', dragon_boat()),
+        ('raceboat-yellow', dragon_boat(**YELLOW_BOAT)), ('raceboat-blue', dragon_boat(**BLUE_BOAT)),
+        ('riddles', riddles()), ('moon', moon()), ('mooncakes', mooncakes()),
         ('lantern', rows(LOTUS)), ('moonlantern', rows(MOON)), ('glint', rows(GLINT)),
         ('ripple-0', ripple(5, 2)), ('ripple-1', ripple(9, 3)), ('ripple-2', ripple(13, 4)),
         ('dock', dock()), ('angler-0', angler(0)), ('angler-1', angler(1)),
