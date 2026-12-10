@@ -1374,6 +1374,16 @@ ipcMain.handle(IPC.scatterCrust, () => memory.scatterCrust(now()));
 ipcMain.handle(IPC.buyAtMarket, (_e, stall: string, holiday: string, day: string) => memory.buyAtMarket(String(stall), String(holiday), String(day)));
 ipcMain.handle(IPC.savePhoto, (_e, photo: Photo, png: string) => memory.savePhoto(photo, String(png)));
 ipcMain.handle(IPC.readPhoto, (_e, file: string) => memory.readPhoto(String(file)));
+ipcMain.handle(IPC.yearReview, () => memory.yearReview());
+// The year's review as one web page (plan-2.0.md J24), to a file the user picks.
+ipcMain.handle(IPC.exportReview, async (_e, html: string, name: string): Promise<boolean> => {
+  if (!win) return false;
+  const safe = String(name).replace(/[\\/:*?"<>|\p{Cc}]/gu, '_').replace(/[. ]+$/, '');
+  const r = await dialog.showSaveDialog(win, { defaultPath: join(app.getPath('documents'), `${safe}.html`), filters: [{ name: 'HTML', extensions: ['html'] }] });
+  if (r.canceled || !r.filePath) return false;
+  writeFileSync(r.filePath, String(html));
+  return true;
+});
 ipcMain.handle(IPC.makeOrder, (_e, who: string) => memory.makeOrder(String(who), now()));
 ipcMain.handle(IPC.takeOrder, (_e, who: string) => memory.takeOrder(String(who), now()));
 ipcMain.handle(IPC.sendBouquet, (_e, flowers: string[], vase: string, to: string) => memory.sendBouquet(Array.isArray(flowers) ? flowers.map(String) : [], String(vase), String(to), now()));

@@ -787,3 +787,14 @@ body.riding .crust-bag { visibility: hidden; }
 .chronicle-photo { margin: 0; }
 .chronicle-photo-img { display: block; width: 100%; height: auto; image-rendering: pixelated; border: 1px solid rgba(0, 0, 0, 0.2); border-radius: 2px; }
 .chronicle-photo figcaption { display: flex; justify-content: space-between; gap: 6px; font-size: 0.85em; margin-top: 3px; }
+/* The year's review in the town's record (plan-2.0.md J24): three lines, then a bar and a picture for each month. */
+.review-span { opacity: 0.7; margin: 0 0 6px; }
+.review-fact { margin: 4px 0; }
+.review-months { display: grid; gap: 4px; margin-top: 10px; }
+.review-month { display: grid; grid-template-columns: 7em 1fr 2em 64px; white-space: nowrap; align-items: center; gap: 8px; font-size: 0.9em; }
+.review-bar { height: 8px; background: rgba(0, 0, 0, 0.08); border-radius: 4px; overflow: hidden; }
+.review-bar i { display: block; height: 100%; background: #b0703c; }
+.review-n { text-align: right; font-variant-numeric: tabular-nums; }
+.review-photo { width: 64px; height: 36px; image-rendering: pixelated; border-radius: 2px; display: block; }
+.review-nophoto { background: rgba(0, 0, 0, 0.06); }
+.review-keep { display: flex; align-items: center; gap: 10px; margin-top: 12px; }

@@ -1551,7 +1551,8 @@
         "fish": "Fish caught",
         "pressed": "Pressed flowers",
         "club": "Book club",
-        "album": "The album"
+        "album": "The album",
+        "review": "The year"
       },
       "hints": {
         "year": "A chapter comes with a new month, or after ten more commissions.",
@@ -1563,7 +1564,8 @@
         "fish": "At dawn or dusk, sit on the dock and fish with the old angler.",
         "pressed": "When the bunch at home wilts, press it here.",
         "club": "On a Friday evening, take the empty stool.",
-        "album": "Go out in the days after a chapter, a festival or something new, and a picture of the street is taken."
+        "album": "Go out in the days after a chapter, a festival or something new, and a picture of the street is taken.",
+        "review": "When the year's story is told, this page will sum the year up."
       },
       "fishCount": "{n} caught",
       "pressedCount": "pressed ×{n}",
@@ -1596,6 +1598,17 @@
         "taken": "Click. A picture of the street, kept in the town's record.",
         "year": "Chapter {n} of the year",
         "alt": "A picture of the street"
+      },
+      "review": {
+        "title": "The year",
+        "span": "{from} to {to}",
+        "done": "{n} works made this year.",
+        "top": "{who} was on the most of them: {n}.",
+        "longest": "The one that took longest was “{title}”: {minutes} minutes in all.",
+        "nothing": "Nothing was made in the shop this year.",
+        "export": "Save as a web page",
+        "exported": "Saved.",
+        "file": "Lamplight Nook, the year {year}"
       }
     },
     "riverside": {
