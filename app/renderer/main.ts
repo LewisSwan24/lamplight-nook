@@ -45,6 +45,9 @@ import { rideStrip, showRideOffer } from './ui/ride';
 import { showFishing, type FishingState } from './ui/fishing';
 import { RiverRide } from './game/RiverRide';
 import { rideLine, rideOpening, type RideStop } from './game/ride';
+import { TowerInside } from './game/TowerInside';
+import { canEnter, floorLine, insideLine, type BelfryStrings, type BelfryThing, type Floor } from './game/belfry';
+import { belfryStrip, showBelfryOffer } from './ui/belfry';
 import { mapDone, mapMoment, piecesEarned, readOldMap, type OldMap } from '../shared/oldmap';
 import { arrangedToday, bouquetLook, onTable, pickable, readBouquet, type Bouquet } from '../shared/bouquet';
 import { bookName, pageOf, showCatalogue } from './ui/catalogue';
@@ -94,7 +97,7 @@ import { waitAt } from './game/TownStories';
 import { showTownMap } from './ui/townmap';
 import type { StreetShop } from '../shared/dispatch';
 import { TOWN_MOVE } from '../shared/town';
-import { chimeKey, chimeLevel, strokesAt, towerNews, towerStage, type TowerStage } from '../shared/tower';
+import { chimeKey, chimeLevel, QUIET_HOURS, strokesAt, towerNews, towerStage, type TowerStage } from '../shared/tower';
 import { isStreetShop, roomGrown, townCounts, townNews, type TownCounts } from '../shared/towngrow';
 import { leftBehind, nextChapter, waiting, type Stories, type Teller } from '../shared/stories';
 import { showStaffStory, showStory, showYearChapter, yearOpening } from './ui/story';
@@ -130,6 +133,10 @@ const street = new StreetScene();
 const ride = new RiverRide();
 /** The ride's controls, set once the street is wired, for the acceptance scenarios. */
 const rideDebug = { start: () => {}, end: () => {}, state: (): unknown => null };
+/** Inside the clock tower, over the street while you are in it (plan-2.0.md J17). */
+const towerInside = new TowerInside();
+/** Its controls, set once the street is wired, for the acceptance scenarios. */
+const belfryDebug = { enter: () => {}, leave: () => {}, state: (): unknown => null };
 /** The fishing card's state while one is open, and the rolls it is to use next, for the acceptance scenarios (J31). */
 const fishingDebug: { state: (() => FishingState) | null; rolls: number[] } = { state: null, rolls: [] };
 const game = new Phaser.Game({
@@ -139,7 +146,7 @@ const game = new Phaser.Game({
   height: CANVAS.height,
   pixelArt: true,
   backgroundColor: '#1b1712',
-  scene: [home, street, ride],
+  scene: [home, street, ride, towerInside],
   scale: { mode: Phaser.Scale.NONE },
   // Only clicks on the canvas itself reach the shop; a click on a card must not go through to whoever stands behind it.
   input: { windowEvents: false },
@@ -1228,6 +1235,8 @@ let lastStruck = '';
 let chimeSaidOn = '';
 /** Every chime struck, for the scenarios. */
 const chimes: { at: string; strokes: number; level: number }[] = [];
+/** The bell swings where you can see it, if you are up in the tower when it strikes (plan-2.0.md J17). */
+let onStrike = (_strokes: number) => {};
 /** Where the bell is heard from: the room you are in, or the street, once you are out (openShop). */
 let hearingFrom = (): Parameters<typeof chimeLevel>[0] => ({ room: scene.room });
 /** After the bell's last stroke has died away. */
@@ -1251,6 +1260,7 @@ function strikeHour() {
   const level = chimeLevel(where);
   chime(strokes, level);
   chimes.push({ at, strokes, level });
+  onStrike(strokes);
   const day = localDay(now);
   if ('room' in where && where.room === home.room && chimeSaidOn !== day) {
     chimeSaidOn = day;
@@ -1806,6 +1816,8 @@ async function openShop() {
     say(riversideLine(id, { ...day, turn }, strings.ui.riverside as unknown as RiversideStrings));
     // At dawn and dusk the old angler will row you up the river (plan-2.0.md J30).
     if (id === 'angler' && day.angler) showRideOffer(startRide, sitAndFish);
+    // Once the scaffolding is up, the door is open and you can go in (plan-2.0.md J17).
+    if (id === 'tower' && canEnter(towerAt)) showBelfryOffer(enterTower);
   };
   // The river shops' blackboards (plan-2.0.md J36): the line chalked for the day, read out on the note.
   street.onBoard = (shop) => {
@@ -1835,6 +1847,7 @@ async function openShop() {
    * strip under the picture. Over at the cafe's back, a moment later the picture fades and you are on the dock again.
    */
   let riding = false;
+  let inTower = false;
   const strip = rideStrip(() => endRide());
   layer().append(strip.strip);
   const startRide = () => {
@@ -1874,6 +1887,60 @@ async function openShop() {
     e.preventDefault();
     e.stopImmediatePropagation();
     endRide();
+  }, true);
+  /**
+   * Inside the clock tower (plan-2.0.md J17): its scene over the street, the street's clicks and keys held off, the floor
+   * and what is said in a strip under the picture. The arrow keys go up and down the stairs, Esc goes back out. Lit, the
+   * bell rings once when clicked, by day; on the hour it swings as it strikes.
+   */
+  const belfryWords = () => strings.ui.belfry as unknown as BelfryStrings;
+  const towerStrip = belfryStrip({ up: () => towerInside.step(1), down: () => towerInside.step(-1), out: () => leaveTower() });
+  layer().append(towerStrip.strip);
+  const insideTurns = new Map<BelfryThing, number>();
+  const enterTower = () => {
+    if (inTower || riding || !outside) return;
+    inTower = true;
+    movedAt = Date.now();
+    insideTurns.clear();
+    towerInside.onFloor = (floor: Floor) => towerStrip.at(floor, floorLine(floor, towerAt, belfryWords()));
+    towerInside.onThing = (id: BelfryThing) => {
+      const turn = insideTurns.get(id) ?? 0;
+      insideTurns.set(id, turn + 1);
+      if (id === 'bell' && towerAt === 'lit') {
+        const hour = towerClock.now().getHours();
+        if (hour >= QUIET_HOURS.from || hour < QUIET_HOURS.to) return towerStrip.say(belfryWords().quiet);
+        chime(1, 1);
+        towerInside.ring(1);
+      }
+      towerStrip.say(insideLine(id, towerAt, turn, belfryWords()));
+    };
+    street.input.enabled = false;
+    towerStrip.show();
+    game.scene.run('belfry', { stage: towerAt, period: scene.period, calm: scene.reducedMotion, now: () => towerClock.now() });
+    game.scene.bringToTop('belfry');
+    document.body.classList.add('in-tower');
+  };
+  const leaveTower = () => {
+    if (!inTower) return;
+    inTower = false;
+    game.scene.stop('belfry');
+    street.input.enabled = true;
+    towerStrip.hide();
+    document.body.classList.remove('in-tower');
+  };
+  onStrike = (strokes) => {
+    if (!inTower) return;
+    towerInside.ring(strokes);
+    towerStrip.say(belfryWords().rang);
+  };
+  Object.assign(belfryDebug, { enter: enterTower, leave: leaveTower, state: () => (inTower && towerInside.sys.settings.status === Phaser.Scenes.RUNNING ? { ...towerInside.state(), line: towerStrip.text } : null) });
+  window.addEventListener('keydown', (e) => {
+    if (!inTower) return;
+    const keys: Record<string, () => void> = { ArrowUp: () => towerInside.step(1), ArrowDown: () => towerInside.step(-1), Escape: leaveTower };
+    if (!keys[e.key]) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    keys[e.key]();
   }, true);
   /**
    * Into another room, on the same page (D2): built the first time, it becomes `scene` and `stage`. The room left behind
@@ -1978,13 +2045,13 @@ async function openShop() {
     }, mapDone(oldMap.map) ? () => showOldTown(openMap) : undefined);
   };
   window.addEventListener('keydown', (e) => {
-    if ((e.key !== 'm' && e.key !== 'M') || riding) return;
+    if ((e.key !== 'm' && e.key !== 'M') || riding || inTower) return;
     if (e.ctrlKey || e.metaKey || e.altKey || (e.target as HTMLElement).closest?.('input, textarea, select, [contenteditable]')) return;
     e.preventDefault();
     openMap();
   });
   window.addEventListener('keydown', (e) => {
-    if (!outside || riding || (e.target as HTMLElement).closest?.('input, textarea, select, button, [role=dialog]')) return;
+    if (!outside || riding || inTower || (e.target as HTMLElement).closest?.('input, textarea, select, button, [role=dialog]')) return;
     const keys: Record<string, () => void> = {
       ArrowLeft: () => street.pan(-1),
       ArrowRight: () => street.pan(1),
@@ -2111,7 +2178,7 @@ window.lamplight.envStatus().then(({ hasApiKey, hasClaude, debug }) => {
       /** The book club (J39): the evening's beat, who comes, the book, and who sits at the table as drawn. */
       club: () => ({ beat: clubTonight(), readers: clubReaders(localDay(towerClock.now())), book: clubGuideBook(), table: rooms.get('bookshop')?.scene.club?.state() ?? null, you: club.you, seated: rooms.get('bookshop')?.scene.club?.youSeated() ?? false }),
     };
-    Object.assign(window, { lamplightDebug: { get scene() { return scene; }, street, tower, year, flowers, books, bouquet: { open: openBouquet, state: () => ({ held: bouquetHeld.b ?? null, table: home.bouquet?.state() ?? null }) }, gift: { state: () => ({ list: giftsHeld.list, walk: street.delivering, counters: Object.fromEntries(RECIPIENTS.map((to) => [to, rooms.get(GIFT_ROOM[to])?.scene.bouquet?.state() ?? null])) }) }, oldmap: { state: () => ({ ...oldMap, wall: rooms.get('bookshop')?.scene.oldMap?.shown ?? null }), open: openOldMap }, ride: { start: () => rideDebug.start(), end: () => rideDebug.end(), jump: (p: number) => ride.jump(p), state: () => rideDebug.state() }, fishing: { state: () => (document.querySelector('.fishing-card') ? fishingDebug.state?.() ?? null : null), roll: (...r: number[]) => { fishingDebug.rolls.push(...r); } }, ducks: { state: () => ({ bag: crusts.bag, today: crusts.today, chip: crustBag.hidden ? null : crustBag.textContent, river: street.river?.seen() ?? null }) }, get stage() { return stage; }, rooms, ui, view, replay: startReplay, pretendRunning, welcome, chatter, get shopDays() { return shopDays; }, get memories() { return memories; }, lines: () => ruleBook(scene.room).lines } });
+    Object.assign(window, { lamplightDebug: { get scene() { return scene; }, street, tower, year, flowers, books, bouquet: { open: openBouquet, state: () => ({ held: bouquetHeld.b ?? null, table: home.bouquet?.state() ?? null }) }, gift: { state: () => ({ list: giftsHeld.list, walk: street.delivering, counters: Object.fromEntries(RECIPIENTS.map((to) => [to, rooms.get(GIFT_ROOM[to])?.scene.bouquet?.state() ?? null])) }) }, oldmap: { state: () => ({ ...oldMap, wall: rooms.get('bookshop')?.scene.oldMap?.shown ?? null }), open: openOldMap }, ride: { start: () => rideDebug.start(), end: () => rideDebug.end(), jump: (p: number) => ride.jump(p), state: () => rideDebug.state() }, belfry: { enter: () => belfryDebug.enter(), leave: () => belfryDebug.leave(), step: (way: 1 | -1) => towerInside.step(way), touch: (id: BelfryThing) => towerInside.onThing(id), state: () => belfryDebug.state() }, fishing: { state: () => (document.querySelector('.fishing-card') ? fishingDebug.state?.() ?? null : null), roll: (...r: number[]) => { fishingDebug.rolls.push(...r); } }, ducks: { state: () => ({ bag: crusts.bag, today: crusts.today, chip: crustBag.hidden ? null : crustBag.textContent, river: street.river?.seen() ?? null }) }, get stage() { return stage; }, rooms, ui, view, replay: startReplay, pretendRunning, welcome, chatter, get shopDays() { return shopDays; }, get memories() { return memories; }, lines: () => ruleBook(scene.room).lines } });
   }
   const env = $('env');
   env.textContent = [

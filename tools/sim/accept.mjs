@@ -8669,6 +8669,162 @@ const SCENARIOS = {
   },
 
   /**
+   * Inside the clock tower (plan-2.0.md J17). Stopped, its door is boarded: no card. With the scaffolding up, the card;
+   * in at the door, up to the works (rusted, still) and to the bell (down on the boards); the face says the look's line,
+   * then a plain one; the arrow keys climb and the street stays put; Esc goes out. Lit, by day: the gears tick round and
+   * the pendulum swings; at three o'clock up by the bell, three strokes and the bell swinging; a click rings it once. At
+   * night the bulbs are on and a click on the bell keeps quiet. With less motion the view cuts and the works stand still.
+   */
+  async belfry(lang, out) {
+    const L = locale(lang);
+    const B = L.ui.belfry;
+    const town = JSON.parse(readFileSync(join(ROOT, 'assets/sprites/town.json'), 'utf8'));
+    const river = JSON.parse(readFileSync(join(ROOT, 'assets/sprites/river.json'), 'utf8'));
+    const shop = await launch({ lang, home: freshHome({ 'settings.json': onboarded(lang) }), speed: SPEED });
+    const { page } = shop;
+    const state = () => page.evaluate(() => window.lamplightDebug.belfry.state());
+    const tower = (st) => page.evaluate((s) => window.lamplightDebug.tower.set(s), st);
+    const tick = (iso) => page.evaluate((t) => window.lamplightDebug.tower.tick(t), iso);
+    const touch = (id) => page.evaluate((i) => window.lamplightDebug.belfry.touch(i), id);
+    const streetX = () => page.evaluate(() => window.lamplightDebug.street.cameras.main.scrollX);
+    const knock = async () => {
+      check(await page.evaluate(() => window.lamplightDebug.street.touchThing('tower')), 'no tower to click');
+      await sleep(500);
+    };
+    const goIn = async () => {
+      await knock();
+      const offer = page.locator('.belfry-offer');
+      await offer.waitFor({ timeout: 5000 });
+      check((await offer.innerText()).includes(B.offer), `the card: ${await offer.innerText()}`);
+      await page.locator('.belfry-go').click();
+      let s = null;
+      for (const end = Date.now() + 8000; Date.now() < end && !(s = await state()); await sleep(200));
+      check(s, 'not inside the tower');
+      return s;
+    };
+    const goOut = async () => {
+      for (const end = Date.now() + 4000; Date.now() < end && (await state()) !== null; await sleep(200));
+      check((await state()) === null, 'still in the tower');
+      check(await page.evaluate(() => window.lamplightDebug.street.input.enabled && document.body.classList.contains('outside')), 'not back on the street');
+    };
+    const top = { bell: 0, works: 180, ground: 360 };
+    const climbTo = async (floor) => {
+      let s;
+      for (const end = Date.now() + 3000; Date.now() < end && ((s = await state()).scroll !== top[floor]); await sleep(150));
+      check(s.floor === floor && s.seen === floor, `not at the ${floor}: ${JSON.stringify(s)}`);
+      return s;
+    };
+    try {
+      await holdYear(page);
+      await sleep(2500);
+      await page.evaluate(() => window.lamplightDebug.scene.setPeriod('day', true));
+      await tick('2026-12-03T15:20:00');
+      await page.locator(`.toolbar button.tool-btn[aria-label="${L.ui.toolbar.street}"]`).click();
+      await sleep(800);
+      await page.evaluate((x) => { window.lamplightDebug.street.cameras.main.scrollX = x; }, town.width + river.tower.x + river.tower.w / 2 - 160);
+      await sleep(300);
+
+      // Stopped: the door is boarded up.
+      await tower('stopped');
+      await knock();
+      check(await page.locator('.belfry-offer').count() === 0, 'a card at the boarded door');
+
+      // The scaffolding up: in at the door.
+      await tower('scaffold');
+      let s = await goIn();
+      check(s.floor === 'ground' && s.stage === 'scaffold' && s.line === B.floors.ground.scaffold && s.bell === null
+        && s.gears.every((g) => g.endsWith('-rust-0')), `in at the door: ${JSON.stringify(s)}`);
+      check(await page.locator('.toolbar').evaluate((e) => getComputedStyle(e).visibility) === 'hidden', 'the toolbar is showing in the tower');
+      check(!(await page.locator('.belfry-up').isHidden()) && await page.locator('.belfry-down').isHidden(), 'the ways up and down at the door');
+      await shop.shot(join(out, 'belfry-scaffold-ground.png'));
+      await page.keyboard.press('ArrowUp');
+      s = await climbTo('works');
+      check(s.line === B.floors.works.scaffold && s.pendulum === 0, `the works, rusted: ${JSON.stringify(s)}`);
+      const before = await streetX();
+      await page.keyboard.press('ArrowLeft');
+      check(await streetX() === before, 'the street moved under the tower');
+      await shop.shot(join(out, 'belfry-scaffold-works.png'));
+      await page.locator('.belfry-up').click();
+      s = await climbTo('bell');
+      check(s.line === B.floors.bell.scaffold && await page.locator('.belfry-up').isHidden(), `the bell floor: ${JSON.stringify(s)}`);
+      await touch('face');
+      check((await state()).line === B.things.face.scaffold, 'the face says its look first');
+      await touch('face');
+      check((await state()).line === B.things.face.plain[0], 'then a plain line');
+      await shop.shot(join(out, 'belfry-scaffold-bell.png'));
+      await page.keyboard.press('Escape');
+      await goOut();
+
+      // Mended and lit, by day: the works go.
+      await tower('lit');
+      await goIn();
+      await page.keyboard.press('ArrowUp');
+      await climbTo('works');
+      const seen = new Set();
+      let swung = 0;
+      for (let i = 0; i < 8; i++) {
+        s = await state();
+        seen.add(s.gears[0]);
+        swung = Math.max(swung, Math.abs(s.pendulum));
+        await sleep(300);
+      }
+      check(seen.size >= 2 && swung > 3 && s.gears.every((g) => !g.includes('rust')), `the works going: ${[...seen]} ${swung} ${JSON.stringify(s)}`);
+      check(s.line === B.floors.works.lit, `the works, lit: ${s.line}`);
+      await shop.shot(join(out, 'belfry-lit-works.png'));
+      await page.keyboard.press('ArrowUp');
+      s = await climbTo('bell');
+      check(s.bell && s.bell.swinging === 0 && s.hands, `the bell up on its yoke: ${JSON.stringify(s)}`);
+      // Three o'clock: three strokes, and the bell swings.
+      await tick('2026-12-03T15:00:05');
+      s = await state();
+      const c = await page.evaluate(() => window.lamplightDebug.tower.chimes.slice());
+      check(c.at(-1)?.strokes === 3 && c.at(-1).level === 1 && s.bell.swinging === 3 && s.line === B.rang, `three o'clock up by the bell: ${JSON.stringify(c)} ${JSON.stringify(s)}`);
+      await sleep(400);
+      check((await state()).bell.angle !== 0, 'the bell is not swinging');
+      await shop.shot(join(out, 'belfry-lit-bell.png'));
+      await sleep(5600);
+      await touch('bell');
+      s = await state();
+      check(s.line === B.things.bell.lit && s.bell.swinging === 1, `a click rings it: ${JSON.stringify(s)}`);
+      await page.locator('.belfry-out').click();
+      await goOut();
+
+      // At night: the bulbs on, and the bell keeps quiet.
+      await page.evaluate(() => window.lamplightDebug.scene.setPeriod('night', true));
+      await tick('2026-12-03T23:00:05');
+      await sleep(400);
+      await goIn();
+      await page.keyboard.press('ArrowUp');
+      await climbTo('works');
+      await page.keyboard.press('ArrowUp');
+      s = await climbTo('bell');
+      await touch('bell');
+      s = await state();
+      check(s.lights && s.line === B.quiet && s.bell.swinging === 0, `the bell at night: ${JSON.stringify(s)}`);
+      await shop.shot(join(out, 'belfry-night.png'));
+      await page.keyboard.press('Escape');
+      await goOut();
+
+      // With less motion: the view cuts from floor to floor, and the works stand still.
+      await page.evaluate(() => { window.lamplightDebug.scene.reducedMotion = true; });
+      await page.evaluate(() => window.lamplightDebug.scene.setPeriod('day', true));
+      await tick('2026-12-03T15:20:00');
+      await goIn();
+      await page.keyboard.press('ArrowUp');
+      await sleep(150);
+      s = await state();
+      check(s.seen === 'works', `less motion, the view did not cut: ${JSON.stringify(s)}`);
+      const still = s.gears[0];
+      await sleep(1500);
+      s = await state();
+      check(s.gears[0] === still && s.pendulum === 0, `less motion, the works move: ${JSON.stringify(s)}`);
+      await page.locator('.belfry-out').click();
+      await goOut();
+      await page.evaluate(() => { window.lamplightDebug.scene.reducedMotion = false; });
+    } finally { await shop.close(); }
+  },
+
+  /**
    * Fishing with the old angler (plan-2.0.md J31). At dawn in summer, the angler's card has "sit and fish": pulled at the
    * nibble it is too soon; pulled while the float is under, a crucian, the first, written down; another, not the first;
    * left too long, it gets away; the space bar pulls too.
