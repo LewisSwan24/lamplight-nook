@@ -9226,6 +9226,65 @@ const SCENARIOS = {
    * winter's snow, the dragon boat festival and mid-autumn night. The sun glints and the ducks swim; the rain rings the
    * water; the snow freezes it and nothing is out on it; the dragon boat rows by; moon lanterns float in the dark.
    */
+  async towershows(lang, out) {
+    // plan-2.0.md J22: each step the tower is mended is played out on the street once. The view goes to the tower, the
+    // neighbours walk up and say their piece while the new part goes on, then walk off. A key cuts it short. When it is
+    // lit the bell strikes for the first time.
+    const L = locale(lang);
+    const S = L.ui.shows;
+    const shop = await launch({ lang, home: freshHome({ 'settings.json': onboarded(lang, { muted: false }) }), speed: SPEED });
+    const { page } = shop;
+    const d = (f, arg) => page.evaluate(f, arg);
+    const look = () => d(() => window.lamplightDebug.tower.look()?.stage ?? null);
+    const wait = (f, arg, ms = 45_000) => page.waitForFunction(f, arg, { timeout: ms, polling: 200 }).then(() => true, () => false);
+    try {
+      await holdYear(page);
+      await sleep(2500);
+      await d(() => { const s = window.lamplightDebug.scene; s.setWeather('clear', null, false); s.setPeriod('day', true); });
+
+      // Mended a step while you are in: it waits, and the street keeps the old tower.
+      await d(() => window.lamplightDebug.shows.step('scaffold'));
+      check((await d(() => window.lamplightDebug.shows.waiting())) === 'scaffold', 'no scene waiting for the scaffold');
+
+      // Out: it plays.
+      await page.locator(`.toolbar button.tool-btn[aria-label="${L.ui.toolbar.street}"]`).click();
+      check(await wait(() => window.lamplightDebug.shows.seen()?.line === 0, null, 20_000), 'the scaffold scene did not start');
+      const first = S.line.replace('{who}', L.guests[S.scaffold[0].who]).replace('{text}', S.scaffold[0].text);
+      check((await d(() => window.lamplightDebug.shows.caption())) === first, `first line: ${await d(() => window.lamplightDebug.shows.caption())}`);
+      check(await wait(() => (window.lamplightDebug.shows.seen()?.reveal ?? 0) > 0.4, null, 15_000), 'the scaffold is not going up');
+      const mid = await d(() => window.lamplightDebug.shows.seen());
+      check((await look()) === 'stopped', `the tower moved on before its scene was over: ${await look()}`);
+      check(mid.people.length === 3 && mid.people.every((p) => p.facing === 'up'), `at the tower: ${JSON.stringify(mid.people)}`);
+      await shop.shot(join(out, 'towershows-scaffold.png'));
+      check(await wait(() => window.lamplightDebug.shows.played().length === 1), 'the scaffold scene did not end');
+      check((await look()) === 'scaffold' && !(await d(() => window.lamplightDebug.shows.played()[0].cut)), `after the scaffold: ${await look()}`);
+      check((await d(() => window.lamplightDebug.shows.caption())) === null, 'the line stayed up');
+
+      // Mended while out: at once. A key cuts it short, and the roof is simply on.
+      await d(() => window.lamplightDebug.shows.step('roof'));
+      check(await wait(() => window.lamplightDebug.shows.seen() !== null, null, 5000), 'the roof scene did not start');
+      await sleep(2000);
+      await page.keyboard.press('Escape');
+      check(await wait(() => window.lamplightDebug.shows.played().length === 2, null, 3000), 'Escape did not end the roof scene');
+      check((await look()) === 'roof' && (await d(() => window.lamplightDebug.shows.played()[1].cut)), `after cutting the roof short: ${await look()}`);
+
+      // Lit, after a long time away: the last step is played, and the bell strikes for the first time.
+      const before = await d(() => window.lamplightDebug.tower.chimes.length);
+      await d(() => window.lamplightDebug.shows.step('lit'));
+      check(await wait(() => window.lamplightDebug.shows.seen()?.struck === true), 'the bell did not strike');
+      check((await d(() => window.lamplightDebug.tower.chimes.length)) === before, 'the first stroke went down as the hour');
+      await shop.shot(join(out, 'towershows-lit.png'));
+      check(await wait(() => window.lamplightDebug.shows.played().length === 3), 'the lit scene did not end');
+      check((await look()) === 'lit', `after the lit scene: ${await look()}`);
+
+      // Told once: back and forward again, no scene.
+      await d(() => { window.lamplightDebug.shows.step('stopped'); window.lamplightDebug.shows.step('scaffold'); });
+      check((await d(() => window.lamplightDebug.shows.waiting())) === null, 'the scaffold scene came round again');
+    } finally {
+      await shop.close();
+    }
+  },
+
   async riverseasons(lang, out) {
     // plan-2.0.md J21: the river through the year. Petals drift in spring, lotus leaves lie by the banks in summer,
     // fallen leaves float in autumn, and on winter's ice two people skate by day, gone at night.
@@ -9594,6 +9653,10 @@ const SCENARIOS = {
       await page.evaluate(() => window.lamplightDebug.year.clock('2028-01-10T10:00:00'));
       check((await state()).chapter === null, 'a chapter after the twelfth');
       await page.locator(`.toolbar button.tool-btn[aria-label="${L.ui.toolbar.street}"]`).click();
+      // Out on the street the last step is played out first (J22); a key cuts it short.
+      const lit = await page.waitForFunction(() => window.lamplightDebug.shows.seen()?.show ?? null, null, { timeout: 5000, polling: 200 }).then((h) => h.jsonValue(), () => null);
+      check(lit === 'lit', `the tower's last scene did not play: ${lit}`);
+      await page.keyboard.press('Escape');
       await sleep(800);
       const town = JSON.parse(readFileSync(join(ROOT, 'assets/sprites/town.json'), 'utf8'));
       const river = JSON.parse(readFileSync(join(ROOT, 'assets/sprites/river.json'), 'utf8'));

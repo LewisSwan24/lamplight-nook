@@ -159,6 +159,10 @@
   mechanic's sugar paintings, Uncle Page's old books and Fern's flowers, each keeper behind their own counter. Click a
   stall for a word about the festival. Once a festival you can take one thing home, and the last one stands on the
   bookcase in the cafe with a label saying where it came from.
+- The clock tower's mending is played out on the street. Each time the year's story moves it on a step, the next
+  time you go out the view goes over to the tower and the neighbours who did the work walk up. They say their piece
+  while the scaffold goes up, the new roof goes on, the clock face is let down, or the hands are set. On the last step
+  everyone comes and the bell strikes for the first time. A click or a key skips it, and each one plays only once.
 - The river changes with the year. Blossom petals drift down it in spring, lotus leaves lie along the banks in
   summer with a few in flower, fallen leaves float by in autumn, and once winter's snow freezes it over two people
   skate up and down the ice by day.

@@ -2669,6 +2669,80 @@
         }
       }
     },
+    "shows": {
+      "skip": "点一下或按任意键跳过",
+      "line": "{who}：{text}",
+      "scaffold": [
+        {
+          "who": "mechanic",
+          "text": "架子先搭起来，一层一层往上走。"
+        },
+        {
+          "who": "postman",
+          "text": "我把绳子递上去，你们接稳了。"
+        },
+        {
+          "who": "student",
+          "text": "从这儿看，钟楼好像又站直了。"
+        }
+      ],
+      "roof": [
+        {
+          "who": "mechanic",
+          "text": "旧瓦都碎了，这回全换新的。"
+        },
+        {
+          "who": "baker",
+          "text": "干累了下来吃块饼，刚出炉的。"
+        },
+        {
+          "who": "bookseller",
+          "text": "我书里有张老照片，屋顶就是这个颜色。"
+        }
+      ],
+      "face": [
+        {
+          "who": "granny",
+          "text": "钟面吊上去了，慢点，慢点。"
+        },
+        {
+          "who": "florist",
+          "text": "我小时候天天看着这面钟去上学。"
+        },
+        {
+          "who": "student",
+          "text": "数字是我描的，歪了可别笑。"
+        }
+      ],
+      "hands": [
+        {
+          "who": "mechanic",
+          "text": "指针装上，拧紧，走起来了。"
+        },
+        {
+          "who": "bookseller",
+          "text": "几十年了，它又知道几点了。"
+        },
+        {
+          "who": "granny",
+          "text": "我来对个表。好，跟它一样了。"
+        }
+      ],
+      "lit": [
+        {
+          "who": "granny",
+          "text": "大家都来了，就等这一声。"
+        },
+        {
+          "who": "mechanic",
+          "text": "拉绳子吧，用点力。"
+        },
+        {
+          "who": "florist",
+          "text": "响了！整条街都听见了。"
+        }
+      ]
+    },
     "fishing": {
       "sit": "坐下钓一会儿",
       "title": "跟老人钓鱼",

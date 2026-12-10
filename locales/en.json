@@ -2669,6 +2669,80 @@
         }
       }
     },
+    "shows": {
+      "skip": "Click or press a key to skip",
+      "line": "{who}: {text}",
+      "scaffold": [
+        {
+          "who": "mechanic",
+          "text": "Scaffold first, one level at a time."
+        },
+        {
+          "who": "postman",
+          "text": "I'll pass the rope up. Hold on to it."
+        },
+        {
+          "who": "student",
+          "text": "From here it looks like it's standing up straight again."
+        }
+      ],
+      "roof": [
+        {
+          "who": "mechanic",
+          "text": "The old tiles are all cracked. New ones, every one."
+        },
+        {
+          "who": "baker",
+          "text": "Come down for a bun when you're tired. They're fresh."
+        },
+        {
+          "who": "bookseller",
+          "text": "There's an old photo in one of my books. The roof was this colour."
+        }
+      ],
+      "face": [
+        {
+          "who": "granny",
+          "text": "Up goes the face. Slowly now, slowly."
+        },
+        {
+          "who": "florist",
+          "text": "I used to look at this clock every day on my way to school."
+        },
+        {
+          "who": "student",
+          "text": "I painted the numbers. Don't laugh if they're crooked."
+        }
+      ],
+      "hands": [
+        {
+          "who": "mechanic",
+          "text": "Hands on, tightened. There, it's going."
+        },
+        {
+          "who": "bookseller",
+          "text": "After all these years it knows the time again."
+        },
+        {
+          "who": "granny",
+          "text": "Let me set my watch by it. There, the same."
+        }
+      ],
+      "lit": [
+        {
+          "who": "granny",
+          "text": "Everyone's here. We're just waiting for the bell."
+        },
+        {
+          "who": "mechanic",
+          "text": "Pull the rope. Put your back into it."
+        },
+        {
+          "who": "florist",
+          "text": "There it goes! The whole street heard that."
+        }
+      ]
+    },
     "fishing": {
       "sit": "Sit and fish a while",
       "title": "Fishing with the old angler",

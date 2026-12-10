@@ -28,8 +28,12 @@ function handEnd(degrees: number, length: number) {
 export class TowerView {
   private readonly image: Phaser.GameObjects.Image;
   private readonly lights: Phaser.GameObjects.Image;
+  /** The new look going on over the old while a scene plays (plan-2.0.md J22). */
+  private readonly next: Phaser.GameObjects.Image;
   private readonly hands: Phaser.GameObjects.Graphics;
   private stage: TowerStage = 'stopped';
+  /** The look going on in a scene, whose hands show as it comes through. */
+  private coming: TowerStage | null = null;
   private drawnAt = '';
   /** Where the hands point now, for the scenarios; none until they are on. */
   pointing: { hour: number; minute: number } | null = null;
@@ -38,6 +42,7 @@ export class TowerView {
     const { x, y } = RIVER.tower;
     this.image = scene.add.image(x, y, 'tower', 0).setOrigin(0).setDepth(depth.tower);
     this.lights = scene.add.image(x, y, 'tower', SHEET.stages.indexOf('lights')).setOrigin(0).setDepth(depth.glow).setVisible(false);
+    this.next = scene.add.image(x, y, 'tower', 0).setOrigin(0).setDepth(depth.tower + 0.005).setVisible(false);
     this.hands = scene.add.graphics().setPosition(x + SHEET.face.x + 1, y + SHEET.face.y + 1).setDepth(depth.tower + 0.01);
   }
 
@@ -51,7 +56,7 @@ export class TowerView {
 
   /** Move the hands to `now`, if they are on and the minute has changed. */
   update(now: Date) {
-    if (!handsMove(this.stage)) {
+    if (!handsMove(this.coming ?? this.stage)) {
       if (this.pointing) this.hands.clear();
       this.pointing = null;
       return;
@@ -63,6 +68,33 @@ export class TowerView {
     const hour = handEnd(this.pointing.hour, HANDS.hour);
     const minute = handEnd(this.pointing.minute, HANDS.minute);
     this.hands.clear().lineStyle(1, HANDS.colour).lineBetween(0, 0, minute.x, minute.y).lineStyle(2, HANDS.colour).lineBetween(0, 0, hour.x, hour.y);
+  }
+
+  /**
+   * Mid-scene (plan-2.0.md J22): `fraction` of the look `stage` on over the tower as it was, built up from the ground,
+   * laid from the left, let down from the top, or simply coming through.
+   */
+  reveal(stage: TowerStage, fraction: number, how: 'up' | 'left' | 'down' | 'fade') {
+    const { w, h } = SHEET;
+    this.next.setFrame(SHEET.stages.indexOf(stage)).setVisible(fraction > 0).setAlpha(how === 'fade' ? fraction : 1);
+    if (how === 'up') this.next.setCrop(0, Math.round(h * (1 - fraction)), w, h);
+    else if (how === 'left') this.next.setCrop(0, 0, Math.round(w * fraction), h);
+    else if (how === 'down') this.next.setCrop(0, 0, w, Math.round(h * fraction));
+    else this.next.setCrop();
+    this.coming = fraction > 0 ? stage : null;
+    if (!handsMove(this.stage)) this.hands.setAlpha(fraction);
+  }
+
+  /** The scene is over: the new look is the tower's own now (`set`). On the first stroke its lights blink on a moment. */
+  endReveal() {
+    this.next.setVisible(false);
+    this.coming = null;
+    this.hands.setAlpha(1);
+    this.drawnAt = '';
+  }
+
+  blink(on: boolean) {
+    this.lights.setVisible(on);
   }
 
   /** What the tower shows now, for the scenarios. */

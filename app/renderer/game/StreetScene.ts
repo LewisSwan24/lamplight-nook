@@ -30,6 +30,7 @@ import { preloadTownStories, TownStories } from './TownStories';
 import { preloadRiverLife, RiverView } from './RiverView';
 import { preloadTower, TowerView } from './TowerView';
 import { strollAt, type Stroll } from './strolls';
+import { CAST, showAt, showPlan, type Show, type ShowFrame, type ShowPlan } from './staging';
 import type { Delivery } from './delivery';
 import { preloadBouquet } from './HomeBouquet';
 import bouquetData from '../../../assets/sprites/bouquet.json';
@@ -78,6 +79,9 @@ const RIVER_DEPTH = { water: DEPTH.ground + 0.2, glow: 1000 };
 
 /** The river street's layers (plan-2.0.md J1), laid on at the end of the first street; the clock tower is TowerView's (J6). */
 const RIVER_LAYERS = [['river-street', riverStreetUrl], ['river-fronts', riverFrontsUrl], ['river-props', riverPropsUrl]] as const;
+
+/** What a tower scene tells the shop as it plays (plan-2.0.md J22). */
+export type ShowCues = { line: (i: number) => void; strike: () => void };
 
 /**
  * The town's street (road-to-1.4.md D1): seven fronts in a row, wider than the canvas, and past the bridge at its far
@@ -135,6 +139,8 @@ export class StreetScene extends Phaser.Scene {
   private towerStage: TowerStage = 'stopped';
   /** A neighbour on the way to the other street (plan-2.0.md J9), as last drawn; null when nobody is. */
   strolling: Stroll | null = null;
+  /** The tower's scene playing (plan-2.0.md J22): its plan, when it began, its people, what it has said so far. */
+  private showing: { plan: ShowPlan; began: number; people: Phaser.GameObjects.Sprite[]; line: number | null; struck: boolean; frame: ShowFrame | null; end: (cut: boolean) => void; on: ShowCues } | null = null;
   private stroller?: Phaser.GameObjects.Sprite;
   private strollUmbrella?: Phaser.GameObjects.Image;
   /** Fern taking a bouquet to a neighbour (plan-2.0.md J32, delivery.ts), as main.ts has it; null when she is not. */
@@ -338,11 +344,66 @@ export class StreetScene extends Phaser.Scene {
    */
   private showTales() {
     const stalls: string[] = this.marketOn ? Object.values(STALL_KEEPER) : [];
-    const waiting = this.tales.waiting.filter((who) => !(who === 'florist' && this.delivering) && !(who === 'bookseller' && this.rounding) && !stalls.includes(who));
+    const cast: readonly string[] = this.showing ? CAST[this.showing.plan.show] : [];
+    const waiting = this.tales.waiting.filter((who) => !(who === 'florist' && this.delivering) && !(who === 'bookseller' && this.rounding) && !stalls.includes(who) && !cast.includes(who));
     this.stories?.show(waiting, this.tales.left, this.calm());
   }
 
+  /**
+   * Play the tower's scene for `show` (plan-2.0.md J22): the view goes to the tower, the cast walk up, the new part goes
+   * on, and they walk off. `on` hears each line and the first stroke. Resolves when it is over, or at once when `endShow`
+   * cuts it short: true then. Either way the tower is left as it was; the caller sets the new look.
+   */
+  stageShow(show: Show, on: ShowCues): Promise<boolean> {
+    this.going = null;
+    return new Promise((done) => {
+      const plan = showPlan(show, this.cameras.main.scrollX);
+      const people = plan.cast.map((c) => this.add.sprite(c.from, TOWN.kerb + 4, c.who).setOrigin(0.5, 1).setDepth(DEPTH.people));
+      const end = (cut: boolean) => {
+        for (const p of people) p.destroy();
+        this.tower?.endReveal();
+        this.showing = null;
+        this.showTales();
+        done(cut);
+      };
+      this.showing = { plan, began: this.time.now, people, line: null, struck: false, frame: null, end, on };
+      this.showTales();
+    });
+  }
+
+  /** Cut the scene short: the new part is on and everyone has gone. */
+  endShow() {
+    this.showing?.end(true);
+  }
+
+  /** For the scenarios: the scene playing, the line it is at, who is where, the view. */
+  get showSeen() {
+    const s = this.showing;
+    return s && { show: s.plan.show, line: s.line, reveal: s.frame?.reveal ?? 0, struck: s.struck, camera: this.cameras.main.scrollX, people: s.frame?.people.map((p) => ({ who: p.who, x: p.x, facing: p.facing })) ?? [] };
+  }
+
+  /** Move the scene on a frame: the view, its people, the new part, its lines and stroke. */
+  private playShow() {
+    const s = this.showing!;
+    const f = (s.frame = showAt(s.plan, this.time.now - s.began));
+    if (f.done) return s.end(false);
+    this.cameras.main.scrollX = f.camera;
+    f.people.forEach((p, i) => {
+      s.people[i].setPosition(p.x, TOWN.kerb + 4).setDepth(DEPTH.people + i / 100).play(animKey(p.who, p.walking ? 'walk' : 'idle', p.facing), true);
+    });
+    this.tower?.reveal(s.plan.show, f.reveal, s.plan.reveal.how);
+    if (f.line !== null && f.line !== s.line) s.on.line(f.line);
+    s.line = f.line;
+    if (f.struck && !s.struck) {
+      s.on.strike();
+      this.tower?.blink(true);
+      this.time.delayedCall(2500, () => this.tower?.blink(false));
+    }
+    s.struck = f.struck;
+  }
+
   update(_time: number, delta: number) {
+    if (this.showing) this.playShow();
     if (this.going) {
       this.startTravel(this.going);
       this.going = null;
@@ -456,7 +517,8 @@ export class StreetScene extends Phaser.Scene {
 
   /** Who is not free for a stroll: those waiting with a story, and the night market's keepers while it is out (J19). */
   private away(): Teller[] {
-    return this.marketOn ? [...this.tales.waiting, ...Object.values(STALL_KEEPER)] : this.tales.waiting;
+    const cast = this.showing ? CAST[this.showing.plan.show] : [];
+    return [...this.tales.waiting, ...(this.marketOn ? Object.values(STALL_KEEPER) : []), ...cast];
   }
 
   private passerAnim(p: Passer): string {
