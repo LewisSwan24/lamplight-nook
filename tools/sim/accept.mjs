@@ -9226,6 +9226,59 @@ const SCENARIOS = {
    * winter's snow, the dragon boat festival and mid-autumn night. The sun glints and the ducks swim; the rain rings the
    * water; the snow freezes it and nothing is out on it; the dragon boat rows by; moon lanterns float in the dark.
    */
+  async riverseasons(lang, out) {
+    // plan-2.0.md J21: the river through the year. Petals drift in spring, lotus leaves lie by the banks in summer,
+    // fallen leaves float in autumn, and on winter's ice two people skate by day, gone at night.
+    const L = locale(lang);
+    const shop = await launch({ lang, home: freshHome({ 'settings.json': onboarded(lang) }), speed: SPEED });
+    const { page } = shop;
+    const seen = () => page.evaluate(() => window.lamplightDebug.street.river.seen());
+    const turn = async (season, sky, period = 'day') => {
+      await page.evaluate(([s, k, p]) => {
+        const scene = window.lamplightDebug.scene;
+        scene.setSeason(s);
+        scene.setWeather(k, null, false);
+        scene.setPeriod(p, true);
+      }, [season, sky, period]);
+      await sleep(1500);
+    };
+    const count = (v, kind) => v.things.filter((t) => t.kind === kind).length;
+    const town = JSON.parse(readFileSync(join(ROOT, 'assets/sprites/town.json'), 'utf8'));
+    try {
+      await holdYear(page);
+      await sleep(2500);
+      await page.locator(`.toolbar button.tool-btn[aria-label="${L.ui.toolbar.street}"]`).click();
+      await sleep(800);
+      await page.evaluate(() => window.lamplightDebug.street.lookAt('flowershop'));
+      await sleep(600);
+      for (const [season, sky, kind, least] of [['spring', 'clear', 'petal', 6], ['summer', 'clear', 'pad', 6], ['autumn', 'clear', 'leaf', 6], ['winter', 'snow', 'skater', 2]]) {
+        await turn(season, sky);
+        const v = await seen();
+        check(count(v, kind) >= least, `${season}: ${count(v, kind)} ${kind} on the river: ${JSON.stringify(v.things.map((t) => t.kind))}`);
+        if (kind === 'skater') {
+          // Over to where they are skating, and still while the picture is taken.
+          const at = v.things.find((t) => t.kind === 'skater').x;
+          await page.evaluate((x) => { window.lamplightDebug.street.cameras.main.scrollX = x - 160; }, town.width + at);
+          await sleep(200);
+        }
+        await shop.shot(join(out, `riverseasons-${season}.png`));
+      }
+      // The skaters glide.
+      const a = (await seen()).things.filter((t) => t.kind === 'skater').map((t) => t.x);
+      await sleep(1500);
+      const b = (await seen()).things.filter((t) => t.kind === 'skater').map((t) => t.x);
+      check(JSON.stringify(a) !== JSON.stringify(b), `the skaters stand still: ${a} ${b}`);
+      // Nobody on the ice at night; a plain winter day has nothing of the season.
+      await turn('winter', 'snow', 'night');
+      check(count(await seen(), 'skater') === 0, 'skating in the dark');
+      await turn('winter', 'clear');
+      const plain = await seen();
+      check(plain.season === null && !plain.things.some((t) => ['petal', 'pad', 'leaf', 'skater'].includes(t.kind)), `a plain winter day: ${JSON.stringify(plain.things)}`);
+    } finally {
+      await shop.close();
+    }
+  },
+
   async river(lang, out) {
     const L = locale(lang);
     const town = JSON.parse(readFileSync(join(ROOT, 'assets/sprites/town.json'), 'utf8'));
@@ -9268,10 +9321,10 @@ const SCENARIOS = {
       check(v.water === 'ripples' && v.ripples > 3 && v.glints === 0, `rain on the river: ${JSON.stringify(v)}`);
       await shop.shot(join(out, 'river-rain.png'));
 
-      // A winter's snow: the river iced over, nothing out on it.
+      // A winter's snow: the river iced over, only skaters out on it (J21).
       await turn('winter', 'snow', null, 'day');
       v = await seen();
-      check(v.water === 'ice' && v.ice && v.things.length === 0, `snow on the river: ${JSON.stringify(v)}`);
+      check(v.water === 'ice' && v.ice && v.things.every((t) => t.kind === 'skater'), `snow on the river: ${JSON.stringify(v)}`);
       await shop.shot(join(out, 'river-snow.png'));
 
       // The dragon boat festival: the dragon boat rows by (it crosses every seventy seconds).

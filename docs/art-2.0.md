@@ -42,7 +42,7 @@
 | `grow-bookshop-bust.png` | J4 书店做满 8 单：托架上的小石膏像 | 手画 | `scripts/art/growth.py` |
 | `grow-bookshop-ladder.png` | J4 书店做满 20 单：挂起来的书梯 | 手画 | `scripts/art/growth.py` |
 | `grow-bookshop-listboard.png` | J4 开过书单以后：窗户和黑板之间钉书单的软木板 | 手画 | `scripts/art/growth.py` |
-| `river-life.png` | J5 河上的东西：两帧鸭子、小船、龙舟、莲花灯、月亮灯、阳光反光、三圈雨点涟漪、一整条薄冰。J15 加了码头和钓鱼的老人两帧。J35 加了水上漂着的面包屑，从多到少三个样子 | 手画 | `scripts/art/riverlife.py` |
+| `river-life.png` | J5 河上的东西：两帧鸭子、小船、龙舟、莲花灯、月亮灯、阳光反光、三圈雨点涟漪、一整条薄冰。J15 加了码头和钓鱼的老人两帧。J35 加了水上漂着的面包屑，从多到少三个样子。J21 加了四季：三种花瓣、橙色和红褐色两片落叶、一片荷叶和一片开着粉花的荷叶、穿蓝棉袄围红围巾滑冰的人两帧（左脚蹬、右脚蹬） | 手画 | `scripts/art/riverlife.py` |
 | `book-cart.png` | J37 简伯收旧书推的木头书车，两个把手一个轮子。车上书少和堆满两个样子，轮子各转两帧，朝右画，往左走时翻过来 | 手画 | `scripts/art/bookcart.py` |
 | `club-stool.png` | J39 读书会坐的小圆凳，木头凳面，三条腿中间一根横撑，跟阅读桌一样的木色。书店阅读桌两头各摆两张 | 手画 | `scripts/art/clubstool.py` |
 | `river-boards.png` | J36 河边街花店和书店门口的两块小黑板，支在人行道上，粉笔写着几行字。花店那块画一朵花，书店那块画一本书 | 手画 | `scripts/art/boards.py` |
