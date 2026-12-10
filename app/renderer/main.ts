@@ -102,6 +102,7 @@ import { showTownMap } from './ui/townmap';
 import type { StreetShop } from '../shared/dispatch';
 import { TOWN_MOVE } from '../shared/town';
 import { chimeKey, chimeLevel, QUIET_HOURS, strokesAt, towerNews, towerStage, type TowerStage } from '../shared/tower';
+import { showFor, showTold, type Show } from './game/staging';
 import { isStreetShop, roomGrown, townCounts, townNews, type TownCounts } from '../shared/towngrow';
 import { leftBehind, nextChapter, waiting, type Stories, type Teller } from '../shared/stories';
 import { showStaffStory, showStory, showYearChapter, yearOpening } from './ui/story';
@@ -1277,10 +1278,24 @@ const CHIME_LINE_DELAY_MS = 8000;
 /** After whatever else was new has had its word. */
 const TOWER_LINE_DELAY_MS = 9000;
 const STRIKE_CHECK_MS = 15_000;
+/**
+ * The step the tower has just been mended to, waiting to be played out on the street (plan-2.0.md J22) the next time you
+ * are out there; the street keeps the old look till then. Not with the tower pinned by the debug switch, nor with less
+ * motion asked for, nor once told.
+ */
+let showWaiting: Show | null = null;
+let onTowerStep = () => {};
+/** The scenes played, and whether each was cut short; what the line along the bottom says. For the scenarios. */
+const shows: { show: Show; cut: boolean }[] = [];
+let showCaption = (): string | null => null;
 function setTower(stage: TowerStage) {
   const news = towerNews(towerAt, stage);
+  const show = towerPinned ? null : showFor(towerAt, stage);
   towerAt = stage;
-  street.setTower(stage);
+  if (show && !shopDays.told.has(showTold(show)) && !scene.reducedMotion) {
+    showWaiting = show;
+    onTowerStep();
+  } else street.setTower(stage);
   if (news) sayOnce(news, TOWER_LINE_DELAY_MS);
 }
 function strikeHour() {
@@ -1810,6 +1825,8 @@ async function openShop() {
     // A new day may have brought a chapter since the shop last looked (D4).
     if (out) void window.lamplight.shopState().then(tellAbout);
     if (out) game.scene.run('street', { at: scene.room });
+    // The tower mended a step since you were last out: it is played out now (J22).
+    if (out) setTimeout(() => void playShow(), 400);
     else game.scene.sleep('street');
     document.body.classList.toggle('outside', out);
     setOutsideButton(out);
@@ -1817,6 +1834,45 @@ async function openShop() {
   const streetNote = el('div.street-note.paper', { role: 'status', hidden: true });
   layer().append(streetNote);
   let noteTimer = 0;
+  /**
+   * The tower's scene (plan-2.0.md J22): who says what along the bottom, a click or a key cuts it short, the first stroke
+   * rings out on the street. After it the tower has its new look, and it is told.
+   */
+  let showing = false;
+  const playShow = async () => {
+    const show = showWaiting;
+    if (!show || showing || !outside) return;
+    showing = true;
+    showWaiting = null;
+    const S = strings.ui.shows;
+    const lines = S[show];
+    const skip = (e: Event) => {
+      if (e instanceof KeyboardEvent && !['Escape', 'Enter', ' '].includes(e.key)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      street.endShow();
+    };
+    window.addEventListener('pointerdown', skip, true);
+    window.addEventListener('keydown', skip, true);
+    clearTimeout(noteTimer);
+    const cut = await street.stageShow(show, {
+      line: (i) => {
+        streetNote.replaceChildren(fill(S.line, { who: strings.guests[lines[i].who as GuestId], text: lines[i].text }), el('span.show-skip', {}, S.skip));
+        streetNote.hidden = false;
+      },
+      strike: () => chime(1, chimeLevel(hearingFrom())),
+    });
+    window.removeEventListener('pointerdown', skip, true);
+    window.removeEventListener('keydown', skip, true);
+    streetNote.hidden = true;
+    street.setTower(towerAt);
+    shows.push({ show, cut });
+    shopDays.told.add(showTold(show));
+    await api.markTold(showTold(show));
+    showing = false;
+  };
+  onTowerStep = () => void playShow();
+  showCaption = () => (streetNote.hidden ? null : streetNote.firstChild?.textContent ?? null);
   street.tint = () => scene.tint;
   street.walker = () => scene.streetWalker();
   street.outside = () => scene.outside();
@@ -2248,7 +2304,7 @@ window.lamplight.envStatus().then(({ hasApiKey, hasClaude, debug }) => {
       /** The book club (J39): the evening's beat, who comes, the book, and who sits at the table as drawn. */
       club: () => ({ beat: clubTonight(), readers: clubReaders(localDay(towerClock.now())), book: clubGuideBook(), table: rooms.get('bookshop')?.scene.club?.state() ?? null, you: club.you, seated: rooms.get('bookshop')?.scene.club?.youSeated() ?? false }),
     };
-    Object.assign(window, { lamplightDebug: { get scene() { return scene; }, street, tower, year, flowers, books, bouquet: { open: openBouquet, state: () => ({ held: bouquetHeld.b ?? null, table: home.bouquet?.state() ?? null }) }, gift: { state: () => ({ list: giftsHeld.list, walk: street.delivering, counters: Object.fromEntries(RECIPIENTS.map((to) => [to, rooms.get(GIFT_ROOM[to])?.scene.bouquet?.state() ?? null])) }) }, oldmap: { state: () => ({ ...oldMap, wall: rooms.get('bookshop')?.scene.oldMap?.shown ?? null }), open: openOldMap }, ride: { start: () => rideDebug.start(), end: () => rideDebug.end(), jump: (p: number) => ride.jump(p), state: () => rideDebug.state() }, sounds: () => heard(), market: { on: () => street.marketOn, touch: (stall: StallId) => street.touchStall(stall), list: () => market.list, home: () => ({ shown: home.keepsake?.shown ?? null, text: home.keepsake?.text ?? null }) }, hours: { signs: () => street.signsShown, touch: (shop: HoursShop) => street.touchSign(shop), walker: () => street.strolling, moment: () => momentNow().hours ?? null }, belfry: { enter: () => belfryDebug.enter(), leave: () => belfryDebug.leave(), step: (way: 1 | -1) => towerInside.step(way), touch: (id: BelfryThing) => towerInside.onThing(id), state: () => belfryDebug.state() }, fishing: { state: () => (document.querySelector('.fishing-card') ? fishingDebug.state?.() ?? null : null), roll: (...r: number[]) => { fishingDebug.rolls.push(...r); } }, ducks: { state: () => ({ bag: crusts.bag, today: crusts.today, chip: crustBag.hidden ? null : crustBag.textContent, river: street.river?.seen() ?? null }) }, get stage() { return stage; }, rooms, ui, view, replay: startReplay, pretendRunning, welcome, chatter, get shopDays() { return shopDays; }, get memories() { return memories; }, lines: () => ruleBook(scene.room).lines } });
+    Object.assign(window, { lamplightDebug: { get scene() { return scene; }, street, tower, year, flowers, books, bouquet: { open: openBouquet, state: () => ({ held: bouquetHeld.b ?? null, table: home.bouquet?.state() ?? null }) }, gift: { state: () => ({ list: giftsHeld.list, walk: street.delivering, counters: Object.fromEntries(RECIPIENTS.map((to) => [to, rooms.get(GIFT_ROOM[to])?.scene.bouquet?.state() ?? null])) }) }, oldmap: { state: () => ({ ...oldMap, wall: rooms.get('bookshop')?.scene.oldMap?.shown ?? null }), open: openOldMap }, ride: { start: () => rideDebug.start(), end: () => rideDebug.end(), jump: (p: number) => ride.jump(p), state: () => rideDebug.state() }, sounds: () => heard(), shows: { waiting: () => showWaiting, step: (s: TowerStage) => { towerPinned = false; setTower(s); towerPinned = true; }, played: () => shows, seen: () => street.showSeen, caption: () => showCaption() }, market: { on: () => street.marketOn, touch: (stall: StallId) => street.touchStall(stall), list: () => market.list, home: () => ({ shown: home.keepsake?.shown ?? null, text: home.keepsake?.text ?? null }) }, hours: { signs: () => street.signsShown, touch: (shop: HoursShop) => street.touchSign(shop), walker: () => street.strolling, moment: () => momentNow().hours ?? null }, belfry: { enter: () => belfryDebug.enter(), leave: () => belfryDebug.leave(), step: (way: 1 | -1) => towerInside.step(way), touch: (id: BelfryThing) => towerInside.onThing(id), state: () => belfryDebug.state() }, fishing: { state: () => (document.querySelector('.fishing-card') ? fishingDebug.state?.() ?? null : null), roll: (...r: number[]) => { fishingDebug.rolls.push(...r); } }, ducks: { state: () => ({ bag: crusts.bag, today: crusts.today, chip: crustBag.hidden ? null : crustBag.textContent, river: street.river?.seen() ?? null }) }, get stage() { return stage; }, rooms, ui, view, replay: startReplay, pretendRunning, welcome, chatter, get shopDays() { return shopDays; }, get memories() { return memories; }, lines: () => ruleBook(scene.room).lines } });
   }
   const env = $('env');
   env.textContent = [

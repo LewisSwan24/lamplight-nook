@@ -759,6 +759,8 @@ body.outside #labels { visibility: hidden; }
 /* Out in the street the shop's blackboard is not in view: its chalk and pinned cards stay inside with it. */
 body.outside #board, body.outside #board-pins { visibility: hidden; }
 .street-note { position: absolute; left: 50%; top: 18%; transform: translateX(-50%); max-width: 70%; padding: 8px 14px; z-index: 40; text-align: center; pointer-events: none; }
+/* Under the line said in the tower's scene (plan-2.0.md J22): how to skip it. */
+.street-note .show-skip { display: block; margin-top: 4px; font-size: 0.8em; opacity: 0.6; }
 .street-note[hidden] { display: none; }
 /* Auntie Olive's bag of crusts for the ducks (plan-2.0.md J35), in the corner with the handfuls left. */
 .crust-bag { position: absolute; right: 12px; top: 12px; padding: 4px 10px; z-index: 40; pointer-events: none; font-size: 13px; }
