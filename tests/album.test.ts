@@ -40,8 +40,8 @@ describe('the album', () => {
     expect(photoFile(p)).toBe('2027-03-10-holidays-lantern.png');
   });
 
-  it('is the last page of the record, newest first', () => {
-    expect(CHRONICLE_PARTS.at(-1)).toBe('album');
+  it('is a page of the record near the end, before the year in review (J24), newest first', () => {
+    expect(CHRONICLE_PARTS.slice(-2)).toEqual(['album', 'review']);
     const album: Photo[] = [{ day: '2027-03-01', part: 'year', id: 'year-1' }, { day: '2027-03-09', part: 'grown', id: 'plant' }];
     const page = chronicle(input({ ...emptyTown(), album })).find((p) => p.id === 'album')!;
     expect(page.entries.map((e) => e.id)).toEqual(['plant', 'year-1']);

@@ -159,6 +159,9 @@
   mechanic's sugar paintings, Uncle Page's old books and Fern's flowers, each keeper behind their own counter. Click a
   stall for a word about the festival. Once a festival you can take one thing home, and the last one stands on the
   bookcase in the cafe with a label saying where it came from.
+- Once the year's story is told, the town's record ends with a page on that year: how many works were made, who on
+  the staff was on the most of them, the one that took longest, and a bar for each month beside that month's first
+  picture from the album. It can be saved as a single web page to keep, with the pictures inside it.
 - The town's record has an album. In the days after a chapter of the year, a festival or something new growing, the
   next time you go out a small picture of the street is taken: the tower for a chapter, the bridge for a festival,
   the shop for what grew. The pictures are kept on this computer and fill the record's last page, newest first.

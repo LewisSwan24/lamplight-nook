@@ -9,6 +9,7 @@ import { giftDue, giftFlower, kindsOf, pressable, pressInto, readPressed } from 
 import type { FlowerId } from '../shared/flowers';
 import { readNights, withNight, type ClubAnswer } from '../shared/clubnights';
 import { addPhoto, photoFile, readAlbum, type Photo } from '../shared/album';
+import { yearReview, type YearReview } from '../shared/review';
 import { readGifts, RECIPIENTS, sendGift, thankGift, type Recipient } from '../shared/gift';
 import { BOOK_BUYERS, readBookSales, withBookSale, type BookBuyer } from '../shared/rivervisits';
 import { giveCrusts, readCrusts, scatterCrust, type Crusts } from '../shared/ducks';
@@ -452,6 +453,12 @@ export class MemoryStore {
     this.data.shop = shop;
     this.save();
     return album;
+  }
+
+  /** The year's review (plan-2.0.md J24): null until the year's story is told. */
+  yearReview(): YearReview | null {
+    const town = this.shop().town;
+    return town?.year ? yearReview(this.data.commissions, town.year, readAlbum(town.album)) : null;
   }
 
   /** A picture from the album folder as a data URL to show, or null if there is no such picture. */

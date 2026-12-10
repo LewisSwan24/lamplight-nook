@@ -9226,7 +9226,59 @@ const SCENARIOS = {
    * winter's snow, the dragon boat festival and mid-autumn night. The sun glints and the ducks swim; the rain rings the
    * water; the snow freezes it and nothing is out on it; the dragon boat rows by; moon lanterns float in the dark.
    */
-  async album(lang, out) {
+  async review(lang, out) {
+    // plan-2.0.md J24: the year in review. The year's story told, the record's last page sums the year up: how many,
+    // who was on the most, the longest, a bar and the month's first picture; saved as one web page to keep.
+    const L = locale(lang);
+    const R = L.ui.chronicle.review;
+    const year = Array.from({ length: 12 }, (_, i) => ({ day: `2026-${String(i + 1).padStart(2, '0')}-03`, done: i * 2 }));
+    const round = (date, seconds) => ({ date, seconds, helpers: {}, waits: 0, waitedSeconds: 0 });
+    const memo = (id, title, date, seconds, template) => ({ id, title, date, result: 'done', choices: {}, folder: join(tmpdir(), id), rounds: [round(date, seconds)], form: { template } });
+    const home = freshHome({
+      'settings.json': onboarded(lang),
+      'data-version.json': JSON.stringify({ data: 5 }),
+      'memory.json': JSON.stringify({
+        commissions: [memo('c1', 'Spring menu', '2026-02-10', 900, 'menu'), memo('c2', 'Market poster', '2026-02-20', 3000, 'poster'), memo('c3', 'Recipe cards', '2026-06-01', 600, 'recipe')],
+        stuckNotes: [], greeted: 'c1',
+        shop: { done: 3, told: ['town-move'], grown: [], met: [],
+          town: { shops: {}, street: [], stories: {}, year, album: [{ day: '2026-02-11', part: 'grown', id: 'plant' }] } },
+      }),
+    });
+    mkdirSync(join(home.data, 'album'), { recursive: true });
+    copyFileSync(join(ROOT, 'assets/sprites/door-signs.png'), join(home.data, 'album', '2026-02-11-grown-plant.png'));
+    const shop = await launch({ lang, home, speed: SPEED });
+    const { page } = shop;
+    const saveTo = join(mkdtempSync(join(tmpdir(), 'review-')), 'year.html');
+    try {
+      await sleep(2500);
+      const book = page.locator('.chronicle-card');
+      for (let i = 0; i < 5 && (await book.count()) === 0; i++) { await shop.hotspot(L.ui.objects.names.shelf); await sleep(600); }
+      for (let i = 0; i < 14 && (await book.getAttribute('data-part')) !== 'review'; i++) { await book.locator('.chronicle-next').click(); await sleep(200); }
+      check((await book.getAttribute('data-part')) === 'review', 'no review page');
+      await page.locator('.review-month').first().waitFor({ timeout: 5000 });
+      const text = await book.innerText();
+      check(text.includes(R.done.replace('{n}', '3')), `how many: ${text}`);
+      check(text.includes(R.longest.replace('{title}', 'Market poster').replace('{minutes}', '50')), `the longest: ${text}`);
+      // The bakery's keeper was on two of the three.
+      check(text.includes(R.top.replace('{who}', L.actors.guiyi).replace('{n}', '2')), `who was on the most: ${text}`);
+      check((await page.locator('.review-month').count()) === 12, 'not twelve months');
+      check((await page.locator('.review-month[data-month="2026-02"] img.review-photo').count()) === 1, 'no picture beside February');
+      await shop.shot(join(out, 'review-page.png'));
+
+      // Kept as a web page: everything inside it.
+      await shop.app.evaluate(({ dialog }, path) => { dialog.showSaveDialog = async (_win, opts) => { globalThis.offered = opts.defaultPath; return { canceled: false, filePath: path }; }; }, saveTo);
+      await page.locator('.review-export').click();
+      check(await page.waitForFunction((t) => document.querySelector('.review-saved')?.textContent === t, R.exported, { timeout: 5000 }).then(() => true, () => false), 'no word that it was saved');
+      const html = readFileSync(saveTo, 'utf8');
+      check(html.startsWith('<!DOCTYPE html>') && html.includes('Market poster') && html.includes('data:image/png;base64,') && !/https?:\/\//.test(html), `the page saved: ${html.slice(0, 200)}`);
+      const offered = await shop.app.evaluate(() => globalThis.offered);
+      check(offered.endsWith(`${R.file.replace('{year}', '2026')}.html`), `the name offered: ${offered}`);
+    } finally {
+      await shop.close();
+    }
+  },
+
+  async streetphotos(lang, out) {
     // plan-2.0.md J23: the album in the town's record. A chapter told, a festival and a thing grown today: out on the
     // street a picture of each is taken, kept as a file beside the save, and the record's last page shows them.
     const L = locale(lang);

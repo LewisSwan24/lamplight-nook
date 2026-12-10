@@ -1,4 +1,5 @@
 import { photoFile, type AlbumPart } from '../../shared/album';
+import { reviewPage, type ReviewWords, type YearReview } from '../../shared/review';
 import { chronicle, type ChronicleEntry, type ChronicleInput, type ChroniclePart } from '../../shared/chronicle';
 import type { Holiday } from '../../shared/holidays';
 import { fill, locale, strings } from '../../shared/i18n';
@@ -44,7 +45,7 @@ function pageOf(part: ChroniclePart, entries: ChronicleEntry[]): HTMLElement {
   const C = strings.ui.chronicle;
   const seen = entries.filter((e) => e.date !== null).length;
   // Postcards and book club evenings (plan-2.0.md J42) are only those there are, with no blanks to count.
-  const open = part === 'postcards' || part === 'club' || part === 'album';
+  const open = part === 'postcards' || part === 'club' || part === 'album' || part === 'review';
   const blanks = open ? entries.length === 0 : seen < entries.length;
   const head = el('h4.chronicle-part', {}, C.parts[part],
     open ? null : el('span.chronicle-count', {}, fill(C.count, { n: seen, all: entries.length })));
@@ -66,6 +67,8 @@ function pageOf(part: ChroniclePart, entries: ChronicleEntry[]): HTMLElement {
   } else if (part === 'club') {
     rows = entries.map((e) => el('div.chronicle-entry', { 'data-id': e.id },
       el('span', {}, e.who ? fill(C.clubNight, { book: e.who }) : C.clubNightAny), el('span.chronicle-date', {}, dayOf(e.date))));
+  } else if (part === 'review') {
+    rows = entries.length ? [reviewOf()] : [];
   } else if (part === 'album') {
     // The pictures of the street (plan-2.0.md J23), two to a row, each read from its file as the page opens.
     const of = (e: ChronicleEntry) => e.who === 'year' ? fill(C.album.year, { n: Number(e.id.slice(5)) })
@@ -102,4 +105,44 @@ function pageOf(part: ChroniclePart, entries: ChronicleEntry[]): HTMLElement {
           el('span.chronicle-blank.chronicle-slot', { 'data-id': e.id, title: C.blank, 'aria-label': C.blank, role: 'img' }))) : null].filter((x): x is HTMLElement => !!x);
   }
   return el('section.chronicle-page-body', {}, head, hint, ...rows);
+}
+
+/** A month as the reader says it, short, with its year if it is not the review's first. */
+const monthOf = (m: string) => {
+  const [y, mo] = m.split('-').map(Number);
+  return new Intl.DateTimeFormat(locale(), { year: 'numeric', month: 'short' }).format(new Date(y, mo - 1, 1));
+};
+
+/**
+ * The year's review (plan-2.0.md J24), filled in as it comes from the shop: the year in three lines, a bar and the first
+ * picture for each month, and a button to keep it as a web page.
+ */
+function reviewOf(): HTMLElement {
+  const R = strings.ui.chronicle.review as ReviewWords & { export: string; exported: string; file: string };
+  const box = el('div.chronicle-review', {});
+  void window.lamplight.yearReview().then(async (r: YearReview | null) => {
+    if (!r) return;
+    const photos: Record<string, string> = {};
+    for (const m of r.months) if (m.photo) photos[m.photo.id] = (await window.lamplight.readPhoto(photoFile(m.photo))) ?? '';
+    const how = { name: strings.app.title, staff: (who: string) => strings.actors[who as keyof typeof strings.actors], month: monthOf, day: (d: string) => dayOf(d), photos };
+    const most = Math.max(1, ...r.months.map((m) => m.done));
+    const said = el('span.review-saved', { role: 'status' });
+    box.replaceChildren(...[
+      el('p.review-span', {}, fill(R.span, { from: dayOf(r.from), to: dayOf(r.to) })),
+      el('p.review-fact', {}, r.done ? fill(R.done, { n: r.done }) : R.nothing),
+      r.done ? el('p.review-fact', {}, fill(R.top, { who: how.staff(r.top.who), n: r.top.n })) : null,
+      r.longest ? el('p.review-fact', {}, fill(R.longest, { title: r.longest.title, minutes: r.longest.minutes })) : null,
+      el('div.review-months', {}, ...r.months.map((m) => {
+        const bar = el('i', {});
+        bar.style.width = `${Math.round((m.done / most) * 100)}%`;
+        const img = m.photo && photos[m.photo.id] ? el('img.review-photo', { src: photos[m.photo.id], alt: strings.ui.chronicle.album.alt }) : el('span.review-photo.review-nophoto', {});
+        return el('div.review-month', { 'data-month': m.month }, el('span', {}, monthOf(m.month)), el('span.review-bar', {}, bar), el('span.review-n', {}, String(m.done)), img);
+      })),
+      el('div.review-keep', {},
+        el('button.review-export', { type: 'button', onclick: async () => {
+          const html = reviewPage(r, R, how);
+          if (await window.lamplight.exportReview(html, fill(R.file, { year: r.to.slice(0, 4) }))) said.textContent = R.exported;
+        } }, R.export), said)].filter((x): x is HTMLElement => !!x));
+  });
+  return box;
 }
