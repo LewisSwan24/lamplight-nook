@@ -8675,6 +8675,77 @@ const SCENARIOS = {
    * the pendulum swings; at three o'clock up by the bell, three strokes and the bell swinging; a click rings it once. At
    * night the bulbs are on and a click on the bell keeps quiet. With less motion the view cuts and the works stand still.
    */
+  async sounds(lang, out) {
+    // plan-2.0.md J20: the main street murmurs, the river street has its water, louder the nearer the view; rain
+    // patters harder over the river; indoors only the river shops hear the water; the oars dip on the boat ride.
+    const L = locale(lang);
+    const town = JSON.parse(readFileSync(join(ROOT, 'assets/sprites/town.json'), 'utf8'));
+    const shop = await launch({ lang, home: freshHome({ 'settings.json': onboarded(lang, { muted: false }) }), speed: SPEED });
+    const { page } = shop;
+    const heard = async () => { await sleep(700); return page.evaluate(() => window.lamplightDebug.sounds()); };
+    const look = (x) => page.evaluate((v) => { window.lamplightDebug.street.cameras.main.scrollX = v; }, x - 160);
+    try {
+      await holdYear(page);
+      await sleep(2500);
+      await page.evaluate(() => { const s = window.lamplightDebug.scene; s.setWeather('clear', null, false); s.setPeriod('day', true); });
+      let h = await heard();
+      check(h.levels.street === 0 && h.levels.water === 0, `in the cafe: ${JSON.stringify(h.levels)}`);
+      await page.locator(`.toolbar button.tool-btn[aria-label="${L.ui.toolbar.street}"]`).click();
+      await sleep(800);
+
+      // Down the main street: its murmur and no water.
+      await look(200);
+      h = await heard();
+      check(h.levels.street > 0 && h.levels.water === 0 && h.volumes.street > 0, `on the main street: ${JSON.stringify(h)}`);
+      // Nearing the bridge the water comes in; on the river street it is all water.
+      await look(town.width - 120);
+      const near = await heard();
+      check(near.levels.water > 0 && near.levels.water < 1 && near.levels.street < h.levels.street, `near the bridge: ${JSON.stringify(near.levels)}`);
+      await look(town.width + 300);
+      h = await heard();
+      check(h.levels.water === 1 && h.levels.street === 0, `on the river street: ${JSON.stringify(h.levels)}`);
+
+      // Rain: harder over the river than up the main street.
+      await page.evaluate(() => window.lamplightDebug.scene.setWeather('rain', null, false));
+      const wet = await heard();
+      await look(200);
+      const dry = await heard();
+      check(wet.levels.rain > dry.levels.rain && dry.levels.rain > 0, `rain by the river ${wet.levels.rain}, up the street ${dry.levels.rain}`);
+      await page.evaluate(() => window.lamplightDebug.scene.setWeather('clear', null, false));
+
+      // In the bookshop by the river: the water, faintly.
+      await page.evaluate(() => window.lamplightDebug.street.onFront('bookshop', true));
+      await sleep(1500);
+      h = await heard();
+      check(h.levels.water > 0 && h.levels.water < 0.5 && h.levels.street === 0, `in the bookshop: ${JSON.stringify(h.levels)}`);
+
+      // On the boat ride: the oars and the water.
+      await page.locator(`.toolbar button.tool-btn[aria-label="${L.ui.toolbar.street}"]`).click();
+      await sleep(800);
+      await page.evaluate(() => window.lamplightDebug.ride.start());
+      await sleep(1200);
+      h = await heard();
+      check(h.levels.oars > 0 && h.levels.water === 1, `on the boat: ${JSON.stringify(h.levels)}`);
+      await page.evaluate(() => window.lamplightDebug.ride.end());
+      await sleep(2500);
+      h = await heard();
+      check(h.levels.oars === 0, `the oars after the ride: ${JSON.stringify(h.levels)}`);
+
+      // Muted: every loop silent, whatever the place.
+      await page.evaluate(() => window.lamplightDebug.street.onFront('cafe', true));
+      await sleep(1200);
+      await page.locator('.toolbar button.tool-btn').nth(5).click();
+      await sleep(300);
+      await page.locator(`.toolbar button.tool-btn[aria-label="${L.ui.toolbar.street}"]`).click();
+      await sleep(800);
+      await look(town.width + 300);
+      h = await heard();
+      check(h.levels.water === 1 && Object.values(h.volumes).every((v) => v === 0), `muted: ${JSON.stringify(h)}`);
+    } finally {
+      await shop.close();
+    }
+  },
+
   async market(lang, out) {
     // plan-2.0.md J19: on a festival evening four stalls stand on the bridge; a click says the keeper's word for the
     // festival and offers one thing to take home, which then stands on the bookcase at home.

@@ -159,6 +159,10 @@
   mechanic's sugar paintings, Uncle Page's old books and Fern's flowers, each keeper behind their own counter. Click a
   stall for a word about the festival. Once a festival you can take one thing home, and the last one stands on the
   bookcase in the cafe with a label saying where it came from.
+- The two streets sound like themselves. The main street has a soft murmur of the town; walk towards the bridge and
+  the river's water comes in as the murmur fades, until on the river street it is all water. Rain patters harder over
+  the river, the oars dip on the boat ride, the ducks quack when you scatter crusts, and in the flower shop and the
+  bookshop you can still faintly hear the river. All of it follows the volume and the mute button.
 
 ## 1.9.0 (2026-11-27)
 

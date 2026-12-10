@@ -1,5 +1,6 @@
 import type { Period } from '../game/daytime';
-import { type MixState, SFX, type Sfx, musicVolume, sfxVolume } from './mix';
+import { type MixState, SFX, type Sfx, loopVolume, musicVolume, sfxVolume } from './mix';
+import { LOOPS, type Loop } from './ambience';
 
 const effectUrls = import.meta.glob<string>('../../../assets/audio/*.ogg', { eager: true, query: '?url', import: 'default' });
 /** Background music tracks, played in name order (credits in assets/audio/music/CREDITS.md). */
@@ -21,6 +22,59 @@ for (const name of SFX) {
   const url = Object.entries(effectUrls).find(([path]) => path.endsWith(`/${name}.ogg`))?.[1];
   if (url) void fetch(url).then((r) => r.arrayBuffer()).then((data) => ctx.decodeAudioData(data)).then((b) => buffers.set(name, b)).catch(() => {});
 }
+
+/** The streets' loops (plan-2.0.md J20): their buffers, those playing, and how loud each should be for where you are. */
+const loopBuffers = new Map<Loop, AudioBuffer>();
+const playing = new Map<Loop, { src: AudioBufferSourceNode; gain: GainNode }>();
+const levels: Record<Loop, number> = { water: 0, street: 0, rain: 0, oars: 0 };
+/** Seconds a loop takes to swell or die away as you walk. */
+const LOOP_FADE_S = 1.2;
+
+for (const name of LOOPS) {
+  const url = Object.entries(effectUrls).find(([path]) => path.endsWith(`/${name}.ogg`))?.[1];
+  if (url) void fetch(url).then((r) => r.arrayBuffer()).then((data) => ctx.decodeAudioData(data)).then((b) => { loopBuffers.set(name, b); applyLoops(); }).catch(() => {});
+}
+
+/** Bring each loop to its level: start it from silence, fade it, or let it die away and stop. */
+function applyLoops() {
+  const now = ctx.currentTime;
+  for (const name of LOOPS) {
+    const volume = loopVolume(levels[name], state);
+    const buffer = loopBuffers.get(name);
+    let p = playing.get(name);
+    if (!p && volume > 0 && buffer) {
+      if (ctx.state === 'suspended') void ctx.resume();
+      const src = ctx.createBufferSource();
+      const gain = ctx.createGain();
+      src.buffer = buffer;
+      src.loop = true;
+      gain.gain.value = 0;
+      src.connect(gain).connect(ctx.destination);
+      // Each starts somewhere along its loop, so two of them never line up the same way.
+      src.start(now, Math.random() * buffer.duration);
+      p = { src, gain };
+      playing.set(name, p);
+    }
+    if (!p) continue;
+    p.gain.gain.cancelScheduledValues(now);
+    p.gain.gain.setValueAtTime(p.gain.gain.value, now);
+    p.gain.gain.linearRampToValueAtTime(volume, now + LOOP_FADE_S);
+    if (volume === 0) {
+      p.src.stop(now + LOOP_FADE_S + 0.05);
+      playing.delete(name);
+    }
+  }
+}
+
+/** Where you are has changed (audio/ambience.ts): set each loop's level. */
+export function setAmbience(next: Record<Loop, number>) {
+  if (LOOPS.every((name) => Math.abs(levels[name] - next[name]) < 0.01)) return;
+  Object.assign(levels, next);
+  applyLoops();
+}
+
+/** For the acceptance scenarios: each loop's level for where you are, and the volume it is playing at. */
+export const heard = () => ({ levels: { ...levels }, volumes: Object.fromEntries(LOOPS.map((name) => [name, loopVolume(levels[name], state)])) });
 
 /** Play an effect; quietly does nothing if muted, not loaded yet, or skipped by the mix rules. */
 export function sfx(name: Sfx) {
@@ -67,6 +121,7 @@ export function chime(strokes: number, level: number) {
 export function setMix(patch: Partial<MixState>) {
   Object.assign(state, patch);
   music.fadeTo(musicVolume(state));
+  applyLoops();
 }
 
 export const setSerious = (serious: boolean) => setMix({ serious });
