@@ -29,6 +29,8 @@ import { preloadTownGrowth, TownGrowth } from './TownGrowth';
 import { preloadTownStories, TownStories } from './TownStories';
 import { preloadRiverLife, RiverView } from './RiverView';
 import { FestivalView } from './FestivalView';
+import { preloadSnowman, SnowmanView } from './SnowmanView';
+import { localDay } from '../../shared/localday';
 import type { Boat, RacePlan } from './festivals';
 import { preloadTower, TowerView } from './TowerView';
 import { strollAt, type Stroll } from './strolls';
@@ -138,6 +140,8 @@ export class StreetScene extends Phaser.Scene {
   river?: RiverView;
   /** The festivals' small things on the river street (plan-2.0.md J25). */
   festival?: FestivalView;
+  /** The snowman on the bank on a snowy day (plan-2.0.md J43). */
+  snowman?: SnowmanView;
   /** The old clock tower (plan-2.0.md J6), once the scene is up, and the look the year's story has mended it to. */
   tower?: TowerView;
   private towerStage: TowerStage = 'stopped';
@@ -185,6 +189,7 @@ export class StreetScene extends Phaser.Scene {
     if (!this.textures.exists('town-decor')) preloadTownDecor(this.load);
     if (!this.textures.exists('town-story')) preloadTownStories(this.load);
     if (!this.textures.exists('river-life')) preloadRiverLife(this.load);
+    if (!this.textures.exists('snowman')) preloadSnowman(this.load);
     if (!this.textures.exists('river-boards')) this.load.spritesheet('river-boards', riverBoardsUrl, { frameWidth: BOARD.w, frameHeight: BOARD.h });
     if (!this.textures.exists('door-signs')) this.load.spritesheet('door-signs', doorSignsUrl, { frameWidth: SIGN.w, frameHeight: SIGN.h });
     if (!this.textures.exists('market')) this.load.image('market', marketUrl);
@@ -234,6 +239,7 @@ export class StreetScene extends Phaser.Scene {
     if (this.counts) this.decor.setGrown(streetGrown(this.counts.total));
     this.river = new RiverView(this, RIVER_DEPTH);
     this.festival = new FestivalView(this, { ...RIVER_DEPTH, bench: DEPTH.up + 0.1 });
+    this.snowman = new SnowmanView(this, DEPTH.up + 0.05);
     this.stories = new TownStories(this, { things: DEPTH.story, people: DEPTH.people });
     this.showTales();
     this.umbrella = addUmbrella(this).setDepth(DEPTH.people + 0.5);
@@ -441,6 +447,7 @@ export class StreetScene extends Phaser.Scene {
     this.walkNeighbour();
     this.turnSigns();
     this.setMarket();
+    this.snowman?.set(this.outside().sky, localDay(this.now()), this.calm());
     // The river street left behind rests (plan-2.0.md J10, road-to-1.4.md D8): nothing on the water moves out of sight.
     if (riverInView(this.cameras.main.scrollX)) {
       this.festival?.update(this.time.now);

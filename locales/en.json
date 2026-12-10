@@ -1643,6 +1643,26 @@
         "again": "There is a plate of mooncakes on the bench already."
       }
     },
+    "snowman": {
+      "title": "A snowman",
+      "ask": "The snow lies thick where the wildflowers grow. Build a snowman?",
+      "yes": "Build one",
+      "no": "Not now",
+      "steps": [
+        "You roll a snowball, bigger and bigger, until it won't push any more.",
+        "Then a smaller one, lifted onto the big one for a head.",
+        "Two bits of coal for eyes, a carrot for a nose, two twigs for arms.",
+        "Last, your own red scarf round its neck. The snowman's done!"
+      ],
+      "done": {
+        "plain": [
+          "The snowman tilts its head, as if watching the ice on the river.",
+          "Someone passing stops and smiles at it: \"Who made this? It's lovely.\"",
+          "Snow settles on the snowman's scarf, a thin white layer."
+        ],
+        "night": "Night has come, and the snowman still stands by the bench."
+      }
+    },
     "chronicle": {
       "title": "The town’s record",
       "intro": "Everything the shop has seen, each with the day it came. What hasn’t come yet keeps its place, blank.",
