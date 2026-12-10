@@ -799,7 +799,7 @@ body.riding .crust-bag { visibility: hidden; }
 .review-nophoto { background: rgba(0, 0, 0, 0.06); }
 .review-keep { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
 /* The festivals on the river street (plan-2.0.md J25): a riddle with three answers, the race's guess, the mooncakes. */
-.riddle-card, .race-offer, .moon-offer { display: flex; flex-direction: column; max-width: 22em; }
+.riddle-card, .race-offer, .moon-offer, .snowman-offer { display: flex; flex-direction: column; max-width: 22em; }
 .riddle-options { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
 .riddle-option:disabled:not(.primary) { opacity: 0.45; }
 .riddle-said { min-height: 1.4em; margin: 4px 0; }

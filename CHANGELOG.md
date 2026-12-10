@@ -164,6 +164,10 @@
   mechanic's sugar paintings, Uncle Page's old books and Fern's flowers, each keeper behind their own counter. Click a
   stall for a word about the festival. Once a festival you can take one thing home, and the last one stands on the
   bookcase in the cafe with a label saying where it came from.
+- On a snowy day you can build a snowman on the river street. Click the wildflowers by the bench by daylight and say
+  yes: a big snowball first, then with each click a head, coal eyes, a carrot nose and twig arms, and last your red
+  scarf. Once it is done it gets a word when clicked, and stays into the night while the snow lasts. When the snow
+  stops or the day is over, it is gone.
 - Three festivals have something to do on the river street. On the lantern festival evening the lamps carry riddle
   lanterns: click one to guess, three answers to a riddle. On the dragon boat festival, by day, click the bridge, guess
   which of three boats will win, and watch the race down the river. At mid-autumn the moon comes up beyond the bridge
