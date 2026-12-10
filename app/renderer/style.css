@@ -312,6 +312,19 @@ body.in-tower .toolbar, body.in-tower .street-note, body.in-tower .crust-bag { v
 .fishing-say { font-family: var(--hand); font-size: 19px; margin: 4px 0 2px; min-height: 1.3em; }
 .fishing-about { font-size: 13px; opacity: 0.8; margin: 0 0 8px; min-height: 1em; }
 .fishing-buttons { display: flex; gap: 8px; }
+/* Through the belfry's telescope (plan-2.0.md J46): the night sky twice its size, the names under each figure found. */
+.stars-card { --card-w: 680px; display: flex; flex-direction: column; }
+.stars-view { position: relative; margin: 6px 0; border-radius: 4px; overflow: hidden; }
+.stars-sky { display: block; width: 100%; aspect-ratio: 16 / 9; image-rendering: pixelated; cursor: crosshair; }
+.stars-labels { position: absolute; inset: 0; pointer-events: none; }
+.stars-label { position: absolute; font-family: var(--hand); font-size: 17px; color: #ffe9a8; white-space: nowrap; text-shadow: 0 1px 2px #0b1230; }
+.stars-say { font-family: var(--hand); font-size: 19px; margin: 4px 0 2px; min-height: 1.3em; }
+.stars-about { font-size: 13px; opacity: 0.8; margin: 0 0 6px; min-height: 1em; }
+.stars-tonight { display: flex; gap: 8px; align-items: center; font-size: 13px; margin-bottom: 8px; }
+.stars-chip { padding: 1px 8px; border-radius: 10px; border: 1px dashed currentColor; opacity: 0.7; }
+.stars-chip.found { border-style: solid; opacity: 1; }
+.stars-chip.found::before { content: '\2713  '; }
+.stars-buttons { display: flex; justify-content: flex-end; }
 .chronicle-fishcount { font-size: 12px; opacity: 0.7; margin-left: auto; margin-right: 8px; }
 /* The pressed flowers page (plan-2.0.md J40): each kind's slip before its name, and the card for pressing the bunch. */
 .chronicle-entry[data-id] .chronicle-pressed { display: inline-block; flex: none; image-rendering: pixelated; align-self: center; }

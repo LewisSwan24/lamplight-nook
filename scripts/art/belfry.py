@@ -15,7 +15,8 @@ Each of the six looks is built on the one before:
   face      the scaffolding down, the face's glass cleaned, so the day shows through it
   hands     the works cleaned (the gears' and pendulum's brass frames), the weights hung, the bell up on its yoke, a bench
             and a brass plate where the crates were
-  lit       a lamp by the door and one on the bell floor
+  lit       a lamp by the door and one on the bell floor; a hatch open in the roof and a telescope on its tripod under
+            it, by the bell (plan-2.0.md J46)
 and `lights`, a string of bulbs along the roof, the yoke and round the face, laid over the lit look after dark.
 The openings (roof holes, louvres, windows, the door) are left clear: the scene puts the sky behind them.
 
@@ -75,6 +76,9 @@ SPOTS = [
     {'id': 'face', 'x': FACE['x'] - 32, 'y': FACE['y'] - 32, 'w': 64, 'h': 64},
     {'id': 'window', 'x': 20, 'y': 42, 'w': 40, 'h': 88},
 ]
+# The telescope on the bell floor, once the tower is lit (J46): where it can be clicked, and the hatch it looks up through.
+SCOPE = {'x': 168, 'y': 102, 'w': 36, 'h': 70}
+HATCH = (215, 2, 246, 18)
 
 
 class Canvas:
@@ -231,6 +235,33 @@ def bell_floor(c, stage):
         paste(c, bell(), YOKE['x'] - 17, FLOOR - BOARDS - 32)  # down on the floor, waiting
     if stage == 'lit':
         lantern(c, 284, 140)
+        telescope(c)
+
+
+def telescope(c):
+    """The hatch in the roof propped open, and the brass telescope on its tripod pointing up through it (J46)."""
+    x0, y0, x1, y1 = HATCH
+    c.fill(x0, y0, x1, y1, CLEAR)
+    c.line(x0 - 1, y0, x0 - 1, y1 + 1, WOOD_D)
+    c.line(x1 + 1, y0, x1 + 1, y1 + 1, WOOD_D)
+    c.line(x0 - 1, y1 + 1, x1 + 1, y1 + 1, WOOD_D)
+    # The lid, hinged on the left, hanging down open.
+    c.fill(x0 - 6, y1 + 2, x0 - 2, y1 + 30, NEW)
+    c.line(x0 - 2, y1 + 2, x0 - 2, y1 + 30, NEW_D)
+    c.line(x0 - 6, y1 + 30, x0 - 2, y1 + 30, NEW_D)
+    head = (186, 138)
+    floor = FLOOR - BOARDS - 1
+    for fx in (172, 187, 200):
+        c.line(head[0], head[1], fx, floor, WOOD_D)
+    c.line(head[0] + 1, head[1], 201, floor, WOOD)
+    c.fill(head[0] - 2, head[1] - 1, head[0] + 2, head[1] + 2, IRON)
+    # The tube, a little wider at the far end, aimed at the hatch.
+    back, front = (182, 148), (196, 108)
+    for off in (-1, 0, 1, 2):
+        c.line(back[0] + off, back[1], front[0] + off, front[1], BRASS if off in (0, 1) else BRASS_D)
+    c.line(back[0], back[1], front[0], front[1], BRASS_L)
+    c.fill(front[0] - 2, front[1] - 3, front[0] + 3, front[1], BRASS_D)
+    c.fill(back[0] - 1, back[1], back[0] + 2, back[1] + 3, IRON)
 
 
 def works_floor(c, stage):
@@ -488,7 +519,7 @@ def main():
     data = {
         'width': W, 'height': H, 'floor': FLOOR, 'stages': STAGES, 'frames': frames,
         'gears': [{k: g[k] for k in ('id', 'x', 'y', 'dir')} for g in GEARS],
-        'pivot': PIVOT, 'yoke': YOKE, 'face': FACE, 'spots': SPOTS,
+        'pivot': PIVOT, 'yoke': YOKE, 'face': FACE, 'spots': SPOTS, 'scope': SCOPE,
     }
     (OUT / 'belfry.json').write_text(json.dumps(data, indent=1) + '\n', encoding='utf-8', newline='\n')
 

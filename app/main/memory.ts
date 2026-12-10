@@ -5,6 +5,7 @@ import { type BookId, withLoan, withReturn } from '../shared/books';
 import { arrange, arrangedToday, readBouquet } from '../shared/bouquet';
 import { placePiece, readOldMap } from '../shared/oldmap';
 import { FISH_IDS, readCatches, recordCatch, type FishId } from '../shared/fishing';
+import { CONSTELLATION_IDS, readStars, recordStars, type ConstellationId } from '../shared/stars';
 import { giftDue, giftFlower, kindsOf, pressable, pressInto, readPressed } from '../shared/pressed';
 import type { FlowerId } from '../shared/flowers';
 import { readNights, withNight, type ClubAnswer } from '../shared/clubnights';
@@ -523,6 +524,18 @@ export class MemoryStore {
   }
 
   /** A fish caught off the dock (plan-2.0.md J31): written down, and whether it was the first of its kind. */
+  /** A constellation found through the belfry's telescope (plan-2.0.md J46): true if it is the first time, and written. */
+  spotStars(id: string, now = new Date()): boolean {
+    const shop = this.shop();
+    if (!shop.town || !CONSTELLATION_IDS.includes(id as ConstellationId)) return false;
+    const { log, first } = recordStars(readStars(shop.town.stars), id as ConstellationId, localDay(now));
+    if (!first) return false;
+    shop.town.stars = log;
+    this.data.shop = shop;
+    this.save();
+    return true;
+  }
+
   catchFish(fish: string, now = new Date()): 'first' | 'more' | null {
     const shop = this.shop();
     if (!shop.town || !FISH_IDS.includes(fish as FishId)) return null;

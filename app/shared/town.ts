@@ -7,6 +7,7 @@ import type { Bouquet } from './bouquet';
 import type { OldMap } from './oldmap';
 import type { Catch } from './fishing';
 import type { Pressed } from './pressed';
+import type { Spotted } from './stars';
 import type { ClubNight } from './clubnights';
 import type { Gift } from './gift';
 import type { BookSale } from './rivervisits';
@@ -68,6 +69,8 @@ export type TownDays = {
   oldmap?: OldMap;
   /** Each kind of fish caught off the dock: the first day and how many since (plan-2.0.md J31, shared/fishing.ts). */
   fish?: Catch[];
+  /** The constellations found through the belfry's telescope: the first night of each (plan-2.0.md J46, shared/stars.ts). */
+  stars?: Spotted[];
   /** Each kind of flower pressed: the first day and how many since (plan-2.0.md J40, shared/pressed.ts). */
   pressed?: Pressed[];
   /** The day Fern last pressed a stem from her stand for you (J40). Absent before. */

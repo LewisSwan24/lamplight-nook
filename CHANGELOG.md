@@ -2,6 +2,10 @@
 
 ## Unreleased (2.0)
 
+- **Stargazing from the belfry.** Once the clock tower is lit, a brass telescope stands on the bell floor under a hatch
+  in the roof. On a clear night it shows the season's sky: click the stars of a constellation and they join up, and it
+  is named with a line about it. Six to find over the year, two up each season, from the Big Dipper to Orion. Each one
+  found goes into a new page of the town's record. By day, or under rain, snow or fog, there is nothing to see.
 - **The river street.** The first street no longer stops at the post office: past it, a bridge goes over the canal to a
   street along the river, with the river where the road would be. On it stand the flower shop and the bookshop,
   and between them the old clock tower, stopped long ago, its roof half fallen in and its door boarded up. A stretch of

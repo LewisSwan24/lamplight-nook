@@ -18,7 +18,7 @@ export const BELFRY_THINGS = ['stairs', 'corner', 'gears', 'pendulum', 'bell', '
 export type BelfryThing = (typeof BELFRY_THINGS)[number];
 
 type Spot = { id: BelfryThing; x: number; y: number; w: number; h: number };
-const DATA = belfryData as unknown as { floor: number; height: number; spots: Spot[] };
+const DATA = belfryData as unknown as { floor: number; height: number; spots: Spot[]; scope: { x: number; y: number; w: number; h: number } };
 
 /** Each floor is a picture high; the whole inside is three. */
 export const FLOOR_H = DATA.floor;
@@ -47,6 +47,11 @@ export const thingFloor = (id: BelfryThing): Floor => {
 /** What is under a point in the picture, if anything. */
 export const insideAt = (x: number, y: number): BelfryThing | null =>
   SPOTS.find((s) => x >= s.x && x < s.x + s.w && y >= s.y && y < s.y + s.h)?.id ?? null;
+
+/** The telescope on the bell floor (plan-2.0.md J46), where it can be clicked: there once the tower is lit. */
+export const SCOPE = DATA.scope;
+export const scopeAt = (x: number, y: number, stage: TowerStage): boolean =>
+  stage === 'lit' && x >= SCOPE.x && x < SCOPE.x + SCOPE.w && y >= SCOPE.y && y < SCOPE.y + SCOPE.h;
 
 /** The door is boarded up until the scaffolding goes up. */
 export const canEnter = (stage: TowerStage): boolean => stage !== 'stopped';

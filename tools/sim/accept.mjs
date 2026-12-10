@@ -9060,6 +9060,115 @@ const SCENARIOS = {
   },
 
   /**
+   * Stargazing from the belfry (plan-2.0.md J46). The tower lit, up on the bell floor the telescope: by day it shows only
+   * sky, under rain only cloud. On a clear winter night it shows Cassiopeia and Orion: click every star of the W and it
+   * joins up and is named, and goes into the town's record; then Orion. Esc puts the telescope away and leaves you in the
+   * tower; looking again, both are drawn already. The record has a page for them.
+   */
+  async stars(lang, out) {
+    const L = locale(lang);
+    const S = L.ui.stars;
+    const town = JSON.parse(readFileSync(join(ROOT, 'assets/sprites/town.json'), 'utf8'));
+    const river = JSON.parse(readFileSync(join(ROOT, 'assets/sprites/river.json'), 'utf8'));
+    const belfry = JSON.parse(readFileSync(join(ROOT, 'assets/sprites/belfry.json'), 'utf8'));
+    const home = freshHome({ 'settings.json': onboarded(lang) });
+    const shop = await launch({ lang, home, speed: SPEED });
+    const { page } = shop;
+    const inside = () => page.evaluate(() => window.lamplightDebug.belfry.state());
+    const sky = () => page.evaluate(() => window.lamplightDebug.stars.state());
+    const kept = () => JSON.parse(readFileSync(join(home.data, 'memory.json'), 'utf8')).shop.town.stars;
+    const card = page.locator('.stars-card');
+    const scope = async () => {
+      const box = await page.locator('#game canvas').boundingBox();
+      const k = box.width / 320;
+      await page.mouse.click(box.x + (belfry.scope.x + belfry.scope.w / 2) * k, box.y + (belfry.scope.y + belfry.scope.h / 2) * k);
+      await sleep(500);
+    };
+    const tap = async (p) => {
+      const box = await card.locator('.stars-sky').boundingBox();
+      await page.mouse.click(box.x + (p.x + 0.5) * (box.width / 320), box.y + (p.y + 0.5) * (box.height / 180));
+      await sleep(120);
+    };
+    try {
+      await holdYear(page);
+      await sleep(2500);
+      await page.evaluate(() => { const s = window.lamplightDebug.scene; s.setSeason('winter'); s.setWeather('clear', null, false); s.setPeriod('day', true); });
+      await page.evaluate(() => window.lamplightDebug.tower.set('lit'));
+      await page.locator(`.toolbar button.tool-btn[aria-label="${L.ui.toolbar.street}"]`).click();
+      await sleep(800);
+      await page.evaluate((x) => { window.lamplightDebug.street.cameras.main.scrollX = x; }, town.width + river.tower.x + river.tower.w / 2 - 160);
+      await sleep(300);
+      await page.evaluate(() => window.lamplightDebug.belfry.enter());
+      let s = null;
+      for (const end = Date.now() + 8000; Date.now() < end && !(s = await inside()); await sleep(200));
+      check(s, 'not inside the tower');
+      await page.evaluate(() => { window.lamplightDebug.belfry.step(1); window.lamplightDebug.belfry.step(1); });
+      for (const end = Date.now() + 4000; Date.now() < end && (s = await inside()).scroll !== 0; await sleep(150));
+      check(s.floor === 'bell' && s.line === L.ui.belfry.floors.bell.lit, `not up by the bell: ${JSON.stringify(s)}`);
+
+      // By day, only sky; at night in the rain, only cloud.
+      await scope();
+      check((await inside()).line === S.light && await card.count() === 0, `by day: ${JSON.stringify(await inside())}`);
+      await page.evaluate(() => { const s = window.lamplightDebug.scene; s.setPeriod('night', true); s.setWeather('rain', null, false); });
+      await sleep(300);
+      await scope();
+      check((await inside()).line === S.cloudy && await card.count() === 0, `in the rain: ${JSON.stringify(await inside())}`);
+
+      // A clear winter night: Cassiopeia and Orion.
+      await page.evaluate(() => window.lamplightDebug.scene.setWeather('clear', null, false));
+      await sleep(300);
+      await scope();
+      await card.waitFor({ timeout: 5000 });
+      let v = await sky();
+      check(v.season === 'winter' && v.up.map((c) => c.id).join() === 'cassiopeia,orion' && v.up.every((c) => c.lit.length === 0), `the winter sky: ${JSON.stringify(v)}`);
+      check((await card.locator('.stars-tonight').innerText()).includes(S.names.orion), 'no Orion among tonight\'s');
+      await shop.shot(join(out, 'stars-winter.png'));
+      const [w, orion] = v.up;
+      for (const p of w.stars.slice(0, 3)) await tap(p);
+      v = await sky();
+      check(v.up[0].lit.length === 3 && !v.up[0].traced, `three stars of the W: ${JSON.stringify(v.up[0])}`);
+      await shop.shot(join(out, 'stars-half.png'));
+      for (const p of w.stars.slice(3)) await tap(p);
+      await sleep(400);
+      v = await sky();
+      check(v.up[0].traced && v.say.includes(S.names.cassiopeia) && v.say.includes(S.first) && v.say.includes(S.about.cassiopeia), `the W found: ${JSON.stringify(v)}`);
+      check(await card.locator('.stars-label[data-id="cassiopeia"]').innerText() === S.names.cassiopeia, 'Cassiopeia not named in the sky');
+      check(JSON.stringify(kept()?.map((c) => c.id)) === '["cassiopeia"]', `not written down: ${JSON.stringify(kept())}`);
+      // A click in the dark between does nothing.
+      await tap({ x: 5, y: 175 });
+      check((await sky()).up[1].lit.length === 0, 'a click in the dark lit a star');
+      for (const p of orion.stars) await tap(p);
+      await sleep(400);
+      v = await sky();
+      check(v.up[1].traced && v.say.includes(S.names.orion) && v.say.includes(S.all), `Orion found: ${JSON.stringify(v)}`);
+      await shop.shot(join(out, 'stars-found.png'));
+
+      // Esc puts it away; you are still up by the bell. Looking again, both are there already.
+      await page.keyboard.press('Escape');
+      await sleep(300);
+      check(await card.count() === 0 && (await inside())?.floor === 'bell', 'Esc did more than put the telescope away');
+      await scope();
+      await card.waitFor({ timeout: 5000 });
+      v = await sky();
+      check(v.up.every((c) => c.traced) && v.say === S.all, `looking again: ${JSON.stringify(v)}`);
+      await card.locator('.stars-done').click();
+      await page.evaluate(() => window.lamplightDebug.belfry.leave());
+      await sleep(500);
+
+      // The town's record has them.
+      await page.evaluate(() => window.lamplightDebug.scene.setPeriod('day', true));
+      await page.locator(`.toolbar button.tool-btn[aria-label="${L.ui.toolbar.back}"]`).click();
+      await sleep(1500);
+      const book = page.locator('.chronicle-card');
+      for (let i = 0; i < 5 && (await book.count()) === 0; i++) { await shop.hotspot(L.ui.objects.names.shelf); await sleep(600); }
+      for (let i = 0; i < 16 && (await book.getAttribute('data-part')) !== 'stars'; i++) { await book.locator('.chronicle-next').click(); await sleep(200); }
+      check((await book.getAttribute('data-part')) === 'stars', 'no page for the stars');
+      check(await book.locator('.chronicle-entry[data-id="orion"]').count() === 1 && await book.locator('.chronicle-slot').count() === 4, 'the stars page');
+      await shop.shot(join(out, 'stars-record.png'));
+    } finally { await shop.close(); }
+  },
+
+  /**
    * Fishing with the old angler (plan-2.0.md J31). At dawn in summer, the angler's card has "sit and fish": pulled at the
    * nibble it is too soon; pulled while the float is under, a crucian, the first, written down; another, not the first;
    * left too long, it gets away; the space bar pulls too.

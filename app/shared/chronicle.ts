@@ -6,6 +6,7 @@ import { GROWTH } from './growth';
 import { HOLIDAYS } from './holidays';
 import { YEAR_TELLERS } from './mainstory';
 import type { SceneId } from './scenes';
+import { CONSTELLATION_IDS, readStars } from './stars';
 import { STAFF_CHAPTERS, STAFF_TELLERS } from './staffstories';
 import { CHAPTERS, TELLERS } from './stories';
 import { STREET_GROWTH } from './towngrow';
@@ -16,7 +17,7 @@ import type { ShopDays } from './types';
  * day it came. What has not come yet is still there, as a blank. Pure: the parts and their entries, from the shop's
  * days and the postcards received; the book (ui/chronicle.ts) gives them their words.
  */
-export const CHRONICLE_PARTS = ['year', 'stories', 'staff', 'grown', 'holidays', 'postcards', 'fish', 'pressed', 'club', 'album', 'review'] as const;
+export const CHRONICLE_PARTS = ['year', 'stories', 'staff', 'grown', 'holidays', 'postcards', 'fish', 'pressed', 'club', 'album', 'review', 'stars'] as const;
 export type ChroniclePart = (typeof CHRONICLE_PARTS)[number];
 
 /** One thing in the record: whose chapter and which, or what it is; the day it came, or null for a blank. */
@@ -46,6 +47,8 @@ export function chronicle({ shop, postcards }: ChronicleInput): { id: ChronicleP
     album: readAlbum(town?.album).reverse().map((p) => ({ id: p.id, date: p.day, who: p.part })),
     // The year's review (plan-2.0.md J24), once the year's story is told: one entry, the day it ended.
     review: town?.year && yearDone(town.year) ? [{ id: 'review', date: town.year[YEAR_TELLERS.length - 1].day }] : [],
+    // The constellations found through the belfry's telescope (plan-2.0.md J46): the first night of each.
+    stars: CONSTELLATION_IDS.map((id) => ({ id, date: readStars(town?.stars).find((c) => c.id === id)?.date ?? null })),
     pressed: FLOWER_IDS.map((id) => { const p = town?.pressed?.find((x) => x.id === id); return { id, date: p?.date ?? null, n: p?.n }; }),
   };
   return CHRONICLE_PARTS.map((id) => ({ id, entries: parts[id] }));

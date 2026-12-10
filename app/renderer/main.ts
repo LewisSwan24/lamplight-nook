@@ -28,7 +28,7 @@ import { askerOf, dismissDecision, showDecision } from './ui/decision';
 import { showMeeting } from './ui/meeting';
 import { updateHotspots } from './ui/hotspots';
 import { formatUsd } from '../shared/money';
-import { answerFirst, boardSteps, budgetLine, clearWorkSigns, commissionFormOpen, renderBoard, setReplayBadge, setSlipFills, showPlan, showActorCard, showCommissionForm, showResult, showResultPreview } from './ui/panels';
+import { answerFirst, boardSteps, closePanel, budgetLine, clearWorkSigns, commissionFormOpen, renderBoard, setReplayBadge, setSlipFills, showPlan, showActorCard, showCommissionForm, showResult, showResultPreview } from './ui/panels';
 import { ACTIVE_FPS, applyFps, framesPerSecond, type Loop } from './game/pacer';
 import { closeRunning, hasFailureCard, onCapGo, refreshRunning, showFailure, showInterrupted, showPending, showRunning } from './ui/run';
 import { type ObjectId, objectReaction } from './game/objects';
@@ -51,6 +51,8 @@ import { rideLine, rideOpening, type RideStop } from './game/ride';
 import { TowerInside } from './game/TowerInside';
 import { canEnter, floorLine, insideLine, type BelfryStrings, type BelfryThing, type Floor } from './game/belfry';
 import { belfryStrip, showBelfryOffer } from './ui/belfry';
+import { lookFor } from '../shared/stars';
+import { showStars, type StarsState } from './ui/stars';
 import { hoursLine, keepsHours, shopState, type HoursShop, type HoursStrings } from '../shared/hours';
 import { buyAt, canBuy, latestBuy, readMarket, STALL_KEEPER, type MarketBuy, type StallId } from '../shared/market';
 import { showMarketOffer } from './ui/market';
@@ -146,6 +148,7 @@ const rideDebug = { start: () => {}, end: () => {}, state: (): unknown => null }
 const towerInside = new TowerInside();
 /** Its controls, set once the street is wired, for the acceptance scenarios. */
 const belfryDebug = { enter: () => {}, leave: () => {}, state: (): unknown => null };
+const starsDebug: { look: () => void; state: (() => StarsState) | null } = { look: () => {}, state: null };
 /** The fishing card's state while one is open, and the rolls it is to use next, for the acceptance scenarios (J31). */
 const fishingDebug: { state: (() => FishingState) | null; rolls: number[] } = { state: null, rolls: [] };
 /** The festivals' small things (plan-2.0.md J25): the rolls for the next race, for the scenarios; the riddles solved tonight. */
@@ -2098,14 +2101,25 @@ async function openShop() {
       }
       towerStrip.say(insideLine(id, towerAt, turn, belfryWords()));
     };
+    towerInside.onScope = () => void lookUp();
     street.input.enabled = false;
     towerStrip.show();
     game.scene.run('belfry', { stage: towerAt, period: scene.period, calm: scene.reducedMotion, now: () => towerClock.now() });
     game.scene.bringToTop('belfry');
     document.body.classList.add('in-tower');
   };
+  /** The telescope on the bell floor (plan-2.0.md J46): the season's sky on a clear night, else a word on why not. */
+  const lookUp = async () => {
+    const out = scene.outside();
+    const why = lookFor(scene.period, out.sky);
+    if (why) return towerStrip.say(strings.ui.stars[why]);
+    const found = (await window.lamplight.shopState()).town?.stars?.map((c) => c.id) ?? [];
+    starsDebug.state = showStars({ season: out.season, calm: scene.reducedMotion }, { found, keep: (id) => window.lamplight.spotStars(id) }).state;
+  };
+  starsDebug.look = () => void lookUp();
   const leaveTower = () => {
     if (!inTower) return;
+    if (document.querySelector('.stars-card')) closePanel();
     inTower = false;
     game.scene.stop('belfry');
     street.input.enabled = true;
@@ -2119,7 +2133,7 @@ async function openShop() {
   };
   Object.assign(belfryDebug, { enter: enterTower, leave: leaveTower, state: () => (inTower && towerInside.sys.settings.status === Phaser.Scenes.RUNNING ? { ...towerInside.state(), line: towerStrip.text } : null) });
   window.addEventListener('keydown', (e) => {
-    if (!inTower) return;
+    if (!inTower || document.querySelector('.stars-card')) return;
     const keys: Record<string, () => void> = { ArrowUp: () => towerInside.step(1), ArrowDown: () => towerInside.step(-1), Escape: leaveTower };
     if (!keys[e.key]) return;
     e.preventDefault();
@@ -2366,7 +2380,7 @@ window.lamplight.envStatus().then(({ hasApiKey, hasClaude, debug }) => {
       /** The book club (J39): the evening's beat, who comes, the book, and who sits at the table as drawn. */
       club: () => ({ beat: clubTonight(), readers: clubReaders(localDay(towerClock.now())), book: clubGuideBook(), table: rooms.get('bookshop')?.scene.club?.state() ?? null, you: club.you, seated: rooms.get('bookshop')?.scene.club?.youSeated() ?? false }),
     };
-    Object.assign(window, { lamplightDebug: { get scene() { return scene; }, street, tower, year, flowers, books, bouquet: { open: openBouquet, state: () => ({ held: bouquetHeld.b ?? null, table: home.bouquet?.state() ?? null }) }, gift: { state: () => ({ list: giftsHeld.list, walk: street.delivering, counters: Object.fromEntries(RECIPIENTS.map((to) => [to, rooms.get(GIFT_ROOM[to])?.scene.bouquet?.state() ?? null])) }) }, oldmap: { state: () => ({ ...oldMap, wall: rooms.get('bookshop')?.scene.oldMap?.shown ?? null }), open: openOldMap }, ride: { start: () => rideDebug.start(), end: () => rideDebug.end(), jump: (p: number) => ride.jump(p), state: () => rideDebug.state() }, sounds: () => heard(), album: { take: () => albumDebug.take(), taken: () => photos }, shows: { waiting: () => showWaiting, step: (s: TowerStage) => { towerPinned = false; setTower(s); towerPinned = true; }, played: () => shows, seen: () => street.showSeen, caption: () => showCaption() }, market: { on: () => street.marketOn, touch: (stall: StallId) => street.touchStall(stall), list: () => market.list, home: () => ({ shown: home.keepsake?.shown ?? null, text: home.keepsake?.text ?? null }) }, hours: { signs: () => street.signsShown, touch: (shop: HoursShop) => street.touchSign(shop), walker: () => street.strolling, moment: () => momentNow().hours ?? null }, belfry: { enter: () => belfryDebug.enter(), leave: () => belfryDebug.leave(), step: (way: 1 | -1) => towerInside.step(way), touch: (id: BelfryThing) => towerInside.onThing(id), state: () => belfryDebug.state() }, festival: { seen: () => street.festival?.seen() ?? null, roll: (...r: number[]) => { festivalDebug.rolls.push(...r); }, touch: (id: RiversideId) => street.onThing(id, 0) }, fishing: { state: () => (document.querySelector('.fishing-card') ? fishingDebug.state?.() ?? null : null), roll: (...r: number[]) => { fishingDebug.rolls.push(...r); } }, ducks: { state: () => ({ bag: crusts.bag, today: crusts.today, chip: crustBag.hidden ? null : crustBag.textContent, river: street.river?.seen() ?? null }) }, get stage() { return stage; }, rooms, ui, view, replay: startReplay, pretendRunning, welcome, chatter, get shopDays() { return shopDays; }, get memories() { return memories; }, lines: () => ruleBook(scene.room).lines } });
+    Object.assign(window, { lamplightDebug: { get scene() { return scene; }, street, tower, year, flowers, books, bouquet: { open: openBouquet, state: () => ({ held: bouquetHeld.b ?? null, table: home.bouquet?.state() ?? null }) }, gift: { state: () => ({ list: giftsHeld.list, walk: street.delivering, counters: Object.fromEntries(RECIPIENTS.map((to) => [to, rooms.get(GIFT_ROOM[to])?.scene.bouquet?.state() ?? null])) }) }, oldmap: { state: () => ({ ...oldMap, wall: rooms.get('bookshop')?.scene.oldMap?.shown ?? null }), open: openOldMap }, ride: { start: () => rideDebug.start(), end: () => rideDebug.end(), jump: (p: number) => ride.jump(p), state: () => rideDebug.state() }, sounds: () => heard(), album: { take: () => albumDebug.take(), taken: () => photos }, shows: { waiting: () => showWaiting, step: (s: TowerStage) => { towerPinned = false; setTower(s); towerPinned = true; }, played: () => shows, seen: () => street.showSeen, caption: () => showCaption() }, market: { on: () => street.marketOn, touch: (stall: StallId) => street.touchStall(stall), list: () => market.list, home: () => ({ shown: home.keepsake?.shown ?? null, text: home.keepsake?.text ?? null }) }, hours: { signs: () => street.signsShown, touch: (shop: HoursShop) => street.touchSign(shop), walker: () => street.strolling, moment: () => momentNow().hours ?? null }, belfry: { enter: () => belfryDebug.enter(), leave: () => belfryDebug.leave(), step: (way: 1 | -1) => towerInside.step(way), touch: (id: BelfryThing) => towerInside.onThing(id), state: () => belfryDebug.state() }, stars: { look: () => starsDebug.look(), state: () => (document.querySelector('.stars-card') ? starsDebug.state?.() ?? null : null) }, festival: { seen: () => street.festival?.seen() ?? null, roll: (...r: number[]) => { festivalDebug.rolls.push(...r); }, touch: (id: RiversideId) => street.onThing(id, 0) }, fishing: { state: () => (document.querySelector('.fishing-card') ? fishingDebug.state?.() ?? null : null), roll: (...r: number[]) => { fishingDebug.rolls.push(...r); } }, ducks: { state: () => ({ bag: crusts.bag, today: crusts.today, chip: crustBag.hidden ? null : crustBag.textContent, river: street.river?.seen() ?? null }) }, get stage() { return stage; }, rooms, ui, view, replay: startReplay, pretendRunning, welcome, chatter, get shopDays() { return shopDays; }, get memories() { return memories; }, lines: () => ruleBook(scene.room).lines } });
   }
   const env = $('env');
   env.textContent = [

@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import belfryUrl from '../../../assets/sprites/belfry.png';
 import belfryData from '../../../assets/sprites/belfry.json';
 import { handAngles, type TowerStage } from '../../shared/tower';
-import { BELL_SWING_MS, bellHung, type BelfryThing, climb, type Floor, floorScroll, gearFrame, INSIDE_H, insideAt, lightsOn, pendulumAngle, viewFloor, works } from './belfry';
+import { BELL_SWING_MS, bellHung, type BelfryThing, climb, type Floor, floorScroll, gearFrame, INSIDE_H, insideAt, lightsOn, pendulumAngle, scopeAt, viewFloor, works } from './belfry';
 import type { Period } from './daytime';
 import { CANVAS } from './layout';
 import { RIDE_SKY } from './ride';
@@ -36,6 +36,8 @@ export type TowerInsideStart = { stage: TowerStage; period: Period; calm: boolea
 export class TowerInside extends Phaser.Scene {
   onThing: (id: BelfryThing) => void = () => {};
   onFloor: (floor: Floor) => void = () => {};
+  /** The telescope clicked, once the tower is lit (plan-2.0.md J46). */
+  onScope: () => void = () => {};
   floor: Floor = 'ground';
   private start!: TowerInsideStart;
   private gears: { img: Phaser.GameObjects.Image; id: string; dir: 1 | -1 }[] = [];
@@ -88,11 +90,12 @@ export class TowerInside extends Phaser.Scene {
     this.cameras.main.setBounds(0, 0, CANVAS.width, INSIDE_H);
     this.cameras.main.scrollY = floorScroll('ground');
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
+      if (scopeAt(p.worldX, p.worldY, this.start.stage)) return this.onScope();
       const id = insideAt(p.worldX, p.worldY);
       if (id) this.onThing(id);
     });
     this.input.on('pointermove', (p: Phaser.Input.Pointer) => {
-      this.input.setDefaultCursor(insideAt(p.worldX, p.worldY) ? 'pointer' : 'default');
+      this.input.setDefaultCursor(scopeAt(p.worldX, p.worldY, this.start.stage) || insideAt(p.worldX, p.worldY) ? 'pointer' : 'default');
     });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.input.setDefaultCursor('default'));
     this.onFloor('ground');
