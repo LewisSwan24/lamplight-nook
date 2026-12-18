@@ -45,7 +45,7 @@ What the repository does carry:
 
 A fresh clone therefore does not build: the renderer imports the scene pictures directly, so `npm run build`
 stops at the first missing one (`assets/sprites/cafe.png`). `npm run typecheck` still passes, and so do most tests;
-the ones that read the missing pictures fail. To build the app. The steps are below.
+the ones that read the missing pictures fail. The steps to build the app are below.
 
 <details>
 <summary><b>Build it with the art packs</b></summary>
