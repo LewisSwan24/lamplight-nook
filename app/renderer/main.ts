@@ -1987,10 +1987,11 @@ async function openShop() {
   // goes round their lines, and starts again once the day has changed, so a festival or the rain is told first.
   const thingTurns = new Map<RiversideId, { day: string; turn: number }>();
   street.onThing = (id, x) => {
+    // New Year's night: a round of fireworks from the dock (plan-2.0.md J45). Before the crusts: they only run at night,
+    // when no duck comes for a handful anyway.
+    if ((id === 'dock' || id === 'river') && street.fireworks?.on) return setOffFireworks();
     // With crusts from the bakery today, a click on the water scatters a handful there (plan-2.0.md J35).
     if (id === 'river' && givenToday(crusts.bag, crusts.today)) return scatterCrusts(x, say);
-    // New Year's night: a round of fireworks from the dock (plan-2.0.md J45).
-    if ((id === 'dock' || id === 'river') && street.fireworks?.on) return setOffFireworks();
     // On a snowy day the wildflowers by the bench are where a snowman goes up (plan-2.0.md J43).
     if (id === 'wildflowers' && snowmanSpot(x) && snowmanClick()) return;
     const day = { ...scene.outside(), period: scene.period, tower: towerAt, angler: !!street.river?.anglerHere };

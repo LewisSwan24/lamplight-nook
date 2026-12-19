@@ -9357,8 +9357,15 @@ const SCENARIOS = {
       }
       return seen();
     };
+    const crustsLeft = () => page.evaluate(() => window.lamplightDebug.ducks.state().bag?.left ?? null);
     try {
       await sleep(2500);
+      // Crusts from the bakery by day first (J35): at night a click on the water still sets off a round, since no duck
+      // comes after dark, and the bag stays full.
+      await turn('new_year', 'day');
+      await page.evaluate(() => window.lamplightDebug.street.onFront('bakery', true));
+      for (const end = Date.now() + 15_000; Date.now() < end && (await crustsLeft()) === null; await sleep(300));
+      check((await crustsLeft()) === 5, `no crusts from the bakery: ${await crustsLeft()}`);
       await turn('new_year', 'night');
       await page.locator(`.toolbar button.tool-btn[aria-label="${L.ui.toolbar.street}"]`).click();
       await sleep(800);
@@ -9387,9 +9394,10 @@ const SCENARIOS = {
       await sleep(1500);
       await shop.shot(join(out, 'fireworks-bursts.png'));
       const booms = (await heard()).booms;
-      // A click on the water sets off another, with the next line.
+      // A click on the water sets off another, with the next line, crusts in hand or not.
       await touch('river');
       check(F.set.includes(await note()), `the river's line: ${await note()}`);
+      check((await crustsLeft()) === 5, `a handful went on the water at night: ${await crustsLeft()} left`);
       await sleep(2000);
       check((await heard()).booms > booms, 'the round from the river was not heard');
 
