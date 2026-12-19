@@ -17,7 +17,7 @@ import type { ShopDays } from './types';
  * day it came. What has not come yet is still there, as a blank. Pure: the parts and their entries, from the shop's
  * days and the postcards received; the book (ui/chronicle.ts) gives them their words.
  */
-export const CHRONICLE_PARTS = ['year', 'stories', 'staff', 'grown', 'holidays', 'postcards', 'fish', 'pressed', 'club', 'album', 'review', 'stars'] as const;
+export const CHRONICLE_PARTS = ['year', 'stories', 'staff', 'grown', 'holidays', 'postcards', 'fish', 'pressed', 'club', 'stars', 'album', 'review'] as const;
 export type ChroniclePart = (typeof CHRONICLE_PARTS)[number];
 
 /** One thing in the record: whose chapter and which, or what it is; the day it came, or null for a blank. */

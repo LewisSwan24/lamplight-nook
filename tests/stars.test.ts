@@ -134,8 +134,8 @@ describe('the record', () => {
     expect(store.shopState(now).town?.stars).toEqual([{ id: 'cassiopeia', date: DAY }]);
   });
 
-  it('has a page in the town\'s record after the year\'s review: each constellation found with its night, the rest blank', () => {
-    expect(CHRONICLE_PARTS.slice(-2)).toEqual(['review', 'stars']);
+  it('has a page in the town\'s record before the album, the year\'s review still last: each constellation found with its night, the rest blank', () => {
+    expect(CHRONICLE_PARTS.slice(-3)).toEqual(['stars', 'album', 'review']);
     const shop = { done: 1, grown: [], told: [], town: { ...emptyTown(), stars: [{ id: 'leo', date: DAY }] } } as unknown as ShopDays;
     const page = chronicle({ shop, postcards: [] }).find((p) => p.id === 'stars')!;
     expect(page.entries.map((e) => e.id)).toEqual([...CONSTELLATION_IDS]);
