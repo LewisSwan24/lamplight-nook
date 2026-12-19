@@ -2,6 +2,10 @@
 
 ## Unreleased (2.0)
 
+- **Stargazing from the belfry.** Once the clock tower is lit, a brass telescope stands on the bell floor under a hatch
+  in the roof. On a clear night it shows the season's sky: click the stars of a constellation and they join up, and it
+  is named with a line about it. Six to find over the year, two up each season, from the Big Dipper to Orion. Each one
+  found goes into a new page of the town's record. By day, or under rain, snow or fog, there is nothing to see.
 - **A kite from the bridge.** On a spring day with a dry sky, click the bridge on the river street and pick a swallow,
   a carp or a butterfly. The kite rises over the river on a string from a reel on the rail, sways in the wind and gets
   tugged by the odd gust. A strip at the bottom lets it out higher, winds it lower or takes it in, and clicking the kite

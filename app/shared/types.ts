@@ -268,6 +268,8 @@ export interface LamplightApi {
   arrangeBouquet(flowers: string[], vase: string): Promise<boolean>;
   placeMapPiece(piece: number): Promise<boolean>;
   catchFish(fish: string): Promise<'first' | 'more' | null>;
+  /** A constellation found through the belfry's telescope (plan-2.0.md J46): true the first time. */
+  spotStars(id: string): Promise<boolean>;
   /** The wilted bunch at home pressed (plan-2.0.md J40): the kinds pressed, or null. */
   pressBouquet(): Promise<string[] | null>;
   /** Fern presses a wilting stem from her stand for you (J40): its kind, or null if not today. */
@@ -660,6 +662,7 @@ export const IPC = {
   arrangeBouquet: 'shop:arrange-bouquet',
   placeMapPiece: 'shop:place-map-piece',
   catchFish: 'shop:catch-fish',
+  spotStars: 'shop:spot-stars',
   pressBouquet: 'shop:press-bouquet',
   fernPress: 'shop:fern-press',
   sitClub: 'shop:sit-club',

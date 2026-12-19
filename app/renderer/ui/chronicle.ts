@@ -85,10 +85,12 @@ function pageOf(part: ChroniclePart, entries: ChronicleEntry[]): HTMLElement {
   } else {
     const fish = strings.ui.fishing.fish as Record<string, { name: string }>;
     const flowers = strings.ui.flowers.names as Record<string, string>;
+    const stars = strings.ui.stars.names as Record<string, string>;
     const name = (e: ChronicleEntry) => part === 'holidays'
       ? C.holidays[e.id as Holiday]
       : part === 'fish' ? fish[e.id].name
       : part === 'pressed' ? flowers[e.id]
+      : part === 'stars' ? stars[e.id]
       : e.id.startsWith('street-') ? C.street[e.id.slice(7) as keyof typeof C.street] : strings.growth[e.id as keyof typeof strings.growth];
     // A fish caught says how many since the first (plan-2.0.md J31); a flower pressed shows its slip and how often (J40).
     const dated = entries.filter((e) => e.date !== null).map((e) =>
