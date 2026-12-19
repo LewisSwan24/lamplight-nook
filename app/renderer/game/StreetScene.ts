@@ -30,6 +30,9 @@ import { preloadTownStories, TownStories } from './TownStories';
 import { preloadRiverLife, RiverView } from './RiverView';
 import { FestivalView } from './FestivalView';
 import { FireworksView } from './FireworksView';
+import { KiteView } from './KiteView';
+import { preloadSnowman, SnowmanView } from './SnowmanView';
+import { localDay } from '../../shared/localday';
 import type { Boat, RacePlan } from './festivals';
 import { preloadTower, TowerView } from './TowerView';
 import { strollAt, type Stroll } from './strolls';
@@ -96,6 +99,10 @@ export class StreetScene extends Phaser.Scene {
   onFront: (id: ShopId, open: boolean) => void = () => {};
   /** One of the river street's things was clicked (plan-2.0.md J15). */
   onThing: (id: RiversideId, x: number) => void = () => {};
+  /** The kite up over the river was clicked (plan-2.0.md J44). */
+  onKite: () => void = () => {};
+  /** The kite was brought down because the weather or the season turned (plan-2.0.md J44). */
+  onKiteDown: () => void = () => {};
   /** A shop's blackboard on the river street was clicked (plan-2.0.md J36). */
   onBoard: (shop: BoardShop) => void = () => {};
   /** A shop's sign by its door was clicked (plan-2.0.md J18). */
@@ -141,6 +148,10 @@ export class StreetScene extends Phaser.Scene {
   festival?: FestivalView;
   /** Fireworks over the river on New Year's night (plan-2.0.md J45). */
   fireworks?: FireworksView;
+  /** A kite from the bridge in spring (plan-2.0.md J44). */
+  kite?: KiteView;
+  /** The snowman on the bank on a snowy day (plan-2.0.md J43). */
+  snowman?: SnowmanView;
   /** The old clock tower (plan-2.0.md J6), once the scene is up, and the look the year's story has mended it to. */
   tower?: TowerView;
   private towerStage: TowerStage = 'stopped';
@@ -188,6 +199,7 @@ export class StreetScene extends Phaser.Scene {
     if (!this.textures.exists('town-decor')) preloadTownDecor(this.load);
     if (!this.textures.exists('town-story')) preloadTownStories(this.load);
     if (!this.textures.exists('river-life')) preloadRiverLife(this.load);
+    if (!this.textures.exists('snowman')) preloadSnowman(this.load);
     if (!this.textures.exists('river-boards')) this.load.spritesheet('river-boards', riverBoardsUrl, { frameWidth: BOARD.w, frameHeight: BOARD.h });
     if (!this.textures.exists('door-signs')) this.load.spritesheet('door-signs', doorSignsUrl, { frameWidth: SIGN.w, frameHeight: SIGN.h });
     if (!this.textures.exists('market')) this.load.image('market', marketUrl);
@@ -238,6 +250,9 @@ export class StreetScene extends Phaser.Scene {
     this.river = new RiverView(this, RIVER_DEPTH);
     this.festival = new FestivalView(this, { ...RIVER_DEPTH, bench: DEPTH.up + 0.1 });
     this.fireworks = new FireworksView(this, RIVER_DEPTH.glow);
+    this.kite = new KiteView(this, DEPTH.up + 0.2);
+    this.kite.onGrounded = () => this.onKiteDown();
+    this.snowman = new SnowmanView(this, DEPTH.up + 0.05);
     this.stories = new TownStories(this, { things: DEPTH.story, people: DEPTH.people });
     this.showTales();
     this.umbrella = addUmbrella(this).setDepth(DEPTH.people + 0.5);
@@ -268,6 +283,7 @@ export class StreetScene extends Phaser.Scene {
       if (stall) return this.onStall(stall);
       const sign = signHit(p.worldX, p.worldY);
       if (sign) return this.onSign(sign);
+      if (this.kite?.hit(p.worldX, p.worldY)) return this.onKite();
       if (this.touch(p.worldX, p.worldY)) return;
       const id = frontAt(p.worldX, p.worldY);
       if (id) this.onFront(id, OPEN.has(id));
@@ -445,10 +461,12 @@ export class StreetScene extends Phaser.Scene {
     this.walkNeighbour();
     this.turnSigns();
     this.setMarket();
+    this.snowman?.set(this.outside().sky, localDay(this.now()), this.calm());
     // The river street left behind rests (plan-2.0.md J10, road-to-1.4.md D8): nothing on the water moves out of sight.
     if (riverInView(this.cameras.main.scrollX)) {
       this.festival?.update(this.time.now);
       this.fireworks?.update(Date.now());
+      this.kite?.update(this.time.now);
       if (this.river) this.river.racing = !!this.festival?.racing;
       this.river?.update(this.time.now);
     }
@@ -579,6 +597,7 @@ export class StreetScene extends Phaser.Scene {
     this.river?.set(outside, period, calm);
     this.festival?.set(outside, period, calm);
     this.fireworks?.set(outside, period, calm);
+    this.kite?.set(outside, period, calm);
     this.tower?.set(this.towerStage, period);
     this.growth?.putAway(putAway(outside));
     this.falling?.destroy();
