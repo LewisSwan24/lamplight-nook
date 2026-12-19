@@ -2,6 +2,10 @@
 
 ## Unreleased (2.0)
 
+- **The shop's guestbook.** A guestbook lies open on the home shop's counter. A neighbour who drops in, or whose
+  kind of work the shop has just finished, writes a line in it that day, in their own words and their own hand; in a
+  festival's days the first line is for the festival. It opens at the latest day and pages back a day at a time, and
+  the town's record has a page of its latest lines.
 - **A kite from the bridge.** On a spring day with a dry sky, click the bridge on the river street and pick a swallow,
   a carp or a butterfly. The kite rises over the river on a string from a reel on the rail, sways in the wind and gets
   tugged by the odd gust. A strip at the bottom lets it out higher, winds it lower or takes it in, and clicking the kite
