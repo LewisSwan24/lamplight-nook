@@ -9402,6 +9402,202 @@ const SCENARIOS = {
     }
   },
 
+  async snowman(lang, out) {
+    // plan-2.0.md J43: a snowman on the river street on a snowy day. A click on the wildflowers by the bench offers to
+    // build one; each click after adds a step, a picture each, up to the scarf. It stands into the night while it
+    // snows, and is gone once the sky clears. With less motion asked for the steps still go on, without the hop.
+    const L = locale(lang);
+    const S = L.ui.snowman;
+    const town = JSON.parse(readFileSync(join(ROOT, 'assets/sprites/town.json'), 'utf8'));
+    const shop = await launch({ lang, home: freshHome({ 'settings.json': onboarded(lang) }), speed: SPEED });
+    const { page } = shop;
+    const seen = () => page.evaluate(() => window.lamplightDebug.snowman.seen());
+    const touch = async () => { await page.evaluate(() => window.lamplightDebug.snowman.touch()); await sleep(500); };
+    const note = () => page.locator('.street-note').innerText().catch(() => '');
+    const offer = page.locator('.snowman-offer');
+    const turn = async (sky, period) => {
+      await page.evaluate(([s, p]) => {
+        const scene = window.lamplightDebug.scene;
+        scene.setSeason('winter');
+        scene.setWeather(s, null, false);
+        scene.setPeriod(p, true);
+      }, [sky, period]);
+      await sleep(1200);
+    };
+    try {
+      await sleep(2500);
+      await turn('snow', 'day');
+      await page.locator(`.toolbar button.tool-btn[aria-label="${L.ui.toolbar.street}"]`).click();
+      await sleep(800);
+      await page.evaluate((sx) => { window.lamplightDebug.street.cameras.main.scrollX = sx; }, town.width + 656 - 160);
+      await sleep(600);
+
+      let v = await seen();
+      check(v.step === 0 && v.frame === null, `a snowman before any was built: ${JSON.stringify(v)}`);
+      // No thanks: nothing built. Yes: the big ball.
+      await touch();
+      await offer.waitFor({ timeout: 5000 });
+      await shop.shot(join(out, 'snowman-offer.png'));
+      await page.locator('.snowman-no').click();
+      await sleep(300);
+      check((await seen()).step === 0, 'built one after no');
+      await touch();
+      await page.locator('.snowman-yes').click();
+      await sleep(500);
+      v = await seen();
+      check(v.step === 1 && v.frame === 'snowman-1' && (await note()).includes(S.steps[0]), `the ball: ${JSON.stringify(v)} ${await note()}`);
+      await shop.shot(join(out, 'snowman-ball.png'));
+      // The head, the face and arms, the scarf: no card again, a line each.
+      for (let i = 2; i <= 4; i++) {
+        await touch();
+        v = await seen();
+        check(v.step === i && v.frame === `snowman-${i}` && (await note()).includes(S.steps[i - 1]), `step ${i}: ${JSON.stringify(v)} ${await note()}`);
+        check((await offer.count()) === 0, `the card came back at step ${i}`);
+      }
+      await shop.shot(join(out, 'snowman-done.png'));
+      await touch();
+      check((await seen()).step === 4, 'the finished snowman grew');
+      const said = await note();
+      check(S.done.plain.some((l) => said.includes(l)), `a line about the finished snowman: ${said}`);
+
+      // Night falls and it still snows: it stands under the lamp.
+      await turn('snow', 'night');
+      v = await seen();
+      check(v.step === 4 && v.frame === 'snowman-4', `gone at nightfall: ${JSON.stringify(v)}`);
+      await touch();
+      check((await note()).includes(S.done.night), `the night line: ${await note()}`);
+      await shop.shot(join(out, 'snowman-night.png'));
+
+      // The sky clears: it is gone, and the wildflowers say their own line again.
+      await turn('clear', 'day');
+      v = await seen();
+      check(v.step === 0 && v.frame === null, `still there with the sky clear: ${JSON.stringify(v)}`);
+      await touch();
+      check((await offer.count()) === 0 && (await note()).includes(L.ui.riverside.things.wildflowers.winter), `offered one with no snow: ${await note()}`);
+      // Snow again at night: none to start in the dark.
+      await turn('snow', 'night');
+      await touch();
+      check((await offer.count()) === 0 && (await seen()).step === 0, 'offered one in the dark');
+
+      // Less motion: the steps still go on, without the hop.
+      await turn('snow', 'day');
+      await page.evaluate(() => { window.lamplightDebug.scene.reducedMotion = true; });
+      await sleep(400);
+      await touch();
+      await page.locator('.snowman-yes').click();
+      v = await page.evaluate(() => window.lamplightDebug.snowman.seen());
+      check(v.step === 1 && v.scale === 1, `with less motion: ${JSON.stringify(v)}`);
+      await page.evaluate(() => { window.lamplightDebug.scene.reducedMotion = false; });
+    } finally {
+      await shop.close();
+    }
+  },
+
+  async kites(lang, out) {
+    // plan-2.0.md J44: a kite from the bridge in spring. On a spring day under a dry sky the bridge offers three kites;
+    // the one picked rises over the river on a string from the reel on the rail and sways, is reeled higher and lower,
+    // is taken in, and comes down when the rain comes. The first kite of the spring is greeted once.
+    const L = locale(lang);
+    const K = L.ui.kites;
+    const town = JSON.parse(readFileSync(join(ROOT, 'assets/sprites/town.json'), 'utf8'));
+    const shop = await launch({ lang, home: freshHome({ 'settings.json': onboarded(lang) }), speed: SPEED });
+    const { page } = shop;
+    const seen = () => page.evaluate(() => window.lamplightDebug.kite.seen());
+    const touch = async (id) => { await page.evaluate((i) => window.lamplightDebug.festival.touch(i), id); await sleep(400); };
+    const note = () => page.locator('.street-note').innerText().catch(() => '');
+    const noteHas = (t, timeout = 5000) => page.waitForFunction((x) => document.querySelector('.street-note')?.textContent?.includes(x), t, { timeout }).then(() => true, () => false);
+    const turn = async (season, sky, period) => {
+      await page.evaluate(([s, w, p]) => {
+        const scene = window.lamplightDebug.scene;
+        scene.setSeason(s);
+        scene.setWeather(w, null, false);
+        scene.setPeriod(p, true);
+      }, [season, sky, period]);
+      await sleep(1200);
+    };
+    try {
+      await sleep(2500);
+      await turn('spring', 'clear', 'day');
+      await page.locator(`.toolbar button.tool-btn[aria-label="${L.ui.toolbar.street}"]`).click();
+      await sleep(800);
+      await page.evaluate((sx) => { window.lamplightDebug.street.cameras.main.scrollX = sx; }, town.width);
+      await sleep(600);
+
+      // The bridge offers three kites; the carp goes up from the reel on the rail to the middle height.
+      await touch('bridge');
+      await page.locator('.kite-offer').waitFor({ timeout: 5000 });
+      check((await page.locator('.kite-pick').count()) === 3, 'not three kites to pick');
+      await shop.shot(join(out, 'kites-offer.png'));
+      await page.locator('.kite-pick[data-kite="carp"]').click();
+      check(await noteHas(K.flying.replace('{kite}', K.names.carp)), `the kite going up: ${await note()}`);
+      check(await page.locator('.kite-strip').isVisible(), 'no strip to reel the kite');
+      check(await noteHas(K.first), `the first kite of spring was not greeted: ${await note()}`);
+      let v = await seen();
+      check(v.kite === 'carp' && v.level === 1 && v.string && v.reel && v.at && Math.abs(v.at.y - 46) <= 10, `the kite up: ${JSON.stringify(v)}`);
+      const told = await page.evaluate(() => window.lamplightDebug.kite.told());
+      check(told.length === 1 && /^kite-\d{4}$/.test(told[0]), `the first kite not remembered: ${told}`);
+      const xs = [];
+      for (let i = 0; i < 8; i += 1) { xs.push((await seen()).at.x); await sleep(250); }
+      check(new Set(xs).size > 1, `the kite does not sway: ${xs}`);
+      await shop.shot(join(out, 'kites-up.png'));
+
+      // Reeled higher, as high as the string goes, then down to the lowest and no further.
+      await page.locator('.kite-up').click();
+      check(await noteHas(K.higher), `higher: ${await note()}`);
+      await sleep(2000);
+      v = await seen();
+      check(v.level === 2 && v.at.y < 38, `the kite higher: ${JSON.stringify(v)}`);
+      await page.locator('.kite-up').click();
+      check(await noteHas(K.top), `the top: ${await note()}`);
+      await shop.shot(join(out, 'kites-high.png'));
+      await page.locator('.kite-down').click();
+      await page.locator('.kite-down').click();
+      check(await noteHas(K.lower), `lower: ${await note()}`);
+      await page.locator('.kite-down').click();
+      check(await noteHas(K.bottom), `the bottom: ${await note()}`);
+      await sleep(2000);
+      v = await seen();
+      check(v.level === 0 && v.at.y > 54, `the kite low: ${JSON.stringify(v)}`);
+      // A click on the kite lets it up a height; the bridge offers no second kite.
+      await page.evaluate(() => window.lamplightDebug.kite.click());
+      check((await seen()).level === 1, 'a click on the kite did not let it up');
+      await touch('bridge');
+      check(await noteHas(K.again) && (await page.locator('.kite-offer').count()) === 0, 'offered a second kite');
+
+      // Taken in: it comes down to the reel and the strip goes.
+      await page.locator('.kite-in').click();
+      check(await noteHas(K.taken) && !(await page.locator('.kite-strip').isVisible()), 'not taken in');
+      await sleep(3800);
+      v = await seen();
+      check(v.at === null && !v.string && !v.reel && v.kite === null, `the kite is still out: ${JSON.stringify(v)}`);
+
+      // The butterfly goes up in the wind, no greeting this time, and comes down when the rain comes.
+      await sleep(400);
+      await turn('spring', 'wind', 'day');
+      await touch('bridge');
+      await page.locator('.kite-offer').waitFor({ timeout: 5000 });
+      await page.locator('.kite-pick[data-kite="butterfly"]').click();
+      await sleep(3500);
+      check(!(await note()).includes(K.first), 'greeted the first kite twice');
+      v = await seen();
+      check(v.kite === 'butterfly' && v.at, `the butterfly: ${JSON.stringify(v)}`);
+      await shop.shot(join(out, 'kites-wind.png'));
+      await turn('spring', 'rain', 'day');
+      check(await noteHas(K.grounded) && !(await page.locator('.kite-strip').isVisible()), `the rain did not bring it down: ${await note()}`);
+      await sleep(3500);
+      check((await seen()).at === null, 'the kite stayed up in the rain');
+      await touch('bridge');
+      check((await page.locator('.kite-offer').count()) === 0, 'a kite offered in the rain');
+
+      // Summer: no kites from the bridge.
+      await turn('summer', 'clear', 'day');
+      await touch('bridge');
+      check((await page.locator('.kite-offer').count()) === 0, 'a kite offered in summer');
+    } finally {
+      await shop.close();
+    }
+  },
+
   async review(lang, out) {
     // plan-2.0.md J24: the year in review. The year's story told, the record's last page sums the year up: how many,
     // who was on the most, the longest, a bar and the month's first picture; saved as one web page to keep.

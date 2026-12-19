@@ -6,6 +6,11 @@
   kind of work the shop has just finished, writes a line in it that day, in their own words and their own hand; in a
   festival's days the first line is for the festival. It opens at the latest day and pages back a day at a time, and
   the town's record has a page of its latest lines.
+- **A kite from the bridge.** On a spring day with a dry sky, click the bridge on the river street and pick a swallow,
+  a carp or a butterfly. The kite rises over the river on a string from a reel on the rail, sways in the wind and gets
+  tugged by the odd gust. A strip at the bottom lets it out higher, winds it lower or takes it in, and clicking the kite
+  lets it up too. Rain, fog, nightfall or the end of spring bring it down. Lele runs over for the first kite each spring.
+  With less motion it simply hangs at its height.
 - **The river street.** The first street no longer stops at the post office: past it, a bridge goes over the canal to a
   street along the river, with the river where the road would be. On it stand the flower shop and the bookshop,
   and between them the old clock tower, stopped long ago, its roof half fallen in and its door boarded up. A stretch of
@@ -163,6 +168,10 @@
   mechanic's sugar paintings, Uncle Page's old books and Fern's flowers, each keeper behind their own counter. Click a
   stall for a word about the festival. Once a festival you can take one thing home, and the last one stands on the
   bookcase in the cafe with a label saying where it came from.
+- On a snowy day you can build a snowman on the river street. Click the wildflowers by the bench by daylight and say
+  yes: a big snowball first, then with each click a head, coal eyes, a carrot nose and twig arms, and last your red
+  scarf. Once it is done it gets a word when clicked, and stays into the night while the snow lasts. When the snow
+  stops or the day is over, it is gone.
 - Three festivals have something to do on the river street. On the lantern festival evening the lamps carry riddle
   lanterns: click one to guess, three answers to a riddle. On the dragon boat festival, by day, click the bridge, guess
   which of three boats will win, and watch the race down the river. At mid-autumn the moon comes up beyond the bridge

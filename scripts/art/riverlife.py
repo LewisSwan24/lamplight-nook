@@ -19,6 +19,8 @@
   leaf-0, -1       autumn's fallen leaves afloat, an orange one and a red-brown one
   pad-0, -1        summer's lotus leaves lying on the water, the second with a pink flower standing up
   skater-0, -1     someone skating on winter's ice in a blue coat and red scarf, pushing off one foot then the other
+  kite-swallow     spring's kites from the bridge (plan-2.0.md J44): a black and white swallow, kite-carp an orange carp,
+                   kite-butterfly a pink butterfly, and kite-reel the wooden reel on the bridge rail the string runs to
 
 Writes assets/sprites/river-life.png (the pieces packed into one sheet) and river-life.json (where each is on it),
 read by app/renderer/game/RiverView.ts; where they go on the water is app/renderer/game/riverlife.ts.
@@ -95,6 +97,58 @@ SKATER = [
     SKATER_TOP + ['...NN....', '...N.N...', '...N..N..', '..ii..ii.'],
 ]
 
+
+# Spring's kites from the bridge (plan-2.0.md J44): a swallow, a carp and a butterfly, and the reel on the rail.
+KITE_SWALLOW = [
+    '.......k.......',
+    '......kwk......',
+    'kk...kwrwk...kk',
+    'kwkk.kwwwk.kkwk',
+    '.kwwkkkwkkkwwk.',
+    '..kwwwwwwwwwk..',
+    '...kkwwrwwkk...',
+    '.....kwwwk.....',
+    '.....kwkwk.....',
+    '....kwk.kwk....',
+    '....kk...kk....',
+]
+KITE_CARP = [
+    '....k....',
+    '...kLk...',
+    '..kLLLk..',
+    '.kwkLkwk.',
+    '.kLLLLLk.',
+    'kLLoLoLLk',
+    'kLoLoLoLk',
+    'kLLoLoLLk',
+    '.kLLLLLk.',
+    '..kLLLk..',
+    '...kLk...',
+    '..kLkLk..',
+    '.kLk.kLk.',
+    '.kk...kk.',
+]
+KITE_BUTTERFLY = [
+    '.....k...k.....',
+    '......k.k......',
+    '.kkkk..k..kkkk.',
+    'kpPPpk.k.kpPPpk',
+    'kPpyPpkkkpPyPpk',
+    'kpPPPpkkkpPPPpk',
+    '.kpppkkkkkpppk.',
+    '..kPpkkkkkpPk..',
+    '.kPPpk.k.kpPPk.',
+    '.kpppk.k.kpppk.',
+    '..kkk.....kkk..',
+]
+KITE_REEL = [
+    '.kkkkk.',
+    'kbBBBbk',
+    '.kmmmk.',
+    '.kmmmk.',
+    'kbBBBbk',
+    '.kkkkk.',
+]
 
 def rows(art):
     assert len({len(r) for r in art}) == 1, art
@@ -280,6 +334,8 @@ def main():
         ('crumbs-0', crumbs(7)), ('crumbs-1', crumbs(4)), ('crumbs-2', crumbs(2)),
         *((f'petal-{i}', rows(p)) for i, p in enumerate(PETALS)), *((f'leaf-{i}', rows(p)) for i, p in enumerate(LEAVES)),
         ('pad-0', rows(PAD)), ('pad-1', rows(PAD_FLOWER)), ('skater-0', rows(SKATER[0])), ('skater-1', rows(SKATER[1])),
+        ('kite-swallow', rows(KITE_SWALLOW)), ('kite-carp', rows(KITE_CARP)), ('kite-butterfly', rows(KITE_BUTTERFLY)),
+        ('kite-reel', rows(KITE_REEL)),
     ]
     row_h = max(p.height for _, p in pieces)
     width = max(RIVER_W, sum(p.width + 1 for _, p in pieces))
