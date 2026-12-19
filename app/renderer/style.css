@@ -313,7 +313,7 @@ body.in-tower .toolbar, body.in-tower .street-note, body.in-tower .crust-bag { v
 .fishing-about { font-size: 13px; opacity: 0.8; margin: 0 0 8px; min-height: 1em; }
 .fishing-buttons { display: flex; gap: 8px; }
 /* Through the belfry's telescope (plan-2.0.md J46): the night sky twice its size, the names under each figure found. */
-.stars-card { --card-w: 680px; display: flex; flex-direction: column; }
+.stars-card { --card-w: var(--card-reading); display: flex; flex-direction: column; }
 .stars-view { position: relative; margin: 6px 0; border-radius: 4px; overflow: hidden; }
 .stars-sky { display: block; width: 100%; aspect-ratio: 16 / 9; image-rendering: pixelated; cursor: crosshair; }
 .stars-labels { position: absolute; inset: 0; pointer-events: none; }
