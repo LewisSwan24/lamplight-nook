@@ -9326,6 +9326,114 @@ const SCENARIOS = {
     }
   },
 
+  async fireworks(lang, out) {
+    // plan-2.0.md J45: fireworks over the river on New Year's night. The town's shells go up now and then, whistling up
+    // and booming, louder on the river street; a click on the dock or the river sets off a round of your own; with less
+    // motion asked for nothing flies, the water only glows; none of it on an ordinary night or before dark.
+    const L = locale(lang);
+    const F = L.ui.fireworks;
+    const town = JSON.parse(readFileSync(join(ROOT, 'assets/sprites/town.json'), 'utf8'));
+    const shop = await launch({ lang, home: freshHome({ 'settings.json': onboarded(lang) }), speed: SPEED });
+    const { page } = shop;
+    const seen = () => page.evaluate(() => window.lamplightDebug.fireworks.seen());
+    const heard = () => page.evaluate(() => window.lamplightDebug.fireworks.heard());
+    const touch = async (id) => { await page.evaluate((i) => window.lamplightDebug.fireworks.touch(i), id); await sleep(300); };
+    const note = () => page.locator('.street-note').innerText().catch(() => '');
+    const look = (x) => page.evaluate((sx) => { window.lamplightDebug.street.cameras.main.scrollX = sx; }, x);
+    const turn = async (holiday, period) => {
+      await page.evaluate(([h, p]) => {
+        const scene = window.lamplightDebug.scene;
+        scene.setSeason('winter');
+        scene.setWeather('clear', h, false);
+        scene.setPeriod(p, true);
+      }, [holiday, period]);
+      await sleep(1200);
+    };
+    const waitFor = async (test, ms) => {
+      for (let t = 0; t < ms; t += 200) {
+        const v = await seen();
+        if (test(v)) return v;
+        await sleep(200);
+      }
+      return seen();
+    };
+    const crustsLeft = () => page.evaluate(() => window.lamplightDebug.ducks.state().bag?.left ?? null);
+    try {
+      await sleep(2500);
+      // Crusts from the bakery by day first (J35): at night a click on the water still sets off a round, since no duck
+      // comes after dark, and the bag stays full.
+      await turn('new_year', 'day');
+      await page.evaluate(() => window.lamplightDebug.street.onFront('bakery', true));
+      for (const end = Date.now() + 15_000; Date.now() < end && (await crustsLeft()) === null; await sleep(300));
+      check((await crustsLeft()) === 5, `no crusts from the bakery: ${await crustsLeft()}`);
+      await turn('new_year', 'night');
+      await page.locator(`.toolbar button.tool-btn[aria-label="${L.ui.toolbar.street}"]`).click();
+      await sleep(800);
+      // The far end of the river street: the dock, and the open sky over the trees.
+      await look(town.width + 784 - 320);
+      await sleep(400);
+      const was = await heard();
+
+      // The town's own shells: one goes up in every few seconds, and is heard at full on the river street.
+      let v = await waitFor((s) => s.sparks > 0, 9000);
+      check(v.on && v.sparks > 0, `no fireworks from the town: ${JSON.stringify(v)}`);
+      const fresh = (x) => x.whistles > was.whistles && x.booms > was.booms && x.level === 1;
+      let h = await heard();
+      for (let t = 0; t < 9000 && !fresh(h); t += 300) { await sleep(300); h = await heard(); }
+      check(fresh(h), `the town's fireworks were not heard on the river street: ${JSON.stringify(was)} then ${JSON.stringify(h)}`);
+
+      // A round from the dock: four shells, the line on the note, bursts over the dock.
+      await touch('dock');
+      check(F.set.includes(await note()), `the dock's line: ${await note()}`);
+      v = await waitFor((s) => s.mine === 4 && s.sparks > 0, 3000);
+      check(v.mine === 4 && v.sparks > 0, `the round did not go up: ${JSON.stringify(v)}`);
+      await sleep(900);
+      await shop.shot(join(out, 'fireworks-round.png'));
+      v = await seen();
+      check(v.sparks >= 12 && v.glow >= 0, `the round's bursts: ${JSON.stringify(v)}`);
+      await sleep(1500);
+      await shop.shot(join(out, 'fireworks-bursts.png'));
+      const booms = (await heard()).booms;
+      // A click on the water sets off another, with the next line, crusts in hand or not.
+      await touch('river');
+      check(F.set.includes(await note()), `the river's line: ${await note()}`);
+      check((await crustsLeft()) === 5, `a handful went on the water at night: ${await crustsLeft()} left`);
+      await sleep(2000);
+      check((await heard()).booms > booms, 'the round from the river was not heard');
+
+      // Less motion asked for: nothing flies, the water only glows, and the note says so.
+      await page.evaluate(() => { window.lamplightDebug.scene.reducedMotion = true; });
+      await sleep(1200);
+      await touch('dock');
+      check((await note()) === F.calm, `the calm line: ${await note()}`);
+      await sleep(1500);
+      v = await seen();
+      check(v.calm && v.sparks === 0 && v.trail === 0 && v.glow > 0, `with less motion: ${JSON.stringify(v)}`);
+      await shop.shot(join(out, 'fireworks-calm.png'));
+      await page.evaluate(() => { window.lamplightDebug.scene.reducedMotion = false; });
+
+      // Back on the first street they are heard at half.
+      await look(0);
+      await sleep(200);
+      const before = (await heard()).booms;
+      for (let t = 0; t < 9000 && (await heard()).booms === before; t += 300) await sleep(300);
+      h = await heard();
+      check(h.booms > before && h.level === 0.5, `from the first street: ${JSON.stringify(h)}`);
+
+      // Before dark, and on an ordinary night: none, and the dock says its everyday line.
+      await look(town.width + 784 - 320);
+      for (const [holiday, period] of [['new_year', 'dusk'], [null, 'night']]) {
+        await turn(holiday, period);
+        v = await seen();
+        check(!v.on && v.sparks === 0, `${holiday} ${period}: ${JSON.stringify(v)}`);
+        await touch('dock');
+        check(!F.set.includes(await note()) && (await note()) !== F.calm, `${holiday} ${period}, the dock: ${await note()}`);
+      }
+    } finally {
+      await shop.close();
+    }
+  },
+
   async snowman(lang, out) {
     // plan-2.0.md J43: a snowman on the river street on a snowy day. A click on the wildflowers by the bench offers to
     // build one; each click after adds a step, a picture each, up to the scarf. It stands into the night while it

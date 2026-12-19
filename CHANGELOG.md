@@ -2,6 +2,11 @@
 
 ## Unreleased (2.0)
 
+- **Fireworks over the river.** On New Year's night fireworks go up over the river every few seconds: a trail rises
+  from the water and bursts over the open sky beyond the street, a round peony, a drooping gold willow or a ring, and
+  the water lights up under it for a moment. Click the dock or the river to set off a round of four yourself. Each one
+  whistles up and booms, loud on the river street and softer from the first street. With less motion asked for nothing
+  flies; the water only glows.
 - **A kite from the bridge.** On a spring day with a dry sky, click the bridge on the river street and pick a swallow,
   a carp or a butterfly. The kite rises over the river on a string from a reel on the rail, sways in the wind and gets
   tugged by the odd gust. A strip at the bottom lets it out higher, winds it lower or takes it in, and clicking the kite

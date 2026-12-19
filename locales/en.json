@@ -1538,6 +1538,14 @@
         }
       }
     },
+    "fireworks": {
+      "set": [
+        "You light a fuse on the dock, and a few fireworks go up over the river one after another.",
+        "Another round goes up, and the water lights up for a moment.",
+        "The fireworks burst over the river, and someone on the far bank claps."
+      ],
+      "calm": "You set off fireworks from the dock, and the river glows for a while."
+    },
     "festivals": {
       "riddles": {
         "title": "Lantern riddles",

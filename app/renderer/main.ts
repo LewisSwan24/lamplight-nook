@@ -47,6 +47,7 @@ import { showMooncakeOffer, showRaceOffer, showRiddle } from './ui/festivals';
 import { showSnowmanOffer } from './ui/snowman';
 import { canStart, SNOWMAN_STEPS, snowmanSpot } from './game/snowman';
 import { racePlan, riddleOrder, type Boat } from './game/festivals';
+import { FIREWORKS, fireworksOn, scheduled } from './game/fireworks';
 import { kiteStrip, kiteWords, showKiteOffer } from './ui/kites';
 import { kiteTold } from './game/kites';
 import { showFishing, type FishingState } from './ui/fishing';
@@ -155,6 +156,9 @@ const fishingDebug: { state: (() => FishingState) | null; rolls: number[] } = { 
 /** The festivals' small things (plan-2.0.md J25): the rolls for the next race, for the scenarios; the riddles solved tonight. */
 const festivalDebug: { rolls: number[] } = { rolls: [] };
 const riddleNight = { day: '', solved: new Set<number>() };
+/** The fireworks heard on New Year's night (plan-2.0.md J45), for the scenarios; which line a round says next. */
+const fireworksHeard = { whistles: 0, booms: 0, level: 0 };
+let fireworksTurn = 0;
 const game = new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'game',
@@ -1330,6 +1334,25 @@ function strikeHour() {
   }
 }
 setInterval(strikeHour, STRIKE_CHECK_MS);
+/** A firework over the river (plan-2.0.md J45): heard only out in the town, nearer on the river street. */
+function hearFirework(name: 'whistle' | 'boom') {
+  const where = hearingFrom();
+  if (!('street' in where)) return;
+  const level = chimeLevel(where);
+  sfx(name, level);
+  fireworksHeard[name === 'whistle' ? 'whistles' : 'booms']++;
+  fireworksHeard.level = level;
+}
+/** The town's shells on New Year's night, by the wall clock as FireworksView draws them: each whistles up, then booms. */
+let fireworksHeardTo = Date.now();
+setInterval(() => {
+  const now = Date.now();
+  const from = fireworksHeardTo;
+  fireworksHeardTo = now;
+  if (!fireworksOn(scene.outside().holiday, scene.period)) return;
+  scheduled(from, now).forEach(() => hearFirework('whistle'));
+  scheduled(from - FIREWORKS.riseMs, now - FIREWORKS.riseMs).forEach(() => hearFirework('boom'));
+}, 200);
 /** Once a year, whenever the shop is opened that day or is still open when the day comes. */
 let birthdayWaiting = '';
 async function noticeBirthday() {
@@ -1964,6 +1987,9 @@ async function openShop() {
   // goes round their lines, and starts again once the day has changed, so a festival or the rain is told first.
   const thingTurns = new Map<RiversideId, { day: string; turn: number }>();
   street.onThing = (id, x) => {
+    // New Year's night: a round of fireworks from the dock (plan-2.0.md J45). Before the crusts: they only run at night,
+    // when no duck comes for a handful anyway.
+    if ((id === 'dock' || id === 'river') && street.fireworks?.on) return setOffFireworks();
     // With crusts from the bakery today, a click on the water scatters a handful there (plan-2.0.md J35).
     if (id === 'river' && givenToday(crusts.bag, crusts.today)) return scatterCrusts(x, say);
     // On a snowy day the wildflowers by the bench are where a snowman goes up (plan-2.0.md J43).
@@ -1988,6 +2014,16 @@ async function openShop() {
     if (id === 'angler' && day.angler) showRideOffer(startRide, sitAndFish);
     // Once the scaffolding is up, the door is open and you can go in (plan-2.0.md J17).
     if (id === 'tower' && canEnter(towerAt)) showBelfryOffer(enterTower);
+  };
+  /** A round from the dock (J45): its shells whistle up and boom as they burst, and the note says so. */
+  const setOffFireworks = () => {
+    const F = strings.ui.fireworks;
+    const now = Date.now();
+    for (const l of street.fireworks!.setOff(now)) {
+      setTimeout(() => hearFirework('whistle'), l.at - now);
+      setTimeout(() => hearFirework('boom'), l.at - now + FIREWORKS.riseMs);
+    }
+    say(scene.reducedMotion ? F.calm : F.set[fireworksTurn++ % F.set.length]);
   };
   /**
    * The snowman (J43): in the snow by daylight the card to start one, then a step a click with its line, and once it has
@@ -2429,7 +2465,7 @@ window.lamplight.envStatus().then(({ hasApiKey, hasClaude, debug }) => {
       /** The book club (J39): the evening's beat, who comes, the book, and who sits at the table as drawn. */
       club: () => ({ beat: clubTonight(), readers: clubReaders(localDay(towerClock.now())), book: clubGuideBook(), table: rooms.get('bookshop')?.scene.club?.state() ?? null, you: club.you, seated: rooms.get('bookshop')?.scene.club?.youSeated() ?? false }),
     };
-    Object.assign(window, { lamplightDebug: { get scene() { return scene; }, street, tower, year, flowers, books, bouquet: { open: openBouquet, state: () => ({ held: bouquetHeld.b ?? null, table: home.bouquet?.state() ?? null }) }, gift: { state: () => ({ list: giftsHeld.list, walk: street.delivering, counters: Object.fromEntries(RECIPIENTS.map((to) => [to, rooms.get(GIFT_ROOM[to])?.scene.bouquet?.state() ?? null])) }) }, oldmap: { state: () => ({ ...oldMap, wall: rooms.get('bookshop')?.scene.oldMap?.shown ?? null }), open: openOldMap }, ride: { start: () => rideDebug.start(), end: () => rideDebug.end(), jump: (p: number) => ride.jump(p), state: () => rideDebug.state() }, sounds: () => heard(), album: { take: () => albumDebug.take(), taken: () => photos }, shows: { waiting: () => showWaiting, step: (s: TowerStage) => { towerPinned = false; setTower(s); towerPinned = true; }, played: () => shows, seen: () => street.showSeen, caption: () => showCaption() }, market: { on: () => street.marketOn, touch: (stall: StallId) => street.touchStall(stall), list: () => market.list, home: () => ({ shown: home.keepsake?.shown ?? null, text: home.keepsake?.text ?? null }) }, hours: { signs: () => street.signsShown, touch: (shop: HoursShop) => street.touchSign(shop), walker: () => street.strolling, moment: () => momentNow().hours ?? null }, belfry: { enter: () => belfryDebug.enter(), leave: () => belfryDebug.leave(), step: (way: 1 | -1) => towerInside.step(way), touch: (id: BelfryThing) => towerInside.onThing(id), state: () => belfryDebug.state() }, festival: { seen: () => street.festival?.seen() ?? null, roll: (...r: number[]) => { festivalDebug.rolls.push(...r); }, touch: (id: RiversideId) => street.onThing(id, 0) }, kite: { seen: () => street.kite?.seen() ?? null, click: () => street.onKite(), told: () => [...shopDays.told].filter((t) => t.startsWith('kite-')) }, snowman: { seen: () => street.snowman?.seen() ?? null, touch: () => street.touchThing('wildflowers') }, fishing: { state: () => (document.querySelector('.fishing-card') ? fishingDebug.state?.() ?? null : null), roll: (...r: number[]) => { fishingDebug.rolls.push(...r); } }, ducks: { state: () => ({ bag: crusts.bag, today: crusts.today, chip: crustBag.hidden ? null : crustBag.textContent, river: street.river?.seen() ?? null }) }, get stage() { return stage; }, rooms, ui, view, replay: startReplay, pretendRunning, welcome, chatter, get shopDays() { return shopDays; }, get memories() { return memories; }, lines: () => ruleBook(scene.room).lines } });
+    Object.assign(window, { lamplightDebug: { get scene() { return scene; }, street, tower, year, flowers, books, bouquet: { open: openBouquet, state: () => ({ held: bouquetHeld.b ?? null, table: home.bouquet?.state() ?? null }) }, gift: { state: () => ({ list: giftsHeld.list, walk: street.delivering, counters: Object.fromEntries(RECIPIENTS.map((to) => [to, rooms.get(GIFT_ROOM[to])?.scene.bouquet?.state() ?? null])) }) }, oldmap: { state: () => ({ ...oldMap, wall: rooms.get('bookshop')?.scene.oldMap?.shown ?? null }), open: openOldMap }, ride: { start: () => rideDebug.start(), end: () => rideDebug.end(), jump: (p: number) => ride.jump(p), state: () => rideDebug.state() }, sounds: () => heard(), album: { take: () => albumDebug.take(), taken: () => photos }, shows: { waiting: () => showWaiting, step: (s: TowerStage) => { towerPinned = false; setTower(s); towerPinned = true; }, played: () => shows, seen: () => street.showSeen, caption: () => showCaption() }, market: { on: () => street.marketOn, touch: (stall: StallId) => street.touchStall(stall), list: () => market.list, home: () => ({ shown: home.keepsake?.shown ?? null, text: home.keepsake?.text ?? null }) }, hours: { signs: () => street.signsShown, touch: (shop: HoursShop) => street.touchSign(shop), walker: () => street.strolling, moment: () => momentNow().hours ?? null }, belfry: { enter: () => belfryDebug.enter(), leave: () => belfryDebug.leave(), step: (way: 1 | -1) => towerInside.step(way), touch: (id: BelfryThing) => towerInside.onThing(id), state: () => belfryDebug.state() }, festival: { seen: () => street.festival?.seen() ?? null, roll: (...r: number[]) => { festivalDebug.rolls.push(...r); }, touch: (id: RiversideId) => street.onThing(id, 0) }, kite: { seen: () => street.kite?.seen() ?? null, click: () => street.onKite(), told: () => [...shopDays.told].filter((t) => t.startsWith('kite-')) }, snowman: { seen: () => street.snowman?.seen() ?? null, touch: () => street.touchThing('wildflowers') }, fireworks: { seen: () => street.fireworks?.seen() ?? null, touch: (id: RiversideId) => street.onThing(id, 0), heard: () => ({ ...fireworksHeard }) }, fishing: { state: () => (document.querySelector('.fishing-card') ? fishingDebug.state?.() ?? null : null), roll: (...r: number[]) => { fishingDebug.rolls.push(...r); } }, ducks: { state: () => ({ bag: crusts.bag, today: crusts.today, chip: crustBag.hidden ? null : crustBag.textContent, river: street.river?.seen() ?? null }) }, get stage() { return stage; }, rooms, ui, view, replay: startReplay, pretendRunning, welcome, chatter, get shopDays() { return shopDays; }, get memories() { return memories; }, lines: () => ruleBook(scene.room).lines } });
   }
   const env = $('env');
   env.textContent = [
