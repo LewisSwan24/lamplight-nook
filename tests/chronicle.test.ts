@@ -28,7 +28,7 @@ const card = (name: string): Postcard => makePostcard(name, { scene: 'cafe', fur
 
 describe('the parts of the record', () => {
   it('has nine parts, in order: the fish caught (plan-2.0.md J31), the flowers pressed (J40), the book club last (J42)', () => {
-    expect(CHRONICLE_PARTS).toEqual(['year', 'stories', 'staff', 'grown', 'holidays', 'postcards', 'fish', 'pressed', 'club', 'album', 'review']);
+    expect(CHRONICLE_PARTS).toEqual(['year', 'stories', 'staff', 'grown', 'holidays', 'postcards', 'fish', 'pressed', 'club', 'guestbook', 'album', 'review']);
     expect(chronicle(fresh()).map((p) => p.id)).toEqual([...CHRONICLE_PARTS]);
   });
 

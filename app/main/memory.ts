@@ -9,6 +9,7 @@ import { giftDue, giftFlower, kindsOf, pressable, pressInto, readPressed } from 
 import type { FlowerId } from '../shared/flowers';
 import { readNights, withNight, type ClubAnswer } from '../shared/clubnights';
 import { addPhoto, photoFile, readAlbum, type Photo } from '../shared/album';
+import { readGuestbook, sign, type GuestbookEntry } from '../shared/guestbook';
 import { yearReview, type YearReview } from '../shared/review';
 import { readGifts, RECIPIENTS, sendGift, thankGift, type Recipient } from '../shared/gift';
 import { BOOK_BUYERS, readBookSales, withBookSale, type BookBuyer } from '../shared/rivervisits';
@@ -453,6 +454,20 @@ export class MemoryStore {
     this.data.shop = shop;
     this.save();
     return album;
+  }
+
+  /**
+   * A neighbour writes their line in the guestbook on the counter (plan-2.0.md J47): in a festival's days its line
+   * first. The line written, or null, and nothing written, if they have written today or are not a neighbour.
+   */
+  signGuestbook(who: string, now = new Date()): GuestbookEntry | null {
+    const shop = this.shop();
+    const book = shop.town ? sign(readGuestbook(shop.town.guestbook), who as GuestId, localDay(now), holidayOn(now)) : null;
+    if (!book || !shop.town) return null;
+    shop.town.guestbook = book;
+    this.data.shop = shop;
+    this.save();
+    return book.at(-1)!;
   }
 
   /** The year's review (plan-2.0.md J24): null until the year's story is told. */

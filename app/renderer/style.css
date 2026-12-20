@@ -223,6 +223,18 @@ body.debug #debug { display: block; }
 .chronicle-slot { width: 22px; height: 22px; margin: 0; box-sizing: border-box; border: 1.5px dashed currentColor; border-radius: 4px; }
 .chronicle-turn { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
 .chronicle-page { font-size: 12px; opacity: 0.7; }
+/* The guestbook on the counter (plan-2.0.md J47): a day to a page, each line in the hand of whoever wrote it. */
+.guestbook-card { --card-w: var(--card-reading); display: flex; flex-direction: column; }
+.guestbook-day { font-size: 13px; opacity: 0.75; margin: 2px 0 8px; font-weight: normal; }
+.guestbook-entry { margin: 0 0 10px; padding-bottom: 6px; border-bottom: 1px dashed rgba(138, 106, 74, 0.35); }
+.guestbook-line { font-family: var(--hand); font-size: 19px; line-height: 1.35; margin: 0; }
+.guestbook-entry[data-holiday] .guestbook-line { color: #8a2c28; }
+.guestbook-who { display: block; text-align: right; font-size: 12px; opacity: 0.7; }
+.guestbook-empty { font-size: 13px; opacity: 0.8; }
+.guestbook-turn { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+.guestbook-page { font-size: 12px; opacity: 0.7; }
+.chronicle-guestbook { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.chronicle-guestbook .guestbook-entry { flex: 1; margin-bottom: 6px; }
 /* The town map (plan-2.0.md J16): two streets of shop tiles, the bridge between them, the dock under the river street. */
 .map-hint { font-size: 13px; opacity: 0.8; margin: 4px 0 8px; }
 .map-street { margin: 6px 0; }

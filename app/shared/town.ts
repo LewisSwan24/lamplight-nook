@@ -1,6 +1,7 @@
 import type { Crusts } from './ducks';
 import type { OrderRecord } from './orders';
 import type { Photo } from './album';
+import type { GuestbookEntry } from './guestbook';
 import type { MarketBuy } from './market';
 import type { Loan } from './books';
 import type { Bouquet } from './bouquet';
@@ -86,6 +87,8 @@ export type TownDays = {
   market?: MarketBuy[];
   /** The pictures of the street in the town's record, each in its file beside the save (plan-2.0.md J23, shared/album.ts). */
   album?: Photo[];
+  /** The lines neighbours wrote in the guestbook on the home shop's counter, oldest first (plan-2.0.md J47, shared/guestbook.ts). */
+  guestbook?: GuestbookEntry[];
 };
 
 export const emptyTown = (): TownDays => ({ shops: {}, street: [], stories: {} });

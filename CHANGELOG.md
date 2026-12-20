@@ -2,6 +2,10 @@
 
 ## Unreleased (2.0)
 
+- **The shop's guestbook.** A guestbook lies open on the home shop's counter. A neighbour who drops in, or whose
+  kind of work the shop has just finished, writes a line in it that day, in their own words and their own hand; in a
+  festival's days the first line is for the festival. It opens at the latest day and pages back a day at a time, and
+  the town's record has a page of its latest lines.
 - **Fireworks over the river.** On New Year's night fireworks go up over the river every few seconds: a trail rises
   from the water and bursts over the open sky beyond the street, a round peony, a drooping gold willow or a ring, and
   the water lights up under it for a moment. Click the dock or the river to set off a round of four yourself. Each one
