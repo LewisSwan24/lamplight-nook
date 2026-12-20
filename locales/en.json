@@ -1709,7 +1709,8 @@
         "club": "Book club",
         "guestbook": "Guestbook",
         "album": "The album",
-        "review": "The year"
+        "review": "The year",
+        "stars": "The night sky"
       },
       "hints": {
         "year": "A chapter comes with a new month, or after ten more commissions.",
@@ -1723,7 +1724,8 @@
         "club": "On a Friday evening, take the empty stool.",
         "guestbook": "Neighbours who drop in write a line in the guestbook on the counter.",
         "album": "Go out in the days after a chapter, a festival or something new, and a picture of the street is taken.",
-        "review": "When the year's story is told, this page will sum the year up."
+        "review": "When the year's story is told, this page will sum the year up.",
+        "stars": "On a clear night, look through the telescope at the top of the clock tower."
       },
       "fishCount": "{n} caught",
       "pressedCount": "pressed ×{n}",
@@ -3739,6 +3741,33 @@
       "fetching": "Right, I'll go and fetch it.",
       "ready": "Got the new version. It goes in when you close up.",
       "failed": "Couldn't fetch it. Pip will bring word again."
+    },
+    "stars": {
+      "title": "The sky from the belfry",
+      "intro": "Click the stars one by one. Light every star of a constellation and it joins up.",
+      "light": "It is still light. There is only sky in the telescope. Come back once it is dark.",
+      "cloudy": "The sky is all cloud. Nothing to see tonight.",
+      "tonight": "Up tonight:",
+      "found": "Found it: {name}.",
+      "first": "It goes into the town’s record.",
+      "done": "Put the telescope away",
+      "all": "That is everything up tonight.",
+      "names": {
+        "dipper": "Big Dipper",
+        "leo": "Leo",
+        "triangle": "Summer Triangle",
+        "scorpius": "Scorpius",
+        "cassiopeia": "Cassiopeia",
+        "orion": "Orion"
+      },
+      "about": {
+        "dipper": "Seven stars in the shape of a ladle. Follow the two at its lip up to the Pole Star.",
+        "leo": "A backwards question mark for the lion’s head, with Regulus at its foot.",
+        "triangle": "Vega, Altair and Deneb. On the Qixi festival people look up for the first two.",
+        "scorpius": "The red one is Antares, the scorpion’s heart. Its tail curls up to the sting.",
+        "cassiopeia": "A crooked W that wheels round the Pole Star all night.",
+        "orion": "Three stars in a row for his belt. The easiest to find on a winter night."
+      }
     },
     "scene": {
       "label": "Where the shop is",
