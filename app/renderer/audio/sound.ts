@@ -76,11 +76,11 @@ export function setAmbience(next: Record<Loop, number>) {
 /** For the acceptance scenarios: each loop's level for where you are, and the volume it is playing at. */
 export const heard = () => ({ levels: { ...levels }, volumes: Object.fromEntries(LOOPS.map((name) => [name, loopVolume(levels[name], state)])) });
 
-/** Play an effect; quietly does nothing if muted, not loaded yet, or skipped by the mix rules. */
-export function sfx(name: Sfx) {
+/** Play an effect, at `level` for how far away it is; quietly does nothing if muted, not loaded yet, or skipped by the mix rules. */
+export function sfx(name: Sfx, level = 1) {
   const now = performance.now();
   if (name === 'open' || name === 'close' || name === 'ask' || name === 'serious') lastCardSoundAt = now;
-  const volume = sfxVolume(name, state, now, lastAt.get(name));
+  const volume = sfxVolume(name, state, now, lastAt.get(name)) * level;
   const buffer = buffers.get(name);
   if (!volume || !buffer) return;
   lastAt.set(name, now);

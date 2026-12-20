@@ -7559,6 +7559,82 @@ const SCENARIOS = {
    * pressed the table is clear and the record's last page has both, each with its slip. Then, on the first day Fern's
    * stand has a kind wilting, she presses a stem of it for you as you come in.
    */
+  /**
+   * The shop's guestbook (plan-2.0.md J47). It lies open on the home shop's counter. On the Lantern Festival Auntie Olive
+   * drops in and writes the festival's line in it, once that day; the book opens at the latest day, pages back to the day
+   * before, and the town's record has a page of its latest lines. In the study it lies on the left-hand desk.
+   */
+  async guestbook(lang, out) {
+    const L = locale(lang);
+    const G = L.ui.guestbook;
+    const C = L.ui.chronicle;
+    const before = [{ day: '2027-02-18', who: 'postman', n: 1 }, { day: '2027-02-18', who: 'granny', n: 2 }];
+    const memory = (scene) => JSON.stringify({ commissions: [], stuckNotes: [], greeted: 'c1',
+      shop: { done: 6, told: ['town-move'], grown: [], met: [], town: { shops: {}, street: [], stories: {}, guestbook: before } } });
+    const home = freshHome({ 'settings.json': onboarded(lang), 'memory.json': memory('cafe') });
+    const shop = await launch({ lang, home, speed: SPEED, clock: '2027-02-20T10:00', debug: true });
+    const { page } = shop;
+    const book = () => JSON.parse(readFileSync(join(home.data, 'memory.json'), 'utf8')).shop.town.guestbook;
+    try {
+      await holdYear(page);
+      await page.evaluate(() => window.lamplightDebug.books.sync());
+      await page.waitForFunction(() => window.lamplightDebug.guestbook.shown(), null, { timeout: 15_000 });
+      await page.evaluate(() => { window.lamplightDebug.scene.setWeather('clear', null, false); window.lamplightDebug.scene.setPeriod('day', true); });
+      await sleep(1500);
+      await shop.shot(join(out, 'guestbook-counter.png'));
+
+      // Auntie Olive drops in on the Lantern Festival: the festival's line, written once.
+      // Someone else may have dropped in first (Granny Chen with the year's chapter); each writes their own line, and
+      // Auntie Olive comes once the shop is clear.
+      const olive = () => book().filter((e) => e.who === 'baker' && e.day === '2027-02-20');
+      for (const end = Date.now() + 60_000; Date.now() < end && olive().length === 0; await sleep(1000)) {
+        if (!(await page.evaluate(() => window.lamplightDebug.scene.hasGuest()))) await page.evaluate(() => window.lamplightDebug.welcome('baker'));
+      }
+      const wrote = olive()[0];
+      check(olive().length === 1 && wrote.holiday === 'lantern', `the book: ${JSON.stringify(book())}`);
+      check(await page.evaluate(() => window.lamplightDebug.guestbook.sign('baker')) === null, 'she wrote twice in a day');
+      await page.evaluate(() => window.lamplightDebug.scene.sendGuestAway());
+      await page.waitForFunction(() => !window.lamplightDebug.scene.hasGuest(), null, { timeout: 15_000 });
+
+      // The book on the counter opens at today, her line in it.
+      const card = page.locator('.guestbook-card');
+      for (let i = 0; i < 5 && (await card.count()) === 0; i++) { await shop.hotspot(G.label); await sleep(600); }
+      check(await card.getAttribute('data-day') === '2027-02-20', `the book opened at ${await card.getAttribute('data-day')}`);
+      const line = G.holidays.lantern[wrote.n];
+      check((await card.innerText()).includes(line) && (await card.innerText()).includes(L.guests.baker), `today's page: ${await card.innerText()}`);
+      const font = await card.locator('.guestbook-line').first().evaluate((e) => getComputedStyle(e).fontFamily);
+      check(font.includes('Lamplight Hand'), `not in the hand: ${font}`);
+      await shop.shot(join(out, 'guestbook-today.png'));
+      await card.locator('.guestbook-prev').click();
+      await page.waitForFunction(() => document.querySelector('.guestbook-card')?.getAttribute('data-day') === '2027-02-18', null, { timeout: 5000 });
+      const back = await page.locator('.guestbook-card').innerText();
+      check(back.includes(G.lines.postman[1]) && back.includes(G.lines.granny[2]) && back.includes(L.guests.granny), `the day before: ${back}`);
+      await shop.shot(join(out, 'guestbook-before.png'));
+      await page.keyboard.press('Escape');
+
+      // The record's page: the latest first.
+      const rec = page.locator('.chronicle-card');
+      for (let i = 0; i < 5 && (await rec.count()) === 0; i++) { await shop.hotspot(L.ui.objects.names.shelf); await sleep(600); }
+      for (let i = 0; i < 14 && (await rec.getAttribute('data-part')) !== 'guestbook'; i++) { await rec.locator('.chronicle-next').click(); await sleep(200); }
+      check(await rec.getAttribute('data-part') === 'guestbook' && (await rec.locator('.chronicle-part').innerText()).includes(C.parts.guestbook), 'no guestbook page in the record');
+      const rows = rec.locator('.chronicle-guestbook');
+      check(await rows.count() === book().length && (await rec.innerText()).includes(line) && (await rows.last().innerText()).includes(G.lines.postman[1]), `the record's page: ${await rec.innerText()}`);
+      await shop.shot(join(out, 'guestbook-record.png'));
+    } finally { await shop.close(); }
+
+    // In the study it lies on the left-hand desk.
+    const study = await launch({ lang, home: freshHome({ 'settings.json': onboarded(lang, { scene: 'study' }), 'memory.json': memory('study') }), speed: SPEED, clock: '2027-02-20T10:00', debug: true });
+    try {
+      await holdYear(study.page);
+      await study.page.evaluate(() => window.lamplightDebug.books.sync());
+      await study.page.waitForFunction(() => window.lamplightDebug.guestbook.shown(), null, { timeout: 15_000 });
+      await study.page.evaluate(() => { window.lamplightDebug.scene.setWeather('clear', null, false); window.lamplightDebug.scene.setPeriod('day', true); });
+      await sleep(1500);
+      for (let i = 0; i < 3 && (await study.page.locator('#ui > .card').count()) > 0; i++) { await study.page.keyboard.press('Escape'); await sleep(400); }
+      await study.shot(join(out, 'guestbook-study.png'));
+    } finally { await study.close(); }
+  },
+
   async pressed(lang, out) {
     const L = locale(lang);
     const P = L.ui.pressed;
@@ -9430,6 +9506,114 @@ const SCENARIOS = {
       await turn('autumn', null, 'night');
       v = await seen();
       check(v.moment === null && !v.moon && !v.mooncakes && v.riddles === 0, `an ordinary night: ${JSON.stringify(v)}`);
+    } finally {
+      await shop.close();
+    }
+  },
+
+  async fireworks(lang, out) {
+    // plan-2.0.md J45: fireworks over the river on New Year's night. The town's shells go up now and then, whistling up
+    // and booming, louder on the river street; a click on the dock or the river sets off a round of your own; with less
+    // motion asked for nothing flies, the water only glows; none of it on an ordinary night or before dark.
+    const L = locale(lang);
+    const F = L.ui.fireworks;
+    const town = JSON.parse(readFileSync(join(ROOT, 'assets/sprites/town.json'), 'utf8'));
+    const shop = await launch({ lang, home: freshHome({ 'settings.json': onboarded(lang) }), speed: SPEED });
+    const { page } = shop;
+    const seen = () => page.evaluate(() => window.lamplightDebug.fireworks.seen());
+    const heard = () => page.evaluate(() => window.lamplightDebug.fireworks.heard());
+    const touch = async (id) => { await page.evaluate((i) => window.lamplightDebug.fireworks.touch(i), id); await sleep(300); };
+    const note = () => page.locator('.street-note').innerText().catch(() => '');
+    const look = (x) => page.evaluate((sx) => { window.lamplightDebug.street.cameras.main.scrollX = sx; }, x);
+    const turn = async (holiday, period) => {
+      await page.evaluate(([h, p]) => {
+        const scene = window.lamplightDebug.scene;
+        scene.setSeason('winter');
+        scene.setWeather('clear', h, false);
+        scene.setPeriod(p, true);
+      }, [holiday, period]);
+      await sleep(1200);
+    };
+    const waitFor = async (test, ms) => {
+      for (let t = 0; t < ms; t += 200) {
+        const v = await seen();
+        if (test(v)) return v;
+        await sleep(200);
+      }
+      return seen();
+    };
+    const crustsLeft = () => page.evaluate(() => window.lamplightDebug.ducks.state().bag?.left ?? null);
+    try {
+      await sleep(2500);
+      // Crusts from the bakery by day first (J35): at night a click on the water still sets off a round, since no duck
+      // comes after dark, and the bag stays full.
+      await turn('new_year', 'day');
+      await page.evaluate(() => window.lamplightDebug.street.onFront('bakery', true));
+      for (const end = Date.now() + 15_000; Date.now() < end && (await crustsLeft()) === null; await sleep(300));
+      check((await crustsLeft()) === 5, `no crusts from the bakery: ${await crustsLeft()}`);
+      await turn('new_year', 'night');
+      await page.locator(`.toolbar button.tool-btn[aria-label="${L.ui.toolbar.street}"]`).click();
+      await sleep(800);
+      // The far end of the river street: the dock, and the open sky over the trees.
+      await look(town.width + 784 - 320);
+      await sleep(400);
+      const was = await heard();
+
+      // The town's own shells: one goes up in every few seconds, and is heard at full on the river street.
+      let v = await waitFor((s) => s.sparks > 0, 9000);
+      check(v.on && v.sparks > 0, `no fireworks from the town: ${JSON.stringify(v)}`);
+      const fresh = (x) => x.whistles > was.whistles && x.booms > was.booms && x.level === 1;
+      let h = await heard();
+      for (let t = 0; t < 9000 && !fresh(h); t += 300) { await sleep(300); h = await heard(); }
+      check(fresh(h), `the town's fireworks were not heard on the river street: ${JSON.stringify(was)} then ${JSON.stringify(h)}`);
+
+      // A round from the dock: four shells, the line on the note, bursts over the dock.
+      await touch('dock');
+      check(F.set.includes(await note()), `the dock's line: ${await note()}`);
+      v = await waitFor((s) => s.mine === 4 && s.sparks > 0, 3000);
+      check(v.mine === 4 && v.sparks > 0, `the round did not go up: ${JSON.stringify(v)}`);
+      await sleep(900);
+      await shop.shot(join(out, 'fireworks-round.png'));
+      v = await seen();
+      check(v.sparks >= 12 && v.glow >= 0, `the round's bursts: ${JSON.stringify(v)}`);
+      await sleep(1500);
+      await shop.shot(join(out, 'fireworks-bursts.png'));
+      const booms = (await heard()).booms;
+      // A click on the water sets off another, with the next line, crusts in hand or not.
+      await touch('river');
+      check(F.set.includes(await note()), `the river's line: ${await note()}`);
+      check((await crustsLeft()) === 5, `a handful went on the water at night: ${await crustsLeft()} left`);
+      await sleep(2000);
+      check((await heard()).booms > booms, 'the round from the river was not heard');
+
+      // Less motion asked for: nothing flies, the water only glows, and the note says so.
+      await page.evaluate(() => { window.lamplightDebug.scene.reducedMotion = true; });
+      await sleep(1200);
+      await touch('dock');
+      check((await note()) === F.calm, `the calm line: ${await note()}`);
+      await sleep(1500);
+      v = await seen();
+      check(v.calm && v.sparks === 0 && v.trail === 0 && v.glow > 0, `with less motion: ${JSON.stringify(v)}`);
+      await shop.shot(join(out, 'fireworks-calm.png'));
+      await page.evaluate(() => { window.lamplightDebug.scene.reducedMotion = false; });
+
+      // Back on the first street they are heard at half.
+      await look(0);
+      await sleep(200);
+      const before = (await heard()).booms;
+      for (let t = 0; t < 9000 && (await heard()).booms === before; t += 300) await sleep(300);
+      h = await heard();
+      check(h.booms > before && h.level === 0.5, `from the first street: ${JSON.stringify(h)}`);
+
+      // Before dark, and on an ordinary night: none, and the dock says its everyday line.
+      await look(town.width + 784 - 320);
+      for (const [holiday, period] of [['new_year', 'dusk'], [null, 'night']]) {
+        await turn(holiday, period);
+        v = await seen();
+        check(!v.on && v.sparks === 0, `${holiday} ${period}: ${JSON.stringify(v)}`);
+        await touch('dock');
+        check(!F.set.includes(await note()) && (await note()) !== F.calm, `${holiday} ${period}, the dock: ${await note()}`);
+      }
     } finally {
       await shop.close();
     }

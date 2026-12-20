@@ -43,6 +43,9 @@ export const OUTBOX = { cafe: { x: 262, y: 79, w: 8, h: 5 }, study: { x: 256, y:
  * the cup and the till, the same in all three shops.
  */
 export const GIFT_AT = { bakery: { x: 248, y: 64 }, post: { x: 248, y: 64 }, bookshop: { x: 248, y: 64 } } as const;
+/** Where the guestbook lies open on the home shop's counter (plan-2.0.md J47): its picture's top left, and its size. */
+export const GUESTBOOK_AT = { cafe: { x: 220, y: 78 }, study: { x: 219, y: 78 } } as const;
+export const GUESTBOOK = { w: 14, h: 8 } as const;
 /** Where the cup stands on the counter in each room (its picture's top left). */
 export const CUP_AT = { cafe: { x: 256, y: 64 }, study: { x: 232, y: 62 }, print: { x: 236, y: 64 }, studio: { x: 236, y: 60 }, workshop: { x: 244, y: 60 }, bakery: { x: 240, y: 62 }, post: { x: 244, y: 62 }, flowershop: { x: 240, y: 62 }, bookshop: { x: 240, y: 62 } } as const;
 
