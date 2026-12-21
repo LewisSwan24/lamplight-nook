@@ -10231,11 +10231,11 @@ const SCENARIOS = {
       v = await watch('postman', true, 12);
       check(v && v.who === 'postman' && v.dir === -1 && v.x > bridge.from && v.x < door('bookshop'), `Pip is not on the way back: ${JSON.stringify(v)}`);
       await shop.shot(join(out, 'twostreets-pip.png'));
-      // At night nobody goes.
-      await page.evaluate(() => window.lamplightDebug.scene.setPeriod('night', true));
+      // At night nobody goes. The hour is set as well: they are out until eight, and the light is night from seven.
+      await page.evaluate(() => { const d = window.lamplightDebug; d.scene.setPeriod('night', true); window.__hour = d.street.hour; d.street.hour = () => 22; });
       await sleep(400);
       check((await watch('florist', false, 4.5)) === null, 'a neighbour is out walking at night');
-      await page.evaluate(() => window.lamplightDebug.scene.setPeriod('day', true));
+      await page.evaluate(() => { const d = window.lamplightDebug; d.street.hour = window.__hour; d.scene.setPeriod('day', true); });
 
       // Errands over the bridge, seen in the inset: Iris to Fern's for colours, then Clem to Uncle Page's.
       await page.keyboard.press('Escape');
