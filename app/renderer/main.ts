@@ -955,7 +955,8 @@ home.onFlowerCard = (i) => {
 function talkInShop(quiet: boolean) {
   if (atHome() || !isKeptRoom(scene.room)) return;
   // Not over someone already talking, such as a keeper answering a click (J34): the line waits for a later turn.
-  if (ROOM_CREW[scene.room].some((a) => scene.busyTalking(a))) return;
+  // Nor while a neighbour is in: said as they ask, it would take the place of the keeper's answer to them.
+  if (scene.hasGuest() || ROOM_CREW[scene.room].some((a) => scene.busyTalking(a))) return;
   const line = shopTalk.next(Date.now(), quiet, [...(ruleBook(scene.room).lines.shop_idle ?? []), ...memoriesOf(ROOM_CREW[scene.room])], momentNow());
   if (line) void sayLine(line);
 }

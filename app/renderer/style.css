@@ -472,8 +472,8 @@ button.progress-person:hover, button.progress-person:focus-visible { background:
 .result-card > .result-report { align-self: flex-start; }
 /* The summary scrolls on its own, so on the lowest windows it gives way after the picture and the buttons stay on screen. */
 .result-card > .result-summary { flex-shrink: 1; min-height: 3.2em; }
-/* The smallest windows have no room left for it at all: the file name below says what it is. */
-@media (max-height: 460px) { button.result-thumb { display: none; } }
+/* The smallest windows have no room left for the picture at all: the file name below says what it is. The summary goes down to a line. */
+@media (max-height: 460px) { button.result-thumb { display: none; } .result-card > .result-summary { min-height: 1.6em; } }
 button.result-thumb { flex-shrink: 1; min-height: 0; overflow: hidden; align-self: flex-start; margin: 2px 0 6px; padding: 0; border: 1px solid rgba(90, 60, 40, .35); background: #fff; box-shadow: none; cursor: pointer; line-height: 0; }
 button.result-thumb[hidden] { display: none; }
 .result-thumb img { display: block; width: 280px; max-width: 100%; max-height: calc(30vh / var(--ui, 1)); object-fit: cover; object-position: top; }

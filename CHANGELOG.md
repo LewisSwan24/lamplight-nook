@@ -208,8 +208,7 @@
   most of a minute with a thousand of them, and the picture on the result card came late. The board now takes a moment.
 - **Fixed:** the lines in the notebook and the town's record for what has not come yet were too faint to read easily.
 - **Fixed:** the vegetable beds' label in winter left out the greens, and named only the two beds under straw.
-- **Fixed:** opening a shop from before 1.4 on a festival, the photo of the street no longer talks over the move there.
-- **Fixed:** on her birthday or a festival, Auntie Olive's words for the day come after the bag of crusts, not lost to it.
+- **Fixed:** in the smallest window the English card for finished work fits the paper again.
 
 ## 1.9.0 (2026-11-27)
 
