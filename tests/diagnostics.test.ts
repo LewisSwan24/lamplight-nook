@@ -68,6 +68,29 @@ describe('the diagnostics bundle', () => {
     expect(system.crashDumps).toEqual([{ name: 'completed/a.dmp', bytes: expect.any(Number) }]);
   });
 
+  // The log writes its details as JSON, where a Windows path has its backslashes doubled; stacks and URLs use slashes.
+  it('leaves out a Windows home folder however the log wrote it', () => {
+    const root = dir();
+    const home = 'C:\\Users\\Mei Lin';
+    const log = new Log(join(root, 'logs'));
+    log.error('failed to open', `${home}\\Documents\\x.md`);
+    log.error('failed to load', new Error(`no such file: ${home}\\a.txt, file:///C:/Users/Mei Lin/b.js, file:///C:/Users/Mei%20Lin/c.js`));
+    const entries = diagnosticsEntries({
+      app: { version: '2.0.0', packaged: true, electron: '38', chrome: '140', node: '22', locale: 'en' },
+      os: { platform: 'win32', release: '10.0.26100', arch: 'x64' },
+      hasClaude: true,
+      keySource: 'stored',
+      settings: { name: '', workRoot: `${home}\\Documents` } as never,
+      defaultWorkRoot: `${home}\\Documents`,
+      logDir: join(root, 'logs'),
+      crashDir: join(root, 'none'),
+      home,
+    });
+    const all = entries.map((e) => String(e.data)).join('\n');
+    expect(all).toContain('failed to open');
+    expect(all).not.toMatch(/Mei( |%20)Lin/);
+  });
+
   it('is a zip whose entries read back intact', () => {
     const entries = build();
     const buf = zip(entries);

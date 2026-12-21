@@ -9872,8 +9872,9 @@ const SCENARIOS = {
     // street a picture of each is taken, kept as a file beside the save, and the record's last page shows them.
     const L = locale(lang);
     const C = L.ui.chronicle;
-    const n = new Date();
-    const today = `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`;
+    // A plain day: near a festival the shop rightly owes a picture of that one too. Both clocks are moved to it, the
+    // one the save is dated by and the one on the street.
+    const today = '2027-04-12';
     const home = freshHome({
       'settings.json': onboarded(lang),
       'data-version.json': JSON.stringify({ data: 5 }),
@@ -9883,7 +9884,7 @@ const SCENARIOS = {
           town: { shops: {}, street: [], stories: {}, year: [{ day: today, done: 6 }], holidays: [{ id: 'lantern', date: today }] } },
       }),
     });
-    const shop = await launch({ lang, home, speed: SPEED });
+    const shop = await launch({ lang, home, speed: SPEED, clock: `${today}T10:20` });
     const { page } = shop;
     const taken = () => page.evaluate(() => window.lamplightDebug.album.taken());
     const saved = () => JSON.parse(readFileSync(join(home.data, 'memory.json'), 'utf8')).shop.town.album ?? [];
@@ -9892,6 +9893,7 @@ const SCENARIOS = {
     try {
       await sleep(2500);
       await page.evaluate(() => { const s = window.lamplightDebug.scene; s.setWeather('clear', null, false); s.setPeriod('day', true); });
+      await page.evaluate((t) => window.lamplightDebug.tower.tick(t), `${today}T10:20:00`);
       await street.click();
       for (const end = Date.now() + 15_000; Date.now() < end && (await taken()).length < 3; await sleep(300));
       check(JSON.stringify((await taken()).sort()) === JSON.stringify(['lantern', 'plant', 'year-1']), `pictures taken: ${JSON.stringify(await taken())}`);

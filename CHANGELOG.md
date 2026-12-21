@@ -202,6 +202,8 @@
   the river's water comes in as the murmur fades, until on the river street it is all water. Rain patters harder over
   the river, the oars dip on the boat ride, the ducks quack when you scatter crusts, and in the flower shop and the
   bookshop you can still faintly hear the river. All of it follows the volume and the mute button.
+- **Fixed:** the diagnostics zip left your Windows user name in some log lines. Your home folder now becomes `~` however
+  the log wrote it: inside quoted details, with forward slashes, or in a file address.
 
 ## 1.9.0 (2026-11-27)
 
