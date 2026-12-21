@@ -856,7 +856,10 @@ function giveCrustsIn(room: RoomId): boolean {
   const G = strings.ui.ducks.give as Record<string, string | string[]>;
   const out = scene.outside();
   const sky = SKY_LINE[out.sky];
-  void stage.answer('guiyi', sky && typeof G[sky] === 'string' ? (G[sky] as string) : dayLine(G, [out.season], Number(crusts.today.slice(-2)) || 0));
+  // Her birthday's or the festival's own word comes after the bag: it is only said on coming in, and most days that is once.
+  const words = stage.answer('guiyi', sky && typeof G[sky] === 'string' ? (G[sky] as string) : dayLine(G, [out.season], Number(crusts.today.slice(-2)) || 0));
+  const { holiday, birthdays } = momentNow();
+  if (holiday || birthdays?.length) void words.then(() => { if (scene.room === room && !scene.busyTalking('guiyi')) greetIn(room); });
   return true;
 }
 /** A handful scattered on the river street's water at `x`: the ducks that are out come for it, and the note says so. */
@@ -1930,9 +1933,11 @@ async function openShop() {
    * days with none yet. The tower for a chapter of the year, the bridge for a festival, the home shop for what grew.
    */
   let photographing = false;
+  // The shop on its way onto the street (moveToTown): no photograph of that, and no word over the one about the move.
+  let movingIn = false;
   const photoAt = (part: AlbumPart) => (part === 'year' ? RIVER.tower.x + 28 : part === 'holidays' ? RIVER.bridge.x + RIVER.bridge.w / 2 : doorOf(home.room).x);
   const takePhotos = async () => {
-    if (!outside || showing || photographing) return;
+    if (!outside || showing || photographing || movingIn) return;
     photographing = true;
     const shop = await api.shopState();
     const due = photosDue(chronicle({ shop, postcards: [] }), readAlbum(shop.town?.album), localDay(towerClock.now()));
@@ -2304,6 +2309,7 @@ async function openShop() {
     let cut = false;
     if (!calm) {
       scene.growth.setGrown([]);
+      movingIn = true;
       goOut(true);
       streetNote.textContent = strings.ui.town.moving;
       streetNote.hidden = false;
@@ -2320,6 +2326,7 @@ async function openShop() {
       window.removeEventListener('keydown', skip, true);
       streetNote.hidden = true;
       goOut(false);
+      movingIn = false;
     }
     // Cut short, they are simply there.
     scene.growth.setGrown(grown, calm || cut ? [] : grown);
