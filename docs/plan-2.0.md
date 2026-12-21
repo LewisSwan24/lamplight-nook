@@ -1402,7 +1402,7 @@
 **发布（Lewis 说发才发）**
 
 - [ ] 图导到私有素材库，先看差异。
-- [ ] 版本号改成 2.0.0，写 CHANGELOG 和发布说明（`release-notes/v2.0.0.md`）。
+- [x] 版本号改成 2.0.0，写 CHANGELOG 和发布说明（`release-notes/v2.0.0.md`）。CHANGELOG 和 README 里的发布日期等发布那天再填。
 - [ ] `release-2.0` 合进 `main`。
 - [ ] Lewis 打标签。
 - [ ] 发布页上四个文件都在，说明跟文件一致。

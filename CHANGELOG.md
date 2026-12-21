@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased (2.0)
+## 2.0.0 (not yet released)
 
 - **Stargazing from the belfry.** Once the clock tower is lit, a brass telescope stands on the bell floor under a hatch
   in the roof. On a clear night it shows the season's sky: click the stars of a constellation and they join up, and it
