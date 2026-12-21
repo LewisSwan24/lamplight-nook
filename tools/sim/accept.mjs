@@ -41,12 +41,6 @@ const SPEED = Number(opt('speed', '120'));
 const RIVER_SPEED = Math.max(SPEED, 350);
 
 /**
- * The year's chapter (plan-2.0.md J7) falls due with the first work done: a neighbour brings it in, its card opens, and
- * nothing else is said in the shop until it is put away. A scenario about something else holds it off from the start.
- */
-const holdYear = (page) => page.evaluate(() => window.lamplightDebug.year.hold());
-
-/**
  * Work sent to a shop on the river street (plan-2.0.md J4): ordered at home, carried over by Adeng and made there by
  * the keeper, who is named on the parcel. The shop's piece goes up on its wall, Adeng says so back home, and the
  * kind's guest, if it has one, comes in and talks. A kind that brings no piece of its own (plan-2.0.md J14) stops at the
@@ -62,7 +56,6 @@ async function riverOrder(lang, out, { template, shop: where, keeper, piece, nam
   const { page } = shop;
   const room = () => page.evaluate(() => window.lamplightDebug.scene.room);
   try {
-    await holdYear(page);
     if (before) await before(page);
     await sleep(1500);
     await shop.order({ template });
@@ -724,8 +717,9 @@ const SCENARIOS = {
         const real = got.w * got.dpr / 320;
         see(Math.abs(real - Math.round(real)) < 0.01, `${name}: a game pixel is ${real} real pixels wide`);
         see(got.x >= 0 && got.y >= 0 && got.x + got.w <= got.vw + 1 && got.y + got.h <= got.vh + 1, `${name}: the shop does not fit: ${JSON.stringify(got)}`);
-        // By day whatever the clock says: the evening's lamplight is a gradient, with runs that are no one's pixels.
-        await shop.page.evaluate(() => window.lamplightDebug.scene.setPeriod('day', true));
+        // By day whatever the clock says: the evening's lamplight is a gradient, with runs that are no one's pixels. The words
+        // people say are text over the picture, not game pixels either.
+        await shop.page.evaluate(() => { window.lamplightDebug.scene.setPeriod('day', true); document.getElementById('labels').style.visibility = 'hidden'; });
         await sleep(500);
         // Counted on the picture itself: runs of one colour across a row are whole numbers of game pixels.
         const pic = await shop.page.screenshot({ scale: 'device', clip: { x: got.x, y: got.y + got.h * 0.1, width: got.w, height: got.h * 0.5 } });
@@ -747,6 +741,7 @@ const SCENARIOS = {
           }
           return off / runs;
         }, [pic.toString('base64'), Math.round(real)]);
+        await shop.page.evaluate(() => { document.getElementById('labels').style.visibility = ''; });
         see(uneven < 0.03, `${name}: ${(uneven * 100).toFixed(1)}% of the colour runs are not whole game pixels`);
         await shop.page.screenshot({ path: join(out, `screens-${name}.png`), scale: 'device' });
         // A click on Adeng, wherever scaling has put them, lands on Adeng.
@@ -916,7 +911,7 @@ const SCENARIOS = {
     for (const d of [now, wrong]) mkdirSync(d, { recursive: true });
     writeFileSync(join(now, 'page.html'), 'x');
     writeFileSync(join(now, 'mine.txt'), 'x');
-    const work = { id: 'c1760000000000', title: 'A page', date: '2025-10-09', result: 'done', choices: {}, folder: was, main: 'page.html', sessionId: 's1', form: { want: 'x', template: 'demo' } };
+    const work = { id: 'c1760000000000', title: 'A page', date: '2025-10-09', result: 'done', choices: {}, folder: was, main: 'page.html', sessionId: 's1', form: { want: 'x', demo: true } };
     writeFileSync(join(home.data, 'memory.json'), JSON.stringify({ commissions: [work], stuckNotes: [], greeted: work.id, shop: { done: 1, told: [], grown: [], met: [] } }));
     writeFileSync(join(home.data, 'settings.json'), JSON.stringify(onboarded(lang)));
     const shop = await launch({ lang, home, debug: true });
@@ -970,7 +965,7 @@ const SCENARIOS = {
     const now = new Date();
     const made = new Date(now.getFullYear() - 1, now.getMonth(), now.getDate(), 12).getTime();
     const words = lang === 'en' ? "It's the shop's birthday today." : '今天是小店的生日。';
-    const work = { id: `c${made}`, title: 'A page', date: '2025-10-09', result: 'done', choices: {}, folder: 'C:/nowhere', form: { want: 'x', template: 'demo' } };
+    const work = { id: `c${made}`, title: 'A page', date: '2025-10-09', result: 'done', choices: {}, folder: 'C:/nowhere', form: { want: 'x', demo: true } };
     const home = freshHome({ 'settings.json': onboarded(lang), 'memory.json': JSON.stringify({ commissions: [work], stuckNotes: [], greeted: work.id, shop: { done: 1, told: [], grown: [], met: [] } }) });
     const listen = (shop) => shop.page.evaluate(() => {
       window.heard = [];
@@ -1128,7 +1123,7 @@ const SCENARIOS = {
   /** Forgetting everything while a commission runs would be written straight back: it waits. */
   async forgetbusy(lang, out) {
     const N = locale(lang).ui.notebook;
-    const work = { id: 'c1760000000000', title: 'A page', date: '2025-10-09', result: 'done', choices: {}, folder: 'C:/nowhere', form: { want: 'x', template: 'demo' } };
+    const work = { id: 'c1760000000000', title: 'A page', date: '2025-10-09', result: 'done', choices: {}, folder: 'C:/nowhere', form: { want: 'x', demo: true } };
     const home = freshHome({ 'settings.json': onboarded(lang), 'memory.json': JSON.stringify({ commissions: [work], stuckNotes: [], greeted: work.id, shop: { done: 1, told: [], grown: [], met: [] } }) });
     const shop = await launch({ lang, home, debug: true, speed: 1500 });
     try {
@@ -1415,7 +1410,7 @@ const SCENARIOS = {
 
       await page.locator('.kind-chip', { hasText: S.kinds.album }).click();
       check((await page.locator('.works-count').innerText()) === S.found.replace('{n}', String(commissions.filter((c) => c.form.template === 'album').length)), 'the album chip counts wrong');
-      check(await page.locator('.kind-chip[aria-pressed=true]').count() === 1, 'more than one chip is pressed');
+      check(await page.locator('.by-kind .kind-chip[aria-pressed=true]').count() === 1, 'more than one chip is pressed');
       await page.locator('.works-more button').click();
       check(await works() === 80, `the next page holds ${await works()} works`);
       const moved = await page.evaluate(() => document.activeElement?.closest('li.work') === document.querySelectorAll('li.work')[40]);
@@ -1446,6 +1441,9 @@ const SCENARIOS = {
         await shop.submit();
         check((await shop.workUntilDone()).ok, 'the thousand and first commission did not finish');
       });
+      // The board is read again after every round, and the whole shop waits while it is.
+      times.board = await page.evaluate(async () => { const t = performance.now(); await window.lamplight.projectBoard(); return Math.round(performance.now() - t); });
+      check(times.board < 1000, `the board took ${times.board} ms to read`);
       await page.keyboard.press('Escape');
       await sleep(300);
       await openShelf();
@@ -2149,6 +2147,7 @@ const SCENARIOS = {
 
   /** Furniture stands in the room: someone behind the table is hidden by it, someone in front is not. */
   async behind(lang, out) {
+    const pieces = JSON.parse(readFileSync(join(ROOT, 'assets/sprites/pieces.json'), 'utf8'));
     for (const scene of ['cafe', 'study']) {
       const home = freshHome({ 'settings.json': onboarded(lang, { scene }) });
       const shop = await launch({ lang, home, size: 'medium' });
@@ -2162,10 +2161,10 @@ const SCENARIOS = {
           scene.tweens.killTweensOf(qingdai.sprite);
           adeng.sprite.setPosition(150, 82).setDepth(82);
           qingdai.sprite.setPosition(232, 74).setDepth(74);
-          const pieces = scene.children.list.filter((o) => o.texture?.key === 'pieces');
+          const pieces = scene.children.list.filter((o) => o.texture?.key?.startsWith('pieces-'));
           return pieces.map((p) => ({ name: p.frame.name, depth: p.depth }));
         });
-        check(placed.length === 11, `${scene}: ${placed.length} pieces in the room`);
+        check(placed.length === pieces[scene].pieces.length, `${scene}: ${placed.length} pieces in the room, not ${pieces[scene].pieces.length}`);
         check(placed.find((p) => p.name === 'table').depth > 82, `${scene}: the table is not in front of someone behind it`);
         await sleep(300);
         await shop.shot(join(out, `behind-${scene}.png`));
@@ -5192,7 +5191,7 @@ const SCENARIOS = {
     const bakery = read('bakery');
     const hko = JSON.parse(readFileSync(join(ROOT, 'tests/fixtures/hko-calendar.json'), 'utf8'));
     const made = new Date(2026, 5, 10, 12).getTime();
-    const work = { id: `c${made}`, title: 'A page', date: '2026-06-10', result: 'done', choices: {}, folder: 'C:/nowhere', form: { want: 'x', template: 'demo' } };
+    const work = { id: `c${made}`, title: 'A page', date: '2026-06-10', result: 'done', choices: {}, folder: 'C:/nowhere', form: { want: 'x', demo: true } };
     const home = freshHome({ 'settings.json': onboarded(lang), 'memory.json': JSON.stringify({ commissions: [work], stuckNotes: [], greeted: work.id, shop: { done: 1, told: [], grown: [], met: [] } }) });
     const shop = await launch({ lang, home, speed: SPEED });
     const { page } = shop;
@@ -5563,7 +5562,6 @@ const SCENARIOS = {
     const shop = await launch({ lang, home, speed: SPEED });
     const { page } = shop;
     try {
-      await holdYear(page);
       await sleep(1500);
       await shop.order({ template: 'flashcards', want: W[lang].flashcards, files: [handout] });
       check(await page.locator('form.commission .material-tag').count() === 1, 'the handout is not on the slip');
@@ -5634,7 +5632,6 @@ const SCENARIOS = {
     const shop = await launch({ lang, home, speed: SPEED });
     const { page } = shop;
     try {
-      await holdYear(page);
       await sleep(1500);
       await shop.order({ template: 'ledgerbook', want: W[lang].ledgerbook });
       await shop.shot(join(out, 'ledgerbook-slip.png'));
@@ -5889,7 +5886,6 @@ const SCENARIOS = {
     const shop = await launch({ lang, home, speed: SPEED });
     const { page } = shop;
     try {
-      await holdYear(page);
       await sleep(1500);
       await shop.order({ template: 'picturebook', want: W[lang].picturebook });
       await shop.shot(join(out, 'picturebook-slip.png'));
@@ -5988,7 +5984,6 @@ const SCENARIOS = {
     const shop = await launch({ lang, home, speed: SPEED });
     const { page } = shop;
     try {
-      await holdYear(page);
       await sleep(1500);
       await shop.order({ template: 'comic', want: W[lang].comic });
       await shop.shot(join(out, 'comic-slip.png'));
@@ -6179,7 +6174,6 @@ const SCENARIOS = {
     const shop = await launch({ lang, home, speed: SPEED });
     const { page } = shop;
     try {
-      await holdYear(page);
       await sleep(1500);
       await shop.order({ template: 'minigame', want: W[lang].minigame });
       await shop.shot(join(out, 'minigame-slip.png'));
@@ -6381,7 +6375,6 @@ const SCENARIOS = {
     const home = seed(2, {});
     const shop = await launch({ lang, home, debug: true, speed: 100 });
     try {
-      await holdYear(shop.page);
       await sleep(2000);
       await shop.page.evaluate(() => {
         window.heard = [];
@@ -7285,7 +7278,6 @@ const SCENARIOS = {
       return note();
     };
     try {
-      await holdYear(page);
       await sleep(2500);
       await turn('summer', 'clear', null, 'day');
       await page.locator(`.toolbar button.tool-btn[aria-label="${L.ui.toolbar.street}"]`).click();
@@ -7376,7 +7368,6 @@ const SCENARIOS = {
     };
     const fern = (text, ms = 8000) => page.waitForFunction((t) => window.lamplightDebug.scene.isSaying('fangjie', t) || (t.endsWith('*') && window.lamplightDebug.scene.speech.get('fangjie')?.text?.startsWith(t.slice(0, -1))), text, { timeout: ms, polling: 100 }).then(() => true, () => false);
     try {
-      await holdYear(page);
       await sleep(2500);
       await go('flowershop');
       let s = await state();
@@ -7455,7 +7446,6 @@ const SCENARIOS = {
     };
     const title = lang === 'en' ? 'Walden' : '瓦尔登湖';
     try {
-      await holdYear(page);
       await sleep(2500);
       await tick('2027-04-16T18:20:00');
       await page.evaluate(() => window.lamplightDebug.street.onFront('bookshop', true));
@@ -7520,7 +7510,6 @@ const SCENARIOS = {
     const { page } = shop;
     const room = () => page.evaluate(() => window.lamplightDebug.scene.room);
     try {
-      await holdYear(page);
       await sleep(2500);
       await page.evaluate(() => window.lamplightDebug.street.onFront('bookshop', true));
       for (const end = Date.now() + 15_000; Date.now() < end && (await room().catch(() => null)) !== 'bookshop'; await sleep(300));
@@ -7576,7 +7565,6 @@ const SCENARIOS = {
     const { page } = shop;
     const book = () => JSON.parse(readFileSync(join(home.data, 'memory.json'), 'utf8')).shop.town.guestbook;
     try {
-      await holdYear(page);
       await page.evaluate(() => window.lamplightDebug.books.sync());
       await page.waitForFunction(() => window.lamplightDebug.guestbook.shown(), null, { timeout: 15_000 });
       await page.evaluate(() => { window.lamplightDebug.scene.setWeather('clear', null, false); window.lamplightDebug.scene.setPeriod('day', true); });
@@ -7625,7 +7613,6 @@ const SCENARIOS = {
     // In the study it lies on the left-hand desk.
     const study = await launch({ lang, home: freshHome({ 'settings.json': onboarded(lang, { scene: 'study' }), 'memory.json': memory('study') }), speed: SPEED, clock: '2027-02-20T10:00', debug: true });
     try {
-      await holdYear(study.page);
       await study.page.evaluate(() => window.lamplightDebug.books.sync());
       await study.page.waitForFunction(() => window.lamplightDebug.guestbook.shown(), null, { timeout: 15_000 });
       await study.page.evaluate(() => { window.lamplightDebug.scene.setWeather('clear', null, false); window.lamplightDebug.scene.setPeriod('day', true); });
@@ -7661,7 +7648,6 @@ const SCENARIOS = {
     };
     const labels = () => page.evaluate(() => [...document.querySelectorAll('button.hotspot:not([hidden])')].map((b) => b.getAttribute('aria-label')));
     try {
-      await holdYear(page);
       await sleep(2500);
       await page.evaluate(() => { window.lamplightDebug.scene.setWeather('clear', null, false); window.lamplightDebug.scene.setPeriod('day', true); });
       // The carnation is still open: a word about the bunch, nothing to press.
@@ -7754,7 +7740,6 @@ const SCENARIOS = {
     const seated = (c) => (c.table ?? []).filter((r) => r.seated);
     const title = lang === 'en' ? 'Walden' : '瓦尔登湖';
     try {
-      await holdYear(page);
       await sleep(2500);
       await tick('2027-04-16T17:59:56');
       await go('bookshop');
@@ -7845,7 +7830,6 @@ const SCENARIOS = {
     };
     const at = (s) => `2027-04-14T15:${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
     try {
-      await holdYear(page);
       await sleep(2500);
       await page.evaluate(() => { const s = window.lamplightDebug.scene; s.setSeason('spring'); s.setWeather('clear', null, false); s.setPeriod('day', true); });
       await tick('2027-04-14T14:58:00');
@@ -7917,7 +7901,6 @@ const SCENARIOS = {
     const said = (b, line) => B.say[b].replace('{line}', line);
     const literal = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     try {
-      await holdYear(page);
       await sleep(2500);
       await day(null);
       await page.locator(`.toolbar button.tool-btn[aria-label="${L.ui.toolbar.street}"]`).click();
@@ -7982,7 +7965,6 @@ const SCENARIOS = {
       return { crumbs: river.things.filter((t) => t.kind === 'crumbs'), ducks: river.things.filter((t) => t.kind === 'duck') };
     };
     try {
-      await holdYear(page);
       await sleep(2500);
       await page.evaluate(() => { const s = window.lamplightDebug.scene; s.setSeason('spring'); s.setWeather('clear', null, false); s.setPeriod('day', true); });
       check((await state()).chip === null, `a bag before the bakery: ${JSON.stringify(await state())}`);
@@ -8061,7 +8043,6 @@ const SCENARIOS = {
       .then(() => true, async () => { console.log(`  ${who} says: ${JSON.stringify(await page.evaluate((w) => { const s = window.lamplightDebug.scene; const a = s.actors.get(w); return { text: s.speech.get(w)?.text ?? null, at: s.anchorOf(w), outside: a?.outside, garden: a?.inGarden, room: s.room }; }, who))}`); return false; });
     const labels = () => page.evaluate(() => [...document.querySelectorAll('button.hotspot:not([hidden])')].map((b) => b.getAttribute('aria-label')));
     try {
-      await holdYear(page);
       await sleep(2500);
       for (const shopId of ['print', 'studio', 'workshop', 'bakery', 'post']) {
         await go(shopId);
@@ -8123,7 +8104,6 @@ const SCENARIOS = {
       await sleep(300);
     };
     try {
-      await holdYear(page);
       await sleep(2500);
       await go('flowershop');
       const F = S.flowershop;
@@ -8183,7 +8163,6 @@ const SCENARIOS = {
       for (const end = Date.now() + 7000; Date.now() < end && (await pet())?.walking; await sleep(300));
     };
     try {
-      await holdYear(page);
       await sleep(2500);
 
       await go('flowershop');
@@ -8268,7 +8247,6 @@ const SCENARIOS = {
       return page.locator('.bouquet-card');
     };
     try {
-      await holdYear(page);
       await sleep(2500);
       await go('flowershop');
 
@@ -8361,7 +8339,6 @@ const SCENARIOS = {
       return page.locator('.bouquet-card');
     };
     try {
-      await holdYear(page);
       await sleep(2500);
       await go('flowershop');
       await sleep(1500);
@@ -8460,7 +8437,6 @@ const SCENARIOS = {
       const home = freshHome({ 'settings.json': onboarded(lang), 'memory.json': memoryJson });
       const shop = await launch({ lang, home, speed: SPEED, clock: '2027-03-10T11:00' });
       const { page } = shop;
-      await holdYear(page);
       await sleep(2500);
       return { shop, page, home, kept: () => JSON.parse(readFileSync(join(home.data, 'memory.json'), 'utf8')).shop.town };
     };
@@ -8565,7 +8541,6 @@ const SCENARIOS = {
       const { page } = shop;
       const room = () => page.evaluate(() => window.lamplightDebug.scene.room);
       try {
-        await holdYear(page);
         await sleep(2500);
         await page.evaluate(() => window.lamplightDebug.street.onFront('bookshop', true));
         for (const end = Date.now() + 15_000; Date.now() < end && (await room().catch(() => null)) !== 'bookshop'; await sleep(300));
@@ -8681,7 +8656,6 @@ const SCENARIOS = {
       check(await page.evaluate(() => window.lamplightDebug.street.input.enabled && document.body.classList.contains('outside')), 'not back on the street');
     };
     try {
-      await holdYear(page);
       await sleep(2500);
       await turn('summer', 'clear', null, 'dawn');
       await page.locator(`.toolbar button.tool-btn[aria-label="${L.ui.toolbar.street}"]`).click();
@@ -8761,7 +8735,6 @@ const SCENARIOS = {
     const heard = async () => { await sleep(700); return page.evaluate(() => window.lamplightDebug.sounds()); };
     const look = (x) => page.evaluate((v) => { window.lamplightDebug.street.cameras.main.scrollX = v; }, x - 160);
     try {
-      await holdYear(page);
       await sleep(2500);
       await page.evaluate(() => { const s = window.lamplightDebug.scene; s.setWeather('clear', null, false); s.setPeriod('day', true); });
       let h = await heard();
@@ -8835,7 +8808,6 @@ const SCENARIOS = {
     const note = () => page.locator('.street-note').innerText().catch(() => '');
     const card = page.locator('.market-offer');
     try {
-      await holdYear(page);
       await sleep(2500);
       await page.evaluate(() => { const s = window.lamplightDebug.scene; s.setWeather('clear', 'lantern', false); s.setPeriod('dusk', true); });
       await tick('2027-02-20T16:30:00');
@@ -8925,7 +8897,6 @@ const SCENARIOS = {
       return { card, text };
     };
     try {
-      await holdYear(page);
       await sleep(2500);
       await page.evaluate(() => window.lamplightDebug.scene.setPeriod('day', true));
       await tick('2026-12-08T10:00:00');
@@ -9026,7 +8997,6 @@ const SCENARIOS = {
       return s;
     };
     try {
-      await holdYear(page);
       await sleep(2500);
       await page.evaluate(() => window.lamplightDebug.scene.setPeriod('day', true));
       await tick('2026-12-03T15:20:00');
@@ -9166,7 +9136,6 @@ const SCENARIOS = {
       await sleep(120);
     };
     try {
-      await holdYear(page);
       await sleep(2500);
       await page.evaluate(() => { const s = window.lamplightDebug.scene; s.setSeason('winter'); s.setWeather('clear', null, false); s.setPeriod('day', true); });
       await page.evaluate(() => window.lamplightDebug.tower.set('lit'));
@@ -9265,7 +9234,6 @@ const SCENARIOS = {
     const card = page.locator('.fishing-card');
     const name = (id) => (lang === 'en' ? F.fish[id].name.toLowerCase() : F.fish[id].name);
     try {
-      await holdYear(page);
       await sleep(2500);
       await page.evaluate(() => {
         const scene = window.lamplightDebug.scene;
@@ -9361,7 +9329,6 @@ const SCENARIOS = {
       await sleep(2600);
     };
     try {
-      await holdYear(page);
       await sleep(2500);
       await page.locator(`.toolbar button.tool-btn[aria-label="${M.button}"]`).click();
       await card.waitFor({ timeout: 5000 });
@@ -9936,7 +9903,6 @@ const SCENARIOS = {
     const look = () => d(() => window.lamplightDebug.tower.look()?.stage ?? null);
     const wait = (f, arg, ms = 45_000) => page.waitForFunction(f, arg, { timeout: ms, polling: 200 }).then(() => true, () => false);
     try {
-      await holdYear(page);
       await sleep(2500);
       await d(() => { const s = window.lamplightDebug.scene; s.setWeather('clear', null, false); s.setPeriod('day', true); });
 
@@ -10002,7 +9968,6 @@ const SCENARIOS = {
     const count = (v, kind) => v.things.filter((t) => t.kind === kind).length;
     const town = JSON.parse(readFileSync(join(ROOT, 'assets/sprites/town.json'), 'utf8'));
     try {
-      await holdYear(page);
       await sleep(2500);
       await page.locator(`.toolbar button.tool-btn[aria-label="${L.ui.toolbar.street}"]`).click();
       await sleep(800);
@@ -10302,7 +10267,7 @@ const SCENARIOS = {
       }),
     });
     const saved = () => JSON.parse(readFileSync(join(home.data, 'memory.json'), 'utf8')).shop.town.year ?? [];
-    const shop = await launch({ lang, home, speed: SPEED, clock: '2027-01-05T10:00' });
+    const shop = await launch({ lang, home, speed: SPEED, clock: '2027-01-05T10:00', year: true });
     const { page } = shop;
     const state = () => page.evaluate(() => window.lamplightDebug.year.state());
     const clickOn = async (who) => {
@@ -10574,7 +10539,6 @@ const SCENARIOS = {
       await sleep(1500);
     };
     try {
-      await holdYear(page);
       await sleep(2500);
       await go('bookshop');
       check(JSON.stringify((await state()).cubbies.map((c) => c.topic)) === '["history","nature"]', `the cubbies: ${JSON.stringify(await state())}`);

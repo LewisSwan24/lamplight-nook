@@ -160,7 +160,9 @@ async function refuseRealFolders(app, home) {
  * the app honours it only unpackaged, and never runs the installer it fetches), oldData (with store: the installer
  * build's data folder the Store build may bring over; honoured only unpackaged), clock (a local date and time the shop's
  * money starts at, such as 2026-12-01T10:00; honoured only unpackaged), testSecret (the secret the test connection is made
- * with, road-to-1.3.md C4; honoured only unpackaged).
+ * with, road-to-1.3.md C4; honoured only unpackaged), year (let the year's chapter come, plan-2.0.md J7: it falls due with
+ * the first work done, its card opens over the shop and nothing else is said until it is put away, so every other
+ * scenario holds it off from the start).
  */
 /**
  * A shop written by a scenario from before 1.4 moves onto the street on its first open (road-to-1.4.md D7), over whatever
@@ -177,7 +179,7 @@ function moveShown(dir) {
   }
 }
 
-export async function launch({ lang = 'zh-CN', home = freshHome(), size = 'medium', scenario = '', speed = 250, key = true, debug = false, appDir = ROOT, simEnv = {}, store = false, claudePath = FAKE_CLAUDE, args = [], displayScale = 0, noWindow = false, updateConfig = '', oldData = '', clock = '', testSecret = '', movetown = false } = {}) {
+export async function launch({ lang = 'zh-CN', home = freshHome(), size = 'medium', scenario = '', speed = 250, key = true, debug = false, appDir = ROOT, simEnv = {}, store = false, claudePath = FAKE_CLAUDE, args = [], displayScale = 0, noWindow = false, updateConfig = '', oldData = '', clock = '', testSecret = '', movetown = false, year = false } = {}) {
   if (!movetown) moveShown(home.data);
   const env = {
     PATH: claudePath === FAKE_CLAUDE || claudePath === 'sdk' ? process.env.PATH : pathWithoutClaude(),
@@ -229,6 +231,8 @@ export async function launch({ lang = 'zh-CN', home = freshHome(), size = 'mediu
   shop.displayScale = displayScale;
   await shop.resize(size);
   await page.waitForSelector('#game canvas', { timeout: 30_000 });
+  // An older version (legacy.mjs) has no such chapter.
+  if (!year) await page.evaluate(() => window.lamplightDebug?.year?.hold());
   await sleep(1500);
   return shop;
 }
