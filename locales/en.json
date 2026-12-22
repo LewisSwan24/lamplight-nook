@@ -2672,7 +2672,7 @@
       "title": "Pressed flowers",
       "intro": "Every stem has wilted. Press them flat.",
       "press": "Press them",
-      "done": "Pressed, and in the town record.",
+      "done": "Pressed, and in the town's record.",
       "fern": "Pressed a wilting stem of {flower} for you.",
       "label": "A pressed flower"
     },
@@ -3066,7 +3066,7 @@
       "early": "Too soon. It hadn't taken the bait.",
       "late": "Too late. It got away.",
       "caught": "You caught a {fish}.",
-      "first": "The first of its kind. It's in the town record now.",
+      "first": "The first of its kind. It's in the town's record now.",
       "again": "Cast again",
       "done": "That's enough",
       "fish": {
