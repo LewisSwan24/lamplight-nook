@@ -39,8 +39,16 @@ for (const [name, folder] of Object.entries({
 // Stand-ins for what the shop does outside its window (road-to-1.2.md B6). Opening at login would write to this computer's
 // own start-up list, so it is only written down. System notifications and the tray's menu cannot be screenshot, so they are
 // kept for a scenario to read, and a notification to click (emit('click')). Off-screen, notifications are not shown at all.
-const sim = (globalThis.__sim = { login: [], notices: [], trayMenu: null });
+const sim = (globalThis.__sim = { login: [], notices: [], trayMenu: null, opened: [] });
 app.setLoginItemSettings = (settings) => { sim.login.push(settings); };
+// A file, a folder or an address the shop would open is only written down too: a run once opened a work's summary in
+// this computer's own editor, which then updated itself. A scenario that checks what was opened puts its own in place.
+{
+  const { shell } = electron;
+  shell.openPath = async (path) => { sim.opened.push(path); return ''; };
+  shell.showItemInFolder = (path) => { sim.opened.push(path); };
+  shell.openExternal = async (url) => { sim.opened.push(url); };
+}
 {
   const { Notification, Tray } = electron;
   const show = Notification.prototype.show;
