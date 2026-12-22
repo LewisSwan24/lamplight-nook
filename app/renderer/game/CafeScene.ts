@@ -1871,7 +1871,7 @@ export class CafeScene extends Phaser.Scene {
   private bedsLabel(): string {
     const count = (stage: string) => this.garden.beds.filter((b) => b === stage).length;
     const A = strings.ui.access;
-    const words = { ripe: A.bedsRipe, sprout: A.bedsSprout, young: A.bedsYoung, harvest: A.bedsHarvest, rest: A.bedsRest };
+    const words = { ripe: A.bedsRipe, sprout: A.bedsSprout, young: A.bedsYoung, harvest: A.bedsHarvest, winter: A.bedsWinter, rest: A.bedsRest };
     const says = Object.entries(words).filter(([stage]) => count(stage)).map(([stage, say]) => fill(say, { n: String(count(stage)) }));
     return says.length ? `${A.hotspotBeds}${A.bedsSay}${says.join(A.bedsAnd)}` : A.bedsBare;
   }

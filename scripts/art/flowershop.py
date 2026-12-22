@@ -113,15 +113,22 @@ def wreath():
 
 
 def wall_shelf():
-    """A plank on two brackets on the wall, three little pots of green on it."""
-    p = Pen(44, 14)
-    p.box(0, 10, 43, 12, WOOD_L, line=WOOD_D)
-    p.box(4, 13, 5, 13, WOOD_D)
-    p.box(38, 13, 39, 13, WOOD_D)
+    """
+    A plank on two brackets on the wall, two little pots of succulents and an empty blue vase on it, each drawn whole
+    (the shelf's lines in the locales speak of succulents in little pots). The cafe's clock hangs over the right end
+    (CafeScene puts it at 180, 14, its pendulum down to row 40), so the end under it gets the vase, short enough to
+    stand clear of the pendulum. The picture is as tall as the tallest pot; the plank stays where it was, four rows
+    from the bottom.
+    """
+    pots = [g(n) for n in ('Small_Sprout_Vase_2', 'Small_Sprout_Vase_5', 'Blue_Vase_1_Empty')]
+    top = max(10, max(pot.height for pot in pots) - 1)
+    p = Pen(44, top + 4)
+    p.box(0, top, 43, top + 2, WOOD_L, line=WOOD_D)
+    p.box(4, top + 3, 5, top + 3, WOOD_D)
+    p.box(38, top + 3, 39, top + 3, WOOD_D)
     img = p.img
-    for i, x in enumerate((4, 18, 32)):
-        pot = g(('Big_Sprout_Vase_1', 'Big_Sprout_Vase_3', 'Big_Sprout_Vase_5')[i])
-        img.alpha_composite(pot, (x, 10 - pot.height + 1)) if pot.height <= 11 else img.alpha_composite(pot.crop((0, pot.height - 11, pot.width, pot.height)), (x, 0))
+    for pot, x in zip(pots, (4, 18, 32)):
+        img.alpha_composite(pot, (x, top - pot.height + 1))
     return img
 
 

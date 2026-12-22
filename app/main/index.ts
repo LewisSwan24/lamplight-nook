@@ -663,8 +663,8 @@ const personOf = (id?: string) => (id ? lan?.devices().find((d) => d.id === id) 
 // A device removed since it handed something in: that is not spent on (E5, E7).
 const capsFor = (project?: Project, person?: string): Caps => ({ roundUsd: settings.get().budgetUsd, monthUsd: settings.get().monthCapUsd, projectUsd: project?.capUsd, personUsd: person ? personCapUsd(personOf(person)) : undefined });
 /** What the ledger has this month, on the project (every folder its commissions worked in, all sessions) and by the person. */
-function spentOn(project?: Project, person?: string): Spent {
-  const folders = project ? projectFolders(project, memory.get().commissions) : [];
+function spentOn(project?: Project, person?: string, commissions?: CommissionMemo[]): Spent {
+  const folders = project ? projectFolders(project, commissions ?? memory.get().commissions) : [];
   return { month: spend.thisMonth(now()), project: folders.reduce((sum, f) => sum + spend.forCommission(f), 0), ...(person ? { person: spend.thisMonthBy(person, now()) } : {}) };
 }
 /** Where a cap stands once a round is settled. */
@@ -1503,25 +1503,29 @@ function revert(id: string, to: number): boolean {
   return true;
 }
 
-/** Where a project stands: at work, waiting for the user's answer, in the queue (B5), or how its latest commission came out. */
-function statusOf(id: string): ProjectStatus {
-  const p = memory.get().projects.find((x) => x.id === id)!;
+/**
+ * Where a project stands: at work, waiting for the user's answer, in the queue (B5), or how its latest commission came out.
+ * `m`: the notebook, read once for the whole board. memory.get() copies all of it, and a copy or three for each row held a
+ * shop with a thousand works up for ten seconds and more every time the board was drawn.
+ */
+function statusOf(id: string, m = memory.get()): ProjectStatus {
+  const p = m.projects.find((x) => x.id === id)!;
   const at = [...runs.values()].find((r) => r.project.id === p.id || r.job.workDir === p.folder);
   if (at) return broker.waitingOn(at.id) ? 'waiting' : 'running';
   if (queue.queued.some((t) => t.project === p.id)) return 'queued';
-  return projectSettled(p, memory.get().commissions);
+  return projectSettled(p, m.commissions);
 }
 /** A queued round as the board shows it: called off from there, with why it waits and behind whom. */
 function queueNote(t: Waiting): ProjectRow['queue'] {
   const info = runInfos().find((i) => i.run === t.id)!;
   return { run: t.id, waits: info.waits!, behind: info.behind ?? [] };
 }
-const rowOf = (id: string): ProjectRow => {
-  const all = memory.get().projects;
+const rowOf = (id: string, m = memory.get()): ProjectRow => {
+  const all = m.projects;
   const p = all.find((x) => x.id === id)!;
   const waiting = queue.queued.find((t) => t.project === p.id);
   return {
-    ...boardRow(p, spentOn(p).project, statusOf(id), all.indexOf(p)), ...(waiting && statusOf(id) === 'queued' ? { queue: queueNote(waiting) } : {}),
+    ...boardRow(p, spentOn(p, undefined, m.commissions).project, statusOf(id, m), all.indexOf(p)), ...(waiting && statusOf(id, m) === 'queued' ? { queue: queueNote(waiting) } : {}),
     schedules: schedules.list().filter((s) => s.project === p.id),
   };
 };
@@ -1534,7 +1538,10 @@ function freshRows(): ProjectRow[] {
   const waiting = queue.queued.filter((t) => !t.project).map((t, i) => ({ ...row(t.id, t.title, 'queued', under.length + i), queue: queueNote(t) }));
   return [...under, ...waiting];
 }
-ipcMain.handle(IPC.projectBoard, (): ProjectRow[] => [...freshRows(), ...memory.get().projects.map((p) => rowOf(p.id)).sort((a, b) => b.touched.localeCompare(a.touched))]);
+ipcMain.handle(IPC.projectBoard, (): ProjectRow[] => {
+  const m = memory.get();
+  return [...freshRows(), ...m.projects.map((p) => rowOf(p.id, m)).sort((a, b) => b.touched.localeCompare(a.touched))];
+});
 ipcMain.handle(IPC.projectTimeline, (_e, id: string): ProjectTimeline | null => {
   const p = memory.get().projects.find((x) => x.id === id);
   if (!p) return null;

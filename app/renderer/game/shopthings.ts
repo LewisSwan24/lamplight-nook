@@ -29,7 +29,7 @@ export type ShopThingId = (typeof SHOP_THINGS)[ThingShop][number];
 /** The things only these rooms have a box for: drawn into the room's picture (scripts/art/flowershop.py, bookshop.py). */
 export type ExtraId = 'wreath' | 'wallshelf' | 'globe';
 export const EXTRA_BOXES: Record<'flowershop' | 'bookshop', { id: ExtraId; x: number; y: number; w: number; h: number }[]> = {
-  flowershop: [{ id: 'wreath', x: 130, y: 18, w: 20, h: 20 }, { id: 'wallshelf', x: 150, y: 43, w: 44, h: 14 }],
+  flowershop: [{ id: 'wreath', x: 130, y: 18, w: 20, h: 20 }, { id: 'wallshelf', x: 150, y: 38, w: 44, h: 19 }],
   // The globe stands at the end of the corner piece (bookshop.py, CORNER), so its box lies over the low shelf's.
   bookshop: [{ id: 'globe', x: 169, y: 142, w: 15, h: 17 }, { id: 'wallshelf', x: 136, y: 31, w: 27, h: 26 }],
 };

@@ -204,6 +204,12 @@
   bookshop you can still faintly hear the river. All of it follows the volume and the mute button.
 - **Fixed:** the diagnostics zip left your Windows user name in some log lines. Your home folder now becomes `~` however
   the log wrote it: inside quoted details, with forward slashes, or in a file address.
+- **Fixed:** with hundreds of works kept, the whole shop froze after every round while the project board was read again,
+  most of a minute with a thousand of them, and the picture on the result card came late. The board now takes a moment.
+- **Fixed:** the lines in the notebook and the town's record for what has not come yet were too faint to read easily.
+- **Fixed:** the vegetable beds' label in winter left out the greens, and named only the two beds under straw.
+- **Fixed:** in the smallest window the English card for finished work fits the paper again.
+- **Fixed:** in rain or snow the street could stay empty for half a minute after you scrolled along it.
 
 ## 1.9.0 (2026-11-27)
 
