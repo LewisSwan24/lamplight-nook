@@ -1,7 +1,7 @@
 {
   "name": "lamplight-nook",
   "productName": "Lamplight Nook",
-  "version": "1.9.0",
+  "version": "2.0.0",
   "private": true,
   "license": "MIT",
   "description": "A cozy pixel-art desktop app that turns long AI tasks into the daily life of a small cafe crew.",

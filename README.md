@@ -58,7 +58,7 @@ file, or send a postcard of your shop for a friend to walk round.
 | Version | State |
 |---|---|
 | 1.9.0 | Latest release, 27 Nov 2026 ([Releases](https://github.com/LewisSwan24/lamplight-nook/releases)) |
-| 2.0 | In development on the `release-2.0` branch: a river street with a flower shop and a bookshop, the clock tower story, the town's record. Plan in [docs/plan-2.0.md](docs/plan-2.0.md) |
+| 2.0.0 | Not yet released, on the `release-2.0` branch: a river street with a flower shop and a bookshop, the clock tower story, the town's record. Plan in [docs/plan-2.0.md](docs/plan-2.0.md) |
 
 ## Install
 
