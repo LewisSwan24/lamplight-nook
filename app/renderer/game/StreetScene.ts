@@ -183,6 +183,8 @@ export class StreetScene extends Phaser.Scene {
   hour: () => number = () => new Date().getHours();
   /** People passing along the street (plan-1.6.md F3), and how each is drawn. */
   readonly crowd = new Crowd();
+  /** The view is elsewhere for a picture (takePhoto): the people on the street stay as they are. */
+  private photographing = false;
   private drawnPassers = new Map<number, { sprite: Phaser.GameObjects.Sprite; umbrella: Phaser.GameObjects.Image }>();
 
   constructor() {
@@ -408,10 +410,12 @@ export class StreetScene extends Phaser.Scene {
   takePhoto(at: number): Promise<string> {
     const cam = this.cameras.main;
     const was = cam.scrollX;
+    this.photographing = true;
     cam.scrollX = cameraFor(at);
     return new Promise((done) => {
       this.game.renderer.snapshot((shot) => {
         cam.scrollX = was;
+        this.photographing = false;
         cam.flash(220, 255, 255, 255);
         done((shot as HTMLImageElement).src);
       });
@@ -457,7 +461,7 @@ export class StreetScene extends Phaser.Scene {
     }
     this.shade.setFillStyle(this.tint());
     this.dress();
-    this.walkCrowd(delta);
+    if (!this.photographing) this.walkCrowd(delta);
     this.walkNeighbour();
     this.turnSigns();
     this.setMarket();

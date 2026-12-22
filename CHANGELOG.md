@@ -209,6 +209,7 @@
 - **Fixed:** the lines in the notebook and the town's record for what has not come yet were too faint to read easily.
 - **Fixed:** the vegetable beds' label in winter left out the greens, and named only the two beds under straw.
 - **Fixed:** in the smallest window the English card for finished work fits the paper again.
+- **Fixed:** in rain or snow the street could stay empty for half a minute after you scrolled along it.
 
 ## 1.9.0 (2026-11-27)
 

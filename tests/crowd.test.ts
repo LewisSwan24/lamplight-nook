@@ -103,6 +103,20 @@ describe('the crowd', () => {
     for (const p of crowd.passers) expect(p.x).toBeGreaterThanOrEqual(VIEW.left - 40);
   });
 
+  it('does not wait for someone left far behind when the view has moved on: someone else comes along soon', () => {
+    // One out in the snow. The street is scrolled a long way; whoever was in view walks after it, or away from it.
+    for (const rng of [0.1, 0.9]) {
+      const crowd = new Crowd(seq(rng));
+      const snow = { ...day, sky: 'snow' as const };
+      crowd.tick(16, snow);
+      expect(crowd.passers).toHaveLength(1);
+      for (const view of [{ left: 1000, right: 1320 }, { left: 0, right: 320 }]) {
+        for (let t = 0; t < 6000; t += 100) crowd.tick(100, { ...snow, view });
+        expect(crowd.passers.filter((p) => p.x >= view.left && p.x <= view.right).length, `${rng}, ${view.left}`).toBe(1);
+      }
+    }
+  });
+
   it('sends people in from either end of the town too, not only from the middle (plan-2.0.md J1)', () => {
     // First seen at night, so nobody is out; then the day comes and they walk in from beyond the edge of the view.
     for (const [view, rng] of [[{ left: 0, right: 320 }, 0.1], [{ left: TOWN.width - 320, right: TOWN.width }, 0.9]] as const) {

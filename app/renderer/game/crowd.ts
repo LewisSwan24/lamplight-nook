@@ -85,7 +85,8 @@ export class Crowd {
     for (const p of this.passers) this.step(p, dt, speed);
     for (let i = this.passers.length - 1; i >= 0; i--) {
       const p = this.passers[i];
-      const out = p.dir > 0 ? p.x > at.view.right + GONE : p.x < at.view.left - GONE;
+      // Past either edge, whichever way they walk: someone left behind by a view that moved would hold a place for nobody to see.
+      const out = p.x > at.view.right + GONE || p.x < at.view.left - GONE;
       // Past either end of the town too, as far out as past the view: at an end they set off from beyond it (plan-2.0.md J1).
       if (out || p.x < -GONE || p.x > TOWN.width + GONE) this.passers.splice(i, 1);
     }
