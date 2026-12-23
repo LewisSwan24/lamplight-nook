@@ -7,7 +7,6 @@
 // Each scenario prints PASS or FAIL with the reason, and leaves screenshots in <out>/<lang>/.
 
 import { pathToFileURL } from 'node:url';
-import { createRequire } from 'node:module';
 import { closeSync, copyFileSync, cpSync, existsSync, ftruncateSync, mkdtempSync, openSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync, mkdirSync } from 'node:fs';
 import { basename, join, sep } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -16,6 +15,7 @@ import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { parse as parseYaml } from 'yaml';
 import { mainCards } from './cards.mjs';
+import { launchChrome } from './chrome.mjs';
 import { pdfSays, readPdf } from './pdftext.mjs';
 import { FAKE_CLAUDE, freshHome, launch, locale, onboarded, sleep, ROOT } from './shop.mjs';
 
@@ -6018,8 +6018,7 @@ const SCENARIOS = {
       await page.keyboard.press('Escape');
 
       // In Chrome: four panels the same size, one under another, every bubble inside its panel and no word spilling out.
-      const { chromium } = createRequire(import.meta.url)('playwright');
-      const browser = await chromium.launch({ channel: 'chrome' });
+      const browser = await launchChrome();
       try {
         const tab = await (await browser.newContext({ viewport: { width: 800, height: 3200 }, offline: true })).newPage();
         await tab.goto(pathToFileURL(join(dir, F.comicPage)).href);
@@ -6209,8 +6208,7 @@ const SCENARIOS = {
       await page.keyboard.press('Escape');
 
       // Played in Chrome with the network cut off: it starts, and a pair turned over scores.
-      const { chromium } = createRequire(import.meta.url)('playwright');
-      const browser = await chromium.launch({ channel: 'chrome' });
+      const browser = await launchChrome();
       try {
         const context = await browser.newContext({ viewport: { width: 800, height: 700 }, offline: true });
         const asked = [];
@@ -6910,8 +6908,7 @@ const SCENARIOS = {
     const L = locale(lang);
     const home = freshHome({ 'settings.json': onboarded(lang) });
     const shop = await launch({ lang, home, speed: SPEED });
-    const { chromium } = createRequire(import.meta.url)('playwright');
-    const browser = await chromium.launch({ channel: 'chrome' });
+    const browser = await launchChrome();
     const { page } = shop;
     try {
       await sleep(2000);
@@ -6958,8 +6955,7 @@ const SCENARIOS = {
     const L = locale(lang);
     const home = freshHome({ 'settings.json': onboarded(lang) });
     const shop = await launch({ lang, home, speed: SPEED });
-    const { chromium } = createRequire(import.meta.url)('playwright');
-    const browser = await chromium.launch({ channel: 'chrome' });
+    const browser = await launchChrome();
     const { page } = shop;
     try {
       await sleep(2000);
@@ -7014,8 +7010,7 @@ const SCENARIOS = {
     const home = freshHome({ 'settings.json': onboarded(lang) });
     // A play that asks a question, so the phone has something it cannot answer.
     let shop = await launch({ lang, home, speed: SPEED, scenario: 'projectmemo' });
-    const { chromium } = createRequire(import.meta.url)('playwright');
-    const browser = await chromium.launch({ channel: 'chrome' });
+    const browser = await launchChrome();
     let { page } = shop;
     const pair = async (context) => {
       await page.locator('.settings .lan-pair').click();
@@ -9909,6 +9904,20 @@ const SCENARIOS = {
       await street.click();
       await sleep(4000);
       check((await taken()).length === 3 && saved().length === 3, `taken again: ${JSON.stringify(await taken())}`);
+
+      // A picture never takes the street from under the player: a tap meanwhile lands on what they see, and a move stays.
+      const view = await page.evaluate(async () => {
+        const { street } = window.lamplightDebug;
+        const cam = street.cameras.main;
+        cam.scrollX = 100;
+        const shot = street.takePhoto(1500);
+        const during = cam.scrollX;
+        street.pan(1);
+        const moved = cam.scrollX;
+        await shot;
+        return { during, moved, after: cam.scrollX };
+      });
+      check(view.during === 100 && view.moved > 100 && view.after === view.moved, `the view while a picture was taken: ${JSON.stringify(view)}`);
       await back.click();
       await sleep(1200);
 
@@ -10317,6 +10326,29 @@ const SCENARIOS = {
     try {
       await sleep(2500);
       await page.evaluate(() => { window.lamplightDebug.scene.setWeather('clear', null, false); window.lamplightDebug.scene.setPeriod('day', true); });
+
+      // Granny is on her way in when you go out and open Old Zhou's story: hers does not take its place. She comes again.
+      const guest = () => page.evaluate(() => window.lamplightDebug.scene.hasGuest());
+      for (const end = Date.now() + 30_000; Date.now() < end && !(await guest()); await sleep(100));
+      check(await guest(), 'nobody came in with the first chapter');
+      await page.locator(`.toolbar button.tool-btn[aria-label="${L.ui.toolbar.street}"]`).click();
+      await sleep(500);
+      const zhou = await page.evaluate(() => {
+        const { street } = window.lamplightDebug;
+        street.cameras.main.scrollX = 465;
+        const at = street.stories.spot('mechanic');
+        const r = document.querySelector('#game canvas').getBoundingClientRect();
+        return { x: r.x + (at.x - 465) * r.width / 320, y: r.y + at.y * r.height / 180 };
+      });
+      await page.mouse.click(zhou.x, zhou.y);
+      const story = page.locator('.story-card[data-teller="mechanic"]');
+      check(await story.count() === 1, 'a tap on Old Zhou did not open his story');
+      for (const end = Date.now() + 30_000; Date.now() < end && (await guest()); await sleep(200));
+      check(await story.count() === 1 && await page.locator('.year-card').count() === 0, "the year's chapter took the place of the story being read");
+      await story.locator('button.primary').click();
+      await page.locator(`.toolbar button.tool-btn[aria-label="${L.ui.toolbar.back}"]`).click();
+      await sleep(500);
+
       for (let n = 1; n <= 12; n++) {
         if (n > 1) await page.evaluate((iso) => window.lamplightDebug.year.clock(iso), `2027-${String(n).padStart(2, '0')}-05T10:00:00`);
         const who = TELLERS[n - 1];

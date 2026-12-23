@@ -405,19 +405,22 @@ export class StreetScene extends Phaser.Scene {
 
   /**
    * A picture of the street for the town's record (plan-2.0.md J23): the view centred on town x `at` for one frame, taken
-   * as a PNG data URL the size of the canvas, a flash, and the view back where it was.
+   * as a PNG data URL the size of the canvas, a flash, and the view back where it was. It goes and comes back within one
+   * step of the game, so no tap or scroll falls in between.
    */
   takePhoto(at: number): Promise<string> {
     const cam = this.cameras.main;
-    const was = cam.scrollX;
-    this.photographing = true;
-    cam.scrollX = cameraFor(at);
     return new Promise((done) => {
-      this.game.renderer.snapshot((shot) => {
-        cam.scrollX = was;
-        this.photographing = false;
-        cam.flash(220, 255, 255, 255);
-        done((shot as HTMLImageElement).src);
+      this.game.events.once(Phaser.Core.Events.STEP, () => {
+        const was = cam.scrollX;
+        this.photographing = true;
+        cam.scrollX = cameraFor(at);
+        this.game.renderer.snapshot((shot) => done((shot as HTMLImageElement).src));
+        this.game.events.once(Phaser.Core.Events.POST_RENDER, () => {
+          cam.scrollX = was;
+          this.photographing = false;
+          cam.flash(220, 255, 255, 255);
+        });
       });
     });
   }

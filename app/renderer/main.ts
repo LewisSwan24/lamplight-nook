@@ -982,13 +982,16 @@ function welcome(guest: GuestId) {
 // A new version (road-to-1.1.md A1): the postman brings the letter once the shop is quiet and nothing lies over it,
 // at any hour. Sent away by work before he hands it over, he brings it again later.
 let letter: UpdateOffer | null = null;
+/** A card is up: what a neighbour brings waits, rather than taking its place. */
+const cardUp = () => document.querySelector('#ui > .card, #ui > form.card, .legal-backdrop') !== null;
 window.lamplight.onUpdate((offer) => { letter = offer; });
 function bringLetter(quiet: boolean) {
-  if (!letter || !quiet || scene.hasGuest() || document.querySelector('#ui > .card, #ui > form.card, .legal-backdrop')) return;
+  if (!letter || !quiet || scene.hasGuest() || cardUp()) return;
   const offer = letter;
   letter = null;
   let handed = false;
   void scene.guestVisit('postman', [{ speaker: 'postman', text: strings.ui.update.postman }, { speaker: 'adeng', text: strings.ui.update.thanks }], () => {
+    if (cardUp()) return false;
     handed = true;
     showUpdateLetter(offer, () => void fetchUpdate());
   }).then(() => { if (!handed) letter ??= offer; });
@@ -1239,15 +1242,17 @@ function nudgeYear() {
 }
 /**
  * A neighbour with the year's chapter comes in once the home shop is quiet, and hands it over at the counter: only
- * while you are in the shop to see them, not out on the street.
+ * while you are in the shop to see them, not out on the street. Gone out or reading something else by the time they reach
+ * the counter, you find them back another time.
  */
 let yearVisiting = false;
+const canHandYear = () => atHome() && !document.body.classList.contains('outside') && !cardUp();
 function bringYear(quiet: boolean) {
   const who = yearTeller();
-  if (!who || !isVisitingTeller(who) || yearVisiting || !quiet || document.body.classList.contains('outside') || scene.hasGuest() || document.querySelector('#ui > .card, #ui > form.card, .legal-backdrop')) return;
+  if (!who || !isVisitingTeller(who) || yearVisiting || !quiet || !canHandYear() || scene.hasGuest()) return;
   yearVisiting = true;
   const chapter = yearChapter()!;
-  void scene.guestVisit(who, [{ speaker: who, text: yearOpening(chapter) }], () => hearYear()).then(() => { yearVisiting = false; });
+  void scene.guestVisit(who, [{ speaker: who, text: yearOpening(chapter) }], () => canHandYear() && hearYear()).then(() => { yearVisiting = false; });
 }
 /** How far the tower is mended, as the year's chapters say; the first time quietly, after that with a word at home. */
 let towerSynced = false;
@@ -1550,11 +1555,11 @@ window.lamplight.onOpenResult((run) => {
 // A scheduled round ended (B6): its sound and, if it stopped, its card, as for one the user started.
 window.lamplight.onScheduled((r) => void run(r.title, async () => r));
 /**
- * With two rounds at once (B5) one may end while the user is filling in the next slip, or reading the other's result: its
- * card waits until that is put away, rather than wiping it.
+ * With two rounds at once (B5) one may end while the user is filling in the next slip, or reading the other's result or a
+ * neighbour's story: its card waits until that is put away, rather than wiping it.
  */
 async function whenFree() {
-  while (document.querySelector('#ui form.commission, #ui form.revise, #ui .result-card, #ui .consult')) await wait(ONCE_RETRY_MS);
+  while (document.querySelector('#ui form.commission, #ui form.revise, #ui .result-card, #ui .story-card, #ui .consult')) await wait(ONCE_RETRY_MS);
 }
 
 // The counter holds the commission form; while a commission runs it shows what is being made instead.

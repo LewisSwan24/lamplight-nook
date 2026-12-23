@@ -231,8 +231,15 @@ export async function launch({ lang = 'zh-CN', home = freshHome(), size = 'mediu
   shop.displayScale = displayScale;
   await shop.resize(size);
   await page.waitForSelector('#game canvas', { timeout: 30_000 });
-  // An older version (legacy.mjs) has no such chapter.
-  if (!year) await page.evaluate(() => window.lamplightDebug?.year?.hold());
+  // As soon as the switch is there, which on a busy computer is some time after the canvas. An older version (legacy.mjs)
+  // has no such chapter.
+  if (!year) await page.evaluate(() => {
+    const timer = setInterval(() => {
+      if (!window.lamplightDebug) return;
+      window.lamplightDebug.year?.hold();
+      clearInterval(timer);
+    }, 10);
+  });
   await sleep(1500);
   return shop;
 }
