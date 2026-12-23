@@ -1438,7 +1438,7 @@ export class CafeScene extends Phaser.Scene {
    * Resolves once they have gone. sendGuestAway() cuts it short. `handed` is called as they hand over what they brought
    * (the postman's letter about a new version), and never if they were sent away before that.
    */
-  async guestVisit(id: GuestId, turns: { speaker: Speaker; text: string }[], handed?: () => void): Promise<void> {
+  async guestVisit(id: GuestId, turns: { speaker: Speaker; text: string }[], handed?: () => unknown): Promise<void> {
     if (this.guest || this.guestComing) return;
     const trip = ++this.guestTrip;
     const gone = () => trip !== this.guestTrip;
@@ -1468,7 +1468,8 @@ export class CafeScene extends Phaser.Scene {
       // Something for the shop: bread from the bakery, letters from the post.
       sprite.play(animKey(id, 'gift', 'left'), true);
       await wait(1000);
-      if (!gone()) handed?.();
+      // Nobody free to take it: they go again without a word.
+      if (!gone() && handed?.() === false) turns = [];
       sprite.play(animKey(id, 'idle', 'left'), true);
       for (const t of turns) {
         if (gone()) break;

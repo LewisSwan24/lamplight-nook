@@ -17,6 +17,7 @@ import { homedir } from 'node:os';
 import { createServer } from 'node:net';
 import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
+import { launchChrome } from './chrome.mjs';
 import { FAKE_CLAUDE, ROOT, Shop, freshHome, onboarded, sleep } from './shop.mjs';
 
 const require = createRequire(import.meta.url);
@@ -279,7 +280,7 @@ try {
   await page.locator('.settings .lan-pair').click();
   await page.waitForSelector('.settings .lan-qr svg', { timeout: 5000 });
   const lanUrl = await page.locator('.settings .lan-qr').getAttribute('data-url');
-  const browser = await chromium.launch({ channel: 'chrome' });
+  const browser = await launchChrome();
   try {
     const phone = await (await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true })).newPage();
     const served = await phone.goto(lanUrl);
