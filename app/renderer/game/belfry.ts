@@ -2,6 +2,7 @@ import belfryData from '../../../assets/sprites/belfry.json';
 import { handsMove, type TowerStage } from '../../shared/tower';
 import type { Period } from './daytime';
 import { CANVAS } from './layout';
+import { RIDE_SKY } from './ride';
 import { dayLine } from './riverside';
 
 /**
@@ -62,6 +63,10 @@ export const works = (stage: TowerStage): boolean => handsMove(stage);
 export const bellHung = (stage: TowerStage): boolean => handsMove(stage);
 /** The string of bulbs is on once the tower is lit, after dark. */
 export const lightsOn = (stage: TowerStage, period: Period): boolean => stage === 'lit' && (period === 'dusk' || period === 'night');
+/** How the stone takes the evening and the night; at dawn and by day it is as drawn. */
+const STONE_TINT: Record<Period, number> = { dawn: 0xffffff, day: 0xffffff, dusk: 0xc8b8c8, night: 0x8a88b0 };
+/** The tower inside at an hour: the sky through the openings, the tint on the stone and the works, and the bulbs. */
+export const insideLook = (stage: TowerStage, period: Period) => ({ sky: RIDE_SKY[period], tint: STONE_TINT[period], lights: lightsOn(stage, period) });
 
 /** The pendulum's beat: one swing each way every two seconds, and the gears move on a quarter of a tooth each beat. */
 export const BEAT_MS = 1000;

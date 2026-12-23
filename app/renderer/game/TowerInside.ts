@@ -2,10 +2,9 @@ import Phaser from 'phaser';
 import belfryUrl from '../../../assets/sprites/belfry.png';
 import belfryData from '../../../assets/sprites/belfry.json';
 import { handAngles, type TowerStage } from '../../shared/tower';
-import { BELL_SWING_MS, bellHung, type BelfryThing, climb, type Floor, floorScroll, gearFrame, INSIDE_H, insideAt, lightsOn, pendulumAngle, scopeAt, viewFloor, works } from './belfry';
+import { BELL_SWING_MS, bellHung, type BelfryThing, climb, type Floor, floorScroll, gearFrame, INSIDE_H, insideAt, insideLook, pendulumAngle, scopeAt, viewFloor, works } from './belfry';
 import type { Period } from './daytime';
 import { CANVAS } from './layout';
-import { RIDE_SKY } from './ride';
 
 const DATA = belfryData as unknown as {
   frames: Record<string, number[]>;
@@ -16,22 +15,20 @@ const DATA = belfryData as unknown as {
 };
 /** The hands seen from behind the face: longer than outside, the face is bigger in here. */
 const HANDS = { hour: 14, minute: 22, colour: 0x34323a };
-/** How the stone takes the evening and the night. */
-const DUSK_TINT = 0xc8b8c8;
-const NIGHT_TINT = 0x8a88b0;
 /** Up or down a flight of stairs. */
 const CLIMB_MS = 900;
 /** How far the bell swings each way as it strikes. */
 const BELL_DEG = 14;
 
-export type TowerInsideStart = { stage: TowerStage; period: Period; calm: boolean; now: () => Date };
+export type TowerInsideStart = { stage: TowerStage; period: () => Period; calm: boolean; now: () => Date };
 
 /**
  * Inside the clock tower (plan-2.0.md J17), its own scene over the street: the three floors (scripts/art/belfry.py) in
- * the tower's look, the sky through the openings by the hour, the gears and pendulum going once the hands are on, the
- * bell up on its yoke and swinging as it strikes, and the hands going round backwards behind the face. You come in at
- * the door and go up and down the stairs a floor at a time; with less motion the view cuts instead of climbing, and the
- * works stand still. `onThing` for a click on something, `onFloor` on coming to a floor.
+ * the tower's look, the sky through the openings by the hour (it turns while you are inside, too), the gears and
+ * pendulum going once the hands are on, the bell up on its yoke and swinging as it strikes, and the hands going round
+ * backwards behind the face. You come in at the door and go up and down the stairs a floor at a time; with less motion
+ * the view cuts instead of climbing, and the works stand still. `onThing` for a click on something, `onFloor` on coming
+ * to a floor.
  */
 export class TowerInside extends Phaser.Scene {
   onThing: (id: BelfryThing) => void = () => {};
@@ -45,6 +42,11 @@ export class TowerInside extends Phaser.Scene {
   private bell: Phaser.GameObjects.Image | null = null;
   private hands!: Phaser.GameObjects.Graphics;
   private bulbs!: Phaser.GameObjects.Image;
+  private sky!: Phaser.GameObjects.Graphics;
+  /** The walls and the works, which take the evening's tint. */
+  private stone: Phaser.GameObjects.Image[] = [];
+  /** The time of day the tower is drawn at. */
+  private period: Period = 'day';
   private handsAt = '';
   private strokes = 0;
   private swingFrom = 0;
@@ -58,6 +60,7 @@ export class TowerInside extends Phaser.Scene {
     this.start = start;
     this.floor = 'ground';
     this.gears = [];
+    this.stone = [];
     this.bell = null;
     this.handsAt = '';
     this.strokes = 0;
@@ -71,21 +74,23 @@ export class TowerInside extends Phaser.Scene {
   create() {
     const sheet = this.textures.get('belfry');
     for (const [name, [x, y, w, h]] of Object.entries(DATA.frames)) if (!sheet.has(name)) sheet.add(name, 0, x, y, w, h);
-    const { stage, period } = this.start;
-    const sky = RIDE_SKY[period];
+    const { stage } = this.start;
     const going = works(stage);
     const rust = going ? '' : '-rust';
 
     // The sky through the roof, the louvres, the windows and the door.
-    this.add.graphics().fillGradientStyle(sky.top, sky.top, sky.low, sky.low, 1).fillRect(0, 0, CANVAS.width, INSIDE_H).setDepth(0);
-    const tint = period === 'night' ? NIGHT_TINT : period === 'dusk' ? DUSK_TINT : null;
-    const shade = (img: Phaser.GameObjects.Image) => (tint === null ? img : img.setTint(tint));
+    this.sky = this.add.graphics().setDepth(0);
+    const shade = (img: Phaser.GameObjects.Image) => {
+      this.stone.push(img);
+      return img;
+    };
     shade(this.add.image(0, 0, 'belfry', stage).setOrigin(0).setDepth(1));
     this.gears = DATA.gears.map((g) => ({ img: shade(this.add.image(g.x, g.y, 'belfry', `gear-${g.id}${rust}-0`).setDepth(2)), id: g.id, dir: g.dir }));
     this.pendulum = shade(this.add.image(DATA.pivot.x, DATA.pivot.y, 'belfry', `pendulum${rust}`).setOrigin(0.5, 0).setDepth(2.1));
     if (bellHung(stage)) this.bell = shade(this.add.image(DATA.yoke.x, DATA.yoke.y, 'belfry', 'bell').setOrigin(0.5, 0).setDepth(2.2));
     this.hands = this.add.graphics().setPosition(DATA.face.x, DATA.face.y).setDepth(2.3);
-    this.bulbs = this.add.image(0, 0, 'belfry', 'lights').setOrigin(0).setDepth(3).setVisible(lightsOn(stage, period));
+    this.bulbs = this.add.image(0, 0, 'belfry', 'lights').setOrigin(0).setDepth(3);
+    this.light();
 
     this.cameras.main.setBounds(0, 0, CANVAS.width, INSIDE_H);
     this.cameras.main.scrollY = floorScroll('ground');
@@ -99,6 +104,15 @@ export class TowerInside extends Phaser.Scene {
     });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.input.setDefaultCursor('default'));
     this.onFloor('ground');
+  }
+
+  /** The sky, the stone and the bulbs at this time of day: on coming in, and again when the hour turns. */
+  private light() {
+    this.period = this.start.period();
+    const { sky, tint, lights } = insideLook(this.start.stage, this.period);
+    this.sky.clear().fillGradientStyle(sky.top, sky.top, sky.low, sky.low, 1).fillRect(0, 0, CANVAS.width, INSIDE_H);
+    for (const img of this.stone) img.setTint(tint);
+    this.bulbs.setVisible(lights);
   }
 
   /** Up (`1`) or down (`-1`) a flight, if there is one that way. */
@@ -121,6 +135,7 @@ export class TowerInside extends Phaser.Scene {
   }
 
   update(time: number) {
+    if (this.start.period() !== this.period) this.light();
     const going = works(this.start.stage) && !this.start.calm;
     for (const g of this.gears) g.img.setFrame(`gear-${g.id}${works(this.start.stage) ? '' : '-rust'}-${gearFrame(time, g.dir, going)}`);
     this.pendulum.setAngle(pendulumAngle(time, going));
@@ -153,7 +168,7 @@ export class TowerInside extends Phaser.Scene {
       floor: this.floor, seen: viewFloor(this.cameras.main.scrollY), scroll: Math.round(this.cameras.main.scrollY), stage: this.start.stage,
       gears: this.gears.map((g) => g.img.frame.name), pendulum: Math.round(this.pendulum.angle * 10) / 10,
       bell: this.bell ? { angle: Math.round(this.bell.angle * 10) / 10, swinging: this.strokes } : null,
-      lights: this.bulbs.visible, hands: this.handsAt || null,
+      lights: this.bulbs.visible, hands: this.handsAt || null, period: this.period, tint: this.pendulum.tintTopLeft,
     };
   }
 }

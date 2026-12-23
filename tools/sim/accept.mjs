@@ -9100,6 +9100,18 @@ const SCENARIOS = {
       s = await state();
       check(s.lights && s.line === B.quiet && s.bell.swinging === 0, `the bell at night: ${JSON.stringify(s)}`);
       await shop.shot(join(out, 'belfry-night.png'));
+
+      // The hour turns while you are up there: the sky, the stone and the bulbs go with it.
+      const looks = {};
+      for (const period of ['night', 'dawn', 'day', 'dusk', 'night']) {
+        await page.evaluate((p) => window.lamplightDebug.scene.setPeriod(p, true), period);
+        await sleep(300);
+        s = await state();
+        check(s.period === period && s.lights === (period === 'dusk' || period === 'night'), `${period} fell with you inside: ${JSON.stringify(s)}`);
+        check((looks[period] ??= s.tint) === s.tint, `the stone at ${period}, there and back: ${s.tint}`);
+        await shop.shot(join(out, `belfry-turned-${period}.png`));
+      }
+      check(looks.day === 0xffffff && looks.dawn === 0xffffff && new Set([looks.day, looks.dusk, looks.night]).size === 3, `the stone by the hour: ${JSON.stringify(looks)}`);
       await page.keyboard.press('Escape');
       await goOut();
 
@@ -9170,7 +9182,7 @@ const SCENARIOS = {
 
       // By day, only sky; at night in the rain, only cloud.
       await scope();
-      check((await inside()).line === S.light && await card.count() === 0, `by day: ${JSON.stringify(await inside())}`);
+      check((await inside()).line === S.light && (await inside()).period === 'day' && await card.count() === 0, `by day: ${JSON.stringify(await inside())}`);
       await page.evaluate(() => { const s = window.lamplightDebug.scene; s.setPeriod('night', true); s.setWeather('rain', null, false); });
       await sleep(300);
       await scope();
@@ -9181,6 +9193,8 @@ const SCENARIOS = {
       await sleep(300);
       await scope();
       await card.waitFor({ timeout: 5000 });
+      check((await inside()).period === 'night' && (await inside()).lights, `stars in the telescope, but not night in the windows: ${JSON.stringify(await inside())}`);
+      check((await inside()).line === L.ui.belfry.floors.bell.lit, `stars in the telescope, and under it still: ${(await inside()).line}`);
       let v = await sky();
       check(v.season === 'winter' && v.up.map((c) => c.id).join() === 'cassiopeia,orion' && v.up.every((c) => c.lit.length === 0), `the winter sky: ${JSON.stringify(v)}`);
       check((await card.locator('.stars-tonight').innerText()).includes(S.names.orion), 'no Orion among tonight\'s');

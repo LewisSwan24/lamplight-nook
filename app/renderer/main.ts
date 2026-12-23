@@ -2221,7 +2221,7 @@ async function openShop() {
     towerInside.onScope = () => void lookUp();
     street.input.enabled = false;
     towerStrip.show();
-    game.scene.run('belfry', { stage: towerAt, period: scene.period, calm: scene.reducedMotion, now: () => towerClock.now() });
+    game.scene.run('belfry', { stage: towerAt, period: () => scene.period, calm: scene.reducedMotion, now: () => towerClock.now() });
     game.scene.bringToTop('belfry');
     document.body.classList.add('in-tower');
   };
@@ -2230,6 +2230,8 @@ async function openShop() {
     const out = scene.outside();
     const why = lookFor(scene.period, out.sky);
     if (why) return towerStrip.say(strings.ui.stars[why]);
+    // Why there was nothing to see, said before it got dark or cleared up, does not stay under the stars.
+    towerStrip.say(floorLine(towerInside.floor, towerAt, belfryWords()));
     const found = (await window.lamplight.shopState()).town?.stars?.map((c) => c.id) ?? [];
     starsDebug.state = showStars({ season: out.season, calm: scene.reducedMotion }, { found, keep: (id) => window.lamplight.spotStars(id) }).state;
   };
