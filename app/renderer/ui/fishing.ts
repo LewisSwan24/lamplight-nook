@@ -3,7 +3,7 @@ import fishData from '../../../assets/sprites/fish.json';
 import { BITE_MS, CALM_BITE_MS, castPlan, pickFish, pullAt, type FishId } from '../../shared/fishing';
 import type { Season } from '../../shared/growth';
 import type { Holiday } from '../../shared/holidays';
-import { fill, locale, strings } from '../../shared/i18n';
+import { fill, locale, sentences, strings } from '../../shared/i18n';
 import { el } from './dom';
 import { closeButton, closePanel, replaceOpen } from './panels';
 
@@ -99,7 +99,7 @@ export function showFishing(at: FishingAt, deps: { roll: () => number; keep: (fi
     caughtFish.hidden = false;
     // Mid-sentence the name is not a label (English capitalises its labels).
     const name = locale() === 'en' ? names[fish].name.toLowerCase() : names[fish].name;
-    say.textContent = fill(F.caught, { fish: name }) + (kept === 'first' ? ` ${F.first}` : '');
+    say.textContent = sentences(fill(F.caught, { fish: name }), kept === 'first' && F.first);
     about.textContent = names[fish].about;
     again.hidden = false;
   };

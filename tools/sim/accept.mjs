@@ -3988,6 +3988,7 @@ const SCENARIOS = {
       await shop.order({ template: 'page', want: W[lang].page });
       const slip = await shop.page.locator('form.commission .budget-note').innerText();
       check(slip.includes(L.ui.budgetLeft.split('{left}')[0]) && slip.includes('$10.00'), `the slip does not say what is left: ${slip}`);
+      check(!/[。！？] /.test(slip), `a space after a Chinese full stop on the slip: ${slip}`);
       await shop.page.locator('form.commission .budget-note').scrollIntoViewIfNeeded();
       await shop.shot(join(out, 'monthcap-slip.png'));
       await shop.submit();
@@ -9217,6 +9218,9 @@ const SCENARIOS = {
       await sleep(400);
       v = await sky();
       check(v.up[1].traced && v.say.includes(S.names.orion) && v.say.includes(S.all), `Orion found: ${JSON.stringify(v)}`);
+      const between = lang === 'en' ? ' ' : '';
+      const said = await card.locator('.stars-say').innerText();
+      check(said === [S.found.replace('{name}', S.names.orion), S.first, S.all].join(between), `the sentences on the card: ${said}`);
       await shop.shot(join(out, 'stars-found.png'));
 
       // Esc puts it away; you are still up by the bell. Looking again, both are there already.
@@ -9301,7 +9305,7 @@ const SCENARIOS = {
       await until('caught', 3000);
       let s = await state();
       let said = await card.locator('.fishing-say').innerText();
-      check(s.fish === 'crucian' && s.first && said.includes(F.caught.replace('{fish}', name('crucian'))) && said.includes(F.first), `the first catch: ${JSON.stringify(s)} ${said}`);
+      check(s.fish === 'crucian' && s.first && said.includes(F.caught.replace('{fish}', name('crucian'))) && said === [F.caught.replace('{fish}', name('crucian')), F.first].join(lang === 'en' ? ' ' : ''), `the first catch: ${said} ${JSON.stringify(s)} ${said}`);
       check((await card.locator('.fishing-about').innerText()).includes(F.fish.crucian.about) && await card.locator('.fishing-fish').getAttribute('data-frame') === 'fish-crucian' && await card.locator('.fishing-float').isHidden(), 'the crucian is not shown, or the float still is');
       check(kept()?.length === 1 && kept()[0].id === 'crucian' && kept()[0].n === 1 && /^\d{4}-\d{2}-\d{2}$/.test(kept()[0].date), `not written down: ${JSON.stringify(kept())}`);
       await shop.shot(join(out, 'fishing-caught.png'));

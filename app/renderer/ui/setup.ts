@@ -1,4 +1,4 @@
-import { fill, locale, strings } from '../../shared/i18n';
+import { fill, gap, locale, strings } from '../../shared/i18n';
 import { monthName } from '../../shared/localday';
 import { SUPPORT } from '../../shared/support';
 import { formatUsd } from '../../shared/money';
@@ -84,7 +84,7 @@ function claudeSteps(api: LamplightApi, e: EnvStatus, update = false): HTMLEleme
     el('ol.claude-steps', {},
       el('li', {}, e.platform === 'win32' ? S.claudeStep1 : S.claudeStep1Mac),
       el('li', {}, S.claudeStep2, el('div.install-line', {}, el('code', {}, e.installCommand), copy)),
-      el('li', {}, S.claudeStep3, ' ', el('span.watching', {}, S.claudeWatching))),
+      el('li', {}, S.claudeStep3, gap(S.claudeStep3), el('span.watching', {}, S.claudeWatching))),
     el('button.link', { type: 'button', onclick: () => api.openLink('claudeSetup') }, S.claudeHow)) as HTMLDetailsElement;
   // The Store build never runs the installer itself: the steps are the way, opened.
   if (e.store) {

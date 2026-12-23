@@ -1,5 +1,5 @@
 import type { Season } from '../../shared/growth';
-import { fill, strings } from '../../shared/i18n';
+import { fill, sentences, strings } from '../../shared/i18n';
 import { FIELD, fieldStars, linesLit, starAt, tonight, traced, type ConstellationId } from '../../shared/stars';
 import { el } from './dom';
 import { closeButton, closePanel, replaceOpen } from './panels';
@@ -99,7 +99,7 @@ export function showStars(at: { season: Season; calm: boolean }, deps: { found: 
     label(hit.id);
     showChips();
     const first = await deps.keep(hit.id);
-    say.textContent = fill(W.found, { name: W.names[hit.id] }) + (first ? ` ${W.first}` : '') + (allFound() ? ` ${W.all}` : '');
+    say.textContent = sentences(fill(W.found, { name: W.names[hit.id] }), first && W.first, allFound() && W.all);
     about.textContent = W.about[hit.id];
   });
   if (!at.calm) {

@@ -61,6 +61,13 @@ export function fill(template: string, vars: Record<string, string | number> = {
   return template.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m));
 }
 
+/** What goes between two sentences: nothing next to a Chinese mark, which carries its own space, else one space. */
+export const gap = (before: string, after = ''): string => (/[。！？][”」』）]?$/.test(before) || after.startsWith('（') ? '' : ' ');
+
+/** Several sentences as one line; those there is nothing to say for are left out. */
+export const sentences = (...parts: (string | false | null | undefined)[]): string =>
+  parts.filter((p): p is string => Boolean(p)).reduce((line, p) => (line ? line + gap(line, p) + p : p), '');
+
 /** Build a RegExp from a pattern stored in the locale file. */
 export const pattern = (key: keyof Strings['patterns'], flags = 'i', S: Strings = strings) => new RegExp(S.patterns[key], flags);
 

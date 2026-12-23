@@ -4,7 +4,7 @@ import replayText from '../../demo/subagents.jsonl?raw';
 import zhTrial from '../../demo/trial.zh-CN.jsonl?raw';
 import enTrial from '../../demo/trial.en.jsonl?raw';
 import { normalizeAll } from '../main/event-normalizer';
-import { fill, locale, shorten, strings } from '../shared/i18n';
+import { fill, locale, sentences, shorten, strings } from '../shared/i18n';
 import { NO_TALLY, tallyLine, tallyRepair, type RepairTally } from '../shared/repair';
 import type { ActorId, AnchorId, CharacterCommand, CommissionForm, CommissionResult, EnvStatus, LamplightApi, PendingRound, RawAgentEvent, RunInfo, RunResult, Settings, GuestId, ShopState, UpdateOffer, Work } from '../shared/types';
 import { chime, heard, setAmbience, setMix, setPeriod, sfx } from './audio/sound';
@@ -1152,7 +1152,7 @@ window.lamplight.onDecision((req) => {
     const asker = isScene(from) ? undefined : ROOM_CREW[from][ROOM_CREW[from].length - 1];
     const choice = answeredOnPhone.has(req.id) ? '' : await showDecision(req, live().length > 1, asker);
     setCalling(null, from);
-    if (answeredOnPhone.delete(req.id)) return recordLine(askerOf(req, asker), `${req.title} ${strings.ui.lan.answeredOnPhone}`);
+    if (answeredOnPhone.delete(req.id)) return recordLine(askerOf(req, asker), sentences(req.title, strings.ui.lan.answeredOnPhone));
     await window.lamplight.answerDecision({ id: req.id, choice });
   }).catch((e) => append(`decision failed: ${e}`));
 });
