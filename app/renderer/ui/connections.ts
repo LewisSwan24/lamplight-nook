@@ -1,4 +1,4 @@
-import { fill, locale, strings } from '../../shared/i18n';
+import { fill, locale, sentences, strings } from '../../shared/i18n';
 import type { ActionRecord, ConnectionOffer, ConnectionsView, Grant, LamplightApi, SetupError } from '../../shared/types';
 import { el } from './dom';
 import { closeButton, closePanel, replaceOpen } from './panels';
@@ -85,7 +85,7 @@ export function connectionsPage(api: ConnectionApi, view: ConnectionsView, reope
       el('button.link.connection-disconnect', { type: 'button', onclick: confirm }, K.disconnect));
     const confirm = () => {
       actions.replaceChildren(
-        el('div.notebook-warn', {}, fill(K.disconnectAsk, { label: c.label }), ' ', c.grant.disconnect),
+        el('div.notebook-warn', {}, sentences(fill(K.disconnectAsk, { label: c.label }), c.grant.disconnect)),
         el('button.connection-disconnect-yes', { type: 'button', onclick: async () => {
           if (await api.removeConnection(c.id)) await reopen();
         } }, K.disconnectYes),

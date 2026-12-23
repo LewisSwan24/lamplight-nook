@@ -3988,6 +3988,7 @@ const SCENARIOS = {
       await shop.order({ template: 'page', want: W[lang].page });
       const slip = await shop.page.locator('form.commission .budget-note').innerText();
       check(slip.includes(L.ui.budgetLeft.split('{left}')[0]) && slip.includes('$10.00'), `the slip does not say what is left: ${slip}`);
+      check(!/[。！？] /.test(slip), `a space after a Chinese full stop on the slip: ${slip}`);
       await shop.page.locator('form.commission .budget-note').scrollIntoViewIfNeeded();
       await shop.shot(join(out, 'monthcap-slip.png'));
       await shop.submit();
@@ -9100,6 +9101,18 @@ const SCENARIOS = {
       s = await state();
       check(s.lights && s.line === B.quiet && s.bell.swinging === 0, `the bell at night: ${JSON.stringify(s)}`);
       await shop.shot(join(out, 'belfry-night.png'));
+
+      // The hour turns while you are up there: the sky, the stone and the bulbs go with it.
+      const looks = {};
+      for (const period of ['night', 'dawn', 'day', 'dusk', 'night']) {
+        await page.evaluate((p) => window.lamplightDebug.scene.setPeriod(p, true), period);
+        await sleep(300);
+        s = await state();
+        check(s.period === period && s.lights === (period === 'dusk' || period === 'night'), `${period} fell with you inside: ${JSON.stringify(s)}`);
+        check((looks[period] ??= s.tint) === s.tint, `the stone at ${period}, there and back: ${s.tint}`);
+        await shop.shot(join(out, `belfry-turned-${period}.png`));
+      }
+      check(looks.day === 0xffffff && looks.dawn === 0xffffff && new Set([looks.day, looks.dusk, looks.night]).size === 3, `the stone by the hour: ${JSON.stringify(looks)}`);
       await page.keyboard.press('Escape');
       await goOut();
 
@@ -9170,7 +9183,7 @@ const SCENARIOS = {
 
       // By day, only sky; at night in the rain, only cloud.
       await scope();
-      check((await inside()).line === S.light && await card.count() === 0, `by day: ${JSON.stringify(await inside())}`);
+      check((await inside()).line === S.light && (await inside()).period === 'day' && await card.count() === 0, `by day: ${JSON.stringify(await inside())}`);
       await page.evaluate(() => { const s = window.lamplightDebug.scene; s.setPeriod('night', true); s.setWeather('rain', null, false); });
       await sleep(300);
       await scope();
@@ -9181,6 +9194,8 @@ const SCENARIOS = {
       await sleep(300);
       await scope();
       await card.waitFor({ timeout: 5000 });
+      check((await inside()).period === 'night' && (await inside()).lights, `stars in the telescope, but not night in the windows: ${JSON.stringify(await inside())}`);
+      check((await inside()).line === L.ui.belfry.floors.bell.lit, `stars in the telescope, and under it still: ${(await inside()).line}`);
       let v = await sky();
       check(v.season === 'winter' && v.up.map((c) => c.id).join() === 'cassiopeia,orion' && v.up.every((c) => c.lit.length === 0), `the winter sky: ${JSON.stringify(v)}`);
       check((await card.locator('.stars-tonight').innerText()).includes(S.names.orion), 'no Orion among tonight\'s');
@@ -9203,6 +9218,9 @@ const SCENARIOS = {
       await sleep(400);
       v = await sky();
       check(v.up[1].traced && v.say.includes(S.names.orion) && v.say.includes(S.all), `Orion found: ${JSON.stringify(v)}`);
+      const between = lang === 'en' ? ' ' : '';
+      const said = await card.locator('.stars-say').innerText();
+      check(said === [S.found.replace('{name}', S.names.orion), S.first, S.all].join(between), `the sentences on the card: ${said}`);
       await shop.shot(join(out, 'stars-found.png'));
 
       // Esc puts it away; you are still up by the bell. Looking again, both are there already.
@@ -9287,7 +9305,7 @@ const SCENARIOS = {
       await until('caught', 3000);
       let s = await state();
       let said = await card.locator('.fishing-say').innerText();
-      check(s.fish === 'crucian' && s.first && said.includes(F.caught.replace('{fish}', name('crucian'))) && said.includes(F.first), `the first catch: ${JSON.stringify(s)} ${said}`);
+      check(s.fish === 'crucian' && s.first && said.includes(F.caught.replace('{fish}', name('crucian'))) && said === [F.caught.replace('{fish}', name('crucian')), F.first].join(lang === 'en' ? ' ' : ''), `the first catch: ${said} ${JSON.stringify(s)} ${said}`);
       check((await card.locator('.fishing-about').innerText()).includes(F.fish.crucian.about) && await card.locator('.fishing-fish').getAttribute('data-frame') === 'fish-crucian' && await card.locator('.fishing-float').isHidden(), 'the crucian is not shown, or the float still is');
       check(kept()?.length === 1 && kept()[0].id === 'crucian' && kept()[0].n === 1 && /^\d{4}-\d{2}-\d{2}$/.test(kept()[0].date), `not written down: ${JSON.stringify(kept())}`);
       await shop.shot(join(out, 'fishing-caught.png'));

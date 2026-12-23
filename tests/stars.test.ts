@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { MemoryStore } from '../app/main/memory';
-import { scopeAt, SCOPE } from '../app/renderer/game/belfry';
+import { insideLook, scopeAt, SCOPE } from '../app/renderer/game/belfry';
 import { CHRONICLE_PARTS, chronicle } from '../app/shared/chronicle';
 import { LOCALES } from '../app/shared/i18n';
 import {
@@ -103,6 +103,11 @@ describe('when there is something to see', () => {
     for (const sky of ['rain', 'snow', 'fog', 'storm'] as const) expect(lookFor('night', sky), sky).toBe('cloudy');
     for (const period of ['dawn', 'day', 'dusk'] as const) expect(lookFor(period, 'clear'), period).toBe('light');
     expect(lookFor('day', 'rain')).toBe('light');
+  });
+
+  it('says it is still light just when the tower\'s windows do not show the night', () => {
+    const night = insideLook('lit', 'night').sky;
+    for (const period of ['dawn', 'day', 'dusk', 'night'] as const) expect(lookFor(period, 'clear') === 'light', period).toBe(insideLook('lit', period).sky !== night);
   });
 
   it('has the telescope on the bell floor only once the tower is lit', () => {

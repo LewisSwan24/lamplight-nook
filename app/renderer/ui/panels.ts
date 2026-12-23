@@ -1,4 +1,4 @@
-import { fill, strings } from '../../shared/i18n';
+import { fill, sentences, strings } from '../../shared/i18n';
 import { formatUsd } from '../../shared/money';
 import { type BoardStep, boardPair, boardWindow } from '../../shared/board';
 import { withoutColourCodes, withoutPathFolders } from '../../shared/text';
@@ -214,7 +214,7 @@ export function showCommissionForm(api: FormApi, budgetUsd = 0, handed: HandOver
           materials = materials.filter((x) => x !== m);
           showMaterials();
         } }, '\u00D7'))));
-      materialNote.textContent = refused.map(refusalText).join(' ');
+      materialNote.textContent = sentences(...refused.map(refusalText));
       materialNote.classList.toggle('warn', refused.length > 0);
       // On the hand-in card too, while it is open there.
       if (!handView.hidden) drawHand();
@@ -425,8 +425,8 @@ export function showCommissionForm(api: FormApi, budgetUsd = 0, handed: HandOver
     // Adeng's questions answered with a click, and the slip he writes up signed. The same commission comes out as the slip
     // would make from the same things typed in (shared/handin.ts).
     const H = U.handin;
-    const budgetText = (budgetUsd ? fill(U.budgetCap, { cap: formatUsd(budgetUsd) }) : U.budgetNoCap) +
-      (month.capUsd && month.spentUsd >= WARN_SHARE * month.capUsd ? ` ${fill(U.budgetLeft, { left: formatUsd(Math.max(0, month.capUsd - month.spentUsd)), cap: formatUsd(month.capUsd) })}` : '');
+    const budgetText = sentences(budgetUsd ? fill(U.budgetCap, { cap: formatUsd(budgetUsd) }) : U.budgetNoCap,
+      month.capUsd && month.spentUsd >= WARN_SHARE * month.capUsd ? fill(U.budgetLeft, { left: formatUsd(Math.max(0, month.capUsd - month.spentUsd)), cap: formatUsd(month.capUsd) }) : null);
     type HandStep = 'bag' | 'shelf' | 'topic' | 'own' | 'layout' | 'audience' | 'ask' | 'slip';
     let handStep: HandStep = 'bag';
     let picks: Partial<HandInPicks> = {};

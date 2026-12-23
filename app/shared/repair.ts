@@ -1,4 +1,4 @@
-import { fill, strings, type LOCALES } from './i18n';
+import { fill, sentences, strings, type LOCALES } from './i18n';
 import type { AiEvent, RepairSheet } from './types';
 
 /** The workshop's words for a repair (plan-1.8.md H9), in whichever language the shop is in. */
@@ -91,7 +91,7 @@ export function testsLine(s: RepairSheet, R: Words): string {
   const said = s.tests.passed === false ? R.testsFailed : s.tests.passed ? R.testsPassed : R.testsRan;
   // The words are the running card's, in the middle of its line; here they start one.
   const how = said.charAt(0).toUpperCase() + said.slice(1);
-  return [how, s.tests.command && fill(R.testsCommand, { command: s.tests.command }), s.tests.note, s.testsSeen ? '' : R.testsNotSeen].filter(Boolean).join(' ');
+  return sentences(how, s.tests.command && fill(R.testsCommand, { command: s.tests.command }), s.tests.note, !s.testsSeen && R.testsNotSeen);
 }
 
 /** The review sheet as a file in the commission folder: the branch, every file with its reason, the tests. */

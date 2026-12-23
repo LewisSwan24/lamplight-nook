@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   BELL_SWING_MS, bellHung, BELFRY_THINGS, canEnter, climb, FLOOR_H, FLOORS, floorLine, floorOf, floorScroll, gearFrame, INSIDE_H,
-  insideAt, insideLine, lightsOn, pendulumAngle, SPOTS, thingFloor, works, type BelfryStrings,
+  insideAt, insideLine, insideLook, lightsOn, pendulumAngle, SPOTS, thingFloor, works, type BelfryStrings,
 } from '../app/renderer/game/belfry';
 import { CANVAS } from '../app/renderer/game/layout';
 import { LOCALES } from '../app/shared/i18n';
@@ -47,6 +47,15 @@ describe('going in', () => {
     expect(lightsOn('lit', 'dusk')).toBe(true);
     expect(lightsOn('lit', 'day')).toBe(false);
     expect(lightsOn('hands', 'night')).toBe(false);
+  });
+
+  it('looks different at every hour: the sky through the openings, the stone, and the bulbs', () => {
+    const looks = (['dawn', 'day', 'dusk', 'night'] as const).map((p) => insideLook('lit', p));
+    expect(new Set(looks.map((l) => l.sky.top)).size).toBe(4);
+    expect(looks.map((l) => l.tint === 0xffffff)).toEqual([true, true, false, false]);
+    expect(looks[2].tint).not.toBe(looks[3].tint);
+    expect(looks.map((l) => l.lights)).toEqual([false, false, true, true]);
+    expect(insideLook('hands', 'night').lights).toBe(false);
   });
 });
 

@@ -1,6 +1,6 @@
 import cafeUrl from '../../../assets/sprites/cafe.png';
 import studyUrl from '../../../assets/sprites/study.png';
-import { strings } from '../../shared/i18n';
+import { sentences, strings } from '../../shared/i18n';
 import { SCENES, homeScene, type SceneId } from '../../shared/scenes';
 import type { LamplightApi } from '../../shared/types';
 import { el, layer } from './dom';
@@ -52,10 +52,10 @@ export function sceneRow(api: LamplightApi): HTMLElement {
   const move = el('button.sticker', { type: 'button', hidden: true }, T.move) as HTMLButtonElement;
   const picker = scenePicker(picked, (id) => {
     picked = id;
-    note.textContent = id === homeScene() ? `${ABOUT[id]} ${T.here}` : ABOUT[id];
+    note.textContent = sentences(ABOUT[id], id === homeScene() && T.here);
     move.hidden = id === homeScene();
   });
-  note.textContent = `${ABOUT[picked]} ${T.here}`;
+  note.textContent = sentences(ABOUT[picked], T.here);
   move.addEventListener('click', async () => {
     move.disabled = true;
     if (!(await moveTo(api, picked))) note.textContent = T.busy;
