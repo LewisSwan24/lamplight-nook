@@ -128,6 +128,7 @@ import { MENU_BOARD, menuFrame } from '../../shared/menu';
 import { COUNTER_CARD, FlowerStand, cardSpot, flowerCardIndex, orderSlipIndex, preloadFlowers, slipSpot } from './FlowerStand';
 import { BookCase, LentBook, lentSpot } from './BookCase';
 import { HomeKeepsake, preloadMarket } from './HomeKeepsake';
+import { WALL_PICTURE, WallPicture } from './WallPicture';
 import { HomeGuestbook, preloadGuestbook } from './HomeGuestbook';
 import { KEEPSAKE, KEEPSAKE_AT } from './market';
 import { extraBoxes, GLOBE, WIGGLES } from './shopthings';
@@ -145,12 +146,16 @@ const WEATHER_URLS: Record<(typeof SKIES)[number], string> = {
   rain: rainUrl, snow: snowUrl, leaves: leavesUrl, petals: petalsUrl, fog: fogUrl, wind: windUrl, storm: stormUrl,
 };
 const SHEETS: Record<ActorId | GuestId, string> = { adeng: adengUrl, xiaoju: xiaojuUrl, laoshi: laoshiUrl, qingdai: qingdaiUrl, xiaodou: xiaodouUrl, aqian: aqianUrl, xiaozhe: xiaozheUrl, xiaoding: xiaodingUrl, guiyi: guiyiUrl, axin: axinUrl, fangjie: fangjieUrl, jianbo: jianboUrl, cat: catUrl, baker: bakerUrl, postman: postmanUrl, mechanic: mechanicUrl, granny: grannyUrl, student: studentUrl, cook: cookUrl, lodger: lodgerUrl, florist: floristUrl, organizer: organizerUrl, pupil: pupilUrl, bookkeeper: bookkeeperUrl, dad: dadUrl, editor: editorUrl, mum: mumUrl, bookseller: booksellerUrl };
+/** The neighbours' sheets, for a picture of one on a card (plan-2.1.md K46). */
+export const GUEST_SHEETS: Record<GuestId, string> = SHEETS;
+/** And everyone's, for a picture of them all (K349). */
+export const PEOPLE_SHEETS = SHEETS;
 /** The player's looks, in order (shared/avatars.ts). */
 /** Bean's later looks (plan-1.9.md I2): the first is SHEETS.xiaodou. */
 const BEAN_SHEETS: Record<string, string> = { 'xiaodou-2': xiaodou2Url, 'xiaodou-3': xiaodou3Url };
 /** Which of them Bean's animations are drawn from; they belong to the whole game, like the animations. */
 let beanLook = 'xiaodou';
-const YOU_SHEETS = [you1Url, you2Url, you3Url, you4Url, you5Url, you6Url, you7Url, you8Url];
+export const YOU_SHEETS = [you1Url, you2Url, you3Url, you4Url, you5Url, you6Url, you7Url, you8Url];
 /** Pause at each corner of a walk, so a turn reads as a turn. */
 const CORNER_PAUSE_MS = 90;
 /** Top-left of the door sprite; the doorway behind it is painted into cafe.png (scripts/art/scene.py, DOOR). */
@@ -195,7 +200,7 @@ const BELL = ['...k...', '..ggg..', '.ghggg.', '.ghggs.', 'gggggss', 'bbbbbbb'];
 const BELL_COLORS: Record<string, number> = { k: 0x8a5a1c, g: 0xe2b04a, h: 0xfff0b0, s: 0xb07d2a, b: 0x5a3b28 };
 /** `backdoor` looks out at the garden; `shopdoor` (the same door, from the garden) comes back in; `dog` and `hens` live out there. */
 export type HintSpot = 'counter' | 'bell' | 'board';
-export type Target = ActorId | ObjectId | 'counter' | 'bell' | 'backdoor' | 'shopdoor' | 'dog' | 'hens' | 'beds' | 'works' | 'guest' | 'you' | 'cork' | 'pet' | `wall-${number}` | 'flowers' | `flowercard-${number}` | `orderslip-${number}` | `reader-${string}` | 'clubstool' | 'lentbook' | 'bouquet' | 'oldmap' | 'keepsake' | 'guestbook';
+export type Target = ActorId | ObjectId | 'wallpicture' | 'counter' | 'bell' | 'backdoor' | 'shopdoor' | 'dog' | 'hens' | 'beds' | 'works' | 'guest' | 'you' | 'cork' | 'pet' | `wall-${number}` | 'flowers' | `flowercard-${number}` | `orderslip-${number}` | `reader-${string}` | 'clubstool' | 'lentbook' | 'bouquet' | 'oldmap' | 'keepsake' | 'guestbook';
 
 type Guest = { id: GuestId; sprite: Phaser.GameObjects.Sprite; shadow: Phaser.GameObjects.Ellipse; tween?: Phaser.Tweens.Tween; speech?: string; hovered?: boolean };
 
@@ -300,6 +305,9 @@ export class CafeScene extends Phaser.Scene {
   keepsake?: HomeKeepsake;
   /** The guestbook open on the counter, in the home shop only (plan-2.0.md J47). */
   guestbook?: HomeGuestbook;
+  /** The user's own picture in its frame (plan-2.1.md K15), in the home shop only, and what clicking it does. */
+  wallPicture?: WallPicture;
+  onWallPicture: () => void = () => {};
   onGuestbook: () => void = () => {};
   /** The postcards pinned on the cork board, in the post office only. */
   private wallCards: { name: string; x: number; y: number; img: Phaser.GameObjects.Graphics; zone: Phaser.GameObjects.Zone }[] = [];
@@ -523,6 +531,10 @@ export class CafeScene extends Phaser.Scene {
       });
     }
     if (this.room === 'cafe' || this.room === 'study') {
+      this.wallPicture = new WallPicture(this, {
+        activate: () => this.activate('wallpicture'),
+        hover: (on) => (on ? this.highlight('wallpicture') : this.hovered === 'wallpicture' && this.highlight(null)),
+      });
       this.guestbook = new HomeGuestbook(this, this.room, {
         activate: () => this.activate('guestbook'),
         hover: (on) => (on ? this.highlight('guestbook') : this.hovered === 'guestbook' && this.highlight(null)),
@@ -1145,6 +1157,7 @@ export class CafeScene extends Phaser.Scene {
     if (target === 'bouquet') return this.bouquet?.shown ? this.onBouquet() : undefined;
     if (target === 'oldmap') return this.oldMap?.shown ? this.onOldMap() : undefined;
     if (target === 'keepsake') return void this.highlight('keepsake');
+    if (target === 'wallpicture') return this.wallPicture?.shown ? this.onWallPicture() : undefined;
     if (target === 'guestbook') return this.guestbook?.shown ? this.onGuestbook() : undefined;
     const flowerCard = flowerCardIndex(target);
     if (flowerCard !== null) return this.onFlowerCard(flowerCard);
@@ -1195,7 +1208,7 @@ export class CafeScene extends Phaser.Scene {
       ? this.wallCards.map((c, i) => ({ id: `wall-${i}` as const, x: c.x, y: c.y, w: WALL_CARD.w, h: WALL_CARD.h }))
       : [{ id: 'cork' as const, ...CORK }];
     const pet = this.pet?.shown ? [{ id: 'pet' as const, ...this.pet.bounds() }] : [];
-    return [{ id: 'counter' as const, x: counter.x, y: counter.y, w: counter.w, h: counter.h }, ...bell, back, ...objects, ...guest, ...you, ...works, ...board, ...cork, ...(this.flowers?.targets() ?? []), ...(this.lentBook?.targets() ?? []), ...(this.keepsake?.targets() ?? []), ...(this.guestbook?.targets() ?? []), ...(this.bouquet?.targets() ?? []), ...(this.oldMap?.targets() ?? []), ...(this.club?.targets() ?? []), ...pet, ...people, ...out];
+    return [{ id: 'counter' as const, x: counter.x, y: counter.y, w: counter.w, h: counter.h }, ...bell, back, ...objects, ...guest, ...you, ...works, ...board, ...cork, ...(this.flowers?.targets() ?? []), ...(this.lentBook?.targets() ?? []), ...(this.keepsake?.targets() ?? []), ...(this.guestbook?.targets() ?? []), ...(this.bouquet?.targets() ?? []), ...(this.oldMap?.targets() ?? []), ...(this.wallPicture?.targets() ?? []), ...(this.club?.targets() ?? []), ...pet, ...people, ...out];
   }
 
   /**
@@ -1838,6 +1851,7 @@ export class CafeScene extends Phaser.Scene {
       zones.push({ key: 'z-lentbook', text: fill(strings.ui.books.home, { title: this.lentBook.title }), x: at.x + at.w / 2, y: at.y - 2, kind: 'zone' as const });
     }
     if (this.hovered === 'keepsake' && this.keepsake?.text) zones.push({ key: 'z-keepsake', text: this.keepsake.text, x: KEEPSAKE_AT.x + KEEPSAKE.w / 2, y: KEEPSAKE_AT.y - 2, kind: 'zone' as const });
+    if (this.hovered === 'wallpicture' && this.wallPicture?.shown) zones.push({ key: 'z-wallpicture', text: strings.ui.framed.label, x: WALL_PICTURE.x + WALL_PICTURE.w / 2, y: WALL_PICTURE.y - 2, kind: 'zone' as const });
     if (this.hovered === 'guestbook' && this.guestbook?.shown) zones.push({ key: 'z-guestbook', text: strings.ui.guestbook.label, x: this.guestbook.at.x + GUESTBOOK.w / 2, y: this.guestbook.at.y - 2, kind: 'zone' as const });
     if (this.hovered === 'oldmap' && this.oldMap?.shown) zones.push({ key: 'z-oldmap', text: strings.ui.oldmap.wall, x: OLDMAP_WALL.x + OLDMAP_WALL.w / 2, y: OLDMAP_WALL.y - 2, kind: 'zone' as const });
     if (this.hovered === 'bouquet' && this.bouquet?.shown) zones.push({ key: 'z-bouquet', text: this.room in GIFT_AT ? strings.ui.gift.label : strings.ui.bouquet.label, x: this.bouquet.at.x + BOUQUET.w / 2, y: this.bouquet.at.y - 2, kind: 'zone' as const });

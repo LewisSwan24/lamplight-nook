@@ -15,6 +15,8 @@ import type { ActorId, AiEvent, CommissionMemo } from './types';
 export type Staffer = Exclude<ActorId, 'cat'>;
 
 const KEEPER: Record<Exclude<Shop, 'home'>, Staffer> = { print: 'aqian', studio: 'xiaozhe', workshop: 'xiaoding', bakery: 'guiyi', post: 'axin', flowershop: 'fangjie', bookshop: 'jianbo' };
+/** The shop each keeper looks after; the five at home have none of their own. */
+export const shopOfKeeper = (who: Staffer): Exclude<Shop, 'home'> | undefined => (Object.keys(KEEPER) as Exclude<Shop, 'home'>[]).find((s) => KEEPER[s] === who);
 const HELPERS: Exclude<AiEvent['agent'], 'main'>[] = ['researcher', 'designer', 'reviewer', 'unknown'];
 
 /** Every finished work, in order, with who was on it. */

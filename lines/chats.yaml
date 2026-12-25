@@ -3575,6 +3575,319 @@
     - xiaoju: "今天数到几下？"
     - granny: "十二下，一下不少。"
 
+# Small talk of 2.1 (plan-2.1.md K122): nothing in it depends on what has happened in the shop.
+
+- id: tea_fourth
+  when: idle
+  turns:
+    - xiaoju: "阿灯，今天第几杯茶了？"
+    - adeng: "第四杯。"
+    - xiaoju: "你昨天也说第四杯。"
+
+- id: two_blues
+  when: idle
+  turns:
+    - qingdai: "这两个蓝，哪个冷一点？"
+    - laoshi: "左边。"
+    - qingdai: "你怎么看出来的？"
+    - laoshi: "猜的。"
+
+- id: list_lost
+  when: idle
+  turns:
+    - adeng: "我列了张单子，省得忘事。"
+    - xiaoju: "单子呢？"
+    - adeng: "……忘在柜台上了。"
+
+- id: table_level
+  when: idle
+  turns:
+    - laoshi: "桌子腿垫平了。"
+    - xiaoju: "拿什么垫的？"
+    - laoshi: "一个旧书签。"
+    - xiaoju: "那是我的！"
+
+- id: pencil_short
+  when: idle
+  turns:
+    - qingdai: "这支铅笔只剩一寸了。"
+    - laoshi: "还能写。"
+    - qingdai: "我知道，我套了个笔帽。"
+
+- id: spoon_five
+  when: idle
+  turns:
+    - adeng: "勺子少了一把。"
+    - xiaoju: "在我的杯子里。"
+    - adeng: "那杯子呢？"
+    - xiaoju: "……我去找找。"
+
+- id: draught
+  when: idle
+  turns:
+    - laoshi: "门缝有风。"
+    - adeng: "拿布条塞上吧。"
+    - laoshi: "塞过了。风换了个地方。"
+
+- id: last_biscuit
+  when: idle
+  turns:
+    - xiaoju: "盘子里还有一块饼干。"
+    - qingdai: "你吃吧。"
+    - xiaoju: "你也这么说，阿灯也这么说。"
+    - laoshi: "我吃了。"
+
+- id: button_box
+  when: idle
+  turns:
+    - qingdai: "纽扣盒里混进来一颗蓝的。"
+    - xiaoju: "你怎么知道不是咱们的？"
+    - qingdai: "别的四个孔，这颗两个。"
+
+- id: bell_oil
+  when: idle
+  turns:
+    - adeng: "门铃今天声音不一样。"
+    - laoshi: "上过油了。"
+    - adeng: "难怪，我以为来的是别人。"
+
+- id: seven_knots
+  when: idle
+  turns:
+    - xiaoju: "这个结怎么解啊？"
+    - laoshi: "谁打的。"
+    - xiaoju: "我打的，昨天。"
+    - laoshi: "那你知道。"
+
+- id: paint_name
+  when: idle
+  turns:
+    - qingdai: "这个颜色还没有名字。"
+    - xiaoju: "叫“下午三点半”。"
+    - qingdai: "好，写在罐子上。"
+
+- id: clock_fast
+  when: idle
+  turns:
+    - xiaoju: "墙上的钟快了两分钟。"
+    - adeng: "我拨的，省得你们赶不上饭。"
+    - laoshi: "我早就减掉两分钟了。"
+
+- id: paper_plane
+  when: idle
+  turns:
+    - xiaoju: "谁折的纸飞机？"
+    - laoshi: "……"
+    - xiaoju: "折得真直。"
+    - laoshi: "对着尺子折的。"
+
+- id: apron_pocket
+  when: idle
+  turns:
+    - adeng: "围裙口袋里有张车票。"
+    - qingdai: "哪年的？"
+    - adeng: "字磨没了，留着吧。"
+
+- id: umbrella_two
+  when: idle
+  turns:
+    - xiaoju: "伞架上怎么有七把伞？"
+    - adeng: "都是客人忘下的。"
+    - xiaoju: "咱们才四个人。"
+    - adeng: "所以下雨不愁。"
+
+- id: dawn_first
+  when: idle
+  period: dawn
+  turns:
+    - adeng: "水还没开，你先坐。"
+    - laoshi: "不坐，扫门口。"
+    - adeng: "昨晚扫过了。"
+    - laoshi: "叶子又不知道。"
+
+- id: dawn_yawn
+  when: idle
+  period: dawn
+  turns:
+    - xiaoju: "我没打哈欠，我在练唱歌。"
+    - qingdai: "那这一首挺长的。"
+
+- id: dusk_shadow
+  when: idle
+  period: dusk
+  turns:
+    - qingdai: "椅子的影子快到门口了。"
+    - adeng: "到门口就该点灯了。"
+
+- id: dusk_count
+  when: idle
+  period: dusk
+  turns:
+    - xiaoju: "今天门开了四十一回。"
+    - adeng: "你数了一天？"
+    - xiaoju: "数到四十一，你叫我吃饭。"
+
+- id: night_hum
+  when: idle
+  period: night
+  turns:
+    - xiaoju: "老石，你刚才哼歌了。"
+    - laoshi: "没有。"
+    - qingdai: "哼了，还跑调了。"
+
+- id: night_lamp
+  when: idle
+  period: night
+  turns:
+    - qingdai: "灯再低一点，影子好看。"
+    - adeng: "低了你又看不清纸。"
+    - qingdai: "那就再低一点点。"
+
+- id: moth_visit
+  when: idle
+  period: night
+  turns:
+    - xiaoju: "有只飞蛾，绕着灯转半天了。"
+    - laoshi: "开窗。"
+    - xiaoju: "开了，又飞进来一只。"
+
+- id: chair_choice
+  when: idle
+  turns:
+    - xiaoju: "四把椅子，你怎么老坐这把？"
+    - laoshi: "这把我修过。"
+    - xiaoju: "四把你都修过。"
+    - laoshi: "这把修了两回。"
+
+# While a long step is running (plan-2.1.md K228): what the four at home do with the time.
+
+- id: wait_cards
+  when: waiting
+  turns:
+    - xiaoju: "来抽一张牌。"
+    - laoshi: "红桃七。"
+    - xiaoju: "你不能说出来。"
+
+- id: wait_clock
+  when: waiting
+  turns:
+    - xiaoju: "钟是不是停了？"
+    - laoshi: "没停，走得很准。"
+    - xiaoju: "那就是我看得太勤了。"
+
+- id: wait_pencils
+  when: waiting
+  turns:
+    - qingdai: "我把铅笔都削好了。"
+    - adeng: "一共几支？"
+    - qingdai: "二十四支，还有三支短的。"
+
+- id: wait_window
+  when: waiting
+  turns:
+    - xiaoju: "街对面有人在搬沙发。"
+    - laoshi: "要先卸腿。"
+    - xiaoju: "他们也刚想到。"
+
+- id: wait_shelf_order
+  when: waiting
+  turns:
+    - qingdai: "杯子我按颜色排了。"
+    - laoshi: "我那只在哪？"
+    - qingdai: "你的是灰的，在最边上。"
+
+- id: wait_cat_seat
+  when: waiting
+  turns:
+    - adeng: "栗子占了我的椅子。"
+    - xiaoju: "你站着也能看。"
+    - adeng: "那我就站一会儿。"
+
+- id: wait_screw
+  when: waiting
+  turns:
+    - laoshi: "这个抽屉松了。"
+    - adeng: "等的时候正好修。"
+    - laoshi: "修完了。"
+
+- id: wait_guess
+  when: waiting
+  turns:
+    - xiaoju: "猜猜还要几分钟？"
+    - qingdai: "三分钟。"
+    - laoshi: "做完才算完。"
+
+- id: wait_soup
+  when: waiting
+  turns:
+    - adeng: "桂姨送的汤在炉子上。"
+    - xiaoju: "那我去看着火。"
+    - adeng: "看火，不是尝汤。"
+
+- id: wait_label
+  when: waiting
+  turns:
+    - qingdai: "这罐没贴名字。"
+    - laoshi: "是木胶。"
+    - xiaoju: "还好没当成蜂蜜。"
+
+- id: wait_stretch
+  when: waiting
+  turns:
+    - adeng: "都站起来走两步。"
+    - xiaoju: "我走到饼干那儿就停。"
+
+- id: wait_plant
+  when: waiting
+  turns:
+    - qingdai: "这盆叶子又多了一片。"
+    - adeng: "昨天还没有。"
+    - qingdai: "昨天也在等，没人看。"
+
+- id: wait_paper_plane
+  when: waiting
+  turns:
+    - xiaoju: "废纸折的，能飞到门口。"
+    - laoshi: "翅膀再宽一点。"
+    - xiaoju: "飞出去了！"
+
+- id: wait_radio
+  when: waiting
+  turns:
+    - adeng: "收音机声音小一点。"
+    - xiaoju: "已经最小了。"
+    - laoshi: "是水壶。"
+
+- id: wait_two_jobs
+  when: waiting
+  turns:
+    - xiaoju: "一边等一边做别的行吗？"
+    - adeng: "行，好了我叫你。"
+
+- id: wait_night_tea
+  when: waiting
+  period: night
+  turns:
+    - xiaoju: "夜里等，比白天长。"
+    - laoshi: "一样长。"
+    - qingdai: "夜里安静，听得见钟。"
+
+- id: wait_night_star
+  when: waiting
+  period: night
+  turns:
+    - qingdai: "我去门口看一眼天。"
+    - adeng: "带件外套。"
+    - qingdai: "就一眼，外套不用。"
+
+- id: wait_dawn_bread
+  when: waiting
+  period: dawn
+  turns:
+    - xiaoju: "桂姨的炉子冒烟了。"
+    - adeng: "她比我们早。"
+    - xiaoju: "那头一炉归我们。"
+
 # The river lamps are all up (plan-2.1.md K270): said only once the third year has been told to its end.
 
 - id: lamps_first_walk
@@ -4274,3 +4587,100 @@
     - cook: "散场以后，来喝汤的多了。"
     - adeng: "几点收摊？"
     - cook: "等猫看完。"
+
+# Winter by the pond (plan-2.1.md K391): the staff when it snows, the neighbours all winter.
+
+- id: pond_idle_round
+  when: idle
+  sky: snow
+  turns:
+    - xiaoju: "我在冰上画了一个圆。"
+    - laoshi: "我看见了，像个土豆。"
+    - xiaoju: "土豆也是圆的。"
+
+- id: pond_idle_edge
+  when: idle
+  sky: snow
+  after: 10
+  turns:
+    - xiaodou: "冰有多厚？"
+    - laoshi: "一巴掌宽。够你走，不够我走。"
+    - xiaodou: "你走过吗？"
+    - laoshi: "走过。所以知道。"
+
+- id: pond_idle_skates
+  when: idle
+  sky: snow
+  turns:
+    - adeng: "墙上那双冰刀，是谁的？"
+    - qingdai: "简伯年轻时候的。"
+    - adeng: "还能滑？"
+    - qingdai: "他说冰刀能，他不能。"
+
+- id: pond_idle_name
+  when: idle
+  sky: snow
+  turns:
+    - xiaoju: "今天冰上有人写了个字。"
+    - adeng: "写的什么？"
+    - xiaoju: "没看清，扫冰的人先到了。"
+
+- id: pond_idle_soup
+  when: idle
+  sky: snow
+  period: dusk
+  turns:
+    - adeng: "滑完冰的都去喝汤了。"
+    - laoshi: "我也去。"
+    - adeng: "你又没滑。"
+    - laoshi: "我看了。"
+
+- id: visit_pond_bookseller
+  when: idle
+  guest: bookseller
+  season: winter
+  after: 20
+  turns:
+    - bookseller: "池塘冻上那天，我都记一笔。"
+    - adeng: "今年比去年早吗？"
+    - bookseller: "早四天。去年晚四天。"
+
+- id: visit_pond_student
+  when: idle
+  guest: student
+  season: winter
+  after: 20
+  turns:
+    - student: "滑冰跟骑车差不多。"
+    - laoshi: "差两个轮子。"
+    - student: "还差一个刹车。"
+
+- id: visit_pond_granny
+  when: idle
+  guest: granny
+  season: winter
+  after: 20
+  turns:
+    - granny: "腊月里，日子要看两本历。"
+    - xiaoju: "哪一本准？"
+    - granny: "都准，过两回节。"
+
+- id: visit_pond_pupil
+  when: idle
+  guest: pupil
+  season: winter
+  after: 20
+  turns:
+    - pupil: "我画了一个 8，少半个。"
+    - xiaoju: "那是个 3。"
+    - pupil: "那我画了一个 3！"
+
+- id: visit_pond_editor
+  when: idle
+  guest: editor
+  season: winter
+  after: 20
+  turns:
+    - editor: "我带了本小说来，不买书行吗？"
+    - adeng: "行，靠窗亮一点。"
+    - editor: "读到第三章，凶手还没出来。"

@@ -2,11 +2,23 @@ import type { Furnishings } from './furnish';
 import type { TownDays } from './town';
 import type { Todo } from './board';
 import type { RoomId, SceneId } from './scenes';
+import type { Cat, Food } from './cat';
+import type { Plant, Pots } from './pots';
+import type { Bake, Handiwork } from './handiwork';
+import type { Skipping } from './stones';
+import type { Asked } from './asked';
+import type { Present } from './birthdays';
+import type { Fed, Seed } from './birds';
+import type { FavourId } from './favours';
+import type { Lantern, LanternAnswer, LanternKind } from './lanterns';
 import type { MiniState } from './mini';
 // Types shared by the main and renderer processes.
 import type { GrowthId, WorkIcon } from './growth';
 import type { TemplateId, TemplateLayout } from './templates';
 import type { Shop } from './dispatch';
+import type { Photo } from './album';
+import type { Drinker, Mix, Poured } from './drinks';
+import type { Answer } from './letters';
 import type { Bond, Staffer } from './crew';
 import type { Recalled } from './memories';
 import type { StaffTeller } from './staffstories';
@@ -270,6 +282,36 @@ export interface LamplightApi {
   litLamps(): Promise<number | null>;
   /** A concert by the river sat through; false when today's is written down already. */
   hearConcert(tune: string): Promise<boolean>;
+  /** A thing picked up off the river bank (plan-2.1.md K8): the first of its kind, one more, or null if it was gone. */
+  pickUp(id: string, spot: number): Promise<'first' | 'more' | null>;
+  /** A find given back to whoever lost it; false if it was already. */
+  giveFindBack(id: string): Promise<boolean>;
+  /** A bird on the street told right or seen again (plan-2.1.md K9). */
+  seeBird(id: string): Promise<'first' | 'more' | null>;
+  /** Miss Willow's letter answered with one of its replies (plan-2.1.md K24); null when none waits. */
+  answerLetter(reply: number): Promise<Answer[] | null>;
+  /** A neighbour's small favour (plan-2.1.md K46): taken on, done, or dropped. False when it cannot be. */
+  favour(what: 'take' | 'done' | 'drop', id?: FavourId): Promise<boolean>;
+  /** Done by hand in one of the shops (plan-2.1.md K65): a loaf, a round of letters in so many seconds, a radio. */
+  /** A stone thrown on the river (plan-2.1.md K75): what is kept after it. */
+  throwStone(skips: number): Promise<Skipping | null>;
+  /** The day's question put to a neighbour (plan-2.1.md K105); null when it was asked already. */
+  askNeighbour(who: GuestId): Promise<Asked | null>;
+  /** Something for a neighbour's birthday (plan-2.1.md K125); false when it is not the day or was given already. */
+  giveBirthday(who: GuestId, gave: Present): Promise<boolean>;
+  /** A handful for the birds (plan-2.1.md K126); null when today's is out already. */
+  feedBirds(seed: Seed): Promise<Fed | null>;
+  handiwork(...done: ['bake', Bake] | ['sort', number] | ['radio']): Promise<Handiwork | null>;
+  /** The pots on the windowsill (plan-2.1.md K51): how they stand after it, null when it cannot be done. */
+  tendPot(what: 'sow' | 'water' | 'pick' | 'dig', at: number, plant?: Plant): Promise<Pots | null>;
+  /** A pat for Chestnut, and the day's bowl (plan-2.1.md K39): how the two of you get on after it. */
+  patCat(): Promise<Cat>;
+  feedCat(food: Food): Promise<Cat | null>;
+  /** A lantern on the river with a wish, one a night, and what became of one that is back (plan-2.1.md K36); all of them after it. */
+  floatLantern(kind: LanternKind, wish: string): Promise<Lantern[] | null>;
+  answerLantern(day: string, answer: LanternAnswer): Promise<Lantern[] | null>;
+  /** A drink mixed at the counter, handed to one of the staff (plan-2.1.md K21); null if they had one today. */
+  pourDrink(mix: Mix, who: Drinker): Promise<Poured | null>;
   /** A neighbour bought the flowers in this vase of the flower shop's stand (plan-2.0.md J12). */
   sellFlower(slot: number, who: GuestId): Promise<void>;
   /** A book from the bookshop's catalogue taken home (plan-2.0.md J13); none while another is out. */
@@ -295,7 +337,11 @@ export interface LamplightApi {
   /** One thing taken home from a stall at the night market (plan-2.0.md J19) on the shop clock's `day`: the list, or null if not this festival. */
   buyAtMarket(stall: string, holiday: string, day: string): Promise<{ day: string; holiday: string; stall: string }[] | null>;
   /** A picture of the street kept in the town's record's album (plan-2.0.md J23), as base64 PNG; the album, or null. */
-  savePhoto(photo: { day: string; part: 'year' | 'holidays' | 'grown'; id: string }, png: string): Promise<{ day: string; part: string; id: string }[] | null>;
+  savePhoto(photo: Photo, png: string): Promise<Photo[] | null>;
+  /** One of the user's own pictures torn out (plan-2.1.md K14). */
+  dropPhoto(id: string): Promise<boolean>;
+  /** A picture (a data: address) saved where the user picks; false if they cancel. */
+  exportPicture(png: string, name: string): Promise<boolean>;
   /** A picture from the album as a data URL, or null. */
   readPhoto(file: string): Promise<string | null>;
   /** A neighbour writes their line in the guestbook on the counter (plan-2.0.md J47): the line, or null if not today. */
@@ -346,6 +392,13 @@ export interface LamplightApi {
   shareOptions(id: string): Promise<ShareOptions | null>;
   /** Share a work as one file: saved where the user picks, or into a connected cloud folder (`cloud`, its id). */
   shareWork(id: string, as: ShareFormat, cloud?: string): Promise<ShareResult>;
+  /** A work or a picture from the album framed for the home wall (plan-2.1.md K15); `blank`: it has nothing to see. */
+  frameWork(id: string): Promise<'hung' | 'full' | 'gone' | 'blank'>;
+  framePhoto(file: string, title: string): Promise<'hung' | 'full' | 'gone'>;
+  /** A framed picture as a data: address; null when it is gone. */
+  framedPicture(id: string): Promise<string | null>;
+  /** A small picture the user drew (plan-2.1.md K115), framed for the home wall. */
+  frameDrawing(png: string, title: string): Promise<'hung' | 'full'>;
   /** The project board (B2): every project, latest touched first. */
   projectBoard(): Promise<ProjectRow[]>;
   /** A project's timeline, one row per round; null for a project there isn't. */
@@ -407,6 +460,8 @@ export type CommissionForm = { want: string; details?: string; audience?: string
   layout?: TemplateLayout; source?: string; materials?: string[]; inPlace?: string; consult?: string; connections?: string[];
   /** The model this one commission runs on, changed on the slip (plan-1.6.md F6); absent: the one in settings. */
   model?: ModelTier;
+  /** Whose wish it was, when a neighbour asked for it (plan-2.1.md K265). */
+  neighbour?: GuestId;
   /** Handed in from a paired device on the home network (docs/plan-1.5.md E5): which one. Absent: the owner, at the desk. */
   by?: { id: string; name: string } };
 
@@ -506,6 +561,8 @@ export type CommissionResult = {
   ok: boolean; workDir: string; files: string[]; main?: string; costUsd?: number;
   /** What the staff say they made, in their own words. */
   summary?: string;
+  /** The neighbour it was made for (K265), who has a word to say. */
+  neighbour?: GuestId;
   /** The commission's entry in Adeng's notebook, for asking for changes afterwards. */
   id?: string;
   /** What the shop gathered with this commission (a new commission done together), if anything. */
@@ -676,6 +733,22 @@ export const IPC = {
   tellCinema: 'shop:tell-cinema',
   litLamps: 'shop:lit-lamps',
   hearConcert: 'shop:hear-concert',
+  pickUp: 'shop:pick-up',
+  giveFindBack: 'shop:give-find-back',
+  seeBird: 'shop:see-bird',
+  pourDrink: 'shop:pour-drink',
+  answerLetter: 'shop:answer-letter',
+  favour: 'shop:favour',
+  throwStone: 'shop:throw-stone',
+  askNeighbour: 'shop:ask-neighbour',
+  giveBirthday: 'shop:give-birthday',
+  feedBirds: 'shop:feed-birds',
+  handiwork: 'shop:handiwork',
+  tendPot: 'shop:tend-pot',
+  patCat: 'shop:pat-cat',
+  feedCat: 'shop:feed-cat',
+  floatLantern: 'shop:float-lantern',
+  answerLantern: 'shop:answer-lantern',
   sellFlower: 'shop:sell-flower',
   borrowBook: 'shop:borrow-book',
   returnBook: 'shop:return-book',
@@ -690,6 +763,8 @@ export const IPC = {
   scatterCrust: 'shop:scatter-crust',
   buyAtMarket: 'shop:buy-at-market',
   savePhoto: 'shop:save-photo',
+  dropPhoto: 'shop:drop-photo',
+  exportPicture: 'shop:export-picture',
   readPhoto: 'shop:read-photo',
   yearReview: 'shop:year-review',
   signGuestbook: 'shop:sign-guestbook',
@@ -717,6 +792,10 @@ export const IPC = {
   projectBoard: 'project:board',
   projectTimeline: 'project:timeline',
   openVersion: 'project:open-version',
+  frameWork: 'work:frame',
+  framePhoto: 'shop:frame-photo',
+  frameDrawing: 'shop:frame-drawing',
+  framedPicture: 'shop:framed-picture',
   revertProject: 'project:revert',
   forkProject: 'project:fork',
   archiveProject: 'project:archive',
@@ -958,6 +1037,8 @@ export type Work = {
   shop: Shop;
   /** The kind of work it was ordered as, if any: the flower shop pins its flower cards on its wall (plan-2.0.md J12). */
   template?: string;
+  /** The neighbour who asked for it (plan-2.1.md K265). */
+  neighbour?: GuestId;
 };
 
 /** Where a project stands, on the project board (B2). Queued comes with B5. */

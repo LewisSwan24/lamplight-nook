@@ -1,3 +1,12 @@
+import type { Cat } from './cat';
+import type { Pots } from './pots';
+import type { Handiwork } from './handiwork';
+import type { Skipping } from './stones';
+import type { Asked } from './asked';
+import type { Birthday } from './birthdays';
+import type { Fed } from './birds';
+import type { Favours } from './favours';
+import type { Lantern } from './lanterns';
 import type { Crusts } from './ducks';
 import type { OrderRecord } from './orders';
 import type { Photo } from './album';
@@ -15,6 +24,10 @@ import type { BookSale } from './rivervisits';
 import type { FlowerSale } from './flowers';
 import type { YearDays } from './mainstory';
 import type { ConcertHeard } from './bandstand';
+import type { BankDay, Found } from './finds';
+import type { Seen } from './birds';
+import type { Bar } from './drinks';
+import type { Answer } from './letters';
 import type { StaffStories } from './staffstories';
 import type { GuestId } from './types';
 
@@ -71,6 +84,33 @@ export type TownDays = {
   lit?: { n: number; day: string };
   /** The river band's concerts sat through (plan-2.1.md K6, shared/bandstand.ts). Absent before 2.1. */
   concerts?: ConcertHeard[];
+  /** What was picked up off the river bank, and which of today's have been (plan-2.1.md K8, shared/finds.ts). Absent before 2.1. */
+  finds?: Found[];
+  bank?: BankDay;
+  /** The birds told apart: the first day of each, and how many times seen since (plan-2.1.md K9, shared/birds.ts). Absent before 2.1. */
+  birds?: Seen[];
+  /** The drinks mixed at home's counter, who had one today and whose favourite is known (plan-2.1.md K21, shared/drinks.ts). Absent before 2.1. */
+  bar?: Bar;
+  /** Miss Willow's letters answered: the day and which reply (plan-2.1.md K24, shared/letters.ts). Absent before 2.1. */
+  letters?: Answer[];
+  /** The small favours done for the neighbours, and the one agreed to (plan-2.1.md K46, shared/favours.ts). Absent before 2.1. */
+  favours?: Favours;
+  /** Bread baked, letters sorted, radios mended (plan-2.1.md K65, shared/handiwork.ts). Absent before 2.1. */
+  handiwork?: Handiwork;
+  /** Stones skipped on the river: the most touches so far, and how many were thrown (plan-2.1.md K75, shared/stones.ts). Absent before 2.1. */
+  skipping?: Skipping;
+  /** The questions asked of the neighbours, and on which days (plan-2.1.md K105, shared/asked.ts). Absent before 2.1. */
+  asked?: Asked;
+  /** What was given on the neighbours' birthdays (plan-2.1.md K125, shared/birthdays.ts). Absent before 2.1. */
+  birthdays?: Birthday[];
+  /** The last handful put out for the birds (plan-2.1.md K126, shared/birds.ts). Absent before 2.1. */
+  fed?: Fed;
+  /** The three pots on the windowsill, and what has been grown in them (plan-2.1.md K51, shared/pots.ts). Absent before 2.1. */
+  pots?: Pots;
+  /** How you and Chestnut get on: today's pats and bowl, and what was carried in (plan-2.1.md K39, shared/cat.ts). Absent before 2.1. */
+  cat?: Cat;
+  /** The lanterns set out on the river, each with its wish (plan-2.1.md K36, shared/lanterns.ts). Absent before 2.1. */
+  lanterns?: Lantern[];
   /** The first day the shop was open for each festival (plan-2.0.md J8, shared/holidays.ts). Absent before 2.0. */
   holidays?: Gathered[];
   /** The flower shop's recent sales: the day, the vase, who bought it (plan-2.0.md J12, shared/flowers.ts). Absent before. */

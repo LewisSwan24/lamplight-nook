@@ -92,9 +92,13 @@ export const THUMB_WIDTH = 280;
 /** And at most this big as a PNG, so the card gets it in one small message. */
 export const THUMB_MAX_BYTES = 200 * 1024;
 
-/** A PNG data: address, THUMB_WIDTH wide or narrower until it fits THUMB_MAX_BYTES. */
-function thumbPng(image: Electron.NativeImage): string | undefined {
+/** A picture framed for the shop's wall is kept this wide (plan-2.1.md K15). */
+export const FRAMED_WIDTH = 900;
+
+/** A PNG data: address, THUMB_WIDTH wide or narrower until it fits THUMB_MAX_BYTES; `wide`: as wide as asked, whatever it weighs. */
+function thumbPng(image: Electron.NativeImage, wide?: number): string | undefined {
   if (image.isEmpty()) return undefined;
+  if (wide) return `data:image/png;base64,${image.resize({ width: Math.min(wide, image.getSize().width), quality: 'best' }).toPNG().toString('base64')}`;
   for (let width = THUMB_WIDTH; width >= 70; width = Math.floor(width * 0.8)) {
     const png = image.resize({ width, quality: 'best' }).toPNG();
     if (png.length <= THUMB_MAX_BYTES) return `data:image/png;base64,${png.toString('base64')}`;
@@ -106,14 +110,14 @@ function thumbPng(image: Electron.NativeImage): string | undefined {
  * The first screen of a page, as the card's thumbnail. `size` is the screen it is opened in. `fit`: a preview page
  * shorter than that screen (a few rows of a sheet, one slide) is taken only as tall as it is, without the empty rest.
  */
-export async function pageThumb(folder: string, file: string, size: { width: number; height: number }, fit = false): Promise<string | undefined> {
+export async function pageThumb(folder: string, file: string, size: { width: number; height: number }, fit = false, wide?: number): Promise<string | undefined> {
   return thumbPng(await inIsolatedWindow(folder, file, size, async (page) => {
     // A scroll bar is no part of the picture.
     await page.insertCSS('::-webkit-scrollbar { display: none; }');
     // The preview's margin sits outside its body (it collapses through), so the same again is kept below it.
     const tall = fit ? Number(await page.executeJavaScript('(() => { const r = document.body.getBoundingClientRect(); return Math.ceil(r.bottom + r.top); })()')) : size.height;
     return page.capturePage({ x: 0, y: 0, width: size.width, height: Math.min(tall, size.height) });
-  }));
+  }), wide);
 }
 
 /** A picture, shrunk for the card's thumbnail. PNG and JPEG only: what nativeImage reads. */

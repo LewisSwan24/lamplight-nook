@@ -7,6 +7,9 @@ import { GROWTH } from './growth';
 import { HOLIDAYS, type Holiday } from './holidays';
 import { BAND_TELLERS, CINEMA_TELLERS, FERRY_TELLERS, LAMP_TELLERS, YEAR_TELLERS } from './mainstory';
 import { readConcerts } from './bandstand';
+import { FIND_IDS, readFound } from './finds';
+import { BIRD_IDS, readBirds } from './birds';
+import { DRINK_IDS, readBar } from './drinks';
 import type { SceneId } from './scenes';
 import { CONSTELLATION_IDS, readStars } from './stars';
 import { STAFF_CHAPTERS, STAFF_TELLERS } from './staffstories';
@@ -23,7 +26,7 @@ export const CHRONICLE_PARTS = ['year', 'band', 'path', 'ferry', 'cinema', 'stor
 export type ChroniclePart = (typeof CHRONICLE_PARTS)[number];
 
 /** One thing in the record: whose chapter and which, or what it is; the day it came, or null for a blank. */
-export type ChronicleEntry = { id: string; date: string | null; who?: string; n?: number; home?: SceneId; holiday?: Holiday };
+export type ChronicleEntry = { id: string; date: string | null; who?: string; n?: number; home?: SceneId; holiday?: Holiday; /** Your own words under a picture you took (K14). */ words?: string };
 export type ChronicleInput = { shop: ShopDays; postcards: { name: string; home: SceneId; date: string | null }[] };
 
 export function chronicle({ shop, postcards }: ChronicleInput): { id: ChroniclePart; entries: ChronicleEntry[] }[] {
@@ -40,6 +43,12 @@ export function chronicle({ shop, postcards }: ChronicleInput): { id: ChronicleP
     ferry: FERRY_TELLERS.map((who, i) => ({ id: `ferry-${i + 1}`, who, n: i + 1, date: town?.ferry?.[i]?.day ?? null })),
     // And the fifth (K376), once the fourth is.
     cinema: CINEMA_TELLERS.map((who, i) => ({ id: `cinema-${i + 1}`, who, n: i + 1, date: town?.cinema?.[i]?.day ?? null })),
+    // What was picked up off the bank (K8): the first day of each kind, how many since, and whether it went back.
+    finds: FIND_IDS.map((id) => { const f = readFound(town?.finds).find((x) => x.id === id); return { id, date: f?.date ?? null, n: f?.n, ...(f?.back ? { who: 'back' } : {}) }; }),
+    // The drinks with a name that were mixed here (K21): the first day of each, and how many cups.
+    drinks: DRINK_IDS.map((id) => { const d = readBar(town?.bar).made.find((x) => x.id === id); return { id, date: d?.date ?? null, n: d?.n }; }),
+    // The birds told apart (K9): the first day of each, and how often seen.
+    birds: BIRD_IDS.map((id) => { const b = readBirds(town?.birds).find((x) => x.id === id); return { id, date: b?.date ?? null, n: b?.n }; }),
     // The concerts by the river sat through, newest first: what was being played, as `who`.
     concerts: readConcerts(town?.concerts).reverse().map((c, i) => ({ id: `concert-${i + 1}`, date: c.day, who: c.tune })),
     stories: TELLERS.flatMap((t) => chapters(t, CHAPTERS[t].length, town?.stories[t])),
@@ -58,7 +67,7 @@ export function chronicle({ shop, postcards }: ChronicleInput): { id: ChronicleP
     // The lines in the guestbook on the counter (plan-2.0.md J47), newest first: who wrote which.
     guestbook: readGuestbook(town?.guestbook).map((e, i) => ({ id: `guestbook-${i + 1}`, date: e.day, who: e.who, n: e.n, ...(e.holiday ? { holiday: e.holiday } : {}) })).reverse(),
     // The pictures of the street (plan-2.0.md J23), newest first: what each is of, as `who`.
-    album: readAlbum(town?.album).reverse().map((p) => ({ id: p.id, date: p.day, who: p.part })),
+    album: readAlbum(town?.album).reverse().map((p) => ({ id: p.id, date: p.day, who: p.part, ...(p.words ? { words: p.words } : {}) })),
     // The year's review (plan-2.0.md J24), once the year's story is told: one entry, the day it ended.
     review: town?.year && yearDone(town.year) ? [{ id: 'review', date: town.year[YEAR_TELLERS.length - 1].day }] : [],
     // The constellations found through the belfry's telescope (plan-2.0.md J46): the first night of each.

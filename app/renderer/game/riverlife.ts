@@ -89,6 +89,14 @@ function drawn(t: number, calm: boolean): number {
   return ease(1 - (t - FEED.eatMs) / (FEED.goMs - FEED.eatMs));
 }
 
+/** The lantern you set out tonight (plan-2.1.md K36): where it went in, and when, or before now if it is out already. */
+export type OwnLantern = { kind: 'lantern' | 'moonlantern'; x: number; at: number };
+export function ownLantern(now: number, l: OwnLantern, calm: boolean): Thing {
+  const span = RIVER.width - WATER.left;
+  const gone = calm ? 0 : Math.max(0, now - l.at);
+  return { kind: l.kind, x: Math.round(WATER.left + ((l.x - WATER.left + (gone * LANTERNS.speed) / 1000 + span) % span)), y: LANTERNS.rows[1], flip: false, frame: 0 };
+}
+
 /** The two ducks: where along the river each paddles, how fast (pixels a second), where it starts and its waterline. */
 const DUCKS = [
   { left: WATER.left + 20, right: RIVER.width - 40, speed: 8, phase: 120, y: WATER.top + 12 },

@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import lifeUrl from '../../../assets/sprites/river-life.png';
 import life from '../../../assets/sprites/river-life.json';
 import type { Period } from './daytime';
-import { riverOut, riverThings, FEED, WATER, type Feeding, type RiverOut, type Thing } from './riverlife';
+import { riverOut, riverThings, FEED, WATER, ownLantern, type Feeding, type OwnLantern, type RiverOut, type Thing } from './riverlife';
 import { ANGLER_AT, anglerOut, DOCK_AT } from './riverside';
 import type { Outside } from './streetdecor';
 import { RIVER } from './town';
@@ -41,6 +41,10 @@ export class RiverView {
   /** A handful of crusts on the water just now, and the ducks that come for it (plan-2.0.md J35). */
   private feeding: Feeding | null = null;
   private now = 0;
+  /** Your own lantern, out tonight (plan-2.1.md K36). */
+  own: OwnLantern | null = null;
+  /** Whether a lantern can go on the water: after sunset, and not on the ice. */
+  evening = false;
   /** The dragon boat race is on (plan-2.0.md J25): the everyday dragon boat keeps off the water meanwhile. */
   racing = false;
 
@@ -58,6 +62,7 @@ export class RiverView {
   set(outside: Outside, period: Period, calm: boolean) {
     this.out = riverOut(outside, period);
     this.calm = calm;
+    this.evening = (period === 'dusk' || period === 'night') && this.out.water !== 'ice';
     this.ice.setVisible(this.out.water === 'ice');
     for (const g of this.glints) g.setVisible(this.out.water === 'glint').setAlpha(0.7);
     if (this.out.water !== 'ripples' || calm) for (const r of this.ripples) r.image.setVisible(false);
@@ -73,6 +78,7 @@ export class RiverView {
     this.now = now;
     if (this.feeding && now - this.feeding.at >= FEED.goMs) this.feeding = null;
     this.shown = riverThings(now, this.out, this.calm, this.feeding);
+    if (this.own && this.evening) this.shown.push(ownLantern(now, this.own, this.calm));
     if (this.racing) this.shown = this.shown.filter((t) => t.kind !== 'dragonboat');
     this.shown.forEach((t, i) => {
       const piece = (this.pieces[i] ??= this.scene.add.image(0, 0, 'river-life', 'duck-0').setOrigin(0.5, 1));
@@ -82,6 +88,11 @@ export class RiverView {
         .setFlipX(t.flip).setDepth(glows ? this.depth.glow : this.depth.water + t.y / 1000).setVisible(true);
     });
     for (let i = this.shown.length; i < this.pieces.length; i++) this.pieces[i].setVisible(false);
+  }
+
+  /** Your lantern set on the water at `x` in the town (K36). */
+  float(kind: OwnLantern['kind'], x: number) {
+    this.own = { kind, x: Math.round(x - RIVER.x), at: this.now };
   }
 
   /** A handful of crusts thrown on the water at `x` in the town (J35): `ducks` of them come for it. */

@@ -3574,6 +3574,319 @@
     - xiaoju: "How many today?"
     - granny: "Twelve. Not one missing."
 
+# Small talk of 2.1 (plan-2.1.md K122): nothing in it depends on what has happened in the shop.
+
+- id: tea_fourth
+  when: idle
+  turns:
+    - xiaoju: "What cup of tea is that, Wick?"
+    - adeng: "The fourth."
+    - xiaoju: "You said that yesterday too."
+
+- id: two_blues
+  when: idle
+  turns:
+    - qingdai: "Which of these blues is colder?"
+    - laoshi: "The left one."
+    - qingdai: "How can you tell?"
+    - laoshi: "I guessed."
+
+- id: list_lost
+  when: idle
+  turns:
+    - adeng: "I made a list, so nothing gets forgotten."
+    - xiaoju: "Where is it?"
+    - adeng: "...I forgot it on the counter."
+
+- id: table_level
+  when: idle
+  turns:
+    - laoshi: "The table is level now."
+    - xiaoju: "What did you put under it?"
+    - laoshi: "An old bookmark."
+    - xiaoju: "That was mine!"
+
+- id: pencil_short
+  when: idle
+  turns:
+    - qingdai: "This pencil is down to an inch."
+    - laoshi: "It still writes."
+    - qingdai: "I know. I gave it a longer cap."
+
+- id: spoon_five
+  when: idle
+  turns:
+    - adeng: "We are one spoon short."
+    - xiaoju: "It is in my cup."
+    - adeng: "And where is the cup?"
+    - xiaoju: "...Let me look."
+
+- id: draught
+  when: idle
+  turns:
+    - laoshi: "There is a draught by the door."
+    - adeng: "Put a strip of cloth in it."
+    - laoshi: "I did. The draught found another way in."
+
+- id: last_biscuit
+  when: idle
+  turns:
+    - xiaoju: "There is one biscuit left."
+    - qingdai: "You have it."
+    - xiaoju: "That is what Wick said too."
+    - laoshi: "I ate it."
+
+- id: button_box
+  when: idle
+  turns:
+    - qingdai: "A blue one got into the button box."
+    - xiaoju: "How do you know it isn't ours?"
+    - qingdai: "Ours have four holes. This has two."
+
+- id: bell_oil
+  when: idle
+  turns:
+    - adeng: "The door bell sounds different today."
+    - laoshi: "I oiled it."
+    - adeng: "I thought it was somebody else's door."
+
+- id: seven_knots
+  when: idle
+  turns:
+    - xiaoju: "How do I undo this knot?"
+    - laoshi: "Who tied it."
+    - xiaoju: "I did, yesterday."
+    - laoshi: "Then you know."
+
+- id: paint_name
+  when: idle
+  turns:
+    - qingdai: "This colour has no name yet."
+    - xiaoju: "Call it Half Past Three."
+    - qingdai: "Good. It goes on the jar."
+
+- id: clock_fast
+  when: idle
+  turns:
+    - xiaoju: "The wall clock is two minutes fast."
+    - adeng: "I set it so. You all miss supper."
+    - laoshi: "I have been taking two off for years."
+
+- id: paper_plane
+  when: idle
+  turns:
+    - xiaoju: "Who folded this paper plane?"
+    - laoshi: "..."
+    - xiaoju: "The folds are so straight."
+    - laoshi: "I used a ruler."
+
+- id: apron_pocket
+  when: idle
+  turns:
+    - adeng: "There is a ticket in this apron pocket."
+    - qingdai: "From when?"
+    - adeng: "The print is gone. I will keep it."
+
+- id: umbrella_two
+  when: idle
+  turns:
+    - xiaoju: "Why are there seven umbrellas here?"
+    - adeng: "People leave them behind."
+    - xiaoju: "There are only four of us."
+    - adeng: "So rain is no trouble."
+
+- id: dawn_first
+  when: idle
+  period: dawn
+  turns:
+    - adeng: "The kettle is not ready. Sit down first."
+    - laoshi: "No. I will sweep the step."
+    - adeng: "You swept it last night."
+    - laoshi: "The leaves were not told."
+
+- id: dawn_yawn
+  when: idle
+  period: dawn
+  turns:
+    - xiaoju: "I am not yawning. I am singing."
+    - qingdai: "It is a long song, then."
+
+- id: dusk_shadow
+  when: idle
+  period: dusk
+  turns:
+    - qingdai: "The chair's shadow is almost at the door."
+    - adeng: "When it gets there, I light the lamp."
+
+- id: dusk_count
+  when: idle
+  period: dusk
+  turns:
+    - xiaoju: "The door opened forty-one times today."
+    - adeng: "Did you count all day?"
+    - xiaoju: "Up to forty-one. Then you called supper."
+
+- id: night_hum
+  when: idle
+  period: night
+  turns:
+    - xiaoju: "Flint, you were humming."
+    - laoshi: "No."
+    - qingdai: "You were, and out of tune."
+
+- id: night_lamp
+  when: idle
+  period: night
+  turns:
+    - qingdai: "Bring the lamp lower. Better shadows."
+    - adeng: "Then you will not see the paper."
+    - qingdai: "A tiny bit lower, then."
+
+- id: moth_visit
+  when: idle
+  period: night
+  turns:
+    - xiaoju: "A moth has been going round the lamp."
+    - laoshi: "Open the window."
+    - xiaoju: "I did. Now there are two."
+
+- id: chair_choice
+  when: idle
+  turns:
+    - xiaoju: "Four chairs, and you always take this one."
+    - laoshi: "I mended this one."
+    - xiaoju: "You mended all four."
+    - laoshi: "This one twice."
+
+# While a long step is running (plan-2.1.md K228): what the four at home do with the time.
+
+- id: wait_cards
+  when: waiting
+  turns:
+    - xiaoju: "Pick a card."
+    - laoshi: "Seven of hearts."
+    - xiaoju: "You are not meant to say it."
+
+- id: wait_clock
+  when: waiting
+  turns:
+    - xiaoju: "Has the clock stopped?"
+    - laoshi: "No. It keeps good time."
+    - xiaoju: "Then I look at it too often."
+
+- id: wait_pencils
+  when: waiting
+  turns:
+    - qingdai: "I sharpened all the pencils."
+    - adeng: "How many are there?"
+    - qingdai: "Twenty-four, and three stubs."
+
+- id: wait_window
+  when: waiting
+  turns:
+    - xiaoju: "Someone is moving a sofa over the road."
+    - laoshi: "Take the legs off first."
+    - xiaoju: "They have just thought of that."
+
+- id: wait_shelf_order
+  when: waiting
+  turns:
+    - qingdai: "I put the cups in order of colour."
+    - laoshi: "Where is mine?"
+    - qingdai: "Yours is grey. At the very end."
+
+- id: wait_cat_seat
+  when: waiting
+  turns:
+    - adeng: "Chestnut has taken my chair."
+    - xiaoju: "You can watch standing up."
+    - adeng: "I will stand for a bit, then."
+
+- id: wait_screw
+  when: waiting
+  turns:
+    - laoshi: "This drawer is loose."
+    - adeng: "A good time to mend it."
+    - laoshi: "Done."
+
+- id: wait_guess
+  when: waiting
+  turns:
+    - xiaoju: "Guess how many minutes are left."
+    - qingdai: "Three."
+    - laoshi: "It is done when it is done."
+
+- id: wait_soup
+  when: waiting
+  turns:
+    - adeng: "The soup from Olive is on the stove."
+    - xiaoju: "I will mind the stove."
+    - adeng: "Mind it. Not taste it."
+
+- id: wait_label
+  when: waiting
+  turns:
+    - qingdai: "This jar has no label."
+    - laoshi: "Wood glue."
+    - xiaoju: "Good thing I did not take it for honey."
+
+- id: wait_stretch
+  when: waiting
+  turns:
+    - adeng: "Everyone up, a few steps."
+    - xiaoju: "I will stop at the biscuits."
+
+- id: wait_plant
+  when: waiting
+  turns:
+    - qingdai: "This one has a new leaf."
+    - adeng: "It was not there yesterday."
+    - qingdai: "We were waiting then too. Nobody looked."
+
+- id: wait_paper_plane
+  when: waiting
+  turns:
+    - xiaoju: "Scrap paper. It reaches the door."
+    - laoshi: "Make the wings wider."
+    - xiaoju: "It went outside!"
+
+- id: wait_radio
+  when: waiting
+  turns:
+    - adeng: "Turn the radio down a little."
+    - xiaoju: "It is as low as it goes."
+    - laoshi: "That is the kettle."
+
+- id: wait_two_jobs
+  when: waiting
+  turns:
+    - xiaoju: "Can I do something else while we wait?"
+    - adeng: "Go on. I will call you."
+
+- id: wait_night_tea
+  when: waiting
+  period: night
+  turns:
+    - xiaoju: "Waiting is longer at night."
+    - laoshi: "It is the same."
+    - qingdai: "You hear the clock, that is all."
+
+- id: wait_night_star
+  when: waiting
+  period: night
+  turns:
+    - qingdai: "I will look at the sky from the door."
+    - adeng: "Take a coat."
+    - qingdai: "One look. No coat needed."
+
+- id: wait_dawn_bread
+  when: waiting
+  period: dawn
+  turns:
+    - xiaoju: "Smoke from the bakery already."
+    - adeng: "She is up before us."
+    - xiaoju: "Then the first batch is ours."
+
 # The river lamps are all up (plan-2.1.md K270): said only once the third year has been told to its end.
 
 - id: lamps_first_walk
@@ -4273,3 +4586,100 @@
     - cook: "More people come for soup after the film."
     - adeng: "When do you close?"
     - cook: "When the cat has seen it."
+
+# Winter by the pond (plan-2.1.md K391): the staff when it snows, the neighbours all winter.
+
+- id: pond_idle_round
+  when: idle
+  sky: snow
+  turns:
+    - xiaoju: "I drew a circle on the ice."
+    - laoshi: "I saw it. It looked like a potato."
+    - xiaoju: "Potatoes are round."
+
+- id: pond_idle_edge
+  when: idle
+  sky: snow
+  after: 10
+  turns:
+    - xiaodou: "How thick is the ice?"
+    - laoshi: "A hand. Enough for you, not for me."
+    - xiaodou: "Have you tried?"
+    - laoshi: "Yes. That is how I know."
+
+- id: pond_idle_skates
+  when: idle
+  sky: snow
+  turns:
+    - adeng: "Whose skates are those on the wall?"
+    - qingdai: "Uncle Page’s, from when he was young."
+    - adeng: "Do they still work?"
+    - qingdai: "He says they do. He doesn’t."
+
+- id: pond_idle_name
+  when: idle
+  sky: snow
+  turns:
+    - xiaoju: "Someone wrote a word on the ice today."
+    - adeng: "What did it say?"
+    - xiaoju: "I missed it. The sweeper got there first."
+
+- id: pond_idle_soup
+  when: idle
+  sky: snow
+  period: dusk
+  turns:
+    - adeng: "All the skaters went for soup."
+    - laoshi: "So will I."
+    - adeng: "You didn’t skate."
+    - laoshi: "I watched."
+
+- id: visit_pond_bookseller
+  when: idle
+  guest: bookseller
+  season: winter
+  after: 20
+  turns:
+    - bookseller: "I write down the day the pond freezes."
+    - adeng: "Is it earlier than last year?"
+    - bookseller: "By four days. Last year was late by four."
+
+- id: visit_pond_student
+  when: idle
+  guest: student
+  season: winter
+  after: 20
+  turns:
+    - student: "Skating is a lot like cycling."
+    - laoshi: "Less two wheels."
+    - student: "And the brakes."
+
+- id: visit_pond_granny
+  when: idle
+  guest: granny
+  season: winter
+  after: 20
+  turns:
+    - granny: "In the last month I keep two calendars."
+    - xiaoju: "Which one is right?"
+    - granny: "Both. You get two new years."
+
+- id: visit_pond_pupil
+  when: idle
+  guest: pupil
+  season: winter
+  after: 20
+  turns:
+    - pupil: "I drew an eight, less a half."
+    - xiaoju: "Then it’s a three."
+    - pupil: "Then I drew a three!"
+
+- id: visit_pond_editor
+  when: idle
+  guest: editor
+  season: winter
+  after: 20
+  turns:
+    - editor: "I brought my own novel. Is that all right?"
+    - adeng: "Of course. It’s brighter by the window."
+    - editor: "Chapter three, and still no murderer."

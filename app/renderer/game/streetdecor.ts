@@ -1,6 +1,5 @@
 import data from '../../../assets/sprites/town-decor.json';
 import type { RoomId } from '../../shared/scenes';
-import { isStreetShop } from '../../shared/towngrow';
 import type { Holiday, Season, Sky } from './weather';
 
 /**

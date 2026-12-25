@@ -5,6 +5,12 @@ import type { Holiday } from '../../shared/holidays';
 import { fill, locale, strings } from '../../shared/i18n';
 import type { GuestId } from '../../shared/types';
 import type { TuneId } from '../../shared/bandstand';
+import { FIND_OWNER, type FindId, type OwnedFind } from '../../shared/finds';
+import { findIcon } from './finds';
+import type { BirdId } from '../../shared/birds';
+import { birdIcon } from './birds';
+import { mixOf, type DrinkId } from '../../shared/drinks';
+import { drawCup } from './drinks';
 import { GUEST_IDS } from '../game/guests';
 import { el } from './dom';
 import { guestbookEntry } from './guestbook';
@@ -45,6 +51,19 @@ const dayOf = (date: string | null) => {
 const GUESTBOOK_ON_PAGE = 12;
 const nameOf = (who: string) => (GUEST_IDS.includes(who as GuestId) ? strings.guests[who as GuestId] : strings.actors[who as keyof typeof strings.actors]);
 
+/** What a thing in the record is called: a fish, a find, a bird, a drink, something that has grown. */
+export function entryName(part: ChroniclePart, e: ChronicleEntry): string {
+  const C = strings.ui.chronicle;
+  return part === 'holidays' ? C.holidays[e.id as Holiday]
+    : part === 'fish' ? (strings.ui.fishing.fish as Record<string, { name: string }>)[e.id].name
+    : part === 'finds' ? strings.ui.finds.things[e.id as FindId].name
+    : part === 'birds' ? strings.ui.birds.birds[e.id as BirdId].name
+    : part === 'drinks' ? strings.ui.drinks.names[e.id as DrinkId]
+    : part === 'pressed' ? (strings.ui.flowers.names as Record<string, string>)[e.id]
+    : part === 'stars' ? (strings.ui.stars.names as Record<string, string>)[e.id]
+    : e.id.startsWith('street-') ? C.street[e.id.slice(7) as keyof typeof C.street] : strings.growth[e.id as keyof typeof strings.growth];
+}
+
 function pageOf(part: ChroniclePart, entries: ChronicleEntry[]): HTMLElement {
   const C = strings.ui.chronicle;
   const seen = entries.filter((e) => e.date !== null).length;
@@ -84,6 +103,8 @@ function pageOf(part: ChroniclePart, entries: ChronicleEntry[]): HTMLElement {
   } else if (part === 'album') {
     // The pictures of the street (plan-2.0.md J23), two to a row, each read from its file as the page opens.
     const of = (e: ChronicleEntry) => e.who === 'year' ? fill(C.album.year, { n: Number(e.id.slice(5)) })
+      : e.who === 'mine' ? e.words ?? C.album.mine
+      : e.who === 'band' ? fill(C.album.band, { n: Number(e.id.slice(5)) })
       : e.who === 'path' ? fill(C.album.path, { n: Number(e.id.slice(5)) })
       : e.who === 'ferry' ? fill(C.album.ferry, { n: Number(e.id.slice(6)) })
       : e.who === 'cinema' ? fill(C.album.cinema, { n: Number(e.id.slice(7)) })
@@ -92,25 +113,31 @@ function pageOf(part: ChroniclePart, entries: ChronicleEntry[]): HTMLElement {
     rows = entries.length ? [el('div.chronicle-photos', {}, ...entries.map((e) => {
       const img = el('img.chronicle-photo-img', { alt: C.album.alt, width: 320, height: 180 }) as HTMLImageElement;
       void window.lamplight.readPhoto(photoFile({ day: e.date!, part: e.who as AlbumPart, id: e.id })).then((src) => { if (src) img.src = src; });
-      return el('figure.chronicle-photo', { 'data-id': e.id }, img, el('figcaption', {}, el('span', {}, of(e)), el('span.chronicle-date', {}, dayOf(e.date))));
+      // One of your own can be torn out again (plan-2.1.md K14), asked twice.
+      const tear = e.who === 'mine' ? el('button.link.photo-tear', { type: 'button', onclick: async () => {
+        if (!tear!.classList.contains('sure')) { tear!.classList.add('sure'); tear!.textContent = C.album.tearSure; return; }
+        if (await window.lamplight.dropPhoto(e.id)) figure.remove();
+      } }, C.album.tear) : null;
+      // Any of them can go up on the home wall (K15).
+      const hang = el('button.link.photo-hang', { type: 'button', onclick: async () => {
+        hang.textContent = strings.ui.shelf.framed[await window.lamplight.framePhoto(photoFile({ day: e.date!, part: e.who as AlbumPart, id: e.id }), of(e))];
+        window.dispatchEvent(new Event('framed'));
+      } }, strings.ui.shelf.frame);
+      const figure = el('figure.chronicle-photo', { 'data-id': e.id }, img, el('figcaption', {}, el('span', {}, of(e)), hang, tear, el('span.chronicle-date', {}, dayOf(e.date))));
+      return figure;
     }))] : [];
   } else if (part === 'postcards') {
     rows = entries.map((e) => el('div.chronicle-entry', { 'data-id': e.id },
       el('span', {}, fill(C.postcard, { name: e.who!, shop: strings.ui.town.shops[e.home!] })), el('span.chronicle-date', {}, dayOf(e.date))));
   } else {
-    const fish = strings.ui.fishing.fish as Record<string, { name: string }>;
-    const flowers = strings.ui.flowers.names as Record<string, string>;
-    const stars = strings.ui.stars.names as Record<string, string>;
-    const name = (e: ChronicleEntry) => part === 'holidays'
-      ? C.holidays[e.id as Holiday]
-      : part === 'fish' ? fish[e.id].name
-      : part === 'pressed' ? flowers[e.id]
-      : part === 'stars' ? stars[e.id]
-      : e.id.startsWith('street-') ? C.street[e.id.slice(7) as keyof typeof C.street] : strings.growth[e.id as keyof typeof strings.growth];
+    const name = (e: ChronicleEntry) => entryName(part, e);
     // A fish caught says how many since the first (plan-2.0.md J31); a flower pressed shows its slip and how often (J40).
     const dated = entries.filter((e) => e.date !== null).map((e) =>
-      el('div.chronicle-entry', { 'data-id': e.id }, part === 'pressed' ? pressedSlip(e.id) : null, el('span', {}, name(e)),
+      el('div.chronicle-entry', { 'data-id': e.id }, part === 'pressed' ? pressedSlip(e.id) : part === 'finds' ? findIcon(e.id as FindId, 2) : part === 'birds' ? birdIcon(e.id as BirdId) : part === 'drinks' ? drawCup(mixOf(e.id as DrinkId), 1) : null, el('span', {}, name(e)),
         part === 'fish' ? el('span.chronicle-fishcount', {}, fill(C.fishCount, { n: e.n! })) : null,
+        part === 'finds' ? el('span.chronicle-fishcount', {}, fill(C.findCount, { n: e.n! }) + (e.who === 'back' ? fill(C.findBack, { who: strings.guests[FIND_OWNER[e.id as OwnedFind]] }) : '')) : null,
+        part === 'birds' ? el('span.chronicle-fishcount', {}, fill(C.birdCount, { n: e.n! })) : null,
+        part === 'drinks' ? el('span.chronicle-fishcount', {}, fill(strings.ui.drinks.times, { n: e.n! })) : null,
         part === 'pressed' ? el('span.chronicle-fishcount', {}, fill(C.pressedCount, { n: e.n! })) : null,
         el('span.chronicle-date', {}, dayOf(e.date))));
     // A festival is no secret, only whether the shop was open for it. What grows is kept back until it does: an empty

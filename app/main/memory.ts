@@ -1,5 +1,14 @@
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
+import { feed, pat, readCat, type Cat } from '../shared/cat';
+import { readPots, tend, type Pots } from '../shared/pots';
+import { handiworkDone, readHandiwork, type Handiwork } from '../shared/handiwork';
+import { readSkipping, thrown, type Skipping } from '../shared/stones';
+import { ask, readAsked, type Asked } from '../shared/asked';
+import { given, readBirthdays } from '../shared/birthdays';
+import { putOut, readFed, type Fed } from '../shared/birds';
+import { countOf, favourDone, favourOf, readFavours } from '../shared/favours';
+import { answerLantern, floatLantern, readLanterns, type Lantern } from '../shared/lanterns';
 import { grownBy, workIcon, type GrowthId, madeOf } from '../shared/growth';
 import { type BookId, withLoan, withReturn } from '../shared/books';
 import { arrange, arrangedToday, readBouquet } from '../shared/bouquet';
@@ -9,7 +18,7 @@ import { CONSTELLATION_IDS, readStars, recordStars, type ConstellationId } from 
 import { giftDue, giftFlower, kindsOf, pressable, pressInto, readPressed } from '../shared/pressed';
 import type { FlowerId } from '../shared/flowers';
 import { readNights, withNight, type ClubAnswer } from '../shared/clubnights';
-import { addPhoto, photoFile, readAlbum, type Photo } from '../shared/album';
+import { addPhoto, photoFile, readAlbum, tearOut, type Photo } from '../shared/album';
 import { readGuestbook, sign, type GuestbookEntry } from '../shared/guestbook';
 import { yearReview, type YearReview } from '../shared/review';
 import { readGifts, RECIPIENTS, sendGift, thankGift, type Recipient } from '../shared/gift';
@@ -30,6 +39,10 @@ import { RECALL_WORKS, recallOf } from '../shared/memories';
 import { nextStaffChapter, toldStaff, type StaffTeller } from '../shared/staffstories';
 import { LAMP_TELLERS, nextBandChapter, nextCinemaChapter, nextFerryChapter, nextLampChapter, nextYearChapter, toldBand, toldCinema, toldFerry, toldLamps, toldYear } from '../shared/mainstory';
 import { hearConcert, readConcerts } from '../shared/bandstand';
+import { letterWaiting, readAnswers, REPLIES, type Answer } from '../shared/letters';
+import { pour, readBar, type Drinker, type Poured } from '../shared/drinks';
+import { BIRD_IDS, readBirds, recordBird, type BirdId } from '../shared/birds';
+import { BANK_SPOTS, FIND_IDS, giveBack, readFound, recordFind, takenOn, type FindId } from '../shared/finds';
 import { roomGrown, streetGrown } from '../shared/towngrow';
 import { forgetAside, putAside } from './aside';
 import { addProjects, freeProjectId, projectIdFor, roundAgain, roundInfo } from './projects';
@@ -395,6 +408,182 @@ export class MemoryStore {
     return chapter;
   }
 
+  /** A thing picked up off the bank (plan-2.1.md K8): written down, its place empty for the day. Null if it was gone. */
+  pickUp(id: string, spot: number, now = new Date()): 'first' | 'more' | null {
+    const shop = this.shop();
+    const day = localDay(now);
+    if (!shop.town || !FIND_IDS.includes(id as FindId) || !Number.isInteger(spot) || spot < 0 || spot >= BANK_SPOTS) return null;
+    const taken = takenOn(shop.town.bank, day);
+    if (taken.includes(spot)) return null;
+    const { log, first } = recordFind(readFound(shop.town.finds), id as FindId, day);
+    shop.town.finds = log;
+    shop.town.bank = { day, taken: [...taken, spot] };
+    this.data.shop = shop;
+    this.save();
+    return first ? 'first' : 'more';
+  }
+
+  /** A bird told right, or a known one seen again (plan-2.1.md K9). */
+  seeBird(id: string, now = new Date()): 'first' | 'more' | null {
+    const shop = this.shop();
+    if (!shop.town || !BIRD_IDS.includes(id as BirdId)) return null;
+    const { log, first } = recordBird(readBirds(shop.town.birds), id as BirdId, localDay(now));
+    shop.town.birds = log;
+    this.data.shop = shop;
+    this.save();
+    return first ? 'first' : 'more';
+  }
+
+  /** The letter waiting answered with one of its replies (plan-2.1.md K24); null when none waits. */
+  answerLetter(reply: number, now = new Date()): Answer[] | null {
+    const shop = this.shop();
+    const answers = readAnswers(shop.town?.letters);
+    const day = localDay(now);
+    if (!shop.town || !Number.isInteger(reply) || reply < 0 || reply >= REPLIES || letterWaiting(answers, shop.town.year?.length ?? 0, day) === null) return null;
+    shop.town.letters = [...answers, { day, reply }];
+    this.data.shop = shop;
+    this.save();
+    return shop.town.letters;
+  }
+
+  /** A favour agreed to, seen to, or given up (plan-2.1.md K46); false when that cannot be. */
+  favour(what: unknown, id: unknown, now = new Date()): boolean {
+    const shop = this.shop();
+    if (!shop.town) return false;
+    const f = readFavours(shop.town.favours);
+    const day = localDay(now);
+    const asked = favourOf(id);
+    if (what === 'take' && asked && !f.now) shop.town.favours = { ...f, now: { id: asked.id, day, base: countOf(asked.task, shop) } };
+    else if (what === 'done' && f.now && favourDone(shop)) shop.town.favours = { done: [...f.done, { id: f.now.id, day }] };
+    else if (what === 'drop' && f.now) shop.town.favours = { done: f.done };
+    else return false;
+    this.data.shop = shop;
+    this.save();
+    return true;
+  }
+
+  /** A handful for the birds (plan-2.1.md K126), once a day. */
+  feedBirds(seed: unknown, today: string): Fed | null {
+    const shop = this.shop();
+    const next = putOut(readFed(shop.town?.fed), seed, today);
+    if (!next || !shop.town) return null;
+    shop.town.fed = next;
+    this.data.shop = shop;
+    this.save();
+    return next;
+  }
+
+  /** Something for a neighbour's birthday (plan-2.1.md K125), once and only on the day. */
+  giveBirthday(who: string, gave: unknown, today: string): boolean {
+    const shop = this.shop();
+    const next = shop.met?.some((m) => m.id === who) ? given(readBirthdays(shop.town?.birthdays), who, gave, today) : null;
+    if (!next || !shop.town) return false;
+    shop.town.birthdays = next;
+    this.data.shop = shop;
+    this.save();
+    return true;
+  }
+
+  /** The day's question, put to a neighbour who has been to the shop (plan-2.1.md K105). */
+  askNeighbour(who: string, today: string): Asked | null {
+    const shop = this.shop();
+    const next = shop.met?.some((m) => m.id === who) ? ask(readAsked(shop.town?.asked), who, today) : null;
+    if (!next || !shop.town) return null;
+    shop.town.asked = next;
+    this.data.shop = shop;
+    this.save();
+    return next;
+  }
+
+  /** A stone thrown on the river (plan-2.1.md K75), and how many times it touched the water. */
+  throwStone(skips: unknown): Skipping | null {
+    const shop = this.shop();
+    const next = thrown(readSkipping(shop.town?.skipping), skips);
+    if (!next || !shop.town) return null;
+    shop.town.skipping = next;
+    this.data.shop = shop;
+    this.save();
+    return next;
+  }
+
+  /** A loaf, a round of letters or a radio done by hand (plan-2.1.md K65). */
+  handiwork(what: unknown, value: unknown, now = new Date()): Handiwork | null {
+    const shop = this.shop();
+    const next = handiworkDone(readHandiwork(shop.town?.handiwork), what, value, localDay(now));
+    if (!next || !shop.town) return null;
+    shop.town.handiwork = next;
+    this.data.shop = shop;
+    this.save();
+    return next;
+  }
+
+  /** A pot on the windowsill sown, watered, picked or dug up (plan-2.1.md K51); null when that cannot be done. */
+  tendPot(what: unknown, at: unknown, plant: unknown, now = new Date()): Pots | null {
+    const shop = this.shop();
+    const next = tend(readPots(shop.town?.pots), what, at, plant, localDay(now));
+    if (!next || !shop.town) return null;
+    shop.town.pots = next;
+    this.data.shop = shop;
+    this.save();
+    return next;
+  }
+
+  /** A pat for Chestnut, or a bowl of something (plan-2.1.md K39); null for a second bowl in a day. */
+  private keepCat(change: (cat: Cat) => Cat | null, now: Date): Cat | null {
+    const shop = this.shop();
+    const next = change(readCat(shop.town?.cat, localDay(now)));
+    if (!next || !shop.town) return next;
+    shop.town.cat = next;
+    this.data.shop = shop;
+    this.save();
+    return next;
+  }
+  patCat(now = new Date()): Cat {
+    return this.keepCat(pat, now)!;
+  }
+  feedCat(food: unknown, now = new Date()) {
+    return this.keepCat((cat) => feed(cat, food), now);
+  }
+
+  /** A lantern set out on the river with its wish (plan-2.1.md K36), and one that came back answered. Null when it cannot be. */
+  private keepLanterns(change: (list: Lantern[]) => Lantern[] | null): Lantern[] | null {
+    const shop = this.shop();
+    const next = shop.town ? change(readLanterns(shop.town.lanterns)) : null;
+    if (!next) return null;
+    shop.town!.lanterns = next;
+    this.data.shop = shop;
+    this.save();
+    return next;
+  }
+  floatLantern(kind: unknown, wish: unknown, now = new Date()) {
+    return this.keepLanterns((list) => floatLantern(list, kind, wish, localDay(now)));
+  }
+  answerLantern(day: string, answer: unknown, now = new Date()) {
+    return this.keepLanterns((list) => answerLantern(list, day, answer, localDay(now)));
+  }
+
+  /** A drink mixed at the counter and handed to one of the staff (plan-2.1.md K21). */
+  pourDrink(mix: unknown, who: string, now = new Date()): Poured | null {
+    const shop = this.shop();
+    const poured = shop.town ? pour(readBar(shop.town.bar), mix, who as Drinker, localDay(now)) : null;
+    if (!poured || !shop.town) return null;
+    shop.town.bar = poured.bar;
+    this.data.shop = shop;
+    this.save();
+    return poured;
+  }
+
+  /** A find given back to whoever lost it (K8), once. */
+  giveFindBack(id: string, now = new Date()): boolean {
+    const shop = this.shop();
+    const log = shop.town ? giveBack(readFound(shop.town.finds), id as FindId, localDay(now)) : null;
+    if (!log || !shop.town) return false;
+    shop.town.finds = log;
+    this.data.shop = shop;
+    this.save();
+    return true;
+  }
+
   /** A concert by the river sat through (plan-2.1.md K6), once a day. False, and nothing written, when it is there already. */
   hearConcert(tune: string, now = new Date()): boolean {
     const shop = this.shop();
@@ -535,6 +724,19 @@ export class MemoryStore {
     this.data.shop = shop;
     this.save();
     return album;
+  }
+
+  /** One of the user's own pictures torn out of the album (plan-2.1.md K14), its file with it. */
+  dropPhoto(id: string): boolean {
+    const shop = this.shop();
+    const old = readAlbum(shop.town?.album);
+    const album = tearOut(old, id);
+    if (!album || !shop.town) return false;
+    rmSync(join(dirname(this.file), 'album', photoFile(old.find((p) => p.part === 'mine' && p.id === id)!)), { force: true });
+    shop.town.album = album;
+    this.data.shop = shop;
+    this.save();
+    return true;
   }
 
   /**
@@ -683,6 +885,7 @@ export class MemoryStore {
       id: c.id, title: c.title, date: c.date, icon: workIcon(c.form), rounds: c.asks?.length ?? 0, hasMain: Boolean(c.main),
       page: Boolean(c.main && MAIN_FILES.page(c.main)), want: c.form?.want, project: c.project!,
       shop: shopOf(c.form?.demo ? undefined : c.form?.template), template: c.form?.demo ? undefined : c.form?.template,
+      ...(c.form?.neighbour ? { neighbour: c.form.neighbour } : {}), ...(c.away ? { away: true } : {}), star: c.star === true, tags: Array.isArray(c.tags) ? c.tags : [], ...(c.note ? { note: c.note } : {}), ...(c.score ? { score: c.score } : {}), ...(c.lesson ? { lesson: c.lesson } : {}), ...(c.costUsd ? { costUsd: c.costUsd } : {}),
     }));
     return { ...structuredClone(this.shop()), works, today: localDay(now), crew: worksBy(this.data.commissions), bonds: bonds(this.data.commissions), recall: recallOf(this.data.commissions) };
   }
@@ -714,6 +917,26 @@ export class MemoryStore {
   undone(id: string, left: string[]) {
     this.data.commissions.find((c) => c.id === id)!.touched = left;
     this.save();
+  }
+
+  private framedFile(id: string) {
+    return join(dirname(this.file), 'framed', `${id}.png`);
+  }
+
+  /** A picture framed for the home wall (plan-2.1.md K15); false when there is no room for more. */
+  framePicture(title: string, png: Buffer, work?: string, now = new Date()): boolean {
+    const next = frame(this.data.desk ?? emptyDesk(), title, localDay(now), now.getTime(), work);
+    if (!next) return false;
+    mkdirSync(join(dirname(this.file), 'framed'), { recursive: true });
+    writeFileSync(this.framedFile(next.id), png);
+    this.data.desk = next.desk;
+    this.save();
+    return true;
+  }
+
+  framedPicture(id: string): string | null {
+    if (!/^h\d+$/.test(id) || !existsSync(this.framedFile(id))) return null;
+    return `data:image/png;base64,${readFileSync(this.framedFile(id)).toString('base64')}`;
   }
 
   /** The user kept or dropped a repair's branch (plan-1.8.md H9). */

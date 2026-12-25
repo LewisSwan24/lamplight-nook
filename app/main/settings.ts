@@ -79,6 +79,7 @@ export class SettingsStore {
     if (avatar !== undefined) clean.avatar = avatar;
     const volume = cleanVolume(patch.volume);
     if (volume !== undefined) clean.volume = volume;
+    if (typeof patch.shopName === 'string') clean.shopName = [...patch.shopName.replace(/\s+/g, ' ').trim()].slice(0, SHOP_NAME_CHARS).join('');
     const budget = cleanBudget(patch.budgetUsd);
     if (budget !== undefined) clean.budgetUsd = budget;
     const tier = cleanTier(patch.modelTier);

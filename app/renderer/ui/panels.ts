@@ -730,6 +730,7 @@ export function showResult(result: CommissionResult, actions: ResultActions) {
     result.project ? el('div.hint.result-project', {}, fill(U.resultProject, { title: result.project.title })) : null,
     result.summary ? el('div.result-summary', {}, plainText(result.summary)) : null,
     // An edit that came back as another kind of file says so (C3), before the file is named.
+    result.neighbour ? el('blockquote.result-neighbour', {}, fill(U.stories.line, { who: strings.guests[result.neighbour], text: U.neighbourOrders.list[result.neighbour].thanks })) : null,
     result.converted ? el('div.hint.result-converted', { role: 'note' }, U.resultConverted[result.converted]) : null,
     result.citations ? citationBlock(result.citations, actions.openSource) : null,
     result.repair ? repairBlock(result.repair, id, actions.decideRepair) : null,

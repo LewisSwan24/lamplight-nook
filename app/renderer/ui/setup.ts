@@ -629,6 +629,11 @@ export async function showSettings(api: LamplightApi, onChange: (s: Settings) =>
   const groups: Record<SettingsTab, (HTMLElement | null)[]> = {
     basics: [
       el('section', {}, el('h4', {}, S.nameLabel), name),
+      (() => {
+        const shop = el('input', { type: 'text', maxlength: SHOP_NAME_CHARS, value: settings.shopName, placeholder: strings.ui.comfort.shopNameHint, 'aria-label': strings.ui.comfort.shopName }) as HTMLInputElement;
+        shop.addEventListener('change', async () => onChange(await api.saveSettings({ shopName: shop.value })));
+        return el('section', {}, el('h4', {}, strings.ui.comfort.shopName), shop);
+      })(),
       el('section', {}, el('h4', {}, S.lookLabel), el('div.hint', {}, S.lookHint),
         lookPicker(settings.avatar, async (avatar) => onChange(await api.saveSettings({ avatar })))),
       el('section', {}, el('h4', {}, S.languageLabel), languageRow(api, settings, onChange)),

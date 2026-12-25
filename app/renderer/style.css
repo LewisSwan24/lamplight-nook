@@ -64,7 +64,7 @@ body.debug #debug { display: block; }
 :root { --card-small: 460px; --card-form: 500px; --card-reading: 600px; }
 .card, .dialog, .serious { --card-w: var(--card-small); box-sizing: border-box; width: min(var(--card-w), calc(92vw / var(--ui, 1))); max-height: calc(94vh / var(--ui, 1)); }
 .commission, .settings, .shelf-card, .project-card, .meeting, .welcome, .dialog, .serious { --card-w: var(--card-form); }
-.notebook, .caption-card, .notice-card, .card.legal, .chronicle-card, .map-card { --card-w: var(--card-reading); }
+.notebook, .caption-card, .notice-card, .card.legal, .chronicle-card, .map-card, .today-card { --card-w: var(--card-reading); }
 .card-title { font-family: var(--hand); font-size: 21px; line-height: 1.3; margin-bottom: 6px; }
 .card .close, .parcel .close { position: absolute; right: 6px; top: 6px; width: 26px; height: 26px; padding: 0; border: none; border-radius: 6px; background: none; font: 20px/26px sans-serif; text-align: center; cursor: pointer; color: var(--ink); z-index: 1; }
 .card .close::before { display: none; }
@@ -288,6 +288,33 @@ body.debug #debug { display: block; }
 .gift-sends { display: flex; flex-wrap: wrap; gap: 6px; }
 .gift-note { font-size: 13px; opacity: 0.8; margin: 6px 0 0; min-height: 1em; }
 /* Uncle Page's old map (plan-2.0.md J29): the puzzle, four by three spaces over the pieces to hand, and the map whole. */
+/* Something off the river bank (plan-2.1.md K8). */
+.find-icon { flex: none; display: inline-block; width: var(--px); height: var(--px); background-size: calc(var(--px) * var(--cells)) var(--px); background-position: calc(var(--px) * var(--cell) * -1) 0; image-rendering: pixelated; }
+.find-body { display: flex; gap: 16px; align-items: center; }
+.find-body p { margin: 0 0 6px; line-height: 1.6; }
+.find-said { margin: 12px 0 0; font-size: 15px; }
+/* The neighbours (plan-2.1.md K49). */
+.folk-card { --card-w: 620px; }
+.folk-page { display: flex; gap: 20px; align-items: flex-start; min-height: 210px; }
+.folk-page h3 { margin: 4px 0; }
+.folk-page ul { margin: 6px 0; padding-left: 1.2em; }
+.folk-talk { margin-top: 10px; }
+.folk-talk h4 { margin: 0 0 4px; }
+.folk-q { margin: 6px 0 0; opacity: 0.75; }
+.folk-a { margin: 2px 0 0; padding-left: 10px; border-left: 2px solid #b7793e; }
+.folk-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.folk-pick { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 74px; padding: 6px; }
+/* Small favours (plan-2.1.md K46). */
+.guest-figure { image-rendering: pixelated; flex: none; }
+.favour-card { text-align: center; }
+.front-replies { width: 100%; padding: 8px 0 0; margin: 0; font-family: var(--hand); font-size: 16px; list-style: none; border-top: 1px dashed rgba(243, 239, 224, 0.4); }
+.front-replies li { margin: 3px 0; color: #cfe3d2; }
+.front-replies li:nth-child(even) { color: #f0d6b0; text-align: right; }
+.front-replies span { font-size: 0.8em; opacity: 0.75; }
+/* How the street came to be (plan-2.1.md K217). */
+.lookback { position: absolute; left: 50%; bottom: 16px; z-index: 3; display: flex; gap: 10px; align-items: center; width: min(760px, calc(100% - 32px)); padding: 8px 14px; transform: translateX(-50%); }
+.lookback input { flex: 1 1 220px; min-width: 120px; }
+.lookback-words { flex: 1 1 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* Over the river on the ferry (plan-2.1.md K285). */
 .ferry-card { --card-w: 540px; }
 .ferry-view { display: block; width: 480px; max-width: 100%; aspect-ratio: 240 / 100; image-rendering: pixelated; margin: 0 auto 8px; }
@@ -306,6 +333,18 @@ body.debug #debug { display: block; }
 .far-bank .kind-chips { margin: 6px 0; }
 /* The oars in one's own hands (plan-2.1.md K322). */
 .rowing:focus-visible { outline: 2px solid #2f6f9a; outline-offset: 4px; }
+/* The street's weekly paper (plan-2.1.md K334). */
+.gazette-card { --card-w: 760px; }
+.gazette-page { display: block; width: 100%; height: 60vh; border: 1px solid rgba(59, 42, 30, 0.4); background: #f6efdd; }
+/* Everyone in one picture (plan-2.1.md K349). */
+.group-card { --card-w: 700px; }
+.group-look { display: block; width: 100%; max-width: 640px; margin: 0 auto 8px; image-rendering: pixelated; }
+/* The little shelf under the lamp (plan-2.1.md K350). */
+.swap-picks { display: flex; flex-wrap: wrap; gap: 8px; }
+.swap-pick { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 108px; padding: 8px; }
+.swap-now { display: flex; align-items: center; gap: 12px; margin: 8px 0; }
+.swap-got { margin: 8px 0; padding: 10px 14px; border: 1px solid rgba(59, 42, 30, 0.4); }
+.swap-got p { margin: 4px 0 0; }
 /* A neighbour's short story (plan-2.1.md K359). */
 .near-card { --card-w: 560px; }
 .near-figures { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
@@ -319,6 +358,165 @@ body.debug #debug { display: block; }
 .film-bill { padding: 14px 18px; border: 2px solid #b9503f; background: #f3e8d2; color: #2b221a; }
 .film-bill b { display: block; margin: 4px 0; font-size: 1.4em; }
 .film-bill .hint { color: #6a5648; }
+/* The pond in winter (plan-2.1.md K387). */
+.pond { display: block; width: 576px; max-width: 100%; margin: 0 auto 8px; aspect-ratio: 240 / 132; image-rendering: pixelated; touch-action: none; cursor: crosshair; }
+/* The staff, a page each (plan-2.1.md K164). */
+.crew-tabs { display: flex; gap: 6px; padding-bottom: 8px; margin-bottom: 8px; overflow-x: auto; border-bottom: 1px solid rgba(122, 82, 54, 0.35); }
+.crew-tab { display: flex; flex: none; flex-direction: column; align-items: center; min-width: 62px; padding: 4px; font-size: 13px; background: none; border: 2px solid transparent; box-shadow: none; }
+.crew-tab::before { content: none; }
+.crew-tab[aria-pressed='true'] { border-color: var(--accent); }
+/* The board outside the shop (plan-2.1.md K159). */
+.front-card { --card-w: 440px; }
+.front-board { display: flex; flex-direction: column; gap: 10px; align-items: center; justify-content: center; min-height: 150px; padding: 16px; margin-bottom: 10px; color: #f3efe0; background: #2f3b36; border: 8px solid #7d5230; }
+.front-board p { margin: 0; font-family: var(--hand); font-size: 24px; line-height: 1.4; text-align: center; white-space: pre-wrap; overflow-wrap: anywhere; }
+.front-mark { display: grid; grid-template-columns: repeat(8, 1fr); width: 48px; }
+.front-mark > i { aspect-ratio: 1; }
+.front-mark > .on { background: #f0c25c; }
+.front-pick { padding: 5px; background: #2f3b36; }
+.front-pick[aria-pressed='true'] { outline: 3px solid var(--accent); }
+.front-pick .front-mark { width: 24px; }
+.front-card textarea { width: 100%; margin-top: 8px; }
+.front-lights { align-items: center; margin-top: 10px; }
+/* Clouds to look at (plan-2.1.md K149). */
+.cloud-picture { display: block; margin: 6px auto 10px; image-rendering: pixelated; }
+.cloud-wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; padding: 0; margin: 0; list-style: none; }
+.cloud-wall li { display: flex; flex-direction: column; align-items: center; text-align: center; overflow-wrap: anywhere; }
+/* A neighbour's birthday (plan-2.1.md K125). */
+.birthday-presents { display: grid; gap: 8px; }
+.birthday-presents button { display: flex; flex-direction: column; align-items: flex-start; padding: 8px 12px; }
+/* Small pictures drawn square by square (plan-2.1.md K115). */
+.drawings-card { --card-w: 720px; }
+.drawings { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; margin-top: 10px; }
+.drawing { display: flex; flex-direction: column; gap: 6px; align-items: center; padding: 8px; overflow-wrap: anywhere; }
+.drawing canvas { width: 96px; height: 96px; background: #fffdf6; image-rendering: pixelated; }
+.drawing-desk { display: flex; flex-wrap: wrap; gap: 16px; }
+.drawing-sheet { flex: 0 1 416px; width: 100%; max-width: 416px; aspect-ratio: 1; image-rendering: pixelated; border: 1px solid #7a5236; cursor: crosshair; touch-action: none; }
+.drawing-side { display: flex; flex: 1 1 210px; flex-direction: column; gap: 10px; }
+.drawing-side .pick-row { flex-wrap: wrap; }
+.paints { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; }
+.paint { aspect-ratio: 1; min-width: 0; padding: 0; border: 1px solid rgba(59, 42, 30, 0.5); cursor: pointer; }
+.paint[aria-pressed='true'] { outline: 2px solid #3b2a1e; outline-offset: 1px; }
+.dark-cards .paint[aria-pressed='true'] { outline-color: #ffe9c4; }
+/* The tank at home (plan-2.1.md K94). */
+.tank-card { --card-w: 620px; }
+.tank { display: block; width: 100%; height: auto; image-rendering: pixelated; border: 6px solid #7a5236; border-radius: 4px; cursor: pointer; }
+/* Just looking (plan-2.1.md K89): nothing over the street. */
+body.strolling { cursor: none; }
+.stroll-note { position: absolute; left: 50%; bottom: 18px; padding: 6px 16px; color: #faf6ec; pointer-events: none; background: rgba(27, 23, 18, 0.75); border-radius: 6px; opacity: 1; transform: translateX(-50%); transition: opacity 1.5s; }
+.stroll-note.gone { opacity: 0; }
+/* Skipping stones (plan-2.1.md K75). */
+.stone-river { display: block; width: 100%; height: auto; image-rendering: pixelated; border: 1px solid rgba(59, 42, 30, 0.4); }
+.stone-gauge { position: relative; height: 16px; margin: 8px 0; background: linear-gradient(90deg, rgba(91, 139, 160, 0.15), rgba(91, 139, 160, 0.6)); border: 1px solid rgba(122, 82, 54, 0.5); }
+/* A radio's wires (plan-2.1.md K67). */
+.radio-board { display: grid; grid-template-columns: 34px repeat(var(--n), minmax(0, 62px)) 34px; justify-content: center; gap: 3px; margin: 8px 0; padding: 12px 6px; background: #59443a; border: 4px solid #3b2a1e; border-radius: 8px; }
+.radio-tile { aspect-ratio: 1; min-width: 0; padding: 0; border: 0; border-radius: 0; background: #e7dcc6; box-shadow: none; }
+.radio-tile svg { display: block; width: 100%; height: 100%; }
+.radio-tile path { fill: none; stroke: #8a7a68; stroke-width: 9; stroke-linecap: square; }
+.radio-tile.live { background: #fff3c9; }
+.radio-tile.live path { stroke: #c96a1c; }
+.radio-battery, .radio-speaker { align-self: center; justify-self: center; color: #f0c35a; font-size: 22px; }
+.radio-battery { grid-column: 1; }
+.radio-speaker { grid-column: calc(var(--n) + 2); opacity: 0.45; }
+.radio-speaker.on { opacity: 1; }
+/* Sorting the post (plan-2.1.md K66). */
+.post-to { font-size: 0.75em; opacity: 0.7; }
+.post-stamp { position: absolute; top: 12px; right: 14px; display: grid; place-items: center; width: 44px; height: 52px; border: 3px dotted #fffaf0; outline: 1px solid rgba(59, 42, 30, 0.4); font-size: 11px; text-align: center; }
+.post-stamp[data-none] { border: 2px dashed rgba(59, 42, 30, 0.4); outline: 0; }
+.pigeonholes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 8px 0; }
+.pigeonhole { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 92px; padding: 8px 4px 34px; background: #b08050; color: #2a1c12; border: 3px solid #7a5236; }
+.pigeonhole i { position: absolute; left: 12%; right: 12%; bottom: 3px; background: repeating-linear-gradient(#fffaf0 0 4px, #c9a27a 4px 5px); }
+.sort-time { font-variant-numeric: tabular-nums; }
+/* Baking (plan-2.1.md K65). */
+.bake-card { --card-w: 600px; }
+.bake-tray { display: grid; place-items: center; padding: 10px; background: #59443a; border: 3px solid #3b2a1e; }
+.bread-picture { image-rendering: pixelated; }
+.oven { position: relative; height: 16px; margin-top: 8px; background: linear-gradient(90deg, #f3e6c8, #d99a48 65%, #5d2f16); border: 1px solid #3b2a1e; }
+.oven-gold { position: absolute; top: -4px; bottom: -4px; border: 2px solid #3b2a1e; background: rgba(255, 244, 200, 0.45); }
+.oven-needle { position: absolute; top: -6px; bottom: -6px; left: 0; width: 3px; background: #a8432f; }
+.bake-choice h4 { margin: 8px 0 4px; }
+.bread-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.bread-list li { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.bread-list .not-yet { opacity: 0.6; }
+/* The pots on the windowsill (plan-2.1.md K51). */
+.pots-card { --card-w: 600px; }
+.pots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 0; padding: 0 0 10px; list-style: none; border-bottom: 8px solid #b08050; }
+.pot { min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; text-align: center; }
+.pot-picture { width: 80px; height: 120px; image-rendering: pixelated; }
+.pot select { max-width: 100%; font: inherit; }
+.grown { margin: 0; padding: 0; list-style: none; }
+.grown li { display: flex; gap: 12px; align-items: center; padding: 7px 0; border-top: 1px dashed rgba(122, 82, 54, 0.35); }
+.grown li div { display: flex; flex-direction: column; }
+.grown .pot-picture { width: 32px; height: 48px; flex: none; }
+/* Chestnut's card (plan-2.1.md K39). */
+.cat-hearts { color: #c8483c; letter-spacing: 2px; }
+.cat-acts { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.cat-gifts { margin: 0; padding: 0; list-style: none; }
+.cat-gifts li { display: flex; gap: 12px; align-items: center; padding: 7px 0; border-top: 1px dashed rgba(122, 82, 54, 0.35); }
+.cat-gifts li div { display: flex; flex-direction: column; }
+.cat-gift { width: 32px; height: 32px; image-rendering: pixelated; flex: none; }
+/* The stamp book (plan-2.1.md K37). */
+.stamps-card { --card-w: 640px; }
+.stamp-page { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 12px 8px; margin: 6px 0 14px; padding: 0; list-style: none; }
+.stamp-page li { display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; }
+.stamp-page svg { width: 72px; height: 72px; }
+/* Lanterns on the river (plan-2.1.md K36). */
+.lantern-picture { image-rendering: pixelated; flex: none; }
+.lantern-kinds { display: flex; gap: 10px; margin: 8px 0; }
+.lantern-kind { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; padding: 10px 14px; }
+.lantern-back { text-align: center; }
+.lantern-list { margin: 8px 0 0; padding: 0; list-style: none; }
+.lantern-list li { display: flex; gap: 12px; align-items: center; padding: 8px 0; border-top: 1px dashed rgba(122, 82, 54, 0.35); }
+.lantern-list li div { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
+/* Letters from the sea (plan-2.1.md K24). */
+.letters-card { --card-w: 560px; }
+.letter-sheet { margin: 8px 0; padding: 18px 22px; background: repeating-linear-gradient(#fffdf5 0 1.75em, #d9e2e8 1.75em calc(1.75em + 1px)); border: 1px solid rgba(59, 42, 30, 0.3); line-height: 1.8; }
+.letter-sheet p { margin: 0 0 0.6em; }
+.letter-sign { text-align: right; }
+.letter-replies { display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
+.letter-replies h4 { margin: 4px 0 0; }
+.letter-replies button { text-align: left; }
+.letter-old { margin: 6px 0; }
+/* Mixing a drink at the counter (plan-2.1.md K21). */
+.bar-card { --card-w: 640px; }
+.bar-top { display: grid; grid-template-columns: 170px 1fr; gap: 16px; }
+.bar-top h4 { margin: 6px 0 4px; }
+.cup-picture { image-rendering: pixelated; }
+.cup-name { margin-top: 6px; text-align: center; font-weight: 600; }
+.cup-who { display: flex; flex-wrap: wrap; gap: 8px; }
+.bar-list ul { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; margin: 6px 0 0; padding: 0; list-style: none; }
+.bar-list li { display: flex; align-items: center; gap: 6px; font-size: 14px; }
+.bar-list li.unknown { opacity: 0.55; }
+/* The picture on the home wall, close up (plan-2.1.md K15). */
+.framed-card { --card-w: 720px; }
+.framed-frame { display: grid; place-items: center; min-height: 160px; margin: 8px 0; padding: 14px; background: #a4703f; border: 3px solid #3e2c22; box-shadow: inset 0 0 0 3px #c99a5c; }
+.framed-frame img { max-width: 100%; max-height: calc(56vh / var(--ui, 1)); border: 10px solid #f6efdf; box-sizing: border-box; image-rendering: auto; }
+.framed-turn { display: flex; justify-content: center; align-items: center; gap: 14px; }
+.photo-hang { font-size: 12px; margin-left: auto; }
+/* A picture just taken (plan-2.1.md K14). */
+.photo-shot { display: block; width: 100%; image-rendering: pixelated; border: 8px solid #fffdf7; box-sizing: border-box; box-shadow: 0 1px 5px rgba(0, 0, 0, 0.35); }
+.photo-form { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.photo-tear { font-size: 12px; }
+/* What bird is that (plan-2.1.md K9). */
+.bird-icon { flex: none; display: inline-block; width: calc(18px * var(--s)); height: calc(16px * var(--s)); background-size: calc(72px * var(--s)) calc(16px * var(--s) * var(--rows)); background-position: 0 calc(16px * var(--s) * var(--row) * -1); image-rendering: pixelated; }
+.bird-close { display: grid; place-items: center; margin: 8px 0; padding: 10px; border: 1.5px solid rgba(59, 42, 30, 0.35); border-radius: 6px; background: #dfe7e4; }
+.bird-said { min-height: 3.2em; margin: 6px 0 10px; line-height: 1.6; }
+.bird-names { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+/* What is on in the town today (plan-2.1.md K7): a leaf off the calendar beside the lists. */
+.today-card { display: grid; grid-template-columns: 116px 1fr; gap: 14px; }
+.today-month { align-self: stretch; margin: 0 -6px 6px; padding: 4px; background: var(--accent); color: #fff; font-size: 13px; }
+.today-date { font-family: var(--hand); font-size: 48px; line-height: 1; }
+.today-weekday { font-size: 14px; }
+.today-sky { margin-top: 6px; padding-top: 6px; border-top: 1px dashed rgba(59, 42, 30, 0.35); align-self: stretch; font-size: 13px; }
+.today-card h4 { margin: 10px 0 4px; }
+.today-list, .today-week { list-style: none; margin: 0; padding: 0; }
+.today-list li { display: flex; gap: 8px; align-items: baseline; padding: 3px 0; font-size: 14px; }
+.today-list li.now { font-weight: 600; }
+.today-list li.over { opacity: 0.55; }
+.today-go { padding: 0; border: none; background: none; color: var(--ink); font: inherit; text-align: left; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; cursor: pointer; }
+.today-go:hover, .today-go:focus-visible { color: var(--accent); }
+.today-when { margin-left: auto; font-size: 12px; font-weight: 400; opacity: 0.75; white-space: nowrap; }
+.today-week li { display: grid; grid-template-columns: 84px 52px 1fr; gap: 6px; padding: 3px 0; border-top: 1px solid rgba(59, 42, 30, 0.12); font-size: 13px; }
+.today-week-sky { opacity: 0.75; }
 .oldmap-card { display: flex; flex-direction: column; }
 .oldmap-intro, .oldmap-count, .oldmap-note, .oldmap-empty { font-size: 13px; opacity: 0.8; margin: 4px 0 8px; min-height: 1em; }
 .oldmap-heading { margin: 8px 0 4px; }

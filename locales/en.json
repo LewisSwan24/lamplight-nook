@@ -1716,6 +1716,9 @@
         "review": "The year",
         "stars": "The night sky",
         "band": "The second year",
+        "concerts": "Concerts by the river",
+        "finds": "Found on the bank",
+        "birds": "Birds you know",
         "drinks": "Drinks mixed",
         "path": "The third year",
         "ferry": "The fourth year",
@@ -1732,10 +1735,13 @@
         "pressed": "When the bunch at home wilts, press it here.",
         "club": "On a Friday evening, take the empty stool.",
         "guestbook": "Neighbours who drop in write a line in the guestbook on the counter.",
-        "album": "Go out in the days after a chapter, a festival or something new, and a picture of the street is taken.",
+        "album": "Go out within a few days of a chapter, a festival or something new growing, and the street gets its picture taken. Your own go here too. Press C to take one.",
         "review": "When the year's story is told, this page will sum the year up.",
         "stars": "On a clear night, look through the telescope at the top of the clock tower.",
         "band": "The next chapter comes with a new month, or after ten more works.",
+        "concerts": "Sit by the stage on the river on a Saturday, from six to eight.",
+        "finds": "Every day a few small things lie along the kerb by the river. Click one to pick it up. There are more the day after rain.",
+        "birds": "Birds stop on the ledges, the pavement and by the water. Click one and say what it is. Who comes depends on the season and the hour.",
         "drinks": "Click the cup on the counter at home, or press D, to mix one yourself.",
         "path": "The next chapter comes with a new month, or after ten more works.",
         "ferry": "The next chapter comes with a new month, or after ten more works.",
@@ -1772,6 +1778,9 @@
         "taken": "Click. A picture of the street, kept in the town's record.",
         "year": "Chapter {n} of the year",
         "alt": "A picture of the street",
+        "band": "Chapter {n} of the second year",
+        "mine": "Taken by you",
+        "tear": "Tear out",
         "tearSure": "Click again to tear it out",
         "path": "Chapter {n} of the third year",
         "ferry": "Chapter {n} of the fourth year",
@@ -1787,7 +1796,11 @@
         "export": "Save as a web page",
         "exported": "Saved.",
         "file": "Lamplight Nook, the year {year}"
-      }
+      },
+      "concert": "An evening of music; they were playing \"{tune}\"",
+      "findCount": "found {n} times",
+      "findBack": ", given back to {who}",
+      "birdCount": "seen {n} times"
     },
     "riverside": {
       "angler": "The old angler",
@@ -3748,6 +3761,15 @@
         "decor": "Decoration plans",
         "bookclub": "Book club guides",
         "homelibrary": "Home libraries"
+      },
+      "again": "Another like this",
+      "frame": "Hang on the wall",
+      "framing": "Framing it...",
+      "framed": {
+        "hung": "Framed. It hangs by the side window at home.",
+        "full": "There are 24 framed already. Take a few down first.",
+        "gone": "The files of this work are not where they were.",
+        "blank": "This kind of file has no picture to hang."
       }
     },
     "mini": {
@@ -3823,7 +3845,29 @@
     },
     "finder": {
       "also": {
-        "renamefiles": "batch bulk rename number date filename"
+        "notes": "todo reminder sticky",
+        "portfolio": "portfolio collection book export",
+        "gomoku": "game board chess play",
+        "voice": "speech voice read out tts",
+        "lanterns": "wish river float",
+        "carry": "share export import templates",
+        "warm": "night light eyes colour temperature",
+        "favour": "help neighbours task errand",
+        "quick": "shortcut hotkey quick note anywhere",
+        "bake": "bread bakery olive oven",
+        "sorting": "post office pip letters mail game",
+        "decks": "flashcards study learn revise memorise exam",
+        "dayPrint": "print planner day pdf today",
+        "tally": "word count characters length reading time",
+        "eyes": "eyes rest break reminder",
+        "riddles": "riddle puzzle guess game",
+        "front": "blackboard sign chalk door fairy lights",
+        "sights": "falling star meteor shower rainbow fireflies wish moon phase full constellation stars",
+        "boats": "paper boat river fold",
+        "renamefiles": "batch bulk rename number date filename",
+        "tablefix": "dedupe sort split clean excel csv columns dates",
+        "fromvideo": "video frame still screenshot gif",
+        "groupphoto": "group photo everyone together picture"
       }
     },
     "concert": {
@@ -3861,10 +3905,2177 @@
         "One long note from the horn, like a boat coming in."
       ]
     },
+    "today": {
+      "button": "Today in town",
+      "title": "Today in town",
+      "waiting": "Waiting for you",
+      "events": "On today",
+      "week": "The days ahead",
+      "quiet": "Nothing special today.",
+      "nothing": "An ordinary day",
+      "and": ", ",
+      "when": {
+        "soon": "{hours}",
+        "now": "on now, {hours}",
+        "over": "over",
+        "all": ""
+      },
+      "kinds": {
+        "holiday": "{name}",
+        "term": "{name}",
+        "birthday": "{who}'s birthday",
+        "orders": "holiday orders on the flower shop's worktable",
+        "rest": "{shop} is closed today",
+        "market": "night market on the bridge",
+        "club": "book club at the bookshop",
+        "round": "Uncle Page is out with the book cart",
+        "concert": "concert by the river",
+        "fullMoon": "Full moon at night",
+        "shower": "{name} at night"
+      },
+      "waits": {
+        "story": "{who} has something to tell you",
+        "note": "A note is due: {text}",
+        "angler": "The old angler is on the dock",
+        "stars": "It's clear. You can see the stars from the tower",
+        "letter": "A letter from Miss Willow, by the sea",
+        "lantern": "A lantern you set out has come back",
+        "favour": "{who} would like a small favour",
+        "favourDone": "{who}'s favour is done, go and say so",
+        "water": "The pots on the windowsill want water"
+      },
+      "sky": {
+        "clear": "clear",
+        "rain": "rain",
+        "snow": "snow",
+        "petals": "petals",
+        "leaves": "leaves",
+        "fog": "fog",
+        "wind": "windy",
+        "storm": "storm"
+      },
+      "terms": {
+        "minor_cold": "Minor Cold",
+        "major_cold": "Major Cold",
+        "start_of_spring": "Start of Spring",
+        "rain_water": "Rain Water",
+        "awakening_of_insects": "Awakening of Insects",
+        "spring_equinox": "Spring Equinox",
+        "pure_brightness": "Pure Brightness",
+        "grain_rain": "Grain Rain",
+        "start_of_summer": "Start of Summer",
+        "grain_buds": "Grain Buds",
+        "grain_in_ear": "Grain in Ear",
+        "summer_solstice": "Summer Solstice",
+        "minor_heat": "Minor Heat",
+        "major_heat": "Major Heat",
+        "start_of_autumn": "Start of Autumn",
+        "end_of_heat": "End of Heat",
+        "white_dew": "White Dew",
+        "autumn_equinox": "Autumn Equinox",
+        "cold_dew": "Cold Dew",
+        "frost_descent": "Frost Descent",
+        "start_of_winter": "Start of Winter",
+        "minor_snow": "Minor Snow",
+        "major_snow": "Major Snow",
+        "winter_solstice": "Winter Solstice"
+      }
+    },
+    "finds": {
+      "found": "You found {what}",
+      "first": "The first one you've found. It's in the town's record.",
+      "more": "You've found one before. Noted again.",
+      "keep": "Keep it",
+      "back": "Give it back to {who}",
+      "says": "{who}: \"{line}\"",
+      "done": "All right",
+      "things": {
+        "shard": {
+          "name": "a piece of blue and white china",
+          "about": "A chip off the rim of a bowl. The pattern is still clear."
+        },
+        "glass": {
+          "name": "a piece of green glass",
+          "about": "The water has worn every corner round. Light comes through it."
+        },
+        "ring": {
+          "name": "a stone with a white ring",
+          "about": "The ring goes all the way round without a break."
+        },
+        "snail": {
+          "name": "an empty snail shell",
+          "about": "Nobody has lived here for a while. Hold it close and you hear a little wind."
+        },
+        "button": {
+          "name": "a brass button",
+          "about": "Off a uniform. There is a small envelope stamped on the back."
+        },
+        "feather": {
+          "name": "an egret's feather",
+          "about": "A long one, with not a barb out of place."
+        },
+        "driftwood": {
+          "name": "a piece of driftwood",
+          "about": "Bleached by the sun and so light it feels hollow."
+        },
+        "key": {
+          "name": "an old iron key",
+          "about": "Half a paper tag is tied to it. You can make out the word \"books\"."
+        },
+        "marble": {
+          "name": "a glass marble",
+          "about": "A thread of blue and a thread of red, twisted together inside."
+        },
+        "cork": {
+          "name": "a cork",
+          "about": "It still smells faintly of osmanthus wine."
+        },
+        "coin": {
+          "name": "an old copper coin",
+          "about": "The writing has worn flat. The square hole is still square."
+        },
+        "bottle": {
+          "name": "a bottle with a letter in it",
+          "about": "The cork is in tight. There is a sheet of paper rolled up inside."
+        },
+        "catkin": {
+          "name": "a ball of willow fluff",
+          "about": "The wind blew it against the wall until it rolled itself up."
+        },
+        "boat": {
+          "name": "a paper boat",
+          "about": "Folded from homework. There is an unfinished sum on the bottom."
+        },
+        "acorn": {
+          "name": "an acorn",
+          "about": "It still has its cap on. No squirrel has found it."
+        },
+        "iceleaf": {
+          "name": "a leaf frozen in ice",
+          "about": "The ice is thin. Look quickly while you hold it."
+        },
+        "whistle": {
+          "name": "a clay whistle",
+          "about": "The rain washed it out of the mud. Wipe it and it still blows."
+        },
+        "bell": {
+          "name": "a little brass bell",
+          "about": "It fell off a string of festival lights. A bit of red cord is still on it."
+        }
+      },
+      "letters": [
+        "To whoever finds this: I'm by the bridge upstream. The sunset is lovely today and I wanted to tell someone.",
+        "This is my third bottle. The first two got stuck in the reeds, so this time I waded out to the middle.",
+        "My brother and I have a bet on whether this gets past two bridges. If you are under the third one, I win.",
+        "We're moving today. I've watched this river for eleven years. Please go on watching it for me.",
+        "A recipe: two eggs, a handful of spring onions, a low flame, and don't hurry to turn it. My grandmother's. Now it's yours.",
+        "I have just learned to write. This is my first letter. Hello.",
+        "There was no other paper on the boat, so this is a corner of the chart. The little island on the back is real.",
+        "When I've finished this letter I'll go and do the thing I've been putting off. You go too."
+      ],
+      "thanks": {
+        "button": "That's off my cuff. It was windy on the round that day, and I only noticed when I got back.",
+        "key": "The key to the bookshop's attic. I thought I'd have to change the lock. Thank you.",
+        "marble": "That's the one! I won it, and then it rolled into a crack in the bridge.",
+        "whistle": "My granddaughter's, from when she was small. I'll wash it and post it to her."
+      }
+    },
+    "birds": {
+      "title": "What bird is that?",
+      "wrong": "Not the {name}. That one looks like this: {look}",
+      "right": "That's right, {name}. {about}",
+      "hear": "Hear it again",
+      "done": "Noted",
+      "again": [
+        "{name}, we meet again.",
+        "{name}. It puts its head on one side to look at you.",
+        "{name}. It waits a moment and does not fly off."
+      ],
+      "birds": {
+        "sparrow": {
+          "name": "Tree sparrow",
+          "look": "Small and brown, with a black spot on a white cheek.",
+          "about": "Sparrows like to be where people are, and are seldom alone."
+        },
+        "magpie": {
+          "name": "Magpie",
+          "look": "Black and white, blue on the wing, with a very long tail.",
+          "about": "Magpies build with twigs, and put a roof on the nest too."
+        },
+        "dove": {
+          "name": "Spotted dove",
+          "look": "Pinkish grey, with white dots on black at the back of its neck.",
+          "about": "The patch on its neck looks like a string of beads."
+        },
+        "bulbul": {
+          "name": "Light-vented bulbul",
+          "look": "Olive green wings, a black head and a patch of white behind.",
+          "about": "The white at the back of the head shows more as the bird grows older."
+        },
+        "blackbird": {
+          "name": "Chinese blackbird",
+          "look": "Black all over, with an orange beak and a yellow ring round the eye.",
+          "about": "It copies other birds, and in spring it starts to sing before dawn."
+        },
+        "wagtail": {
+          "name": "White wagtail",
+          "look": "Black, white and grey, with a thin tail that goes up and down.",
+          "about": "It walks fast, and flies up and down as if drawing waves."
+        },
+        "swallow": {
+          "name": "Barn swallow",
+          "look": "Dark blue above, a rust-red throat, and a tail like scissors.",
+          "about": "Swallows build with mud under the eaves, and often come back to the same place."
+        },
+        "egret": {
+          "name": "Little egret",
+          "look": "White all over, with long black legs and yellow toes.",
+          "about": "It stands quite still at the water, waiting for a small fish."
+        },
+        "kingfisher": {
+          "name": "Common kingfisher",
+          "look": "Bright blue above, orange below, with a long straight beak.",
+          "about": "It dives head first for a fish, and is out again in a second or two."
+        },
+        "tit": {
+          "name": "Japanese tit",
+          "look": "A black head, white cheeks, and a black stripe down the front like a tie.",
+          "about": "It nests in holes in trees, and will move into a wooden box."
+        },
+        "hoopoe": {
+          "name": "Hoopoe",
+          "look": "Orange-brown, with a fan of a crest and black and white wings.",
+          "about": "The crest is mostly folded. It opens as the bird lands."
+        },
+        "bluetail": {
+          "name": "Red-flanked bluetail",
+          "look": "Blue back and tail, with a touch of orange on each side.",
+          "about": "It spends the summer in northern forests and comes south for the winter."
+        },
+        "waxwing": {
+          "name": "Bohemian waxwing",
+          "look": "Soft grey-brown, with a pointed crest and a yellow tip to its tail.",
+          "about": "In winter a flock comes for the berries, and moves on when they are gone."
+        },
+        "owl": {
+          "name": "Asian barred owlet",
+          "look": "A round little thing with yellow eyes, looking straight at you.",
+          "about": "A small owl. It can turn its head to look right behind it."
+        }
+      }
+    },
+    "comfort": {
+      "darkContrast": "With high contrast on, the cards use its colours.",
+      "shopName": "What the shop at home is called"
+    },
+    "shortcuts": {
+      "letters": {
+        "f": "The focus clock",
+        "l": "The week in short",
+        "k": "The month"
+      }
+    },
+    "camera": {
+      "button": "Take a picture",
+      "title": "Here's your picture",
+      "alt": "The picture just taken",
+      "words": "A few words, if you like",
+      "keep": "Put it in the album",
+      "save": "Save as an image",
+      "drop": "Throw it away",
+      "saved": "Saved. Its folder is open.",
+      "full": "The album has no more room for your own pictures. Tear out a few first.",
+      "file": "Lamplight Nook {day}"
+    },
+    "framed": {
+      "label": "The picture on the wall",
+      "before": "The one before",
+      "after": "The next one",
+      "count": "{n} of {all}",
+      "pin": "Keep this one up (otherwise a new one each day)",
+      "down": "Take it down",
+      "open": "Open this work"
+    },
+    "drinks": {
+      "title": "Mix a drink",
+      "base": "Start with",
+      "add": "Put in",
+      "addUpTo": "Put in up to {n} things",
+      "empty": "An empty cup",
+      "and": ", ",
+      "plain": "{base}",
+      "plainWith": "{base} with {adds}",
+      "handTo": "Hand it to",
+      "hand": "To {who}",
+      "handHad": "{who} had one",
+      "hadOne": "Had one today already. Try again tomorrow",
+      "nobody": "Go back to the shop at home to hand it to someone.",
+      "hint": "One to try today: start with {base}, put in {n}, one of them {one}.",
+      "all": "You have mixed everything on the list.",
+      "list": "The drinks list, {n} of {all}",
+      "unknown": "Not mixed yet",
+      "times": "{n} made",
+      "bestIs": "{who}'s favourite: {drink}.",
+      "first": "{drink}, a first. On the list it goes.",
+      "foundBest": "{who}'s favourite: {drink}. Noted.",
+      "bases": {
+        "coffee": "Coffee",
+        "black": "Black tea",
+        "green": "Green tea",
+        "cocoa": "Cocoa",
+        "milk": "Milk",
+        "soda": "Soda water"
+      },
+      "adds": {
+        "milk": "milk",
+        "foam": "foam",
+        "honey": "honey",
+        "ice": "ice",
+        "lemon": "lemon",
+        "orange": "orange",
+        "ginger": "ginger",
+        "mint": "mint",
+        "osmanthus": "osmanthus",
+        "cinnamon": "cinnamon",
+        "salt": "sea salt"
+      },
+      "names": {
+        "latte": "Latte",
+        "cappuccino": "Cappuccino",
+        "icedcoffee": "Iced coffee",
+        "orangecoffee": "Iced orange coffee",
+        "osmanthuslatte": "Osmanthus latte",
+        "saltcoffee": "Sea salt coffee",
+        "milktea": "Milk tea",
+        "lemontea": "Lemon tea",
+        "gingertea": "Honey ginger tea",
+        "orangetea": "Cinnamon orange tea",
+        "icedlemontea": "Iced lemon tea",
+        "minttea": "Mint green tea",
+        "honeygreen": "Honey green tea",
+        "osmanthusgreen": "Osmanthus green tea",
+        "milkgreen": "Iced milk green tea",
+        "lemongreen": "Honey lemon green tea",
+        "hotcocoa": "Hot cocoa",
+        "cinnamoncocoa": "Cinnamon cocoa",
+        "mintcocoa": "Mint cocoa",
+        "orangecocoa": "Orange cocoa",
+        "saltcocoa": "Sea salt cocoa",
+        "honeymilk": "Honey milk",
+        "gingermilk": "Ginger milk",
+        "osmanthusmilk": "Osmanthus honey milk",
+        "lemonsoda": "Lemon soda",
+        "mintsoda": "Mint lemon soda",
+        "orangesoda": "Orange soda",
+        "gingersoda": "Honey ginger soda"
+      },
+      "lines": {
+        "adeng": {
+          "best": "Thick foam. I am keeping this one.",
+          "not": "A bit salty. I will get some water.",
+          "good": "Thanks. I will sip it over the books.",
+          "odd": "No name for this one. I will note it down."
+        },
+        "xiaoju": {
+          "best": "Orange and bubbles! Half of it is gone.",
+          "not": "The ginger went straight up my nose.",
+          "good": "Just the thing after a morning of errands.",
+          "odd": "What is this? Let me have another sip."
+        },
+        "laoshi": {
+          "best": "Good bite, enough honey. Warm hands now.",
+          "not": "Too much foam. Cannot get to the drink.",
+          "good": "On the toolbox. I will finish this first.",
+          "odd": "Drinkable. Keep the recipe to yourself."
+        },
+        "qingdai": {
+          "best": "Osmanthus on green tea. A good colour.",
+          "not": "The cinnamon hides everything else.",
+          "good": "On my left, please, away from the paint.",
+          "odd": "A rare colour. A rare taste as well."
+        },
+        "xiaodou": {
+          "best": "Salt on cocoa! I am writing that down.",
+          "not": "So sour I nearly dropped my book in it.",
+          "good": "My book makes a fine coaster, right?",
+          "odd": "Not in any of my books. I will add a page."
+        }
+      }
+    },
+    "letters": {
+      "title": "Letters from the sea",
+      "nth": "Letter {n}: {title}",
+      "hello": "To whoever keeps the shop,",
+      "sign": "Miss Willow, by the sea",
+      "reply": "Send a line back",
+      "answered": "On {day} you wrote: {text}",
+      "old": "Earlier letters",
+      "none": "No letters yet. Once the old neighbours start writing to the street, one will be for the shop.",
+      "wait": "Your answer is in the post. The sea is a long way off, so the next letter takes a few days.",
+      "all": "You have answered the last one. All ten letters are kept here.",
+      "list": [
+        {
+          "title": "A small favour",
+          "after": [],
+          "body": [
+            "My name is Willow. I used to teach the children on your street to write. Ten years ago I moved to the sea, to live with my sister.",
+            "Pip writes that a new shop has opened on this side of the bridge and takes on any kind of work. So here is a small one: does the third post of the bridge rail still have a corner missing?",
+            "I did that, on my bicycle. Have a look when you have time, and send me a line."
+          ],
+          "replies": [
+            "I looked. Still missing.",
+            "You would never know. Someone mended it.",
+            "How fast were you going?"
+          ]
+        },
+        {
+          "title": "The lighthouse",
+          "after": [
+            "Still missing. Good. That is my mark.",
+            "Mended so that nobody can tell. A fine pair of hands.",
+            "Not fast. The post would not move."
+          ],
+          "body": [
+            "There is no clock tower here, only a lighthouse. On at dusk, off at dawn. It took me three years to learn the name of the man who keeps it.",
+            "He is not a talker. I walk past his door every day and say one thing about the wind. Last month he spoke first: \"No wind today.\"",
+            "Is there anyone like that in your shop?"
+          ],
+          "replies": [
+            "One. His name is Flint.",
+            "No, we all talk too much.",
+            "That would be me."
+          ]
+        },
+        {
+          "title": "A box of copybooks",
+          "after": [
+            "Flint. You can hear how little he says.",
+            "Good. Our lighthouse man would cover his ears.",
+            "Then take your time over this one."
+          ],
+          "body": [
+            "I was tidying and found a box of copybooks, all from my old pupils. The top one is Pip's. The tall letters lean over as if in a gale.",
+            "I told him then that a letter that cannot stand up will never arrive. He has carried them all these years and not lost one, so I let it go.",
+            "Should I send him the copybook?"
+          ],
+          "replies": [
+            "Do. It will go up on the post office wall.",
+            "Not yet. Bring it yourself.",
+            "Give it a mark first."
+          ]
+        },
+        {
+          "title": "The twelfth day",
+          "after": [
+            "Sent. I told him to hang it high, as you said.",
+            "Then it stays here for now. You know how to invite a person.",
+            "Eighty-five. The rest went on the tall letters."
+          ],
+          "body": [
+            "It has rained for eleven days. The quilts are damp, the biscuits are soft, and my sister says even the radio sounds wet.",
+            "On the twelfth day the lighthouse man knocked, handed me a small bag of charcoal and said, \"In the cupboard.\" Then he left.",
+            "What do you all do when it rains?"
+          ],
+          "replies": [
+            "Listen to it, and finish the work.",
+            "Wait it out in Uncle Page's bookshop.",
+            "Rainy days are when most people come and sit."
+          ]
+        },
+        {
+          "title": "A book never returned",
+          "after": [
+            "Rain makes for steady hands. A good habit.",
+            "Is he still selling books? Then I have something to tell you.",
+            "A shop where people like to sit will last."
+          ],
+          "body": [
+            "There is something I have kept quiet for ten years. The day I moved, there was one book too many in my boxes. It was from Uncle Page's shop. I had borrowed it and forgotten.",
+            "I will not say which. Ask him and he will know. His note is still in it: \"Miss Willow, no hurry.\"",
+            "Is it too late to give it back?"
+          ],
+          "replies": [
+            "He said no hurry, so there is none.",
+            "Send it with your next letter. I will take it over.",
+            "Come and give it back yourself."
+          ]
+        },
+        {
+          "title": "Pupils on the porch",
+          "after": [
+            "Nobody on that street was ever in a hurry.",
+            "It is a thick book. The stamps cost more than it did. I shall owe it a while longer.",
+            "\"Come yourself.\" I read that line several times."
+          ],
+          "body": [
+            "The children here heard that I used to teach writing, and one knocked at the door. Now there are seven. They sit on my porch and write on the slates with water.",
+            "The sun comes round and the words are gone. One of them asked if it was all for nothing. I said the hand remembers.",
+            "Have you ever made something that is gone now?"
+          ],
+          "replies": [
+            "Yes, and then I made a better one.",
+            "Yes, and I still think about it.",
+            "I keep everything. There is a whole shelf."
+          ]
+        },
+        {
+          "title": "Nine",
+          "after": [
+            "You see? The hand remembers.",
+            "What you still think about is not gone.",
+            "A whole shelf! I should like to see that."
+          ],
+          "body": [
+            "There was no wind the night before last, and the sea was quiet. I told my sister I could hear the bell. She said it was hundreds of miles off.",
+            "So I counted it out for her. Nine. She looked at her watch, and it was nine exactly.",
+            "What do you say? Did I hear it?"
+          ],
+          "replies": [
+            "You did. It was loud that night.",
+            "You remembered it. That is not hearing.",
+            "Nine exactly. We were counting too."
+          ]
+        },
+        {
+          "title": "A ticket",
+          "after": [
+            "I read that to my sister. \"Very well,\" she said, \"you heard it.\"",
+            "Remembering lasts longer than hearing. My sister says so too.",
+            "Then we counted together."
+          ],
+          "body": [
+            "I went to the harbour to ask about tickets. To reach you takes a day by boat and half a day by road. The man asked what I was going for. I said, to return a book.",
+            "\"All that for a book?\" he said. \"There is a post to look at, too,\" I said.",
+            "I have not bought it yet. Boats make me ill."
+          ],
+          "replies": [
+            "Take some ginger to chew.",
+            "Pick a day with no wind. Ask at the lighthouse.",
+            "No hurry. The street is not going anywhere."
+          ]
+        },
+        {
+          "title": "Packing",
+          "after": [
+            "I tried a slice. So hot that I forgot to feel ill.",
+            "I asked. \"After the fifteenth, three days without wind.\" The longest thing he has ever said.",
+            "The street stays where it is, but I am slow, so I had better start."
+          ],
+          "body": [
+            "I have the ticket, there and back. In the case are the book, two jars of sea salt, and some writing from the seven children for your street. On paper this time. The sun cannot take it.",
+            "My sister says I look like a child on the first day of school. I said the one who cried all the way was her.",
+            "Where should I go first? You decide."
+          ],
+          "replies": [
+            "The bridge, to see that post.",
+            "The bookshop, and a cup of tea.",
+            "Our shop. Just come and sit."
+          ]
+        },
+        {
+          "title": "Home again",
+          "after": [
+            "I went to the post first. I stood there a while. No bicycle this time.",
+            "The book is back. Uncle Page found his note in it, and put it back between the pages.",
+            "You said to come and sit, so I sat all afternoon."
+          ],
+          "body": [
+            "I am back by the sea. I had five days on the street. I walk slowly, and it was not enough.",
+            "You were busy when I came to the shop, so I did not say who I was. The old woman who sat by the door that day was me.",
+            "I left a jar of the salt on your counter, for the coffee. I will still write, only more slowly. Look after that post for me."
+          ],
+          "replies": [
+            "That was you! Do say so next time.",
+            "The salt is here. We are using it today.",
+            "I am watching the post. Take your time."
+          ]
+        }
+      ]
+    },
+    "lanterns": {
+      "title": "River lanterns",
+      "floatTitle": "Set out a lantern",
+      "floatText": "Write a wish, light the lantern and put it on the water. In two weeks it will be back at the dock.",
+      "which": "Which lantern",
+      "kinds": {
+        "lantern": "Lotus",
+        "moonlantern": "Round"
+      },
+      "wish": "Your wish",
+      "hint": "What would you like to happen?",
+      "float": "Put it on the river",
+      "floated": "It rocks twice, then heads off downstream.",
+      "backTitle": "A lantern is back",
+      "backText": "The lantern you set out on {day} is back at the dock. You can still read the paper.",
+      "ask": "What became of this wish?",
+      "answers": {
+        "true": "It came true",
+        "again": "Not yet, send it out again",
+        "go": "I no longer want it, let it go"
+      },
+      "answered": {
+        "true": "The lantern is kept safe with your others.",
+        "again": "It is lit again and off downstream. It will ask you in two weeks.",
+        "go": "It drifts out of sight, and the ink slowly washes away."
+      },
+      "out": "Back on {day}",
+      "cameTrue": "Came true, {day}",
+      "letGo": "Let go on {day}",
+      "where": "After sunset, click the water by the river to set one out. One a night, and none while the river is frozen."
+    },
+    "stamps": {
+      "title": "The stamp book",
+      "count": "{n} of {all} stamps. The rest say where to look.",
+      "full": "Every stamp is in.",
+      "got": "Stamped",
+      "pages": {
+        "shop": "In the shop",
+        "river": "By the river",
+        "street": "On the street",
+        "desk": "At your desk"
+      },
+      "list": {
+        "first": {
+          "mark": "OPEN",
+          "name": "First slip",
+          "how": "Hand in a slip at the counter at home"
+        },
+        "ten": {
+          "mark": "TEN",
+          "name": "Ten finished",
+          "how": "One slip after another, up to ten"
+        },
+        "star": {
+          "mark": "STAR",
+          "name": "A favourite",
+          "how": "Give a work a star on the works shelf"
+        },
+        "again": {
+          "mark": "ROUND 2",
+          "name": "Changed a bit",
+          "how": "Ask for a change to something finished"
+        },
+        "drink": {
+          "mark": "DRINK",
+          "name": "Mixed a drink",
+          "how": "With no work on, click the cup on the counter at home"
+        },
+        "favourite": {
+          "mark": "SPOT ON",
+          "name": "Someone's favourite",
+          "how": "Hand one of the staff the drink they like best"
+        },
+        "photo": {
+          "mark": "PHOTO",
+          "name": "A picture of your own",
+          "how": "Press C in a shop or on the street"
+        },
+        "growth": {
+          "mark": "NEW",
+          "name": "Something new in the shop",
+          "how": "The shop fills up slowly as work gets done"
+        },
+        "fish": {
+          "mark": "FISH",
+          "name": "Caught a fish",
+          "how": "Find the old angler on the dock at dawn or dusk"
+        },
+        "find": {
+          "mark": "FOUND",
+          "name": "Something off the river",
+          "how": "Walk the bank and click what lies there"
+        },
+        "giveback": {
+          "mark": "BACK",
+          "name": "Given back",
+          "how": "Take a found thing to the one who lost it"
+        },
+        "bird": {
+          "mark": "BIRD",
+          "name": "Knew a bird",
+          "how": "Click a bird when you see one outside"
+        },
+        "lantern": {
+          "mark": "LAMP",
+          "name": "Set out a lantern",
+          "how": "Click the river after sunset"
+        },
+        "concert": {
+          "mark": "SONG",
+          "name": "Heard a concert",
+          "how": "By the river on a Saturday evening, once the stage is up"
+        },
+        "stars": {
+          "mark": "STARS",
+          "name": "Found a constellation",
+          "how": "Up the clock tower on a clear night, once it is mended"
+        },
+        "neighbour": {
+          "mark": "HELLO",
+          "name": "A neighbour's story",
+          "how": "Talk to someone on the street with a mark over their head"
+        },
+        "bouquet": {
+          "mark": "BUNCH",
+          "name": "Made up a bouquet",
+          "how": "See Fern at the flower shop"
+        },
+        "gift": {
+          "mark": "GIFT",
+          "name": "Flowers sent",
+          "how": "Give your bouquet to a neighbour"
+        },
+        "pressed": {
+          "mark": "PRESS",
+          "name": "Pressed a flower",
+          "how": "Look by the stand at the flower shop"
+        },
+        "loan": {
+          "mark": "LOAN",
+          "name": "Took a book home",
+          "how": "Pick one off the shelves at the bookshop"
+        },
+        "club": {
+          "mark": "CLUB",
+          "name": "Sat in on the book club",
+          "how": "At the bookshop on a club evening"
+        },
+        "map": {
+          "mark": "MAP",
+          "name": "The old map done",
+          "how": "Piece it together at the bookshop's reading table"
+        },
+        "gomoku": {
+          "mark": "FIVE",
+          "name": "Finished a game",
+          "how": "At the reading table, or look for Five in a row in the finder"
+        },
+        "market": {
+          "mark": "STALL",
+          "name": "Bought at the night market",
+          "how": "On the bridge on a festival night"
+        },
+        "letter": {
+          "mark": "POST",
+          "name": "Answered Miss Willow",
+          "how": "Wait for a letter, then open it from the day's card"
+        },
+        "slip": {
+          "mark": "SLIP",
+          "name": "Kept a slip",
+          "how": "Save one while you fill it in"
+        },
+        "note": {
+          "mark": "TICK",
+          "name": "Ticked off a note",
+          "how": "Press P for the notes"
+        },
+        "focus": {
+          "mark": "FOCUS",
+          "name": "Kept at it",
+          "how": "Press F for the focus clock"
+        },
+        "frame": {
+          "mark": "FRAME",
+          "name": "A work on the wall",
+          "how": "Under More on the works shelf"
+        },
+        "words": {
+          "mark": "WORDS",
+          "name": "Wrote a few words",
+          "how": "In the week in short, or on the month"
+        },
+        "cat": {
+          "mark": "MEOW",
+          "name": "A gift from Chestnut",
+          "how": "Pat Chestnut every day and fill the bowl"
+        },
+        "pot": {
+          "mark": "GROWN",
+          "name": "Grown on the windowsill",
+          "how": "Sow a pot on the windowsill and water it every day"
+        }
+      }
+    },
+    "cat": {
+      "stages": [
+        "Chestnut looks at you once, then looks away.",
+        "Chestnut's ears turn when they hear your steps.",
+        "Chestnut comes over and goes once around your legs.",
+        "Chestnut always picks your chair to sleep on.",
+        "Chestnut is off the cushion and waiting before the door shuts."
+      ],
+      "stageOf": "Friendship {n} of {all}",
+      "pat": "Pat",
+      "pats": [
+        "Chestnut's eyes close, and a small purr starts up.",
+        "Chestnut lifts a chin. Here, please.",
+        "Chestnut rolls over and shows a tummy, but only for a second."
+      ],
+      "enough": "That will do for today. Chestnut puts a tail over a nose and goes back to sleep.",
+      "foods": {
+        "driedfish": "Dried fish",
+        "pumpkin": "Mashed pumpkin",
+        "chicken": "Shredded chicken",
+        "crunchies": "Crunchy bits"
+      },
+      "hints": {
+        "driedfish": "Chestnut sits before the cupboard, watching the tin on the top shelf.",
+        "pumpkin": "Chestnut circles the stove and sniffs the little pan that smells sweet.",
+        "chicken": "Chestnut can smell lunch, and is sitting up very straight under the table.",
+        "crunchies": "Chestnut is batting the empty bowl to make it rattle."
+      },
+      "loved": "{food}! Chestnut never looks up, and the bowl is licked bright.",
+      "ate": "{food}: Chestnut sniffs, eats it slowly, then looks back at the cupboard.",
+      "full": "Chestnut has eaten, and is washing a face.",
+      "brought": "A little later something is laid at your feet: {what}.",
+      "shelf": "What Chestnut has brought, {n} of {all}",
+      "noGifts": "Nothing yet. Once Chestnut knows you better, things will turn up at your feet.",
+      "gifts": {
+        "button": {
+          "name": "a blue button",
+          "about": "Four holes, with thread in three of them."
+        },
+        "leaf": {
+          "name": "a red leaf",
+          "about": "From the tree at the corner, not yet dry."
+        },
+        "cork": {
+          "name": "a cork",
+          "about": "It has two small tooth marks."
+        },
+        "yarn": {
+          "name": "a ball of yarn",
+          "about": "The one Clem spent three days looking for."
+        },
+        "feather": {
+          "name": "a pigeon feather",
+          "about": "From Stamp at the post office, who doesn't seem to miss it."
+        },
+        "pencap": {
+          "name": "a pen cap",
+          "about": "Iris still has the pen. The cap went long ago."
+        },
+        "bell": {
+          "name": "a small bell",
+          "about": "The one Chestnut never would wear."
+        },
+        "acorn": {
+          "name": "an acorn",
+          "about": "Still in its cap. It rattles."
+        },
+        "ribbon": {
+          "name": "a red ribbon",
+          "about": "An end left over at the flower shop."
+        },
+        "coin": {
+          "name": "an old coin",
+          "about": "Worn so smooth that the year is gone."
+        },
+        "sock": {
+          "name": "one sock",
+          "about": "Everyone in the shop was asked. Nobody knows it."
+        },
+        "marble": {
+          "name": "a green marble",
+          "about": "Hold it to the lamp and there seems to be water inside."
+        },
+        "note": {
+          "name": "half a note",
+          "about": "It says \"remember to buy\", and the rest is torn off."
+        },
+        "star": {
+          "name": "a paper star",
+          "about": "Folded by someone with great care. Chestnut put it down and stayed a while beside it."
+        }
+      }
+    },
+    "favours": {
+      "title": "Favours for the neighbours",
+      "askTitle": "{who} would like a favour",
+      "nowTitle": "You told {who} you would",
+      "thanksTitle": "{who} came to thank you",
+      "how": {
+        "bird": "Click a bird when you see one on the street.",
+        "fish": "Find the old angler on the dock, at dawn or dusk.",
+        "find": "Walk the river bank and click what lies there.",
+        "drink": "With no work on, click the cup on the counter at home, and mix one that has a name.",
+        "gomoku": "Finish a game at the bookshop's reading table. Losing counts too.",
+        "photo": "Press C in a shop or on the street.",
+        "cat": "Click Chestnut, for a pat or a bowl of something.",
+        "lantern": "After sunset, click the water by the river.",
+        "loan": "Pick a book off the shelves at the bookshop. If you have one out, take it back first."
+      },
+      "take": "I'll do it",
+      "other": "Something else",
+      "going": "On my way",
+      "drop": "I can't after all",
+      "welcome": "Any time",
+      "count": "{n} favours done in all.",
+      "nth": "That makes {n} for {who}.",
+      "tomorrow": "That is all for today. See who needs a hand tomorrow.",
+      "nobody": "Nobody has asked yet. Once more of the neighbours have been to the shop, someone will.",
+      "isDone": "{who}'s favour is done. Press T to say so.",
+      "list": {
+        "baker_drink": {
+          "ask": "I can't leave the oven, but I do wonder what you can mix over there. Make one that has a name, then tell me about it.",
+          "thanks": "Hearing about it made me thirsty. I'll keep a warm roll for you tomorrow, to go with it."
+        },
+        "baker_cat": {
+          "ask": "Chestnut sat at my door half of yesterday and wouldn't let me sweep. Go and play a while, will you, so I'm not so interesting.",
+          "thanks": "It was quiet at the door today. I rather missed it. Tell Chestnut to come tomorrow."
+        },
+        "postman_find": {
+          "ask": "It blew hard last night, and a receipt may have gone to the river. Could you walk the bank and pick up what you see?",
+          "thanks": "The receipt was in my cap all along. But the bank is tidy now, so thank you."
+        },
+        "postman_photo": {
+          "ask": "Someone wrote to ask what our street looks like. My drawing's no good. Would you take a picture?",
+          "thanks": "That's the one. It's going in the letter. Who knows, they may come and see for themselves."
+        },
+        "mechanic_fish": {
+          "ask": "Just mended a fridge, and I can't test it empty. Go and catch a fish and we'll see if it keeps cold.",
+          "thanks": "It does. Take the fish home. I can let the fridge go now."
+        },
+        "mechanic_gomoku": {
+          "ask": "A whole day on one radio, and I see wires everywhere. Play a game at the bookshop and tell me how it went. I need to think of something else.",
+          "thanks": "While you were talking I worked out that wire. I'd put it in backwards."
+        },
+        "granny_bird": {
+          "ask": "There was a bird outside my window this morning with a lovely voice, but my eyes aren't up to it. Go and find out one bird's name for me.",
+          "thanks": "So that's what it's called. We had another name for it when I was small. Yours is nice too."
+        },
+        "granny_lantern": {
+          "ask": "I'm slow on my feet, so I don't go to the river at night. Look at the lanterns for me, and set out one of your own.",
+          "thanks": "I saw a small light from my window, going downstream. I think that one was yours."
+        },
+        "student_photo": {
+          "ask": "My essay needs a picture of a street, and all of mine come out crooked. Could you take one?",
+          "thanks": "It's straight! Your name goes in the caption."
+        },
+        "student_loan": {
+          "ask": "I see a word and I yawn. Borrow a book that's just for fun and tell me about it, so I remember there are others.",
+          "thanks": "That sounds good. Once my essay is in, I'm next in line for it."
+        },
+        "cook_fish": {
+          "ask": "I want river fish for a new dish, but I don't know what's about just now. Would you catch one and see?",
+          "thanks": "Just right for the season. Now I know what to write on the menu."
+        },
+        "cook_find": {
+          "ask": "I dropped a wooden spoon in the river and it's surely gone down. Look along the bank. If it isn't there, never mind, see what is.",
+          "thanks": "Gone is gone. I've carved another, and it sits better in the hand than the old one."
+        },
+        "florist_bird": {
+          "ask": "Some bird keeps picking the seeds off my stand. If I knew which kind, I'd leave a dish out for it. Can you find out what's on the street?",
+          "thanks": "Good, the dish is out on the sill. My flowers can have a rest at last."
+        },
+        "florist_cat": {
+          "ask": "Chestnut slept in my flower basket and flattened three daisies. Play until that cat is worn out, so the flowers get a night's sleep.",
+          "thanks": "Not one hair in the basket this morning. I pressed the three daisies in a book. They look well there."
+        },
+        "bookseller_loan": {
+          "ask": "A few of my books have stood there a long time with nobody to take them. Pick one and let it see the outside.",
+          "thanks": "One gap on the shelf, and it does me good to look at it. No hurry to bring it back."
+        },
+        "bookseller_gomoku": {
+          "ask": "The board on the reading table has dust on it. Come and play a game, with anyone you like. The stones want handling.",
+          "thanks": "The stones shine again. Next time I shan't go easy on you."
+        },
+        "pupil_bird": {
+          "ask": "We have to write about a bird we've seen, and I've only seen roast ones. Can you find me a live one?",
+          "thanks": "I wrote it down! Teacher drew a circle on it and asked who taught me."
+        },
+        "pupil_lantern": {
+          "ask": "Mum says I can't go to the river alone at night. Will you set out a lantern? The wish is yours, but the lantern's both of ours.",
+          "thanks": "I counted from upstairs and six went by. One was really slow. That was ours for sure."
+        },
+        "mum_photo": {
+          "ask": "My girl drew our street and swears it's exactly like it. Take a picture of the real one and we'll compare.",
+          "thanks": "She says it's the street that's wrong. The picture is up beside her drawing."
+        },
+        "mum_drink": {
+          "ask": "She's asleep and I can sit down for once. Mix something nice and tell me how, so I can try it at home.",
+          "thanks": "I tried it. The kitchen is a mess, but it was lovely."
+        },
+        "lodger_cat": {
+          "ask": "I live alone, and it is very quiet at night. If only Chestnut would drop in. Go and make friends first, for me.",
+          "thanks": "Chestnut came tonight and sat on the sill for ten minutes. That will last me a week."
+        },
+        "lodger_fish": {
+          "ask": "All this time here, and I have never had a fish from this river. Catch one, so that I know what to look for at the market.",
+          "thanks": "So that is it. The market had one today. I bought it and burnt one side."
+        },
+        "lodger_loan": {
+          "ask": "They are building next door, and I want to hide with a book this weekend. Borrow one, and I will borrow it after you.",
+          "thanks": "Halfway through the book, the drilling stopped, and I never noticed."
+        },
+        "organizer_photo": {
+          "ask": "The notice for our next event needs a picture of the street. In last year’s the trees were shorter. Would you take a new one?",
+          "thanks": "It is up. Someone asked me where that was. I said, right where you are standing."
+        },
+        "organizer_lantern": {
+          "ask": "I want to hold a lantern night, but I do not know how fast the river runs. Send one down, and I will time it to the bridge.",
+          "thanks": "I timed it. Three minutes. Enough for one wish, and to think of another."
+        },
+        "organizer_find": {
+          "ask": "Something is missing after our last event. I counted three times and cannot say what. Walk by the river and show me what you find.",
+          "thanks": "That is not it. But now I remember. It was my own cup."
+        },
+        "bookkeeper_drink": {
+          "ask": "It is the end of the month, and I am 1.20 out after two days. Mix me something to wake me up, and I will go through it once more.",
+          "thanks": "Found it. I had put the 1.20 under tomorrow."
+        },
+        "bookkeeper_gomoku": {
+          "ask": "My grandson is back at school, and nobody plays five in a row with me. Play a game and tell me the first three moves. I will write to him.",
+          "thanks": "He wrote back. The third move was wrong, he says, and he drew me a picture."
+        },
+        "bookkeeper_bird": {
+          "ask": "A bird comes to my window every day as I do the books. I have noted twenty-one days of it, and no name. Will you look one up?",
+          "thanks": "It is in my book now. Day twenty-two, and it has a name."
+        },
+        "dad_find": {
+          "ask": "Duoduo says there is treasure by the river. I looked for an hour and found one sock. You have better eyes. Find me something.",
+          "thanks": "She says this one counts. She kept the sock as well. It is a blanket for the treasure."
+        },
+        "dad_photo": {
+          "ask": "I am away for five days. Duoduo wants me to have a picture of the street, so that we look at the same thing at night. Would you take one?",
+          "thanks": "I looked at it all five nights. On the third I found our own window in it."
+        },
+        "dad_bird": {
+          "ask": "Duoduo asked what bird that was. I said, a little bird. She said she knew that. Look one up, so I have an answer next time.",
+          "thanks": "I had an answer. Then she asked where it sleeps."
+        },
+        "editor_loan": {
+          "ask": "I correct other people’s pages all day and have not simply read a book for ages. Borrow one. I would like to see which you pick.",
+          "thanks": "I loved that kind when I was twenty. I went and borrowed one myself tonight."
+        },
+        "editor_drink": {
+          "ask": "A story I am editing has a drink in it. The author says it is good and never says how. Mix one, and tell me.",
+          "thanks": "I passed on what you said. One word changed, and the whole passage came alive."
+        },
+        "editor_lantern": {
+          "ask": "My pages are due today, and I cannot leave. Send a lantern down for me. No wish, only say: it is finished.",
+          "thanks": "At twenty to midnight, it really was."
+        }
+      }
+    },
+    "folk": {
+      "title": "The neighbours",
+      "since": "First came to the shop on {day}",
+      "told": "Told you {n} of {all} parts of a story",
+      "favours": "You have done {n} favours",
+      "flowers": "Has had flowers from you",
+      "backs": "Things you gave back: {n}",
+      "games": "{n} games played, {won} of them yours",
+      "guestbook": "Lines in the guestbook: {n}",
+      "little": "You don't know each other well yet.",
+      "more": "{n} more on the street have not been in yet.",
+      "nobody": "Nobody has been in yet. Once the shop has done some work, someone will push the door open.",
+      "about": {
+        "baker": "Keeps the bakery, and is up before anyone.",
+        "postman": "Brings the post, and knows how many steps every lane has.",
+        "mechanic": "Mends anything, and likes best what others gave up on.",
+        "granny": "Has lived here longest. There is always a flower on her windowsill.",
+        "student": "Rents the room upstairs to write an essay, often until midnight.",
+        "cook": "Runs a small restaurant, and always goes nose first.",
+        "lodger": "Just moved in, with boxes still to unpack.",
+        "florist": "Keeps the flower shop. Slow to speak, quick with the shears.",
+        "organizer": "If something is on in the street, she is behind it.",
+        "pupil": "Goes to primary school, under a very wide schoolbag.",
+        "bookkeeper": "Keeps the books for several shops, with an abacus and a calculator.",
+        "dad": "Has a little girl, and wants to play everything with her.",
+        "editor": "Puts together a small magazine, and is never without a red pen.",
+        "mum": "Has a little girl who wants a new story every night.",
+        "bookseller": "Keeps the bookshop, and can find any book without looking."
+      },
+      "talk": "A word with them",
+      "ask": "Ask: {q}",
+      "askTomorrow": "You had your question today. Ask another tomorrow.",
+      "asks": {
+        "baker": {
+          "q": [
+            "When do you get up to knead?",
+            "Where does the unsold bread go?",
+            "Does a batch ever go wrong?",
+            "Did the new bread work out?",
+            "Which do the school children like?",
+            "Do you ever want a day off?"
+          ],
+          "a": [
+            "Half past three. No alarm. The starter rises on time, and so do I.",
+            "Sliced, dried and bagged for the school. The burnt ones go to the ducks.",
+            "Last month I left out the salt, twenty loaves of it. Old Zhou bought the lot to have with pickles.",
+            "Half of it did. It smells right but will not stand up. Sliced, it looks like a fallen bridge.",
+            "The dried slices. They call them stone biscuits and trade them in the playground.",
+            "I took one. I still woke at half past three, sat until five, and went down to light the oven."
+          ]
+        },
+        "postman": {
+          "q": [
+            "How far do you walk in a day?",
+            "Which house is the hardest?",
+            "What is the furthest a letter has come?",
+            "What became of the house with geese?",
+            "How do you manage in snow?",
+            "Are there letters you cannot deliver?"
+          ],
+          "a": [
+            "Twenty thousand steps or so, not counting the ones to get out of the rain.",
+            "The one with geese at the end of the lane. I roll the letter up and push it under the door.",
+            "A postcard from Antarctica. It took seven months.",
+            "The geese know me now. They walk behind me as far as the corner, then go home.",
+            "I push the bicycle and keep the letters inside my coat. By the way back my own tracks are gone.",
+            "Three. The rain took the addresses. I keep them, in case somebody comes to ask."
+          ]
+        },
+        "mechanic": {
+          "q": [
+            "What is the hardest thing to mend?",
+            "And when it can't be mended?",
+            "Is anything broken at home?",
+            "Is the tap mended?",
+            "Which tool have you had the longest?",
+            "Have you ever regretted mending something?"
+          ],
+          "a": [
+            "One whose owner won't own up. I ask if it was dropped. It never was.",
+            "I take it apart and keep the pieces for the next one. No repair is wasted.",
+            "The tap has dripped for half a year. I mend for everyone else first.",
+            "It is. The nights went so quiet I could not sleep at first.",
+            "A screwdriver. New handle twice, new blade once. Same screwdriver.",
+            "An alarm clock. It has rung next door at half past five ever since. I did that to myself."
+          ]
+        },
+        "granny": {
+          "q": [
+            "What grows on your windowsill?",
+            "What was this street like before?",
+            "What is the best time of day?",
+            "Are the geraniums you gave away still alive?",
+            "What did people say when they knocked?",
+            "Who have you waited for on the bench?"
+          ],
+          "a": [
+            "Geraniums. Put a cutting in soil and it takes. I give away seven or eight pots a year.",
+            "No street lamps. Every door had its own, and if one went out, the neighbour came and knocked.",
+            "Three in the afternoon. The sun is on the bench and the post is due.",
+            "Seven are. The one Pip has does best. Somebody talks to it every day.",
+            "Only that your lamp is out. Sometimes the oil was gone, sometimes you were asleep. Some did it on purpose, for the company.",
+            "Rain. A cat. Once, somebody who had been away ten years. The first thing I heard was that the bench had not changed."
+          ]
+        },
+        "student": {
+          "q": [
+            "What do you eat when you write at night?",
+            "And when nothing comes?",
+            "How do you get people talking?",
+            "Which chapter are you on?",
+            "Who on the street talks the most?",
+            "What will you do when it is done?"
+          ],
+          "a": [
+            "Whatever bread Auntie Olive has left, with pickles in it.",
+            "Once round the street. It usually comes to me by the bridge.",
+            "I ask what they have owned the longest. That is good for a whole afternoon.",
+            "The fourth. I split the third in two, so really it is still the third.",
+            "Old Zhou. I asked about a spanner and got the story of a grandfather. Two hours of tape, four minutes of spanner.",
+            "Sleep for three days. Then give everyone a copy of what they told me."
+          ]
+        },
+        "cook": {
+          "q": [
+            "How long does the broth take?",
+            "What do you like to eat?",
+            "What if someone says it is too salty?",
+            "Is there a trick to getting the salt right?",
+            "What do you do when it is quiet?",
+            "Is there a dish you will not teach?"
+          ],
+          "a": [
+            "Six hours. High heat first, then low, and somebody has to stand by it.",
+            "Plain rice porridge and a salted egg, after a day over the stove.",
+            "It comes back and gets more broth. I taste it first. Now and then they are right.",
+            "Drink some plain water first. A tongue remembers too well. Without that, everything tastes like the last mouthful.",
+            "Peel garlic. By the time the bowl is full, somebody walks in. It has never failed.",
+            "None. I teach them all. People leave around the third hour, that is the only trouble."
+          ]
+        },
+        "lodger": {
+          "q": [
+            "Are the boxes unpacked yet?",
+            "Why did you move here?",
+            "Can you hear the street from upstairs?",
+            "What was in the last two boxes?",
+            "How is the mint?",
+            "Do you feel at home yet?"
+          ],
+          "a": [
+            "Two to go. They say \"bits and pieces\", and I no longer know which.",
+            "The day I came to look, it smelled of bread downstairs. I asked nothing else.",
+            "Yes. First the bakery door, then Pip's bicycle bell. I have no use for an alarm.",
+            "One had the knife for opening boxes, which explains a lot. The other had boxes.",
+            "Fern has it now. It was not dead, she says, only thirsty. It stands outside the flower shop looking happier than I do.",
+            "I do. I was away three days, and when I smelled the bread at the corner I already had my key out."
+          ]
+        },
+        "florist": {
+          "q": [
+            "How do I make flowers last?",
+            "Which sells the best?",
+            "And the ones left over?",
+            "Where do winter flowers come from?",
+            "What do people write on the cards?",
+            "Do you ever buy flowers for yourself?"
+          ],
+          "a": [
+            "Fresh water every day and a little off the stems. Keep them away from apples.",
+            "Daisies. Most people put them on their own table.",
+            "I hang them upside down to dry, and sell them in small bunches in winter.",
+            "The glasshouse. They come in with mist still on them, and need a while indoors before they look up.",
+            "Three words, mostly. One customer thought for half an hour and then wrote: the kitchen light is mended.",
+            "I keep the ones I cut badly. They all have broken necks, and together they make quite a party."
+          ]
+        },
+        "organizer": {
+          "q": [
+            "What are you planning next?",
+            "Has one ever gone wrong?",
+            "How do you keep track of it all?",
+            "You had the tables. What came of it?",
+            "Who says yes and then does not come?",
+            "What would you most like to pull off?"
+          ],
+          "a": [
+            "Not settled. I borrow the tables first. Once there are tables, people come.",
+            "One year it rained halfway through a film outdoors. We all squeezed into the bakery and told each other the rest.",
+            "One notebook: what on the left, who promised on the right. The right side matters more.",
+            "A long supper, from the bridge to the bakery. We were two tables short and used doors.",
+            "A yes given in the rain is gone by the time it clears. So I only ask people in full sun.",
+            "Breakfast with the whole street. The trouble is, Auntie Olive gets up as Xiaohe goes to bed."
+          ]
+        },
+        "pupil": {
+          "q": [
+            "What is in your bag?",
+            "Is your homework done?",
+            "What will you be when you grow up?",
+            "What was the essay about?",
+            "Is the stone still in your bag?",
+            "Do the ducks know you?"
+          ],
+          "a": [
+            "Books, a skipping rope, a stone, and half a bun for the ducks.",
+            "Done. Only the essay and the maths to go.",
+            "Mending bikes in the morning, post in the afternoon, and I will live at the bakery.",
+            "My bag. One page of what is in it. Teacher said it read like a list.",
+            "A different one. I took the first one back to the river. Stones have to go home too.",
+            "They know the bun. Once I came without one. They looked at me for a bit and left."
+          ]
+        },
+        "bookkeeper": {
+          "q": [
+            "Is the abacus still any use?",
+            "Do you look for a single missing penny?",
+            "Do you keep accounts at home?",
+            "Whose books are the easiest?",
+            "Has an entry ever made you laugh?",
+            "How much is in the book column?"
+          ],
+          "a": [
+            "It is. When the power went, I was the only one on the street who could add up.",
+            "I do. There is often a hundred behind it.",
+            "Yes. A column for food and a column for books. Nobody sees the books.",
+            "Pip's. One line in, one line out, and what is left goes on raincoats.",
+            "Yes. Auntie Olive had one that said: gave it away, cannot recall to whom, was glad.",
+            "Still not telling. I will say that Uncle Page gave me an extra calendar at New Year."
+          ]
+        },
+        "dad": {
+          "q": [
+            "What are you two playing these days?",
+            "Do the questions ever beat you?",
+            "What do you do at weekends?",
+            "Did you find out where shadows sleep?",
+            "Where did the ship get to?",
+            "What has your daughter taught you?"
+          ],
+          "a": [
+            "A ship made of boxes. My daughter is the captain and I row.",
+            "Every day. Yesterday it was where shadows sleep. I said I would look it up.",
+            "We skip stones. Her best is three. Mine is one.",
+            "Under the bed. Duoduo found out, lying on the floor with a torch.",
+            "The kitchen, where it ran aground. The captain ordered supper on the spot.",
+            "To count the stairs. At thirteen you are home. Eight years here, and I never knew there were thirteen."
+          ]
+        },
+        "editor": {
+          "q": [
+            "How long does a red pen last?",
+            "What is easiest to edit?",
+            "What goes in the magazine?",
+            "Did anyone read the piece about the cat?",
+            "How do you turn a piece down kindly?",
+            "Do you write yourself?"
+          ],
+          "a": [
+            "Two a month. My own drafts use up the most.",
+            "Short things. In a long one you have to find the beginning, and it is often on page three.",
+            "Small news of the street. If a cat goes missing and comes home, we print it.",
+            "More than anything else. Three people wrote in to say it had been staying with them.",
+            "I start with the good line. There always is one. If I cannot find it, I have not finished reading.",
+            "I do. It goes in a drawer for a month, and then I cut. A few are down to the title."
+          ]
+        },
+        "mum": {
+          "q": [
+            "What was last night's story?",
+            "What if you run out?",
+            "Is your little one hard to please?",
+            "Does the firefly story have an end now?",
+            "Do you get caught when you slip up?",
+            "Who told you stories?"
+          ],
+          "a": [
+            "A firefly who would not put its light out. Someone was asleep by the middle, so the end is still to come.",
+            "I ask who it should be about. If the answer is a slipper, it is about a slipper.",
+            "There has to be supper in it. Nobody sets off on an empty stomach.",
+            "It does. The light stayed on, and everybody shut their eyes. That counts, I am told.",
+            "Always. I got the colour of the slippers wrong and had to start again from the top.",
+            "The radio. It stopped every day at the best part and said, same time tomorrow. I do that now."
+          ]
+        },
+        "bookseller": {
+          "q": [
+            "How many do you sell in a day?",
+            "Are there any you won't sell?",
+            "What do you do with a damp book?",
+            "Does still nobody ask about the innermost shelf?",
+            "Do people bring books back to sell?",
+            "Which chair in the shop is the best?"
+          ],
+          "a": [
+            "Three to five. On a day with none, I read one more.",
+            "Yes. The innermost shelf, spines to the wall. Nobody asks.",
+            "Blank paper between the pages and something heavy on top. Dry it in the sun and the paper cracks.",
+            "Somebody did, a child from the school. I took one down. We looked at it for ten minutes and I put it back.",
+            "They do. If there is a name inside I leave it. The next reader usually turns a page or two more for it.",
+            "The one by the window that wobbles. Sit a while and you learn which way to lean. People are the same."
+          ]
+        }
+      },
+      "birthday": "Birthday: {day}.",
+      "birthdays": "Birthdays you kept together: {n}."
+    },
+    "pots": {
+      "title": "Pots on the windowsill",
+      "hint": "Water them once a day. If you forget, they will wait for you.",
+      "empty": "An empty pot",
+      "sow": "Sow",
+      "seed": "{plant}, {n} days of water",
+      "sown": "The seed is in. Nothing to see yet.",
+      "water": "Water it",
+      "wet": "Watered today",
+      "left": "{n} more days of water",
+      "leftOne": "1 more day of water",
+      "ready": "Ready",
+      "pick": "Pick",
+      "dig": "Dig it up",
+      "digSure": "Really dig it up?",
+      "dug": "The soil is loose again, for something else.",
+      "packet": "Under the pot lies a new packet of seeds: {plant}.",
+      "stages": [
+        "",
+        "A speck of green has come up.",
+        "The leaves are open, and lean to the window.",
+        "There is a bud. The colour will show in a day or two.",
+        "It is out!"
+      ],
+      "grown": "Grown so far, {n} of {all}",
+      "none": "Nothing yet. The first can be ready in three days.",
+      "times": "Grown {n} times, first on {day}",
+      "plants": {
+        "mint": {
+          "name": "Mint",
+          "about": "Touch a leaf and your hand smells of it for hours.",
+          "picked": "A bunch of mint, now in a glass on the counter."
+        },
+        "marigold": {
+          "name": "Marigolds",
+          "about": "Fern says they will grow anywhere.",
+          "picked": "The marigolds are tied in a small bunch by the door."
+        },
+        "tulip": {
+          "name": "Tulips",
+          "about": "Open by day and shut at night, like the shop.",
+          "picked": "The tulips stand beside Wick's account book."
+        },
+        "strawberry": {
+          "name": "Strawberries",
+          "about": "White flowers first, then fruit. Chestnut keeps watch.",
+          "picked": "Five strawberries, one each. Chestnut sniffed one and left."
+        },
+        "lavender": {
+          "name": "Lavender",
+          "about": "One breath of wind and the whole room knows.",
+          "picked": "The lavender is hung up to dry, for a little bag to sew."
+        },
+        "tomato": {
+          "name": "Small tomatoes",
+          "about": "From green to red, looked at three times a day.",
+          "picked": "A bowl of tomatoes, rinsed, and gone at once."
+        },
+        "morningglory": {
+          "name": "Morning glory",
+          "about": "Open at first light. Get up late and it is rolled up again.",
+          "picked": "A pinch of its seeds is kept in paper, with the date on."
+        },
+        "sunflower": {
+          "name": "A sunflower",
+          "about": "Much taller than its pot, and turning after the sun all day.",
+          "picked": "The sunflower's head is drying. The seeds are for the birds in the street."
+        }
+      }
+    },
+    "bake": {
+      "title": "Baking with Auntie Olive",
+      "start": "Auntie Olive hands you an apron. \"Choose. If it burns, blame me.\"",
+      "baking": "It is in. Take it out when the needle is in the bright part.",
+      "into": "Into the oven",
+      "out": "Take it out",
+      "slow": "A low fire, with more time",
+      "dough": "Dough",
+      "shape": "Shape",
+      "tops": "On top, up to {n}",
+      "doughs": {
+        "plain": "White",
+        "wheat": "Whole wheat",
+        "milk": "Milk",
+        "corn": "Corn",
+        "cocoa": "Cocoa"
+      },
+      "shapes": {
+        "round": "Round",
+        "stick": "Long",
+        "tin": "In a tin",
+        "roll": "Rolled up",
+        "braid": "Braided"
+      },
+      "toppings": {
+        "butter": "Butter",
+        "sugar": "Coarse sugar",
+        "sesame": "Sesame",
+        "cheese": "Cheese",
+        "scallion": "Spring onion",
+        "raisin": "Raisins",
+        "walnut": "Walnuts",
+        "beanpaste": "Red beans"
+      },
+      "pale": "A little early, and soft in the middle. \"Back in it goes,\" says Auntie Olive. \"No shame in that.\"",
+      "dark": "Too late, and burnt at the edge. Auntie Olive breaks a piece off. \"The middle is still good.\"",
+      "fresh": "You made it: {bread}! Auntie Olive writes one more name on the wall.",
+      "known": "Another good batch: {bread}, just the right colour.",
+      "unnamed": "Just the right colour, though nobody knows what to call it. Auntie Olive tastes it and nods.",
+      "list": "The breads on the wall, {n} of {all}",
+      "hint": "{dough}, {shape}",
+      "times": "Baked {n} times",
+      "breads": {
+        "baguette": "Long loaf",
+        "sesamebun": "Sesame bun",
+        "scallionroll": "Spring onion roll",
+        "cheesestick": "Cheese stick",
+        "countryloaf": "Country loaf",
+        "walnutloaf": "Walnut loaf",
+        "festivalbraid": "Festival braid",
+        "toast": "Milk loaf",
+        "raisintoast": "Raisin loaf",
+        "beanbun": "Red bean bun",
+        "butterroll": "Butter roll",
+        "sugarbraid": "Sugar braid",
+        "cornloaf": "Corn loaf",
+        "cornstick": "Corn and cheese stick",
+        "cocoaroll": "Cocoa roll",
+        "cocoabraid": "Cocoa walnut braid"
+      }
+    },
+    "sorting": {
+      "title": "Sorting letters with Pip",
+      "start": "The early bus is in, and Pip has a sack in both arms. \"Shall we?\"",
+      "rules": "Fifteen letters. Read the address and pick a pigeonhole, or press 1 to 4. A letter with no stamp goes back, wherever it is for.",
+      "go": "Start",
+      "again": "Another sack",
+      "going": "Read the address, then look at the stamp.",
+      "waiting": "The sack is still tied",
+      "empty": "The sack is empty",
+      "to": "To",
+      "noStamp": "no stamp",
+      "left": "{n} to go, {s} seconds",
+      "holes": {
+        "street": "First street",
+        "river": "The river",
+        "away": "Out of town",
+        "back": "Send back"
+      },
+      "right": [
+        "Right.",
+        "Next.",
+        "In it goes.",
+        "That's the one."
+      ],
+      "wrong": "Not that one. Look at the address again. {s} seconds more.",
+      "wrongStamp": "It has no stamp, so it goes back. {s} seconds more.",
+      "done": "All sorted in {s} seconds, with {n} slips.",
+      "record": "All sorted in {s} seconds, with {n} slips. Your fastest yet!",
+      "best": "You have helped {n} times. The fastest took {s} seconds.",
+      "places": {
+        "street": [
+          "Auntie Olive, the bakery",
+          "Umber, the studio",
+          "Tack, the workshop",
+          "Pica, the print shop",
+          "Wick, Lamplight Nook",
+          "Xiaohe, over the bakery"
+        ],
+        "river": [
+          "Fern, the flower shop",
+          "Uncle Page, the bookshop",
+          "The old angler, the dock",
+          "The bandstand, by the clock tower",
+          "Granny Chen, opposite the bench",
+          "Miss Willow, next to the flowers"
+        ],
+        "away": [
+          "The umbrella mender, Pinecone",
+          "Number two, North Slope",
+          "The keeper, Lighthouse Island",
+          "The boatman, Apricot Ferry",
+          "The stationmaster, Cloudfoot",
+          "Mr Ye, South Hill Tea Farm"
+        ]
+      }
+    },
+    "wires": {
+      "title": "Mending radios with Tack",
+      "start": "Tack takes the back off, and every wire is twisted. \"Turn them till the power gets from left to right.\"",
+      "next": "Tack brings another. All {n} before it are playing.",
+      "where": "The battery is on the left at row {from}, the speaker on the right at row {to}. Click a piece to turn it. The arrow keys move about.",
+      "swap": "Another set",
+      "another": "Mend another",
+      "sides": [
+        "up",
+        "right",
+        "down",
+        "left"
+      ],
+      "and": ", ",
+      "tile": "Row {row}, column {col}, leads {ways}",
+      "tileLive": "Row {row}, column {col}, leads {ways}, live",
+      "done": "It plays, after {turns} turns. A voice in it says: \"{heard}\"",
+      "heard": [
+        "It is seven in the morning. There is mist on the river, so take the bridge slowly.",
+        "Lost: one rain boot, the left one, red, somewhere near the dock.",
+        "This next song is for everyone working tonight.",
+        "South Hill Tea Farm says the first tea of the year went out today.",
+        "The keeper on Lighthouse Island writes that he can see our town's lights from the sea.",
+        "Wind tomorrow. Please take your quilts in early.",
+        "The last train to Cloudfoot is ten minutes late. The driver stopped to look at the sunset.",
+        "We have had a card with no name on it. Thank you, and the same to you.",
+        "The umbrella mender in Pinecone has mended the thousandth umbrella today.",
+        "A listener asks why cats sleep on the newspaper. We would like to know too.",
+        "There is a film at Apricot Ferry tonight. Bring your own stool.",
+        "That is the end of our programme. We leave the light on for you. Good night."
+      ]
+    },
+    "stones": {
+      "title": "Skip a stone",
+      "start": "Pick a stone and send it over the river.",
+      "rain": "It is raining, and rough water stops a stone early.",
+      "pick": "This one",
+      "power": "First how hard. Too hard and it digs in.",
+      "setPower": "That hard",
+      "angle": "Now the angle: left is flat, right is steep.",
+      "throw": "Throw",
+      "again": "Another one",
+      "slow": "A slower needle",
+      "which": "Which stone",
+      "best": "The most so far is {n}. You have thrown {all}.",
+      "never": "Not one thrown yet.",
+      "stones": {
+        "slate": "Slate",
+        "pebble": "Pebble",
+        "brick": "Bit of brick",
+        "shell": "Shell"
+      },
+      "about": {
+        "slate": "Flat and thin. The best there is.",
+        "pebble": "Round and forgiving, but it does not go far.",
+        "brick": "It may manage two.",
+        "shell": "The lightest. Thrown well it goes far, and if not it sinks."
+      },
+      "sunk": "Plop. It went straight down.",
+      "record": "{n} skips, your best yet.",
+      "landed": [
+        "{n} skips.",
+        "{n} skips, and a chain of rings.",
+        "{n} skips, nearly to the middle.",
+        "{n} skips. A duck turned to look."
+      ]
+    },
+    "stroll": {
+      "title": "Just looking",
+      "note": "Press anything to stop"
+    },
     "allThings": {
       "about": {
-        "renamefiles": "Numbers, dates, a few words swapped"
+        "sound": "The shop's sound, off or on",
+        "convert": "One unit into another, and days apart",
+        "riddles": "Twenty-four, about things close by",
+        "front": "A board on the pavement, lights along the front",
+        "sights": "The moon, the stars, and fireflies in summer",
+        "boats": "Send one off, or read somebody else’s",
+        "renamefiles": "Numbers, dates, a few words swapped",
+        "tablefix": "Sort, split, fill in and drop doubles in a click",
+        "fromvideo": "Save the moment you stop at, or make a piece a GIF",
+        "groupphoto": "Staff, neighbours and Chestnut in one picture"
       }
+    },
+    "tank": {
+      "title": "The fish tank",
+      "alt": "A fish tank. In it: {fish}",
+      "nobody": "no fish yet",
+      "hint": "Click the water to drop some food, or a fish to see what it is.",
+      "empty": "It is still empty. Fish off the dock with the old man at dusk, and what you catch will live here.",
+      "fed": "A pinch of food goes in.",
+      "about": "{name}. {about} Caught so far: {n}.",
+      "who": "Who is in it",
+      "feed": "Feed them"
+    },
+    "drawings": {
+      "title": "Pixel sketchbook",
+      "about": "Draw it square by square, then save it as a picture or hang it on the shop wall.",
+      "fresh": "A new {n} by {n}",
+      "none": "Nothing drawn yet. Pick a size to begin.",
+      "untitled": "Untitled",
+      "sheet": "The sheet. Arrows to move, space to paint.",
+      "name": "Give it a name",
+      "toolsLabel": "Tools",
+      "paintsLabel": "Paints",
+      "tools": {
+        "pen": "Pen",
+        "rubber": "Rubber",
+        "bucket": "Bucket",
+        "pick": "Pick a colour"
+      },
+      "mirror": "Mirror",
+      "undo": "Undo",
+      "redo": "Redo",
+      "clear": "Clear",
+      "at": "Row {row}, square {col}",
+      "paint": "Paint: {n}",
+      "paints": {
+        "a": "ink black",
+        "b": "dark grey",
+        "c": "grey",
+        "d": "light grey",
+        "e": "white",
+        "f": "dark brown",
+        "g": "brown",
+        "h": "light brown",
+        "i": "sand",
+        "j": "dark red",
+        "k": "red",
+        "l": "pink",
+        "m": "orange",
+        "n": "amber",
+        "o": "pale yellow",
+        "p": "dark green",
+        "q": "green",
+        "r": "fresh green",
+        "s": "navy",
+        "t": "blue",
+        "u": "sky blue",
+        "v": "dark purple",
+        "w": "purple",
+        "x": "mauve"
+      },
+      "keys": "Hold and drag to draw. Ctrl+Z to undo, Ctrl+Shift+Z to redo.",
+      "kept": "Put away.",
+      "full": "The sketchbook is full at forty. Take one out first.",
+      "drop": "Take this one out",
+      "save": "Save as a picture",
+      "saved": "Saved.",
+      "hang": "Hang it up",
+      "hung": {
+        "hung": "It is up on the wall at home.",
+        "full": "There is no room on the wall. Take a picture down first."
+      },
+      "done": "Done"
+    },
+    "birthday": {
+      "title": "It is {name}'s birthday",
+      "ask": "What will you bring {name}?",
+      "presents": {
+        "wish": "Say happy birthday",
+        "drawing": "A small picture you drew",
+        "bread": "Bread you baked"
+      },
+      "need": {
+        "wish": "",
+        "drawing": "Draw one in the pixel sketchbook first",
+        "bread": "Bake one at Auntie Olive's first"
+      },
+      "done": "See you",
+      "said": {
+        "wish": "You remembered the day.",
+        "drawing": "You drew this? I will find a frame for it.",
+        "bread": "Still warm. Half of it is yours."
+      },
+      "own": {
+        "baker": "I make the cakes for everyone else. Today I sit down and eat one.",
+        "postman": "The first letter I delivered today was my own, from home.",
+        "mechanic": "No fuss. Let me finish this bike first.",
+        "granny": "My granddaughter's letter came yesterday. I kept it for today.",
+        "student": "I was going to write all day. Now I will write for half of it.",
+        "cook": "Long noodles for a long life. One strand, and no breaking it.",
+        "lodger": "My first one here. I found a candle in one of the boxes.",
+        "florist": "I have not cut a single flower today. They look fine where they are.",
+        "organizer": "I plan everyone's parties. For mine, two chairs will do.",
+        "pupil": "Two centimetres taller. The mark is on the wall.",
+        "bookkeeper": "In the column for age, plus one, as it should be.",
+        "dad": "There was a card for me at breakfast. In the drawing I have six arms.",
+        "editor": "The red pen has the day off. Mistakes may stay.",
+        "mum": "Last night somebody small told me the story instead.",
+        "bookseller": "The end of the year, so I go through the shelves. That is a party too."
+      }
+    },
+    "seeds": {
+      "title": "Food for the birds",
+      "about": "One handful a day. What you put out decides who comes.",
+      "out": "Today it is {seed}. Have a look along the street and the river.",
+      "days": "Days you have fed them: {n}.",
+      "done": "It is out. Give them a little while.",
+      "names": {
+        "millet": "millet",
+        "sunflower": "sunflower seeds",
+        "worms": "mealworms",
+        "apple": "a cut apple"
+      },
+      "brings": {
+        "millet": "Sparrows and doves, and in winter a small one with a blue tail",
+        "sunflower": "Tits, bulbuls and magpies",
+        "worms": "Birds that walk. In spring and summer, maybe one with a crest",
+        "apple": "Blackbirds and bulbuls, and rare guests in winter"
+      }
+    },
+    "clouds": {
+      "title": "Look at the clouds",
+      "one": "A cloud",
+      "like": "What does it look like",
+      "keep": "That is it",
+      "left": "{n} left to look at today.",
+      "enough": "All three seen for today. Lie there a while.",
+      "dark": "It is dark, and the clouds are hard to make out. Come back by day.",
+      "covered": "The whole sky is covered. There is no telling one cloud from the next.",
+      "kept": "{n} clouds seen",
+      "drop": "Forget",
+      "dropOne": "Forget “{name}”"
+    },
+    "front": {
+      "title": "Outside the shop",
+      "words": "Write something, such as “Hot cocoa today”",
+      "blank": "Still blank",
+      "mark": "A small picture",
+      "marks": {
+        "lamp": "Lamp",
+        "cup": "Cup",
+        "star": "Star",
+        "flower": "Flower",
+        "fish": "Fish",
+        "heart": "Heart"
+      },
+      "start": "Such as:",
+      "starts": [
+        "We are open. Come and sit.",
+        "Hot cocoa today.",
+        "Take your time.",
+        "Rainy day? Borrow an umbrella."
+      ],
+      "putOut": "Put it out",
+      "takeIn": "Take it in",
+      "out": "It is out, to the left of the door.",
+      "in": "It is back inside.",
+      "lightsTitle": "A string of lights",
+      "lights": {
+        "off": "None",
+        "warm": "Warm",
+        "many": "Many colours",
+        "cool": "Cool white"
+      },
+      "replies": {
+        "baker": [
+          "Nicer writing than my price list.",
+          "Out of chalk? Come to me."
+        ],
+        "postman": [
+          "I pass every day and read it every day.",
+          "To: everyone. Delivered."
+        ],
+        "mechanic": [
+          "One leg is crooked. I will see to it.",
+          "Leg mended. Don’t mention it."
+        ],
+        "granny": [
+          "One size larger and I need no glasses.",
+          "Take it in when it rains."
+        ],
+        "student": [
+          "Copied it into my notebook.",
+          "Came by after school again."
+        ],
+        "cook": [
+          "Write up a dish and I will come in.",
+          "Mind the chalk dust near the soup."
+        ],
+        "lodger": [
+          "You can read it by the street lamp too.",
+          "I have read this board since I moved in."
+        ],
+        "florist": [
+          "It wants a pot of flowers beside it.",
+          "I left one there. Do water it."
+        ],
+        "organizer": [
+          "I have told the whole street.",
+          "May I have a corner for a notice?"
+        ],
+        "pupil": [
+          "I can read every word!",
+          "I drew the little man in the corner."
+        ],
+        "bookkeeper": [
+          "Checked it twice. No mistakes.",
+          "One stick of chalk lasts two weeks."
+        ],
+        "dad": [
+          "Duoduo had me read it twice.",
+          "Duoduo would like more pictures."
+        ],
+        "editor": [
+          "Wanted to add a comma. Did not.",
+          "This line can stay as it is."
+        ],
+        "mum": [
+          "Xiaoman had to stop and look.",
+          "The pushchair just gets past."
+        ],
+        "bookseller": [
+          "A good line. I have copied it out.",
+          "May I have it by my door for a day?"
+        ]
+      }
+    },
+    "sights": {
+      "title": "Seen by the river",
+      "star": "A falling star",
+      "wish": "Make a wish",
+      "wished": "Wished",
+      "quietly": "Keep it to yourself",
+      "stars": "Falling stars",
+      "starsWhen": "On a clear night one comes down every few minutes, past the far end of the river. Click where it fell while it still glows.",
+      "rainbows": "Rainbows",
+      "rainbowsWhen": "On a clear morning, after a day of rain.",
+      "rainbowsSeen": "Seen on {n} days, last on {day}.",
+      "rainbow": "A rainbow over the far bank, one end behind the trees.",
+      "go": "Go to the river",
+      "flies": "Fireflies",
+      "fliesWhen": "On clear summer nights, over the grass by the river. Touch one and it glows for a while.",
+      "fliesSeen": "Lit {n} times.",
+      "fliesLit": "{n} aglow.",
+      "fliesAll": "The whole meadow is aglow.",
+      "moon": "The moon",
+      "moonWhen": "On clear evenings and nights, over the water past the bridge. It waxes and wanes as the real one does.",
+      "moonNow": "Today: {phase}. Next full on {full}, next new on {new}.",
+      "phases": {
+        "new": "new moon",
+        "crescent": "waxing crescent",
+        "firstQuarter": "first quarter",
+        "gibbous": "waxing gibbous",
+        "full": "full moon",
+        "waning": "waning gibbous",
+        "lastQuarter": "last quarter",
+        "old": "waning crescent"
+      },
+      "moonSaid": {
+        "new": "A new moon: only a faint ring.",
+        "crescent": "A thin crescent.",
+        "firstQuarter": "First quarter, lit on the right.",
+        "gibbous": "Full in a few days.",
+        "full": "A full moon, and another on the water.",
+        "waning": "Past full, slowly shrinking.",
+        "lastQuarter": "Last quarter, lit on the left.",
+        "old": "A last sliver, gone in a day or two."
+      },
+      "figuresTitle": "Constellations ({n} of {all})",
+      "figuresWhen": "On clear nights, over the trees at the far end of the river. Click one of the stars and the lines come out. The two of a season take turns, a night each. Any you found with the telescope in the belfry count here too.",
+      "unseen": "Not made out yet.",
+      "seasons": {
+        "spring": "On spring nights.",
+        "summer": "On summer nights.",
+        "autumn": "On autumn nights.",
+        "winter": "On winter nights."
+      },
+      "figureSaid": "{name}. {note}",
+      "figures": {
+        "dipper": {
+          "name": "The Big Dipper",
+          "note": "Go five times the edge of the bowl for the North Star."
+        },
+        "leo": {
+          "name": "Leo",
+          "note": "The backwards question mark is the lion’s head."
+        },
+        "scorpius": {
+          "name": "Scorpius",
+          "note": "The red one at its heart is Antares."
+        },
+        "cygnus": {
+          "name": "Cygnus",
+          "note": "Wings out, flying south along the Milky Way."
+        },
+        "cassiopeia": {
+          "name": "Cassiopeia",
+          "note": "Five stars in a crooked W."
+        },
+        "pegasus": {
+          "name": "Pegasus",
+          "note": "Four stars in a great square. Easy to find."
+        },
+        "orion": {
+          "name": "Orion",
+          "note": "The three in a row are the hunter’s belt."
+        },
+        "gemini": {
+          "name": "Gemini",
+          "note": "Two bright ones side by side, like brothers."
+        }
+      },
+      "showersTitle": "Meteor showers",
+      "showersWhen": "On the nights the real ones are at their best, more than one a minute comes down over the river, if the sky is clear.",
+      "showers": {
+        "quadrantids": "The Quadrantids",
+        "lyrids": "The Lyrids",
+        "aquariids": "The Eta Aquariids",
+        "perseids": "The Perseids",
+        "orionids": "The Orionids",
+        "leonids": "The Leonids",
+        "geminids": "The Geminids"
+      }
+    },
+    "boats": {
+      "title": "Paper boats",
+      "about": "Fold one, write a line in it, and put it on the river. It goes down the whole street.",
+      "paper": "Paper",
+      "colours": {
+        "white": "White",
+        "red": "Red",
+        "yellow": "Yellow",
+        "blue": "Blue",
+        "news": "Old newspaper"
+      },
+      "words": "A line, or leave it empty",
+      "launch": "Put it on the river",
+      "found": "Picked up ({n} of {all})",
+      "how": "Every few minutes somebody else’s boat comes by. Click it to pick it up and read.",
+      "sent": "Sent off",
+      "theirs": "Somebody’s paper boat",
+      "back": "Put it back",
+      "lines": [
+        "My first one. It leans a little. Sorry.",
+        "Whoever finds this: have one more biscuit today.",
+        "I am watching this boat from the bridge.",
+        "Homework done. This is my prize.",
+        "They say it ends at the sea. Is that true?",
+        "The bread comes out at three. You did not hear it from me.",
+        "This used to be a menu. See the back.",
+        "My wife says it is childish. Hers is bigger.",
+        "If it sinks, I wrote too much.",
+        "A duck stopped yesterday’s.",
+        "We moved in today. Hello, everyone.",
+        "May you always find your umbrella.",
+        "The clock runs again. Grandpa approves.",
+        "I counted to a hundred before it turned.",
+        "The next one will have two decks.",
+        "To me, next summer: come and see the water."
+      ]
+    },
+    "crewBook": {
+      "title": "The staff book",
+      "atHome": "Works at the home shop.",
+      "keeps": "Keeps the {shop}.",
+      "works": "{n} works together, the first on {day}.",
+      "noWorks": "No work together yet.",
+      "most": "Mostly “{kind}”, {n} times.",
+      "born": "Birthday on {day}.",
+      "drink": "Likes best: {drink}.",
+      "drinkUnknown": "Favourite drink not known yet. Mix one at the counter and see.",
+      "close": "Gets on well with {name}.",
+      "friends": "Good friends with {name}.",
+      "lately": "Lately",
+      "askTomorrow": "You have asked one of the staff today. Ask again tomorrow.",
+      "asks": {
+        "adeng": {
+          "q": [
+            "When do you open?",
+            "What was the hardest order?",
+            "Will the sign ever change?",
+            "What do you do when there is no work?",
+            "Who is first in the order book?",
+            "Have you ever turned work away?"
+          ],
+          "a": [
+            "At first light. The lamp first, then the door.",
+            "Someone said “anything will do”. It took a while to learn it was for a child.",
+            "No. I still have the crooked one, too.",
+            "I polish the lamp glass. Then it shows from the corner.",
+            "Someone waiting for the ferry who wanted a map. The map and the boat were ready together.",
+            "Once. Someone wanted a false letter of reference. I poured some tea and we sat a while."
+          ]
+        },
+        "xiaoju": {
+          "q": [
+            "Where do you start looking?",
+            "Does the library lady still write?",
+            "How many cups of tea a day?",
+            "When two books disagree, which is right?",
+            "What is the smallest thing you looked up?",
+            "What do you use for bookmarks?"
+          ],
+          "a": [
+            "With the least likely book. Everyone has been through the likely ones.",
+            "Once a month. Her writing is as crooked as ever.",
+            "One if I find it. A whole pot if I don’t.",
+            "See who copied whom. Often both copied a third.",
+            "The year of a button. It took three days, and by then it was sewn back on.",
+            "The string from tea bags. All my books smell a little of tea."
+          ]
+        },
+        "laoshi": {
+          "q": [
+            "What is the mallet for?",
+            "When is a job well done?",
+            "Have you ever got it wrong?",
+            "What in the shop did you make?",
+            "What becomes of the shavings?",
+            "What do you do after work?"
+          ],
+          "a": [
+            "For listening. Hollow or solid, one knock tells.",
+            "You sit on it and it does not rock.",
+            "Once. Since then I look three times.",
+            "The bench by the door. Its third leg is a new one.",
+            "Fern puts them under her flowerpots. Nothing is wasted.",
+            "I sit by the river. I watch the water. I do not fish."
+          ]
+        },
+        "qingdai": {
+          "q": [
+            "Which colour is the hardest?",
+            "What if a drawing goes wrong?",
+            "Have you used that vial of blue?",
+            "Where did all those colours on your apron come from?",
+            "When is a picture finished?",
+            "Do you paint when it rains?"
+          ],
+          "a": [
+            "White. It leans towards whatever is beside it.",
+            "I leave it overnight. By morning half of it is not wrong.",
+            "Once, for the sky outside the door. I am saving the rest.",
+            "A little from every job. The apron says what the month was like.",
+            "When one more stroke would need explaining.",
+            "Yes. Rain has seven or eight greys. A fine day has one."
+          ]
+        },
+        "xiaodou": {
+          "q": [
+            "Which notebook are you on?",
+            "What was your longest errand?",
+            "What will you learn next?",
+            "Who teaches you the most?",
+            "Have you ever made a mess of something?",
+            "What do you have for lunch?"
+          ],
+          "a": [
+            "The third! I can’t read the first one any more.",
+            "The bookshop over the river. Twice, as I forgot the parcel.",
+            "Flint’s chair. He says to plane wood for a year first.",
+            "Everyone! Flint says the least, and I remember it best.",
+            "I put two covers on the wrong jobs. Both customers liked them, so I kept quiet.",
+            "Crusts from Auntie Olive. She says they get cut off anyway."
+          ]
+        },
+        "aqian": {
+          "q": [
+            "Is metal type still any use?",
+            "What do you dread on a page?",
+            "Does the ink wash off?",
+            "Which letter do you like best?",
+            "Can people tell when type is crooked?",
+            "What became of the old print shop?"
+          ],
+          "a": [
+            "For visiting cards. You can feel the letters.",
+            "A last line with one word on it. I squeeze the ones above.",
+            "It does. Next day it is back.",
+            "The ampersand. It has every kind of curve, so I test the ink with it.",
+            "They only feel that something is off. I have to find out what.",
+            "It is a barber’s now. Two bits of type are still in the corner. The barber won’t sweep them up."
+          ]
+        },
+        "xiaozhe": {
+          "q": [
+            "How long does a picture take?",
+            "What do you like to draw?",
+            "You never spent that coin?",
+            "Do you grind your own colours?",
+            "Have you drawn the others here?",
+            "What do you do when you miss home?"
+          ],
+          "a": [
+            "An afternoon to paint, three days to look at.",
+            "Slopes. Nothing was flat where I grew up.",
+            "Never. I was short for noodles once and still left it.",
+            "Some of them. The red earth came with me. Half of it is left.",
+            "Yes. I drew Flint three times, and he never moved once.",
+            "I draw a road going up. By the top it is better."
+          ]
+        },
+        "xiaoding": {
+          "q": [
+            "How many things a day do you take apart?",
+            "Where do the spare screws go?",
+            "What do you most want to mend?",
+            "Which of your gadgets are you proudest of?",
+            "Is there anything you could not mend?",
+            "What is in your pockets?"
+          ],
+          "a": [
+            "Three! About two and a half go back together.",
+            "In a jar marked “bound to come in handy”.",
+            "Old Zhou’s bicycle bell. He likes it quiet and won’t let me.",
+            "A recipe stand that turns its own pages! It does turn them faster than you can read.",
+            "An umbrella. It became three other things, and all three are in use.",
+            "Two screws, some string and half a biscuit. The biscuit is not a part."
+          ]
+        }
+      }
+    },
+    "lookback": {
+      "title": "How the street grew",
+      "first": "Before the first work",
+      "line": "{date}, no. {n}: {title}",
+      "play": "Play",
+      "pause": "Pause",
+      "close": "Back to today",
+      "none": "The street starts to grow with the first work."
     },
     "lightUp": {
       "title": "A box of matches",
@@ -3885,6 +6096,89 @@
         "7": "The old angler speaks. Two words: “Steady hand.”",
         "15": "The old angler says boats used to come in by these lights.",
         "30": "The old angler shows you a brass plate off an oar, with twelve lines cut in it."
+      }
+    },
+    "neighbourOrders": {
+      "title": "Would like the shop to make",
+      "take": "Take it on",
+      "again": "Make another",
+      "made": "On {day} you made “{title}”.",
+      "list": {
+        "baker": {
+          "ask": "I want names on my bread. People ask all day long.",
+          "want": "Make a page of bread labels for the bakery, eight kinds: white loaf, red bean bun, walnut loaf, croissant, spring onion roll, pork floss roll, custard bun, wholemeal loaf. Big letters, to print and cut out.",
+          "thanks": "They are up. Whoever reads the name right gets one more."
+        },
+        "postman": {
+          "ask": "I keep my round on my hand. Then I wash it.",
+          "want": "Make a table of a postman’s round, two rounds a day: which lane, at what time, what to look out for. Use stand-in names for the lanes. It has to fit in a post bag when printed.",
+          "thanks": "It is in my bag. Washed my hands three times today and got every letter right."
+        },
+        "mechanic": {
+          "ask": "People keep asking how to change a bulb.",
+          "want": "Make a sheet of steps for changing a light bulb. Switching off the power comes first. One sentence a step, in big letters, for the workshop door.",
+          "thanks": "It is on the door. Fewer people ask now. Fewer come in, too."
+        },
+        "granny": {
+          "ask": "My pork with dried greens. My grandson says he cannot remember it.",
+          "want": "Write pork belly with dried mustard greens as a recipe in big letters: pork belly, dried greens, rock sugar, soy sauce, rice wine. Use the usual amounts and mark them for Granny Chen to check.",
+          "thanks": "The letters are big enough. I changed the sugar. The rest is right."
+        },
+        "student": {
+          "ask": "There are words in my thesis I have to stop and think about.",
+          "want": "Make a glossary for a thesis about the wells of an old town: fifteen words, each explained in one plain sentence.",
+          "thanks": "My supervisor says my subject makes sense now."
+        },
+        "cook": {
+          "ask": "It is getting hot. The menu has to change.",
+          "want": "Make a summer menu for a small restaurant: four cold dishes, six hot ones, two soups, three with rice or noodles. Leave the prices empty.",
+          "thanks": "I put the prices in myself. The cold dishes go first."
+        },
+        "lodger": {
+          "ask": "Half the boxes are open and I still have no pan.",
+          "want": "Make a list for unpacking after a move, room by room: what is in each box and which to open first, with room for me to fill in.",
+          "thanks": "Found the pan. It was in the box marked “books”."
+        },
+        "florist": {
+          "ask": "Two days after I sell a plant, they are back to ask how to keep it.",
+          "want": "Make a page of small plant care cards for six plants: hydrangea, mint, jasmine, pothos, rose, succulent. On each: how to water it, how much sun, and the commonest mistake.",
+          "thanks": "One card to a pot. Now they come in to say it is still alive."
+        },
+        "organizer": {
+          "ask": "The programme for the summer evening is still on the palm of my hand.",
+          "want": "Make a programme for a summer evening on the street, eight items: when, who, how long, and two lines for what happens if it rains.",
+          "thanks": "I put up three. Someone took one down for a fan."
+        },
+        "pupil": {
+          "ask": "There is an idiom test the day after tomorrow and I know none of them.",
+          "want": "Make twenty idiom cards: the meaning on the front, the idiom and an example on the back, easy enough for a nine-year-old.",
+          "thanks": "Twenty questions, nineteen right. The other one I had not looked at."
+        },
+        "bookkeeper": {
+          "ask": "Three shops, three ways of keeping books. They will not add up.",
+          "want": "Make one ledger that three shops can use: date, shop, money in, money out, notes. It adds up each month by itself and has a page with everything together.",
+          "thanks": "All three agree. The twenty cents were my own mistake on the abacus."
+        },
+        "dad": {
+          "ask": "Duoduo’s birthday is coming, and all I have is the cake.",
+          "want": "Plan a birthday party for a six-year-old, two to four in the afternoon, eight children: the order of things, games, and what to buy.",
+          "thanks": "We went by the list and missed nothing. Duoduo blew out the candles alone."
+        },
+        "editor": {
+          "ask": "This issue is a page short, and the print shop is waiting.",
+          "want": "Make one page of a street newspaper: the lamps by the river as the lead, two short items and a small column. Make nothing up, and mark what I have to fill in.",
+          "thanks": "I changed one comma. Only the one."
+        },
+        "mum": {
+          "ask": "We have been through every bedtime story in the house. Again.",
+          "want": "Make a bedtime picture book of ten pages about a lamp waiting for a boat to come home, a sentence or two on each page.",
+          "thanks": "Asleep by page eight. I was, I mean."
+        },
+        "bookseller": {
+          "ask": "Customers fold the corners. One book has four of them.",
+          "want": "Make a set of six bookmarks, each with a short line about reading. Write them yourself, no famous quotations.",
+          "thanks": "The corners are flat again. Some of the bookmarks have walked off."
+        }
       }
     },
     "ferry": [
@@ -4261,6 +6555,266 @@
       "again": "There, in {s} seconds. Your quickest was {best}.",
       "best": "There, in {s} seconds, quicker than ever. The ferryman pushes back his straw hat."
     },
+    "gazette": {
+      "title": "The Street Weekly",
+      "number": "No. {n}, {from} to {to}",
+      "issue": "No. {n}",
+      "before": "The issue before",
+      "after": "The issue after",
+      "none": "It comes out every Monday with the news of the week before. Finish a first piece of work, and there will be one next Monday.",
+      "waiting": "The new Street Weekly is here",
+      "chapter": "{who} told this one. It is chapter {n} of “{part}”. If you missed it, look in the town record.",
+      "holidayTitle": "{name} is here",
+      "holidayText": "Everything is up along the street. The ladder is Old Zhou’s, and three different people held it.",
+      "worksTitle": "Lamplight Nook finished {n} pieces of work",
+      "worksText": "The first was “{title}”. The lamp stayed on later than usual. The editor saw it from across the street.",
+      "shop": "At Lamplight Nook",
+      "moreWorks": "And {n} more there was no room for.",
+      "town": "In town",
+      "told": "{who} told “{title}”.",
+      "guestbook": "{who} wrote a line in the guestbook.",
+      "concertHeard": "Someone sat by the river to the end of the concert.",
+      "first": "New under “{part}”: {name}.",
+      "coming": "Next week",
+      "comingHoliday": "Time to put things up for {name}.",
+      "comingBirthday": "{who} has a birthday.",
+      "comingMoon": "Full moon.",
+      "comingConcert": "Concert by the river at six.",
+      "ads": "Small ads",
+      "riddle": "A riddle",
+      "answer": "Last week’s answer: {text}.",
+      "correction": "Correction",
+      "foot": "Edited by Xiaosu, delivered by Pip. Please pass it on when you have read it.",
+      "quiet": [
+        {
+          "title": "Nothing much happened",
+          "text": "The editor walked up and down the street twice. Everyone was fine."
+        },
+        {
+          "title": "The lamps came on seven times",
+          "text": "They were not late once. Tack says that counts as news."
+        },
+        {
+          "title": "Somebody fell asleep on the bench",
+          "text": "They woke up under a blanket. Nobody knows whose."
+        },
+        {
+          "title": "Chestnut has a new place to sleep",
+          "text": "From the window sill to the till, where both doors are in view."
+        },
+        {
+          "title": "The river is slower than last week",
+          "text": "So says Uncle Page, who watched it from the bridge all afternoon."
+        },
+        {
+          "title": "Auntie Olive is trying a new bread",
+          "text": "Nobody was allowed to see the first batch."
+        }
+      ],
+      "adList": [
+        "Wanted: one left rain boot. The right one is lonely. Granny Chen",
+        "To give away: six bicycle bells, no two alike. Half a tune, if you are patient. Old Zhou",
+        "Whistling taught. One song only, but you will know it. Pip",
+        "Wanted: old maps of the town. A missing corner is fine. Uncle Page",
+        "Bread ends, free at seven in the morning, first come first served. Auntie Olive",
+        "Whose kite is on the flower shop sign? It has dried out by now. Fern",
+        "The choir is short of a bass. A deep cough will do to begin with. Mrs Wu",
+        "To swap: a mint I cannot keep alive, for anything I cannot kill. Lin",
+        "Extra onions on Wednesdays. No need to ask. Old Ma",
+        "Found: reading glasses. Everything looks big through them. Come and claim them. Xiaohe",
+        "Your writing corrected. Not love letters, though. Those are your own work. Xiaosu",
+        "Lost: Duoduo's tortoise. It is not fast, so it cannot be far. Duoduo's dad",
+        "If your books do not balance, come on Tuesday afternoon. Bring the books. Bring tea. Auntie Qin",
+        "Xiaoman is looking for someone good at cat's cradle. The winner gets a sweet. Xiaoman's mum",
+        "Marbles for stickers. Not the blue ones. Lele",
+        "Umbrellas mended. Quicker when it is not raining. Old Zhou",
+        "Old glass bottles wanted. The ones with a story go in the front row. Fern",
+        "The book club has two chairs free. One of them wobbles. Uncle Page",
+        "Someone left a basket of persimmons at my door by mistake. Very good. Do make it again. Lin",
+        "Looking for whoever pushed my cart up the hill on Saturday. There is a bowl waiting. Old Ma",
+        "Twelve old calendar pages, blank on the back, just right for a child who draws. Granny Chen",
+        "My keys have turned up in my own pocket. Thank you all for looking. Xiaohe",
+        "Dumplings taught on Sunday morning. I roll the skins, you bring the filling. Mrs Wu",
+        "My ladder is out on loan. Would whoever has it please say so. Old Zhou",
+        "The dog under the third lamp does not bite. It just has a lot to say. Pip",
+        "Chestnut is getting rounder. Please ask before feeding. Lamplight Nook",
+        "Lost: a wooden button with four holes. Finder, please sew it straight back on. Xiaosu",
+        "Duoduo's shop is open: stones, leaves and one hug. No change given. Duoduo's dad",
+        "One radio. It only gets one station, but it is a good one. Tack",
+        "Wanted: one quiet afternoon. Uncle Page"
+      ],
+      "corrections": [
+        "Last week we said Old Zhou mended three bicycles. It was two. He came on the third.",
+        "Last week's weather was the day before yesterday's.",
+        "Auntie Olive's bread has not gone up. It has got bigger.",
+        "“Pancakes” came out as “pans”. Two people went to Old Ma asking for pans.",
+        "Chestnut gave no interview. The editor made that line up.",
+        "There were no mistakes last week. We thought you should know.",
+        "The bench by the river has not been moved. Our reporter walked past it.",
+        "Uncle Page never said “nobody may borrow”. He said “nobody needs to hurry”.",
+        "We do not print two hundred copies. We print twenty, and you pass them round.",
+        "In one issue the answer was printed right beside the riddle. Sorry."
+      ]
+    },
+    "groupPhoto": {
+      "title": "A photo of everyone",
+      "about": "Click a name to ask someone in, and again to let them go. The first one in stands on the left.",
+      "you": "You",
+      "cat": "Chestnut",
+      "who": "Who is in it",
+      "back": "Behind them",
+      "backs": {
+        "curtain": "Red curtain",
+        "river": "The river",
+        "evening": "The river at night",
+        "snow": "Snow",
+        "spring": "Blossom"
+      },
+      "look": "Photo of {names}",
+      "full": "{n} is as many as fit. Ask someone to step out first.",
+      "mix": "Change places",
+      "take": "Look here, and click"
+    },
+    "swapShelf": {
+      "title": "The little shelf under the lamp",
+      "about": "Leave something you picked up by the river. Overnight somebody takes it and leaves you something else.",
+      "none": "You have not picked anything up yet. Walk along the river bank and click what you see.",
+      "pick": "What to leave",
+      "left": "{n} left",
+      "put": "Leave it",
+      "there": "On the shelf: {what}. Come back tomorrow.",
+      "back": "Take it back",
+      "ready": "Something else is on the shelf.",
+      "look": "See what it is",
+      "got": "{what}",
+      "by": "{who} left a note: “{note}”",
+      "mine": "What you have been left, {n} in all",
+      "gave": "in return for: {what}",
+      "waiting": "Something new on the little shelf",
+      "full": "You have had all twenty-four. From now on you may meet old friends.",
+      "list": [
+        {
+          "who": "baker",
+          "what": "A twist of old dough",
+          "note": "Knead a bit in, then wait until morning."
+        },
+        {
+          "who": "postman",
+          "what": "A stamp that missed the postmark",
+          "note": "The machine skipped one. Promise you will not post it."
+        },
+        {
+          "who": "mechanic",
+          "what": "A very round steel ball",
+          "note": "Retired from a bearing. On a table it finds the low side by itself."
+        },
+        {
+          "who": "granny",
+          "what": "Three geranium seeds",
+          "note": "Plant two and keep one, just in case."
+        },
+        {
+          "who": "student",
+          "what": "Half a highlighter",
+          "note": "There is only enough left for the most important lines."
+        },
+        {
+          "who": "cook",
+          "what": "A stick of cinnamon",
+          "note": "For stew. A drawer will like it too."
+        },
+        {
+          "who": "lodger",
+          "what": "A key to I do not know what",
+          "note": "It was in one of the boxes. Perhaps you have the door."
+        },
+        {
+          "who": "florist",
+          "what": "A sprig of dried lavender",
+          "note": "Under the pillow, not in a book. It sheds."
+        },
+        {
+          "who": "organizer",
+          "what": "A leftover ticket",
+          "note": "From the long supper. It is still good next time."
+        },
+        {
+          "who": "pupil",
+          "what": "A blue marble",
+          "note": "I said not the blue ones. This shelf does not count."
+        },
+        {
+          "who": "bookkeeper",
+          "what": "A bead from an abacus",
+          "note": "A spare. It still thinks it is a five."
+        },
+        {
+          "who": "dad",
+          "what": "A boat ticket drawn by Duoduo",
+          "note": "Good for one trip. The ship is in the kitchen."
+        },
+        {
+          "who": "editor",
+          "what": "A spare comma",
+          "note": "In lead type, cut from a very long piece."
+        },
+        {
+          "who": "mum",
+          "what": "The beginning of a story",
+          "note": "Once there was a slipper that went out every day. The rest is yours."
+        },
+        {
+          "who": "bookseller",
+          "what": "An old bookmark",
+          "note": "Someone wrote a page number on it, but not the book."
+        },
+        {
+          "who": "baker",
+          "what": "A heart-shaped cutter",
+          "note": "There is a dent in it. The biscuits come out smiling."
+        },
+        {
+          "who": "postman",
+          "what": "A bit of red tail light",
+          "note": "Hold it up to the sun and everything is evening."
+        },
+        {
+          "who": "mechanic",
+          "what": "The lid of a bicycle bell",
+          "note": "Tap it, and the dog next door will look at you."
+        },
+        {
+          "who": "granny",
+          "what": "Two hand-sewn coasters",
+          "note": "I was waiting for a letter. You can see it in the stitches."
+        },
+        {
+          "who": "cook",
+          "what": "A note that says extra onions",
+          "note": "A customer left it. I thought you could use one."
+        },
+        {
+          "who": "florist",
+          "what": "A small roll of twine",
+          "note": "It has tied a hundred bunches. There is enough for one more."
+        },
+        {
+          "who": "pupil",
+          "what": "Half an eraser, I have the other half",
+          "note": "If they fit, we know each other."
+        },
+        {
+          "who": "lodger",
+          "what": "A photo from my window upstairs",
+          "note": "It is your shop at night, with the lamp still on."
+        },
+        {
+          "who": "bookseller",
+          "what": "A blank library slip",
+          "note": "There is no name on it, and nothing to return."
+        }
+      ]
+    },
     "nearTales": {
       "title": "Their own story ({n}/{all})",
       "next": "Go on",
@@ -4517,6 +7071,67 @@
         ]
       }
     },
+    "catDays": {
+      "title": "Chestnut today",
+      "before": "The days before ({n})",
+      "list": {
+        "any": [
+          "Sat on the windowsill all morning and counted the pigeons opposite. Told no one how many.",
+          "Slept in Flint’s wood shavings. Shook three times on getting up, and two were still there.",
+          "Clem looked everywhere for a book. Chestnut was on it.",
+          "Went round Iris’s palette this time. Not last time.",
+          "Went up and down the stairs six times, each time as if something had been left behind.",
+          "A customer crouched down to say hello. Chestnut sat too, and they looked at each other for a long time.",
+          "Pushed a pencil to the edge of the table, stopped, looked at Wick, and pushed it off.",
+          "Waited for Pip outside the post office. There are dried shrimps in Pip’s pocket.",
+          "Chased a tail, and halfway through remembered whose it was.",
+          "Got into a cardboard box. That was that.",
+          "Uncle Page read. Chestnut watched the pages. One page, one ear.",
+          "The bakery’s back door was open a crack. Chestnut sat outside it, very politely.",
+          "There was a noise in the night. It was looked into. It was Chestnut.",
+          "Walked across the accounts. Four paw prints up on last month.",
+          "Old Zhou mended a bicycle with Chestnut on the saddle. It is mended. Chestnut is still there.",
+          "A thread was hanging from the cloth. It took twenty minutes. The thread lost.",
+          "Met a dog of some size in the street. Both pretended to be looking at something else.",
+          "Was sitting under the lamp just as it was lit, as if it had been arranged.",
+          "There is a round dent in the cushion Granny Chen put out to air.",
+          "Bean swept the floor. Chestnut followed the broom, and sat down wherever it had been.",
+          "Reached the top of the cupboard for the first time. Then called for someone to help with the way down.",
+          "Looked into a cup. The cup came along for a few steps.",
+          "Drank from the bucket at the flower shop. The bowl at home was full.",
+          "Lele shared half a bun. It was sniffed, and buried in a flowerpot.",
+          "Watched the fish. The tip of the tail moved the whole time, and nothing else did.",
+          "Pica was missing a comma. It turned up that evening on the cushion.",
+          "All afternoon, wherever the sun went, Chestnut went. Half the room by evening.",
+          "Did nothing today, and did it properly."
+        ],
+        "rain": [
+          "It rained. One paw went out, and came back in. That settled today.",
+          "Watched the drops fall from the eaves one by one, and was asleep by the hundredth.",
+          "Someone left a wet umbrella by the door. After some thought, Chestnut went round the puddle.",
+          "Came in a little wet and rubbed against everyone. Now everyone is a little wet."
+        ],
+        "snow": [
+          "Snow. A shake of the foot every three steps, and eleven shakes to the bridge.",
+          "There is a line of paw prints going out and none coming back. Chestnut came in by the window.",
+          "The snowman’s nose is crooked. Chestnut, sitting right beside it, was only passing.",
+          "Lay by the stove and did both sides, very evenly."
+        ],
+        "summer": [
+          "It was hot. Slept on the tiles, stretched out as long as possible.",
+          "The place in front of the fan is Chestnut’s today. Tomorrow too.",
+          "A firefly landed on Chestnut’s nose. Nothing moved for some time except the eyes, inwards."
+        ],
+        "autumn": [
+          "The leaves came down one by one and were caught one by one. After the ninth Chestnut sat on them for a rest.",
+          "Old Ma brought a basket of chestnuts. Chestnut looked at them, and they looked back."
+        ],
+        "spring": [
+          "Willow fluff drifted in. Seven sneezes, all of them small.",
+          "The flower shop has cat grass. It is for customers, says Fern. Chestnut is a customer."
+        ]
+      }
+    },
     "cinema": [
       "An iron box. The label says The Riverside Picture Show.",
       "A projector on the lid of its box, with a round hole in front.",
@@ -4711,6 +7326,45 @@
             }
           ]
         }
+      }
+    },
+    "skate": {
+      "title": "Round the pond on skates",
+      "look": "The frozen pond behind the bookshop, with a few people skating",
+      "about": "Hold the mouse where you want to go, or use the arrow keys. Stop, and see what you drew on the ice.",
+      "thaw": "The pond has not frozen yet. Come back in winter. The skates are on the wall until then.",
+      "sweep": "Sweep the ice",
+      "swept": "Swept. The ice is new again.",
+      "seen": "Drawn so far: {list}",
+      "drawn": {
+        "round": "a circle",
+        "eight": "a figure eight",
+        "straight": "a straight line",
+        "spiral": "a spiral",
+        "wander": "a wander"
+      },
+      "says": {
+        "round": [
+          "Flint: Round.",
+          "Bean: The ends meet!"
+        ],
+        "eight": [
+          "Uncle Page: A figure eight. There is one in my copybook.",
+          "Iris: Both loops are the same size."
+        ],
+        "straight": [
+          "Flint: Straight.",
+          "Pip: I like a round with streets like that."
+        ],
+        "spiral": [
+          "Lele: I’m dizzy just looking.",
+          "Clem: Smaller and smaller. One more and it’s gone."
+        ],
+        "wander": [
+          "Granny Chen: That line looks like my wool.",
+          "Clem: That’s how Chestnut walks home.",
+          "Pica: It looks like a word. Not one I know."
+        ]
       }
     }
   },

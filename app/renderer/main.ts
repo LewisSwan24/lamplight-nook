@@ -85,11 +85,18 @@ import { showGrant } from './ui/connections';
 import { showShelf } from './ui/shelf';
 import { onProjectMeet, renderPins, showProjects, showTimeline } from './ui/projects';
 import { showFerry } from './ui/ferry';
+import { showSkate } from './ui/skate';
 import { showCinema } from './ui/cinema';
 import { onTonight } from '../shared/films';
 import { nearWaiting } from './ui/neartales';
+import { showSwapShelf } from './ui/swapshelf';
+import { swapReady } from '../shared/swapshelf';
+import { showGroupPhoto } from './ui/groupphoto';
+import { latestIssue, showGazette } from './ui/gazette';
 import { showFarCards } from './ui/farcards';
 import { cardHere } from '../shared/farcards';
+import { onNeighbourOrder } from './ui/folk';
+import { NEIGHBOUR_ORDERS } from '../shared/neighbour-orders';
 import { projectColor } from '../shared/project-colors';
 import { birthdayToday } from '../shared/days';
 import { localDay } from '../shared/localday';
@@ -102,7 +109,7 @@ import { type BubbleBox, placeBubbles } from './ui/bubble-layout';
 import { emoteEl } from './ui/emotes';
 import { mountToolbar, noteEvent, setCalling, setOutsideButton, setWorking, syncToolbar, view } from './ui/toolbar';
 import { el, layer } from './ui/dom';
-import { MOVERS, OPEN, RIVER, doorOf, entering, followsOrder, roomFor, streetAt } from './game/town';
+import { MOVERS, OPEN, RIVER, doorOf, entering, followsOrder, roomFor, streetAt, type ShopId } from './game/town';
 import { anglerOut, dayLine, DOCK_AT, riversideLine, SKY_LINE, type RiversideId, type RiversideStrings } from './game/riverside';
 import { duckCount, waterOf } from './game/riverlife';
 import { backOn, boardLine, freshOn, type BoardStrings } from './game/boards';
@@ -131,7 +138,50 @@ import { hearBand, leaveBand, tuneMs } from './audio/band';
 import { BANDSTAND } from './game/BandstandView';
 import { PATH_LAMPS } from './game/PathLamps';
 import { showConcert } from './ui/concert';
+import { showPhoto } from './ui/camera';
+import { showCat } from './ui/cat';
+import { readCat } from '../shared/cat';
+import { showPots } from './ui/pots';
+import { showBake } from './ui/bake';
+import { showLookback } from './ui/lookback';
 import { showLightUp } from './ui/lightup';
+import { showCrewBook } from './ui/crewbook';
+import { showBoats, showTheirBoat } from './ui/boats';
+import { showSights, showWish } from './ui/sights';
+import { phaseOf } from '../shared/moon';
+import { showFrontBoard } from './ui/front';
+import { readFront, type Front } from '../shared/front';
+import { showClouds } from './ui/clouds';
+import { showSeeds } from './ui/seeds';
+import { showBirthday } from './ui/birthday';
+import { neighbourBirthday, readBirthdays } from '../shared/birthdays';
+import { showDrawings } from './ui/drawings';
+import { showTank } from './ui/tank';
+import { showStones } from './ui/stones';
+import { readSkipping } from '../shared/stones';
+import { showSorting } from './ui/sorting';
+import { showWires } from './ui/wires';
+import { readHandiwork } from '../shared/handiwork';
+import { inBloom, readPots, thirsty } from '../shared/pots';
+import { showFavour } from './ui/favours';
+import { showFolk } from './ui/folk';
+import { favourDone, favourToday, readFavours } from '../shared/favours';
+import { showStamps } from './ui/stamps';
+import { showFloat, showLanterns } from './ui/lanterns';
+import { floatedOn, lanternBack, readLanterns, type Lantern } from '../shared/lanterns';
+import { showLetters } from './ui/letters';
+import { letterWaiting, readAnswers } from '../shared/letters';
+import { showBar } from './ui/drinks';
+import { DRINKERS, readBar } from '../shared/drinks';
+import { showFramed } from './ui/framed';
+import { hangingOn } from '../shared/framed';
+import { bankOn, isOwned, readFound, takenOn, type BankDay, type Found } from '../shared/finds';
+import { showFind } from './ui/finds';
+import { readBirds, readFed, type Fed, type Seen } from '../shared/birds';
+import { showBird } from './ui/birds';
+import { sing } from './audio/birdsong';
+import { eventsOn, placeOf, weekAfter, type Waiting } from './game/today';
+import { showToday } from './ui/today';
 import zhMemories from '../../lines/memories.yaml?raw';
 import enMemories from '../../lines/en/memories.yaml?raw';
 import { memoryLines, type Recalled } from '../shared/memories';
@@ -713,7 +763,10 @@ function applyBooks(state: ShopState) {
   // Looked at as often as the book at home, so the bouquet wilts and goes with the days.
   applyBouquet(state);
   applyOldMap(state);
+  noticeLetter(state);
   home.guestbook?.show();
+  home.onWallPicture = () => void showFramed(window.lamplight, localDay(towerClock.now()), () => void hangPicture());
+  void hangPicture();
 }
 /**
  * Uncle Page's old map (plan-2.0.md J29): a piece for each chapter of the year told and each book list made, put
@@ -736,6 +789,13 @@ function openOldMap() {
   });
 }
 home.onOldMap = () => showOldTown();
+/** The user's own picture on the home wall (plan-2.1.md K15): another each day, or the one pinned. */
+async function hangPicture() {
+  const at = hangingOn((await window.lamplight.desk()).framed, localDay(towerClock.now()));
+  await home.wallPicture?.set(at && await window.lamplight.framedPicture(at.id));
+}
+window.addEventListener('framed', () => void hangPicture());
+setInterval(() => void hangPicture(), 10 * 60_000);
 /** The guestbook on the counter (plan-2.0.md J47), open at the latest day or at `page`. */
 async function openGuestbook(page?: number) {
   showGuestbook(readGuestbook((await window.lamplight.shopState()).town?.guestbook), page);
@@ -1133,7 +1193,7 @@ const syncVisibility = () => { for (const r of rooms.values()) r.stage.catchingU
 document.addEventListener('visibilitychange', syncVisibility);
 // A member of staff with a chapter of their own story waiting tells it (plan-1.9.md I1); anyone else shows their card.
 // The year's chapter comes before someone's own (plan-2.0.md J7).
-scene.onActorClick = (actor) => (yearTeller() === actor ? hearYear()
+scene.onActorClick = (actor) => (actor === 'cat' ? void openCat() : yearTeller() === actor ? hearYear()
   : isStaffTeller(actor) && staffChapter(actor) !== null ? hearStaffStory(actor) : showActorCard(actor, stage.actorInfo(actor), view.detailed));
 scene.onSound = sfx;
 // Lines from a replay (the trial) are marked in the caption log, so they never pass for real work.
@@ -1223,6 +1283,10 @@ function tellAbout(state: { done: number; today: string; crew?: Record<Staffer, 
   syncFerry(tales.ferry.length);
   syncCinema(tales.cinema.length);
   litOn = state.town?.lit?.day ?? litOn;
+  for (const b of readBirds(state.town?.birds)) knownBirds.add(b.id);
+  fedBirds = readFed(state.town?.fed) ?? fedBirds;
+  Object.assign(bank, { finds: readFound(state.town?.finds), kept: state.town?.bank, day: '' });
+  layBank();
   nudgeYear();
   street.setStories(waiting(tales.stories, tales.done, tales.today), leftBehind(tales.stories));
   for (const [, built] of rooms) built.scene.tales.show(leftBehind(tales.stories), built.scene.reducedMotion);
@@ -1301,6 +1365,23 @@ function syncTower(stage: TowerStage) {
   towerAt = stage;
   street.setTower(stage);
 }
+/** What was last put out for the birds (plan-2.1.md K126). */
+let fedBirds: Fed | null = null;
+/** The birds you can tell (plan-2.1.md K9), and the visits already counted. */
+const knownBirds = new Set<string>();
+const birdsMet = new Set<string>();
+/** What the river has left on the bank (plan-2.1.md K8): laid out once a day, without what was picked up already. */
+const bank: { finds: Found[]; kept?: BankDay; day: string } = { finds: [], day: '' };
+function layBank() {
+  const now = towerClock.now();
+  const day = localDay(now);
+  if (bank.day === day) return;
+  bank.day = day;
+  const before = skyOn(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1, 12));
+  const taken = takenOn(bank.kept, day);
+  street.setBank(bankOn(day, { season: seasonOf(now), rained: before === 'rain' || before === 'storm', festival: scene.outside().holiday !== null }).filter((l) => !taken.includes(l.spot)));
+}
+setInterval(layBank, 60_000);
 /** How far the stage by the river is built (plan-2.1.md K6); the first time quietly, after that with a word at home. */
 let bandAt: BandLook = 'none';
 let bandSynced = false;
@@ -1500,11 +1581,19 @@ function sayOnce(line: string, delay: number, said?: () => void, vars: Record<st
     }
   });
 }
+/** Work with your own hands (plan-2.1.md K65): what the corner of a shop opens on the second click, after its keeper's word. */
+const HANDIWORK: Partial<Record<RoomId, () => Promise<void>>> = {
+  workshop: async () => showWires(window.lamplight, readHandiwork((await window.lamplight.shopState()).town?.handiwork)),
+  post: async () => showSorting(window.lamplight, readHandiwork((await window.lamplight.shopState()).town?.handiwork)),
+  bakery: async () => showBake(window.lamplight, readHandiwork((await window.lamplight.shopState()).town?.handiwork)),
+};
 /** Clicking something in the shop: a line, a light, someone strolling over; never anything that costs money. */
 const objectTurns = new Map<ObjectId, number>();
 function clickObject(id: ObjectId) {
   // The bookshop's bookcase opens its catalogue (plan-2.0.md J13).
   if (id === 'shelf' && scene.room === 'bookshop') return openCatalogue();
+  // The cup on home's counter, while nothing is being made: the bar (plan-2.1.md K21).
+  if (id === 'cup' && scene === home && !running) return void openBar();
   const thing = shopThing(scene.room, id);
   if (thing) return clickShopThing(id, thing);
   const turn = objectTurns.get(id) ?? 0;
@@ -1546,6 +1635,7 @@ function clickShopThing(id: ObjectId, thing: ShopThingId) {
   else if (move === 'wiggle') scene.wiggle(id);
   // The reading table holds the old map while it is being put together (plan-2.0.md J29).
   if (thing === 'readingtable' && oldMapOpen()) return openOldMap();
+  if (thing === 'corner' && turn > 0 && HANDIWORK[room]) return void HANDIWORK[room]!();
   // On an eve, Fern's worktable has the festival orders on it (plan-2.0.md J38).
   if (thing === 'worktable' && ordersOpen()) return openOrders();
   const keeper = ROOM_CREW[room][0];
@@ -1553,6 +1643,88 @@ function clickShopThing(id: ObjectId, thing: ShopThingId) {
   const now = new Date();
   const time = `${now.getHours()}:${String(now.getMinutes()).padStart(2, '0')}`;
   void stage.answer(keeper, shopThingLine(room, thing, { ...day, time, turn }, strings.ui.shopthings as unknown as ShopThingStrings));
+}
+/** Miss Willow's letters (plan-2.1.md K24): Wick says once that one has come; it is opened from the day's card. */
+const letterNow = (state: ShopState) => letterWaiting(readAnswers(state.town?.letters), state.town?.year?.length ?? 0, localDay(towerClock.now()));
+function noticeLetter(state: ShopState) {
+  const n = letterNow(state);
+  const key = `letter-${n}`;
+  if (n === null || shopDays.told.has(key)) return;
+  shopDays.told.add(key);
+  sayOnce(n ? 'letter_next' : 'letter_first', 4000, () => void window.lamplight.markTold(key));
+}
+async function openLetters() {
+  const state = await window.lamplight.shopState();
+  showLetters(readAnswers(state.town?.letters), letterNow(state), (reply) => window.lamplight.answerLetter(reply));
+}
+/** Small favours for the neighbours (plan-2.1.md K46). Once one is taken on, the shop looks now and then whether it is done and says so. */
+let favourSaid = false;
+const openFavour = () => showFavour(window.lamplight, localDay(towerClock.now()), () => { favourSaid = false; });
+setInterval(async () => {
+  if (favourSaid || document.hidden) return;
+  const state = await window.lamplight.shopState();
+  const f = favourToday(state, localDay(towerClock.now()));
+  if (!f || !readFavours(state.town?.favours).now || !favourDone(state)) return;
+  favourSaid = true;
+  greet(fill(strings.ui.favours.isDone, { who: strings.guests[f.who] }));
+}, 20_000);
+/** The pots on the windowsill (plan-2.1.md K51). */
+const openPots = async () => showPots(window.lamplight, readPots((await window.lamplight.shopState()).town?.pots), localDay(towerClock.now()));
+/** Chestnut's card (plan-2.1.md K39), with a click on the cat or from the finder. */
+const openCat = async () => showCat(readCat((await window.lamplight.shopState()).town?.cat, localDay(towerClock.now())),
+  { days: (await window.lamplight.changeDesk({ do: 'catDay', sky: scene.outside().sky, season: scene.outside().season }) ?? await window.lamplight.desk()).catDays, pat: () => window.lamplight.patCat(), feed: (food) => window.lamplight.feedCat(food) });
+/** Lanterns on the river (plan-2.1.md K36): set out with a click on the water of an evening, and read again from the finder. */
+let lanterns: Lantern[] = [];
+const lanternDay = () => localDay(towerClock.now());
+void window.lamplight.shopState().then((s) => {
+  lanterns = readLanterns(s.town?.lanterns);
+  putLanternOut();
+});
+/** Tonight's is on the water still after the shop was closed and opened again; yesterday's has gone downstream. */
+function putLanternOut() {
+  const river = street.river;
+  if (!river) return void setTimeout(putLanternOut, 2000);
+  const tonight = floatedOn(lanterns, lanternDay());
+  if (!tonight) river.own = null;
+  else if (!river.own) river.float(tonight.kind, RIVER.x + DOCK_AT.x - 60);
+}
+setInterval(putLanternOut, 60_000);
+const canFloat = () => !!street.river?.evening && !floatedOn(lanterns, lanternDay());
+const offerLantern = (x: number, say: (text: string) => void) => showFloat(async (kind, wish) => {
+  const next = await window.lamplight.floatLantern(kind, wish);
+  if (!next) return;
+  lanterns = next;
+  street.river?.float(kind, x);
+  sfx('open');
+  say(strings.ui.lanterns.floated);
+});
+/** Skipping stones from the dock (plan-2.1.md K75). */
+const openStones = async () => {
+  const { sky } = scene.outside();
+  showStones(window.lamplight, readSkipping((await window.lamplight.shopState()).town?.skipping), sky === 'rain' || sky === 'storm');
+};
+const openLanterns = () => showLanterns(lanterns, lanternDay(), async (day, how) => {
+  const next = await window.lamplight.answerLantern(day, how);
+  if (next) lanterns = next;
+  return next;
+});
+/** Out on the street, and not in any of the shops. */
+let onStreet = false;
+/** Mixing a drink and handing it to whoever is in (plan-2.1.md K21). They say how it is; Wick writes a new one down. */
+async function openBar() {
+  const day = localDay(towerClock.now());
+  const bar = readBar((await window.lamplight.shopState()).town?.bar);
+  const here = scene === home && !onStreet ? DRINKERS.filter((d) => home.anchorOf(d) !== null) : [];
+  showBar(bar, day, { here, serve: async (mix, who) => {
+    const poured = await window.lamplight.pourDrink(mix, who);
+    if (!poured) return null;
+    const D = strings.ui.drinks;
+    sfx(poured.first || poured.found ? 'success' : 'click');
+    await stage.answer(who, D.lines[who][poured.taste]);
+    if (poured.found) await stage.answer('adeng', fill(D.foundBest, { who: strings.actors[who], drink: D.names[poured.id!] }));
+    else if (poured.first) await stage.answer('adeng', fill(D.first, { drink: D.names[poured.id!] }));
+    return poured;
+  } });
 }
 async function openRecord(page = 0) {
   const [shop, postcards] = await Promise.all([window.lamplight.shopState(), window.lamplight.receivedPostcards()]);
@@ -1807,6 +1979,8 @@ async function newCommission(dropped: string[] = [], another = false) {
   await prepare(form);
   runMaterials = (form.materials ?? []).map((m) => m.split(/[\\/]/).pop()!);
   await run(form.want, () => window.lamplight.startCommission(form));
+  // Asked for by a neighbour (plan-2.1.md K265), as long as it is still that kind of work.
+  if (start?.neighbour && one.template === start.template) one.neighbour = start.neighbour;
 }
 
 /**
@@ -1826,9 +2000,17 @@ async function revise(id: string, title?: string) {
   await run(ask, () => window.lamplight.reviseCommission({ id, ask }));
 }
 onNotebookRevise((id, title) => void revise(id, title));
+onNeighbourOrder((who) => void newCommission([], true, { neighbour: who, template: NEIGHBOUR_ORDERS[who], want: strings.ui.neighbourOrders.list[who].want }));
+/** What stands outside the shop at home (plan-2.1.md K159). */
+let front: Front = readFront(null);
+/** What of yours lies on the shelf under the lamp (plan-2.1.md K358), and since which day. */
+let onShelf: Desk['swapShelf'] | null = null;
+street.shelfLook = () => ({ mine: !!onShelf?.on, ready: !!onShelf && swapReady(onShelf, localDay(new Date())) });
 /** 1 once the whole street has had breakfast (plan-2.1.md K365), for what people talk about since. */
 let feasted = 0;
   feasted = desk.nearTales.feast ? 1 : 0;
+  onShelf = desk.swapShelf;
+  front = desk.front;
 // A cap's card leads to where the cap is changed.
 onCapGo({ settings: () => void showSettings(window.lamplight, applySettings, 'work'), notebook: () => void showNotebook(window.lamplight) });
 
@@ -1874,7 +2056,20 @@ scene.onCounterClick = () => {
 // Settings that change how the shop looks and sounds. Less motion also follows the system setting.
 const systemCalm = matchMedia('(prefers-reduced-motion: reduce)');
 let current: Settings | null = null;
+/** The names the shop at home has of its own, by the table they stand in (another language has another), before the user gave it one (plan-2.1.md K104). */
+const ownNames = new WeakMap<object, Record<string, string>>();
+const nameHome = (name: string) => {
+  const put = (table: Record<string, string>, keys: string[]) => {
+    const own = ownNames.get(table) ?? { ...table };
+    ownNames.set(table, own);
+    for (const k of keys) table[k] = name || own[k];
+  };
+  put(strings.ui.town.shops, ['cafe', 'study']);
+  put(strings.ui.shelf.shops, ['home']);
+  document.title = name ? `${name} \u00B7 ${strings.app.title}` : strings.app.title;
+};
 function applySettings(s: Settings) {
+  nameHome(s.shopName);
   const before = current;
   current = s;
   setMix({ volume: s.volume, muted: s.muted, period: scene.period });
@@ -1956,7 +2151,7 @@ async function openShop() {
   const goOut = (out: boolean, byUser = true) => {
     if (out === outside) return;
     if (byUser) movedAt = Date.now();
-    outside = out;
+    outside = onStreet = out;
     scene.setOutside(out);
     // The street button keeps focus otherwise, and the arrow keys and Enter would go to it.
     if (out) (document.activeElement as HTMLElement | null)?.blur();
@@ -1969,6 +2164,42 @@ async function openShop() {
     else game.scene.sleep('street');
     document.body.classList.toggle('outside', out);
     setOutsideButton(out);
+  };
+  /**
+   * Just looking (plan-2.1.md K89): out on the street with nothing on the screen but the street, the view going along by
+   * itself. Any key or a click ends it, and does nothing else; so does a question from the staff, which must be seen.
+   */
+  const stroll = () => {
+    if (riding || inTower) return;
+    closePanel();
+    goOut(true);
+    const note = el('div.stroll-note', { role: 'status' }, strings.ui.stroll.note);
+    document.querySelector('#ui')!.append(note);
+    setTimeout(() => note.classList.add('gone'), 6000);
+    document.body.classList.add('strolling');
+    // The scene may only now be starting.
+    setTimeout(() => street.drift(true), 300);
+    const end = (e?: Event) => {
+      e?.preventDefault();
+      e?.stopPropagation();
+      clearInterval(look);
+      window.removeEventListener('pointerdown', end, true);
+      window.removeEventListener('keydown', end, true);
+      street.drift(false);
+      note.remove();
+      document.body.classList.remove('strolling');
+    };
+    const look = setInterval(() => { if (!outside || document.querySelector('.backdrop, #ui > .card, #ui > .dialog, #ui > .serious')) end(); }, 500);
+    setTimeout(() => { window.addEventListener('pointerdown', end, true); window.addEventListener('keydown', end, true); }, 300);
+  };
+  /** The street from the first work to today (plan-2.1.md K217). */
+  const lookBack = async () => {
+    if (riding || inTower) return;
+    const { works } = await api.shopState();
+    closePanel();
+    if (!works.length) return greet(strings.ui.lookback.none);
+    goOut(true);
+    setTimeout(() => showLookback({ works, now: () => shopDays.town, home: homeScene(), show: (c) => street.setTown(c), outside: () => outside }), 500);
   };
   const streetNote = el('div.street-note.paper', { role: 'status', hidden: true });
   layer().append(streetNote);
@@ -2038,6 +2269,26 @@ async function openShop() {
     photographing = false;
   };
   albumDebug.take = takePhotos;
+  /** A picture of whatever is on the canvas now (plan-2.1.md K14): the shop, the garden, the street, the tower or the river. */
+  let shooting = false;
+  const takeOwn = async () => {
+    if (shooting || photographing || movingIn || answerFirst() || commissionFormOpen() || document.querySelector('.backdrop')) return;
+    shooting = true;
+    const png = await new Promise<string>((done) => {
+      game.events.once(Phaser.Core.Events.STEP, () => game.renderer.snapshot((shot) => done((shot as HTMLImageElement).src)));
+    });
+    shooting = false;
+    sfx('click');
+    keepOrPrint(png);
+  };
+  /** A picture taken: into the album, or out as a print. */
+  const keepOrPrint = (png: string) => {
+    const day = localDay(towerClock.now());
+    showPhoto(png, day, {
+      keep: async (words) => (await api.savePhoto({ day, part: 'mine', id: `m${Date.now()}`, words }, png.replace(/^data:image\/png;base64,/, ''))) !== null,
+      save: (print, name) => api.exportPicture(print, name),
+    });
+  };
   showCaption = () => (streetNote.hidden ? null : streetNote.firstChild?.textContent ?? null);
   street.tint = () => scene.tint;
   street.walker = () => scene.streetWalker();
@@ -2045,6 +2296,7 @@ async function openShop() {
   street.calm = () => scene.reducedMotion;
   street.hour = () => hourOf(scene.period, new Date().getHours());
   street.now = () => towerClock.now();
+  street.seed = () => (fedBirds?.day === localDay(towerClock.now()) ? fedBirds.seed : null);
   street.delivery = () => deliveryWalk(giftsHere(), Date.now());
   street.bookRound = roundNow;
   street.setTower(towerAt);
@@ -2089,6 +2341,42 @@ async function openShop() {
   // The river street's things answer a click on the note, the line that fits the day first (plan-2.0.md J15): the count
   // goes round their lines, and starts again once the day has changed, so a festival or the rain is told first.
   const thingTurns = new Map<RiversideId, { day: string; turn: number }>();
+  // A bird (plan-2.1.md K9): one you know is said hello to and counted once a visit; one you do not is a small riddle.
+  street.front = () => front;
+  street.onPaperBoat = (line) => { sfx('click'); showTheirBoat(api, line); };
+  street.onFly = ({ lit, all }) => {
+    sfx('click');
+    say(all ? strings.ui.sights.fliesAll : fill(strings.ui.sights.fliesLit, { n: String(lit) }));
+    void api.changeDesk({ do: 'sight', fly: true });
+  };
+  street.onMoon = () => say(strings.ui.sights.moonSaid[phaseOf(Date.now())]);
+  street.onFigure = (id) => { const F = strings.ui.sights.figures[id]; sfx('click'); say(fill(strings.ui.sights.figureSaid, { name: F.name, note: F.note })); void api.changeDesk({ do: 'sight', stars: id }); };
+  street.onStar = () => { sfx('bell'); showWish(api); };
+  street.onRainbow = () => { say(strings.ui.sights.rainbow); void api.changeDesk({ do: 'sight', rainbow: true }); };
+  street.onFrontBoard = () => void showFrontBoard(api, syncNotes);
+  street.onBird = (v) => {
+    const B = strings.ui.birds;
+    if (!knownBirds.has(v.id)) return showBird(v.id, v.seed, () => {
+      knownBirds.add(v.id);
+      birdsMet.add(v.key);
+      return window.lamplight.seeBird(v.id);
+    });
+    sing(v.id);
+    say(fill(B.again[v.seed % B.again.length], { name: B.birds[v.id].name }));
+    if (!birdsMet.has(v.key)) void window.lamplight.seeBird(v.id);
+    birdsMet.add(v.key);
+  };
+  // Something on the bank picked up (plan-2.1.md K8).
+  street.onFind = ({ id, spot }) => void window.lamplight.pickUp(id, spot).then((got) => {
+    street.bank?.take(spot, scene.reducedMotion);
+    if (!got) return;
+    const day = localDay(towerClock.now());
+    bank.kept = { day, taken: [...takenOn(bank.kept, day), spot] };
+    const letters = strings.ui.finds.letters;
+    const before = bank.finds.find((f) => f.id === id);
+    showFind({ id, first: got === 'first', letter: id === 'bottle' ? letters[(before?.n ?? 0) % letters.length] : null, canReturn: isOwned(id) && !before?.back }, () => window.lamplight.giveFindBack(id));
+    void window.lamplight.shopState().then((s) => { bank.finds = readFound(s.town?.finds); });
+  });
   street.onCinema = (showing) => {
     if (showing) void showCinema(api, tales.cinema.at(-1)!.day, localDay(new Date()));
     else if (tales.cinema.length >= CINEMA_TELLERS.length) say(fill(strings.ui.films.tonight, { name: strings.ui.films.list[onTonight(tales.cinema.at(-1)!.day, localDay(new Date()))].name }));
@@ -2098,6 +2386,7 @@ async function openShop() {
     if (boarding) void showFerry(api, scene.outside().season);
     else if (tales.ferry.length) say(strings.ui.ferry[tales.ferry.length - 1]);
   };
+  street.onSwapShelf = () => void showSwapShelf(api, localDay(new Date()), syncNotes);
   street.onPathLamp = (i) => {
     const left = street.lightLamp(i);
     // Your evening with the matches (plan-2.1.md K250), once all twelve are up and it is dark: one evening, once.
@@ -2117,6 +2406,8 @@ async function openShop() {
     // New Year's night: a round of fireworks from the dock (plan-2.0.md J45). Before the crusts: they only run at night,
     // when no duck comes for a handful anyway.
     if ((id === 'dock' || id === 'river') && street.fireworks?.on) return setOffFireworks();
+    // Of an evening a lantern goes on the water (plan-2.1.md K36), once the ducks are asleep or the crusts are gone.
+    if (id === 'river' && canFloat() && (scene.period === 'night' || !crustsLeft(crusts.bag, crusts.today))) return offerLantern(x, say);
     // With crusts from the bakery today, a click on the water scatters a handful there (plan-2.0.md J35).
     if (id === 'river' && givenToday(crusts.bag, crusts.today)) return scatterCrusts(x, say);
     // On a snowy day the wildflowers by the bench are where a snowman goes up (plan-2.0.md J43).
@@ -2137,6 +2428,8 @@ async function openShop() {
       if (street.festival?.mooncakesOut) say(strings.ui.festivals.moon.again);
       else showMooncakeOffer(() => { street.festival?.layMooncakes(); say(strings.ui.festivals.moon.laid); });
     }
+    // The dock clicked again: stones to skip (plan-2.1.md K75), but not while the old angler has a line out beside it.
+    if (id === 'dock' && turn > 0 && !day.angler) void openStones();
     // At dawn and dusk the old angler will row you up the river (plan-2.0.md J30).
     if (id === 'angler' && day.angler) showRideOffer(startRide, sitAndFish);
     // Once the scaffolding is up, the door is open and you can go in (plan-2.0.md J17).
@@ -2475,13 +2768,50 @@ async function openShop() {
       return state ? strings.ui.hours.map[state] : null;
     });
   };
+    const { works, met } = town;
+    // A neighbour's birthday (plan-2.1.md K125), until something is given.
+    const whose = neighbourBirthday(localDay(now));
     // A picture postcard from someone who took the ferry (plan-2.1.md K301).
     // A neighbour with something to say (plan-2.1.md K359).
     const state = await api.shopState();
     const near = nearWaiting(api, desk, (state.met ?? []).map((m) => m.id), state.works.length);
+    // The weekly paper on the counter (plan-2.1.md K334), until it has been opened.
+    const paper = latestIssue(await api.shopState(), localDay(now));
+    // Something else on the little shelf (plan-2.1.md K350).
+    if (anglerOut(scene.period, out.sky)) waits.push({ kind: 'angler', go: () => walkTo(RIVER.x + DOCK_AT.x + 16) });
+    if (canEnter(towerAt) && lookFor(scene.period, out.sky) === null) waits.push({ kind: 'stars', go: () => walkTo(RIVER.tower.x) });
+      act('gazette', strings.ui.gazette.title, () => void showGazette(api, localDay(new Date()), syncNotes), F.also.gazette),
+      act('lookback', strings.ui.lookback.title, () => void lookBack(), F.also.lookback),
+      act('stroll', strings.ui.stroll.title, stroll, F.also.stroll),
       act('farcards', strings.ui.farCards.title, openFarCards, F.also.farcards),
+      act('crewBook', strings.ui.crewBook.title, () => void showCrewBook(api), F.also.crewBook),
+      act('folk', strings.ui.folk.title, () => void showFolk(api), F.also.folk),
+      act('favour', strings.ui.favours.title, () => void openFavour(), F.also.favour),
+      act('seeds', strings.ui.seeds.title, () => void showSeeds(api, localDay(towerClock.now()), (fed) => { fedBirds = fed; greet(strings.ui.seeds.done); }), F.also.seeds),
+      act('clouds', strings.ui.clouds.title, () => { const { sky } = scene.outside(); void showClouds(api, localDay(new Date()), scene.period === 'night' ? 'dark' : sky === 'rain' || sky === 'storm' || sky === 'snow' || sky === 'fog' ? 'covered' : 'fine'); }, F.also.clouds),
+      act('boats', strings.ui.boats.title, () => void showBoats(api, (colour) => { walkTo(RIVER.x + 260); street.paperBoats?.launch(colour, Date.now()); }), F.also.boats),
+      act('sights', strings.ui.sights.title, () => void showSights(api, () => walkTo(RIVER.x + 640)), F.also.sights),
+      act('front', strings.ui.front.title, () => { walkTo(homeScene()); void showFrontBoard(api, syncNotes); }, F.also.front),
+      act('skate', strings.ui.skate.title, () => void showSkate(api, scene.outside().season === 'winter', syncNotes), F.also.skate),
+      act('stones', strings.ui.stones.title, () => void openStones(), F.also.stones),
+      act('wires', strings.ui.wires.title, () => void HANDIWORK.workshop!(), F.also.wires),
+      act('sorting', strings.ui.sorting.title, () => void HANDIWORK.post!(), F.also.sorting),
+      act('bake', strings.ui.bake.title, () => void HANDIWORK.bakery!(), F.also.bake),
+      act('tank', strings.ui.tank.title, () => void api.shopState().then((s) => showTank(s.town?.fish ?? [])), F.also.tank),
+      act('drawings', strings.ui.drawings.title, () => void showDrawings(api, () => void hangPicture()), F.also.drawings),
+      act('pots', strings.ui.pots.title, () => void openPots(), F.also.pots),
+      act('cat', strings.actors.cat, () => void openCat(), F.also.cat),
+      act('stamps', strings.ui.stamps.title, () => void showStamps(api), F.also.stamps),
+      act('lanterns', strings.ui.lanterns.title, openLanterns, F.also.lanterns),
+      act('letters', strings.ui.letters.title, () => void openLetters(), F.also.letters),
+      act('bar', strings.ui.drinks.title, () => void openBar(), F.also.bar),
+      act('swapshelf', strings.ui.swapShelf.title, () => void showSwapShelf(api, localDay(new Date()), syncNotes), F.also.swapshelf),
+      act('groupphoto', strings.ui.groupPhoto.title, async () => showGroupPhoto(api, (await api.getSettings()).avatar, (png) => { sfx('click'); keepOrPrint(png); }), F.also.groupphoto),
+      act('camera', strings.ui.camera.button, () => void takeOwn(), F.also.camera),
+      act('today', strings.ui.today.button, () => void openToday(), F.also.today),
   window.addEventListener('keydown', (e) => {
     if ((e.key !== 'm' && e.key !== 'M') || riding || inTower) return;
+    const key = e.key.toLowerCase();
     if (e.ctrlKey || e.metaKey || e.altKey || (e.target as HTMLElement).closest?.('input, textarea, select, [contenteditable]')) return;
     e.preventDefault();
     openMap();
@@ -2498,7 +2828,7 @@ async function openShop() {
     e.preventDefault();
     keys[e.key]();
   });
-  mountToolbar(api, applySettings, { order: scene.onCounterClick, projects: () => void showProjects(api), shelf: scene.onWorksClick, street: () => goOut(!outside), map: openMap, calling: (room) => void enterRoom(room, true) });
+  mountToolbar(api, applySettings, { order: scene.onCounterClick, projects: () => void showProjects(api), shelf: scene.onWorksClick, street: () => goOut(!outside), map: openMap, today: () => void openToday(), focus: openFocus, camera: () => void takeOwn(), find: () => void openFinder(), notes: openNotes, calling: (room) => void enterRoom(room, true) });
   syncToolbar(settings);
   if (moving) {
     await shopShown;

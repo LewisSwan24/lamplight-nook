@@ -33,6 +33,7 @@ const flowers = (id: Target, scene: CafeScene): string | undefined => {
   if (id === 'oldmap') return scene.oldMap?.shown ? strings.ui.oldmap.wall : undefined;
   // The guestbook on the home shop's counter (plan-2.0.md J47).
   if (id === 'guestbook') return strings.ui.guestbook.label;
+  if (id === 'wallpicture') return strings.ui.framed.label;
   // A book club reader at the reading table, by name (plan-2.0.md J39).
   const reader = readerOf(id);
   if (reader) return strings.guests[reader];

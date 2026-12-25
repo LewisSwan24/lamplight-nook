@@ -37,9 +37,24 @@ import type { Boat, RacePlan } from './festivals';
 import { preloadTower, TowerView } from './TowerView';
 import { BandstandView, preloadBandstand } from './BandstandView';
 import { BAND, type BandLook } from '../../shared/bandstand';
+import { BankView, preloadFinds } from './BankView';
+import { BirdsView, preloadBirds } from './BirdsView';
+import { FrontBoard } from './FrontBoard';
+import { FrontLights } from './FrontLights';
 import { lampAt, PathLamps } from './PathLamps';
+import { shelfAt, SwapShelfView, type ShelfLook } from './SwapShelfView';
 import { FerryView } from './FerryView';
 import { CinemaView } from './CinemaView';
+import { SkyView } from './SkyView';
+import type { ConstellationId } from '../../shared/constellations';
+import { PaperBoats } from './PaperBoats';
+import { strings } from '../../shared/i18n';
+import { Fireflies } from './Fireflies';
+import { skyOn } from './weather';
+import { readFront, type Front } from '../../shared/front';
+import { homeScene } from '../../shared/scenes';
+import type { Seed, Visit } from '../../shared/birds';
+import type { Lying } from '../../shared/finds';
 import { strollAt, type Stroll } from './strolls';
 import { CAST, showAt, showPlan, type Show, type ShowFrame, type ShowPlan } from './staging';
 import type { Delivery } from './delivery';
@@ -99,6 +114,9 @@ export type ShowCues = { line: (i: number) => void; strike: () => void };
  * end the street along the river with two more (plan-2.0.md J1). Dragging or the arrow keys
  * move along it; a click on a front goes in, or the front says why not. The shop lays its light over it.
  */
+/** The stroll nobody takes (plan-2.1.md K89): how fast, and how long it rests at an end or between steps. */
+const DRIFT = { pxPerS: 14, restMs: 5000, stepMs: 9000 };
+
 export class StreetScene extends Phaser.Scene {
   /** A front was clicked; `open` says whether it can be gone into. */
   onFront: (id: ShopId, open: boolean) => void = () => {};
@@ -166,8 +184,22 @@ export class StreetScene extends Phaser.Scene {
   /** What the band is doing, as main.ts has it: null when it is not on the stage. */
   concert: () => { playing: boolean } | null = () => null;
   private bandAway = '';
+  /** What the river has left on the bank today (plan-2.1.md K8), and what picking one up does. */
+  bank?: BankView;
+  private lying: readonly Lying[] = [];
+  onFind: (at: Lying) => void = () => {};
+  /** The birds about (plan-2.1.md K9), and what clicking one does. */
+  birds?: BirdsView;
+  /** What the user has put outside the shop at home (plan-2.1.md K159). */
+  front: () => Front = () => readFront(null);
+  private frontBoard?: FrontBoard;
+  private frontLights?: FrontLights;
   /** The lamps along the river path (plan-2.1.md K243), and a click on one. */
   private pathLamps?: PathLamps;
+  /** The little shelf under the lamp (plan-2.1.md K358): what lies on it, and a click on it. */
+  private swapShelf?: SwapShelfView;
+  shelfLook: () => ShelfLook = () => ({ mine: false, ready: false });
+  onSwapShelf: () => void = () => {};
   /** The picture show on the bank (plan-2.1.md K376), and a click on it; `showing`: a film is on just now. */
   private cinema?: CinemaView;
   private cinemaTold = 0;
@@ -178,6 +210,22 @@ export class StreetScene extends Phaser.Scene {
   onFerry: (boarding: boolean) => void = () => {};
   private lampsUp = 0;
   onPathLamp: (i: number) => void = () => {};
+  /** Falling stars and rainbows over the river (plan-2.1.md K161). */
+  private skyView?: SkyView;
+  onStar: () => void = () => {};
+  onMoon: () => void = () => {};
+  onFigure: (id: ConstellationId) => void = () => {};
+  /** Paper boats (plan-2.1.md K163). */
+  paperBoats?: PaperBoats;
+  onPaperBoat: (line: number) => void = () => {};
+  private fireflies?: Fireflies;
+  /** One was touched (plan-2.1.md K162): how many are alight, and whether it is all of them. */
+  onFly: (at: { lit: number; all: boolean }) => void = () => {};
+  onRainbow: () => void = () => {};
+  onFrontBoard: () => void = () => {};
+  /** What was put out for them today (plan-2.1.md K126). */
+  seed: () => Seed | null = () => null;
+  onBird: (v: Visit) => void = () => {};
   /** A neighbour on the way to the other street (plan-2.0.md J9), as last drawn; null when nobody is. */
   strolling: Stroll | null = null;
   /** The tower's scene playing (plan-2.0.md J22): its plan, when it began, its people, what it has said so far. */
@@ -231,6 +279,8 @@ export class StreetScene extends Phaser.Scene {
     if (!this.textures.exists('book-cart')) this.load.spritesheet('book-cart', bookCartUrl, { frameWidth: 22, frameHeight: 14 });
     if (!this.textures.exists('tower')) preloadTower(this.load);
     if (!this.textures.exists('bandstand')) preloadBandstand(this.load);
+    if (!this.textures.exists('finds')) preloadFinds(this.load);
+    if (!this.textures.exists('birds')) preloadBirds(this.load);
     if (!this.textures.exists('bouquet')) preloadBouquet(this.load);
     PASSER_SHEETS.forEach((url, i) => {
       if (!this.textures.exists(passerKey(i + 1))) this.load.spritesheet(passerKey(i + 1), url, { frameWidth: STAFF_FRAME.width, frameHeight: STAFF_FRAME.height });
@@ -270,12 +320,21 @@ export class StreetScene extends Phaser.Scene {
     this.stand = new BandstandView(this, { stand: DEPTH.fronts - 0.1, glow: RIVER_DEPTH.glow });
     this.stand.set(this.bandLook, periodAt(this.hour()));
     this.bandAway = '';
+    this.bank = new BankView(this, DEPTH.up + 0.02);
+    this.bank.set(this.lying);
+    this.birds = new BirdsView(this, { ground: DEPTH.up + 0.03, roof: DEPTH.fronts + 0.5 });
+    this.frontBoard = new FrontBoard(this, DEPTH.up + 0.04);
     this.pathLamps = new PathLamps(this, { posts: DEPTH.people + 5, glow: RIVER_DEPTH.glow });
     this.pathLamps.set(this.lampsUp);
+    this.swapShelf = new SwapShelfView(this, DEPTH.up + 0.04);
     this.ferry = new FerryView(this, { ashore: DEPTH.people + 6, afloat: RIVER_DEPTH.water + 0.22, glow: RIVER_DEPTH.glow });
     this.ferry.set(this.ferryTold);
     this.cinema = new CinemaView(this, { ground: DEPTH.up + 0.05, glow: RIVER_DEPTH.glow });
     this.cinema.set(this.cinemaTold);
+    this.frontLights = new FrontLights(this, { wire: DEPTH.grown + 0.1, glow: RIVER_DEPTH.glow });
+    this.skyView = new SkyView(this, { behind: DEPTH.street + 0.1, glow: RIVER_DEPTH.glow });
+    this.fireflies = new Fireflies(this, RIVER_DEPTH.glow);
+    this.paperBoats = new PaperBoats(this, RIVER_DEPTH.water + 0.1, strings.ui.boats.lines.length);
     this.growth = new TownGrowth(this);
     for (const image of this.growth.images) image.setDepth(DEPTH.grown);
     if (this.counts) this.growth.show(this.counts);
@@ -334,7 +393,47 @@ export class StreetScene extends Phaser.Scene {
       this.onBoard(board);
       return true;
     }
-    const thing = riversideAt(x, y, !!this.river?.anglerHere);
+    if (this.frontBoard?.hit(x, y)) {
+      this.onFrontBoard();
+      return true;
+    }
+    const boat = this.paperBoats?.take(x, y);
+    if (boat != null) {
+      this.onPaperBoat(boat);
+      return true;
+    }
+    const fly = this.fireflies?.touch(x, y, this.time.now);
+    if (fly) {
+      this.onFly(fly);
+      return true;
+    }
+    if (this.skyView?.hitMoon(x, y)) {
+      this.onMoon();
+      return true;
+    }
+    if (this.skyView?.hitStar(x, y)) {
+      this.onStar();
+      return true;
+    }
+    const figure = this.skyView?.hitFigure(x, y);
+    if (figure) {
+      this.onFigure(figure);
+      return true;
+    }
+    if (this.skyView?.hitBow(x, y)) {
+      this.onRainbow();
+      return true;
+    }
+    const bird = this.birds?.at(x, y);
+    if (bird) {
+      this.onBird(bird);
+      return true;
+    }
+    const find = this.bank?.at(x, y);
+    if (find) {
+      this.onFind(find);
+      return true;
+    }
     if (this.cinema?.under(x, y)) {
       this.onCinema(this.cinema.showing);
       return true;
@@ -346,6 +445,10 @@ export class StreetScene extends Phaser.Scene {
     const lamp = lampAt(x, y, this.lampsUp);
     if (lamp >= 0) {
       this.onPathLamp(lamp);
+      return true;
+    }
+    if (shelfAt(x, y)) {
+      this.onSwapShelf();
       return true;
     }
     const thing = riversideAt(x, y, !!this.river?.anglerHere, this.bandLook !== 'none');
@@ -410,6 +513,12 @@ export class StreetScene extends Phaser.Scene {
   setTower(stage: TowerStage) {
     this.towerStage = stage;
     this.tower?.set(stage, periodAt(this.hour()));
+  }
+
+  /** Lay today's finds along the bank (plan-2.1.md K8). */
+  setBank(list: readonly Lying[]) {
+    this.lying = list;
+    this.bank?.set(list);
   }
 
   /** Your evening with the matches (plan-2.1.md K250). */
@@ -559,12 +668,25 @@ export class StreetScene extends Phaser.Scene {
     this.turnSigns();
     this.setMarket();
     this.snowman?.set(this.outside().sky, localDay(this.now()), this.calm());
+    this.birds?.update(this.now().getTime(), { season: this.outside().season, period: periodAt(this.hour()), sky: this.outside().sky, seed: this.seed() }, this.calm());
+    this.frontBoard?.update(this.front(), homeScene());
+    this.swapShelf?.update(this.time.now, this.shelfLook(), localDay(this.now()), this.calm());
     this.pathLamps?.update(this.time.now, periodAt(this.hour()), this.calm());
     this.cinema?.update(this.time.now, this.outside(), periodAt(this.hour()), this.calm());
     this.ferry?.update(this.time.now, this.outside(), periodAt(this.hour()), this.calm());
+    this.frontLights?.update(this.time.now, this.front().lights, homeScene(), periodAt(this.hour()), this.calm());
+    if (this.drifting && !this.festival?.racing) this.driftOn(delta);
     // The river street left behind rests (plan-2.0.md J10, road-to-1.4.md D8): nothing on the water moves out of sight.
     if (riverInView(this.cameras.main.scrollX)) {
       this.playBand();
+      const today = this.now();
+      const [sky, period] = [this.outside().sky, periodAt(this.hour())];
+      // On a clear morning after a day of rain.
+      const bow = sky === 'clear' && period === 'day' && this.hour() < 12 && ['rain', 'storm'].includes(skyOn(new Date(today.getTime() - 86_400_000)));
+      this.fireflies?.update(this.time.now, { season: this.outside().season, period, sky }, this.calm());
+      if (!this.festival?.racing) this.paperBoats?.update(Date.now(), sky, this.calm());
+      this.skyView?.update(Date.now(), { sky, period, bow, moon: this.outside().holiday !== 'mid_autumn', season: this.outside().season }, this.calm());
+      this.bank?.update(this.time.now, this.calm());
       this.festival?.update(this.time.now);
       this.fireworks?.update(Date.now());
       this.kite?.update(this.time.now);
@@ -808,6 +930,24 @@ export class StreetScene extends Phaser.Scene {
     const out = this.walker();
     if (out) this.cameras.main.scrollX = cameraFor(out.x);
     else this.lookAt(at);
+  }
+
+  /** The view going along both streets by itself, to the end and back (plan-2.1.md K89); half a view at a time when motion is not wanted. */
+  private drifting: { x: number; by: 1 | -1; wait: number } | null = null;
+  drift(on: boolean) {
+    this.travel?.stop();
+    this.going = null;
+    this.drifting = on ? { x: this.cameras.main.scrollX, by: 1, wait: 0 } : null;
+  }
+  private driftOn(delta: number) {
+    const s = this.drifting!;
+    // A breath at each end before it turns; not over a boat race or a show, which move the view themselves.
+    s.wait -= delta;
+    if (s.wait > 0) return;
+    const most = TOWN.width - CANVAS.width;
+    if (this.calm()) { s.x += (s.by * CANVAS.width) / 2; s.wait = DRIFT.stepMs; } else s.x += (s.by * DRIFT.pxPerS * delta) / 1000;
+    if (s.x >= most || s.x <= 0) { s.x = Math.min(Math.max(s.x, 0), most); s.by = s.by === 1 ? -1 : 1; s.wait = DRIFT.restMs; }
+    this.scrollTo(s.x);
   }
 
   /** Move along the street, left or right, as an arrow key does. */

@@ -474,7 +474,7 @@ const PREVIEW_SCREEN = { width: 560, height: 420 };
  * The result card's thumbnail (road-to-1.3.md C1), or nothing when its main file has no picture (thumbSource). A page
  * opens in the same walled-off window as a PDF does, a made Office file through its preview page.
  */
-async function cardThumb(main: string, workDir: string, run: string): Promise<string | undefined> {
+async function cardThumb(main: string, workDir: string, run: string, wide?: number): Promise<string | undefined> {
   const src = thumbSource(main, workDir, previewsDir(), run);
   if (!src) return undefined;
   if ('image' in src) return imageThumb(src.image);
@@ -1368,6 +1368,22 @@ ipcMain.handle(IPC.tellLamps, () => memory.tellLamps(now()));
 ipcMain.handle(IPC.tellFerry, () => memory.tellFerry(now()));
 ipcMain.handle(IPC.tellCinema, () => memory.tellCinema(now()));
 ipcMain.handle(IPC.litLamps, () => memory.litLamps(now()));
+ipcMain.handle(IPC.pickUp, (_e, id: unknown, spot: unknown) => memory.pickUp(String(id), Number(spot), now()));
+ipcMain.handle(IPC.giveFindBack, (_e, id: unknown) => memory.giveFindBack(String(id), now()));
+ipcMain.handle(IPC.favour, (_e, what: unknown, id: unknown) => memory.favour(what, id, now()));
+ipcMain.handle(IPC.throwStone, (_e, skips: unknown) => memory.throwStone(skips));
+ipcMain.handle(IPC.giveBirthday, (_e, who: unknown, gave: unknown) => memory.giveBirthday(String(who), gave, localDay(now())));
+ipcMain.handle(IPC.feedBirds, (_e, seed: unknown) => memory.feedBirds(seed, localDay(now())));
+ipcMain.handle(IPC.askNeighbour, (_e, who: unknown) => memory.askNeighbour(String(who), localDay(now())));
+ipcMain.handle(IPC.handiwork, (_e, what: unknown, value: unknown) => memory.handiwork(what, value, now()));
+ipcMain.handle(IPC.tendPot, (_e, what: unknown, at: unknown, plant: unknown) => memory.tendPot(what, at, plant, now()));
+ipcMain.handle(IPC.patCat, () => memory.patCat(now()));
+ipcMain.handle(IPC.feedCat, (_e, food: unknown) => memory.feedCat(food, now()));
+ipcMain.handle(IPC.floatLantern, (_e, kind: unknown, wish: unknown) => memory.floatLantern(kind, wish, now()));
+ipcMain.handle(IPC.answerLantern, (_e, day: unknown, answer: unknown) => memory.answerLantern(String(day), answer, now()));
+ipcMain.handle(IPC.answerLetter, (_e, reply: unknown) => memory.answerLetter(Number(reply), now()));
+ipcMain.handle(IPC.pourDrink, (_e, mix: unknown, who: unknown) => memory.pourDrink(mix, String(who), now()));
+ipcMain.handle(IPC.seeBird, (_e, id: unknown) => memory.seeBird(String(id), now()));
 ipcMain.handle(IPC.hearConcert, (_e, tune: unknown): boolean => typeof tune === 'string' && memory.hearConcert(tune, now()));
 ipcMain.handle(IPC.sellFlower, (_e, slot: number, who: GuestId) => memory.sellFlower(slot, who, now()));
 ipcMain.handle(IPC.borrowBook, (_e, book: string) => memory.borrowBook(book, now()));
@@ -1383,6 +1399,14 @@ ipcMain.handle(IPC.takeCrusts, () => memory.takeCrusts(now()));
 ipcMain.handle(IPC.scatterCrust, () => memory.scatterCrust(now()));
 ipcMain.handle(IPC.buyAtMarket, (_e, stall: string, holiday: string, day: string) => memory.buyAtMarket(String(stall), String(holiday), String(day)));
 ipcMain.handle(IPC.savePhoto, (_e, photo: Photo, png: string) => memory.savePhoto(photo, String(png)));
+ipcMain.handle(IPC.dropPhoto, (_e, id: unknown): boolean => memory.dropPhoto(String(id)));
+// A picture the user took, as a print to keep outside the shop (plan-2.1.md K14).
+ipcMain.handle(IPC.exportPicture, async (_e, png: unknown, name: unknown): Promise<boolean> => {
+  if (!to) return false;
+  writeFileSync(to, Buffer.from(data, 'base64'));
+  saved(to);
+  return true;
+});
 ipcMain.handle(IPC.readPhoto, (_e, file: string) => memory.readPhoto(String(file)));
 ipcMain.handle(IPC.yearReview, () => memory.yearReview());
 ipcMain.handle(IPC.signGuestbook, (_e, who: string) => memory.signGuestbook(String(who), now()));
@@ -1645,6 +1669,28 @@ ipcMain.handle(IPC.shareWork, async (_e, id: string, as: ShareFormat, cloud?: st
   writeFileSync(to, out.data);
   return saved(to);
 });
+/**
+ * A work, or a picture the user took, framed for the home shop's wall (plan-2.1.md K15): a copy as a picture, so it stays
+ * up when the work moves.
+ */
+ipcMain.handle(IPC.frameWork, async (_e, id: unknown): Promise<'hung' | 'full' | 'gone' | 'blank'> => {
+  const memo = typeof id === 'string' ? memory.find(id) : undefined;
+  const main = memo?.folder && memo.main ? join(memo.folder, memo.main) : null;
+  if (!memo?.folder || !main || !existsSync(main) || !insideForReal(memo.folder, main)) return 'gone';
+  if (!png) return 'blank';
+  return memory.framePicture(memo.title, Buffer.from(png.slice(png.indexOf(',') + 1), 'base64'), memo.id, now()) ? 'hung' : 'full';
+});
+ipcMain.handle(IPC.framePhoto, (_e, file: unknown, title: unknown): 'hung' | 'full' | 'gone' => {
+  const png = memory.readPhoto(String(file));
+  if (!png) return 'gone';
+  return memory.framePicture(String(title), Buffer.from(png.slice(png.indexOf(',') + 1), 'base64'), undefined, now()) ? 'hung' : 'full';
+});
+/** A small picture of the user's own (plan-2.1.md K115). */
+ipcMain.handle(IPC.frameDrawing, (_e, png: unknown, title: unknown): 'hung' | 'full' => {
+  const data = /^data:image\/png;base64,([A-Za-z0-9+/=]+)$/.exec(String(png))?.[1];
+  return data && memory.framePicture(String(title).slice(0, 60), Buffer.from(data, 'base64'), undefined, now()) ? 'hung' : 'full';
+});
+ipcMain.handle(IPC.framedPicture, (_e, id: unknown) => memory.framedPicture(String(id)));
 /** Where the user wants the file (the desktop is offered first, as for the diagnostics); null if they cancel. */
 async function saveAs(name: string, kind: string, ext: string): Promise<string | null> {
   const r = await dialog.showSaveDialog(win!, { defaultPath: join(app.getPath('desktop'), name), filters: [{ name: kind, extensions: [ext] }] });

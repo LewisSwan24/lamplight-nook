@@ -417,6 +417,8 @@ grow:
   - { id: tower_chime_03, speaker: adeng, when: tower_chime, bubbles: ["钟楼又敲了。", "一天一天，它走得挺准。"] }
   - { id: tower_chime_04, speaker: qingdai, when: tower_chime, bubbles: ["钟声传过来了。", "我把这一笔画完再歇。"] }
   - { id: tower_chime_05, speaker: xiaoju, when: tower_chime, bubbles: ["整点了，钟楼在响。", "修好以后，每天都听得见。"] }
+  - { id: letter_first_01, speaker: adeng, when: letter_first, bubbles: ["有封海边寄来的信，夹在日历里了。"] }
+  - { id: letter_next_01, speaker: adeng, when: letter_next, bubbles: ["柳老师又来信了，夹在日历里。"] }
   # The little stage by the river (plan-2.1.md K6): a word as each step of the building shows, and on a concert evening.
   - { id: band_posts, speaker: xiaoju, when: band_posts, bubbles: ["河边打了四根桩！", "说是要搭个戏台。"] }
   - { id: band_deck, speaker: laoshi, when: band_deck, bubbles: ["河边的台子铺好了。", "踩上去不响。"] }
