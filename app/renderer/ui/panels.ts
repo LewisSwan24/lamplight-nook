@@ -1,4 +1,5 @@
 import { isKind, type KindRules } from '../../shared/kindrules';
+import { tellInto } from './intotool';
 import { changedBlock } from './fixedlines';
 import { slipHelper } from './helper';
 import { fill, locale, sentences, strings } from '../../shared/i18n';
@@ -71,6 +72,7 @@ export function replaceOpen(node: HTMLElement) {
   open?.remove();
   open = node;
   layer().append(node);
+  tellInto(node);
   sfx('open');
   if (!node.contains(document.activeElement)) FOCUS_FIRST.map((s) => node.querySelector<HTMLElement>(s)).find(Boolean)?.focus();
 }

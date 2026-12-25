@@ -24,7 +24,7 @@ const noHooks = () => (hooks ??= mkdtempSync(join(tmpdir(), 'nook-no-hooks-')));
  * Every git call: no hooks run (a checkout or commit here must not run anyone's scripts), nor a file system monitor,
  * long paths work on Windows, and nothing is signed or asks for a password.
  */
-const quiet = () => ['-c', `core.hooksPath=${noHooks()}`, '-c', 'core.fsmonitor=false', '-c', 'core.longpaths=true', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false'];
+const quiet = () => ['-c', `core.hooksPath=${noHooks()}`, '-c', 'core.fsmonitor=false', '-c', 'core.longpaths=true', '-c', 'core.quotePath=false', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false'];
 
 function git(cwd: string, ...args: string[]): string {
   return execFileSync('git', [...quiet(), ...args], {

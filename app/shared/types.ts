@@ -33,6 +33,7 @@ import type { ModelTier } from './models';
 import type { WriteIn } from './writein';
 import type { DateIn } from './datesin';
 import type { LookId } from './looks';
+import type { LooseFolder, SameFound, SortBy } from './folders';
 import type { PrivateKind } from './private';
 import type { Provider } from './providers';
 
@@ -188,9 +189,11 @@ export type WorkLook = { colours: { colour: string; times: number }[]; /** In pe
 export type KeptAnswer = { key: string; day: string; old: boolean; value: unknown };
 /** `left`: how many more may begin today; `gone`: the folder is not there. */
 export type InboxState = { dir: string; slip: string; on: boolean; most: number; left: number; gone: boolean; /** The folder just picked is where the works land. */ clash?: true; done: { name: string; day: string }[] };
+export type MovedLast = { day: string; n: number; /** The name of the folder they were in. */ folder: string };
 export type LinkSeen = { url: string; how: 'ok' | 'gone' | 'unsure' | 'unreached'; status?: number };
 /** `n`: how many places on the page look the same way. */
 export type HardToRead = { why: 'faint' | 'small'; text: string; n: number; ratio: number; size: number };
+import type { NamedFile } from './newnames';
 /** What a work can be saved as, to go on with by hand (plan-2.1.md K310). */
 export type OfficeKind = 'docx' | 'pptx';
 /** A cell as it is typed; `v` what a formula comes to (plan-2.1.md K323). */
@@ -611,6 +614,14 @@ export interface LamplightApi {
   picturesInto(): Promise<boolean>;
   pictureInto(data: string, name: string): Promise<boolean>;
   picturesDone(): Promise<void>;
+  /** The tables in a file that is picked (plan-2.1.md K299); null when none was. */
+  tablesFrom(): Promise<{ name: string; tables: WorkTable[] } | null>;
+  /** Files to be given new names (plan-2.1.md K300), the new names in the same order, and the old ones back. */
+  pickToRename(): Promise<NamedFile[] | null>;
+  renameFiles(names: string[]): Promise<'done' | 'taken' | 'trouble'>;
+  renameBack(): Promise<'done' | 'taken' | 'trouble'>;
+  /** What was last renamed and what was last sorted, if it can still be put back (plan-2.1.md K451). */
+  movedLast(): Promise<{ rename: MovedLast | null; sort: MovedLast | null }>;
   /** How much lighter a work could be with its pictures made smaller (plan-2.1.md K302), in bytes; and that done. */
   slimLook(id: string): Promise<{ n: number; was: number; now: number } | null>;
   slimWork(id: string): Promise<HandChange>;
@@ -635,6 +646,13 @@ export interface LamplightApi {
   saveSound(sound: Uint8Array, name: string): Promise<boolean>;
   /** The screen the shop is on, as it looks without the shop's window (plan-2.1.md K340); null if it cannot be taken. */
   shotOfScreen(): Promise<string | null>;
+  /** A folder picked and looked through for files it has twice (plan-2.1.md K341), and those picked out put in the recycle bin: which went. */
+  lookForSame(): Promise<SameFound | null>;
+  dropSame(paths: string[]): Promise<string[]>;
+  /** A folder whose loose files are to be sorted (plan-2.1.md K342), sorted, and put back; `broad` for one that is not a person's to sort. */
+  folderToSort(): Promise<LooseFolder | 'broad' | null>;
+  sortFolder(by: SortBy): Promise<{ went: number; stayed: number }>;
+  sortFolderBack(): Promise<{ went: number; stayed: number }>;
   /** A waiting round put at the front of the line (plan-2.1.md K195). */
   firstInLine(run: string): Promise<boolean>;
   /** How a scheduled round ended (B6): the page shows its card as for a round the user started. */
@@ -1078,6 +1096,11 @@ export const IPC = {
   removeSchedule: 'schedule:remove',
   changeSchedule: 'schedule:change',
   firstInLine: 'commission:first',
+  folderToSort: 'folders:to-sort',
+  sortFolder: 'folders:sort',
+  sortFolderBack: 'folders:sort-back',
+  lookForSame: 'folders:same',
+  dropSame: 'folders:drop-same',
   shotOfScreen: 'screen:shot',
   saveSound: 'app:save-sound',
   pageMaterial: 'commission:page-material',
@@ -1093,6 +1116,11 @@ export const IPC = {
   sayPictures: 'works:say-pictures',
   slimLook: 'works:slim-look',
   slimWork: 'works:slim',
+  pickToRename: 'files:to-rename',
+  renameFiles: 'files:rename',
+  renameBack: 'files:rename-back',
+  movedLast: 'files:moved-last',
+  tablesFrom: 'app:tables-from',
   picturesInto: 'pictures:into',
   pictureInto: 'pictures:one',
   picturesDone: 'pictures:done',

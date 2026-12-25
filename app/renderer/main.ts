@@ -94,6 +94,10 @@ import { showSkate } from './ui/skate';
 import { showOwnFilm } from './ui/ownfilm';
 import { showCinema } from './ui/cinema';
 import { onTonight } from '../shared/films';
+import { showChartOf } from './ui/chartof';
+import { showLinesDrawn } from './ui/linesdrawn';
+import { intoTool, watchPaste } from './ui/intotool';
+import { wordsIn } from '../shared/decoded';
 import { showSeal } from './ui/seal';
 import { showCutOut } from './ui/cutout';
 import { nearWaiting } from './ui/neartales';
@@ -106,8 +110,11 @@ import { showPhotoSheet } from './ui/photosheet';
 import { showWallCalendar } from './ui/wallcalendar';
 import { showPoster } from './ui/poster';
 import { showIdPhoto } from './ui/idphoto';
+import { showSortFolder } from './ui/sortfolder';
+import { showSameFiles } from './ui/samefiles';
 import { showScreenshot } from './ui/screenshot';
 import { latestIssue, showGazette } from './ui/gazette';
+import { showTableFix } from './ui/tablefix';
 import { showCutPic } from './ui/cutpic';
 import { showDrawOn } from './ui/drawon';
 import { showTuneMaker } from './ui/tunemaker';
@@ -116,6 +123,7 @@ import { asTune, type MyTune } from '../shared/mytunes';
 import { showCopyOut } from './ui/copyout';
 import { showFarCards } from './ui/farcards';
 import { cardHere } from '../shared/farcards';
+import { showRenameFiles } from './ui/renamefiles';
 import { showPacks } from './ui/packs';
 import { showFlatten } from './ui/flatten';
 import { onNeighbourOrder } from './ui/folk';
@@ -182,6 +190,8 @@ import { replaceOpen } from './ui/panels';
 import { showLightUp } from './ui/lightup';
 import { refreshQueue, showQueue } from './ui/queue';
 import { showScores } from './ui/scores';
+import { showTwoTexts } from './ui/twotexts';
+import { showTidy } from './ui/tidy';
 import { showJoinPics } from './ui/joinpics';
 import { showCrewBook } from './ui/crewbook';
 import { showBoats, showTheirBoat } from './ui/boats';
@@ -193,12 +203,14 @@ import { showPalette } from './ui/palette';
 import { showPicture } from './ui/picture';
 import { showClouds } from './ui/clouds';
 import { showRiddles } from './ui/riddles';
+import { showQr } from './ui/qr';
 import { showGreeting } from './ui/greeting';
 import { showNono } from './ui/nono';
 import { showSeeds } from './ui/seeds';
 import { showBirthday } from './ui/birthday';
 import { neighbourBirthday, readBirthdays } from '../shared/birthdays';
 import { showDrawings } from './ui/drawings';
+import { showConvert } from './ui/convert';
 import { showSudoku } from './ui/sudoku';
 import { showPeek } from './ui/peek';
 import { showTank } from './ui/tank';
@@ -2292,14 +2304,17 @@ document.addEventListener('dragover', (e) => {
   e.preventDefault();
   if (e.dataTransfer?.types.includes('Files')) document.body.classList.add('drop-ready');
 });
+watchPaste();
 document.addEventListener('dragleave', (e) => { if (!e.relatedTarget) document.body.classList.remove('drop-ready'); });
 document.addEventListener('drop', (e) => {
   e.preventDefault();
   document.body.classList.remove('drop-ready');
-  const paths = window.lamplight.pathsOf(Array.from(e.dataTransfer?.files ?? []));
-  if (!paths.length || document.querySelector('.backdrop')) return;
+  const files = Array.from(e.dataTransfer?.files ?? []);
+  const paths = window.lamplight.pathsOf(files);
+  if (!files.length || document.querySelector('.backdrop')) return;
   const form = commissionFormOpen();
-  if (form) return void form.add(paths);
+  if (form) return void (paths.length && form.add(paths));
+  if (intoTool(files) || !paths.length) return;
   scene.setHint('counter', false);
   void newCommission(paths);
 });
@@ -3059,12 +3074,19 @@ async function openShop() {
       act('lookback', strings.ui.lookback.title, () => void lookBack(), F.also.lookback),
       act('stroll', strings.ui.stroll.title, stroll, F.also.stroll),
       act('knows', strings.ui.knows.title, () => void showKnows(api), F.also.knows),
+      act('convert', strings.ui.convert.title, () => showConvert(api, localDay(new Date())), F.also.convert),
       act('palette', strings.ui.palette.title, () => showPalette(api), F.also.palette),
       act('joinPics', strings.ui.joinPics.title, () => showJoinPics(api), F.also.joinPics),
+      act('sortfolder', strings.ui.sortFolder.title, () => showSortFolder(api), F.also.sortfolder),
+      act('samefiles', strings.ui.sameFiles.title, () => showSameFiles(api), F.also.samefiles),
+      act('renamefiles', strings.ui.renameFiles.title, () => showRenameFiles(api), F.also.renamefiles),
       act('copyout', strings.ui.copyOut.title, () => copyOut(), F.also.copyout),
       act('cutout', strings.ui.cutOut.title, () => showCutOut(api, handPicture), F.also.cutout),
       act('seal', strings.ui.seal.title, () => showSeal(api), F.also.seal),
       act('flatten', strings.ui.flatten.title, () => showFlatten(api, handPicture, (png) => copyOut(png)), F.also.flatten),
+      act('linesdrawn', strings.ui.linesDrawn.title, () => showLinesDrawn(api, handPicture), F.also.linesdrawn),
+      act('chartof', strings.ui.chartOf.title, () => showChartOf(api), F.also.chartof),
+      act('tablefix', strings.ui.tableFix.title, () => showTableFix(api, (csv) => void api.pasteMaterial(csv, []).then((r) => { if (r.items.length) void newCommission(r.items.map((m) => m.path), true); })), F.also.tablefix),
       act('cutpic', strings.ui.cutPic.title, () => showCutPic(api), F.also.cutpic),
       act('screenshot', strings.ui.screenshot.title, () => void showScreenshot(api, { hand: handPicture, draw: (png) => showDrawOn(api, handPicture, png), copy: (png) => copyOut(png) }), F.also.screenshot),
       act('idphoto', strings.ui.idPhoto.title, () => showIdPhoto(api), F.also.idphoto),
@@ -3075,6 +3097,7 @@ async function openShop() {
       act('poster', strings.ui.poster.title, () => showPoster(api), F.also.poster),
       act('wallcalendar', strings.ui.wallCalendar.title, () => void showWallCalendar(api, localDay(new Date())), F.also.wallcalendar),
       act('drawon', strings.ui.drawOn.title, () => showDrawOn(api, handPicture), F.also.drawon),
+      act('qr', strings.ui.qr.title, () => showQr(api), F.also.qr),
       act('greeting', strings.ui.greeting.title, () => showGreeting(api), F.also.greeting),
       act('farcards', strings.ui.farCards.title, openFarCards, F.also.farcards),
       act('records', strings.ui.records.title, () => void showRecords(api, syncNotes), F.also.records),

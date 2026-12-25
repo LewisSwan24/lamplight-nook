@@ -333,6 +333,9 @@ body.debug #debug { display: block; }
 .favour-card { text-align: center; }
 .held-tags { display: inline-flex; gap: 6px; align-items: center; }
 .held-tag { width: 9em; }
+.tidy-card { --card-w: 640px; }
+.tidy-card textarea { width: 100%; margin-bottom: 8px; }
+.two-texts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 /* Names split into groups (plan-2.1.md K172). */
 .teams-card { --card-w: 560px; }
 .teams-card textarea { width: 100%; margin-bottom: 8px; }
@@ -538,6 +541,17 @@ ul.queue-list { list-style: none; padding: 0; }
 .flatten-stage polygon { fill: rgba(47, 111, 154, 0.12); stroke: #2f6f9a; stroke-width: 2; vector-effect: non-scaling-stroke; }
 .flatten-dot { position: absolute; width: 26px; height: 26px; margin: -13px 0 0 -13px; padding: 0; border: 3px solid #fff; border-radius: 50%; background: #2f6f9a; box-shadow: 0 0 0 1px #22303a; cursor: grab; touch-action: none; }
 .flatten-out canvas { display: block; max-width: 100%; border: 1px solid rgba(59, 42, 30, 0.25); }
+/* Two tables held against each other (plan-2.1.md K299). */
+.two-tables { --card-w: 720px; }
+.two-tables-side { margin: 6px 0; }
+.two-tables li { overflow-wrap: anywhere; }
+.two-tables del { color: #8f2f22; }
+.two-tables ins { color: #2c5e3a; text-decoration: none; font-weight: 600; }
+/* Files given new names (plan-2.1.md K300). */
+.rename-card { --card-w: 680px; }
+.rename-list { margin: 8px 0; padding: 0; list-style: none; }
+.rename-list li { padding: 2px 0; overflow-wrap: anywhere; }
+.rename-list .clash b { color: #8f2f22; }
 /* Postcards from away (plan-2.1.md K301). */
 .far-cards { --card-w: 720px; }
 .far-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; margin: 8px 0; padding: 0; list-style: none; }
@@ -596,6 +610,9 @@ ul.queue-list { list-style: none; padding: 0; }
 .cut-look { display: grid; gap: 6px; align-items: start; justify-items: center; }
 .cut-look[hidden] { display: none; }
 .cut-look canvas { max-width: 100%; border: 1px solid rgba(59, 42, 30, 0.35); }
+/* A table put in order (plan-2.1.md K331). */
+.table-fix-card { --card-w: 820px; }
+.table-fix-card th [aria-pressed='true'] { font-weight: 700; }
 /* The street's weekly paper (plan-2.1.md K334). */
 .gazette-card { --card-w: 760px; }
 .gazette-page { display: block; width: 100%; height: 60vh; border: 1px solid rgba(59, 42, 30, 0.4); background: #f6efdd; }
@@ -604,6 +621,10 @@ ul.queue-list { list-style: none; padding: 0; }
 .shot-stage { position: relative; cursor: crosshair; touch-action: none; user-select: none; overflow: hidden; line-height: 0; }
 .shot-stage img { width: 100%; height: auto; pointer-events: none; }
 .shot-frame { position: absolute; border: 2px solid #d5281b; box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.45); pointer-events: none; }
+/* Files there more than once (plan-2.1.md K341). */
+.same-card { --card-w: 680px; }
+.same-lot { margin: 0 0 10px; padding: 4px 10px 8px; border: 1px solid rgba(59, 42, 30, 0.35); min-width: 0; }
+.same-lot label { overflow-wrap: anywhere; }
 /* Photos for papers (plan-2.1.md K343). */
 .id-look { display: block; max-width: 100%; max-height: 46vh; margin: 8px auto; border: 1px solid rgba(59, 42, 30, 0.5); cursor: grab; touch-action: none; }
 .id-kb input { width: 6em; }
@@ -652,6 +673,14 @@ ul.queue-list { list-style: none; padding: 0; }
 /* A seal (plan-2.1.md K361). */
 .seal-look { display: block; width: 200px; height: 200px; margin: 8px auto; }
 .seal-look.empty { opacity: 0.35; }
+/* That a file can be dropped or pasted here (plan-2.1.md K367). */
+.into-tool { margin-left: 8px; }
+/* A few lines drawn (plan-2.1.md K368). */
+.lines-card { --card-w: 900px; }
+.lines-card textarea { width: 100%; }
+.lines-look { overflow: auto; max-height: 52vh; border: 1px solid rgba(59, 42, 30, 0.35); background: #fdf8ec; }
+.lines-look.empty { opacity: 0.5; }
+.lines-look svg { display: block; max-width: 100%; height: auto; }
 /* The picture show on the bank (plan-2.1.md K377). */
 .film-card { --card-w: 620px; }
 .film-screen { position: relative; width: 576px; max-width: 100%; aspect-ratio: 192 / 108; margin: 0 auto 10px; background: #1c1611; }
@@ -731,6 +760,13 @@ ul.queue-list { list-style: none; padding: 0; }
 /* How a work turned out (plan-2.1.md K147). */
 .work-score { padding: 1px 7px; font-size: 13px; border: 1px solid rgba(122, 82, 54, 0.45); }
 .work-mark-form > input[type='text'] { width: 100%; }
+/* A square code (plan-2.1.md K144). */
+.qr-card { --card-w: 420px; }
+.qr-card textarea { width: 100%; margin-top: 8px; }
+.qr-picture { display: block; width: min(100%, 260px); margin: 10px auto; border: 1px solid rgba(122, 82, 54, 0.4); }
+.qr-picture.empty { opacity: 0.35; }
+.qr-wifi { display: grid; gap: 8px; margin-top: 8px; }
+.qr-wifi[hidden] { display: none; }
 /* A card to send someone (plan-2.1.md K142). */
 .greeting-card { --card-w: 600px; }
 .greeting-picture { display: block; width: 100%; max-height: 44vh; object-fit: contain; margin-bottom: 8px; }
@@ -783,6 +819,12 @@ ul.queue-list { list-style: none; padding: 0; }
 .paint { aspect-ratio: 1; min-width: 0; padding: 0; border: 1px solid rgba(59, 42, 30, 0.5); cursor: pointer; }
 .paint[aria-pressed='true'] { outline: 2px solid #3b2a1e; outline-offset: 1px; }
 .dark-cards .paint[aria-pressed='true'] { outline-color: #ffe9c4; }
+/* Units and days (plan-2.1.md K113). */
+.convert-card { --card-w: 520px; }
+.convert-from, .convert-days { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0 6px; }
+.convert-from input, .convert-days input[type='number'] { width: 8em; }
+.convert-rows { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; padding: 0; margin: 0 0 14px; list-style: none; }
+.convert-rows button { width: 100%; padding: 6px 8px; text-align: left; overflow-wrap: anywhere; }
 /* Sudoku (plan-2.1.md K111). */
 .sudoku-card { --card-w: 480px; }
 .sudoku-levels { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
@@ -806,6 +848,12 @@ ul.queue-list { list-style: none; padding: 0; }
 /* A list to begin from (plan-2.1.md K109). */
 .todo-start { margin-top: 6px; }
 .todo-start select { font: inherit; font-size: 0.9em; }
+/* How long a piece of writing is (plan-2.1.md K101). */
+.tally-card { --card-w: 700px; }
+.tally-both { display: grid; grid-template-columns: 1.4fr 1fr; gap: 18px; }
+.tally-both textarea { width: 100%; min-height: 260px; }
+.tally { display: grid; grid-template-columns: auto 1fr; gap: 5px 12px; margin: 0 0 10px; }
+.tally dd { margin: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 /* The works across the whole window (plan-2.1.md K99). */
 .card.slides { position: fixed; inset: 0; z-index: 40; display: flex; flex-direction: column; width: 100%; max-width: none; max-height: none; padding: 0; margin: 0; color: #f3e6cf; background: #14100c; transform: none; }
 .slide-frame { display: grid; flex: 1; min-height: 0; place-items: center; padding: 20px; }

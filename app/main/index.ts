@@ -1,3 +1,4 @@
+import { rightClicks } from './rightclick';
 import { changedLines } from '../shared/fixedlines';
 import type { Photo } from '../shared/album';
 import { isStaffTeller } from '../shared/staffstories';
@@ -68,6 +69,9 @@ import { checkWork } from './checkup';
 import { maskedCopy, privateBits } from './private';
 import { picturesIn } from './pictures-out';
 import { workFiles } from './work-files';
+import { SameFiles } from './folders';
+import { SortFolder } from './sort-folder';
+import type { LooseFolder, SameFound } from '../shared/folders';
 import { webPage } from './page-in';
 import { copiedFrom, copyOutPrompt, COPY_OUT_SCHEMA } from './readers';
 import { badFormula, changeCells, sheetsOf } from './cells';
@@ -75,7 +79,9 @@ import { canBeOffice, toSlides, toWord } from './to-office';
 import { addContents, headings } from './contents';
 import { bringHome, fromTheWeb } from './bring-home';
 import { barePictures, isPage, writeAlts } from './alts';
+import { allOrNothing, inUtf8 } from './own-write';
 import { standUp } from './upright';
+import { RenameFiles } from './rename-files';
 import { PicturesOut } from './pictures-bulk';
 import { recordAloud } from './record-aloud';
 import { hardToRead } from './legible';
@@ -283,6 +289,7 @@ function createWindow() {
     // Kept, because the question promised it: the shop offers to carry on when it next opens.
     quitting = true;
   });
+  rightClicks(win);
   win.on('hide', updateMini);
   win.on('show', updateMini);
   win.on('minimize', updateMini);
@@ -712,6 +719,7 @@ function byHand(memo: CommissionMemo, n: number, write: () => boolean, how?: Own
   try {
     if (!p.lent) keepLatest(memo);
     const theirs = p.lent ? theirsIn(memo) : null;
+    const { ok, made } = allOrNothing(() => { const main = mainFile(memo); if (main) inUtf8(main); return write(); }, theirs ? (path) => { if (theirs(path)) versions.keepOriginal(memo.folder, path); } : undefined);
     if (!ok) return 'stale';
     if (theirs) versions.noteAdded(memo.folder, [], made.map((path) => relative(memo.folder, path).split(sep).join('/')));
   } catch (err) {
@@ -1115,6 +1123,22 @@ ipcMain.handle(IPC.picturesInto, async (): Promise<boolean> => {
 });
 ipcMain.handle(IPC.pictureInto, (_e, data: unknown, name: unknown): boolean => !!picturesOut.keep(String(data), folderName(String(name))));
 ipcMain.handle(IPC.picturesDone, () => { if (picturesOut.dir) void shell.openPath(picturesOut.dir); });
+ipcMain.handle(IPC.tablesFrom, async (): Promise<{ name: string; tables: WorkTable[] } | null> => {
+  const r = await dialog.showOpenDialog(win!, { properties: ['openFile'], filters: [{ name: strings.ui.twoTables.kinds, extensions: ['xlsx', 'csv', 'docx', 'md', 'html', 'htm'] }] });
+  const file = r.canceled ? null : r.filePaths[0];
+  if (!file) return null;
+  try { return { name: basename(file), tables: tablesIn(file) }; } catch (err) { log?.warn('no tables out of a file', String(err)); return { name: basename(file), tables: [] }; }
+});
+/** Kept beside the save (plan-2.1.md K451), and made when first asked for: the data folder may be another one until then. */
+let renamer: RenameFiles | undefined;
+const renaming = () => (renamer ??= new RenameFiles(join(app.getPath('userData'), 'last-rename.json')));
+ipcMain.handle(IPC.pickToRename, async () => {
+  const r = await dialog.showOpenDialog(win!, { title: strings.ui.renameFiles.pick, properties: ['openFile', 'multiSelections'] });
+  return r.canceled || !r.filePaths.length ? null : renaming().pick(r.filePaths);
+});
+ipcMain.handle(IPC.renameFiles, (_e, names: unknown) => renaming().rename(Array.isArray(names) ? names.map(String) : []));
+ipcMain.handle(IPC.renameBack, () => renaming().back());
+ipcMain.handle(IPC.movedLast, () => ({ rename: renaming().said(), sort: sorting().said() }));
 ipcMain.handle(IPC.slimLook, (_e, id: unknown) => {
   const memo = memory.find(String(id));
   const main = mainFile(memo);
@@ -1215,6 +1239,25 @@ ipcMain.handle(IPC.shotOfScreen, async (): Promise<string | null> => {
     win?.setOpacity(1);
   }
 });
+const same = new SameFiles();
+ipcMain.handle(IPC.lookForSame, async (): Promise<SameFound | null> => {
+  const r = await dialog.showOpenDialog(win!, { title: strings.ui.sameFiles.pick, defaultPath: app.getPath('downloads'), properties: ['openDirectory'] });
+  return r.canceled || !r.filePaths[0] ? null : same.look(r.filePaths[0]);
+});
+ipcMain.handle(IPC.dropSame, (_e, paths: unknown) => same.drop(Array.isArray(paths) ? paths.map(String) : [], (p) => shell.trashItem(p)));
+let sorter: SortFolder | undefined;
+const sorting = () => (sorter ??= new SortFolder(join(app.getPath('userData'), 'last-sort.json')));
+ipcMain.handle(IPC.folderToSort, async (): Promise<LooseFolder | 'broad' | null> => {
+  const r = await dialog.showOpenDialog(win!, { title: strings.ui.sortFolder.pick, defaultPath: app.getPath('downloads'), properties: ['openDirectory'] });
+  const root = r.filePaths[0];
+  if (r.canceled || !root) return null;
+  // Not a whole drive, the user's own top folder, where programs live, nor where the shop keeps its things or its works.
+  const programs = [process.env.SystemRoot, process.env.ProgramFiles, process.env['ProgramFiles(x86)'], app.getPath('appData'), process.env.LOCALAPPDATA].filter((p): p is string => !!p);
+  if (dirname(root) === root || insideForReal(root, app.getPath('home')) || [app.getPath('userData'), settings.get().workRoot].some((p) => insideForReal(root, p) || insideForReal(p, root)) || programs.some((p) => insideForReal(p, root))) return 'broad';
+  return sorting().open(root);
+});
+ipcMain.handle(IPC.sortFolder, (_e, by: unknown) => sorting().sort(by === 'month' || by === 'year' ? by : 'sort', strings.ui.sortFolder.sorts));
+ipcMain.handle(IPC.sortFolderBack, () => sorting().back());
 ipcMain.handle(IPC.consultsThisMonth, () => spend.consultsThisMonth(now()));
 
 ipcMain.handle(IPC.getSettings, (): Settings => settings.get());
@@ -2726,6 +2769,8 @@ ipcMain.handle(IPC.clearMemory, (): boolean => {
   if (runs.size || queue.queued.length) return false;
   memory.clear();
   versions.clear();
+  renaming().forget();
+  sorting().forget();
   spend.forget();
   actionLog.clear();
   // connection-reads.json stays: a session it marks may still be carried on, and must keep asking (C6). It holds only

@@ -1,5 +1,6 @@
 import { constants, copyFileSync, existsSync, lstatSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { basename, dirname, extname, isAbsolute, join, relative, resolve, sep } from 'node:path';
+import { decoded } from '../shared/decoded';
 import { SEEN } from '../shared/pictures';
 import { listFolder } from './commission';
 import { readDocument } from './office/read';
@@ -57,7 +58,7 @@ export function readLinked(root: string, rel: string, workDir: string, copyDir: 
   if (st.size > MAX_READ_BYTES) throw new FolderLinkError(`${rel} is over 20 MB, too big to read.`);
   const ext = extname(full).toLowerCase();
   if (TEXT.has(ext)) {
-    const text = readFileSync(full, 'utf8');
+    const text = decoded(readFileSync(full));
     return { text: text.length > MAX_TEXT_CHARS ? `${text.slice(0, MAX_TEXT_CHARS)}\n[cut here: the file goes on]` : text };
   }
   if (OFFICE.has(ext)) return { text: readDocument(full) };

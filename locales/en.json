@@ -4548,7 +4548,9 @@
         "reckon": "calculator sum percent math",
         "pairs": "memory match game play",
         "dayPrint": "print planner day pdf today",
+        "tank": "fish tank aquarium feed",
         "tally": "word count characters length reading time",
+        "extraCopy": "copy sync cloud folder export",
         "eyes": "eyes rest break reminder",
         "later": "future letter time capsule self",
         "aims": "goal progress target saving",
@@ -4560,6 +4562,8 @@
         "sights": "falling star meteor shower rainbow fireflies wish moon phase full constellation stars",
         "boats": "paper boat river fold",
         "lampWish": "light brightness dark evening",
+        "joinPics": "stitch merge collage screenshots",
+        "tidy": "blank lines punctuation duplicates sort number case",
         "twoTexts": "diff difference changes contract",
         "queue": "queue order waiting progress",
         "lookback": "replay before growth history",
@@ -4567,13 +4571,18 @@
         "yearsum": "year review summary annual recap",
         "flatten": "scan photo receipt straighten perspective",
         "packs": "moving job thesis wedding trip birthday opening exam checklist",
+        "manypictures": "batch bulk resize compress watermark photos convert",
+        "twotables": "compare sheets excel csv diff reconcile lists",
         "renamefiles": "batch bulk rename number date filename",
         "news": "whats new version update features",
         "labels": "label sticker address badge place card avery print",
         "tunemaker": "compose music song melody notes band",
         "drawon": "annotate screenshot arrow blur redact mosaic mark",
+        "cutpic": "split slice grid crop long image pages",
         "tablefix": "dedupe sort split clean excel csv columns dates",
         "cover": "hide privacy blur screen share",
+        "screenshot": "screenshot screen capture snip",
+        "samefiles": "duplicates duplicate files clean up space",
         "sortfolder": "organise organize downloads desktop tidy folder",
         "idphoto": "passport photo id photo visa headshot",
         "poster": "tile print large picture enlarge",
@@ -4583,7 +4592,9 @@
         "fromvideo": "video frame still screenshot gif",
         "groupphoto": "group photo everyone together picture",
         "foldbook": "zine booklet mini book fold craft",
-        "cutout": "remove background transparent signature png"
+        "cutout": "remove background transparent signature png",
+        "backward": "deadline schedule plan backwards due",
+        "dictation": "spelling words read aloud"
       }
     },
     "notes": {
@@ -6827,6 +6838,8 @@
     "allThings": {
       "about": {
         "sound": "The shop's sound, off or on",
+        "tank": "What you caught, to watch and feed",
+        "sudoku": "Four levels, and it waits for you",
         "convert": "One unit into another, and days apart",
         "later": "Seal a letter for a day to come",
         "aims": "Add a little at a time to a total",
@@ -6838,6 +6851,7 @@
         "sights": "The moon, the stars, and fireflies in summer",
         "boats": "Send one off, or read somebody else’s",
         "crewBook": "A page for each, and what you made together",
+        "joinPics": "A few screenshots made into one long picture",
         "queue": "What is under way and what waits, in the order you like",
         "lookback": "From the first work to today, the street growing",
         "regular": "Work that starts by itself, on one card",
@@ -6848,8 +6862,11 @@
         "labels": "Addresses, name tags and place cards out of one list",
         "tunemaker": "Eight bars in squares, for the band to play",
         "drawon": "Arrows and numbers on a screenshot, secrets covered",
+        "cutpic": "A grid of nine, or a long picture in pages",
         "tablefix": "Sort, split, fill in and drop doubles in a click",
         "cover": "Your words are blurred, except the line you point at",
+        "screenshot": "What is behind the shop, framed and handed in",
+        "samefiles": "Duplicates listed together, extras to the recycle bin",
         "sortfolder": "Loose files into folders by kind or month",
         "idphoto": "Cut to size, kept under a limit, or a sheet to print",
         "poster": "One picture over several sheets, to glue together",
@@ -6860,6 +6877,8 @@
         "groupphoto": "Staff, neighbours and Chestnut in one picture",
         "foldbook": "Eight pages on one A4, folded with one cut",
         "cutout": "A see-through picture, or only the ink",
+        "backward": "Counts back from the day it is due",
+        "dictation": "Words read out to write down and check",
         "gauges": "Weight or sleep, one a day, drawn as a line"
       }
     },
@@ -6909,6 +6928,24 @@
       "half": "Six months ago today",
       "hundred": "A hundred days ago"
     },
+    "tally": {
+      "title": "Count the words",
+      "text": "The text",
+      "hint": "Write here, or paste. It is counted on this computer only.",
+      "count": "Words",
+      "both": "{words} words and {han} Chinese characters",
+      "signs": "Characters",
+      "sentences": "Sentences",
+      "paragraphs": "Paragraphs",
+      "read": "To read, about",
+      "aloud": "To say aloud, about",
+      "longest": "The longest sentence",
+      "seconds": "{n} s",
+      "minutes": "{n} min {s} s",
+      "limit": "At most",
+      "left": "{n} more to go.",
+      "over": "{n} too many."
+    },
     "sudoku": {
       "title": "Sudoku",
       "about": "One to nine, once in every row, column and box. Each grid has one answer, and one half done waits for you.",
@@ -6932,6 +6969,89 @@
       "leave": "Leave this one",
       "done": "Finished, at \"{level}\", in {time}.",
       "keys": "Arrows to move, digits to fill in, space for small numbers, Backspace to rub out."
+    },
+    "convert": {
+      "title": "Units and days",
+      "amount": "How much",
+      "from": "From",
+      "copy": "Click to copy",
+      "copied": "Copied",
+      "kinds": {
+        "length": "Length",
+        "weight": "Weight",
+        "area": "Area",
+        "volume": "Volume",
+        "speed": "Speed",
+        "data": "File size",
+        "heat": "Temperature"
+      },
+      "units": {
+        "length": {
+          "m": "metres",
+          "km": "kilometres",
+          "cm": "centimetres",
+          "mm": "millimetres",
+          "li": "li",
+          "chi": "chi",
+          "cun": "cun",
+          "inch": "inches",
+          "foot": "feet",
+          "yard": "yards",
+          "mile": "miles"
+        },
+        "weight": {
+          "g": "grams",
+          "kg": "kilograms",
+          "t": "tonnes",
+          "jin": "jin",
+          "liang": "liang",
+          "oz": "ounces",
+          "lb": "pounds"
+        },
+        "area": {
+          "m2": "square metres",
+          "km2": "square kilometres",
+          "ha": "hectares",
+          "mu": "mu",
+          "ft2": "square feet",
+          "acre": "acres"
+        },
+        "volume": {
+          "ml": "millilitres",
+          "l": "litres",
+          "m3": "cubic metres",
+          "tsp": "teaspoons",
+          "tbsp": "tablespoons",
+          "cup": "cups",
+          "gallon": "US gallons"
+        },
+        "speed": {
+          "kmh": "km/h",
+          "ms": "m/s",
+          "mph": "mph",
+          "knot": "knots"
+        },
+        "data": {
+          "mb": "MB",
+          "kb": "KB",
+          "gb": "GB",
+          "tb": "TB"
+        },
+        "heat": {
+          "c": "Celsius",
+          "f": "Fahrenheit",
+          "k": "kelvin"
+        }
+      },
+      "days": "Days",
+      "dayOne": "From",
+      "dayTwo": "To",
+      "addDays": "Days to add",
+      "to": "to",
+      "plus": "plus",
+      "day": "days",
+      "apart": "{n} days apart: {weeks} weeks and {rest} days, with {work} weekdays among them.",
+      "then": "It is {day}."
     },
     "drawings": {
       "title": "Pixel sketchbook",
@@ -7119,6 +7239,21 @@
       "save": "Save as a picture",
       "saved": "Saved.",
       "file": "A card for {name}"
+    },
+    "qr": {
+      "title": "Make a QR code",
+      "kinds": {
+        "text": "An address or some words",
+        "wifi": "The home network"
+      },
+      "text": "Write an address or a few words here",
+      "name": "Name of the network",
+      "pass": "Password, or leave it empty",
+      "wifiAbout": "A guest scans it and is connected. Name and password go into the picture only; the shop keeps neither.",
+      "save": "Save as a picture",
+      "saved": "Saved.",
+      "wifiFile": "QR code for {name}",
+      "dense": "That is a lot of words. A phone has to come close to read it."
     },
     "riddles": {
       "title": "Riddles",
@@ -7815,6 +7950,43 @@
       "out": "Take {name} out",
       "file": "{name} and others",
       "save": "Save as one"
+    },
+    "tidy": {
+      "hint": "Paste some text, then click below. To tidy only a part, select it first.",
+      "text": "Text to tidy",
+      "groups": {
+        "lines": "Lines",
+        "words": "Words and marks",
+        "list": "One to a line"
+      },
+      "does": {
+        "blanks": "Fewer empty lines",
+        "noBlanks": "No empty lines",
+        "join": "Join broken lines",
+        "marks": "Chinese punctuation",
+        "narrow": "Full-width to normal",
+        "space": "Space Chinese from letters",
+        "noSpace": "No spaces by Chinese",
+        "upper": "UPPER CASE",
+        "lower": "lower case",
+        "once": "Drop repeated lines",
+        "sort": "Sort",
+        "turn": "Turn upside down",
+        "number": "Number them",
+        "noNumber": "Drop the numbers"
+      },
+      "did": "Done: {what}.",
+      "nothing": "Nothing to change.",
+      "undo": "Step back",
+      "undone": "Stepped back.",
+      "copy": "Copy",
+      "copied": "Copied."
+    },
+    "twoTexts": {
+      "before": "Paste the first one here",
+      "after": "Paste the changed one here",
+      "hint": "Paste both, and what changed is marked.",
+      "same": "The two are the same."
     },
     "teams": {
       "title": "Split into groups",
@@ -9286,6 +9458,61 @@
       "bad": " Not done: {n} ({list}).",
       "join": ", "
     },
+    "twoTables": {
+      "about": "An old list and a new one, last month and this month. Tables in Excel, CSV and Word all work. They are read on this computer.",
+      "kinds": "Files with a table",
+      "pickOld": "Choose the old one",
+      "pickNew": "Choose the new one",
+      "none": "None chosen",
+      "which": "Which table",
+      "noTable": "No table was found in {name}.",
+      "nothingShared": "The two have no column name in common.",
+      "key": "Tell rows apart by",
+      "sum": "Rows gone: {gone}. New: {came}. Changed: {changed}. The same: {same}.",
+      "alike": "The two tables are the same.",
+      "headsGone": "Columns only in the old one: {list}.",
+      "headsCame": "Columns only in the new one: {list}.",
+      "changed": "Changed",
+      "came": "New",
+      "gone": "Gone",
+      "more": "And {n} more. Save them as a sheet to see all.",
+      "empty": "empty",
+      "unnamed": "No name",
+      "join": ", ",
+      "save": "Save what differs as a sheet",
+      "file": "What differs",
+      "sheet": {
+        "how": "What",
+        "key": "Row",
+        "column": "Column",
+        "was": "Before",
+        "now": "Now"
+      }
+    },
+    "renameFiles": {
+      "title": "Rename a pile of files",
+      "about": "Swap a few words, add numbers or dates. You see every name first, nothing changes until you say so, and you can go back.",
+      "pick": "Choose files",
+      "find": "Swap these words",
+      "findHint": "For example: copy",
+      "to": "For these",
+      "toHint": "Empty takes them out",
+      "front": "Put in front",
+      "frontHint": "For example: March ",
+      "date": "Put the day it was last changed in front",
+      "number": "Put a number in front, starting at",
+      "start": "First number",
+      "now": "To be renamed: {n} of {all}.",
+      "nothing": "Nothing to change yet.",
+      "clash": "The ones in red would share a name. Add something to tell them apart.",
+      "go": "Rename them",
+      "done": "Renamed. Files in all: {n}.",
+      "undo": "Go back",
+      "wentBack": "They all have their old names again.",
+      "taken": "The folder already has a file of that name. Nothing was renamed.",
+      "trouble": "One of the files is open or cannot be changed. Nothing was renamed.",
+      "last": "{n} files of {folder} were changed on {day}."
+    },
     "farCards": {
       "title": "Postcards from away",
       "about": "{n} of {all} have come. Click one to turn it over.",
@@ -9690,6 +9917,60 @@
       "saving": "Saved {n} of {all}…",
       "saved": "Pieces saved: {n}."
     },
+    "tableFix": {
+      "title": "Put a table in order",
+      "about": "Pick a table file or paste a few rows. One click does one thing, and one step back undoes it. The file itself stays as it is.",
+      "paste": "Copy a few rows in Excel and paste them here",
+      "now": "Rows: {rows}. Columns: {cols}.",
+      "whole": "The whole table:",
+      "column": "This column",
+      "thisColumn": "The column “{name}”:",
+      "fixes": {
+        "trim": "Take out extra spaces",
+        "emptyRows": "Take out empty rows",
+        "emptyCols": "Take out empty columns",
+        "sameRows": "Keep each row only once",
+        "flip": "Swap rows and columns",
+        "sum": "Add a row of totals",
+        "up": "Sort up",
+        "down": "Sort down",
+        "sameHere": "Keep the first of each here",
+        "fill": "Fill gaps from above",
+        "days": "Write dates one way",
+        "numbers": "Write numbers one way",
+        "split": "Split into columns",
+        "join": "Join with the next one",
+        "left": "Move left",
+        "drop": "Take this column out"
+      },
+      "hints": {
+        "trim": "At the ends, and where there are several",
+        "emptyRows": "Rows with nothing in them",
+        "emptyCols": "Columns with nothing under the heading",
+        "sameRows": "Only when every cell is the same",
+        "flip": "The first column becomes the headings",
+        "sum": "Phone numbers and years are left out",
+        "up": "Dates, numbers and words",
+        "down": "Dates, numbers and words",
+        "sameHere": "One person for each phone number, say",
+        "fill": "Often needed where cells were merged",
+        "days": "All as 2026-03-08",
+        "numbers": "Without commas and money signs",
+        "split": "At commas, semicolons, slashes or spaces",
+        "join": "With a space between",
+        "left": "One column at a time",
+        "drop": "One step back brings it back"
+      },
+      "sum": "Total",
+      "nothing": "{what}: there was nothing to change.",
+      "fewer": "{what}: rows gone: {n}.",
+      "cells": "{what}: cells changed: {n}.",
+      "did": "{what}: done.",
+      "undo": "One step back",
+      "undone": "That is undone.",
+      "more": "There are {n} more rows below, and they are put in order too.",
+      "file": "{name} in order"
+    },
     "gazette": {
       "title": "The Street Weekly",
       "number": "No. {n}, {from} to {to}",
@@ -9801,6 +10082,55 @@
       "copy": "Copy the words out",
       "draw": "Draw on it",
       "file": "Screenshot"
+    },
+    "sameFiles": {
+      "title": "Find the same file twice",
+      "about": "Pick a folder. Everything in it and in the folders inside is compared, and files with exactly the same contents are listed together, whatever they are called.",
+      "pick": "Pick a folder",
+      "looking": "Comparing them one by one. With many files this takes a while...",
+      "found": "Looked at {looked} files. {n} of them are there more than once.",
+      "none": "Looked at {looked} files. None is there twice.",
+      "cut": "There were too many files, so only the first ones were looked at.",
+      "first": "Here are the {n} that take the most room.",
+      "lot": "{n} the same, {size} each",
+      "here": "in this folder itself",
+      "keepFirst": "Keep only the oldest of each",
+      "go": "Put in the recycle bin",
+      "goN": "Put {n} in the recycle bin and free {size}",
+      "done": "{n} went to the recycle bin. You can still take them back from there.",
+      "some": "{n} went to the recycle bin. {left} were open or had just changed, so they stayed.",
+      "cloud": "{n} are kept in the cloud only and were neither fetched nor looked at."
+    },
+    "sortFolder": {
+      "title": "Sort out a folder",
+      "about": "For when Downloads or the desktop is full. Loose files go into smaller folders. Shortcuts and what is in folders already stay. You see how first, and nothing moves until you say so.",
+      "pick": "Pick a folder",
+      "how": "How to sort",
+      "by": {
+        "sort": "By kind",
+        "month": "By month",
+        "year": "By year"
+      },
+      "sorts": {
+        "pictures": "Pictures",
+        "papers": "Documents",
+        "tables": "Tables",
+        "slides": "Slides",
+        "sound": "Sound",
+        "video": "Video",
+        "packed": "Archives",
+        "programs": "Installers",
+        "others": "Others"
+      },
+      "now": "{n} loose files in {name}. They would go like this:",
+      "n": "{n}",
+      "nothing": "No loose files in there.",
+      "broad": "That folder cannot be sorted whole. Pick a smaller one inside it.",
+      "go": "Sort it like this",
+      "done": "Done. {n} files moved.",
+      "some": "Done. {n} files moved. {left} were open, or there was one of that name already, so they stayed.",
+      "back": "{n} files are back where they were.",
+      "backSome": "{n} files are back. {left} could not be moved."
     },
     "idPhoto": {
       "title": "Photos for papers",
@@ -10383,6 +10713,41 @@
       "again": "Stamp again",
       "file": "seal {text}"
     },
+    "intoTool": {
+      "tip": "You can also drop it here or press Ctrl+V",
+      "wrong": "{name} is not the kind of file for this. Try another."
+    },
+    "rightClick": {
+      "undo": "Undo",
+      "redo": "Redo",
+      "cut": "Cut",
+      "copy": "Copy",
+      "paste": "Paste",
+      "plain": "Paste as plain text",
+      "all": "Select all"
+    },
+    "linesDrawn": {
+      "title": "A few lines as a picture",
+      "about": "Write on the left and it is drawn on the right. What you see now is an example.",
+      "look": "The picture",
+      "text": "Write here",
+      "most": "Only the first {n} lines are drawn.",
+      "kinds": {
+        "branches": "Branches",
+        "time": "Line of time",
+        "steps": "Step by step"
+      },
+      "how": {
+        "branches": "Tab sets a line in, Shift+Tab brings it back.",
+        "time": "One thing to a line, with the time first. A line without one goes with the line above.",
+        "steps": "One step to a line, in the order you write them."
+      },
+      "examples": {
+        "branches": "Moving house\n  Packing\n    Books first\n    Bowls in newspaper\n  A van\n    Ask Pip\n  The new place\n    Measure for curtains\n    Change the lock",
+        "time": "March found the place\nApr 5 signed the papers\nApr 12 moved in\nstill looking for the slippers\nMay everyone came to dinner",
+        "steps": "Make the dough\nLet it rest for an hour\nRoll it out and oil it\nScatter spring onions and roll it up\nCoil it and press it flat\nFry both sides until golden"
+      }
+    },
     "catDays": {
       "title": "Chestnut today",
       "before": "The days before ({n})",
@@ -10443,6 +10808,17 @@
           "The flower shop has cat grass. It is for customers, says Fern. Chestnut is a customer."
         ]
       }
+    },
+    "chartOf": {
+      "title": "A chart from a table",
+      "about": "Paste a table, or type a few lines: first what it is, then how many.",
+      "name": "What the chart is called",
+      "paste": "Table",
+      "hint": "January 120\nFebruary 98\nMarch 143",
+      "what": "What",
+      "number": "Number {n}",
+      "how": "Pick another column or another kind, and the chart follows.",
+      "noNumbers": "There is no column of numbers in it to draw."
     },
     "cinema": [
       "An iron box. The label says The Riverside Picture Show.",
