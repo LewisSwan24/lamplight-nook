@@ -96,6 +96,12 @@ export class LanServer {
     file: string; addresses: () => string[]; now?: () => number; waitMs?: number; slowMs?: number; page?: () => string; asks?: () => LanAsk[]; answer?: (id: string, choice: string) => boolean;
     /** A commission handed in from a device allowed to (E5). */
     commission?: (who: { id: string; name: string }, form: FarForm) => Promise<FarTaken>;
+    notes?: (change: { tick: string } | { add: string; there?: boolean } | null) => LanNote[];
+    /** Where a line would rather go than on the board (plan-2.1.md K413), in words; null for an ordinary note. */
+    belongs?: (line: string) => string | null;
+    /** What a question comes to (K498); it is then not written down. */
+    /** What to tell about the line that was just put where it belongs (K433). */
+    told?: () => string | null;
   }) {
     this.file = opts.file;
     this.now = opts.now ?? Date.now;
@@ -250,6 +256,11 @@ export class LanServer {
       const kind = message.template;
       if (!want || want.length > WANT_MAX || typeof kind !== 'string' || !(FROM_AFAR as readonly string[]).includes(kind)) return reply({ ok: false, why: 'form' });
       return reply(await this.opts.commission({ id: device.id, name: device.name }, { want, template: kind as TemplateId }));
+      // It has a place of its own: which of the two is asked first.
+      const belongs = add && message.where === undefined ? this.opts.belongs?.(add) : null;
+      const notes = this.opts.notes(typeof message.id === 'string' ? { tick: message.id } : add && !belongs && !answer ? { add, there: message.where === 'there' } : null);
+      const told = message.where === 'there' ? this.opts.told?.() : null;
+      return reply({ ...(belongs ? { belongs } : {}), ...(answer ? { answer } : {}), ...(told ? { told } : {}), notes, today: this.opts.today?.(tick) ?? NO_DAY });
     }
     const after = typeof message.after === 'number' ? message.after : 0;
     // A phone that already has the current list of requests waits for something new; one that has not, gets it now.

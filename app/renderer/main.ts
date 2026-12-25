@@ -257,6 +257,8 @@ import { showBirthday } from './ui/birthday';
 import { neighbourBirthday, readBirthdays } from '../shared/birthdays';
 import { showMeals } from './ui/meals';
 import { showReading } from './ui/reading';
+import { leftOf } from '../shared/purse';
+import { doneWords } from '../shared/echo';
 import { leftWords as purseLeft, showPurse } from './ui/purse';
 import { showDrawings } from './ui/drawings';
 import { showConvert } from './ui/convert';
@@ -265,6 +267,9 @@ import { showPeek } from './ui/peek';
 import { backThen, wroteThen } from '../shared/backthen';
 import { daysTo } from '../shared/desk';
 import { showTank } from './ui/tank';
+import { ownLines } from '../shared/asks';
+import { answerSaid, answersTo, PAGE_OF, unitSaid } from '../shared/answers';
+import { meant, whenSaid } from '../shared/oneline';
 import { printDay } from './ui/dayprint';
 import { showPairs } from './ui/pairs';
 import { readPairs } from '../shared/pairs';
@@ -2305,6 +2310,9 @@ onProjectItem((id, title, words, then) => void revise(id, title, words, then));
 
 /** The timers going (plan-2.1.md K85): the nearest one in the corner, and three rings when one is over. */
 let timers: Timer[] = [];
+// The day it has to be done by, counted back: everyday things for a big day, or steps of one's own. Each leads to the other.
+const openPacks = () => showPacks(window.lamplight, localDay(new Date()), () => void showSets(window.lamplight, (slips) => void orderSet(slips)), openNotes, openBackward);
+const openBackward = () => showBackward(window.lamplight, localDay(new Date()), syncNotes, openPacks);
 const openTimers = () => void showTimers(window.lamplight, syncNotes);
 const drawTimers = timerPill(openTimers);
 window.lamplight.onTimerRing((names) => {
@@ -3266,6 +3274,8 @@ async function openShop() {
     // From the evening on, a look back at the day (plan-2.1.md K216).
     const idea = hunchOf(hunchesFor(desk, (await api.getMemory()).commissions, localDay(now), (k) => strings.ui.purse.kinds[k]), localDay(now));
     const hunch = idea && hunchCard(api, idea, { slip: (start) => void newCommission([], true, start), revise: (w) => void revise(w.id, w.title) });
+    const known = await api.desk();
+        const own = meant(typed, known, localDay(new Date())).some((m) => m.to === 'plan' || m.to === 'weekly');
   const copyOut = (first?: string) => showCopyOut(api, (want) => void newCommission([], true, { want }), first);
   /** A picture made here, on a slip of its own. */
   const handPicture = (png: string) => void api.pasteMaterial(Uint8Array.from(atob(png.slice(png.indexOf(',') + 1)), (c) => c.charCodeAt(0)), []).then((r) => { if (r.items.length) void newCommission(r.items.map((m) => m.path), true); });
@@ -3281,6 +3291,7 @@ async function openShop() {
       act('clips', strings.ui.clips.title, () => void showClips(api, (want) => void newCommission([], true, { want })), F.also.clips),
       act('decks', strings.ui.decks.title, () => void showDecks(api, localDay(new Date()), syncNotes), F.also.decks),
       act('counts', strings.ui.counts.title, () => void showCounts(api, localDay(new Date()), syncNotes), F.also.counts),
+      act('packs', strings.ui.packs.title, openPacks, F.also.packs),
       act('sets', strings.ui.sets.title, () => void showSets(api, (slips) => void orderSet(slips)), F.also.sets),
       act('habits', strings.ui.habits.title, () => void showHabits(api, localDay(new Date()), syncNotes), F.also.habits),
       act('timers', strings.ui.timers.title, openTimers, F.also.timers),
@@ -3291,6 +3302,7 @@ async function openShop() {
       act('stroll', strings.ui.stroll.title, stroll, F.also.stroll),
       act('monthPrint', strings.ui.monthPrint.title, () => void showMonthPrint(api, localDay(new Date())), F.also.monthPrint),
       act('dayPrint', strings.ui.dayPrint.title, () => void printDay(api, localDay(new Date())), F.also.dayPrint),
+      act('twoTexts', strings.ui.twoTexts.title, () => showTwoTexts(api), `${F.also.twoTexts} ${F.also.twotables}`),
       act('labels', strings.ui.labels.title, () => showLabels(api), F.also.labels),
       act('practice', strings.ui.practice.title, () => showPractice(api), F.also.practice),
       act('knows', strings.ui.knows.title, () => void showKnows(api), F.also.knows),
@@ -3334,6 +3346,7 @@ async function openShop() {
       act('recipes', strings.ui.recipes.title, () => void showRecipes(api, localDay(new Date())), F.also.recipes),
       act('qr', strings.ui.qr.title, () => showQr(api), F.also.qr),
       act('buying', strings.ui.buying.title, () => void showBuying(api, syncNotes, (text) => void api.copyText(text)), F.also.buying),
+      act('backward', strings.ui.backward.title, openBackward, F.also.backward),
       act('dues', strings.ui.dues.title, () => void showDues(api, localDay(new Date()), syncNotes), F.also.dues),
       act('gauges', strings.ui.gauges.title, () => void showGauges(api, localDay(new Date()), syncNotes), F.also.gauges),
       act('weekly', strings.ui.weekly.title, () => void showWeekly(api, syncNotes), F.also.weekly),

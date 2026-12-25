@@ -84,7 +84,10 @@ import { copiedFrom, copyOutPrompt, COPY_OUT_SCHEMA } from './readers';
 import { badFormula, changeCells, sheetsOf } from './cells';
 import type { CellChange, Rang, WorkSheet } from '../shared/types';
 import { askedBy, sendTo, sendToNamed, taskbarTasks } from './from-windows';
+import { answerSaid, answersTo, FOR_PHONES, isAsked, unitSaid } from '../shared/answers';
+import { meant, whenSaid } from '../shared/oneline';
 import { mealsOn } from '../shared/meals';
+import { doneWords } from '../shared/echo';
 import { canBeOffice, toSlides, toWord } from './to-office';
 import { addContents, headings } from './contents';
 import { bringHome, fromTheWeb } from './bring-home';
@@ -1360,6 +1363,8 @@ ipcMain.handle(IPC.saveSettings, (_e, patch: Partial<Settings>): Settings => {
   if (saved.schedulesPaused !== before.schedulesPaused) lookAtSchedules();
   // A higher monthly cap may let a round waiting for money start.
   pump();
+  // Another program has the keys: the switch goes back, and the page says why (plan-2.1.md K460).
+  if (saved.quickNote && !before.quickNote && !globalShortcut.isRegistered(NOTE_KEYS)) return settings.update({ quickNote: false });
   return saved;
 });
 ipcMain.handle(IPC.chooseWorkRoot, async (): Promise<Settings | null> => {
@@ -2221,6 +2226,13 @@ ipcMain.handle(IPC.lanSetRole, (_e, id: unknown, role: unknown) => {
   if (typeof id === 'string' && LAN_ROLES.includes(role as LanRole)) lan?.setRole(id, role as LanRole);
   return lanState();
 });
+/** What is told the phone about the line it just sent to where it belongs (plan-2.1.md K433). */
+let toldAfar: string | null = null;
+  toldAfar = desk && there ? doneWords(desk, there, localDay(now())) : null;
+/** Where a line from the phone would rather go (plan-2.1.md K413). */
+const belongsFromAfar = (line: string): string | null => { const m = meant(line, memory.desk(), localDay(now()))[0]; return m ? fill(strings.ui.oneLine[m.to], { what: m.what }) : null; };
+/** What a question from the phone comes to (plan-2.1.md K498), of what it may see. */
+const answerAfar = (line: string): string | null => { if (!isAsked(line)) return null; const a = answersTo(line, memory.desk(), now(), localDay(now()), unitSaid)[0]; return a && FOR_PHONES.includes(a.of) ? answerSaid(a) : null; };
 ipcMain.handle(IPC.lanSetCap, (_e, id: unknown, usd: unknown) => {
   if (typeof id === 'string' && typeof usd === 'number') lan?.setCap(id, usd);
   return lanState();

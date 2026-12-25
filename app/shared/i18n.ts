@@ -56,9 +56,16 @@ export function setLocale(next: Locale) {
   strings = withScene(LOCALES[next], homeScene());
 }
 
+const NOT_NOUNS = new Set(['is', 'was', 'has', 'as', 'its', 'this', 'less', 'plus', 'minus', 'across', 'always', 'does', 'goes', 'gives', 'says']);
+const VERBS: Record<string, string> = { are: 'is', were: 'was', have: 'has', do: 'does', go: 'goes', look: 'looks', lead: 'leads', show: 'shows', need: 'needs', come: 'comes', stand: 'stands', wait: 'waits' };
+const singular = (w: string) => (/ies$/.test(w) && w.length > 4 ? `${w.slice(0, -3)}y` : /(?:ss|x|ch|sh)es$/.test(w) ? w.slice(0, -2) : w.slice(0, -1));
+/** "1 day", not "1 days", and "1 note is due" (plan-2.1.md K511): an English line written for many, where the number turns out to be one. */
+const forOne = (template: string, vars: Record<string, string | number>): string => template.replace(/\{(\w+)\} ((?:more |other )?)([a-z]+s)\b(?: (are|were|have|do|go|look|lead|show|need|come|stand|wait)\b)?/g, (all, k: string, more: string, noun: string, verb?: string) =>
+  (String(vars[k]) !== '1' || NOT_NOUNS.has(noun) ? all : `{${k}} ${more}${singular(noun)}${verb ? ` ${VERBS[verb]}` : ''}`));
+
 /** Fill `{name}` placeholders. Unknown placeholders are left as-is. */
 export function fill(template: string, vars: Record<string, string | number> = {}): string {
-  return template.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m));
+  return (lang === 'en' ? forOne(template, vars) : template).replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m));
 }
 
 /** What goes between two sentences: nothing next to a Chinese mark, which carries its own space, else one space. */

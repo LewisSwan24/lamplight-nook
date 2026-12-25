@@ -38,6 +38,7 @@ import type { WorkMarks } from '../shared/shelfmarks';
 import { wordingNotes } from '../shared/wording';
 import { voiceNotes } from '../shared/voice';
 import type { OwnHow } from '../shared/types';
+import { canGoBack, joined, saidOf, stepOf, STEPS_KEPT, takeBack, type Step, type StepSaid } from '../shared/undo';
 import { emptyTown, type Gathered, TOWN_MOVE } from '../shared/town';
 import { nextChapter, told } from '../shared/stories';
 import { bonds, worksBy } from '../shared/crew';
@@ -971,6 +972,9 @@ export class MemoryStore {
 
   changeDesk(change: DeskChange, now = new Date()): Desk | null {
     if (!next) return null;
+    const last = this.stepList.at(-1);
+    const one = step && last && joined(last, step);
+    if (step) this.stepList = one ? [...this.stepList.slice(0, -1), one] : [...this.stepList, { ...step, id: (last?.id ?? 0) + 1 }].slice(-STEPS_KEPT);
     this.data.desk = next;
     this.save();
     // A picture taken down takes its file with it (plan-2.1.md K15).

@@ -3,6 +3,7 @@ import { tellInto } from './intotool';
 import { changedBlock } from './fixedlines';
 import { slipHelper } from './helper';
 import { fill, locale, sentences, strings } from '../../shared/i18n';
+import { daysSaid } from '../../shared/saiddays';
 import { ownParts, partText } from '../../shared/takeaway';
 import { formatUsd } from '../../shared/money';
 import { type BoardStep, boardPair, boardWindow } from '../../shared/board';
@@ -289,6 +290,24 @@ export function showCommissionForm(api: FormApi, budgetUsd = 0, handed: HandOver
       splitSaid.textContent = fill(U.splitUp.done, { n: String(r.steps.length) });
     } }, U.splitUp.open) as HTMLButtonElement;
     const splitRow = el('div.split-row', { hidden: true }, splitGo, ' ', splitSaid);
+    // Which day "next Wednesday" is (plan-2.1.md K333), to be written in so that nobody has to work it out.
+    const daysRow = el('div.split-row', { hidden: true, 'aria-live': 'polite' });
+    const dayName = (day: string, more: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale(), { month: 'long', day: 'numeric', ...(day.slice(0, 4) === String(new Date().getFullYear()) ? {} : { year: 'numeric' as const }), ...more }).format(new Date(`${day}T00:00:00`));
+    const showDays = () => {
+      const open = daysSaid(want.value, new Date()).filter((d) => !/^\s*[（(]/.test(want.value.slice(d.end)));
+      const first = open.filter((d, i) => open.findIndex((x) => x.said === d.said) === i).slice(0, 3);
+      const words = first.map((d) => fill(U.saidDays.is, { said: d.said, day: dayName(d.day, { weekday: 'short' }) })).join(U.saidDays.between);
+      daysRow.hidden = !first.length;
+      if (daysRow.dataset.words === words) return;
+      daysRow.dataset.words = words;
+      daysRow.replaceChildren(el('span.hint', {}, words), ' ', el('button.link', { type: 'button', onclick: () => {
+        // From the last to the first, so that the places before stay where they are.
+        for (const d of daysSaid(want.value, new Date()).reverse()) if (!/^\s*[（(]/.test(want.value.slice(d.end))) want.setRangeText(fill(U.saidDays.put, { day: dayName(d.day, {}) }), d.end, d.end, 'preserve');
+        want.dispatchEvent(new Event('input'));
+        want.focus();
+      } }, U.saidDays.go));
+    };
+    want.addEventListener('input', showDays);
     const showSplit = () => { splitRow.hidden = needsSource() || chosen?.id === 'demo' || ([...want.value.trim()].length < SPLIT_FROM && !splitSaid.textContent); };
     want.addEventListener('input', showSplit);
     const afterOf = () => {
@@ -1079,6 +1098,7 @@ export function showCommissionForm(api: FormApi, budgetUsd = 0, handed: HandOver
         el('label', {}, U.want, want),
         soundsRow,
         blankRow,
+        splitRow, daysRow,
         helper.row,
         lessonRow,
         // Something that fits the time of year, filled in with a click (plan-1.7.md G5).

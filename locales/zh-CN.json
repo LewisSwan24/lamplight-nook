@@ -1368,6 +1368,7 @@
         "form": "写一句想做什么。",
         "own": "都不合适？自己写一句",
         "todayHabits": "今天的习惯",
+        "todayKeep": "记下",
         "asNote": "写成便条",
         "todayMeals": "吃什么"
       }
@@ -4469,7 +4470,8 @@
         "counts": "最近的倒数日",
         "plan": "安排里现在这件",
         "log": "今天还没记的"
-      }
+      },
+      "keysTaken": "没打开：Ctrl+Alt+N 正被别的程序用着。"
     },
     "moveIn": {
       "title": "要把以前的店搬过来吗？",
@@ -4556,6 +4558,7 @@
       "lessonLine": "上回做这种活时说过要注意：{text}"
     },
     "finder": {
+      "placeholder": "找东西，算一算，或者写一句",
       "also": {
         "trouble": "反馈 诊断 问题",
         "notes": "便条 待办 提醒",
@@ -4673,6 +4676,39 @@
         "plan": "排进{day}的安排，{at}开始",
         "planned": "排进{day}的安排了，{at}开始，先留一个钟头。",
         "notedOn": "记下了，{day}提醒你。"
+      },
+      "try": "试试",
+      "tries": [
+        "午饭 35 块",
+        "128*0.85",
+        "每两周洗床单",
+        "5 英里",
+        "25 分钟后关火",
+        "护照放在书柜第二格",
+        "早饭 6，打车 23",
+        "春节还有几天",
+        "每月 5 号交房租 3000",
+        "每周一和周四跑步",
+        "周四下午2点到4点开会",
+        "借给小王一把伞",
+        "上周花了多少",
+        "今晚吃番茄炒蛋",
+        "今天农历几号",
+        "明天有什么事",
+        "牛奶喝完了",
+        "睡了七个半小时",
+        "东京几点",
+        "6月前存 5000 去日本",
+        "交电费 120 28号"
+      ],
+      "own": {
+        "gauge": "{name}多少",
+        "chore": "上次{name}是什么时候",
+        "bill": "交了{name}",
+        "person": "给{name}打了电话",
+        "when": "{name}是什么时候",
+        "aim": "{name}攒了多少",
+        "spent": "这周花了多少"
       }
     },
     "notes": {
@@ -5029,6 +5065,7 @@
       "ruler": "阅读尺：看卡片时只亮着一行"
     },
     "shortcuts": {
+      "find": "找东西，或者写一句话放到该去的地方",
       "letters": {
         "g": "出门，或者回店里",
         "f": "专注钟",
@@ -5038,7 +5075,12 @@
         "s": "声音架",
         "k": "月历",
         "z": "集章册"
-      }
+      },
+      "gone": "这件东西已经没有了",
+      "undo": "把刚改的退回去，在格子里打字时退的是字",
+      "pinned": "打开点过星的第几样",
+      "last": "再打开上一样",
+      "anyApp": "在别的程序里也能记便条：到设置里搜“便条”，打开 Ctrl+Alt+N。"
     },
     "focus": {
       "title": "专注钟",
@@ -7055,7 +7097,17 @@
       "found": "贴了 {n} 行。",
       "each": "一行一条，加 {n} 条",
       "one": "都写进一条",
-      "leave": "算了"
+      "leave": "算了",
+      "join": "；",
+      "rest": "放进 {n} 条就满了，还有 {more} 条没放下。",
+      "copyRest": "复制没放下的",
+      "sort": "各归各位，{n} 条有自己的地方",
+      "sortGo": "就这样放",
+      "sorted": "{n} 条都放好了。按 Ctrl+Z 退得回去。",
+      "fine": "好",
+      "take": "放进来，{n} 条",
+      "unread": "没读懂，或者已经有了",
+      "tookSome": "放进来 {n} 条，还有 {more} 条没放。"
     },
     "year": {
       "title": "一年的格子",
@@ -7266,6 +7318,7 @@
         "boats": "折只船写句话，也捞别人的看看",
         "crewBook": "每位店员一页，一起做过什么",
         "joinPics": "几张截图拼成一张长图",
+        "twoTexts": "新旧两段字、两张表，哪里不同",
         "scores": "打牌下棋，一轮一轮记分",
         "split": "谁垫了多少，最后谁给谁",
         "practice": "田字格、四线格，配上要描的字",
@@ -7574,6 +7627,7 @@
       "kind": "哪一类",
       "out": "花出去",
       "in": "进来的",
+      "note": "写一句，也能贴几行，比如“12-20 午饭 35”",
       "day": "哪天",
       "add": "记上",
       "change": "改好",
@@ -7864,6 +7918,7 @@
     "people": {
       "title": "常联系的人",
       "none": "还没有写下谁。写个名字，记住生日，也记住上回是什么时候说的话。",
+      "name": "名字，也能贴一张名单",
       "born": "生日",
       "bornMonth": "生日的月份",
       "bornDay": "生日是几号",
@@ -7905,7 +7960,10 @@
       "cardsNone": "里面没有新的人。要手机导出的 .vcf 文件。",
       "cardFor": "给{name}写张贺卡",
       "giftAsk": "提前一周提醒备礼物",
-      "giftNote": "给{name}备生日礼物"
+      "giftNote": "给{name}备生日礼物",
+      "giftOn": "{day}会提醒你。",
+      "listFound": "读出 {n} 个还没记过的人。看一眼对不对。",
+      "listNone": "名单上的人都记过了。"
     },
     "icsIn": {
       "about": "手机、学校和别的日历都能导出 .ics 文件。只在这台电脑上读，还没到的才列出来。每周都有的课和例会，放成便条时会进“每周固定的时间”。",
@@ -8051,6 +8109,7 @@
       "serves": "{n} 个人吃",
       "fewer": "少一个人",
       "more": "多一个人",
+      "toNote": "食材放进要买的",
       "tonight": "今晚就吃这个",
       "tonightDone": "写进今天的晚饭了。",
       "timer": "定个时：{time}",
@@ -8794,10 +8853,14 @@
       "copied": "复制好了。"
     },
     "twoTexts": {
+      "title": "两份对一对",
       "before": "原来的贴在这里",
       "after": "改过的贴在这里",
       "hint": "两边都贴上，改过的地方就标出来。",
-      "same": "两段一模一样。"
+      "same": "两段一模一样。",
+      "swap": "左右换过来",
+      "words": "两段字",
+      "table": "两张表"
     },
     "teams": {
       "title": "分组",
@@ -10357,7 +10420,8 @@
             }
           ]
         }
-      }
+      },
+      "own": "别的事，自己写步骤，倒着排"
     },
     "fillBlanks": {
       "title": "还有 {n} 处空着",
@@ -10410,7 +10474,9 @@
         "column": "哪一列",
         "was": "原来",
         "now": "现在"
-      }
+      },
+      "paste": "或者从表格里复制，贴在这儿",
+      "pasted": "贴进来的"
     },
     "renameFiles": {
       "title": "一批文件改名",
@@ -10924,6 +10990,12 @@
       "more": "下面还有 {n} 行，一样会理。",
       "file": "{name} 理过"
     },
+    "saidDays": {
+      "is": "“{said}”是 {day}",
+      "between": "，",
+      "put": "（{day}）",
+      "go": "写进单子里"
+    },
     "gazette": {
       "title": "小街周报",
       "number": "第 {n} 期，{from}到{to}",
@@ -11363,6 +11435,7 @@
       "aboutGot": "把别人发回来的答卷粘进来，一次粘几份都行。同一个名字再交一次，算后交的那份。",
       "name": "叫什么，比如“周六聚餐”",
       "intro": "开头说一句，可以空着",
+      "question": "问什么，也能贴一整份进来",
       "questionN": "第 {n} 个问题",
       "kind": "怎么答",
       "kinds": {
@@ -11402,7 +11475,9 @@
         "missing": "还有 {n} 题没填，填了再点一次也行。",
         "how": "填完点上面，把复制好的字发回给问你的人。",
         "byHand": "下面就是你的答卷，长按全选，复制了发回去。"
-      }
+      },
+      "took": "读出 {n} 个问题。看看选项和答法对不对。",
+      "tookSome": "最多三十个问题，收下前面 {n} 个。"
     },
     "roster": {
       "title": "排个班",
@@ -11837,7 +11912,10 @@
       "noneIn": "没看懂。一行写一条：星期几，几点到几点，做什么。",
       "here": "这天固定有：{list}",
       "putIn": "放进这天",
-      "fromDay": "{day} 开始"
+      "fromDay": "{day} 开始",
+      "offDays": "中间 {n} 次不来",
+      "full": "放不下，最多记 {n} 条。先去掉几条再来。",
+      "unread": "还有 {n} 行没看懂，留在框里了。"
     },
     "buying": {
       "title": "要买的",
@@ -11863,7 +11941,10 @@
       "away": "不买{text}了",
       "home": "买回来了，收拾掉",
       "copy": "复制清单",
-      "toList": "要买的放进清单"
+      "toList": "要买的放进清单",
+      "put": "{n} 样放进“要买的”了。",
+      "without": "{names}没有菜谱，要自己写。",
+      "full": "没放上。清单满了，先收拾掉买过的。"
     },
     "backward": {
       "title": "倒着排日子",
@@ -11882,7 +11963,9 @@
       "squeeze": "长的几步压一压",
       "note": "每步贴成便条",
       "noted": "贴了 {n} 张便条，日子写的是每步做完的那天。",
-      "noRoom": "便条板满了，只贴上 {n} 张。"
+      "noRoom": "便条板满了，只贴上 {n} 张。",
+      "colon": "：",
+      "packs": "搬家、婚礼、求职有现成的"
     },
     "intoTool": {
       "tip": "拖进来也行，Ctrl+V 粘贴也行",
@@ -12687,8 +12770,38 @@
       "filesNone": "还没有。递单时放上文件，可以勾“每单都带上”。"
     },
     "oneLine": {
+      "purse": "记进小账本：{what}",
+      "gauge": "记下今天的数：{what}",
+      "buying": "放进要买的：{what}",
+      "things": "记住放在哪儿：{what}",
+      "habit": "打个勾：{what}",
+      "chore": "做过了：{what}",
+      "aim": "加上：{what}",
+      "water": "喝了一杯水，{what}",
+      "people": "记住生日：{what}",
+      "reading": "放到书单上：{what}",
+      "done": "记好了：{what}",
+      "full": "没记上，那里满了。",
+      "asNote": "点一下，还是写成便条",
+      "timers": "定个时：{what}",
+      "bills": "每月记着付：{what}",
+      "chores": "隔些日子提一次：{what}",
+      "habits": "养成习惯：{what}",
+      "lent": "记下借给谁了：{what}",
+      "back": "拿回来了：{what}",
+      "page": "读到第几页：{what}",
+      "weekly": "每周固定的时间：{what}",
+      "plan": "排进安排：{what}",
+      "counts": "每年的日子：{what}",
+      "cash": "现金",
+      "person": "今天跟{what}说过话了",
+      "meal": "写进菜单：{what}",
+      "paid": "付过了：{what}",
       "got": "买到了：{what}",
       "billYear": "每年记着付：{what}",
+      "billOnce": "到日子记着付：{what}",
+      "mood": "记下今天过得怎么样：{what}",
+      "about": "写进这个人的那一页：{what}",
       "aims": "开始攒：{what}",
       "split": "记进分账：{what}"
     },
@@ -12699,6 +12812,67 @@
       "cancel": "不改了"
     },
     "answers": {
+      "sum": "{sum} = {n}",
+      "unit": "{from} = {to}",
+      "until": "还有 {n} 天，{day}",
+      "since": "过了 {n} 天，从{day}算起",
+      "day": "{day}",
+      "time": "{name}现在 {time}",
+      "copied": "复制好了：{what}",
+      "now": "就是今天，{day}",
+      "place": "{name}在{place}",
+      "lent": "{name}借给{who}了，{n} 天",
+      "spent": "{when}一共花了 {n}",
+      "spentOn": "{when}“{kind}”花了 {n}",
+      "when": {
+        "today": "今天",
+        "yesterday": "昨天",
+        "month": "这个月",
+        "lastMonth": "上个月",
+        "year": "今年",
+        "week": "这周",
+        "lastWeek": "上周"
+      },
+      "lentNow": "{name}今天借给{who}了",
+      "set": "{name}：{day}{at}，还有 {n} 天",
+      "setNow": "{name}就在今天{at}",
+      "lunar": "{day}是农历{lunar}",
+      "last": "{name}上次是 {n} 天前，{day}",
+      "lastNow": "{name}今天做过了",
+      "gauge": "{name}最近一次是 {n}，{day}",
+      "aim": "{name}攒了 {n}，还差 {left}",
+      "aimDone": "{name}攒够了，一共 {n}",
+      "page": "《{name}》看到第 {n} 页",
+      "water": "今天喝了 {n} 杯水，定的是 {goal} 杯",
+      "bill": "{name} {n}，{day}要付",
+      "came": "{when}一共进账 {n}",
+      "spoke": "上次跟{name}说话是 {n} 天前，{day}",
+      "spokeNow": "今天刚跟{name}说过话",
+      "eat": "{day}：{what}",
+      "and": "，",
+      "tip": "小费 {n}，一共 {all}",
+      "each": "{of} 个人分，每人 {n}",
+      "tall": "{from} 是 {n} 厘米",
+      "age": "{n} 岁，过了 {days} 天",
+      "between": "从{day}到{to}，隔 {n} 天",
+      "agenda": "{day}：{what}",
+      "agendaMore": "{day}有 {n} 件：{what}…",
+      "free": "{day}还空着",
+      "about": "{name}：{what}",
+      "clock": "现在 {time}",
+      "toBuy": "要买 {n} 样：{what}",
+      "noBuy": "要买的都空着",
+      "lentOut": "还没还的：{what}",
+      "noLent": "没有借出去的",
+      "spentOnWhat": "{day}花在：{what}",
+      "spentNone": "{day}没记花销",
+      "spentMonth": "这个月花在：{what}",
+      "spentNoMonth": "这个月没记花销",
+      "toPay": "要付的：{what}",
+      "noPay": "没有要付的",
+      "moodWas": "{day}过得{what}",
+      "books": "{n} 本：{what}",
+      "streak": "{name}连着做了 {n} 次",
       "notYet": "{name}今天还没做",
       "owed": "这样就清了：{what}",
       "even": "正好，谁也不欠谁",
@@ -12764,6 +12938,17 @@
       "sketch": "先看个大概",
       "sample": "先做一小份",
       "cap": "每轮最多 {usd}"
+    },
+    "echo": {
+      "month": "这个月“{kind}”一共 {n}。",
+      "up": "比上回多 {n} {unit}。",
+      "down": "比上回少 {n} {unit}。",
+      "same": "和上回一样。",
+      "aimLeft": "还差 {n} {unit}。",
+      "aimDone": "攒够了。",
+      "run": "连着 {n} 天了。",
+      "toBuy": "单子上还有 {n} 样。",
+      "aDay": "每天要攒 {n} {unit}。"
     },
     "ringing": {
       "title": "到点了",

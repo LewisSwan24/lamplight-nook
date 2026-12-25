@@ -7,8 +7,11 @@ import emotesUrl from '../../assets/ui/emotes.png';
 import { strings } from '../shared/i18n';
 import { homeScene } from '../shared/scenes';
 import { leftMs } from '../shared/focus';
+import { doneWords } from '../shared/echo';
 import { dayLog } from '../shared/daylog';
 import { nowOn } from '../shared/dayplan';
+import { answerSaid, answersTo, isAsked, unitSaid, type Answer } from '../shared/answers';
+import { meant, whenSaid, type Meant } from '../shared/oneline';
 import { localDay } from '../shared/localday';
 import { MINI_IDLE, type MiniState, miniLine } from '../shared/mini';
 import { standPoint } from './game/layout';
@@ -100,6 +103,9 @@ const change = async (c: Parameters<typeof window.lamplight.changeDesk>[0]) => {
   paintDesk();
 };
 const leftWords = (ms: number) => { const s = Math.ceil(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+/** What the shop answers to a line written here, for a few seconds (plan-2.1.md K433). */
+let echoed = '';
+  if (echoed) return void deskBar.replaceChildren(node('span', 'note', echoed));
   const today = localDay(new Date());
   const clock = desk.clock && leftMs(desk.clock, Date.now()) > 0
   // With no note due, the next of today's three (plan-2.1.md K76), and after them the nearest day counted down to (K60).
@@ -138,16 +144,39 @@ const startWriting = () => {
   deskBar.hidden = true;
   writeBox.focus();
 };
+// Something that has a place of its own goes there (plan-2.1.md K406); Esc on the line under the box keeps it a note.
+let belongs: Meant | null = null;
+/** What a question typed here comes to (plan-2.1.md K498); it is answered, not written down. */
+let answer: Answer | null = null;
+const meantLine = document.createElement('button');
+meantLine.type = 'button';
+meantLine.className = 'mini-meant';
+meantLine.hidden = true;
+const lookMeant = () => {
+  belongs = (desk && meant(writeBox.value, desk, localDay(new Date()))[0]) ?? null;
+  answer = (desk && !belongs && isAsked(writeBox.value) && answersTo(writeBox.value, desk, new Date(), localDay(new Date()), unitSaid)[0]) || null;
+  meantLine.hidden = !belongs && !answer;
+  if (answer) { meantLine.textContent = answerSaid(answer); meantLine.title = strings.ui.oneLine.asNote; meantLine.setAttribute('aria-label', `${meantLine.textContent} ${strings.ui.oneLine.asNote}`); }
+  if (belongs) { meantLine.textContent = fill(strings.ui.oneLine[belongs.to], { what: belongs.what }); meantLine.title = strings.ui.oneLine.asNote; meantLine.setAttribute('aria-label', `${meantLine.textContent} ${strings.ui.oneLine.asNote}`); }
+};
+meantLine.addEventListener('click', () => { belongs = answer = null; meantLine.hidden = true; writeBox.focus(); });
+writeBox.addEventListener('input', lookMeant);
+writeForm.append(meantLine);
 writeForm.addEventListener('submit', async (e) => {
   e.preventDefault();
+  if (answer) { writeBox.select(); return; }
   const text = writeBox.value.trim();
   if (text) {
     // "tomorrow 3pm" is told tomorrow at three; a time alone is today's.
+    const next = await window.lamplight.changeDesk(belongs?.change ?? { do: 'addNote', text, ...whenSaid(text, new Date(), M.dayWords) });
     if (!next) return void (writeBox.placeholder = strings.ui.notes.full, writeBox.value = '');
     desk = next;
+    if (belongs) { echoed = doneWords(next, belongs, localDay(new Date())); setTimeout(() => { echoed = ''; paintDesk(); }, 4500); }
     paintDesk();
   }
   writeBox.value = '';
+  belongs = null;
+  meantLine.hidden = true;
   endWriting();
 });
 writeBox.addEventListener('keydown', (e) => { if (e.key === 'Escape') { writeBox.value = ''; endWriting(); } });

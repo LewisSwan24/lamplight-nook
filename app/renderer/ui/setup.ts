@@ -279,8 +279,15 @@ function switchRows(api: LamplightApi, settings: Settings, changed: (s: Settings
   const toggle = (key: Switch, text: string) => {
     const box = el('input', { type: 'checkbox' }) as HTMLInputElement;
     box.checked = settings[key];
-    box.addEventListener('change', async () => changed(await api.saveSettings({ [key]: box.checked })));
-    return el('label.toggle', {}, box, text);
+    const said = key === 'quickNote' ? el('div.hint', { role: 'status' }) : null;
+    box.addEventListener('change', async () => {
+      const wanted = box.checked;
+      const next = await api.saveSettings({ [key]: wanted });
+      box.checked = next[key];
+      if (said) said.textContent = wanted && !next[key] ? strings.ui.mini.keysTaken : '';
+      changed(next);
+    });
+    return said ? el('div', {}, el('label.toggle', {}, box, text), said) : el('label.toggle', {}, box, text);
   };
   return el('div.access-rows', {}, ...rows.map(([key, text]) => toggle(key, text)));
 }

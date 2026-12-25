@@ -1368,6 +1368,7 @@
         "form": "Say what you would like made.",
         "own": "None of these? Say it your way",
         "todayHabits": "Habits",
+        "todayKeep": "Note it",
         "asNote": "As a note",
         "todayMeals": "Meals"
       }
@@ -4467,7 +4468,8 @@
         "counts": "The nearest day to come",
         "plan": "What the plan has now",
         "log": "What is not noted yet today"
-      }
+      },
+      "keysTaken": "Not switched on: another program is using Ctrl+Alt+N."
     },
     "moveIn": {
       "title": "Bring your shop over?",
@@ -4554,6 +4556,7 @@
       "lessonLine": "Said about this kind of work before, to mind now: {text}"
     },
     "finder": {
+      "placeholder": "Find, work out a sum, or write a line",
       "also": {
         "trouble": "feedback diagnostics problem",
         "notes": "todo reminder sticky",
@@ -4673,6 +4676,39 @@
         "plan": "Into the plan of {day}, from {at}",
         "planned": "In the plan of {day} from {at}, an hour for now.",
         "notedOn": "Noted. You will be told on {day}."
+      },
+      "try": "Try",
+      "tries": [
+        "lunch $12",
+        "128*0.85",
+        "wash the sheets every 2 weeks",
+        "5 miles",
+        "in 25 minutes take it off the heat",
+        "the passport is in the blue drawer",
+        "breakfast 6, taxi 23",
+        "when is Mother’s Day",
+        "every month on the 5th rent 900",
+        "gym every Monday and Thursday",
+        "meeting tomorrow 2-4pm",
+        "lent Sam my umbrella",
+        "how much did I spend last week",
+        "pasta for dinner tonight",
+        "how many days until Christmas",
+        "what's on tomorrow",
+        "we ran out of milk",
+        "slept 7 hours",
+        "time in London",
+        "save 5000 for a trip by June",
+        "pay the phone bill 45 by Friday"
+      ],
+      "own": {
+        "gauge": "latest {name}",
+        "chore": "when did I last {name}",
+        "bill": "paid {name}",
+        "person": "called {name}",
+        "when": "when is {name}",
+        "aim": "how much for {name}",
+        "spent": "how much did I spend this week"
       }
     },
     "notes": {
@@ -5029,6 +5065,7 @@
       "ruler": "Reading ruler: only one line of a card stays bright"
     },
     "shortcuts": {
+      "find": "Look for anything, or write a line and it goes where it belongs",
       "letters": {
         "g": "Go out, or back to the shop",
         "f": "The focus clock",
@@ -5038,7 +5075,12 @@
         "s": "The sound shelf",
         "k": "The month",
         "z": "The stamp book"
-      }
+      },
+      "gone": "No longer there",
+      "undo": "Take back the last change; while you type, only the words",
+      "pinned": "Open one of those with a star",
+      "last": "Open the last one again",
+      "anyApp": "To write a note from any program, look for “note” in the settings and switch on Ctrl+Alt+N."
     },
     "focus": {
       "title": "Focus clock",
@@ -7160,7 +7202,17 @@
       "found": "{n} lines pasted.",
       "each": "One each, {n} in all",
       "one": "All in one",
-      "leave": "Never mind"
+      "leave": "Never mind",
+      "join": "; ",
+      "rest": "{n} went in and then it was full; {more} are left over.",
+      "copyRest": "Copy what is left",
+      "sort": "Each to its place: {n} have one",
+      "sortGo": "Put them there",
+      "sorted": "All {n} are in place. Ctrl+Z takes them back.",
+      "fine": "Good",
+      "take": "Put in {n}",
+      "unread": "not understood, or here already",
+      "tookSome": "{n} are in, {more} are left over."
     },
     "year": {
       "title": "A year in squares",
@@ -7371,6 +7423,7 @@
         "boats": "Send one off, or read somebody else’s",
         "crewBook": "A page for each, and what you made together",
         "joinPics": "A few screenshots made into one long picture",
+        "twoTexts": "Old and new, two texts or two tables: what differs",
         "scores": "Points for a game of cards, round by round",
         "split": "Who paid what, and who owes whom",
         "practice": "Lined paper with letters to trace, to print",
@@ -7679,6 +7732,7 @@
       "kind": "What kind",
       "out": "Money out",
       "in": "Money in",
+      "note": "A few words, or paste lines like “12-20 lunch 12”",
       "day": "Which day",
       "add": "Write it down",
       "change": "Change it",
@@ -7969,6 +8023,7 @@
     "people": {
       "title": "People to keep up with",
       "none": "Nobody written down yet. Add a name, a birthday, and when you last spoke.",
+      "name": "Name, or paste a list",
       "born": "Birthday",
       "bornMonth": "Month of the birthday",
       "bornDay": "Day of the birthday",
@@ -8010,7 +8065,10 @@
       "cardsNone": "Nobody new in there. It takes a .vcf file saved from a phone.",
       "cardFor": "A birthday card for {name}",
       "giftAsk": "Remind me of a present a week before",
-      "giftNote": "A birthday present for {name}"
+      "giftNote": "A birthday present for {name}",
+      "giftOn": "You will be told on {day}.",
+      "listFound": "{n} people read who are not here yet. See that they are right.",
+      "listNone": "Everyone on that list is here already."
     },
     "icsIn": {
       "about": "Phones, schools and other calendars can save an .ics file. It is read on this computer only, and lists what is still to come. Classes and meetings that come every week go to the weekly times when taken as notes.",
@@ -8156,6 +8214,7 @@
       "serves": "For {n}",
       "fewer": "One person fewer",
       "more": "One person more",
+      "toNote": "Ingredients to the shopping list",
       "tonight": "This one tonight",
       "tonightDone": "Written in for tonight.",
       "timer": "Set a timer: {time}",
@@ -9002,10 +9061,14 @@
       "copied": "Copied."
     },
     "twoTexts": {
+      "title": "Two side by side",
       "before": "Paste the first one here",
       "after": "Paste the changed one here",
       "hint": "Paste both, and what changed is marked.",
-      "same": "The two are the same."
+      "same": "The two are the same.",
+      "swap": "Swap sides",
+      "words": "Two texts",
+      "table": "Two tables"
     },
     "teams": {
       "title": "Split into groups",
@@ -10571,7 +10634,8 @@
             }
           ]
         }
-      }
+      },
+      "own": "Something else: write your own steps, counted back"
     },
     "fillBlanks": {
       "title": "Left open: {n}",
@@ -10624,7 +10688,9 @@
         "column": "Column",
         "was": "Before",
         "now": "Now"
-      }
+      },
+      "paste": "Or copy the cells and paste them here",
+      "pasted": "Pasted"
     },
     "renameFiles": {
       "title": "Rename a pile of files",
@@ -11138,6 +11204,12 @@
       "more": "There are {n} more rows below, and they are put in order too.",
       "file": "{name} in order"
     },
+    "saidDays": {
+      "is": "“{said}” is {day}",
+      "between": ", ",
+      "put": " ({day})",
+      "go": "Write it in"
+    },
     "gazette": {
       "title": "The Street Weekly",
       "number": "No. {n}, {from} to {to}",
@@ -11577,6 +11649,7 @@
       "aboutGot": "Paste in what people send back, several at a time if you like. If the same name comes twice, the later one counts.",
       "name": "What it is called, such as Saturday supper",
       "intro": "A line to begin with, or nothing",
+      "question": "What to ask, or paste a whole list",
       "questionN": "Question {n}",
       "kind": "How to answer",
       "kinds": {
@@ -11616,7 +11689,9 @@
         "missing": "{n} are still empty. You can fill them in and click again.",
         "how": "When you are done, click above and send the copied text back to whoever asked.",
         "byHand": "These are your answers. Select them all, copy them and send them back."
-      }
+      },
+      "took": "{n} questions read. Check the choices and how each is answered.",
+      "tookSome": "Thirty questions at most: the first {n} are in."
     },
     "roster": {
       "title": "Who is on when",
@@ -12051,7 +12126,10 @@
       "noneIn": "That could not be read. One to a line: the day, from when to when, and what.",
       "here": "Every week on this day: {list}",
       "putIn": "Put it in",
-      "fromDay": "from {day}"
+      "fromDay": "from {day}",
+      "offDays": "not on {n} days between",
+      "full": "No room: {n} is the most. Take a few away first.",
+      "unread": " {n} could not be read and stay in the box."
     },
     "buying": {
       "title": "Things to buy",
@@ -12077,7 +12155,10 @@
       "away": "Take {text} off",
       "home": "Home again, clear those",
       "copy": "Copy the list",
-      "toList": "Put it on the shopping list"
+      "toList": "Put it on the shopping list",
+      "put": "{n} put on the list of things to buy.",
+      "without": "There is no recipe for {names}; write those yourself.",
+      "full": "It did not go on. The list is full; put away what is bought first."
     },
     "backward": {
       "title": "When to begin",
@@ -12096,7 +12177,9 @@
       "squeeze": "Squeeze the longest steps",
       "note": "A note for every step",
       "noted": "{n} notes on the board, each for the day its step should be done.",
-      "noRoom": "The board is full. Only {n} went up."
+      "noRoom": "The board is full. Only {n} went up.",
+      "colon": ": ",
+      "packs": "Moving, a wedding or a job hunt: ready made"
     },
     "intoTool": {
       "tip": "You can also drop it here or press Ctrl+V",
@@ -12901,8 +12984,38 @@
       "filesNone": "None yet. A file put on a slip can be set to go with every slip."
     },
     "oneLine": {
+      "purse": "Into the accounts: {what}",
+      "gauge": "Number of the day: {what}",
+      "buying": "On the shopping list: {what}",
+      "things": "Remember where it is: {what}",
+      "habit": "Tick: {what}",
+      "chore": "Done: {what}",
+      "aim": "Add: {what}",
+      "water": "A glass of water, {what}",
+      "people": "Remember the birthday: {what}",
+      "reading": "On the reading list: {what}",
+      "done": "Noted: {what}",
+      "full": "Not noted, there is no more room.",
+      "asNote": "Click to keep it a note",
+      "timers": "Set a timer: {what}",
+      "bills": "Remember to pay each month: {what}",
+      "chores": "Remind me every so many days: {what}",
+      "habits": "Make it a habit: {what}",
+      "lent": "Lent to: {what}",
+      "back": "Back again: {what}",
+      "page": "Read up to page: {what}",
+      "weekly": "Every week at: {what}",
+      "plan": "Into the plan: {what}",
+      "counts": "A day of every year: {what}",
+      "cash": "Cash",
+      "person": "In touch today: {what}",
+      "meal": "On the menu: {what}",
+      "paid": "Paid: {what}",
       "got": "Got it: {what}",
       "billYear": "Remember to pay each year: {what}",
+      "billOnce": "Remember to pay: {what}",
+      "mood": "How today went: {what}",
+      "about": "On their page: {what}",
       "aims": "Start saving: {what}",
       "split": "On the shared bill: {what}"
     },
@@ -12913,6 +13026,67 @@
       "cancel": "Leave it"
     },
     "answers": {
+      "sum": "{sum} = {n}",
+      "unit": "{from} = {to}",
+      "until": "{n} days to go, {day}",
+      "since": "{n} days since {day}",
+      "day": "{day}",
+      "time": "It is {time} in {name}",
+      "copied": "Copied: {what}",
+      "now": "That is today, {day}",
+      "place": "{name}: {place}",
+      "lent": "{who} has the {name}, for {n} days",
+      "spent": "{when}: {n} spent",
+      "spentOn": "{when}, {kind}: {n}",
+      "when": {
+        "today": "Today",
+        "yesterday": "Yesterday",
+        "month": "This month",
+        "lastMonth": "Last month",
+        "year": "This year",
+        "week": "This week",
+        "lastWeek": "Last week"
+      },
+      "lentNow": "{who} has had the {name} since today",
+      "set": "{name}: {day}{at}, {n} days to go",
+      "setNow": "{name}: today{at}",
+      "lunar": "{day} is day {d} of lunar month {m}",
+      "last": "{name}: last done {n} days ago, {day}",
+      "lastNow": "{name}: done today",
+      "gauge": "{name}: last noted as {n}, {day}",
+      "aim": "{name}: {n} so far, {left} to go",
+      "aimDone": "{name}: all there, {n}",
+      "page": "{name}: up to page {n}",
+      "water": "{n} glasses of water today, out of {goal}",
+      "bill": "{name}: {n}, to be paid on {day}",
+      "came": "{when}: {n} came in",
+      "spoke": "{name}: last in touch {n} days ago, {day}",
+      "spokeNow": "{name}: in touch today",
+      "eat": "{day}: {what}",
+      "and": ", ",
+      "tip": "Tip {n}, {all} in all",
+      "each": "{n} each, between {of}",
+      "tall": "{from} is {n} cm",
+      "age": "{n} years old, {days} days",
+      "between": "{n} days from {day} to {to}",
+      "agenda": "{day}: {what}",
+      "agendaMore": "{day}, {n} things: {what}…",
+      "free": "{day}: nothing yet",
+      "about": "{name}: {what}",
+      "clock": "It is {time}",
+      "toBuy": "{n} things to buy: {what}",
+      "noBuy": "Nothing to buy",
+      "lentOut": "Not back yet: {what}",
+      "noLent": "Nothing is lent out",
+      "spentOnWhat": "{day}: {what}",
+      "spentNone": "{day}: nothing written down",
+      "spentMonth": "This month: {what}",
+      "spentNoMonth": "Nothing written down this month",
+      "toPay": "To pay: {what}",
+      "noPay": "Nothing to pay",
+      "moodWas": "{day}: {what}",
+      "books": "{n} books: {what}",
+      "streak": "{name}: {n} times in a row",
       "notYet": "{name}: not yet today",
       "owed": "To be even: {what}",
       "even": "Even. Nobody owes anybody",
@@ -12978,6 +13152,17 @@
       "sketch": "the plan first",
       "sample": "a small piece first",
       "cap": "at most {usd} a round"
+    },
+    "echo": {
+      "month": "{kind}: {n} this month.",
+      "up": "{n} {unit} more than last time.",
+      "down": "{n} {unit} less than last time.",
+      "same": "The same as last time.",
+      "aimLeft": "{n} {unit} to go.",
+      "aimDone": "That is all of it.",
+      "run": "{n} days in a row.",
+      "toBuy": "{n} things on the list.",
+      "aDay": "That is {n} {unit} a day."
     },
     "ringing": {
       "title": "It's time",

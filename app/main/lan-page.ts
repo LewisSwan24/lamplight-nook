@@ -72,6 +72,7 @@ export function lanPage(words: LanWords = ENGLISH): string {
 <label for="want">${escape(words.want)}</label><textarea id="want" maxlength="2000"></textarea>
 <label for="kind">${escape(words.kind)}</label><select id="kind">${Object.entries(words.kinds).map(([id, label]) => `<option value="${escape(id)}">${escape(label)}</option>`).join('')}</select>
 <button type="submit" id="send">${escape(words.send)}</button><p id="said" role="status"></p></form>
+<section id="notes" hidden><button type="button" id="notes-open" aria-expanded="false">${escape(words.notes)}</button><div id="notes-body" aria-live="polite" hidden><div id="notes-today"></div><div id="notes-ask" role="status"></div><ul id="notes-list"></ul><form id="notes-form"><input id="notes-text" maxlength="200" placeholder="${escape(words.noteHint)}" aria-label="${escape(words.noteHint)}"><button type="submit">${escape(words.noteAdd)}</button></form></div></section>
 <ul id="events"></ul>
 <script>${naclSource}</script>
 <script>
@@ -179,8 +180,23 @@ export function lanPage(words: LanWords = ENGLISH): string {
       said.textContent = r.ok ? W.sent : r.why === 'cap' ? W.cap : W.form;
       if (r.ok) want.value = '';
     }, function () { send.disabled = false; said.textContent = W.refused; });
+  var todayBox = document.getElementById('notes-today'), notesAsk = document.getElementById('notes-ask');
     if ((t.meals || []).length) { todayBox.appendChild(line('h3', '', W.todayMeals)); t.meals.forEach(function (x) { todayBox.appendChild(line('p', '', x)); }); }
+      notesAsk.textContent = '';
+      if (r.belongs) [[r.belongs, 'there'], [W.asNote, 'note']].forEach(function (x) {
+        var b = line('button', '', x[0]); b.type = 'button';
+        b.onclick = function () { notesAsk.textContent = ''; notesText.value = ''; askNotes({ text: msg.text, where: x[1] }); };
+        notesAsk.appendChild(b);
+      });
+      if (r.answer) {
+        notesAsk.appendChild(line('span', '', r.answer + ' '));
+        var keep = line('button', '', W.asNote); keep.type = 'button';
+        keep.onclick = function () { notesAsk.textContent = ''; notesText.value = ''; askNotes({ text: msg.text, where: 'note' }); };
+        notesAsk.appendChild(keep);
+      }
+      if (r.told) notesAsk.appendChild(line('span', '', r.told));
       todayPart(W.todayBuy, r.today.buy, function (x) { return x.text; }, function (x) { return { buy: x.id }; });
+    askNotes({ text: notesText.value }).then(function () { if (!notesAsk.firstChild) notesText.value = ''; });
   };
 
   var after = 0, version = -1;

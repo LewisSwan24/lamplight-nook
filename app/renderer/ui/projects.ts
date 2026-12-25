@@ -306,6 +306,7 @@ function listBlock(api: LamplightApi, id: string, title: string, commission: str
     const texts = picked.items.filter((t) => !has.has(t));
     if (texts.length) await change({ do: 'addItems', project: id, texts });
   });
+  const ask = offerLines(words, (lines) => change({ do: 'addItems', project: id, texts: lines }), async () => ((await api.desk()).lists[id] ?? []).length);
   void api.desk().then((desk) => draw(desk.lists[id] ?? []));
   box.append(el('div.brief-head', {}, el('b', {}, L.title), head), rows, add, el('div.todo-start', {}, start), ask, said);
   return box;
