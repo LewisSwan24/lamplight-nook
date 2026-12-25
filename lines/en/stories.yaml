@@ -185,7 +185,7 @@ postman:
     left: envelope
     note: A small frame on the wall holds an envelope with no number on it.
     lines:
-      - One letter said only: the shop with the lamp.
+      - "One letter said: the shop with the lamp."
       - No number, no name. Send it back, they said.
       - I thought it over and brought it to you.
       - Inside was a card, a thank-you for the lamp.

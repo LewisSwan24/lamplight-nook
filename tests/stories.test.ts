@@ -2,6 +2,7 @@ import { existsSync, mkdtempSync, readFileSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { parse } from 'yaml';
 import art from '../assets/sprites/town-story.json';
 import town from '../assets/sprites/town.json';
 import river from '../assets/sprites/river.json';
@@ -166,6 +167,23 @@ describe('the stories themselves', () => {
       expect(lintStories(stories, S)).toEqual([]);
     });
   }
+
+  it('every bubble in every file of lines is words: one with a colon and no quotes is read as a table', () => {
+    const wrong: string[] = [];
+    const walk = (v: unknown, at: string) => {
+      if (Array.isArray(v)) v.forEach((x, i) => walk(x, `${at}[${i}]`));
+      else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) {
+        if ((k === 'bubbles' || k === 'lines') && Array.isArray(x)) x.forEach((b, i) => {
+          // The year's story says who speaks before the words: { adeng: ... }.
+          const said = /year/.test(at) && b && typeof b === 'object' && Object.keys(b).length === 1 ? Object.values(b)[0] : b;
+          if (typeof said !== 'string') wrong.push(`${at}.${k}[${i}]: ${JSON.stringify(b)}`);
+        });
+        walk(x, `${at}.${k}`);
+      }
+    };
+    for (const dir of ['lines', 'lines/en']) for (const f of readdirSync(dir).filter((n) => n.endsWith('.yaml'))) walk(parse(readFileSync(`${dir}/${f}`, 'utf8')), `${dir}/${f}`);
+    expect(wrong).toEqual([]);
+  });
 
   it('catches a chapter missing, a bubble too long, too few bubbles and a thing left that is not in the table', () => {
     const stories = parseStories(readFileSync('lines/stories.yaml', 'utf8'));
