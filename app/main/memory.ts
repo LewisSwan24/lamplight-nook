@@ -2,6 +2,7 @@ import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameS
 import { basename, dirname, join } from 'node:path';
 import { feed, pat, readCat, type Cat } from '../shared/cat';
 import { readPots, tend, type Pots } from '../shared/pots';
+import { readPuzzles, solvedOne, type Puzzles } from '../shared/puzzle';
 import { handiworkDone, readHandiwork, type Handiwork } from '../shared/handiwork';
 import { readSkipping, thrown, type Skipping } from '../shared/stones';
 import { pairsDone, readPairs, type Pairs } from '../shared/pairs';
@@ -529,6 +530,17 @@ export class MemoryStore {
     const next = handiworkDone(readHandiwork(shop.town?.handiwork), what, value, localDay(now));
     if (!next || !shop.town) return null;
     shop.town.handiwork = next;
+    this.data.shop = shop;
+    this.save();
+    return next;
+  }
+
+  /** A sliding picture finished (plan-2.1.md K55). */
+  solvedPuzzle(size: unknown, moves: unknown): Puzzles | null {
+    const shop = this.shop();
+    const next = solvedOne(readPuzzles(shop.town?.puzzles), size, moves);
+    if (!next || !shop.town) return null;
+    shop.town.puzzles = next;
     this.data.shop = shop;
     this.save();
     return next;

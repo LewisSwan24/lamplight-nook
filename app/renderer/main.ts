@@ -148,15 +148,18 @@ import { hearBand, leaveBand, tuneMs } from './audio/band';
 import { BANDSTAND } from './game/BandstandView';
 import { PATH_LAMPS } from './game/PathLamps';
 import { showConcert } from './ui/concert';
+import { showPortfolio } from './ui/portfolio';
 import { showPhoto } from './ui/camera';
 import { showCards } from './ui/cards';
 import { showCat } from './ui/cat';
 import { readCat } from '../shared/cat';
 import { showPots } from './ui/pots';
 import { showSpending } from './ui/spend';
+import { showPuzzles } from './ui/puzzle';
 import { showClips } from './ui/clips';
 import { onPicks } from './ui/picks';
 import { showBake } from './ui/bake';
+import type { WriteIn } from '../shared/writein';
 import { showBeside } from './ui/beside';
 import { showLookback } from './ui/lookback';
 import { hunchCard } from './ui/hunch';
@@ -175,6 +178,7 @@ import { readFront, type Front } from '../shared/front';
 import { showPalette } from './ui/palette';
 import { showClouds } from './ui/clouds';
 import { showRiddles } from './ui/riddles';
+import { showGreeting } from './ui/greeting';
 import { showNono } from './ui/nono';
 import { showSeeds } from './ui/seeds';
 import { showBirthday } from './ui/birthday';
@@ -1819,7 +1823,7 @@ scene.onBoardClick = () => {
   if (running) openProgress();
   else showPlan(boardSteps());
 };
-scene.onWorksClick = () => void showShelf(window.lamplight, (id, title) => void revise(id, title), (project) => void showTimeline(window.lamplight, project));
+scene.onWorksClick = () => void showShelf(window.lamplight, (id, title) => void revise(id, title), (project) => void showTimeline(window.lamplight, project), (id, title) => void orderAgain(id, title), (works, into, writeIn) => void goOnFrom(works, into, writeIn));
 onNotebookForget(() => {
   forgotten++;
   void refreshShop();
@@ -1888,6 +1892,7 @@ function resultCard(result: CommissionResult) {
         const card = document.querySelector<HTMLElement>('#ui .result-card');
         if (t && kept.length > 1) void showCompare(window.lamplight, t.project, t.rounds, kept.at(-2)!.n, kept.at(-1)!.n, () => (card ? replaceOpen(card) : void showTimeline(window.lamplight, t.project.id)));
       })() : undefined,
+      copy: (text) => window.lamplight.copyText(text),
       mark: (id, marks) => void window.lamplight.markWork(id, marks),
       missing: result.repair ? undefined : (id, words) => void revise(id, undefined, words),
       lookIn: result.repair ? undefined : (id) => void (async () => {
@@ -2217,6 +2222,8 @@ const openSounds = () => void showSounds(window.lamplight, syncNotes);
 /** The next commission with finished works as its material (plan-2.1.md K19): their files are copied in, as anything handed over is. */
   const files = await window.lamplight.workFiles(works.map((w) => w.id));
   if (!files.length) return greet(strings.ui.shelf.gone);
+  // The same thing in another language (plan-2.1.md K219): what is wanted is in the shop's language, the files in theirs.
+  if (writeIn) return void (await newCommission(files, true, { writeIn, want: fill(strings.ui.into.translateWant, { title: works[0].title, lang: new Intl.DisplayNames(locale(), { type: 'language' }).of(writeIn) ?? writeIn }) }));
   // Made into another kind (plan-2.1.md K54): the kind is stuck on, and the words say where it all comes from.
   if (into) return void (await newCommission(files, true, { template: into, want: fill(strings.ui.into.want, { title: works[0].title, kind: (strings.ui.templates as unknown as Record<string, string>)[into] }) }));
 /** Another one like an old work (plan-2.1.md K2): a new slip with the same words, to change before it goes in. */
@@ -3018,6 +3025,7 @@ async function openShop() {
     if (canEnter(towerAt) && lookFor(scene.period, out.sky) === null) waits.push({ kind: 'stars', go: () => walkTo(RIVER.tower.x) });
     const idea = hunchOf(hunchesFor(desk, (await api.getMemory()).commissions, localDay(now), (k) => strings.ui.purse.kinds[k]), localDay(now));
     const hunch = idea && hunchCard(api, idea, { slip: (start) => void newCommission([], true, start), revise: (w) => void revise(w.id, w.title) });
+      act('portfolio', strings.ui.portfolio.button, () => void showPortfolio(api, () => scene.onWorksClick()), F.also.portfolio),
       act('regular', strings.ui.regular.title, () => void showRegular(api), F.also.regular),
       act('inbox', strings.ui.inbox.title, () => void showInbox(api), F.also.inbox),
       act('queue', strings.ui.queue.title, openQueue, F.also.queue),
@@ -3031,6 +3039,7 @@ async function openShop() {
       act('knows', strings.ui.knows.title, () => void showKnows(api), F.also.knows),
       act('palette', strings.ui.palette.title, () => showPalette(api), F.also.palette),
       act('ownfilm', strings.ui.ownFilm.title, () => void showOwnFilm(api), F.also.ownfilm),
+      act('greeting', strings.ui.greeting.title, () => showGreeting(api), F.also.greeting),
       act('farcards', strings.ui.farCards.title, openFarCards, F.also.farcards),
       act('records', strings.ui.records.title, () => void showRecords(api, syncNotes), F.also.records),
       act('tunemaker', strings.ui.tuneMaker.title, () => showTuneMaker(api, null, () => void showRecords(api, syncNotes), syncNotes), F.also.tunemaker),
@@ -3054,6 +3063,7 @@ async function openShop() {
       act('nono', strings.ui.nono.title, () => void showNono(api), F.also.nono),
       act('sudoku', strings.ui.sudoku.title, () => void showSudoku(api), F.also.sudoku),
       act('drawings', strings.ui.drawings.title, () => void showDrawings(api, () => void hangPicture()), F.also.drawings),
+      act('puzzle', strings.ui.puzzle.title, () => void showPuzzles(api), F.also.puzzle),
       act('pots', strings.ui.pots.title, () => void openPots(), F.also.pots),
       act('cat', strings.actors.cat, () => void openCat(), F.also.cat),
       act('stamps', strings.ui.stamps.title, () => void showStamps(api), F.also.stamps),

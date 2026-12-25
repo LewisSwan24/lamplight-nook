@@ -5,6 +5,8 @@ import type { DocSpec } from './specs';
 /** The text width of the docx library's default page (A4 with one-inch margins), in pixels at 96 to the inch. */
 const PAGE_WIDTH_PX = 600;
 const PAGE_HEIGHT_PX = 860;
+/** Lists within lists, this far. */
+const DEEPEST = 3;
 const HEADINGS = { 1: HeadingLevel.HEADING_1, 2: HeadingLevel.HEADING_2, 3: HeadingLevel.HEADING_3 } as const;
 
 /**
@@ -22,12 +24,14 @@ export async function makeDocx(spec: DocSpec, images: (rel: string) => Buffer): 
     if ('h' in b) children.push(new Paragraph({ heading: HEADINGS[b.h], children: [new TextRun(b.text)] }));
     else if ('p' in b) children.push(new Paragraph({ children: runs(b.p) }));
     else if ('list' in b) {
-      // Each numbered list starts again at 1, so it takes its own instance of the numbering.
-      const instance = ++lists;
+      // Each numbered list starts again at 1, so it takes its own instance of the numbering, unless it goes on from the one before.
+      if (b.ordered && !(b.goesOn && lists)) lists++;
+      const instance = lists;
+      const level = Math.min(DEEPEST, b.deep ?? 0);
       for (const item of b.list) {
         children.push(new Paragraph(b.ordered
-          ? { children: runs(item), numbering: { reference: 'numbered', level: 0, instance } }
-          : { children: runs(item), bullet: { level: 0 } }));
+          ? { children: runs(item), numbering: { reference: 'numbered', level, instance } }
+          : { children: runs(item), bullet: { level } }));
       }
     } else if ('table' in b) {
       const { head, rows } = b.table;
@@ -55,7 +59,7 @@ export async function makeDocx(spec: DocSpec, images: (rel: string) => Buffer): 
     numbering: {
       config: [{
         reference: 'numbered',
-        levels: [{ level: 0, format: LevelFormat.DECIMAL, text: '%1.', alignment: AlignmentType.START, style: { paragraph: { indent: { left: 720, hanging: 360 } } } }],
+        levels: Array.from({ length: DEEPEST + 1 }, (_, level) => ({ level, format: LevelFormat.DECIMAL, text: `%${level + 1}.`, alignment: AlignmentType.START, style: { paragraph: { indent: { left: 720 * (level + 1), hanging: 360 } } } })),
       }],
     },
     styles: {

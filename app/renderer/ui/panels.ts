@@ -1268,6 +1268,8 @@ export type ResultActions = {
   pick?: () => void;
   /** What this round changed, beside the one before (plan-2.1.md K212). */
   changes?: () => void;
+  /** Words to send the work on with, copied (plan-2.1.md K206). */
+  copy?: (text: string) => Promise<unknown>;
   /** How it turned out, and what to mind next time, said as it is handed over (plan-2.1.md K199). */
   mark?: (id: string, marks: WorkMarks) => void;
   /** The things that must be in it and are not yet, asked for as a round of changes (plan-2.1.md K190). */
@@ -1375,6 +1377,7 @@ export function showResult(result: CommissionResult, actions: ResultActions) {
     ...(result.scripts ?? []).map(({ file, risks }) => el('div.hint.warn.result-script', { role: 'note' },
       fill(risks.length > 1 ? U.resultScriptBoth : risks[0] === 'deletes' ? U.resultScriptDeletes : U.resultScriptNoPreview, { file }))),
     note,
+    result.ok && result.main && actions.copy ? sendWords(result, actions.copy) : null,
     result.ok && id && actions.mark ? markRow(id, actions.mark) : null,
     result.ok && actions.firstWork ? el('div.hint.result-shelf', {}, U.resultShelf) : null,
     // Changing the work sits apart from opening it: a quieter row on the left.
@@ -1433,6 +1436,19 @@ function repairBlock(s: RepairSheet, id: string | undefined, decide?: ResultActi
     said,
     buttons,
   );
+}
+
+/** A few lines to send the work on with (plan-2.1.md K206): what it is, what is in it and which file, to be changed and copied. */
+function sendWords(result: CommissionResult, copy: NonNullable<ResultActions['copy']>): HTMLElement {
+  const M = U.message;
+  const file = result.main!.split(/[\\/]/).pop()!;
+  const text = el('textarea', { rows: 6, 'aria-label': M.title }) as HTMLTextAreaElement;
+  const said = el('span.hint', { role: 'status' });
+  const write = (tone: 'plain' | 'polite') => { text.value = fill(M[tone], { title: result.project?.title ?? file, summary: (result.summary ?? '').replace(/[*#`]/g, '').trim(), file }).replace(/\n{3,}/g, '\n\n'); };
+  write('plain');
+  return el('details.result-message', {}, el('summary', {}, M.title), text, el('div.message-actions', {},
+    ...(['plain', 'polite'] as const).map((t) => el('button.link', { type: 'button', onclick: () => write(t) }, M.tones[t])),
+    el('button', { type: 'button', onclick: async () => { await copy(text.value); said.textContent = M.copied; } }, M.copy), said));
 }
 
 /** The same marks as on the shelf (K147), asked while the work is fresh; nothing has to be said. */

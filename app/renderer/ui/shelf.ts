@@ -1,5 +1,6 @@
 import { showSlides } from './slideshow';
 import { workList, workListName } from '../../shared/worklist';
+import { showWorkCard } from './workcard';
 import { showBeside } from './beside';
 import { showInto } from './into';
 import type { TemplateId } from '../../shared/templates';
@@ -16,8 +17,10 @@ import { MERGE_MOST, mergeWorks } from './mergeworks';
 import { showShelfCheck } from './shelfcheck';
 import { swapWords } from './swapwords';
 import { closeButton, replaceOpen } from './panels';
+import type { WriteIn } from '../../shared/writein';
 import { showPeek } from './peek';
 import { showOrigin } from './origin';
+import { showPortfolio } from './portfolio';
 import { withPortrait } from './portraits';
 
 const W = strings.ui.shelf;
@@ -51,7 +54,12 @@ function marked(line: string, query: string): (string | HTMLElement)[] {
 }
 
 /** The works shelf: everything finished together, latest first, to find, open again or change a bit. */
-export async function showShelf(api: LamplightApi, revise: (id: string, title: string) => void, project: (id: string) => void) {
+/** The most works one change is asked of at once (plan-2.1.md K191): each is a round of its own, and costs one. */
+const MANY = 8;
+const L = strings.ui.locked;
+const LOCK_LEAST = 6;
+/** A password that is easy to read out: no letters or figures that look alike. */
+const someLock = () => Array.from(crypto.getRandomValues(new Uint8Array(10)), (n) => 'abcdefghjkmnpqrstuvwxyz23456789'[n % 31]).join('');
 /** As many works as one question goes to (plan-2.1.md K238). */
 const ASK_AT_ONCE = 8;
 /** The same look with something new in it (plan-2.1.md K252), set by the shop. */
@@ -63,6 +71,7 @@ export const onAnotherWay = (f: typeof otherWay) => { otherWay = f; };
 let changeAll: (works: { id: string; title: string }[]) => void = () => {};
 export const onChangeAll = (f: typeof changeAll) => { changeAll = f; };
 
+export async function showShelf(api: LamplightApi, revise: (id: string, title: string) => void, project: (id: string) => void, again: (id: string, title: string) => void, goOn: (works: Work[], into?: TemplateId, writeIn?: WriteIn) => void) {
   const back = () => void showShelf(api, revise, project, again, goOn);
   const { works } = await api.shopState();
   const row = (w: Work) => {
@@ -93,12 +102,27 @@ export const onChangeAll = (f: typeof changeAll) => { changeAll = f; };
       note.querySelector('button')!.focus();
     };
     // The format that suits the work comes first; with only one, there is nothing to pick.
+    const askLock = () => {
+      const word = el('input', { type: 'text', maxlength: 64, autocomplete: 'off', spellcheck: 'false', placeholder: L.hint, 'aria-label': L.hint }) as HTMLInputElement;
+      const form = el('form.lock-form', {}, word, el('button.link', { type: 'button', onclick: () => { word.value = someLock(); word.select(); } }, L.make), el('button', { type: 'submit' }, L.go), el('div.hint', {}, L.warn));
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const password = word.value.trim();
+        if (password.length < LOCK_LEAST) { word.focus(); return void (form.lastElementChild!.textContent = L.short); }
+        const done = await api.shareLocked(w.id, password);
+        if (done === 'gone') showGone();
+        if (done === 'saved') note.replaceChildren(fill(L.saved, { password }), ' ', el('button.link', { type: 'button', onclick: (ev: Event) => { void api.copyText(password); (ev.target as HTMLElement).textContent = L.copied; } }, L.copy));
+      });
+      note.replaceChildren(form);
+      word.focus();
+    };
     const take = async () => {
       const o = await api.shareOptions(w.id);
       if (!o) return showGone();
       if (o.formats.length === 1) return where(o.formats[0], o.clouds);
-      const label = { pdf: W.takePdf, page: W.takePage, file: W.takeFile, zip: W.takeZip };
-      note.replaceChildren(W.takeAs, ...o.formats.flatMap((f) => [' ', el(`button.link.take-${f}`, { type: 'button', onclick: () => where(f, o.clouds) }, label[f])]));
+      const label = { pdf: W.takePdf, page: W.takePage, long: W.takeLong, file: W.takeFile, zip: W.takeZip };
+      note.replaceChildren(W.takeAs, ...o.formats.flatMap((f) => [' ', el(`button.link.take-${f}`, { type: 'button', onclick: () => where(f, o.clouds) }, label[f])]),
+        ...(o.formats.includes('page') ? [' ', el('button.link.take-locked', { type: 'button', onclick: askLock }, L.take)] : []));
       note.querySelector('button')!.focus();
     };
     // The user's own marks (plan-2.1.md K1): a star before the name, tags and a note under it.
@@ -197,7 +221,18 @@ export const onChangeAll = (f: typeof changeAll) => { changeAll = f; };
           note.textContent = W.framed[await api.frameWork(w.id)];
           window.dispatchEvent(new Event('framed'));
         } }, W.frame) : null,
+        w.hasMain ? el('button.link.work-into', { type: 'button', onclick: () => showInto(w, (into) => goOn([w], into), (to) => goOn([w], undefined, to), back) }, W.into) : null,
+        w.hasMain ? el('button.link.work-print', { type: 'button', onclick: async () => {
+          note.textContent = W.printing;
+          const sent = await api.printWork(w.id).catch(() => false);
+          note.textContent = sent === null ? W.printElsewhere : sent ? W.printed : '';
+        } }, W.print) : null,
+        el('button.link.work-pictures', { type: 'button', onclick: async () => {
+          const n = await api.takePictures(w.id).catch(() => 0);
+          note.textContent = n === null ? '' : n ? fill(W.picturesTaken, { n: String(n) }) : W.picturesNone;
+        } }, W.pictures),
         el('button.link.work-origin', { type: 'button', onclick: () => void showOrigin(api, w, back) }, strings.ui.origin.title),
+        el('button.link.work-card-make', { type: 'button', onclick: async () => showWorkCard(api, w, (await api.peekWork(w.id).catch(() => null))?.picture, back) }, W.card),
         // Looked at again in a while (plan-2.1.md K98): a note with its day, that opens this work.
         (() => {
           const box = el('span.work-later');
@@ -293,6 +328,22 @@ export const onChangeAll = (f: typeof changeAll) => { changeAll = f; };
       held.length === 2 ? el('button.link.held-beside', { type: 'button', onclick: () => void showBeside(api, [held[0], held[1]], back) }, strings.ui.beside.go) : '',
       held.length > 1 && held.length <= MANY ? el('button.link.held-change', { type: 'button', onclick: () => changeAll(held.map(({ id, title }) => ({ id, title }))) }, W.changeAll) : '',
       held.length > 1 && held.length <= ASK_AT_ONCE ? el('button.link.held-ask-open', { type: 'button', onclick: () => { askBox.replaceChildren(askWork(api, held[0], held.slice(1))); askBox.querySelector('input')?.focus(); } }, strings.ui.askWork.many) : '',
+      // One after the other to the printer (plan-2.1.md K279): each has its own window to say how, and calling one off ends it there.
+      held.length > 1 ? el('button.link.held-print', { type: 'button', onclick: async (e: Event) => {
+        const b = e.currentTarget as HTMLButtonElement;
+        const all = held.filter((h) => h.hasMain);
+        b.disabled = true;
+        let n = 0;
+        const not: string[] = [];
+        for (const h of all) {
+          b.textContent = fill(W.printing, { n: String(n + not.length + 1), all: String(all.length) });
+          const sent = await api.printWork(h.id).catch(() => null);
+          if (sent === false) break;
+          if (sent) n++; else not.push(h.title);
+        }
+        b.disabled = false;
+        b.textContent = fill(not.length ? W.printedNot : W.printedAll, { n: String(n), titles: not.map((title) => fill(W.heldTitle, { title })).join('') });
+      } }, W.printAll) : '',
       held.length > 1 && held.length <= MERGE_MOST && held.every((h) => h.hasMain) ? el('button.link.held-merge', { type: 'button', onclick: () => { askBox.replaceChildren(mergeWorks([...held])); askBox.querySelector('input')?.focus(); } }, strings.ui.mergeWorks.open) : '',
       el('button.link.held-swap', { type: 'button', onclick: () => { askBox.replaceChildren(swapWords(api, [...held])); askBox.querySelector('input')?.focus(); } }, strings.ui.swapWords.open),
       ...tidyHeld(),

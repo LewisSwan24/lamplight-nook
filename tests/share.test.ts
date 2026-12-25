@@ -52,7 +52,7 @@ function work() {
 
 describe('the format a work is shared in', () => {
   it('offers the one that suits the work first', () => {
-    expect(shareFormats('index.html')).toEqual(['pdf', 'page', 'zip']);
+    expect(shareFormats('index.html')).toEqual(['pdf', 'page', 'long', 'zip']);
     expect(shareFormats('report.docx')).toEqual(['file', 'zip']);
     expect(shareFormats('deck.pptx')).toEqual(['file', 'zip']);
     expect(shareFormats('chart.PNG')).toEqual(['file', 'zip']);

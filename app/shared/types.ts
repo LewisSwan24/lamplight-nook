@@ -4,6 +4,7 @@ import type { Todo } from './board';
 import type { RoomId, SceneId } from './scenes';
 import type { Cat, Food } from './cat';
 import type { Plant, Pots } from './pots';
+import type { Puzzles, Size } from './puzzle';
 import type { Bake, Handiwork } from './handiwork';
 import type { Skipping } from './stones';
 import type { Pairs, PairSize } from './pairs';
@@ -24,6 +25,7 @@ import type { Photo } from './album';
 import type { Drinker, Mix, Poured } from './drinks';
 import type { Match, Table } from './gomoku';
 import type { Answer } from './letters';
+import type { Portfolio } from './portfolio';
 import type { Bond, Staffer } from './crew';
 import type { Recalled } from './memories';
 import type { StaffTeller } from './staffstories';
@@ -189,6 +191,8 @@ export type InboxState = { dir: string; slip: string; on: boolean; most: number;
 export type LinkSeen = { url: string; how: 'ok' | 'gone' | 'unsure' | 'unreached'; status?: number };
 /** `n`: how many places on the page look the same way. */
 export type HardToRead = { why: 'faint' | 'small'; text: string; n: number; ratio: number; size: number };
+/** What a work can be saved as, to go on with by hand (plan-2.1.md K310). */
+export type OfficeKind = 'docx' | 'pptx';
 /** A cell as it is typed; `v` what a formula comes to (plan-2.1.md K323). */
 export type SheetCell = { t: string; v?: string };
 /** `fixed`: it has a chart or the like, and its cells are not changed by hand. */
@@ -374,6 +378,8 @@ export interface LamplightApi {
   /** A game of pairs finished (plan-2.1.md K87). */
   pairsDone(size: PairSize, turns: number): Promise<Pairs | null>;
   handiwork(...done: ['bake', Bake] | ['sort', number] | ['radio']): Promise<Handiwork | null>;
+  /** A sliding picture put back together in so many moves (plan-2.1.md K55). */
+  solvedPuzzle(size: Size, moves: number): Promise<Puzzles | null>;
   /** The pots on the windowsill (plan-2.1.md K51): how they stand after it, null when it cannot be done. */
   tendPot(what: 'sow' | 'water' | 'pick' | 'dig', at: number, plant?: Plant): Promise<Pots | null>;
   /** A pat for Chestnut, and the day's bowl (plan-2.1.md K39): how the two of you get on after it. */
@@ -469,6 +475,8 @@ export interface LamplightApi {
   shareOptions(id: string): Promise<ShareOptions | null>;
   /** Share a work as one file: saved where the user picks, or into a connected cloud folder (`cloud`, its id). */
   shareWork(id: string, as: ShareFormat, cloud?: string): Promise<ShareResult>;
+  /** A page saved so that it opens only with this password (plan-2.1.md K239). */
+  shareLocked(id: string, password: string): Promise<ShareResult>;
   /** Several works in one zip where the user picks (plan-2.1.md K42): how many, or null if they cancel. */
   packWorks(ids: string[]): Promise<number | null>;
   /** A small picture of a work (plan-2.1.md K29); null when it has none. */
@@ -486,6 +494,8 @@ export interface LamplightApi {
   framedPicture(id: string): Promise<string | null>;
   /** A small picture the user drew (plan-2.1.md K115), framed for the home wall. */
   frameDrawing(png: string, title: string): Promise<'hung' | 'full'>;
+  /** Several works bound into one web page (plan-2.1.md K13), saved where the user picks. */
+  savePortfolio(book: Portfolio): Promise<ExportResult>;
   /** The project board (B2): every project, latest touched first. */
   projectBoard(): Promise<ProjectRow[]>;
   /** A project's timeline, one row per round; null for a project there isn't. */
@@ -524,12 +534,18 @@ export interface LamplightApi {
   /** A question about a finished work, answered from what is in it (plan-2.1.md K209). */
   /** Several at once (plan-2.1.md K238) are answered for together. */
   askWork(id: string | string[], question: string): Promise<{ reply: string } | { end: 'cap' | 'trouble' | 'noKey' | 'noWords' }>;
+  /** A work's page or picture sent to a printer (plan-2.1.md K211); null when it is of a kind that its own program prints. */
+  printWork(id: string): Promise<boolean | null>;
   /** What the user has answered the staff before (plan-2.1.md K214), and one of those changed or, with null, forgotten. */
   remembered(): Promise<RememberedAnswer[]>;
   rememberAs(q: string, a: string | null): Promise<RememberedAnswer[]>;
+  /** A page as it looks on a phone, from top to bottom (plan-2.1.md K221); null when the work is no page. `over`: how much wider than the phone it is. */
+  phoneLook(id: string): Promise<{ picture: string; over: number } | null>;
   /** Numbers in files handed over that their owner may not mean to hand on (plan-2.1.md K222), and a copy of one with them starred. */
   privateBits(paths: string[]): Promise<PrivateBits[]>;
   maskMaterial(path: string): Promise<Material | null>;
+  /** Every picture in a work, saved as one zip (plan-2.1.md K225): how many, 0 for none, null when the user put the dialog away. */
+  takePictures(id: string): Promise<number | null>;
   /** What the staff would be sent for a slip as it stands (plan-2.1.md K226); nothing is started. */
   previewSlip(form: CommissionForm): Promise<string>;
   /** Iris on how a finished work looks, from its picture (plan-2.1.md K237): one thing that works and up to four changes. */
@@ -587,6 +603,11 @@ export interface LamplightApi {
   checkLinks(id: string): Promise<LinkSeen[] | null>;
   /** Words on a finished page that are too faint or too small (plan-2.1.md K289); null for one that could not be drawn. */
   hardToRead(id: string): Promise<HardToRead[] | null>;
+  /** A work read into a sound file where the user says (plan-2.1.md K290); null when put away. */
+  recordWork(id: string): Promise<'done' | 'noVoice' | 'trouble' | null>;
+  /** How much lighter a work could be with its pictures made smaller (plan-2.1.md K302), in bytes; and that done. */
+  slimLook(id: string): Promise<{ n: number; was: number; now: number } | null>;
+  slimWork(id: string): Promise<HandChange>;
   /** Pictures on a work's page with nothing said about them (plan-2.1.md K304), and words for them; none for one that is only there for its looks. */
   barePictures(id: string): Promise<BarePicture[]>;
   sayPictures(id: string, words: { i: number; text: string }[]): Promise<HandChange>;
@@ -596,6 +617,7 @@ export interface LamplightApi {
   /** How many headings a long page has that could be listed at its top (plan-2.1.md K306); none when it has such a list. */
   headings(id: string): Promise<number>;
   addContents(id: string): Promise<HandChange>;
+  saveAsOffice(id: string, kind: OfficeKind): Promise<ExportResult>;
   /** The cells of a table that is a work, and some of them changed by hand (plan-2.1.md K323); 'formula' for one that may not go in. */
   workSheets(id: string): Promise<WorkSheet[]>;
   changeCells(id: string, changes: CellChange[]): Promise<HandChange | 'formula'>;
@@ -974,6 +996,7 @@ export const IPC = {
   feedBirds: 'shop:feed-birds',
   pairsDone: 'shop:pairs-done',
   handiwork: 'shop:handiwork',
+  solvedPuzzle: 'shop:solved-puzzle',
   tendPot: 'shop:tend-pot',
   patCat: 'shop:pat-cat',
   feedCat: 'shop:feed-cat',
@@ -1023,6 +1046,7 @@ export const IPC = {
   projectBoard: 'project:board',
   projectTimeline: 'project:timeline',
   openVersion: 'project:open-version',
+  savePortfolio: 'work:save-portfolio',
   frameWork: 'work:frame',
   peekWork: 'work:peek',
   workFiles: 'work:files',
@@ -1047,12 +1071,16 @@ export const IPC = {
   pageMaterial: 'commission:page-material',
   workSheets: 'works:sheets',
   changeCells: 'works:change-cells',
+  saveAsOffice: 'works:save-as-office',
   headings: 'works:headings',
   addContents: 'works:add-contents',
   fromTheWeb: 'works:from-the-web',
   bringHome: 'works:bring-home',
   barePictures: 'works:bare-pictures',
   sayPictures: 'works:say-pictures',
+  slimLook: 'works:slim-look',
+  slimWork: 'works:slim',
+  recordWork: 'works:record',
   hardToRead: 'works:hard-to-read',
   linksIn: 'works:links-in',
   checkLinks: 'works:check-links',
@@ -1083,12 +1111,16 @@ export const IPC = {
   lostWorks: 'works:lost',
   findLostWorks: 'works:find-lost',
   datesInWork: 'works:dates',
+  shareLocked: 'works:share-locked',
   lookOver: 'works:look-over',
   previewSlip: 'commission:preview',
+  takePictures: 'works:pictures',
   privateBits: 'materials:private',
   maskMaterial: 'materials:mask',
+  phoneLook: 'works:phone',
   remembered: 'memory:remembered',
   rememberAs: 'memory:remember-as',
+  printWork: 'works:print',
   askWork: 'works:ask',
   workLines: 'works:lines',
   changeWords: 'works:change-words',
@@ -1435,7 +1467,8 @@ export type ProjectTimeline = {
 /** How taking a work away went: saved where the user chose, they cancelled, its folder is gone, or nothing is left to take. */
 export type ExportResult = 'saved' | 'cancelled' | 'gone' | 'empty';
 /** How a work goes out (docs/plan-1.5.md E2): a page as a PDF or as one page file, a document or picture as it is, or a zip. */
-export type ShareFormat = 'pdf' | 'page' | 'file' | 'zip';
+/** `long`: a page as one tall picture (plan-2.1.md K220). */
+export type ShareFormat = 'pdf' | 'page' | 'long' | 'file' | 'zip';
 export type ShareOptions = { formats: ShareFormat[]; clouds: { id: string; label: string }[] };
 /** `cloud`: it went into a connected cloud folder, for the user to share from there. */
 export type ShareResult = ExportResult | 'cloud';

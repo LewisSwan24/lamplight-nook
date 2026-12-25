@@ -1,5 +1,6 @@
 import type { Cat } from './cat';
 import type { Pots } from './pots';
+import type { Puzzles } from './puzzle';
 import type { Handiwork } from './handiwork';
 import type { Skipping } from './stones';
 import type { Pairs } from './pairs';
@@ -111,6 +112,8 @@ export type TownDays = {
   birthdays?: Birthday[];
   /** The last handful put out for the birds (plan-2.1.md K126, shared/birds.ts). Absent before 2.1. */
   fed?: Fed;
+  /** The sliding pictures put back together, and the fewest moves for each size (plan-2.1.md K55, shared/puzzle.ts). Absent before 2.1. */
+  puzzles?: Puzzles;
   /** The three pots on the windowsill, and what has been grown in them (plan-2.1.md K51, shared/pots.ts). Absent before 2.1. */
   pots?: Pots;
   /** How you and Chestnut get on: today's pats and bowl, and what was carried in (plan-2.1.md K39, shared/cat.ts). Absent before 2.1. */

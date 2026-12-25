@@ -48,20 +48,60 @@ export function askPage<T>(folder: string, file: string, script: string): Promis
   return inIsolatedWindow(folder, file, { width: 1280, height: 900 }, (page) => page.executeJavaScriptInIsolatedWorld(ASK_WORLD, [{ code: script }]) as Promise<T>);
 }
 
+/** A work's web page sent to a printer (plan-2.1.md K211): Windows shows its own card for which one and how many. False when it was put away. */
+export function pageToPrinter(folder: string, file: string): Promise<boolean> {
+  return inIsolatedWindow(folder, file, undefined, (page) => new Promise((done) => page.print({ silent: false, printBackground: true, pageSize: 'A4' }, (ok) => done(ok))));
+}
+
 /**
  * A work's web page drawn as a PNG exactly `size` big (road-to-1.3.md C2): what shows in a window that size. Windows
  * shrinks a window taller than the screen, so the page is told it is that size through Chromium's own device metrics,
  * at one pixel per CSS pixel, and photographed through the same channel.
  */
 export function pageToPng(folder: string, file: string, size: { width: number; height: number }): Promise<Buffer> {
+  return pagePicture(folder, file, size, async () => ({ ...size, scale: 1 }));
+}
+/** How many pixels wider than a screen of `width` a page is: what someone there would have to scroll sideways for. */
+export function pageOver(folder: string, file: string, width: number): Promise<number> {
+  return inIsolatedWindow(folder, file, { width, height: Math.round(width * 1.9) }, async (page) => {
+    page.debugger.attach('1.3');
+    try {
+      await page.debugger.sendCommand('Emulation.setDeviceMetricsOverride', { width, height: Math.round(width * 1.9), deviceScaleFactor: 1, mobile: false });
+      return Math.max(0, (await page.executeJavaScript('Math.ceil(document.documentElement.scrollWidth)') as number) - width);
+    } finally {
+      page.debugger.detach();
+    }
+  }, true);
+}
+/** The tallest side a picture may have before the drawing gives up. */
+const TALLEST = 16_000;
+/**
+ * The whole of a page from top to bottom as one tall picture (plan-2.1.md K220, K221), laid out as on a screen `width` wide.
+ * `grow`: a page made for a wider screen gets the width it needs, rather than being cut off at the side.
+ */
+export function pageToLong(folder: string, file: string, width: number, grow = false): Promise<Buffer> {
+  return pagePicture(folder, file, { width, height: Math.round(width * 1.9) }, async (page, resize) => {
+    const measure = () => page.executeJavaScript('[Math.ceil(document.documentElement.scrollWidth), Math.ceil(document.documentElement.scrollHeight)]') as Promise<[number, number]>;
+    let [w, h] = await measure();
+    if (grow && w > width) { await resize({ width: Math.min(w, 1400), height: Math.round(width * 1.9) }); [w, h] = await measure(); }
+    const wide = grow ? Math.min(Math.max(w, width), 1400) : width;
+    return { width: wide, height: Math.min(h, TALLEST), scale: Math.min(2, TALLEST / h, 4096 / wide) };
+  });
+}
+type Size = { width: number; height: number };
+function pagePicture(folder: string, file: string, size: Size, cut: (page: WebContents, resize: (to: Size) => Promise<void>) => Promise<Size & { scale: number }>): Promise<Buffer> {
   return inIsolatedWindow(folder, file, size, async (page) => {
     await page.insertCSS('::-webkit-scrollbar { display: none; }');
     page.debugger.attach('1.3');
     try {
-      await page.debugger.sendCommand('Emulation.setDeviceMetricsOverride', { ...size, deviceScaleFactor: 1, mobile: false });
-      // Two frames, so the layout at the new size is painted before the picture is taken.
-      await page.executeJavaScript('new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done(true))))');
-      const shot = await page.debugger.sendCommand('Page.captureScreenshot', { format: 'png', clip: { x: 0, y: 0, ...size, scale: 1 } }) as { data: string };
+      const resize = async (to: Size) => {
+        await page.debugger.sendCommand('Emulation.setDeviceMetricsOverride', { ...to, deviceScaleFactor: 1, mobile: false });
+        // Two frames, so the layout at the new size is painted before the picture is taken.
+        await page.executeJavaScript('new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done(true))))');
+      };
+      await resize(size);
+      const part = await cut(page, resize);
+      const shot = await page.debugger.sendCommand('Page.captureScreenshot', { format: 'png', clip: { x: 0, y: 0, ...part }, ...(part.height > size.height || part.width > size.width ? { captureBeyondViewport: true } : {}) }) as { data: string };
       return Buffer.from(shot.data, 'base64');
     } finally {
       page.debugger.detach();

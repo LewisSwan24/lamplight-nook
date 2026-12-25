@@ -3,7 +3,7 @@ import { homedir } from 'node:os';
 import { dirname, extname, join, resolve } from 'node:path';
 import { folderName } from './commission';
 import { workEntries } from './export';
-import { isInside, reallyInside } from './paths';
+import { textIn } from './own-write';
 import { LOCALES } from '../shared/i18n';
 import { zip } from './zip';
 
@@ -34,7 +34,7 @@ const AS_IS = /\.(docx|pptx|xlsx|pdf|md|txt|csv|png|jpe?g|gif|webp|svg)$/i;
  */
 export function shareFormats(main?: string, template?: string): ShareFormat[] {
   if (template === 'tool') return ['zip'];
-  if (main && PAGE.test(main)) return ['pdf', 'page', 'zip'];
+  if (main && PAGE.test(main)) return ['pdf', 'page', 'long', 'zip'];
   if (main && AS_IS.test(main)) return ['file', 'zip'];
   return ['zip'];
 }
@@ -104,21 +104,32 @@ const attr = (tag: string, name: string) => {
  */
 export function singlePage(folder: string, file: string): string {
   const from = join(folder, file);
-  let html = readFileSync(from, 'utf8');
+  let html = textIn(from);
   html = html.replace(/<base\b[^>]*>/gi, '');
   // Stylesheets become <style>; any other <link> keeps a file of its own folder (an icon) or goes.
   html = html.replace(/<link\b[^>]*>/gi, (tag) => {
     const href = attr(tag, 'href') ?? '';
     const path = local(folder, from, href);
-    if (/\brel\s*=\s*["']?[^"'>]*stylesheet/i.test(tag)) return path ? `<style>${css(folder, path, readFileSync(path, 'utf8'))}</style>` : '';
+    if (/\brel\s*=\s*["']?[^"'>]*stylesheet/i.test(tag)) {
+      const media = attr(tag, 'media');
+      return path ? `<style${media ? ` media="${media.replaceAll('"', '&quot;')}"` : ''}>${css(folder, path, textIn(path))}</style>` : '';
+    }
     return path ? tag.replace(ATTR('href'), ` href="${dataUri(folder, path)}"`) : '';
   });
+  // One that waits for the page to be read (defer) would not wait once it is written into it: it goes to the end (plan-2.1.md K489).
+  const last: string[] = [];
   html = html.replace(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi, (whole, open: string) => {
     const src = attr(open, 'src');
     if (src === undefined) return whole;
     const path = local(folder, from, src);
-    return path ? `<script${open.replace(ATTR('src'), '')}>${readFileSync(path, 'utf8').replace(/<\/script/gi, '<\\/script')}</script>` : '';
+    if (!path) return '';
+    const script = `<script${open.replace(ATTR('src'), '')}>${textIn(path).replace(/<\/script/gi, '<\\/script')}</script>`;
+    if (!/\s(?:defer|async)\b/i.test(open) || attr(open, 'type') === 'module') return script;
+    last.push(script);
+    return '';
   });
+  const end = html.toLowerCase().lastIndexOf('</body');
+  if (last.length) html = end < 0 ? html + last.join('') : html.slice(0, end) + last.join('') + html.slice(end);
   html = html.replace(/<style\b([^>]*)>([\s\S]*?)<\/style\s*>/gi, (_w, open: string, body: string) => `<style${open}>${css(folder, from, body)}</style>`);
   // Every other tag: what it loads comes from the folder or is taken out; a style attribute is a little stylesheet.
   html = html.replace(/<(?!a\b|\/)([a-z][a-z0-9-]*)\b[^>]*>/gi, (tag) => {
@@ -141,10 +152,12 @@ export function singlePage(folder: string, file: string): string {
 export async function shareBytes(o: {
   folder: string; main?: string; title: string; as: ShareFormat; touched?: string[];
   pdf?: (folder: string, file: string) => Promise<Buffer>;
+  long?: (folder: string, file: string) => Promise<Buffer>;
 }): Promise<{ name: string; data: Buffer }> {
   const name = folderName(o.title);
   const main = o.main && existsSync(join(o.folder, o.main)) && reallyInside(o.folder, join(o.folder, o.main)) ? o.main : undefined;
   if (o.as === 'pdf' && main && o.pdf) return { name: `${name}.pdf`, data: await o.pdf(o.folder, main) };
+  if (o.as === 'long' && main && o.long) return { name: `${name}.png`, data: await o.long(o.folder, main) };
   if (o.as === 'page' && main) return { name: `${name}.html`, data: scrub(Buffer.from(singlePage(o.folder, main)), main, o.folder) };
   if (o.as === 'file' && main) return { name: `${name}${extname(main)}`, data: scrub(readFileSync(join(o.folder, main)), main, o.folder) };
   const entries = workEntries(o.folder, o.touched).filter((e) => !isInput(e.name)).map((e) => ({ name: e.name, data: scrub(Buffer.from(e.data), e.name, o.folder) }));

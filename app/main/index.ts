@@ -52,7 +52,7 @@ import { RoundTally } from './tally';
 import { zip, zipTo } from './zip';
 import { saveBytes } from './folder-link';
 import { shareBytes, shareFormats } from './share';
-import { imageThumb, pageThumb, pageToPdf, pageToPng, pictureToPng } from './print';
+import { FRAMED_WIDTH, imageThumb, pageThumb, pageOver, pageToLong, pageToPdf, pageToPrinter, pageToPng, pictureToPng } from './print';
 import { officeServer, prunePreviews, thumbSource } from './office/tools';
 import { howToOpen } from './open-rule';
 import { DraftRecord } from './drafts';
@@ -66,12 +66,15 @@ import { cleanMusts, pointsIn } from '../shared/musts';
 import { shunnedIn } from '../shared/wording';
 import { checkWork } from './checkup';
 import { maskedCopy, privateBits } from './private';
+import { picturesIn } from './pictures-out';
 import { workFiles } from './work-files';
 import { webPage } from './page-in';
 import { badFormula, changeCells, sheetsOf } from './cells';
+import { canBeOffice, toSlides, toWord } from './to-office';
 import { addContents, headings } from './contents';
 import { bringHome, fromTheWeb } from './bring-home';
 import { barePictures, isPage, writeAlts } from './alts';
+import { recordAloud } from './record-aloud';
 import { hardToRead } from './legible';
 import { checkLinks, linksIn } from './links-out';
 import { manyOut } from './many-out';
@@ -85,6 +88,7 @@ import { DRAWN, FEEDBACK_CHARS, FEEDBACK_SCHEMA, feedbackPrompt, fixesFrom, PROO
 import { halfDone } from './half-done';
 import { findLost, lostWorks } from './lost-works';
 import { datesIn, type DateIn } from '../shared/datesin';
+import { lockedPage } from './locked-page';
 import { canChangeWords, changeWords, linesIn } from './own-words';
 import { addMaterials, copyMaterials, materialsDir, sortHandOver } from './materials';
 import { stepCount } from '../shared/board';
@@ -103,6 +107,8 @@ import { changesBetween, compareFile, kindOf as fileKind, MAX_PICTURE, PICTURE, 
 import { mainFile, WordsInside, type FoundInside } from './look';
 import { previewOfText } from './office/preview';
 import { readDocument } from './office/read';
+import { portfolioPage } from './portfolio';
+import { readPortfolio } from '../shared/portfolio';
 import type { FileChange, FileComparison, MovingFile, WorkPeek } from '../shared/types';
 import qrcode from 'qrcode-generator';
 import { homeAddresses, LAN_ROLES, LanServer, type LanRole, toLanAsk } from './lan';
@@ -714,10 +720,37 @@ function byHand(memo: CommissionMemo, n: number, write: () => boolean, how?: Own
   memory.versionKept(p.id, [round]);
   return 'done';
 }
+ipcMain.handle(IPC.printWork, async (_e, id: unknown): Promise<boolean | null> => {
+  const memo = memory.find(String(id));
+  const main = mainFile(memo);
+  if (!main) return false;
+  const ext = extname(main).toLowerCase();
+  if (ext === '.html' || ext === '.htm') return pageToPrinter(memo!.folder, main);
+  if (!(ext in PICTURE) && !['.txt', '.md', '.csv'].includes(ext)) return null;
+  // A picture fills its sheet, and a text is set as plain lines, on a page made for the purpose.
+  const dir = mkdtempSync(join(app.getPath('temp'), 'lamplight-page-'));
+  try {
+    const escaped = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    const body = ext in PICTURE ? `<img src="data:${PICTURE[ext]};base64,${readFileSync(main).toString('base64')}" style="max-width:100%;max-height:96vh;display:block;margin:auto">` : `<pre style="white-space:pre-wrap;font:12pt/1.6 sans-serif">${escaped(readFileSync(main, 'utf8'))}</pre>`;
+    writeFileSync(join(dir, 'page.html'), `<!DOCTYPE html><meta charset="utf-8"><style>@page{margin:15mm}body{margin:0}</style>${body}`);
+    return await pageToPrinter(dir, join(dir, 'page.html'));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
 ipcMain.handle(IPC.remembered, () => memory.remembered());
 ipcMain.handle(IPC.rememberAs, (_e, q: unknown, a: unknown) => {
   if (typeof q === 'string' && (a === null || typeof a === 'string')) memory.rememberAs(q, a === null ? null : a.trim().slice(0, OWN_CHARS) || null);
   return memory.remembered();
+});
+/** As wide as most phones are, in the pixels a page is laid out in. */
+const PHONE_WIDTH = 390;
+ipcMain.handle(IPC.phoneLook, async (_e, id: unknown) => {
+  const memo = memory.find(String(id));
+  const main = mainFile(memo);
+  if (!main || !/\.html?$/i.test(main)) return null;
+  const png = await pageToLong(memo!.folder, main, PHONE_WIDTH);
+  return { picture: `data:image/png;base64,${png.toString('base64')}`, over: await pageOver(memo!.folder, main, PHONE_WIDTH) };
 });
 ipcMain.handle(IPC.privateBits, (_e, paths: unknown): PrivateBits[] => (Array.isArray(paths) ? paths : []).flatMap((p) => {
   if (typeof p !== 'string' || !picked.has(p)) return [];
@@ -730,6 +763,17 @@ ipcMain.handle(IPC.maskMaterial, (_e, path: unknown): Material | null => {
   if (privateBits(to)) return null;
   picked.add(to);
   return { path: to, name: basename(to), size: statSync(to).size };
+});
+ipcMain.handle(IPC.takePictures, async (_e, id: unknown): Promise<number | null> => {
+  const memo = memory.find(String(id));
+  if (!memo?.folder || !existsSync(memo.folder)) return 0;
+  const found = picturesIn(memo);
+  if (!found.length) return 0;
+  const to = await saveAs(`${folderName(fill(strings.ui.shelf.picturesName, { title: memo.title }))}.zip`, 'ZIP', 'zip');
+  if (!to) return null;
+  writeFileSync(to, zip(found));
+  saved(to);
+  return found.length;
 });
 ipcMain.handle(IPC.previewSlip, (_e, form: CommissionForm): string => {
   const notes = memory.promptNotes(commissionTitle(form));
@@ -1041,7 +1085,36 @@ ipcMain.handle(IPC.hardToRead, async (_e, id: unknown): Promise<HardToRead[] | n
   if (!memo || !main || !/\.html?$/i.test(main)) return null;
   return hardToRead(memo.folder, main).catch((err: unknown) => { log?.warn('a page not looked over for its letters', String(err)); return null; });
 });
+ipcMain.handle(IPC.recordWork, async (_e, id: unknown): Promise<'done' | 'noVoice' | 'trouble' | null> => {
+  const memo = memory.find(String(id));
+  const main = mainFile(memo);
+  if (!memo || !main) return 'trouble';
+  const r = await dialog.showSaveDialog(win!, { defaultPath: join(app.getPath('music'), `${memo.title.replace(/[\\/:*?"<>|]/g, ' ').trim().slice(0, 60) || 'work'}.wav`), filters: [{ name: 'WAV', extensions: ['wav'] }] });
+  if (r.canceled || !r.filePath) return null;
+  try {
+    const words = wordsOfFile(main).join('\n');
+    // The language of the work, not of the shop.
+    const lang = (words.match(/\p{Script=Han}/gu)?.length ?? 0) > words.length / 10 ? 'zh' : 'en';
+    const how = await recordAloud(words, r.filePath, lang, settings.get().voiceRate);
+    if (how === 'done') shell.showItemInFolder(r.filePath);
+    return how;
+  } catch (err) {
+    log?.warn('a work not read into a file', String(err).slice(0, 300));
+    return 'trouble';
+  }
+});
+ipcMain.handle(IPC.slimLook, (_e, id: unknown) => {
+  const memo = memory.find(String(id));
+  const main = mainFile(memo);
+  if (!memo || !main || !canSwapPictures(main)) return null;
+  try { return slimmer(memo.folder, main); } catch (err) { log?.warn('pictures not weighed', String(err)); return null; }
+});
+ipcMain.handle(IPC.slimWork, (_e, id: unknown): HandChange => {
+  const memo = memory.find(String(id));
+  const main = mainFile(memo);
+  if (!memo || !main || !canSwapPictures(main)) return 'gone';
   return byHand(memo, 1, () => slim(memo.folder, main, theirsIn(memo)) > 0, 'picture');
+});
 /** The work's page, or null when it is of another kind. */
 const pageIn = (id: unknown) => { const memo = memory.find(String(id)); const main = mainFile(memo); return memo && main && isPage(main) ? { memo, main } : null; };
 ipcMain.handle(IPC.barePictures, (_e, id: unknown) => {
@@ -1069,6 +1142,17 @@ ipcMain.handle(IPC.headings, (_e, id: unknown): number => {
   try { return at ? headings(at.main) : 0; } catch { return 0; }
 });
 ipcMain.handle(IPC.addContents, (_e, id: unknown): HandChange => { const at = pageIn(id); return at ? byHand(at.memo, 1, () => addContents(at.main), 'contents') : 'gone'; });
+ipcMain.handle(IPC.saveAsOffice, async (_e, id: unknown, kind: unknown): Promise<ExportResult> => {
+  const memo = memory.find(String(id));
+  const main = mainFile(memo);
+  if (!memo || !main || !canBeOffice(main) || (kind !== 'docx' && kind !== 'pptx')) return 'empty';
+  const data = await (kind === 'docx' ? toWord : toSlides)(memo.folder, main, memo.title);
+  if (!data) return 'empty';
+  const to = await saveAs(`${folderName(memo.title)}.${kind}`, kind === 'docx' ? 'Word' : 'PowerPoint', kind);
+  if (!to) return 'cancelled';
+  writeFileSync(to, data);
+  return saved(to);
+});
 // A table's cells changed by hand (plan-2.1.md K323).
 ipcMain.handle(IPC.workSheets, (_e, id: unknown): WorkSheet[] => {
   const main = mainFile(memory.find(String(id)));
@@ -2035,6 +2119,7 @@ ipcMain.handle(IPC.feedBirds, (_e, seed: unknown) => memory.feedBirds(seed, loca
 ipcMain.handle(IPC.askNeighbour, (_e, who: unknown) => memory.askNeighbour(String(who), localDay(now())));
 ipcMain.handle(IPC.pairsDone, (_e, size: unknown, turns: unknown) => memory.pairsDone(size, turns));
 ipcMain.handle(IPC.handiwork, (_e, what: unknown, value: unknown) => memory.handiwork(what, value, now()));
+ipcMain.handle(IPC.solvedPuzzle, (_e, size: unknown, moves: unknown) => memory.solvedPuzzle(size, moves));
 ipcMain.handle(IPC.tendPot, (_e, what: unknown, at: unknown, plant: unknown) => memory.tendPot(what, at, plant, now()));
 ipcMain.handle(IPC.patCat, () => memory.patCat(now()));
 ipcMain.handle(IPC.feedCat, (_e, food: unknown) => memory.feedCat(food, now()));
@@ -2365,6 +2450,8 @@ ipcMain.handle(IPC.shareOptions, (_e, id: string): ShareOptions | null => {
   if (!memo?.folder) return null;
   return { formats: shareFormats(memo.main, memo.form?.template), clouds: cloudFolders().map((c) => ({ id: c.id, label: c.label })) };
 });
+/** How wide a page is laid out for a tall picture: a phone held up reads it without zooming. */
+const LONG_WIDTH = 540;
 ipcMain.handle(IPC.shareWork, async (_e, id: string, as: ShareFormat, cloud?: string): Promise<ShareResult> => {
   const memo = typeof id === 'string' ? memory.find(id) : undefined;
   const folder = memo?.folder;
@@ -2372,7 +2459,7 @@ ipcMain.handle(IPC.shareWork, async (_e, id: string, as: ShareFormat, cloud?: st
   const main = memo.main && join(folder, memo.main);
   if (as !== 'zip' && (!main || !existsSync(main) || !insideForReal(folder, main))) return 'gone';
   // In a folder the user lent, only what this commission touched: the rest is theirs and stays where it is.
-  const out = await shareBytes({ folder, main: memo.main, title: memo.title, as, touched: memo.form?.inPlace ? memo.touched ?? [] : undefined, pdf: (at, file) => pageToPdf(at, join(at, file)) });
+  const out = await shareBytes({ folder, main: memo.main, title: memo.title, as, touched: memo.form?.inPlace ? memo.touched ?? [] : undefined, pdf: (at, file) => pageToPdf(at, join(at, file)), long: (at, file) => pageToLong(at, join(at, file), LONG_WIDTH, true) });
   if (!out.data.length) return 'empty';
   if (typeof cloud === 'string') {
     const c = cloudFolders().find((x) => x.id === cloud);
@@ -2385,6 +2472,19 @@ ipcMain.handle(IPC.shareWork, async (_e, id: string, as: ShareFormat, cloud?: st
   const to = await saveAs(out.name, ext.toUpperCase(), ext);
   if (!to) return 'cancelled';
   writeFileSync(to, out.data);
+  return saved(to);
+});
+ipcMain.handle(IPC.shareLocked, async (_e, id: unknown, password: unknown): Promise<ShareResult> => {
+  const memo = memory.find(String(id));
+  const main = mainFile(memo);
+  if (!memo || !main || !shareFormats(memo.main, memo.form?.template).includes('page') || typeof password !== 'string' || !password) return 'gone';
+  const out = await shareBytes({ folder: memo.folder, main: memo.main, title: memo.title, as: 'page' });
+  const { page } = strings.ui.locked;
+  const data = await lockedPage(out.data, password, { ...page, lang: locale() });
+  const to = await saveAs(out.name, 'HTML', 'html');
+  if (!to) return 'cancelled';
+  writeFileSync(to, data);
+  log?.info('work shared', { as: 'locked' });
   return saved(to);
 });
 /**
@@ -2410,6 +2510,16 @@ ipcMain.handle(IPC.frameDrawing, (_e, png: unknown, title: unknown): 'hung' | 'f
   return data && memory.framePicture(String(title).slice(0, 60), Buffer.from(data, 'base64'), undefined, now()) ? 'hung' : 'full';
 });
 ipcMain.handle(IPC.framedPicture, (_e, id: unknown) => memory.framedPicture(String(id)));
+/** Several works bound into one web page (plan-2.1.md K13), saved where the user picks. */
+ipcMain.handle(IPC.savePortfolio, async (_e, raw: unknown): Promise<ExportResult> => {
+  const book = readPortfolio(raw);
+  const memos = (book?.works ?? []).flatMap((w) => { const memo = memory.find(w.id); return memo ? [{ memo, words: w.words }] : []; });
+  if (!book || !memos.length) return 'empty';
+  const to = await saveAs(`${folderName(book.title || strings.ui.portfolio.page.untitled)}.html`, 'HTML', 'html');
+  if (!to) return 'cancelled';
+  writeFileSync(to, portfolioPage(book, memos.map(({ memo, words }) => ({ title: memo.title, date: memo.date, words, folder: memo.folder, main: memo.main })), localDay(now())));
+  return saved(to);
+});
 /** Where the user wants the file (the desktop is offered first, as for the diagnostics); null if they cancel. */
 async function saveAs(name: string, kind: string, ext: string): Promise<string | null> {
   const r = await dialog.showSaveDialog(win!, { defaultPath: join(app.getPath('desktop'), name), filters: [{ name: kind, extensions: [ext] }] });

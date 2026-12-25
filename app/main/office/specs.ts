@@ -9,7 +9,7 @@ export type DocSpec = { title?: string; accent?: string; size?: number; blocks: 
 export type Block =
   | { h: 1 | 2 | 3; text: string }
   | { p: string } // **bold** and *italic*, nothing else
-  | { list: string[]; ordered?: boolean }
+  | { list: string[]; ordered?: boolean; /** How far in it stands, and that its numbers go on from the list before (plan-2.1.md K491); only the shop itself says so. */ deep?: number; goesOn?: true }
   | { table: { head: string[]; rows: string[][] } }
   | { image: string; caption?: string } // a path relative to the commission folder
   | { pageBreak: true };
