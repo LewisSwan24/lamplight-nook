@@ -15,6 +15,7 @@ const V = strings.ui.revise;
 export function showRevise(look = DEFAULT_AVATAR, title?: string): Promise<string | null> {
   return new Promise((resolve) => {
     const ask = el('textarea', { rows: 3, maxlength: 2000, placeholder: V.placeholder, 'aria-label': V.text }) as HTMLTextAreaElement;
+    ask.value = start;
     const done = (text: string | null) => { resolve(text); closePanel(); };
     // Said often (plan-2.1.md K28): a click puts the words in, after what is there already. The user's own first, then a few of the shop's.
     const put = (text: string) => {

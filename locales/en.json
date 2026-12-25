@@ -4053,6 +4053,148 @@
         "forgetSure": "Click again to forget",
         "forgetAsk": "The staff will forget all of this, and the next round won't pick up the last conversation. The timeline and the files stay.",
         "forgot": "Forgotten. The next round starts by looking at the folder afresh."
+      },
+      "compare": "Compare with the round before",
+      "list": {
+        "title": "Still to do",
+        "count": "{done} of {n} done",
+        "placeholder": "Such as: add a contact page",
+        "add": "Add",
+        "hand": "Give to the staff",
+        "raise": "Move \"{text}\" up",
+        "drop": "Remove \"{text}\"",
+        "full": "Not added. A list holds 60 at most.",
+        "start": "Begin from a list",
+        "starts": {
+          "move": {
+            "name": "Moving house",
+            "items": [
+              "Set the day and tell the landlord",
+              "Measure the doors, the lift and the places for big things",
+              "Find movers, and ask what costs extra",
+              "Sell or give away what is not coming",
+              "Get boxes, tape and a marker",
+              "Number each box and write its room on it",
+              "Move or stop water, power, gas and internet",
+              "Change your address with the post, the bank and work",
+              "Pack one bag for the first night",
+              "Take photos and read the meters before handing back the keys"
+            ]
+          },
+          "trip": {
+            "name": "A trip",
+            "items": [
+              "Set the days",
+              "Check that papers are still valid",
+              "Book trains or flights",
+              "Book a place to stay, and note the last day to cancel",
+              "Pick two or three places for each day",
+              "Look up the weather and write a packing list",
+              "Medicines and chargers",
+              "Ask someone to look after plants and pets",
+              "Keep bookings and addresses where you can read them offline",
+              "Turn off water and gas, take out the rubbish"
+            ]
+          },
+          "party": {
+            "name": "Having people over",
+            "items": [
+              "Set the day and how many",
+              "Ask who cannot eat what",
+              "Choose the menu, most of it made ahead",
+              "Write the shopping list",
+              "Count plates and chairs",
+              "Shop and tidy the day before",
+              "Make cold dishes and soup first on the day",
+              "Clear a place for coats and bags",
+              "Have boxes ready for what people take home"
+            ]
+          },
+          "essay": {
+            "name": "An essay or report",
+            "items": [
+              "Write the task in your own words",
+              "Take the deadline and plan back from it",
+              "Read, and note where everything comes from",
+              "Say your point in one sentence",
+              "Make an outline",
+              "Write a first draft without going back",
+              "Leave it for a day, then read it",
+              "Fill in the missing evidence",
+              "Check references and layout",
+              "Ask someone to read it"
+            ]
+          },
+          "job": {
+            "name": "Looking for work",
+            "items": [
+              "Write down what you want and do not want",
+              "Get the CV onto one page",
+              "Pick ten places",
+              "Change the letter for each one",
+              "Note where you applied and when",
+              "Have five stories of your own ready",
+              "Practise an interview with someone",
+              "Look up the way there and how long it takes",
+              "Write a thank-you the same day",
+              "Ask again if a week goes by"
+            ]
+          },
+          "launch": {
+            "name": "A website or app",
+            "items": [
+              "Write down who it is for and what it solves",
+              "Pick the three things the first version must have",
+              "Sketch each page",
+              "Get the words and pictures ready",
+              "Build the first version",
+              "Go through it on a phone",
+              "Watch three people use it and see where they stop",
+              "Mend what matters most",
+              "Choose a name and an address",
+              "Put it up and tell people in one sentence"
+            ]
+          },
+          "market": {
+            "name": "A market stall",
+            "items": [
+              "Ask about places, sizes and fees",
+              "Decide what to sell and how many",
+              "Work out the cost and price of each",
+              "Make a sign and price tags",
+              "Get change and a way to pay by phone",
+              "Set it up at home once and take a photo",
+              "Bring a cloth, clips, tape and water",
+              "Write down what sells",
+              "Note three things to do better next time"
+            ]
+          },
+          "clean": {
+            "name": "A big clean",
+            "items": [
+              "Throw out, put away, then wipe",
+              "Wardrobe: take out what you have not worn in a year",
+              "Fridge: check dates, wipe the shelves",
+              "Kitchen: the hood and the stove",
+              "Bathroom: mirror and drain",
+              "Under the bed and on top of cupboards",
+              "Windows and screens",
+              "One drawer at a time",
+              "Take away what is leaving the same day"
+            ]
+          }
+        }
+      },
+      "versions": {
+        "note": "Add a line",
+        "edit": "Change the line",
+        "keep": "Keep",
+        "hint": "Such as “they liked this cover”",
+        "noteOf": "About round {n}",
+        "final": "Final",
+        "makeFinal": "This is the one",
+        "notFinal": "Not final any more",
+        "finalOf": "Final: round {n}"
       }
     },
     "shelf": {
@@ -4171,6 +4313,24 @@
         "flowerplan": "Flower plans",
         "bedtime": "Bedtime stories"
       },
+      "star": "Star it",
+      "unstar": "Take the star off",
+      "starred": "Starred",
+      "marks": "Tags and note",
+      "tags": "Tags",
+      "tagsPlaceholder": "Tags, with commas between",
+      "tagOnly": "Only #{tag}",
+      "note": "Note",
+      "notePlaceholder": "A note to yourself",
+      "marksSave": "Keep",
+      "marksCancel": "Never mind",
+      "orderLabel": "Order",
+      "orders": {
+        "new": "Latest first",
+        "old": "Oldest first",
+        "name": "By name",
+        "rounds": "Most changed first"
+      },
       "again": "Another like this",
       "frame": "Hang on the wall",
       "framing": "Framing it...",
@@ -4180,11 +4340,62 @@
         "gone": "The files of this work are not where they were.",
         "blank": "This kind of file has no picture to hang."
       },
+      "peek": "Peek",
+      "actions": "More",
+      "fewer": "Less",
+      "hold": "Use as material",
+      "putBack": "Put back",
+      "holding": "{n} in hand: {titles}",
+      "heldTitle": "\"{title}\" ",
+      "putAllBack": "Put all back",
+      "goOn": "Start from these",
+      "goOnWant": "Going on from {titles}, please make: ",
+      "gallery": "Pictures",
+      "pack": "Take as one zip",
+      "packName": "Lamplight works",
+      "packed": "{n} packed",
+      "packFailed": "That did not work, try again",
+      "putAway": "Put away",
+      "bringBack": "Back on the shelf",
+      "into": "Make into...",
+      "starAll": "Star them all",
+      "unstarAll": "Unstar them all",
+      "tagAll": "A tag for them all",
+      "tagAllGo": "Tag",
+      "putAllAway": "Put them all away",
+      "card": "Make a card",
+      "list": "Save as a table",
+      "later": "Look again later",
+      "laterIn": {
+        "7": "In a week",
+        "30": "In a month",
+        "90": "In three months"
+      },
+      "laterNote": "Look at \"{title}\" again",
+      "laterKept": "There is a note for it, and you will be told on the day.",
+      "slides": "Slide show",
+      "views": "Kept views",
+      "viewAdd": "Keep this view",
+      "viewName": "Give it a name",
+      "viewKeep": "Keep",
+      "viewDrop": "Take \"{name}\" away",
       "viewFull": "No room, twelve at most",
       "scoreLabel": "How it turned out",
       "scores": ["Not quite", "Fine", "Just right"],
       "lesson": "What to mind next time",
       "lessonPlaceholder": "What to mind next time for this kind of work, such as “no purple”",
+      "changeTitle": "{n} works, a round for each",
+      "picturesNone": "There are no pictures in this one.",
+      "lost": "Folders missing for some works: {n}. They may have been moved.",
+      "lostLook": "Point to a place and find them",
+      "lostWhich": "Show which",
+      "lostFound": "Found again: {n}.",
+      "lostNone": "None of them are here.",
+      "lostLeft": "Still missing: {n}.",
+      "lostDialog": "Roughly where did the works go? A folder above them will do",
+      "shelve": "Shelve older files",
+      "shelveDialog": "Pick files you made before. The shop puts a copy of each on the shelf",
+      "shelveKinds": "Documents, sheets, slides, pages and pictures",
       "shelveNone": "None went up. Try again",
       "same": "Same look, new content"
     },
@@ -4326,6 +4537,10 @@
         "fromvideo": "video frame still screenshot gif",
         "groupphoto": "group photo everyone together picture"
       }
+    },
+    "notes": {
+      "ringTitle": "It's time",
+      "openWork": "Open that work"
     },
     "concert": {
       "title": "Concert by the river",
@@ -4655,6 +4870,23 @@
       "pin": "Keep this one up (otherwise a new one each day)",
       "down": "Take it down",
       "open": "Open this work"
+    },
+    "peek": {
+      "looking": "Fetching it...",
+      "before": "The one before",
+      "after": "The next one",
+      "count": "{n} of {all}",
+      "back": "Back to the shelf",
+      "open": "Open the file",
+      "more": "There is more. Open the file to see it all.",
+      "nothing": "There is nothing to show of \"{file}\" here. Open the file to see it.",
+      "tabs": {
+        "picture": "Picture",
+        "words": "Words"
+      },
+      "phoneAlt": "{title} on a phone",
+      "groupAsk": "Ask about it",
+      "groupOwn": "Change it yourself"
     },
     "drinks": {
       "title": "Mix a drink",
@@ -5973,6 +6205,27 @@
       "setAhead": "Still set to run this month: {n}. Going by the past, about {usd}.",
       "setAheadN": "Still set to run this month: {n}."
     },
+    "clips": {
+      "title": "Scrapbook",
+      "search": "Find in the scrapbook",
+      "none": "Still empty. Have a look at a work on the shelf, select some words, and cut them out.",
+      "noMatch": "Nothing like that.",
+      "from": "From \"{title}\"",
+      "pick": "Take this one to a slip",
+      "copy": "Copy",
+      "copied": "Copied.",
+      "open": "Open the work",
+      "drop": "Tear out",
+      "write": "Or write one yourself",
+      "add": "Paste in",
+      "full": "The scrapbook is full. Tear a few out first.",
+      "save": "Save as a file",
+      "saved": "Saved.",
+      "use": "Take the ticked ones to a slip",
+      "want": "Make this from the passages below:\n\n{clips}",
+      "cut": "Cut out",
+      "cutDone": "It is in the scrapbook"
+    },
     "two": {
       "ask": "Make two, and pick one",
       "cost": "Make two, and pick one, {usd} for both at most"
@@ -6425,6 +6678,41 @@
       "about": "{name}. {about} Caught so far: {n}.",
       "who": "Who is in it",
       "feed": "Feed them"
+    },
+    "workList": {
+      "file": "Works, {n} in all",
+      "head": [
+        "Name",
+        "Made on",
+        "Kind",
+        "Shop",
+        "Rounds",
+        "Starred",
+        "Tags",
+        "Note",
+        "What was asked for",
+        "Put away"
+      ],
+      "yes": "yes",
+      "join": " "
+    },
+    "slideshow": {
+      "title": "Slide show",
+      "at": "{n} of {all}",
+      "wait": "Finding the first picture...",
+      "none": "None of these has a picture to show.",
+      "pause": "Pause",
+      "play": "Go on",
+      "before": "The one before",
+      "after": "The next one",
+      "stop": "Done"
+    },
+    "backThen": {
+      "line": "{when} you had \"{title}\" made",
+      "year": "A year ago today",
+      "years": "{n} years ago today",
+      "half": "Six months ago today",
+      "hundred": "A hundred days ago"
     },
     "sudoku": {
       "title": "Sudoku",
@@ -7438,6 +7726,15 @@
       "each": "Each is made and paid for on its own.",
       "want": "The same thing is being made in several forms. This one is only the {kind}, leave the others:\n{want}"
     },
+    "shelfCheck": {
+      "open": "Look them all over",
+      "title": "The whole shelf, looked over",
+      "about": "Links, pictures, places left unfinished. One work at a time, at no cost.",
+      "looking": "Going through them one by one…",
+      "fine": "All looked over. Nothing to put right.",
+      "some": "Could do with some tidying: {n}",
+      "back": "Back to the shelf"
+    },
     "myVoice": {
       "title": "Write the way I do",
       "about": "Paste one to three pieces you wrote yourself. The staff will go by them for letters, messages and speeches. While this is on, they are sent along with every commission.",
@@ -7572,6 +7869,16 @@
       "go": "Make the rest like this",
       "want": "This piece is right. Make all the rest in the same look and the same voice, and leave what is there already as it is."
     },
+    "given": {
+      "open": "Who has it",
+      "openN": "Who has it ({n})",
+      "who": "Name",
+      "go": "Write it down",
+      "line": "{who}, {day}",
+      "drop": "Take off",
+      "dropOne": "Take {who} off",
+      "has": "Has from you: {n}"
+    },
     "regular": {
       "title": "Regular work",
       "of": "Project: {title}",
@@ -7587,6 +7894,13 @@
       "open": "Do it another way",
       "want": "The last one went like this: {summary}\nThis time do it in an entirely different way: think the structure, the look and the angle through afresh, and do not work from the last one.",
       "wantBare": "The last one was not right. This time do it in an entirely different way: think the structure, the look and the angle through afresh."
+    },
+    "findIn": {
+      "hint": "Find in this work",
+      "at": "{n} of {all}",
+      "none": "Not found",
+      "before": "The one before",
+      "after": "The next one"
     },
     "inbox": {
       "title": "In-tray",
@@ -7969,6 +8283,10 @@
           "known": "Your stool is already out, not too near the stove and not too far."
         }
       }
+    },
+    "workTools": {
+      "find": "Find a tool, such as “contents”",
+      "none": "Nothing by that name. Try another word."
     },
     "rowing": {
       "title": "Let me row",

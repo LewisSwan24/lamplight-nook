@@ -150,10 +150,13 @@ import { showCat } from './ui/cat';
 import { readCat } from '../shared/cat';
 import { showPots } from './ui/pots';
 import { showSpending } from './ui/spend';
+import { showClips } from './ui/clips';
 import { showBake } from './ui/bake';
 import { showLookback } from './ui/lookback';
 import { hunchCard } from './ui/hunch';
 import { hunchesFor, hunchOf } from '../shared/hunches';
+import { showCompare } from './ui/compare';
+import { replaceOpen } from './ui/panels';
 import { showLightUp } from './ui/lightup';
 import { refreshQueue, showQueue } from './ui/queue';
 import { showScores } from './ui/scores';
@@ -172,6 +175,7 @@ import { showBirthday } from './ui/birthday';
 import { neighbourBirthday, readBirthdays } from '../shared/birthdays';
 import { showDrawings } from './ui/drawings';
 import { showSudoku } from './ui/sudoku';
+import { showPeek } from './ui/peek';
 import { showTank } from './ui/tank';
 import { showPairs } from './ui/pairs';
 import { readPairs } from '../shared/pairs';
@@ -1854,6 +1858,14 @@ function resultCard(result: CommissionResult) {
       openSource: (n) => void window.lamplight.openSource(result.run ?? '', n),
       // A repair is changed by another repair: its branch, once kept or dropped, is no longer the shop's to work on (H9).
       revise: result.repair ? undefined : (id) => void revise(id),
+      changes: result.project?.id && !result.lent ? () => void (async () => {
+        const t = await window.lamplight.projectTimeline(result.project!.id!);
+        const kept = t?.rounds.filter((r) => r.kept) ?? [];
+        // The card comes back as it was, for what else there is to do with the work.
+        const card = document.querySelector<HTMLElement>('#ui .result-card');
+        if (t && kept.length > 1) void showCompare(window.lamplight, t.project, t.rounds, kept.at(-2)!.n, kept.at(-1)!.n, () => (card ? replaceOpen(card) : void showTimeline(window.lamplight, t.project.id)));
+      })() : undefined,
+      mark: (id, marks) => void window.lamplight.markWork(id, marks),
       missing: result.repair ? undefined : (id, words) => void revise(id, undefined, words),
       restore: (id) => window.lamplight.restorePrevious(id),
       undo: (id) => window.lamplight.undoWork(id),
@@ -2111,6 +2123,7 @@ async function revise(id: string, title?: string) {
   if (notReady(env)) return showNotReady(window.lamplight, env, startTrial, () => void revise(id, title), () => { oldClaudeOk = true; void revise(id, title); });
   const ask = await showRevise(current?.avatar, title);
   if (!ask) return;
+  then?.();
   append(`revise ${id}: ${ask}`);
   placedAt = Date.now();
   const { flags, vars } = await window.lamplight.recallForRevision(id);
@@ -2121,6 +2134,7 @@ onNotebookRevise((id, title) => void revise(id, title));
 onSameLook((id, title) => void sameLook(id, title));
 onAnotherWay((id, title) => void anotherWay(id, title));
 onNeighbourOrder((who) => void newCommission([], true, { neighbour: who, template: NEIGHBOUR_ORDERS[who], want: strings.ui.neighbourOrders.list[who].want }));
+onProjectItem((id, title, words, then) => void revise(id, title, words, then));
 
 /** What stands outside the shop at home (plan-2.1.md K159). */
 let front: Front = readFront(null);
@@ -2145,6 +2159,9 @@ const openSounds = () => void showSounds(window.lamplight, syncNotes);
     shelfSounds = { ...shelfSounds, on: false };
     void window.lamplight.changeDesk({ do: 'setSounds', on: false, focus, levels }).then((d) => { if (d) syncNotes(d); });
   }
+/** The next commission with finished works as its material (plan-2.1.md K19): their files are copied in, as anything handed over is. */
+  const files = await window.lamplight.workFiles(works.map((w) => w.id));
+  if (!files.length) return greet(strings.ui.shelf.gone);
 /** Another one like an old work (plan-2.1.md K2): a new slip with the same words, to change before it goes in. */
 async function orderAgain(id: string, title: string) {
   const { commissions } = await window.lamplight.getMemory();
@@ -2923,9 +2940,16 @@ async function openShop() {
       return state ? strings.ui.hours.map[state] : null;
     });
   };
+    // Something made on this day some time ago (plan-2.1.md K100).
     const { works, met } = town;
     // A neighbour's birthday (plan-2.1.md K125), until something is given.
     const whose = neighbourBirthday(localDay(now));
+    const then = backThen(works, localDay(now));
+    if (then) {
+      const B = strings.ui.backThen;
+      const { ago, work } = then;
+      const when = 'years' in ago ? (ago.years === 1 ? B.year : fill(B.years, { n: String(ago.years) })) : 'days' in ago ? B.hundred : ago.months === 6 ? B.half : B.month;
+    }
     // A picture postcard from someone who took the ferry (plan-2.1.md K301).
     // A neighbour with something to say (plan-2.1.md K359).
     const state = await api.shopState();
@@ -2942,6 +2966,7 @@ async function openShop() {
       act('queue', strings.ui.queue.title, openQueue, F.also.queue),
       act('gazette', strings.ui.gazette.title, () => void showGazette(api, localDay(new Date()), syncNotes), F.also.gazette),
       act('sounds', strings.ui.sounds.title, openSounds, F.also.sounds),
+      act('clips', strings.ui.clips.title, () => void showClips(api, (want) => void newCommission([], true, { want })), F.also.clips),
       act('sets', strings.ui.sets.title, () => void showSets(api, (slips) => void orderSet(slips)), F.also.sets),
       act('scores', strings.ui.scores.title, () => void showScores(api), F.also.scores),
       act('lookback', strings.ui.lookback.title, () => void lookBack(), F.also.lookback),
@@ -3062,7 +3087,7 @@ window.lamplight.envStatus().then(({ hasApiKey, hasClaude, debug }) => {
       showMonthCapNews,
       showMeeting: () => showMeeting(),
       showRevise: (title?: string) => showRevise(undefined, title),
-      showShelf: () => showShelf(api, () => {}, () => {}),
+      showShelf: () => showShelf(api, () => {}, () => {}, () => {}, () => {}),
       showProjects: () => showProjects(api),
       showTimeline: (id: string) => showTimeline(api, id),
       showNotebook: (at?: 'connections') => showNotebook(api, at),

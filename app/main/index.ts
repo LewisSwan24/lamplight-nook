@@ -11,7 +11,7 @@ import { app, BrowserWindow, clipboard, crashReporter, dialog, ipcMain, Menu, ne
 import electronUpdater, { type BaseUpdater } from 'electron-updater';
 import { fill, locale, shorten, strings } from '../shared/i18n';
 import { FROM_AFAR, finishOf, movesOn, template, workShop } from '../shared/templates';
-import { IPC, type GuestId, type AiEvent, type CommissionForm, type CommissionMemo, type ExportResult, type ShareFormat, type ShareOptions, type ShareResult, type DataDamage, type DecisionAnswer, type EnvStatus, type ExternalLink, type KeySaveResult, type Memory, type Project, type BudgetNote, type Recall, type ReviseRequest, type RunResult, type ShopState, type Settings, type SourcePick, type RepairSheet, type CommissionTemplate, type HandOver, type Material, type WriteResult, type Letter, type MoveOffer, type ConsultBrief, type ConsultLine, type ConsultReply, type ProjectRow, type ProjectStatus, type ProjectTimeline, type RunInfo, type RunProject, type Schedule, type ScheduleEvery, type PendingRound, type Connection, type NotOpened, type SetupError } from '../shared/types';
+import { cleanMarks } from '../shared/shelfmarks';
 import type { Desk, DeskChange } from '../shared/desk';
 import { DEBUG_PROMPTS, commissionDir, runAgent } from './agent-runner';
 import { KeyStore, agentEnv, keyHint, pickCredentials, saveKey } from './api-key';
@@ -48,8 +48,7 @@ import { RunQueue, runId, type Ticket } from './runs';
 import { now, setClock } from './clock';
 import { localMonth } from '../shared/localday';
 import { RoundTally } from './tally';
-import { zip } from './zip';
-import { workEntries } from './export';
+import { zip, zipTo } from './zip';
 import { saveBytes } from './folder-link';
 import { shareBytes, shareFormats } from './share';
 import { imageThumb, pageThumb, pageToPdf, pageToPng, pictureToPng } from './print';
@@ -68,6 +67,7 @@ import { webPage } from './page-in';
 import { Inbox } from './inbox';
 import { DRAWN, FEEDBACK_CHARS, FEEDBACK_SCHEMA, feedbackPrompt, fixesFrom, PROOF_SCHEMA, proofPrompt, READING_SCHEMA, readingFrom, readingPrompt, sortedFrom, SPLIT_SCHEMA, splitPrompt, stepsFrom } from './readers';
 import { halfDone } from './half-done';
+import { findLost, lostWorks } from './lost-works';
 import { stepCount } from '../shared/board';
 import { boardRow, projectFolders, projectSettled, timelineRows } from './projects';
 import { newSession, projectBackground } from './project-brief';
@@ -80,6 +80,11 @@ import { calendarKind, type FetchText, folderKind, type KindDef, maildraftKind, 
 import { type NookServer, connectionServers } from './nook-tools';
 import { randomUUID } from 'node:crypto';
 import { networkInterfaces } from 'node:os';
+import { changesBetween, compareFile, kindOf as fileKind, MAX_PICTURE, PICTURE, wordsOfFile } from './compare';
+import { mainFile, WordsInside, type FoundInside } from './look';
+import { previewOfText } from './office/preview';
+import { readDocument } from './office/read';
+import type { FileChange, FileComparison, MovingFile, WorkPeek } from '../shared/types';
 import qrcode from 'qrcode-generator';
 import { homeAddresses, LAN_ROLES, LanServer, type LanRole, toLanAsk } from './lan';
 import { lanPage } from './lan-page';
@@ -487,10 +492,77 @@ async function cardThumb(main: string, workDir: string, run: string, wide?: numb
   if (!src) return undefined;
   if ('image' in src) return imageThumb(src.image);
   return 'preview' in src ? pageThumb(src.folder, src.page, PREVIEW_SCREEN, true) : pageThumb(src.folder, src.page, PAGE_SCREEN);
+/** The most lines a look at a work shows (K17). */
+const PEEK_LINES = 400;
+/**
+ * A finished work as a picture as wide as asked (plan-2.1.md K15, K17): a page or a picture as the result card has it, and
+ * a Word, Excel or PowerPoint file drawn again from what is in it now. Undefined for anything with no picture.
+ */
+async function workPicture(main: string, folder: string, wide: number): Promise<string | undefined> {
+  if (fileKind(main) !== 'office') return cardThumb(main, folder, '', wide);
+  const page = join(previewsDir(), 'look', 'page.html');
+  mkdirSync(dirname(page), { recursive: true });
+  writeFileSync(page, previewOfText(extname(main).slice(1).toLowerCase() as 'docx' | 'xlsx' | 'pptx', readDocument(main)));
+  return pageThumb(dirname(page), page, PREVIEW_SCREEN, true, wide);
+}
+/** Small pictures of works for the wall of them (plan-2.1.md K29), one at a time, kept beside the previews until the work changes. */
+const THUMB_WIDE = 360;
+let thumbs: Promise<unknown> = Promise.resolve();
+ipcMain.handle(IPC.workThumb, (_e, id: unknown): Promise<string | null> => {
+  const next = thumbs.then(async () => {
+    const memo = memory.find(String(id));
+    const main = mainFile(memo);
+    if (!main) return null;
+    const st = statSync(main);
+    const kept = join(previewsDir(), 'look', `${memo!.id}-${Math.round(st.mtimeMs)}-${st.size}.png`);
+    if (existsSync(kept)) return `data:image/png;base64,${readFileSync(kept).toString('base64')}`;
+    const png = await workPicture(main, memo!.folder, THUMB_WIDE);
+    if (!png) return null;
+    mkdirSync(dirname(kept), { recursive: true });
+    writeFileSync(kept, Buffer.from(png.slice(png.indexOf(',') + 1), 'base64'));
+    return png;
+  }).catch(() => null);
+  thumbs = next;
+  return next;
+});
+const wordsInside = new WordsInside();
+/** The main files of works to go on from (plan-2.1.md K19), in the order asked; a work whose file is gone is left out. */
+ipcMain.handle(IPC.workFiles, (_e, ids: unknown): string[] => (Array.isArray(ids) ? ids : []).flatMap((id) => mainFile(memory.find(String(id))) ?? []));
 ipcMain.handle(IPC.handedOver, (_e, id: unknown): string[] => {
   const memo = memory.find(String(id));
   const dir = memo?.folder && !memo.form?.inPlace && memo.form?.materials?.length ? join(memo.folder, materialsDir()) : '';
   return dir && existsSync(dir) ? readdirSync(dir, { withFileTypes: true }).filter((e) => e.isFile()).map((e) => join(dir, e.name)) : [];
+});
+/** Several works in one zip (plan-2.1.md K42), each in a folder with its own name; how many went in, or null if called off. */
+ipcMain.handle(IPC.packWorks, async (_e, ids: unknown): Promise<number | null> => {
+  const works = (Array.isArray(ids) ? ids : []).flatMap((id) => memory.find(String(id)) ?? []).filter((c) => c.folder && existsSync(c.folder));
+  const to = works.length ? await saveAs(`${folderName(strings.ui.shelf.packName)}.zip`, 'ZIP', 'zip') : null;
+  if (!to) return null;
+  const used = new Set<string>();
+  const entries = works.flatMap((c) => {
+    let name = folderName(c.title);
+    for (let i = 2; used.has(name.toLowerCase()); i++) name = `${folderName(c.title)} ${i}`;
+    used.add(name.toLowerCase());
+    // In a folder the user lent only the work itself: the rest there was theirs before.
+    const main = mainFile(c);
+    const files = c.form?.inPlace ? (main ? [main] : []) : entriesIn(c.folder).filter((p) => !p.endsWith('/')).map((p) => join(c.folder, p));
+    return files.map((f) => ({ name: `${name}/${c.form?.inPlace ? basename(f) : relative(c.folder, f).replaceAll('\\', '/')}`, read: () => readFileSync(f) }));
+  });
+  await zipTo(to, entries, now());
+  saved(to);
+  return works.length;
+});
+ipcMain.handle(IPC.searchInside, (_e, query: unknown): Promise<FoundInside[] | null> => wordsInside.find(String(query).slice(0, 100), memory.finishedWorks()));
+ipcMain.handle(IPC.peekWork, async (_e, id: unknown): Promise<WorkPeek | null> => {
+  const memo = memory.find(String(id));
+  const main = mainFile(memo);
+  if (!main) return null;
+  const type = PICTURE[extname(main).toLowerCase()];
+  const picture = type ? (statSync(main).size <= MAX_PICTURE ? `data:${type};base64,${readFileSync(main).toString('base64')}` : undefined)
+    : await workPicture(main, memo!.folder, FRAMED_WIDTH).catch(() => undefined);
+  let words: string[] = [];
+  try { words = wordsOfFile(main); } catch (err) { log?.warn('no words out of a work', err); }
+  return { file: basename(main), ...(picture ? { picture } : {}), words: words.slice(0, PEEK_LINES), more: words.length > PEEK_LINES };
 });
 ipcMain.handle(IPC.remembered, () => memory.remembered());
 ipcMain.handle(IPC.rememberAs, (_e, q: unknown, a: unknown) => {
@@ -614,6 +686,20 @@ ipcMain.handle(IPC.consultFinish, async (): Promise<ConsultBrief> => {
   const turn = await talkTurn(t, FINISH_PROMPT, usd, true);
   const brief = briefFrom(turn.output, turn.text);
   return brief ? { ...brief, consult: t.id } : chatBrief(t, turn.budget ? 'cap' : undefined);
+});
+ipcMain.handle(IPC.checkShelf, async () => {
+  const found: { id: string; checked: Checked[] }[] = [];
+  for (const memo of memory.finishedWorks()) {
+    // One at a time, with a breath between, so that the shop goes on meanwhile.
+    await new Promise((next) => setImmediate(next));
+    const main = mainFile(memo);
+    if (!main) continue;
+    try {
+      const checked = checkWork(main);
+      if (checked.length) found.push({ id: memo.id, checked });
+    } catch (err) { log?.warn('a work could not be looked over', String(err)); }
+  }
+  return found;
 });
 ipcMain.handle(IPC.halfDone, async (_e, run: unknown): Promise<HalfDone | null> => {
   const r = runs.get(String(run));
@@ -1645,6 +1731,7 @@ ipcMain.handle(IPC.markMet, (_e, id: GuestId) => memory.markMet(id));
 ipcMain.handle(IPC.markTold, (_e, id: string) => { if (typeof id === 'string' && /^[\w-]{1,64}$/.test(id)) memory.markTold(id); });
 // From the works shelf: the main thing a commission made, or its folder; only what the notebook recorded.
 ipcMain.handle(IPC.desk, (): Desk => memory.desk());
+ipcMain.handle(IPC.markWork, (_e, id: unknown, marks: unknown): boolean => typeof id === 'string' && memory.mark(id, cleanMarks(marks)));
 ipcMain.handle(IPC.openWork, async (_e, id: string): Promise<boolean> => {
   const memo = typeof id === 'string' ? memory.find(id) : undefined;
   if (!memo?.folder || !existsSync(memo.folder)) return false;
@@ -1669,9 +1756,12 @@ ipcMain.handle(IPC.relinkWork, async (_e, id: string) => {
   if (!memo?.main || (memo.folder && busyIn(memo.folder))) return 'cancelled';
   const r = await dialog.showOpenDialog(win!, { title: fill(strings.ui.shelf.relinkDialog, { main: memo.main }), properties: ['openDirectory'] });
   if (r.canceled) return 'cancelled';
-  const folder = r.filePaths[0];
+  return relinkTo(memo, r.filePaths[0]);
+});
+/** A work known by its new folder from now on. */
+function relinkTo(memo: CommissionMemo, folder: string): 'found' | 'wrong' | 'broad' | 'taken' {
   if (holdsTooMuch(folder)) return 'broad';
-  const main = join(folder, memo.main);
+  const main = join(folder, memo.main!);
   if (!existsSync(main) || !statSync(main).isFile() || !insideForReal(folder, main)) return 'wrong';
   // A same-named main file is common, and the next round would change the other work's without asking.
   const others = memory.get().commissions.filter((c) => c.id !== memo.id && c.folder);
@@ -1683,6 +1773,17 @@ ipcMain.handle(IPC.relinkWork, async (_e, id: string) => {
   memory.relink(memo.id, folder);
   restoredSince.delete(memo.id);
   return 'found';
+}
+const lostNow = async () => (await lostWorks(memory.finishedWorks())).filter((w) => !busyIn(w.folder));
+ipcMain.handle(IPC.lostWorks, async () => (await lostNow()).map((w) => w.id));
+ipcMain.handle(IPC.findLostWorks, async (): Promise<{ found: number; left: number } | null> => {
+  const r = await dialog.showOpenDialog(win!, { title: strings.ui.shelf.lostDialog, properties: ['openDirectory'] });
+  if (r.canceled) return null;
+  const lost = await lostNow();
+  const at = await findLost(lost, r.filePaths[0]);
+  const found = lost.filter((w) => at.has(w.id) && relinkTo(w, at.get(w.id)!) === 'found').length;
+  log?.info('lost works looked for', { found, left: lost.length - found });
+  return { found, left: lost.length - found };
 });
 // The result card's "back to the last version": back to the round before the latest, so pressing it again comes forward.
 ipcMain.handle(IPC.restorePrevious, (_e, id: string): boolean => {
@@ -1844,6 +1945,26 @@ ipcMain.handle(IPC.forkProject, (_e, id: string, round: number): string | null =
   log?.info('fork project', { round });
   return entry.project!;
 });
+/** Files made before the shop, or outside it, put on the shelf (plan-2.1.md K249): copied, each into a folder of its own; the user's own stay where they are. */
+const SHELVE_MOST = 30;
+ipcMain.handle(IPC.shelveFiles, async (): Promise<number | null> => {
+  const r = await dialog.showOpenDialog(win!, { title: strings.ui.shelf.shelveDialog, properties: ['openFile', 'multiSelections'], filters: [{ name: strings.ui.shelf.shelveKinds, extensions: ['html', 'htm', 'docx', 'xlsx', 'pptx', 'pdf', 'md', 'txt', 'csv', 'png', 'jpg', 'jpeg', 'webp', 'gif'] }] });
+  if (r.canceled) return null;
+  let n = 0;
+  for (const file of r.filePaths.slice(0, SHELVE_MOST)) {
+    const name = basename(file);
+    const title = name.slice(0, name.length - extname(name).length);
+    try {
+      const folder = commissionDir(settings.get().workRoot, folderName(title));
+      mkdirSync(folder, { recursive: true });
+      copyFileSync(file, join(folder, name));
+      keepRound(memory.shelved(title, folder, name, now()));
+      n++;
+    } catch (err) { log?.warn('a file did not go on the shelf', String(err)); }
+  }
+  log?.info('files shelved', { n });
+  return n;
+});
 ipcMain.handle(IPC.archiveProject, (_e, id: string, on: boolean): boolean => typeof id === 'string' && memory.archive(id, Boolean(on)));
 // Undo a commission done in a folder the user lent: their files back as they were, what the shop made gone.
 ipcMain.handle(IPC.undoWork, (_e, id: string): string[] | null => {
@@ -1893,6 +2014,7 @@ ipcMain.handle(IPC.frameWork, async (_e, id: unknown): Promise<'hung' | 'full' |
   const memo = typeof id === 'string' ? memory.find(id) : undefined;
   const main = memo?.folder && memo.main ? join(memo.folder, memo.main) : null;
   if (!memo?.folder || !main || !existsSync(main) || !insideForReal(memo.folder, main)) return 'gone';
+  const png = await workPicture(main, memo.folder, FRAMED_WIDTH).catch(() => undefined);
   if (!png) return 'blank';
   return memory.framePicture(memo.title, Buffer.from(png.slice(png.indexOf(',') + 1), 'base64'), memo.id, now()) ? 'hung' : 'full';
 });

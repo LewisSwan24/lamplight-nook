@@ -33,6 +33,7 @@ import { HOLIDAYS, holidayOn, type Holiday } from '../shared/holidays';
 import { localDay } from '../shared/localday';
 import { MAIN_FILES, shopOf } from '../shared/templates';
 import type { Shop } from '../shared/dispatch';
+import type { WorkMarks } from '../shared/shelfmarks';
 import { wordingNotes } from '../shared/wording';
 import { voiceNotes } from '../shared/voice';
 import { emptyTown, type Gathered, TOWN_MOVE } from '../shared/town';
@@ -900,6 +901,11 @@ export class MemoryStore {
     this.save();
   }
 
+  /** Every finished work, latest first. */
+  finishedWorks(): CommissionMemo[] {
+    return this.data.commissions.filter((c) => c.result === 'done').reverse();
+  }
+
   /** The latest finished works, by title and day only, for Adeng to know when talking an order over (plan-1.9.md I5). */
   recentWorks(n = RECALL_WORKS): { title: string; date: string }[] {
     return this.data.commissions.filter((c) => c.result === 'done').slice(-n).reverse().map((c) => ({ title: c.title, date: c.date }));
@@ -950,6 +956,15 @@ export class MemoryStore {
     return structuredClone(this.data.desk ?? emptyDesk());
   }
 
+  changeDesk(change: DeskChange, now = new Date()): Desk | null {
+    if (!next) return null;
+    this.data.desk = next;
+    this.save();
+    // A picture taken down takes its file with it (plan-2.1.md K15).
+    if (change.do === 'dropFramed') rmSync(this.framedFile(change.id), { force: true });
+    return this.desk();
+  }
+
   private framedFile(id: string) {
     return join(dirname(this.file), 'framed', `${id}.png`);
   }
@@ -968,6 +983,22 @@ export class MemoryStore {
   framedPicture(id: string): string | null {
     if (!/^h\d+$/.test(id) || !existsSync(this.framedFile(id))) return null;
     return `data:image/png;base64,${readFileSync(this.framedFile(id)).toString('base64')}`;
+  }
+
+  /** The user's star, tags and note on a finished work (plan-2.1.md K1). False if there is no such work. */
+  mark(id: string, marks: WorkMarks): boolean {
+    const c = this.data.commissions.find((m) => m.id === id);
+    if (!c) return false;
+    // The project goes by the work's name unless it has been given one of its own.
+    if (marks.title) { const p = this.data.projects.find((x) => x.id === c.project); if (p?.title === c.title) p.title = marks.title; c.title = marks.title; }
+    if (marks.star !== undefined) { if (marks.star) c.star = true; else delete c.star; }
+    if (marks.away !== undefined) { if (marks.away) c.away = true; else delete c.away; }
+    if (marks.tags) { if (marks.tags.length) c.tags = marks.tags; else delete c.tags; }
+    if (marks.note !== undefined) { if (marks.note) c.note = marks.note; else delete c.note; }
+    if (marks.score !== undefined) { if (marks.score) c.score = marks.score; else delete c.score; }
+    if (marks.lesson !== undefined) { if (marks.lesson) c.lesson = marks.lesson; else delete c.lesson; }
+    this.save();
+    return true;
   }
 
   /** The user kept or dropped a repair's branch (plan-1.8.md H9). */
@@ -1052,6 +1083,20 @@ export class MemoryStore {
     };
     this.data.commissions.push(entry);
     this.data.projects.push({ id: project, title, folder, created: date, commissions: [entry.id], rounds: [{ n: 1, commission: entry.id, date, ...(summary ? { summary } : {}) }], from });
+    this.save();
+    return structuredClone(entry);
+  }
+
+  /** A file the user made before, put on the shelf (plan-2.1.md K249): done, in a folder of its own, with no round by the staff yet. */
+  shelved(title: string, folder: string, main: string, now = new Date()): CommissionMemo {
+    const date = localDay(now);
+    let t = now.getTime();
+    while (this.data.commissions.some((c) => c.id === `c${t}`)) t++;
+    const taken = new Set([...this.data.projects.map((p) => p.id), ...this.data.commissions.flatMap((c) => (c.project ? [c.project] : []))]);
+    const project = freeProjectId(projectIdFor(`c${t}`), taken);
+    const entry: CommissionMemo = { id: `c${t}`, title, date, result: 'done', choices: {}, folder, form: { want: title }, preexisting: [], project, main };
+    this.data.commissions.push(entry);
+    this.data.projects.push({ id: project, title, folder, created: date, commissions: [entry.id], rounds: [{ n: 1, commission: entry.id, date }] });
     this.save();
     return structuredClone(entry);
   }

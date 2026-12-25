@@ -15,6 +15,7 @@ import { FROM_AFAR, TEMPLATES, template as templateOf, type TemplateId, type Tem
 import { ASKS, AUDIENCES, HANDIN_KINDS, handInForm, slipForm, type HandInPicks } from '../../shared/handin';
 import { workIconEl } from './shelf';
 import { estimate } from '../../shared/estimate';
+import { LESSON_CHARS, lessonsFor, SCORES, type WorkMarks } from '../../shared/shelfmarks';
 import type { CommissionMemo } from '../../shared/types';
 import { blanksOf, fillBlanks, slipsInOrder, SLIP_NAME_CHARS, type Desk, type InfoCard, type SlipStart } from '../../shared/desk';
 import { isPicture } from '../../shared/pictures';
@@ -1263,6 +1264,10 @@ export type ResultActions = {
   /** Opens source n of a research write-up in the browser (road-to-1.3.md C7). */
   openSource?: (n: number) => void;
   revise?: (id: string) => void;
+  /** What this round changed, beside the one before (plan-2.1.md K212). */
+  changes?: () => void;
+  /** How it turned out, and what to mind next time, said as it is handed over (plan-2.1.md K199). */
+  mark?: (id: string, marks: WorkMarks) => void;
   /** The things that must be in it and are not yet, asked for as a round of changes (plan-2.1.md K190). */
   missing?: (id: string, words: string) => void;
   restore?: (id: string) => Promise<boolean>;
@@ -1364,10 +1369,12 @@ export function showResult(result: CommissionResult, actions: ResultActions) {
     ...(result.scripts ?? []).map(({ file, risks }) => el('div.hint.warn.result-script', { role: 'note' },
       fill(risks.length > 1 ? U.resultScriptBoth : risks[0] === 'deletes' ? U.resultScriptDeletes : U.resultScriptNoPreview, { file }))),
     note,
+    result.ok && id && actions.mark ? markRow(id, actions.mark) : null,
     result.ok && actions.firstWork ? el('div.hint.result-shelf', {}, U.resultShelf) : null,
     // Changing the work sits apart from opening it: a quieter row on the left.
     result.ok && id && actions.revise ? el('div.actions.result-more', {},
       el('button.result-revise', { onclick: () => actions.revise!(id) }, U.resultRevise),
+      result.round && actions.changes ? el('button.result-changes', { type: 'button', onclick: actions.changes }, U.resultChanges) : null,
       restore, undo) : null,
     actions.report ? el('button.link.result-report', { type: 'button', onclick: actions.report }, U.resultReport) : null,
     el('div.actions', {},
@@ -1421,6 +1428,27 @@ function repairBlock(s: RepairSheet, id: string | undefined, decide?: ResultActi
   );
 }
 
+/** The same marks as on the shelf (K147), asked while the work is fresh; nothing has to be said. */
+function markRow(id: string, mark: NonNullable<ResultActions['mark']>): HTMLElement {
+  const W = strings.ui.shelf;
+  let score = 0;
+  const said = el('span.hint', { role: 'status' });
+  const lesson = el('input', { type: 'text', maxlength: LESSON_CHARS, placeholder: W.lessonPlaceholder, 'aria-label': W.lesson, onchange: () => { mark(id, { lesson: lesson.value }); said.textContent = U.markKept; } }) as HTMLInputElement;
+  const line = el('div.result-lesson', { hidden: true }, lesson, said);
+  const chips = SCORES.map((s) => el('button.kind-chip', { type: 'button', 'aria-pressed': 'false', onclick: () => {
+    score = score === s ? 0 : s;
+    chips.forEach((b, i) => b.setAttribute('aria-pressed', String(score === SCORES[i])));
+    line.hidden = !score;
+    mark(id, { score });
+  } }, W.scores[s - 1]));
+  return el('div.result-mark', {}, el('div.kind-chips', { role: 'group', 'aria-label': W.scoreLabel }, el('span.hint', {}, W.scoreLabel), ...chips), line);
+}
+
+/** A line for each thing the shop found, with some of them named. */
+export const checkedLines = (checked: readonly Checked[]): string[] =>
+  checked.map((c) => [fill(U.checkup[c.kind], { n: String(c.n) }), c.some.length ? fill(U.checkup.such, { list: c.some.join(strings.app.listSeparator) }) : ''].join(''));
+
+  const lines = checkedLines(checked);
 /** What had to be in it, to tick off while looking at the work (plan-2.1.md K190); what is left can be asked for at once. */
 /** How many sources the result card lists before it only counts them. */
 const LISTED_SOURCES = 8;

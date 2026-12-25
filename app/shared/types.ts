@@ -17,6 +17,7 @@ import type { MiniState } from './mini';
 import type { GrowthId, WorkIcon } from './growth';
 import type { TemplateId, TemplateLayout } from './templates';
 import type { Shop } from './dispatch';
+import type { WorkMarks } from './shelfmarks';
 import type { Desk, DeskChange } from './desk';
 import type { Photo } from './album';
 import type { Drinker, Mix, Poured } from './drinks';
@@ -141,6 +142,7 @@ export type RunResult = { /** The round's run id (B5), for trying it again. */ r
 /** Where a month's or a project's cap stands (road-to-1.2.md B8), with the project's title for a project cap. */
 export type BudgetNote = { cap: 'month' | 'project' | 'person'; capUsd: number; spentUsd: number; leftUsd: number; project?: string; /** A person's own cap (E5): the device's name. */ person?: string };
 
+/** A look at a work (K17): its main file's name, a picture of it as a data: address, and the lines of words in it. */
 /** `told`: goes along with the next commission still. */
 export type RememberedAnswer = { q: string; a: string; title: string; date: string; told: boolean };
 export type HalfDone = { file: string; at: number; picture?: string; words?: string[] };
@@ -150,6 +152,7 @@ export type AfterStep = { want: string; template?: TemplateId };
 export const THEN_MOST = 5;
 /** `left`: how many more may begin today; `gone`: the folder is not there. */
 export type InboxState = { dir: string; slip: string; on: boolean; most: number; left: number; gone: boolean; /** The folder just picked is where the works land. */ clash?: true; done: { name: string; day: string }[] };
+export type WorkPeek = { file: string; picture?: string; words: string[]; more: boolean };
 /** Whitelisted API exposed to the renderer by the preload script. */
 export type DataDamage = { notebook: 'restored' | 'lost' | 'missing' | null; settings: boolean; ledger: boolean };
 
@@ -281,6 +284,8 @@ export interface LamplightApi {
   desk(): Promise<Desk>;
   /** Change it; null when the change made no sense, and nothing was written. */
   changeDesk(change: DeskChange): Promise<Desk | null>;
+  /** Put a star, tags or a note on a finished work (plan-2.1.md K1); only what is given changes. False if there is no such work. */
+  markWork(id: string, marks: WorkMarks): Promise<boolean>;
   /** A one-off story has been told; it won't come up again. */
   markTold(id: string): Promise<void>;
   markMet(id: GuestId): Promise<void>;
@@ -419,6 +424,16 @@ export interface LamplightApi {
   shareOptions(id: string): Promise<ShareOptions | null>;
   /** Share a work as one file: saved where the user picks, or into a connected cloud folder (`cloud`, its id). */
   shareWork(id: string, as: ShareFormat, cloud?: string): Promise<ShareResult>;
+  /** Several works in one zip where the user picks (plan-2.1.md K42): how many, or null if they cancel. */
+  packWorks(ids: string[]): Promise<number | null>;
+  /** A small picture of a work (plan-2.1.md K29); null when it has none. */
+  workThumb(id: string): Promise<string | null>;
+  /** Where the main files of these works are, to hand over with the next commission (plan-2.1.md K19). */
+  workFiles(ids: string[]): Promise<string[]>;
+  /** The finished works with these words in their main file, and the line they are in (plan-2.1.md K18); null when a newer question came first. */
+  searchInside(query: string): Promise<{ id: string; line: string }[] | null>;
+  /** A look at a finished work without opening it (plan-2.1.md K17); null when its file is gone. */
+  peekWork(id: string): Promise<WorkPeek | null>;
   /** A work or a picture from the album framed for the home wall (plan-2.1.md K15); `blank`: it has nothing to see. */
   frameWork(id: string): Promise<'hung' | 'full' | 'gone' | 'blank'>;
   framePhoto(file: string, title: string): Promise<'hung' | 'full' | 'gone'>;
@@ -460,6 +475,13 @@ export interface LamplightApi {
   maskMaterial(path: string): Promise<Material | null>;
   /** What the staff would be sent for a slip as it stands (plan-2.1.md K226); nothing is started. */
   previewSlip(form: CommissionForm): Promise<string>;
+  /** The works whose files are no longer where they were, and all of them looked for under one folder the user picks (plan-2.1.md K241). */
+  lostWorks(): Promise<string[]>;
+  findLostWorks(): Promise<{ found: number; left: number } | null>;
+  /** Every finished work looked over by the shop (plan-2.1.md K247): those with something to say. */
+  checkShelf(): Promise<{ id: string; checked: Checked[] }[]>;
+  /** Files the user made before, picked and put on the shelf as works of their own (plan-2.1.md K249): how many, null when put away. */
+  shelveFiles(): Promise<number | null>;
   /** What a round under way has made so far (plan-2.1.md K251): its picture or first lines, or null when there is nothing to see yet. */
   halfDone(run: string): Promise<HalfDone | null>;
   /** What is set to be done by itself before the month is out (plan-2.1.md K260), and about what it comes to. */
@@ -813,6 +835,7 @@ export const IPC = {
   reviseCommission: 'commission:revise',
   shopState: 'shop:state',
   openWork: 'shop:open-work',
+  markWork: 'shop:mark-work',
   desk: 'shop:desk',
   changeDesk: 'shop:change-desk',
   relinkWork: 'shop:relink-work',
@@ -890,6 +913,11 @@ export const IPC = {
   projectTimeline: 'project:timeline',
   openVersion: 'project:open-version',
   frameWork: 'work:frame',
+  peekWork: 'work:peek',
+  workFiles: 'work:files',
+  workThumb: 'work:thumb',
+  packWorks: 'work:pack',
+  searchInside: 'work:search-inside',
   framePhoto: 'shop:frame-photo',
   frameDrawing: 'shop:frame-drawing',
   framedPicture: 'shop:framed-picture',
@@ -911,6 +939,10 @@ export const IPC = {
   splitWant: 'commission:split',
   setAhead: 'spend:set-ahead',
   halfDone: 'commission:half-done',
+  shelveFiles: 'works:shelve-files',
+  checkShelf: 'works:check-shelf',
+  lostWorks: 'works:lost',
+  findLostWorks: 'works:find-lost',
   previewSlip: 'commission:preview',
   privateBits: 'materials:private',
   maskMaterial: 'materials:mask',
@@ -1050,6 +1082,12 @@ export type CommissionMemo = {
   repair?: RepairRecord;
   /** The project it belongs to (1.2). Every commission has one once the notebook is open (projects.ts). */
   project?: string;
+  /** The user's own marks on the finished work (plan-2.1.md K1; shared/shelfmarks.ts). */
+  star?: boolean;
+  tags?: string[];
+  note?: string;
+  /** Put away, off the works shelf (plan-2.1.md K43). */
+  away?: boolean;
   /** How well it turned out, 1 to 3, and what to mind next time (plan-2.1.md K147). */
   score?: number;
   lesson?: string;
@@ -1158,9 +1196,17 @@ export type Work = {
   template?: string;
   /** The neighbour who asked for it (plan-2.1.md K265). */
   neighbour?: GuestId;
+  /** Put away by the user (plan-2.1.md K43). */
+  away?: boolean;
+  /** The user's own marks (plan-2.1.md K1). */
+  star: boolean;
+  tags: string[];
+  note?: string;
   /** How well it turned out, 1 to 3, and what to mind next time (plan-2.1.md K147). */
   score?: number;
   lesson?: string;
+  /** What it cost in all, when known. */
+  costUsd?: number;
 };
 
 /** Where a project stands, on the project board (B2). Queued comes with B5. */

@@ -2,6 +2,7 @@ import { fill, locale, strings } from '../../shared/i18n';
 import { formatUsd } from '../../shared/money';
 import { projectColor } from '../../shared/project-colors';
 import type { LamplightApi, ProjectBrief, ProjectRow, Schedule, ScheduleEvery, TimelineRow } from '../../shared/types';
+import { ROUND_NOTE_CHARS } from '../../shared/roundmarks';
 import { BRIEF_LAST_ROUND_CHARS, BRIEF_PREF_CHARS, BRIEF_PREFS_MAX } from '../../shared/types';
 import { el, layer } from './dom';
 import { duration } from './notebook';
@@ -35,6 +36,7 @@ function boardRow(api: LamplightApi, p: ProjectRow): HTMLElement {
     swatch(p.color),
     el('div.project-text', {},
       name,
+      final ? el('span.round-final', {}, fill(P.versions.finalOf, { n: String(final) })) : null,
       el('div.hint', {}, p.fresh ? fill(P.touched, { date: p.touched }) : [fill(P.touched, { date: p.touched }), roundCount(p.rounds), fill(P.spent, { usd: formatUsd(p.usd) })].join(' · ')),
       todo,
       ...(p.schedules ?? []).map((sc) => el('div.hint.project-schedule', {}, ...scheduleLines(sc).map((line) => el('div', {}, line)))),
@@ -59,7 +61,7 @@ export async function showProjects(api: LamplightApi, said = '') {
     rows.length ? el('div.project-list', { tabindex: 0 },
       el('ul.projects', {}, ...out.map((p) => boardRow(api, p, dues[p.id], marked[p.id]?.final, lists[p.id]))),
       away.length ? el('details.projects-away', {}, el('summary', {}, fill(P.archived, { n: String(away.length) })),
-        el('ul.projects', {}, ...away.map((p) => boardRow(api, p)))) : null) : null,
+        el('ul.projects', {}, ...away.map((p) => boardRow(api, p, undefined, marked[p.id]?.final)))) : null) : null,
   ));
 }
 
@@ -253,6 +255,9 @@ export async function showTimeline(api: LamplightApi, id: string, said = '') {
     void showTimeline(api, id, text);
     void api.projectBoard().then(renderPins);
   };
+  // What was said of each round, and the final one (plan-2.1.md K202).
+  let said2 = (await api.desk()).rounds[id] ?? { notes: {} };
+  const finals: (() => void)[] = [];
   const row = (r: TimelineRow) => {
     const rowNote = el('div.hint.round-note', { role: 'status' });
     const revert = el('button.link.round-revert', { type: 'button' }, P.revert) as HTMLButtonElement;
@@ -276,11 +281,36 @@ export async function showTimeline(api: LamplightApi, id: string, said = '') {
     };
     // Going back costs nothing and takes no time: such a round has neither.
     const meta = r.restoredFrom ? '' : [r.usd ? fill(P.cost, { usd: formatUsd(r.usd) }) : P.noCost, r.seconds ? fill(P.took, { time: duration(r.seconds) }) : null].filter(Boolean).join(' · ');
+    const V = P.versions;
+    const words = el('span');
+    const badge = el('span.round-final');
+    const final = el('button.link', { type: 'button', onclick: async () => { const next = await api.changeDesk({ do: 'markRound', project: id, n: r.n, final: said2.final !== r.n }); if (next) { said2 = next.rounds[id] ?? { notes: {} }; for (const paint of finals) paint(); } } });
+    const write = el('button.link', { type: 'button', onclick: () => {
+      const box = el('input', { type: 'text', maxlength: ROUND_NOTE_CHARS, value: said2.notes[r.n] ?? '', placeholder: V.hint, 'aria-label': fill(V.noteOf, { n: String(r.n) }) }) as HTMLInputElement;
+      const form = el('form.round-say', {}, box, el('button.link', { type: 'submit' }, V.keep));
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const next = await api.changeDesk({ do: 'markRound', project: id, n: r.n, note: box.value });
+        if (next) said2 = next.rounds[id] ?? { notes: {} };
+        paint();
+      });
+      words.replaceChildren(form);
+      box.focus();
+    } });
+    const paint = () => {
+      words.textContent = said2.notes[r.n] ?? '';
+      write.textContent = said2.notes[r.n] ? V.edit : V.note;
+      badge.textContent = said2.final === r.n ? V.final : '';
+      final.textContent = said2.final === r.n ? V.notFinal : V.makeFinal;
+    };
+    finals.push(paint);
+    paint();
     return el('li.round', {},
-      el('div.round-head', {}, el('b', {}, fill(P.round, { n: String(r.n) })), ` · ${r.date}`),
+      el('div.round-head', {}, el('b', {}, fill(P.round, { n: String(r.n) })), ` · ${r.date}`, ' ', badge),
       el('div.round-what', {}, roundWhat(r)),
       r.summary ? el('div.round-summary', {}, plain(r.summary)) : null,
       el('div.hint.round-meta', {}, meta),
+      el('div.round-said', {}, words, ' ', write, ' ', final),
       r.kept
         ? el('div.round-actions', {},
           el('button.link.round-open', { type: 'button', onclick: async () => { rowNote.textContent = (await api.openVersion(id, r.n)) ? P.opened : P.failed; } }, P.open),
@@ -300,6 +330,7 @@ export async function showTimeline(api: LamplightApi, id: string, said = '') {
     gone.length ? el('div.hint.timeline-gone', {}, fill(P.goneRounds, { list: gone.join(strings.app.listSeparator) })) : null,
     note,
     el('div.timeline-scroll', { tabindex: 0 },
+      listBlock(api, id, p.title, t.rounds.at(-1)?.commission),
       briefBlock(api, id, t.brief, again),
       el('ol.timeline', {}, ...[...t.rounds].reverse().map(row))),
     el('div.actions', {},

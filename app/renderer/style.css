@@ -331,6 +331,8 @@ body.debug #debug { display: block; }
 /* Small favours (plan-2.1.md K46). */
 .guest-figure { image-rendering: pixelated; flex: none; }
 .favour-card { text-align: center; }
+.held-tags { display: inline-flex; gap: 6px; align-items: center; }
+.held-tag { width: 9em; }
 /* Names split into groups (plan-2.1.md K172). */
 .teams-card { --card-w: 560px; }
 .teams-card textarea { width: 100%; margin-bottom: 8px; }
@@ -363,9 +365,15 @@ body.debug #debug { display: block; }
 .queue-list li { margin: 6px 0; }
 .queue-list li > * { margin-right: 10px; }
 ul.queue-list { list-style: none; padding: 0; }
+/* How a work turned out, on its card (plan-2.1.md K199). */
+.result-mark { margin: 4px 0 8px; }
+.result-lesson input { width: 100%; margin-top: 6px; }
 /* Words wanted and not (plan-2.1.md K200). */
 .wording-card label { display: block; margin: 8px 0; }
 .wording-card textarea { display: block; width: 100%; margin-top: 4px; }
+/* The final round, and what was said of each (plan-2.1.md K202). */
+.round-final:not(:empty) { margin-left: 6px; padding: 0 6px; border: 1px solid currentColor; font-size: 12px; color: var(--accent); }
+.round-say { display: inline-flex; gap: 6px; }
 /* Files that go in with every slip (plan-2.1.md K204). */
 .material-standing { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; margin: 4px 0; }
 .material-standing[hidden] { display: none; }
@@ -397,6 +405,10 @@ ul.queue-list { list-style: none; padding: 0; }
 .material-like { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0; }
 .material-like[hidden] { display: none; }
 .material-like select { max-width: 100%; }
+/* The whole shelf looked over (plan-2.1.md K247). */
+.shelf-check { list-style: none; margin: 0; padding: 0; }
+.shelf-check > li { padding: 8px 0; border-top: 1px dashed rgba(59, 42, 30, 0.3); }
+.shelf-check ul { margin: 4px 0; }
 /* How the user writes (plan-2.1.md K248). */
 .voice-card textarea { width: 100%; box-sizing: border-box; }
 /* What is on the bench so far (plan-2.1.md K251). */
@@ -412,6 +424,13 @@ ul.queue-list { list-style: none; padding: 0; }
 /* A small piece first (plan-2.1.md K267). */
 .result-sample { margin: 8px 0; padding: 8px; border: 1px dashed rgba(59, 42, 30, 0.5); }
 .result-sample button { margin-top: 6px; }
+/* What can be done with a work, in rows, and a word found in it (plan-2.1.md K274). */
+.peek-group[hidden] { display: none; }
+.peek-group h4 { margin: 10px 0 2px; }
+.find-in { position: sticky; top: 0; display: flex; gap: 6px; align-items: center; padding: 4px 0; background: inherit; }
+.find-in input { width: 160px; }
+.peek-words .hit { background: rgba(255, 210, 90, 0.35); }
+.peek-words .here { background: rgba(255, 180, 40, 0.75); }
 /* Over the river on the ferry (plan-2.1.md K285). */
 .ferry-card { --card-w: 540px; }
 .ferry-view { display: block; width: 480px; max-width: 100%; aspect-ratio: 240 / 100; image-rendering: pixelated; margin: 0 auto 8px; }
@@ -428,6 +447,10 @@ ul.queue-list { list-style: none; padding: 0; }
 .far-from { text-align: right; }
 /* A walk on the far bank (plan-2.1.md K303). */
 .far-bank .kind-chips { margin: 6px 0; }
+/* A tool looked for on a work's card (plan-2.1.md K309). */
+.work-tools-find { margin: 10px 0 0; }
+.work-tools-find input { width: 100%; max-width: 280px; }
+.peek-group .sifted, .peek-group.sifted { display: none; }
 /* The oars in one's own hands (plan-2.1.md K322). */
 .rowing:focus-visible { outline: 2px solid #2f6f9a; outline-offset: 4px; }
 /* A tune written by hand (plan-2.1.md K328). */
@@ -564,6 +587,9 @@ ul.queue-list { list-style: none; padding: 0; }
 .commission button.kind-tab[aria-pressed='true'] { border-bottom-color: var(--accent); opacity: 1; }
 .kind-find { flex: 1 1 9em; max-width: 15em; margin-left: auto; font-size: 14px; }
 .template-row .template-chip[hidden] { display: none; }
+/* Ways of looking at the shelf (plan-2.1.md K118). */
+.shelf-views { align-items: center; }
+.shelf-views:empty { display: none; }
 /* Small pictures drawn square by square (plan-2.1.md K115). */
 .drawings-card { --card-w: 720px; }
 .drawings { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; margin-top: 10px; }
@@ -597,6 +623,19 @@ ul.queue-list { list-style: none; padding: 0; }
 .sudoku-marks i { display: grid; place-items: center; font-style: normal; }
 .sudoku-keys { display: grid; grid-template-columns: repeat(9, 1fr); gap: 4px; margin: 10px 0; }
 .sudoku-keys button { min-width: 0; padding: 7px 0; font-size: 17px; }
+/* A list to begin from (plan-2.1.md K109). */
+.todo-start { margin-top: 6px; }
+.todo-start select { font: inherit; font-size: 0.9em; }
+/* The works across the whole window (plan-2.1.md K99). */
+.card.slides { position: fixed; inset: 0; z-index: 40; display: flex; flex-direction: column; width: 100%; max-width: none; max-height: none; padding: 0; margin: 0; color: #f3e6cf; background: #14100c; transform: none; }
+.slide-frame { display: grid; flex: 1; min-height: 0; place-items: center; padding: 20px; }
+.slide-frame img { max-width: 100%; max-height: 100%; object-fit: contain; background: #fff; }
+.slide-foot { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; justify-content: space-between; padding: 10px 20px; background: #241c14; }
+.slide-words { display: flex; flex-wrap: wrap; gap: 14px; align-items: baseline; overflow-wrap: anywhere; }
+.slide-foot button { padding: 5px 14px; margin-left: 6px; font: inherit; color: inherit; background: #3a2e20; border: 1px solid #6b5438; border-radius: 4px; cursor: pointer; }
+.slide-foot button:focus-visible { outline: 2px solid #f0b85a; }
+/* A work to look at again (plan-2.1.md K98). */
+.work-later { display: inline-flex; flex-wrap: wrap; gap: 8px; }
 /* The tank at home (plan-2.1.md K94). */
 .tank-card { --card-w: 620px; }
 .tank { display: block; width: 100%; height: auto; image-rendering: pixelated; border: 6px solid #7a5236; border-radius: 4px; cursor: pointer; }
@@ -673,6 +712,16 @@ body.strolling { cursor: none; }
 .bread-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
 .bread-list li { display: flex; flex-direction: column; align-items: center; text-align: center; }
 .bread-list .not-yet { opacity: 0.6; }
+/* The scrapbook (plan-2.1.md K57). */
+.clips-card { --card-w: 600px; }
+.clips { margin: 8px 0; padding: 0; list-style: none; }
+.clip { display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; border-top: 1px dashed rgba(122, 82, 54, 0.35); }
+.clip > div { flex: 1; min-width: 0; }
+.clip blockquote { margin: 0 0 4px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.clip-acts { display: flex; gap: 12px; }
+.clip-form { display: flex; gap: 8px; align-items: flex-end; }
+.clip-form textarea { flex: 1; }
+.clip-cut { float: right; margin-left: 10px; }
 /* Where the money went (plan-2.1.md K53). */
 .spend-card { --card-w: 600px; }
 .spend-months-bars { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; align-items: end; height: 112px; margin: 6px 0 10px; }
@@ -716,6 +765,13 @@ body.strolling { cursor: none; }
 .lantern-list { margin: 8px 0 0; padding: 0; list-style: none; }
 .lantern-list li { display: flex; gap: 12px; align-items: center; padding: 8px 0; border-top: 1px dashed rgba(122, 82, 54, 0.35); }
 .lantern-list li div { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
+/* A project's own list (plan-2.1.md K33). */
+.todo-rows { margin: 4px 0; padding: 0; list-style: none; }
+.todo-rows li { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; }
+.todo-rows label { display: flex; gap: 6px; align-items: flex-start; min-width: 0; overflow-wrap: anywhere; }
+.todo-rows li.done label span { text-decoration: line-through; opacity: 0.65; }
+.todo-acts { display: flex; flex: none; gap: 8px; }
+.todo-add { display: flex; gap: 6px; }
 /* Cards of what goes on many slips (plan-2.1.md K31). */
 .info-cards { --card-w: 560px; }
 .info-list { margin: 0; padding: 0; list-style: none; }
@@ -725,6 +781,13 @@ body.strolling { cursor: none; }
 .info-form { display: flex; flex-direction: column; gap: 6px; }
 .info-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0; }
 .info-row[hidden] { display: none; }
+/* The shelf as a wall of pictures (plan-2.1.md K29). */
+.works.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.works.gallery .works-month, .works.gallery .works-more, .works.gallery .works-none { grid-column: 1 / -1; }
+.work.tile { display: block; padding: 0; border: 0; }
+.tile-open { display: flex; flex-direction: column; align-items: stretch; gap: 3px; width: 100%; height: 100%; padding: 6px; text-align: left; }
+.tile-open b { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.tile-picture img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
 /* Changes asked for often (plan-2.1.md K28). */
 .revise-often { margin: 8px 0; }
 /* One slip for each material (plan-2.1.md K25). */
@@ -774,6 +837,20 @@ body.strolling { cursor: none; }
 .bar-list ul { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; margin: 6px 0 0; padding: 0; list-style: none; }
 .bar-list li { display: flex; align-items: center; gap: 6px; font-size: 14px; }
 .bar-list li.unknown { opacity: 0.55; }
+/* Works in hand for the next commission (plan-2.1.md K19). */
+.shelf-hand { display: flex; align-items: center; gap: 12px; margin-top: 8px; padding: 7px 10px; border: 1px dashed rgba(122, 82, 54, 0.6); border-radius: 4px; }
+.shelf-hand[hidden] { display: none; }
+.shelf-hand span { flex: 1; overflow-wrap: anywhere; }
+/* The line a word was found in, inside a work (plan-2.1.md K18). */
+.work-inside { font-size: 13px; overflow-wrap: anywhere; }
+.work-inside mark { background: #ffe08a; color: inherit; border-radius: 2px; }
+/* A look at a work without opening it (plan-2.1.md K17). */
+.peek-card { --card-w: 780px; }
+.peek-turn { display: flex; justify-content: center; align-items: center; gap: 14px; }
+.peek-picture { display: block; max-width: 100%; margin: 6px auto 0; }
+.peek-words p { margin: 0 0 6px; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
+.work-rest { display: flex; flex-wrap: wrap; justify-content: flex-end; column-gap: 10px; row-gap: 2px; width: 100%; padding-top: 3px; border-top: 1px dotted rgba(122, 82, 54, 0.4); }
+.work-rest[hidden] { display: none; }
 /* The picture on the home wall, close up (plan-2.1.md K15). */
 .framed-card { --card-w: 720px; }
 .framed-frame { display: grid; place-items: center; min-height: 160px; margin: 8px 0; padding: 14px; background: #a4703f; border: 3px solid #3e2c22; box-shadow: inset 0 0 0 3px #c99a5c; }
@@ -1196,7 +1273,18 @@ pre.notices { white-space: pre-wrap; word-break: break-word; font-size: 11.5px; 
 .kind-chip[aria-pressed="true"] { color: #fff; background: var(--accent); border: 1px solid var(--accent); }
 .kind-chip:focus-visible { outline: 2px dashed var(--accent); outline-offset: 2px; }
 .works-count { min-height: 1.3em; margin-top: 4px; }
-.works-month { margin-top: 8px; font-family: var(--hand); color: #6b4f34; }
+/* The user's own marks on a work (plan-2.1.md K1). */
+.shelf-order-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 6px; }
+.shelf-order { font: inherit; font-size: 13px; color: inherit; background: rgba(255, 253, 247, 0.7); border: 1px solid rgba(122, 82, 54, 0.4); border-radius: 6px; padding: 1px 4px; }
+.work-star { flex: none; font-size: 18px; line-height: 1; padding: 2px; color: #8a6a3c; background: none; border: none; cursor: pointer; }
+.work-star[aria-pressed="true"] { color: #b5651d; }
+.work-star:focus-visible, .work-tag:focus-visible { outline: 2px dashed var(--accent); outline-offset: 2px; }
+.work-marks { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; font-size: 13px; }
+.work-tag:hover { text-decoration: underline; }
+.work-memo { color: #5f4a35; overflow-wrap: anywhere; }
+.work-mark-form { display: grid; gap: 4px; margin-top: 4px; }
+.work-mark-form input, .work-mark-form textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: 13px; padding: 4px 6px; color: inherit; background: rgba(255, 253, 247, 0.8); border: 1px solid rgba(122, 82, 54, 0.4); border-radius: 6px; resize: vertical; }
+.work-mark-actions { display: flex; justify-content: flex-end; gap: 12px; }
 .works-more, .notebook-more { padding: 8px 2px; text-align: center; list-style: none; }
 .works-none { padding: 14px 2px; text-align: center; }
 .work { display: flex; align-items: center; gap: 12px; padding: 7px 2px; border-bottom: 1px dashed rgba(122, 82, 54, 0.3); }
