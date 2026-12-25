@@ -90,7 +90,11 @@ import { onMerge } from './ui/mergeworks';
 import { showRegular } from './ui/regular';
 import { showInbox } from './ui/inbox';
 import { showKnows } from './ui/knows';
+import { showSignSheet } from './ui/signsheet';
 import { showSkate } from './ui/skate';
+import { showClaim } from './ui/claim';
+import { showPaperGames } from './ui/papergames';
+import { showSums } from './ui/sums';
 import { showOwnFilm } from './ui/ownfilm';
 import { showCinema } from './ui/cinema';
 import { onTonight } from '../shared/films';
@@ -98,9 +102,14 @@ import { showChartOf } from './ui/chartof';
 import { showLinesDrawn } from './ui/linesdrawn';
 import { intoTool, watchPaste } from './ui/intotool';
 import { wordsIn } from '../shared/decoded';
+import { showRuled } from './ui/ruled';
 import { showSeal } from './ui/seal';
 import { showCutOut } from './ui/cutout';
 import { nearWaiting } from './ui/neartales';
+import { showFoldBook } from './ui/foldbook';
+import { showSeats } from './ui/seats';
+import { showRoster } from './ui/roster';
+import { showSurvey } from './ui/survey';
 import { showSwapShelf } from './ui/swapshelf';
 import { swapReady } from '../shared/swapshelf';
 import { showGroupPhoto } from './ui/groupphoto';
@@ -120,6 +129,7 @@ import { showDrawOn } from './ui/drawon';
 import { showTuneMaker } from './ui/tunemaker';
 import { score } from './audio/tunes';
 import { asTune, type MyTune } from '../shared/mytunes';
+import { showLabels } from './ui/labels';
 import { showCopyOut } from './ui/copyout';
 import { showFarCards } from './ui/farcards';
 import { cardHere } from '../shared/farcards';
@@ -189,6 +199,7 @@ import { showCompare } from './ui/compare';
 import { replaceOpen } from './ui/panels';
 import { showLightUp } from './ui/lightup';
 import { refreshQueue, showQueue } from './ui/queue';
+import { showPractice } from './ui/practice';
 import { showScores } from './ui/scores';
 import { showTwoTexts } from './ui/twotexts';
 import { showTidy } from './ui/tidy';
@@ -3073,6 +3084,8 @@ async function openShop() {
       act('scores', strings.ui.scores.title, () => void showScores(api), F.also.scores),
       act('lookback', strings.ui.lookback.title, () => void lookBack(), F.also.lookback),
       act('stroll', strings.ui.stroll.title, stroll, F.also.stroll),
+      act('labels', strings.ui.labels.title, () => showLabels(api), F.also.labels),
+      act('practice', strings.ui.practice.title, () => showPractice(api), F.also.practice),
       act('knows', strings.ui.knows.title, () => void showKnows(api), F.also.knows),
       act('convert', strings.ui.convert.title, () => showConvert(api, localDay(new Date())), F.also.convert),
       act('palette', strings.ui.palette.title, () => showPalette(api), F.also.palette),
@@ -3084,6 +3097,9 @@ async function openShop() {
       act('cutout', strings.ui.cutOut.title, () => showCutOut(api, handPicture), F.also.cutout),
       act('seal', strings.ui.seal.title, () => showSeal(api), F.also.seal),
       act('flatten', strings.ui.flatten.title, () => showFlatten(api, handPicture, (png) => copyOut(png)), F.also.flatten),
+      act('survey', strings.ui.survey.title, () => void showSurvey(api, syncNotes, (csv) => void api.pasteMaterial(csv, []).then((r) => { if (r.items.length) void newCommission(r.items.map((m) => m.path), true); })), F.also.survey),
+      act('roster', strings.ui.roster.title, () => void showRoster(api, localDay(new Date()), syncNotes), F.also.roster),
+      act('seats', strings.ui.seats.title, () => void showSeats(api, syncNotes), F.also.seats),
       act('linesdrawn', strings.ui.linesDrawn.title, () => showLinesDrawn(api, handPicture), F.also.linesdrawn),
       act('chartof', strings.ui.chartOf.title, () => showChartOf(api), F.also.chartof),
       act('tablefix', strings.ui.tableFix.title, () => showTableFix(api, (csv) => void api.pasteMaterial(csv, []).then((r) => { if (r.items.length) void newCommission(r.items.map((m) => m.path), true); })), F.also.tablefix),
@@ -3093,7 +3109,13 @@ async function openShop() {
       act('photosheet', strings.ui.photoSheet.title, () => showPhotoSheet(api), F.also.photosheet),
       act('movingpic', strings.ui.movingPic.title, () => showMovingPic(api), F.also.movingpic),
       act('fromvideo', strings.ui.fromVideo.title, () => showFromVideo(api, handPicture), F.also.fromvideo),
+      act('foldbook', strings.ui.foldBook.title, () => showFoldBook(api), F.also.foldbook),
+      act('ruled', strings.ui.ruled.title, () => showRuled(api), F.also.ruled),
       act('ownfilm', strings.ui.ownFilm.title, () => void showOwnFilm(api), F.also.ownfilm),
+      act('papergames', strings.ui.paperGames.title, () => showPaperGames(api), F.also.papergames),
+      act('claim', strings.ui.claim.title, () => void showClaim(api, localDay(new Date())), F.also.claim),
+      act('signsheet', strings.ui.signSheet.title, () => showSignSheet(api, localDay(new Date())), F.also.signsheet),
+      act('sums', strings.ui.sums.title, () => showSums(api), F.also.sums),
       act('poster', strings.ui.poster.title, () => showPoster(api), F.also.poster),
       act('wallcalendar', strings.ui.wallCalendar.title, () => void showWallCalendar(api, localDay(new Date())), F.also.wallcalendar),
       act('drawon', strings.ui.drawOn.title, () => showDrawOn(api, handPicture), F.also.drawon),

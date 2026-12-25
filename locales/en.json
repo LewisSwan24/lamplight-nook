@@ -4591,10 +4591,19 @@
         "movingpic": "gif animate animation frames",
         "fromvideo": "video frame still screenshot gif",
         "groupphoto": "group photo everyone together picture",
+        "swapshelf": "swap exchange shelf finds",
+        "survey": "survey form poll questionnaire vote sign-up",
+        "roster": "rota roster schedule shifts duty",
+        "seats": "seating plan classroom tables chart",
         "foldbook": "zine booklet mini book fold craft",
         "cutout": "remove background transparent signature png",
+        "seal": "stamp chop name signature",
         "backward": "deadline schedule plan backwards due",
-        "dictation": "spelling words read aloud"
+        "dictation": "spelling words read aloud",
+        "ownfilm": "movie animation gif silent",
+        "sums": "maths arithmetic worksheet times tables homework",
+        "papergames": "word search bingo crossword classroom party",
+        "skate": "ice skating winter pond game"
       }
     },
     "notes": {
@@ -6852,6 +6861,7 @@
         "boats": "Send one off, or read somebody else’s",
         "crewBook": "A page for each, and what you made together",
         "joinPics": "A few screenshots made into one long picture",
+        "split": "Who paid what, and who owes whom",
         "queue": "What is under way and what waits, in the order you like",
         "lookback": "From the first work to today, the street growing",
         "regular": "Work that starts by itself, on one card",
@@ -6859,6 +6869,7 @@
         "packs": "Moving, a job, a wedding, counted back",
         "renamefiles": "Numbers, dates, a few words swapped",
         "news": "Twelve new things in this version",
+        "copyout": "Notices, cards and handouts turned into text",
         "labels": "Addresses, name tags and place cards out of one list",
         "tunemaker": "Eight bars in squares, for the band to play",
         "drawon": "Arrows and numbers on a screenshot, secrets covered",
@@ -6875,11 +6886,20 @@
         "movingpic": "Several pictures one after the other, as a GIF",
         "fromvideo": "Save the moment you stop at, or make a piece a GIF",
         "groupphoto": "Staff, neighbours and Chestnut in one picture",
+        "swapshelf": "Leave a find overnight and get something else",
+        "survey": "A page to fill in, and the answers added up",
+        "roster": "Shifts shared out evenly around who cannot come",
+        "seats": "At random, with some in front and some kept apart",
         "foldbook": "Eight pages on one A4, folded with one cut",
         "cutout": "A see-through picture, or only the ink",
+        "seal": "A name as a small red seal",
         "backward": "Counts back from the day it is due",
         "dictation": "Words read out to write down and check",
-        "gauges": "Weight or sleep, one a day, drawn as a line"
+        "gauges": "Weight or sleep, one a day, drawn as a line",
+        "ownfilm": "Pick who and where, write the cards",
+        "sums": "A fresh sheet of arithmetic, with answers",
+        "papergames": "Bingo, hidden words or a crossword",
+        "skate": "Skate on the pond in winter"
       }
     },
     "tank": {
@@ -8023,6 +8043,34 @@
       "again": "Same players, new game",
       "over": "Other players",
       "sure": "This wipes the board. Click again to go on"
+    },
+    "practice": {
+      "title": "Writing practice",
+      "hint": "What to practise, such as “The quick brown fox”. Leave it empty for blank paper.",
+      "words": "What to practise",
+      "look": "How it will print",
+      "grid": "Paper",
+      "grids": {
+        "tian": "Crossed squares",
+        "mi": "Starred squares",
+        "plain": "Squares",
+        "four": "Four lines",
+        "ruled": "Ruled"
+      },
+      "size": "Size",
+      "mm": "{n} mm",
+      "how": "Layout",
+      "byRow": "Room to repeat",
+      "runOn": "Run on",
+      "trace": "To trace",
+      "traces": [
+        "None",
+        "One",
+        "Three",
+        "Six"
+      ],
+      "file": "Writing practice {words}",
+      "save": "Save as PDF"
     },
     "slipWrites": "The language the work is written in",
     "slipWritesDefault": "As in the shop ({language})",
@@ -9823,6 +9871,36 @@
       "order": "Start a commission with it",
       "want": "Make something out of this:\n{text}"
     },
+    "labels": {
+      "title": "Print a list as labels",
+      "about": "Take a list whose first row has the headings. Each row becomes a label, in a PDF to print at actual size.",
+      "from": "Pick a table file",
+      "paste": "Or paste a few rows out of Excel here",
+      "text": "What goes on each",
+      "columns": "Put in a column",
+      "putIn": "Puts it where the cursor is",
+      "kind": "Which paper",
+      "sized": "{name}, {w} × {h} mm, {n} to a page",
+      "kinds": {
+        "address": "Address labels",
+        "parcel": "Parcel labels",
+        "small": "Small labels",
+        "jar": "Jam jars",
+        "badge": "Name tags",
+        "card": "Postcard size",
+        "place": "Standing place cards"
+      },
+      "skip": "Already used at the front",
+      "copies": "Copies of each",
+      "lines": "Print lines to cut along",
+      "centre": "Words in the middle",
+      "count": "Labels: {n}. Sheets of paper: {sheets}.",
+      "nothing": "There is no list yet.",
+      "look": "How the first page looks",
+      "save": "Save as a PDF",
+      "code": "Which column becomes a QR code",
+      "noCode": "No code"
+    },
     "tuneMaker": {
       "title": "Write a tune",
       "how": "Click a square to put a note there, and drag to the right to hold it. Whatever you pick will go together.",
@@ -10400,6 +10478,131 @@
         }
       ]
     },
+    "survey": {
+      "title": "Ask a few people a few things",
+      "tabs": {
+        "ask": "Questions",
+        "got": "Answers"
+      },
+      "about": "Write the questions and save them as a page to send round. When someone has filled it in, one click copies their answers to send back to you. No sign-up, and no website in between.",
+      "aboutGot": "Paste in what people send back, several at a time if you like. If the same name comes twice, the later one counts.",
+      "name": "What it is called, such as Saturday supper",
+      "intro": "A line to begin with, or nothing",
+      "questionN": "Question {n}",
+      "kind": "How to answer",
+      "kinds": {
+        "one": "pick one",
+        "some": "pick several",
+        "score": "one to five",
+        "number": "a number",
+        "words": "in words"
+      },
+      "options": "What to pick from, with commas between: noon, evening",
+      "between": ", ",
+      "more": "One more question",
+      "earlier": "Move question {n} up",
+      "away": "Take question {n} away",
+      "nameFirst": "Give it a name first.",
+      "askFirst": "Write the questions first.",
+      "loses": "The questions have changed, so the {n} answers you have would go. Click again to go ahead.",
+      "make": "Save as a page",
+      "sent": "Saved. Send the file to the people you want to ask. It opens on a phone or a computer.",
+      "paste": "Paste the answers here",
+      "pasteHint": "Paste the answers people sent back",
+      "add": "Take them in",
+      "noneIn": "There are no answers to {title} in there.",
+      "added": "{n} taken in, {all} in all.",
+      "got": "{n} in all: {names}",
+      "noName": "no name",
+      "mean": "Average {n}",
+      "nothing": "No answers yet.",
+      "csv": "Save as a table",
+      "hand": "Give it to the staff",
+      "clear": "Clear the answers",
+      "sure": "Click again to clear them. They cannot be brought back.",
+      "page": {
+        "name": "Your name",
+        "copy": "Done, copy my answers",
+        "copied": "Copied. Paste it into a message and send it back.",
+        "missing": "{n} are still empty. You can fill them in and click again.",
+        "how": "When you are done, click above and send the copied text back to whoever asked.",
+        "byHand": "These are your answers. Select them all, copy them and send them back."
+      }
+    },
+    "roster": {
+      "title": "Who is on when",
+      "about": "One person to a line, and after the name the days they cannot come. Once it is worked out you can change anyone in it.",
+      "hands": "Who there is",
+      "handsHint": "Ann Wed, Sun\nBen 1/2\nCleo weekend",
+      "shifts": "Which shifts, and how many people each",
+      "shiftsHint": "Morning 2, Evening 1",
+      "usual": "Morning 1, Evening 1",
+      "from": "Starting",
+      "days": "For how many days",
+      "weekdays": "Not at weekends",
+      "go": "Work it out",
+      "again": "Another way",
+      "nobody": "nobody",
+      "cell": "{day}, {shift}",
+      "load": "{name} {n}",
+      "loadWeekend": "{name} {n} ({w} at weekends)",
+      "short": "Nobody can come for {n} of them, marked in red. Add someone, or move people about.",
+      "now": "Shared out about evenly. Click a name to change it.",
+      "handsFirst": "Write down who there is first.",
+      "shiftsFirst": "Write down which shifts there are first.",
+      "file": "Rota"
+    },
+    "seats": {
+      "title": "Who sits where",
+      "about": "Write the names and they are seated at random. You can say who needs to be near the front and who should not be together.",
+      "names": "Who there is",
+      "namesHint": "Ann, Ben, Cleo, or one to a line",
+      "way": "How they sit",
+      "ways": {
+        "rows": "In rows, facing the front",
+        "tables": "At tables"
+      },
+      "across": {
+        "rows": "To a row",
+        "tables": "To a table"
+      },
+      "front": "Near the front",
+      "frontHint": "Cleo, Dan",
+      "apart": "Not together, one group to a line",
+      "apartHint": "Ann, Ben",
+      "board": "Front",
+      "table": "Table {n}",
+      "empty": "free",
+      "go": "Seat them",
+      "again": "Once more",
+      "with": "Who changes places with {name}? Click another seat.",
+      "now": "Done. Click two people and they change places.",
+      "wrong": "{n} are not where they should be, marked in red. Move them yourself, or try once more.",
+      "namesFirst": "Write at least two names.",
+      "file": "Seating plan"
+    },
+    "foldBook": {
+      "title": "A little book from one sheet",
+      "about": "Eight pages, each with a few words and a picture, all on one sheet of A4. One cut and a few folds, and it is a book.",
+      "cover": "Cover",
+      "back": "Back",
+      "page": "Page {n}",
+      "coverHint": "Title and author",
+      "words": "Words for: {page}",
+      "picture": "Picture for: {page}",
+      "add": "Add a picture",
+      "drop": "Take the picture away",
+      "lines": "Print the folds and where to cut",
+      "look": "The whole sheet; the row above is upside down",
+      "clear": "Clear it all",
+      "saved": "Saved. Print it at actual size, lying down, on one side.",
+      "how": [
+        "Fold it in half the long way and open it. Fold it in half the other way twice, so there are eight parts, and open it.",
+        "Fold it in half the short way once. Cut along the red line from the fold to the next crease, and open it.",
+        "Fold it in half the long way and push the two ends together, so that the cut opens like a diamond.",
+        "Keep pushing, press it flat, and turn the cover to the front."
+      ]
+    },
     "fixedLines": {
       "open": "Leave these lines alone",
       "openN": "Leave these lines alone ({n})",
@@ -10712,6 +10915,37 @@
       "worn": "More worn",
       "again": "Stamp again",
       "file": "seal {text}"
+    },
+    "ruled": {
+      "title": "Paper to write on",
+      "about": "Pick a kind of paper and print as many sheets as you need.",
+      "look": "How it prints",
+      "kinds": {
+        "lines": "Lines",
+        "grid": "Squares",
+        "dots": "Dots",
+        "tian": "Chinese squares",
+        "mi": "With diagonals",
+        "staves": "Music",
+        "notes": "Notes",
+        "week": "A week",
+        "letter": "Letter"
+      },
+      "gap": "How far apart",
+      "mm": "{n} mm",
+      "size": "Sheet",
+      "colour": "Colour of the lines",
+      "colours": {
+        "grey": "grey",
+        "brown": "tea",
+        "green": "green",
+        "blue": "blue",
+        "red": "red"
+      },
+      "pages": "Sheets",
+      "heading": "What to put at the top, or nothing",
+      "spare": "And also",
+      "saved": "Saved. Print it at actual size, so the lines come out right."
     },
     "intoTool": {
       "tip": "You can also drop it here or press Ctrl+V",
@@ -11117,12 +11351,116 @@
       "full": "There is room for thirty.",
       "away": "Throw this one away"
     },
+    "sums": {
+      "title": "Sums to print",
+      "about": "Say what to practise. It is a new set every time.",
+      "look": "The first twelve",
+      "kinds": {
+        "add": "Add",
+        "sub": "Take away",
+        "mul": "Times",
+        "div": "Divide",
+        "rest": "With a remainder",
+        "three": "Three numbers"
+      },
+      "top": "How large",
+      "within": "up to {n}",
+      "carry": "Carrying and borrowing",
+      "carries": {
+        "any": "some do",
+        "none": "none do",
+        "all": "all do"
+      },
+      "tables": "Which tables",
+      "from": "From",
+      "to": "To",
+      "each": "On a sheet",
+      "pages": "Sheets",
+      "gaps": "Some with the gap in the middle",
+      "upright": "One under the other",
+      "answers": "Answers on a page of their own",
+      "others": "Another set",
+      "few": "There are not that many different ones like this, so a few are left out.",
+      "paper": {
+        "title": "Sums",
+        "name": "Name",
+        "day": "Date",
+        "time": "Time",
+        "right": "Right",
+        "answers": "Answers",
+        "page": "Sheet {n}"
+      }
+    },
+    "paperGames": {
+      "title": "Games on paper",
+      "kinds": {
+        "bingo": "Bingo cards",
+        "find": "Hidden words",
+        "cross": "Crossword"
+      },
+      "abouts": {
+        "bingo": "A word to a line. Every card is different, and there is a list for whoever calls.",
+        "find": "A word to a line, hidden in a square, with the answers on another page.",
+        "cross": "A word to a line, then a colon and its clue. Words cross where they share a letter."
+      },
+      "hints": {
+        "bingo": "apple\nbanana\nmelon",
+        "find": "river\ntower\nbakery",
+        "cross": "river: it flows past the street\nbridge: over the water\nbread: baked before dawn"
+      },
+      "name": "A heading for the page",
+      "size": "Size",
+      "cards": "How many cards",
+      "free": "The middle one is free",
+      "freeOne": "Free",
+      "numbers": "Use 1 to 75",
+      "need": "It takes {n} different words, and there are {have}.",
+      "bingoSaid": "{n} cards, all different. This is the first.",
+      "calls": "The order to call them in",
+      "hard": "How hard",
+      "hards": [
+        "Across and down",
+        "Aslant as well",
+        "Backwards as well"
+      ],
+      "findThese": "{n} words are hidden in it.",
+      "answers": "Answers",
+      "left": "These did not fit: {words}.",
+      "comma": ", ",
+      "crossSaid": "All {n} words are in.",
+      "across": "Across",
+      "down": "Down"
+    },
     "kindRules": {
       "keep": "Put these on every slip for “{kind}”",
       "drop": "Stop putting these on “{kind}”",
       "kept": "Kept. Next time you choose “{kind}”, they are there.",
       "gone": "Not from now on. They stay on this slip.",
       "here": "These go with every “{kind}”. Take out what you do not want this time."
+    },
+    "claim": {
+      "title": "Expense claim",
+      "about": "A line for each thing, with a photo of the receipt behind it. The photos last only while the shop is open.",
+      "name": "What it was for, such as “the meeting in town”",
+      "who": "Claimed by",
+      "made": "Date of claim",
+      "no": "No.",
+      "day": "Date",
+      "what": "For",
+      "whatHint": "Train, hotel, printing",
+      "sum": "Amount",
+      "receipt": "Receipt",
+      "no1": "Receipt {n}",
+      "total": "Total",
+      "signs": [
+        "Claimed by:",
+        "Checked by:",
+        "Received by:"
+      ],
+      "addPicture": "Add a receipt",
+      "dropPicture": "Take the receipt out",
+      "full": "Sixty lines at most.",
+      "fresh": "Start another"
     },
     "skate": {
       "title": "Round the pond on skates",
@@ -11161,6 +11499,38 @@
           "Clem: That’s how Chestnut walks home.",
           "Pica: It looks like a word. Not one I know."
         ]
+      }
+    },
+    "signSheet": {
+      "title": "Sign-in sheet",
+      "about": "Paste a list of names, put days across the top, and print it to sign or tick.",
+      "now": "{n} names, {c} columns.",
+      "heading": "A heading, such as “Wednesday book club”",
+      "name": "Name",
+      "names": "Names",
+      "namesHint": "A name to a line",
+      "across": "What goes across",
+      "bys": {
+        "days": "Days",
+        "own": "My own"
+      },
+      "ownHint": "One to a line, such as\nhomework\nform\nmoney",
+      "from": "From",
+      "days": "How many days",
+      "weekend": "Weekends too",
+      "spare": "Empty rows at the end"
+    },
+    "deckPrint": {
+      "title": "Print",
+      "ways": {
+        "turn": "Two-sided cards",
+        "fold": "Folded cards",
+        "list": "Two columns"
+      },
+      "hows": {
+        "turn": "Ten to a sheet, questions in front and answers behind. Print on both sides, turning over the long edge.",
+        "fold": "Five to a sheet, question and answer side by side. Cut them out and fold. One side is enough.",
+        "list": "Questions on the left, answers on the right. Cover one side with a sheet of paper."
       }
     },
     "bench": {

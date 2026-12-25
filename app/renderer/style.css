@@ -347,6 +347,11 @@ body.debug #debug { display: block; }
 .scores-card { --card-w: 620px; }
 .scores-card textarea { width: 100%; }
 .scores-card td input { width: 4.6em; text-align: center; }
+/* Paper to practise writing on (plan-2.1.md K176). */
+.practice-card { --card-w: 820px; }
+.practice { display: grid; grid-template-columns: 1fr 300px; gap: 16px; }
+.practice textarea { width: 100%; }
+.practice-look { width: 794px; height: 1123px; margin-bottom: -699px; background: #fff; border: 1px solid rgba(59, 42, 30, 0.4); transform: scale(0.378); transform-origin: 0 0; pointer-events: none; }
 /* The day's maze (plan-2.1.md K181). */
 .front-replies { width: 100%; padding: 8px 0 0; margin: 0; font-family: var(--hand); font-size: 16px; list-style: none; border-top: 1px dashed rgba(243, 239, 224, 0.4); }
 .front-replies li { margin: 3px 0; color: #cfe3d2; }
@@ -657,6 +662,42 @@ ul.queue-list { list-style: none; padding: 0; }
 .swap-now { display: flex; align-items: center; gap: 12px; margin: 8px 0; }
 .swap-got { margin: 8px 0; padding: 10px 14px; border: 1px solid rgba(59, 42, 30, 0.4); }
 .swap-got p { margin: 4px 0 0; }
+/* Questions sent round (plan-2.1.md K351). */
+.survey-card { --card-w: 680px; }
+.survey-card input[type='text'], .survey-card textarea { width: 100%; margin: 0 0 6px; }
+.survey-qs { margin: 6px 0; padding: 0 0 0 1.6em; }
+.survey-qs li { margin: 0 0 8px; }
+.survey-qs li > div { display: flex; gap: 6px; align-items: baseline; }
+.survey-qs select { flex: none; }
+.survey-bars { margin: 0; padding: 0; list-style: none; }
+.survey-bars li { display: grid; grid-template-columns: minmax(0, 12em) auto 1fr; gap: 8px; align-items: center; }
+.survey-bars i { display: block; height: 10px; background: #8d6a45; }
+/* Who is on when (plan-2.1.md K352). */
+.roster-card { --card-w: 760px; }
+.roster-in { display: block; margin: 0 0 8px; }
+.roster-in textarea, .roster-in input { display: block; width: 100%; }
+.roster-table { overflow-x: auto; }
+.roster-table table { border-collapse: collapse; }
+.roster-table th, .roster-table td { padding: 3px 8px 3px 0; text-align: left; vertical-align: top; white-space: nowrap; }
+.roster-table .off th { color: #8f2f22; }
+.roster-table select { display: block; margin: 0 0 2px; }
+.roster-table select.short { outline: 2px solid #b5472f; }
+/* Who sits where (plan-2.1.md K353). */
+.seat-board { width: 60%; margin: 8px auto; padding: 6px; border: 1px solid rgba(59, 42, 30, 0.5); text-align: center; }
+.seat-row { display: grid; gap: 6px; margin: 0 0 6px; }
+.seat-row > b { grid-column: 1 / -1; }
+.seat-table { padding: 0 0 8px; border-bottom: 1px solid rgba(59, 42, 30, 0.25); }
+.seat { min-width: 0; min-height: 40px; padding: 2px 4px; overflow: hidden; text-overflow: ellipsis; }
+.seat[aria-pressed='true'] { outline: 3px solid #2f6f9f; }
+.seat.short { outline: 2px solid #b5472f; }
+/* Eight pages out of one sheet (plan-2.1.md K355). */
+.fold-card { --card-w: 780px; }
+.fold-pages { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; }
+.fold-page { min-width: 0; margin: 0; padding: 4px 8px 8px; border: 1px solid rgba(59, 42, 30, 0.35); }
+.fold-page textarea { width: 100%; }
+.fold-page img { display: block; max-width: 100%; height: 60px; object-fit: contain; }
+.fold-frame { overflow: auto; height: 34vh; margin: 8px 0; border: 1px solid rgba(59, 42, 30, 0.35); background: #fff; }
+.fold-frame iframe { width: 297mm; height: 210mm; border: 0; zoom: 0.6; }
 /* Lines to leave alone (plan-2.1.md K356). */
 .fixed-lines { max-height: 260px; overflow-y: auto; }
 .fixed-lines .toggle { display: flex; align-items: baseline; }
@@ -673,6 +714,9 @@ ul.queue-list { list-style: none; padding: 0; }
 /* A seal (plan-2.1.md K361). */
 .seal-look { display: block; width: 200px; height: 200px; margin: 8px auto; }
 .seal-look.empty { opacity: 0.35; }
+/* Paper to write on (plan-2.1.md K362). */
+.ruled-look { background: #fff; border: 1px solid rgba(59, 42, 30, 0.35); }
+.ruled-look svg { display: block; width: 100%; height: 100%; }
 /* That a file can be dropped or pasted here (plan-2.1.md K367). */
 .into-tool { margin-left: 8px; }
 /* A few lines drawn (plan-2.1.md K368). */
@@ -696,6 +740,20 @@ ul.queue-list { list-style: none; padding: 0; }
 .own-shots li::marker { color: #8a7a68; }
 .own-shots input { width: 100%; }
 .own-shot-line { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
+/* Sums to print (plan-2.1.md K379). */
+.sums-look { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; align-content: start; margin: 0; padding: 14px; list-style: none; background: #fffdf8; color: #2b221a; border: 1px solid rgba(59, 42, 30, 0.25); font-variant-numeric: tabular-nums; }
+.sums-look li { white-space: nowrap; }
+.sums-set { display: grid; gap: 8px; align-content: start; }
+.sums-set [hidden] { display: none; }
+/* Games on paper (plan-2.1.md K380). */
+.game-grid { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 1px; padding: 8px; background: #fffdf8; color: #2b221a; }
+.game-grid span { display: grid; place-items: center; aspect-ratio: 1; overflow: hidden; outline: 1px solid #cbbda6; font-size: 0.72em; line-height: 1.1; text-align: center; overflow-wrap: anywhere; }
+.game-grid span.gone { outline: 0; }
+/* An expense claim (plan-2.1.md K385). */
+.claim-rows { margin: 8px 0; padding-left: 1.8em; }
+.claim-rows li { padding: 4px 0; border-bottom: 1px solid rgba(59, 42, 30, 0.2); }
+.claim-rows li > * { margin-right: 8px; vertical-align: middle; }
+.claim-rows img { max-width: 48px; max-height: 40px; }
 /* The pond in winter (plan-2.1.md K387). */
 .pond { display: block; width: 576px; max-width: 100%; margin: 0 auto 8px; aspect-ratio: 240 / 132; image-rendering: pixelated; touch-action: none; cursor: crosshair; }
 .take-lines { max-height: 260px; overflow: auto; }
