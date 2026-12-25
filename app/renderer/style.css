@@ -785,6 +785,9 @@ ul.queue-list { list-style: none; padding: 0; }
 .lines-look { overflow: auto; max-height: 52vh; border: 1px solid rgba(59, 42, 30, 0.35); background: #fdf8ec; }
 .lines-look.empty { opacity: 0.5; }
 .lines-look svg { display: block; max-width: 100%; height: auto; }
+/* Words read out (plan-2.1.md K369). */
+.dictation-at { margin: 14px 0 6px; font-size: 22px; text-align: center; }
+.dictation-bar { display: block; width: 100%; margin: 0 0 12px; accent-color: #8d6a45; }
 /* What is paid again and again, and what runs out (plan-2.1.md K374). */
 .dues-list { margin: 0 0 8px; padding: 0; list-style: none; }
 .dues-list li { display: flex; gap: 8px; align-items: center; padding: 5px 0; border-bottom: 1px solid rgba(59, 42, 30, 0.2); }
@@ -828,6 +831,11 @@ small.month-lunar.feast { color: #8f2f22; opacity: 1; }
 .claim-rows li { padding: 4px 0; border-bottom: 1px solid rgba(59, 42, 30, 0.2); }
 .claim-rows li > * { margin-right: 8px; vertical-align: middle; }
 .claim-rows img { max-width: 48px; max-height: 40px; }
+/* Books of one's own (plan-2.1.md K386). */
+.own-books { margin: 0; padding: 0; list-style: none; }
+.own-books li { display: flex; gap: 10px; align-items: baseline; padding: 7px 0; border-bottom: 1px solid rgba(59, 42, 30, 0.2); }
+.own-books li > button:first-child { flex: 1; min-width: 0; text-align: left; overflow-wrap: anywhere; }
+.read-tools select { max-width: 16em; }
 /* The pond in winter (plan-2.1.md K387). */
 .pond { display: block; width: 576px; max-width: 100%; margin: 0 auto 8px; aspect-ratio: 240 / 132; image-rendering: pixelated; touch-action: none; cursor: crosshair; }
 /* The day's sheet (plan-2.1.md K396). */
@@ -987,6 +995,11 @@ small.month-lunar.feast { color: #8f2f22; opacity: 1; }
 .greeting-picture { display: block; width: 100%; max-height: 44vh; object-fit: contain; margin-bottom: 8px; }
 .greeting-lines { display: flex; gap: 8px; margin: 8px 0; }
 .greeting-lines input { flex: 1; min-width: 0; }
+/* Four answers to pick from (plan-2.1.md K140). */
+.quiz-picks { display: grid; gap: 7px; margin: 10px 0; }
+.quiz-pick { display: flex; gap: 10px; text-align: left; overflow-wrap: anywhere; }
+.quiz-pick.right { outline: 3px solid #5d7f46; outline-offset: -3px; }
+.quiz-pick.wrong { text-decoration: line-through; opacity: 0.7; }
 /* Things added to bit by bit (plan-2.1.md K139). */
 .aim-list { padding: 0; margin: 0 0 12px; list-style: none; }
 .aim-list li:not(.hint) { padding: 8px 10px; margin-bottom: 6px; border: 1px solid rgba(122, 82, 54, 0.35); }
@@ -1077,6 +1090,10 @@ small.month-lunar.feast { color: #8f2f22; opacity: 1; }
 .commission button.kind-tab[aria-pressed='true'] { border-bottom-color: var(--accent); opacity: 1; }
 .kind-find { flex: 1 1 9em; max-width: 15em; margin-left: auto; font-size: 14px; }
 .template-row .template-chip[hidden] { display: none; }
+/* The stopwatch (plan-2.1.md K121). */
+.watch-time { display: block; margin: 4px 0 8px; font-size: 34px; font-variant-numeric: tabular-nums; }
+.watch-laps { max-height: 9em; overflow-y: auto; font-variant-numeric: tabular-nums; }
+.watch-laps li span:first-child { display: inline-block; min-width: 6em; }
 /* The week's meals (plan-2.1.md K119). */
 .meals-card { --card-w: 700px; }
 .meals { display: grid; grid-template-columns: 5em repeat(3, 1fr); gap: 6px 8px; align-items: center; }
@@ -1086,6 +1103,19 @@ small.month-lunar.feast { color: #8f2f22; opacity: 1; }
 /* Ways of looking at the shelf (plan-2.1.md K118). */
 .shelf-views { align-items: center; }
 .shelf-views:empty { display: none; }
+/* The user's own reading (plan-2.1.md K117). */
+.reading-card { --card-w: 560px; }
+.reading-list { padding: 0; margin: 6px 0; list-style: none; }
+.reading-list li:not(.hint) { padding: 9px 0; border-bottom: 1px dashed #c9b28c; }
+.reading-head { display: flex; flex-wrap: wrap; gap: 10px; align-items: baseline; overflow-wrap: anywhere; }
+.reading-stars { margin-left: auto; }
+.reading-stars button { padding: 0 2px; font-size: 18px; line-height: 1; color: #b7793e; background: none; border: 0; cursor: pointer; }
+.reading-page { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 5px; }
+.reading-page input { width: 5em; }
+.reading-page .focus-goal-line { flex: 1 1 80px; }
+.reading-words { margin: 5px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.reading-list textarea { width: 100%; margin-top: 6px; }
+.reading-acts { display: flex; gap: 14px; margin-top: 4px; }
 /* The user's own accounts (plan-2.1.md K116). */
 .purse-card { --card-w: 640px; }
 .purse-form { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
@@ -1164,6 +1194,8 @@ small.month-lunar.feast { color: #8f2f22; opacity: 1; }
 .note-color[data-color='3'] { background: #d6e1ef; }
 .note-color[aria-pressed='true'] { outline: 2px solid var(--accent); outline-offset: 1px; }
 .note-colors input { width: 9em; }
+/* A rest between two rounds (plan-2.1.md K102). */
+.focus-pill.resting { border-style: dashed; }
 /* How long a piece of writing is (plan-2.1.md K101). */
 .tally-card { --card-w: 700px; }
 .tally-both { display: grid; grid-template-columns: 1.4fr 1fr; gap: 18px; }
@@ -1212,6 +1244,20 @@ body.strolling { cursor: none; }
 .pair-card { display: grid; aspect-ratio: 1; place-items: center; background: repeating-linear-gradient(45deg, #b7793e 0 6px, #a96c34 6px 12px); border: 2px solid #7a5236; border-radius: 6px; cursor: pointer; }
 .pair-card.up { background: var(--white); }
 .pair-card.found { cursor: default; border-color: #7f9a4f; }
+/* The abacus and its tape (plan-2.1.md K86). */
+.reckon-card { --card-w: 400px; }
+.tape { max-height: 170px; margin: 0 0 8px; padding: 8px 12px; overflow-y: auto; list-style: none; background: var(--white); border: 1px dashed rgba(122, 82, 54, 0.5); }
+.tape li { display: flex; justify-content: space-between; gap: 12px; padding: 2px 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.reckon-card input { width: 100%; padding: 8px; font-size: 1.2em; }
+.tape-answer { min-height: 1.6em; font-size: 1.4em; text-align: right; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.tape-keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.tape-keys button { min-height: 36px; font: inherit; font-size: 1.1em; color: var(--ink); background: var(--sheet); border: 1px solid rgba(122, 82, 54, 0.45); border-radius: 4px; cursor: pointer; }
+.tape-keys button:hover { background: var(--chosen); }
+/* Timers (plan-2.1.md K85). */
+.timers-card { --card-w: 560px; }
+.timer-left { min-width: 4.2em; font-size: 1.25em; font-variant-numeric: tabular-nums; }
+.timer-pill { bottom: 50px; }
+.key-form input[type=number] { width: 5em; }
 /* Small things every day (plan-2.1.md K84). */
 .habits-card { --card-w: 620px; }
 .habit-weeks { display: grid; flex: none; grid-template-columns: repeat(7, 12px); gap: 3px; }
@@ -1260,6 +1306,15 @@ body.strolling { cursor: none; }
 /* Skipping stones (plan-2.1.md K75). */
 .stone-river { display: block; width: 100%; height: auto; image-rendering: pixelated; border: 1px solid rgba(59, 42, 30, 0.4); }
 .stone-gauge { position: relative; height: 16px; margin: 8px 0; background: linear-gradient(90deg, rgba(91, 139, 160, 0.15), rgba(91, 139, 160, 0.6)); border: 1px solid rgba(122, 82, 54, 0.5); }
+/* Cards to learn by heart (plan-2.1.md K74). */
+.decks { margin: 0; padding: 0; list-style: none; }
+.deck { display: flex; gap: 12px; align-items: center; padding: 8px 0; border-bottom: 1px dashed rgba(122, 82, 54, 0.35); }
+.deck > div { display: flex; flex: 1; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
+.deck-form { display: flex; flex-direction: column; gap: 8px; }
+.study-question, .study-answer { padding: 18px; font-size: 1.35em; text-align: center; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--sheet); border: 1px solid rgba(122, 82, 54, 0.35); }
+.study-question { min-height: 90px; display: grid; place-items: center; }
+.study-answer { margin-top: 8px; background: var(--chosen); }
+.study-answer[hidden] { display: none; }
 /* Help with a slip's words (plan-2.1.md K72). */
 .slip-helper { display: flex; flex-direction: column; gap: 6px; margin: 4px 0 8px; }
 .helper-row { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
@@ -1269,6 +1324,10 @@ body.strolling { cursor: none; }
 .work-card-both { display: grid; grid-template-columns: minmax(0, 300px) 1fr; gap: 18px; align-items: start; }
 .work-card-both > div { display: flex; flex-direction: column; gap: 10px; }
 .work-card-picture { width: 100%; height: auto; border: 1px solid rgba(59, 42, 30, 0.4); }
+/* The day's goal of focus (plan-2.1.md K68). */
+.focus-goal { display: flex; flex-direction: column; gap: 5px; margin: 12px 0; }
+.focus-goal-line { height: 14px; background: rgba(122, 82, 54, 0.18); border: 1px solid rgba(122, 82, 54, 0.5); }
+.focus-goal-line i { display: block; height: 100%; background: #b7793e; }
 /* A radio's wires (plan-2.1.md K67). */
 .radio-board { display: grid; grid-template-columns: 34px repeat(var(--n), minmax(0, 62px)) 34px; justify-content: center; gap: 3px; margin: 8px 0; padding: 12px 6px; background: #59443a; border: 4px solid #3b2a1e; border-radius: 8px; }
 .radio-tile { aspect-ratio: 1; min-width: 0; padding: 0; border: 0; border-radius: 0; background: #e7dcc6; box-shadow: none; }
@@ -1538,6 +1597,22 @@ i.words { border: 2px solid #7a5236; }
 .compare-pictures figure { margin: 0; text-align: center; }
 .compare-pictures img { max-width: 100%; border: 1px solid rgba(59, 42, 30, 0.25); }
 .compare-none, .compare-body > p { padding: 24px; text-align: center; }
+/* The focus clock (plan-2.1.md K11): its card, and the time left in the corner. */
+.focus-left { font-family: var(--hand); font-size: 56px; line-height: 1.2; text-align: center; font-variant-numeric: tabular-nums; }
+.focus-what { margin: 0 0 6px; text-align: center; font-size: 16px; }
+.focus-card form { display: flex; flex-direction: column; gap: 4px; }
+.focus-other { width: 7.5em; }
+.focus-card h4 { margin: 14px 0 4px; }
+.focus-week { display: flex; gap: 10px; align-items: flex-end; height: 88px; }
+.focus-day { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; font-size: 12px; }
+.focus-bar { width: 100%; max-width: 40px; min-height: 2px; border-radius: 3px 3px 0 0; background: #c79a6b; }
+.focus-day.today { font-weight: 700; }
+.focus-day.today .focus-bar { background: var(--accent); }
+.focus-list { list-style: none; margin: 0; padding: 0; }
+.focus-list li { display: flex; gap: 10px; padding: 3px 0; border-top: 1px solid rgba(59, 42, 30, 0.12); font-size: 14px; }
+.focus-min { margin-left: auto; white-space: nowrap; }
+.focus-pill[hidden] { display: none; }
+.focus-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
 /* What bird is that (plan-2.1.md K9). */
 .bird-icon { flex: none; display: inline-block; width: calc(18px * var(--s)); height: calc(16px * var(--s)); background-size: calc(72px * var(--s)) calc(16px * var(--s) * var(--rows)); background-position: 0 calc(16px * var(--s) * var(--row) * -1); image-rendering: pixelated; }
 .bird-close { display: grid; place-items: center; margin: 8px 0; padding: 10px; border: 1.5px solid rgba(59, 42, 30, 0.35); border-radius: 6px; background: #dfe7e4; }

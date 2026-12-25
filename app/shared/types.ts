@@ -174,6 +174,8 @@ export type Claim = { says: string; kind: 'source' | 'clash' | 'old'; why: strin
 export type NextStep = { want: string; why: string; kind?: TemplateId };
 export type DrawnKind = 'cards' | 'questions' | 'short' | 'next' | 'check' | 'todo' | 'terms';
 export type WorkTable = { name: string; rows: string[][] };
+/** A book of the user's own, as plain lines (plan-2.1.md K386). */
+export type OwnBookPages = { title: string; by: string; chapters: { title: string; lines: string[] }[] };
 /** One of a row of commissions: what is wanted, and the kind when it is known. */
 export type AfterStep = { want: string; template?: TemplateId };
 /** How many can follow the first. */
@@ -360,10 +362,16 @@ export interface LamplightApi {
   tellFerry(): Promise<number | null>;
   /** And the fifth year's (plan-2.1.md K376). */
   tellCinema(): Promise<number | null>;
+  /** A book off this computer, put among those being read (plan-2.1.md K386); null when none was chosen. */
+  bringBook(): Promise<{ id: string; desk: Desk } | { error: 'cannot' | 'full' } | null>;
+  /** One of them, opened from where it was; null when it is not there any more. */
+  openOwnBook(id: string): Promise<OwnBookPages | null>;
   /** You lit the river lamps this evening (K250). */
   litLamps(): Promise<number | null>;
   /** A concert by the river sat through; false when today's is written down already. */
   hearConcert(tune: string): Promise<boolean>;
+  /** The focus clock is over (plan-2.1.md K11): a system notice if the user is not looking at the shop. */
+  focusNotice(what: string, turn?: 'rest' | 'back'): Promise<void>;
   /** A thing picked up off the river bank (plan-2.1.md K8): the first of its kind, one more, or null if it was gone. */
   pickUp(id: string, spot: number): Promise<'first' | 'more' | null>;
   /** A find given back to whoever lost it; false if it was already. */
@@ -687,11 +695,15 @@ export interface LamplightApi {
   onDroppedOnMini(cb: (paths: string[]) => void): () => void;
   /** A page the shop wrote, saved as a PDF (plan-2.1.md K90); false when no place was picked. */
   printPage(html: string, name: string): Promise<boolean>;
+  /** Timers that are over (plan-2.1.md K85), by name; null when the notice about them was clicked. */
+  onTimerRing(cb: (names: string | null) => void): () => void;
   /** A note's time has come (plan-2.1.md K52): its words, or null when the notice of it was clicked. */
   onNoteRing(cb: (ring: Ring) => void): () => void;
   /** The corner window is to take a note down (plan-2.1.md K48), and it has, or was told never mind. */
   onMiniWrite(cb: () => void): () => void;
   miniWrote(): Promise<void>;
+  /** The desk as another of the app's windows left it (plan-2.1.md K27). */
+  onDesk(cb: (desk: Desk) => void): () => void;
   showShop(): Promise<void>;
   /** Move the shop to another scene: saves it and reloads the page; false while a commission runs. */
   moveScene(scene: SceneId): Promise<boolean>;
@@ -943,10 +955,12 @@ export const IPC = {
   miniPush: 'mini:state',
   dropOnMini: 'mini:drop',
   droppedOnMini: 'mini:dropped',
+  timerRing: 'desk:timer-ring',
   printPage: 'app:print-page',
   noteRing: 'desk:note-ring',
   miniWrite: 'mini:write',
   miniWrote: 'mini:wrote',
+  deskPush: 'desk:changed',
   showShop: 'mini:show-shop',
   envStatus: 'env:status',
   getSettings: 'settings:get',
@@ -1032,8 +1046,11 @@ export const IPC = {
   tellLamps: 'shop:tell-lamps',
   tellFerry: 'shop:tell-ferry',
   tellCinema: 'shop:tell-cinema',
+  bringBook: 'app:bring-book',
+  openOwnBook: 'app:open-own-book',
   litLamps: 'shop:lit-lamps',
   hearConcert: 'shop:hear-concert',
+  focusNotice: 'shop:focus-notice',
   pickUp: 'shop:pick-up',
   giveFindBack: 'shop:give-find-back',
   seeBird: 'shop:see-bird',

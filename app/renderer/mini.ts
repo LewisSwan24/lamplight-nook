@@ -6,8 +6,10 @@ import catUrl from '../../assets/sprites/cat.png';
 import emotesUrl from '../../assets/ui/emotes.png';
 import { strings } from '../shared/i18n';
 import { homeScene } from '../shared/scenes';
+import { leftMs } from '../shared/focus';
 import { dayLog } from '../shared/daylog';
 import { nowOn } from '../shared/dayplan';
+import { localDay } from '../shared/localday';
 import { MINI_IDLE, type MiniState, miniLine } from '../shared/mini';
 import { standPoint } from './game/layout';
 import { CAT_FRAME, STAFF_ANIMS, STAFF_FRAME, staffFrames } from './game/sprites';
@@ -79,6 +81,27 @@ async function start() {
   tick();
 }
 
+/**
+ * The focus clock and today's notes in the corner (plan-2.1.md K27): the time left, or a button to start; and the first
+ * note that is due, to tick off from here.
+ */
+const FOCUS_MINUTES = 25;
+const deskBar = document.querySelector<HTMLElement>('#desk')!;
+let desk: Desk | null = null;
+const node = (tag: string, cls: string, text: string, press?: () => void) => {
+  const n = document.createElement(tag);
+  n.className = cls;
+  n.textContent = text;
+  if (press) n.addEventListener('click', press);
+  return n;
+};
+const change = async (c: Parameters<typeof window.lamplight.changeDesk>[0]) => {
+  desk = (await window.lamplight.changeDesk(c)) ?? desk;
+  paintDesk();
+};
+const leftWords = (ms: number) => { const s = Math.ceil(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+  const today = localDay(new Date());
+  const clock = desk.clock && leftMs(desk.clock, Date.now()) > 0
   // With no note due, the next of today's three (plan-2.1.md K76), and after them the nearest day counted down to (K60).
   const three = threeOn(desk.three, today).items;
   if (at >= 0) deskBar.append(node('span', 'note', fill(M.three, { n: String(at + 1), text: three[at].text })), node('button', 'tick', '\u2713', () => void change({ do: 'tickThree', at, done: true })));
@@ -131,6 +154,7 @@ writeBox.addEventListener('keydown', (e) => { if (e.key === 'Escape') { writeBox
 // What was half written stays for the next time.
 window.addEventListener('blur', endWriting);
 window.lamplight.onMiniWrite(startWriting);
+window.lamplight.onDesk((d) => { desk = d; paintDesk(); });
 // Files let go over it (plan-2.1.md K71): the shop comes up with a slip and the files already handed over.
 document.addEventListener('dragover', (e) => { if (e.dataTransfer?.types.includes('Files')) { e.preventDefault(); document.body.classList.add('dropping'); } });
 document.addEventListener('dragleave', (e) => { if (!e.relatedTarget) document.body.classList.remove('dropping'); });

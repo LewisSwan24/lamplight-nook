@@ -103,6 +103,7 @@ import { onTonight } from '../shared/films';
 import { showGauges } from './ui/gauges';
 import { billWords, showDues } from './ui/dues';
 import { showChartOf } from './ui/chartof';
+import { showDictation } from './ui/dictation';
 import { showLinesDrawn } from './ui/linesdrawn';
 import { intoTool, watchPaste } from './ui/intotool';
 import { showBackward } from './ui/backward';
@@ -255,6 +256,7 @@ import { showSeeds } from './ui/seeds';
 import { showBirthday } from './ui/birthday';
 import { neighbourBirthday, readBirthdays } from '../shared/birthdays';
 import { showMeals } from './ui/meals';
+import { showReading } from './ui/reading';
 import { leftWords as purseLeft, showPurse } from './ui/purse';
 import { showDrawings } from './ui/drawings';
 import { showConvert } from './ui/convert';
@@ -266,12 +268,17 @@ import { showTank } from './ui/tank';
 import { printDay } from './ui/dayprint';
 import { showPairs } from './ui/pairs';
 import { readPairs } from '../shared/pairs';
+import { showReckon } from './ui/reckon';
+import { showTimers, timerPill } from './ui/timers';
+import type { Timer } from '../shared/timers';
 import { showHabits } from './ui/habits';
 import { showSets } from './ui/sets';
 import type { SavedSlip } from '../shared/desk';
 import { ringBox } from './ui/ringing';
 import { showStones } from './ui/stones';
 import { readSkipping } from '../shared/stones';
+import { showDecks } from './ui/decks';
+import { dueCards } from '../shared/decks';
 import { showSorting } from './ui/sorting';
 import { showWires } from './ui/wires';
 import { readHandiwork } from '../shared/handiwork';
@@ -297,6 +304,8 @@ import { fading, playsNow, soundsOver, type Sounds } from '../shared/sounds';
 import { DRINKERS, readBar } from '../shared/drinks';
 import { showFramed } from './ui/framed';
 import { hangingOn } from '../shared/framed';
+import { focusPill, showFocus, showFocusOver } from './ui/focus';
+import { leftMs, stretchOf, type FocusClock } from '../shared/focus';
 import { bankOn, isOwned, readFound, takenOn, type BankDay, type Found } from '../shared/finds';
 import { showFind } from './ui/finds';
 import { readBirds, readFed, type Fed, type Seen } from '../shared/birds';
@@ -518,6 +527,8 @@ function tidyRooms() {
 /** The stage of the round the running card is about: the first under way. */
 const leadStage = () => rooms.get(roomOfRun(live()[0]?.run))?.stage ?? stage;
 
+/** The focus clock as it runs (plan-2.1.md K11), or undefined. */
+let focusClock: FocusClock | undefined;
 // Small talk when the shop is quiet: never while working, while a card waits for the user, or when hidden.
 let replaying = false;
 /**
@@ -532,7 +543,8 @@ const chatter = new Chatter(ruleBook(home.room).chats, mutters(), Date.now());
 onRuleBookChange(() => chatter.reload(ruleBook(home.room).chats, mutters()));
 setInterval(() => {
   setPeriod(scene.period);
-  const blocked = document.hidden || document.querySelector('.backdrop');
+  // While the focus clock runs the shop keeps its voice down and sends nobody in (plan-2.1.md K11).
+  const blocked = document.hidden || document.querySelector('.backdrop') || focusClock;
   const busy = running || replaying;
   const mood: ShopMood = blocked ? 'blocked' : !busy ? 'idle' : stage.actorInfo('adeng').state === 'waiting' ? 'waiting' : 'working';
   const talk = chatter.next(mood, Date.now(), scene.period, scene.outside(), { ...shopDays, tower: towerAt, lamps: tales.path.length, ferry: tales.ferry.length, feast: feasted, cinema: tales.cinema.length });
@@ -2291,8 +2303,17 @@ onChangeAll((works) => void (async () => {
 onPicks((id, title, words, then, picture) => void revise(id, title, words, then, picture));
 onProjectItem((id, title, words, then) => void revise(id, title, words, then));
 
+/** The timers going (plan-2.1.md K85): the nearest one in the corner, and three rings when one is over. */
+let timers: Timer[] = [];
+const openTimers = () => void showTimers(window.lamplight, syncNotes);
+const drawTimers = timerPill(openTimers);
+window.lamplight.onTimerRing((names) => {
+  if (names === null) return openTimers();
   rings.rang(names);
   void window.lamplight.desk().then((desk) => rings.settle(desk));
+  for (let i = 0; i < 3; i++) setTimeout(() => sfx('bell'), i * 900);
+  greet(fill(strings.ui.timers.ring, { names }));
+});
 /** The notes by the board (plan-2.1.md K4); one handed in is ticked off as its slip goes in. */
 /** What stands outside the shop at home (plan-2.1.md K159). */
 let front: Front = readFront(null);
@@ -2301,18 +2322,30 @@ let onShelf: Desk['swapShelf'] | null = null;
 street.shelfLook = () => ({ mine: !!onShelf?.on, ready: !!onShelf && swapReady(onShelf, localDay(new Date())) });
 /** 1 once the whole street has had breakfast (plan-2.1.md K365), for what people talk about since. */
 let feasted = 0;
+const syncNotes = (desk: Desk) => {
   rings.settle(desk);
   feasted = desk.nearTales.feast ? 1 : 0;
   onShelf = desk.swapShelf;
   front = desk.front;
+  setNotes(noteCounts(desk, localDay(new Date())));
+  focusClock = desk.clock;
   shelfSounds = desk.sounds;
+  timers = desk.timers;
   bandOwn = desk.myTunes.list.find((t) => t.id === desk.myTunes.band) ?? null;
+};
+window.lamplight.onDesk((desk) => syncNotes(desk));
 /** The shop's own hand on the desk: whatever a card changes, the board, the clock and the shelf in the shop know of it at once (plan-2.1.md K419). */
 const shopApi: LamplightApi = { ...window.lamplight, changeDesk: async (change) => { const desk = await window.lamplight.changeDesk(change); if (desk) syncNotes(desk); return desk; } };
 /** The sound shelf (plan-2.1.md K22): what is on it, looked at with the focus clock. */
 let shelfSounds: Sounds | undefined;
 const softer = (s: Sounds) => { const by = fading(s, Date.now()); return by === 1 ? s.levels : Object.fromEntries(Object.entries(s.levels).map(([k, v]) => [k, Math.round(v * by)])); };
 const openSounds = () => void showSounds(window.lamplight, syncNotes);
+/** The focus clock (plan-2.1.md K11): its card, the time left in the corner, and what happens when it is over. */
+const openFocus = () => void showFocus(window.lamplight, localDay(new Date()), syncNotes);
+const drawFocus = focusPill(openFocus);
+setInterval(() => {
+  drawFocus(focusClock, Date.now());
+  drawTimers(timers);
   playShelf(shelfSounds && playsNow(shelfSounds, focusClock !== undefined && !focusClock.resting) ? softer(shelfSounds) : {});
   // Its time is up (plan-2.1.md K103).
   if (shelfSounds && soundsOver(shelfSounds, Date.now())) {
@@ -2320,6 +2353,34 @@ const openSounds = () => void showSounds(window.lamplight, syncNotes);
     shelfSounds = { ...shelfSounds, on: false };
     void window.lamplight.changeDesk({ do: 'setSounds', on: false, focus, levels }).then((d) => { if (d) syncNotes(d); });
   }
+  if (focusClock && leftMs(focusClock, Date.now()) === 0) void focusOver(focusClock);
+}, 500);
+async function focusOver(clock: FocusClock) {
+  focusClock = undefined;
+  // One that ran out while the shop was closed ends there; the next round does not begin by itself hours later (K102).
+  const late = Date.now() - clock.from - clock.minutes * 60_000 > 60_000;
+  const desk = await window.lamplight.changeDesk({ do: 'endClock', keep: true, next: !late });
+  if (desk) syncNotes(desk);
+  if (desk?.clock) {
+    chime(1, 1);
+    const F = strings.ui.focus;
+    greet(desk.clock.resting ? fill(F.restNow, { time: String(desk.clock.minutes) }) : F.backNow);
+    return void window.lamplight.focusNotice(clock.what ?? '', desk.clock.resting ? 'rest' : 'back');
+  }
+  const entry = stretchOf(clock, Date.now());
+  if (!entry) return;
+  // The tower strikes once, wherever you are.
+  chime(1, 1);
+  if (Date.now() - clock.from - clock.minutes * 60_000 > 60_000) return;
+  void window.lamplight.focusNotice(clock.what ?? '');
+  sayOnce('focus_over', 1500);
+  const card = document.querySelector('#ui > .card, #ui > form.card, .backdrop');
+  if (card) return;
+  showFocusOver(entry, desk?.notes.find((n) => n.id === clock.note && !n.done)?.id, {
+    tick: () => void window.lamplight.changeDesk({ do: 'editNote', id: clock.note!, done: true }).then((d) => { if (d) syncNotes(d); }),
+    again: openFocus,
+  });
+}
 const openNotes = () => void showNotes(window.lamplight, localDay(new Date()), (note) => {
   void newCommission([], true, { want: note.text }, () => void window.lamplight.changeDesk({ do: 'editNote', id: note.id, done: true }).then((desk) => { if (desk) syncNotes(desk); }));
 }, syncNotes);
@@ -3183,6 +3244,7 @@ async function openShop() {
     // The day's sheet in one line: habits, chores, numbers, water, how the day was (plan-2.1.md K396).
     const toWrite = toNote(desk, localDay(now));
     if (toWrite.length) waits.push({ kind: 'habits', text: toWrite.slice(0, 5).join(strings.ui.habits.join) + (toWrite.length > 5 ? fill(strings.ui.dayLog.andMore, { n: String(toWrite.length - 5) }) : ''), go: () => void showDayLog(api, localDay(new Date()), syncNotes) });
+    if (desk.decks.some((d) => dueCards(d, localDay(now)).length)) waits.push({ kind: 'decks', go: () => void showDecks(api, localDay(new Date()), syncNotes) });
     // The days counted down to (plan-2.1.md K60), the nearest two within a month.
     for (const c of counted(desk.counts, localDay(now)).filter((c) => c.left >= 0 && c.left <= 31).slice(0, 2)) waits.push({ kind: 'count', text: fill(strings.ui.counts.line, { name: c.name, left: leftWords(c) }), go: () => void showCounts(api, localDay(new Date()), syncNotes) });
     // The user's own words about this day before (plan-2.1.md K154).
@@ -3213,12 +3275,16 @@ async function openShop() {
       act('queue', strings.ui.queue.title, openQueue, F.also.queue),
       act('gazette', strings.ui.gazette.title, () => void showGazette(api, localDay(new Date()), syncNotes), F.also.gazette),
       act('notes', strings.ui.notes.title, openNotes, F.also.notes),
+      act('focus', strings.ui.focus.title, openFocus, F.also.focus),
       act('week', strings.ui.alsoThen.card, () => void openSpan(api, localDay(new Date())), `${F.also.week} ${F.also.monthsum} ${F.also.yearsum}`),
       act('sounds', strings.ui.sounds.title, openSounds, F.also.sounds),
       act('clips', strings.ui.clips.title, () => void showClips(api, (want) => void newCommission([], true, { want })), F.also.clips),
+      act('decks', strings.ui.decks.title, () => void showDecks(api, localDay(new Date()), syncNotes), F.also.decks),
       act('counts', strings.ui.counts.title, () => void showCounts(api, localDay(new Date()), syncNotes), F.also.counts),
       act('sets', strings.ui.sets.title, () => void showSets(api, (slips) => void orderSet(slips)), F.also.sets),
       act('habits', strings.ui.habits.title, () => void showHabits(api, localDay(new Date()), syncNotes), F.also.habits),
+      act('timers', strings.ui.timers.title, openTimers, F.also.timers),
+      act('reckon', strings.ui.reckon.title, () => void showReckon(api), F.also.reckon),
       act('weigh', strings.ui.weigh.title, () => void showWeighs(api), F.also.weigh),
       act('scores', strings.ui.scores.title, () => void showScores(api), F.also.scores),
       act('lookback', strings.ui.lookback.title, () => void lookBack(), F.also.lookback),
@@ -3231,6 +3297,7 @@ async function openShop() {
       act('convert', strings.ui.convert.title, () => showConvert(api, localDay(new Date())), F.also.convert),
       act('split', strings.ui.split.title, () => void showSplit(api), F.also.split),
       act('purse', strings.ui.purse.title, () => void showPurse(api, localDay(new Date())), F.also.purse),
+      act('reading', strings.ui.reading.title, () => void showReading(api, localDay(new Date())), F.also.reading),
       act('meals', strings.ui.meals.title, () => void showMeals(api, localDay(new Date()), (want) => void newCommission([], true, { want })), F.also.meals),
       act('palette', strings.ui.palette.title, () => showPalette(api), F.also.palette),
       act('joinPics', strings.ui.joinPics.title, () => showJoinPics(api), F.also.joinPics),
@@ -3245,6 +3312,7 @@ async function openShop() {
       act('roster', strings.ui.roster.title, () => void showRoster(api, localDay(new Date()), syncNotes), F.also.roster),
       act('seats', strings.ui.seats.title, () => void showSeats(api, syncNotes), F.also.seats),
       act('linesdrawn', strings.ui.linesDrawn.title, () => showLinesDrawn(api, handPicture), F.also.linesdrawn),
+      act('dictation', strings.ui.dictation.title, () => void showDictation(api, syncNotes), F.also.dictation),
       act('chartof', strings.ui.chartOf.title, () => showChartOf(api), F.also.chartof),
       act('tablefix', strings.ui.tableFix.title, () => showTableFix(api, (csv) => void api.pasteMaterial(csv, []).then((r) => { if (r.items.length) void newCommission(r.items.map((m) => m.path), true); })), F.also.tablefix),
       act('cutpic', strings.ui.cutPic.title, () => showCutPic(api), F.also.cutpic),

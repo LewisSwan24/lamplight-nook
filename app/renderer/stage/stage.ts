@@ -1,6 +1,6 @@
 import { plainOf } from '../../main/event-normalizer';
 import { fill, strings } from '../../shared/i18n';
-import { ROOM_CREW, STAFF } from '../../shared/staff';
+import { ROOM_CREW } from '../../shared/staff';
 import type { ActorId, AiEvent, CharacterCommand } from '../../shared/types';
 import type { CafeScene } from '../game/CafeScene';
 import { outsideFlags } from '../game/weather';
@@ -10,6 +10,7 @@ import { type TranslateContext, Translator } from '../translator/translator';
 import { type ActorInfo, renderBoard, showParcel } from '../ui/panels';
 import { type BoardStep, stepsOf } from '../../shared/board';
 import { onRuleBookChange, ruleBook } from './rulebook';
+import { lineMs, readFor } from '../comfort';
 
 /** How long each bubble of a line stays up, and how long a silent action takes. */
 const SPEAK_MS = 2200;

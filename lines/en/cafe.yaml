@@ -417,8 +417,12 @@ grow:
   - { id: tower_chime_03, speaker: adeng, when: tower_chime, bubbles: ["The clock tower again.", "It keeps good time, day after day."] }
   - { id: tower_chime_04, speaker: qingdai, when: tower_chime, bubbles: ["There's the bell.", "I'll finish this stroke, then rest."] }
   - { id: tower_chime_05, speaker: xiaoju, when: tower_chime, bubbles: ["On the hour, the tower's ringing.", "Since it was mended, we hear it daily."] }
+  # The focus clock is over (plan-2.1.md K11).
   - { id: letter_first_01, speaker: adeng, when: letter_first, bubbles: ["A letter from the sea. It's in the calendar."] }
   - { id: letter_next_01, speaker: adeng, when: letter_next, bubbles: ["Miss Willow wrote. It's in the calendar."] }
+  - { id: focus_over_01, speaker: adeng, when: focus_over, bubbles: ["That's time. Rest a little."] }
+  - { id: focus_over_02, speaker: laoshi, when: focus_over, bubbles: ["Time.", "Get up and take a few steps."] }
+  - { id: focus_over_03, speaker: xiaoju, when: focus_over, bubbles: ["There's the bell. We can talk again!"] }
   # The little stage by the river (plan-2.1.md K6): a word as each step of the building shows, and on a concert evening.
   - { id: band_posts, speaker: xiaoju, when: band_posts, bubbles: ["Four posts went in by the river!", "They say there'll be a stage."] }
   - { id: band_deck, speaker: laoshi, when: band_deck, bubbles: ["The stage floor by the river is down.", "It doesn't creak."] }

@@ -53,6 +53,10 @@ export class MiniWindow {
     if (!this.win!.isVisible()) this.win!.showInactive();
   }
 
+  is(w: BrowserWindow) {
+    return w === this.win;
+  }
+
   get visible() {
     return Boolean(this.win && !this.win.isDestroyed() && this.win.isVisible());
   }

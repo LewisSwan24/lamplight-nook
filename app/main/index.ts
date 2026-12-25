@@ -1,3 +1,4 @@
+import { readBookFile } from './ebook';
 import { rightClicks } from './rightclick';
 import { byAisle } from '../shared/buying';
 import { changedLines } from '../shared/fixedlines';
@@ -30,6 +31,7 @@ import { sessionExists } from './sessions';
 import { VersionStore, entriesIn, tooBigToLend } from './versions';
 import { backUp, migrate } from './migrate';
 import { moveIn, moveInOffer } from './move-in';
+import { timersOver } from '../shared/timers';
 import { Updates } from './updates';
 import { claudeVersion } from './claude-version';
 import { feedbackMail, mailtoUrl, osName } from './feedback';
@@ -219,6 +221,18 @@ function ringNotes() {
   const due = [...notes, ...habits, ...plans];
   if (late.length) tellRing(strings.ui.notes.heldTitle, late, true);
   if (due.length) tellRing(notes.length ? strings.ui.notes.ringTitle : habits.length ? strings.ui.habits.ringTitle : strings.ui.dayPlan.ringTitle, due, false);
+}
+/** The timers (plan-2.1.md K85): looked at each second while one is going; what came due while the computer slept is told on waking. */
+function ringTimers() {
+  const over = timersOver(memory.desk().timers, Date.now());
+  if (!over.length) return;
+  const T = strings.ui.timers;
+  let desk: Desk | null = null;
+  for (const t of over) desk = memory.changeDesk({ do: 'dropTimer', id: t.id }, now());
+  if (desk) for (const w of BrowserWindow.getAllWindows()) if (w === win || mini.is(w)) w.webContents.send(IPC.deskPush, desk);
+  const text = over.map((t) => t.name || T.plain).join(strings.app.listSeparator);
+  if (settings.get().notify) tray.notice(T.over, text, () => win?.webContents.send(IPC.timerRing, null));
+  win?.webContents.send(IPC.timerRing, text);
 }
 /** A note from anywhere (plan-2.1.md K48): the same keys whatever program is in front, only if switched on. */
 const NOTE_KEYS = 'CommandOrControl+Alt+N';
@@ -1179,6 +1193,22 @@ ipcMain.handle(IPC.tablesFrom, async (): Promise<{ name: string; tables: WorkTab
   const file = r.canceled ? null : r.filePaths[0];
   if (!file) return null;
   try { return { name: basename(file), tables: tablesIn(file) }; } catch (err) { log?.warn('no tables out of a file', String(err)); return { name: basename(file), tables: [] }; }
+});
+ipcMain.handle(IPC.bringBook, async () => {
+  const r = await dialog.showOpenDialog(win!, { title: strings.ui.reading.bring, properties: ['openFile'], filters: [{ name: strings.ui.reading.kinds, extensions: ['epub', 'txt'] }] });
+  const file = r.canceled ? null : r.filePaths[0];
+  if (!file) return null;
+  let book = null;
+  try { book = readBookFile(file); } catch (err) { log?.warn('no book out of a file', String(err)); }
+  if (!book) return { error: 'cannot' };
+  const desk = memory.changeDesk({ do: 'bringBook', path: file, title: book.title, by: book.by }, now());
+  const mine = desk?.reading.find((b) => b.file?.path === file);
+  return desk && mine ? { id: mine.id, desk } : { error: 'full' };
+});
+ipcMain.handle(IPC.openOwnBook, (_e, id: unknown) => {
+  const path = memory.desk().reading.find((b) => b.id === id)?.file?.path;
+  if (!path) return null;
+  try { return readBookFile(path); } catch (err) { log?.warn('a book is not there any more', String(err)); return null; }
 });
 /** Kept beside the save (plan-2.1.md K451), and made when first asked for: the data folder may be another one until then. */
 let renamer: RenameFiles | undefined;
@@ -2267,6 +2297,11 @@ ipcMain.handle(IPC.answerLetter, (_e, reply: unknown) => memory.answerLetter(Num
 ipcMain.handle(IPC.setGomoku, (_e, match: unknown) => memory.setGomoku(match, now()));
 ipcMain.handle(IPC.pourDrink, (_e, mix: unknown, who: unknown) => memory.pourDrink(mix, String(who), now()));
 ipcMain.handle(IPC.seeBird, (_e, id: unknown) => memory.seeBird(String(id), now()));
+ipcMain.handle(IPC.focusNotice, (_e, what: unknown, turn: unknown): void => {
+  const F = strings.ui.focus;
+  if (turn === 'rest' || turn === 'back') { if (settings.get().notify) tray.notice(turn === 'rest' ? F.over : F.backNow, turn === 'rest' ? F.rest : String(what).slice(0, 60), () => {}); return; }
+  if (settings.get().notify) tray.notice(F.over, typeof what === 'string' && what ? fill(F.noticeFor, { what: what.slice(0, 60) }) : F.rest, () => {});
+});
 ipcMain.handle(IPC.hearConcert, (_e, tune: unknown): boolean => typeof tune === 'string' && memory.hearConcert(tune, now()));
 ipcMain.handle(IPC.sellFlower, (_e, slot: number, who: GuestId) => memory.sellFlower(slot, who, now()));
 ipcMain.handle(IPC.borrowBook, (_e, book: string) => memory.borrowBook(book, now()));
@@ -2340,6 +2375,12 @@ ipcMain.handle(IPC.markMet, (_e, id: GuestId) => memory.markMet(id));
 ipcMain.handle(IPC.markTold, (_e, id: string) => { if (typeof id === 'string' && /^[\w-]{1,64}$/.test(id)) memory.markTold(id); });
 // From the works shelf: the main thing a commission made, or its folder; only what the notebook recorded.
 ipcMain.handle(IPC.desk, (): Desk => memory.desk());
+ipcMain.handle(IPC.changeDesk, (e, change: DeskChange): Desk | null => {
+  const desk = memory.changeDesk(change, now());
+  // The shop and its corner window (plan-2.1.md K27) each hear what the other changed.
+  if (desk) for (const w of BrowserWindow.getAllWindows()) if (w.webContents !== e.sender && (w === win || mini.is(w))) w.webContents.send(IPC.deskPush, desk);
+  return desk;
+});
 ipcMain.handle(IPC.markWork, (_e, id: unknown, marks: unknown): boolean => typeof id === 'string' && memory.mark(id, cleanMarks(marks)));
 ipcMain.handle(IPC.openWork, async (_e, id: string): Promise<boolean> => {
   const memo = typeof id === 'string' ? memory.find(id) : undefined;
@@ -2921,6 +2962,7 @@ app.whenReady().then(() => {
   tray.create();
   setInterval(ringNotes, RING_LOOK_MS);
   setInterval(lookInInbox, 30_000);
+  setInterval(ringTimers, 1000);
   tray.onNote = () => mini.write();
   watchNoteKeys();
   tray.onPause = (on) => {
