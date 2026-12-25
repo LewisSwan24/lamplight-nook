@@ -91,6 +91,7 @@ import { showRegular } from './ui/regular';
 import { showDayLog, toNote } from './ui/daylog';
 import { showInbox } from './ui/inbox';
 import { showKnows } from './ui/knows';
+import { nameBar } from './ui/namelists';
 import { showSignSheet } from './ui/signsheet';
 import { showSkate } from './ui/skate';
 import { showClaim } from './ui/claim';
@@ -99,10 +100,13 @@ import { showSums } from './ui/sums';
 import { showOwnFilm } from './ui/ownfilm';
 import { showCinema } from './ui/cinema';
 import { onTonight } from '../shared/films';
+import { showGauges } from './ui/gauges';
+import { billWords, showDues } from './ui/dues';
 import { showChartOf } from './ui/chartof';
 import { showLinesDrawn } from './ui/linesdrawn';
 import { intoTool, watchPaste } from './ui/intotool';
 import { showBackward } from './ui/backward';
+import { showBuying } from './ui/buying';
 import { showWeekly } from './ui/weekly';
 import { wordsIn } from '../shared/decoded';
 import { showRuled } from './ui/ruled';
@@ -209,6 +213,7 @@ import { showLightUp } from './ui/lightup';
 import { refreshQueue, showQueue } from './ui/queue';
 import { showMonthPrint } from './ui/monthprint';
 import { showPractice } from './ui/practice';
+import { showSplit } from './ui/split';
 import { showScores } from './ui/scores';
 import { showTwoTexts } from './ui/twotexts';
 import { showTidy } from './ui/tidy';
@@ -219,18 +224,26 @@ import { showSights, showWish } from './ui/sights';
 import { phaseOf } from '../shared/moon';
 import { showFrontBoard } from './ui/front';
 import { readFront, type Front } from '../shared/front';
+import { showThings } from './ui/things';
+import { LENT_LONG, lentFor } from '../shared/things';
+import { showChores } from './ui/chores';
+import { showWeighs } from './ui/weigh';
 import { showPalette } from './ui/palette';
 import { showPicture } from './ui/picture';
 import { showClouds } from './ui/clouds';
 import { showRiddles } from './ui/riddles';
 import { clipOf } from '../shared/clips';
+import { showRecipes } from './ui/recipes';
 import { showQr } from './ui/qr';
 import { blockWords, showDayPlan } from './ui/dayplan';
 import { onDay } from '../shared/onday';
 import { showWeekAhead } from './ui/weekahead';
 import { BLOCK_CHARS, later, nowOn } from '../shared/dayplan';
 import { showGreeting } from './ui/greeting';
+import { showAims } from './ui/aims';
 import { showIcsIn } from './ui/icsin';
+import { birthdayWords, showPeople } from './ui/people';
+import { birthdayIn, overdue, peopleNow } from '../shared/people';
 import { showMonthSum } from './ui/monthsum';
 import { monthsFrom } from '../shared/month';
 import { emptyMonth, monthSum } from '../shared/monthsum';
@@ -241,6 +254,8 @@ import { showZones, zoneWords } from './ui/zones';
 import { showSeeds } from './ui/seeds';
 import { showBirthday } from './ui/birthday';
 import { neighbourBirthday, readBirthdays } from '../shared/birthdays';
+import { showMeals } from './ui/meals';
+import { leftWords as purseLeft, showPurse } from './ui/purse';
 import { showDrawings } from './ui/drawings';
 import { showConvert } from './ui/convert';
 import { showSudoku } from './ui/sudoku';
@@ -251,6 +266,7 @@ import { showTank } from './ui/tank';
 import { printDay } from './ui/dayprint';
 import { showPairs } from './ui/pairs';
 import { readPairs } from '../shared/pairs';
+import { showHabits } from './ui/habits';
 import { showSets } from './ui/sets';
 import type { SavedSlip } from '../shared/desk';
 import { ringBox } from './ui/ringing';
@@ -3127,9 +3143,24 @@ async function openShop() {
         if (p) waits.push({ kind: 'count', text: `${p.title} ${dueWords(day)}`, go: () => void showTimeline(api, id) });
       }
     }
+    // Something with someone else for a month or more (plan-2.1.md K157).
+    // Something to pay, or about to run out (plan-2.1.md K374).
+    const due = billWords(desk.bills, localDay(now));
+    // Money nearly at the most set for the month (plan-2.1.md K424).
+    const tight = leftOf(desk.purse, desk.purseMost, localDay(now).slice(0, 7)).filter((l) => l.left < l.most * 0.1).sort((a, b) => a.left / a.most - b.left / b.most)[0];
+    if (tight) waits.push({ kind: 'count', text: purseLeft(tight), go: () => void showPurse(api, localDay(new Date())) });
+    if (due) waits.push({ kind: 'count', text: due, go: () => void showDues(api, localDay(new Date()), syncNotes) });
+    const lent = [...desk.things].sort((a, b) => lentFor(b, localDay(now)) - lentFor(a, localDay(now)))[0];
+    if (lent && lentFor(lent, localDay(now)) >= LENT_LONG) waits.push({ kind: 'count', text: fill(strings.ui.things.line, { name: lent.name, who: lent.to!, n: String(lentFor(lent, localDay(now))) }), go: () => void showThings(api, localDay(new Date())) });
     // What the day's plan has now, or next (plan-2.1.md K143).
     const on = nowOn(desk.plan[localDay(now)] ?? [], `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`);
     if (on.now ?? on.next) waits.push({ kind: 'count', text: blockWords((on.now ?? on.next)!), go: () => void showDayPlan(api, localDay(new Date())) });
+    // The user's own people (plan-2.1.md K136): birthdays within the week, and one who has not been heard from in a while.
+    const people = peopleNow(desk.people, localDay(now), locale());
+    const openPeople = () => void showPeople(api, localDay(new Date()));
+    for (const p of people) { const left = birthdayIn(p, localDay(now)); if (left !== null && left <= 7) waits.push({ kind: 'count', text: birthdayWords(p, left), go: openPeople }); }
+    const long = people.find((p) => (overdue(p, localDay(now)) ?? -1) >= 0);
+    if (long) waits.push({ kind: 'count', text: fill(strings.ui.people.line, { name: long.name }), go: openPeople });
     // The month just over, on the first two days of the next (plan-2.1.md K134).
     if (now.getDate() <= 2) {
       const past = monthsFrom(localDay(now).slice(0, 7), -1);
@@ -3187,6 +3218,8 @@ async function openShop() {
       act('clips', strings.ui.clips.title, () => void showClips(api, (want) => void newCommission([], true, { want })), F.also.clips),
       act('counts', strings.ui.counts.title, () => void showCounts(api, localDay(new Date()), syncNotes), F.also.counts),
       act('sets', strings.ui.sets.title, () => void showSets(api, (slips) => void orderSet(slips)), F.also.sets),
+      act('habits', strings.ui.habits.title, () => void showHabits(api, localDay(new Date()), syncNotes), F.also.habits),
+      act('weigh', strings.ui.weigh.title, () => void showWeighs(api), F.also.weigh),
       act('scores', strings.ui.scores.title, () => void showScores(api), F.also.scores),
       act('lookback', strings.ui.lookback.title, () => void lookBack(), F.also.lookback),
       act('stroll', strings.ui.stroll.title, stroll, F.also.stroll),
@@ -3196,6 +3229,9 @@ async function openShop() {
       act('practice', strings.ui.practice.title, () => showPractice(api), F.also.practice),
       act('knows', strings.ui.knows.title, () => void showKnows(api), F.also.knows),
       act('convert', strings.ui.convert.title, () => showConvert(api, localDay(new Date())), F.also.convert),
+      act('split', strings.ui.split.title, () => void showSplit(api), F.also.split),
+      act('purse', strings.ui.purse.title, () => void showPurse(api, localDay(new Date())), F.also.purse),
+      act('meals', strings.ui.meals.title, () => void showMeals(api, localDay(new Date()), (want) => void newCommission([], true, { want })), F.also.meals),
       act('palette', strings.ui.palette.title, () => showPalette(api), F.also.palette),
       act('joinPics', strings.ui.joinPics.title, () => showJoinPics(api), F.also.joinPics),
       act('sortfolder', strings.ui.sortFolder.title, () => showSortFolder(api), F.also.sortfolder),
@@ -3227,10 +3263,18 @@ async function openShop() {
       act('poster', strings.ui.poster.title, () => showPoster(api), F.also.poster),
       act('wallcalendar', strings.ui.wallCalendar.title, () => void showWallCalendar(api, localDay(new Date())), F.also.wallcalendar),
       act('drawon', strings.ui.drawOn.title, () => showDrawOn(api, handPicture), F.also.drawon),
+      act('recipes', strings.ui.recipes.title, () => void showRecipes(api, localDay(new Date())), F.also.recipes),
       act('qr', strings.ui.qr.title, () => showQr(api), F.also.qr),
+      act('buying', strings.ui.buying.title, () => void showBuying(api, syncNotes, (text) => void api.copyText(text)), F.also.buying),
+      act('dues', strings.ui.dues.title, () => void showDues(api, localDay(new Date()), syncNotes), F.also.dues),
+      act('gauges', strings.ui.gauges.title, () => void showGauges(api, localDay(new Date()), syncNotes), F.also.gauges),
       act('weekly', strings.ui.weekly.title, () => void showWeekly(api, syncNotes), F.also.weekly),
       act('dayPlan', strings.ui.dayPlan.title, () => void showDayPlan(api, localDay(new Date())), F.also.dayPlan),
       act('greeting', strings.ui.greeting.title, () => showGreeting(api), F.also.greeting),
+      act('things', strings.ui.things.title, () => void showThings(api, localDay(new Date())), F.also.things),
+      act('chores', strings.ui.chores.title, () => void showChores(api, localDay(new Date())), F.also.chores),
+      act('aims', strings.ui.aims.title, () => void showAims(api, localDay(new Date())), F.also.aims),
+      act('people', strings.ui.people.title, () => void showPeople(api, localDay(new Date())), F.also.people),
       act('farcards', strings.ui.farCards.title, openFarCards, F.also.farcards),
       act('later', strings.ui.later.title, () => void showLater(api, localDay(new Date())), F.also.later),
       act('zones', strings.ui.zones.title, () => void showZones(api), F.also.zones),

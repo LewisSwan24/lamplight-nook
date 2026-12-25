@@ -6,7 +6,7 @@ export const withoutColourCodes = (s: string) =>
   s.replace(COLOUR_CODE, '').replace(/\s+([，,。.;；])/g, '$1').replace(/([一-鿿]) ([一-鿿])/g, '$1$2');
 
 /** The folders of a full path (C:\Users\...\, /home/.../) before the file's own name; URLs are left alone. */
-const PATH_FOLDERS = /\b[A-Za-z]:[\\/](?:[^\\/\s，。,;；"“”]+[\\/])*|(?<![\w:/.])\/(?:[^/\s，。,;；"“”]+\/)+/g;
+const PATH_FOLDERS = /\b[A-Za-z]:\\(?:[^\\/\n:*?"<>|\uFF0C\u3002\uFF1B\u201C\u201D]+\\)+|\b[A-Za-z]:[\\/](?:[^\\/\s，。,;；"“”]+[\\/])*|(?<![\w:/.])\/(?:[^/\s，。,;；"“”]+\/)+/g;
 
 /** A full path tells most people less than the file's name, which is all that stays. */
 export const withoutPathFolders = (s: string) => s.replace(PATH_FOLDERS, '');

@@ -27,6 +27,8 @@ export const LAN_ROLES: readonly LanRole[] = ['watch', 'approve', 'commission'];
 /** What a person may spend in a calendar month, in US dollars (0: no cap of their own). */
 export const PERSON_CAP_CHOICES = [0, 1, 2, 5, 10] as const;
 export type LanDevice = { id: string; name: string; added: string; paired: boolean; lastSeen?: string; role: LanRole; capUsd: number };
+export type LanToday = { /** What is written for the day's meals (K429). */ meals: string[]; plan: { n: number; at: string; to: string; text: string; done: boolean }[]; habits: { id: string; name: string; done: boolean }[]; /** What is to be bought (K364). */ buy: { id: string; text: string; done: boolean }[]; /** The rest of the day's sheet (plan-2.1.md K402): what the day holds, chores, water and numbers. */ dated: string[]; chores: { id: string; name: string; done: boolean }[]; water: { n: number; goal: number } | null; gauges: { id: string; name: string; unit: string; two: boolean; v?: number; w?: number }[] };
+export const NO_DAY: LanToday = { meals: [], plan: [], habits: [], buy: [], dated: [], chores: [], water: null, gauges: [] };
 type Kept = LanDevice & { key: string; counter: number };
 /** A commission handed in from a browser: what is wanted and which kind of work (only one a page can hand in). */
 export type FarForm = { want: string; template: TemplateId };

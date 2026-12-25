@@ -1366,7 +1366,10 @@
         "sent": "Handed in. It waits its turn in the shop, and the owner sees the result on the computer.",
         "cap": "Your limit for this month is reached, so the shop cannot take it.",
         "form": "Say what you would like made.",
-        "own": "None of these? Say it your way"
+        "own": "None of these? Say it your way",
+        "todayHabits": "Habits",
+        "asNote": "As a note",
+        "todayMeals": "Meals"
       }
     },
     "stories": {
@@ -4572,6 +4575,7 @@
         "bake": "bread bakery olive oven",
         "sorting": "post office pip letters mail game",
         "decks": "flashcards study learn revise memorise exam",
+        "sets": "set bundle batch together saved slips",
         "reckon": "calculator sum percent math",
         "pairs": "memory match game play",
         "stroll": "relax idle walk look around screensaver",
@@ -4582,6 +4586,7 @@
         "mood": "mood day feeling log",
         "extraCopy": "copy sync cloud folder export",
         "eyes": "eyes rest break reminder",
+        "drawings": "draw pixel paint art sketch",
         "paper": "cards colour theme",
         "zones": "time zone world clock abroad",
         "later": "future letter time capsule self",
@@ -4589,10 +4594,13 @@
         "aims": "goal progress target saving",
         "greeting": "birthday wishes thanks card",
         "dayPlan": "schedule timetable planner hours week seven days",
+        "qr": "code scan link wifi",
         "recipes": "cooking food dish ingredients",
         "riddles": "riddle puzzle guess game",
         "clouds": "sky river daydream",
+        "palette": "color scheme brand palette",
         "weigh": "choose decide compare score",
+        "chores": "chores cleaning housework repeat",
         "front": "blackboard sign chalk door fairy lights",
         "sights": "falling star meteor shower rainbow fireflies wish moon phase full constellation stars",
         "boats": "paper boat river fold",
@@ -4600,6 +4608,7 @@
         "joinPics": "stitch merge collage screenshots",
         "tidy": "blank lines punctuation duplicates sort number case",
         "twoTexts": "diff difference changes contract",
+        "scores": "points cards board game",
         "practice": "handwriting letters trace grid print",
         "queue": "queue order waiting progress",
         "lookback": "replay before growth history",
@@ -4636,9 +4645,11 @@
         "cutout": "remove background transparent signature png",
         "seal": "stamp chop name signature",
         "ruled": "lined grid dot paper staff music notebook template",
+        "weekly": "timetable weekly class meeting repeat",
         "buying": "shopping list groceries supermarket",
         "backward": "deadline schedule plan backwards due",
         "dictation": "spelling words read aloud",
+        "chartof": "graph bar line plot",
         "ownfilm": "movie animation gif silent",
         "sums": "maths arithmetic worksheet times tables homework",
         "papergames": "word search bingo crossword classroom party",
@@ -4687,7 +4698,10 @@
       "at": "Tell me at",
       "ring": "It's time: {text}",
       "ringTitle": "It's time",
-      "openWork": "Open that work"
+      "openWork": "Open that work",
+      "workGone": "The files of that work cannot be found.",
+      "colors": "By colour",
+      "colorN": "Colour {n}"
     },
     "concert": {
       "title": "Concert by the river",
@@ -4762,6 +4776,7 @@
         "favour": "{who} would like a small favour",
         "favourDone": "{who}'s favour is done, go and say so",
         "water": "The pots on the windowsill want water",
+        "decks": "Some cards are due to be gone over",
         "habits": "Not noted yet today: {names}"
       },
       "sky": {
@@ -6983,6 +6998,19 @@
         }
       }
     },
+    "decks": {
+      "quizFront": "From question to answer",
+      "look": "Look through",
+      "front": "Front",
+      "behind": "Back",
+      "addOne": "Add a card",
+      "find": "Find a card",
+      "kept": "Changed.",
+      "both": "Not changed. Both sides need words.",
+      "sameName": "Not changed, there is a deck of that name.",
+      "moreCards": "{n} more. Use the box above to find them.",
+      "noneFound": "There is no card like that."
+    },
     "stones": {
       "title": "Skip a stone",
       "start": "Pick a stone and send it over the river.",
@@ -7074,6 +7102,41 @@
       "cost": "{n} in all, made two at a time, for {usd} at most.",
       "start": "Start them all"
     },
+    "habits": {
+      "title": "A little every day",
+      "none": "None yet. Start small, with \"walk for twenty minutes\" perhaps.",
+      "make": "Another one",
+      "name": "What you want to do",
+      "which": "Which days",
+      "add": "Add it",
+      "full": "It was not added. There is room for twelve, each with its own name.",
+      "week": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri",
+        "Sat",
+        "Sun"
+      ],
+      "join": ", ",
+      "tick": "Done today: {name}",
+      "run": "{n} times in a row",
+      "today": "For today",
+      "rest": "Not today. It is for {days}",
+      "weeks": "The last four weeks",
+      "states": {
+        "done": "done",
+        "missed": "not done",
+        "off": "not one of its days",
+        "later": "still to come",
+        "today": "today"
+      },
+      "drop": "Remove",
+      "dropOne": "Remove \"{name}\"",
+      "at": "Tell me at",
+      "ringTitle": "Not done yet today"
+    },
     "pairs": {
       "title": "Find the pairs",
       "start": "There are two of each. Turn two at a time, and remember where they lie.",
@@ -7126,6 +7189,7 @@
         "tank": "What you caught, to watch and feed",
         "sudoku": "Four levels, and it waits for you",
         "convert": "One unit into another, and days apart",
+        "drawings": "Draw a small picture for the wall",
         "purse": "Your own money, and a bank statement goes in too",
         "meals": "The week’s menu, and how each dish is made",
         "seeds": "A handful a day brings the birds",
@@ -7136,15 +7200,20 @@
         "aims": "Add a little at a time to a total",
         "greeting": "A pattern, a few words, one picture",
         "dayPlan": "What to do when, for a day or for seven",
+        "qr": "A link, some words or the Wi-Fi, to scan",
         "recipes": "Your dishes, for as many as there are",
         "riddles": "Twenty-four, about things close by",
         "clouds": "Lie by the river and say what they are",
+        "palette": "Five colours, ready for a slip",
         "weigh": "Marks for each choice, and which leads",
+        "chores": "Counted from the last time you did it",
+        "things": "What is where, and who has it",
         "front": "A board on the pavement, lights along the front",
         "sights": "The moon, the stars, and fireflies in summer",
         "boats": "Send one off, or read somebody else’s",
         "crewBook": "A page for each, and what you made together",
         "joinPics": "A few screenshots made into one long picture",
+        "scores": "Points for a game of cards, round by round",
         "split": "Who paid what, and who owes whom",
         "practice": "Lined paper with letters to trace, to print",
         "queue": "What is under way and what waits, in the order you like",
@@ -7180,9 +7249,12 @@
         "cutout": "A see-through picture, or only the ink",
         "seal": "A name as a small red seal",
         "ruled": "Lined, squared, music or letter paper to print",
+        "weekly": "Classes and meetings that find their own day",
         "buying": "A shopping list sorted by aisle",
         "backward": "Counts back from the day it is due",
         "dictation": "Words read out to write down and check",
+        "chartof": "Bars or a line from a pasted table",
+        "dues": "Bills that come round, and what runs out",
         "gauges": "Weight or sleep, one a day, drawn as a line",
         "ownfilm": "Pick who and where, write the cards",
         "sums": "A fresh sheet of arithmetic, with answers",
@@ -7439,6 +7511,84 @@
       },
       "done": "Done"
     },
+    "purse": {
+      "title": "Small accounts",
+      "sum": "How much",
+      "kind": "What kind",
+      "out": "Money out",
+      "in": "Money in",
+      "day": "Which day",
+      "add": "Write it down",
+      "change": "Change it",
+      "edit": "Edit",
+      "drop": "Strike this one out",
+      "before": "The month before",
+      "after": "The month after",
+      "sums": "{out} out, {in} in, {left} left.",
+      "moreThan": "{n} more than last month.",
+      "lessThan": "{n} less than last month.",
+      "full": "That did not go in. Check the amount and the day.",
+      "export": "Save as a table",
+      "head": [
+        "Date",
+        "Kind",
+        "Note",
+        "Amount"
+      ],
+      "kinds": {
+        "food": "Groceries",
+        "eatout": "Eating out",
+        "home": "Home",
+        "travel": "Getting about",
+        "clothes": "Clothes",
+        "fun": "Fun",
+        "study": "Learning",
+        "health": "Health",
+        "gift": "Gifts",
+        "other": "Other",
+        "pay": "Pay",
+        "refund": "Refunds",
+        "given": "Given to me",
+        "income": "Other income"
+      },
+      "most": {
+        "title": "The most to spend in a month",
+        "about": "Put in a number and you hear of it when it is nearly gone. Left empty, nothing is said.",
+        "all": "In all",
+        "none": "No limit",
+        "left": "{kind}: {n} left this month",
+        "over": "{kind}: {n} over this month",
+        "stillLeft": "{n} left",
+        "overBy": "{n} over"
+      },
+      "find": "Find in all the accounts",
+      "foundSums": "{n} lines: {out} out, {in} in.",
+      "foundNone": "There is nothing like that.",
+      "foundMore": "{n} more are not shown.",
+      "takeIn": "Put a statement in"
+    },
+    "meals": {
+      "title": "Meals this week",
+      "meals": [
+        "Breakfast",
+        "Lunch",
+        "Dinner"
+      ],
+      "week": "{from} to {to}",
+      "before": "The week before",
+      "after": "The week after",
+      "another": "Something we had before",
+      "noOther": "Everything from before is in this week. Write something new.",
+      "empty": "Write a few in first.",
+      "shop": "Make a shopping list",
+      "colon": ": ",
+      "join": ", ",
+      "want": "Write a shopping list for this week's meals, sorted by where things are in the shop, with the same things put together and about how much of each:\n{list}",
+      "noRecipe": "None of this week’s dishes are in the recipe book.",
+      "how": "How to make {name}",
+      "howShort": "Recipe",
+      "back": "Back to the week"
+    },
     "kindRow": {
       "label": "Kinds of work",
       "mine": "Your usual",
@@ -7505,7 +7655,11 @@
     },
     "takeaway": {
       "parts": {
-        "did": "Things done"
+        "did": "Things done",
+        "later": "Letters to later",
+        "people": "People to keep up with",
+        "aims": "Bit by bit",
+        "recipes": "Recipes"
       }
     },
     "zones": {
@@ -7604,6 +7758,46 @@
       "ready": "Last month, added up"
     },
     "people": {
+      "title": "People to keep up with",
+      "none": "Nobody written down yet. Add a name, a birthday, and when you last spoke.",
+      "born": "Birthday",
+      "bornMonth": "Month of the birthday",
+      "bornDay": "Day of the birthday",
+      "noBorn": "Leave out",
+      "every": "Be in touch",
+      "everyOf": [
+        "No reminder",
+        "Every week",
+        "Every two weeks",
+        "Every month",
+        "Every three months",
+        "Every half year"
+      ],
+      "note": "A note",
+      "add": "Write down",
+      "keep": "Keep the change",
+      "full": "That one did not go in. Two hundred people at most.",
+      "spoke": "In touch today",
+      "spokeTo": "In touch with {name} today",
+      "edit": "Change",
+      "editOne": "Change {name}",
+      "drop": "Remove",
+      "dropOne": "Remove {name}",
+      "never": "Nothing kept yet",
+      "lastToday": "In touch today",
+      "lastAgo": "Last in touch {n} days ago",
+      "due": "Time to say hello",
+      "bornOn": "Birthday {day}",
+      "bornToday": "It is {name}’s birthday today",
+      "bornTomorrow": "It is {name}’s birthday tomorrow",
+      "bornIn": "{name}’s birthday is in {n} days",
+      "line": "It has been a while since you spoke to {name}",
+      "cardsIn": "Pick people from a contacts file",
+      "cardsOut": "Save as a contacts file",
+      "cardsFound": "{n} people in there are not on the list yet. Those with a birthday are ticked. The file is only read on this computer.",
+      "cardsTake": "Take the ticked ones",
+      "cardsLeave": "Never mind",
+      "cardsTaken": "{n} people added.",
       "cardsNone": "Nobody new in there. It takes a .vcf file saved from a phone.",
       "cardFor": "A birthday card for {name}",
       "giftAsk": "Remind me of a present a week before",
@@ -7628,6 +7822,30 @@
         "month": "every month",
         "year": "every year"
       }
+    },
+    "aims": {
+      "title": "Bit by bit",
+      "none": "Nothing yet. A hundred kilometres, a thousand pages, some money put by: add a little at a time.",
+      "newOne": "Start a new one",
+      "name": "What it is, such as “Running this year”",
+      "goal": "How much",
+      "unit": "Unit",
+      "when": "By",
+      "make": "Start",
+      "amount": "{n} {unit}",
+      "of": "{n} of {goal}",
+      "add": "Add",
+      "addTo": "Add to {name}",
+      "back": "Take back the last",
+      "drop": "Remove",
+      "dropOne": "Remove {name}",
+      "by": "by {day}",
+      "past": "was due {day}",
+      "aDay": "{n} a day",
+      "more": "{n} more days at this pace",
+      "done": "All there",
+      "reached": "{name}: all there.",
+      "full": "That did not go in. Thirty at most."
     },
     "greeting": {
       "title": "Write a card",
@@ -7706,6 +7924,35 @@
       "saved": "Saved.",
       "wifiFile": "QR code for {name}",
       "dense": "That is a lot of words. A phone has to come close to read it."
+    },
+    "recipes": {
+      "title": "Recipe book",
+      "none": "No recipes yet. Begin with the one you do best.",
+      "nothing": "Nothing like that.",
+      "find": "A dish, or what there is: eggs tomatoes",
+      "join": ", ",
+      "add": "Write one down",
+      "name": "Name of the dish",
+      "forHow": "Serves",
+      "need": "What goes in, one to a line, such as \"3 eggs\". A whole recipe copied from elsewhere can be pasted here and is put in its places",
+      "how": "How it is made",
+      "keep": "Keep it",
+      "cancel": "Not now",
+      "full": "That did not go in. It needs a name, and there is room for three hundred.",
+      "edit": "Change the recipe",
+      "drop": "Remove",
+      "back": "Back to the book",
+      "serves": "For {n}",
+      "fewer": "One person fewer",
+      "more": "One person more",
+      "tonight": "This one tonight",
+      "tonightDone": "Written in for tonight.",
+      "timer": "Set a timer: {time}",
+      "timerOn": "The timer is on: {time}.",
+      "parted": "Put in its places. See whether what goes in and how it is made are right.",
+      "lacks": "Still needs {what}",
+      "all": "Everything is there",
+      "lacking": "{name} (needs {what})"
     },
     "riddles": {
       "title": "Riddles",
@@ -7968,6 +8215,43 @@
       "keep": "Keep as an info card",
       "kept": "Kept. Tick it on a slip to send it along."
     },
+    "weigh": {
+      "title": "Side by side",
+      "none": "When two things are both good, write them here and give them marks.",
+      "newOne": "Compare something",
+      "name": "What you are choosing, such as “which flat”",
+      "options": "The choices, a line each, five at most",
+      "begin": "Begin",
+      "two": "Two choices at least.",
+      "full": "That did not go in. Thirty at most.",
+      "or": " or ",
+      "leads": "{name} looks better.",
+      "open": "Open",
+      "openOne": "Open “{name}”",
+      "drop": "Remove",
+      "dropOne": "Remove “{name}”",
+      "points": [
+        "Price",
+        "Ease",
+        "How much I like it"
+      ],
+      "how": "A line for each thing that matters: how much it does, and nought to five for each choice.",
+      "matter": "What matters",
+      "weight": "How much",
+      "weightOf": "How much {name} matters",
+      "weights": [
+        "A little",
+        "Much",
+        "Most of all"
+      ],
+      "sum": "Out of 100",
+      "point": "Something else that matters",
+      "add": "Add",
+      "level": "Nothing between them yet.",
+      "hangs": "Leave out {names}, though, and it changes.",
+      "sure": "Leave out any one thing and it stays the same.",
+      "back": "All of them"
+    },
     "dice": {
       "title": "Dice and a coin",
       "howMany": "How many",
@@ -7982,6 +8266,78 @@
       "isHeads": "Heads",
       "isTails": "Tails",
       "before": "Before that: {list}"
+    },
+    "chores": {
+      "title": "Every so many days",
+      "none": "Nothing yet. Changing the sheets or watering the ivy, counted from the last time you did it.",
+      "name": "What it is",
+      "days": "Every so many days",
+      "add": "Write down",
+      "start": "Such as:",
+      "starts": [
+        {
+          "name": "Change the sheets",
+          "every": 14
+        },
+        {
+          "name": "Water the ivy",
+          "every": 7
+        },
+        {
+          "name": "Clean the washer",
+          "every": 60
+        },
+        {
+          "name": "New toothbrush",
+          "every": 90
+        },
+        {
+          "name": "Back up the phone",
+          "every": 30
+        }
+      ],
+      "every": "every {n} days",
+      "usually": "really about every {n}",
+      "today": "due today",
+      "late": "{n} days late",
+      "inDays": "in {n} days",
+      "did": "Done today",
+      "undo": "Not done after all",
+      "drop": "Remove",
+      "dropOne": "Remove {name}",
+      "full": "That did not go in. Sixty at most.",
+      "line": "{name}: {when}"
+    },
+    "things": {
+      "title": "Where things are",
+      "none": "Nothing written down. A passport, a spare key, a manual: a line when you put it away.",
+      "nothing": "Nothing like that.",
+      "find": "Look for a thing, or a drawer",
+      "name": "What",
+      "place": "Where it is",
+      "to": "Lent to, or leave it empty",
+      "add": "Write down",
+      "keep": "Keep the change",
+      "where": "Say where it is, or who has it.",
+      "full": "That did not go in. A thousand at most.",
+      "lentFor": "with {who} for {n} days",
+      "lentToday": "lent to {who} today",
+      "home": "It lives in: {place}",
+      "back": "It is back",
+      "backOne": "{name} is back",
+      "edit": "Change",
+      "editOne": "Change {name}",
+      "drop": "Remove",
+      "dropOne": "Remove {name}",
+      "line": "{who} has had this for {n} days: {name}"
+    },
+    "water": {
+      "title": "Glasses of water",
+      "glass": "Glass {n}",
+      "count": "{n} today, out of the {goal} you meant.",
+      "enough": "{n} today. That is enough.",
+      "goal": "Glasses a day",
+      "line": "{n} of {goal} glasses of water today"
     },
     "front": {
       "title": "Outside the shop",
@@ -8477,7 +8833,34 @@
       "sure": "This wipes the board. Click again to go on"
     },
     "split": {
-      "sure": "This wipes it all. Click again to clear"
+      "title": "Share the bill",
+      "about": "A dinner or a trip together: write down who paid for what, and see who owes whom.",
+      "hint": "Who is there? One to a line, or with commas.",
+      "people": "Who is there",
+      "few": "Write at least two names.",
+      "start": "Start",
+      "by": "Who paid",
+      "paid": "paid",
+      "sum": "How much",
+      "what": "For what",
+      "whose": "Shared by:",
+      "add": "Write it down",
+      "wrong": "Put in how much, and tick at least one person.",
+      "line": "{who} paid {sum}, {what}",
+      "something": "something",
+      "all": "shared by all",
+      "only": "only for {who}",
+      "drop": "Drop",
+      "dropAt": "Drop “{what}”",
+      "settle": "{sum} in all. To settle it:",
+      "give": "{from} gives {to} {sum}",
+      "even": "Even. Nobody owes anybody.",
+      "copy": "Copy the result",
+      "copied": "Copied.",
+      "over": "Clear it, other people",
+      "sure": "This wipes it all. Click again to clear",
+      "me": "Which one is me",
+      "lines": "A list can be pasted too, one to a line: “Tom, dinner 60”."
     },
     "practice": {
       "title": "Writing practice",
@@ -11459,6 +11842,32 @@
       "putIn": "Put it in",
       "fromDay": "from {day}"
     },
+    "buying": {
+      "title": "Things to buy",
+      "about": "Write what you need, and it is sorted by where it is in the shop. A phone connected to the shop can tick things off too.",
+      "add": "Add",
+      "hint": "6 eggs, spring onions, milk; Enter adds them",
+      "often": "Often bought",
+      "left": "{n} still to buy.",
+      "all": "You have everything.",
+      "aisles": {
+        "green": "Fruit and vegetables",
+        "meat": "Meat, fish and eggs",
+        "cold": "Dairy and chilled",
+        "dry": "Rice, flour, sauces",
+        "bread": "Bread and cakes",
+        "drink": "Drinks",
+        "snack": "Snacks",
+        "house": "For the house",
+        "care": "Bathroom and medicine",
+        "other": "Everything else"
+      },
+      "where": "Where {text} is kept",
+      "away": "Take {text} off",
+      "home": "Home again, clear those",
+      "copy": "Copy the list",
+      "toList": "Put it on the shopping list"
+    },
     "backward": {
       "title": "When to begin",
       "about": "Say when it is due, what the steps are and how long each takes, and you will see when to begin.",
@@ -11584,6 +11993,100 @@
       "number": "Number {n}",
       "how": "Pick another column or another kind, and the chart follows.",
       "noNumbers": "There is no column of numbers in it to draw."
+    },
+    "dues": {
+      "title": "What is due",
+      "about": "Rent, subscriptions and bills move on to the next time once you have paid. A passport, a warranty or a medicine is mentioned before it runs out.",
+      "none": "Nothing written down yet.",
+      "kinds": {
+        "pay": "To pay",
+        "ends": "Runs out"
+      },
+      "hints": {
+        "pay": "Rent, internet, a subscription",
+        "ends": "Passport, warranty, medicine"
+      },
+      "what": "What it is",
+      "day": "Which day",
+      "every": "How often",
+      "everys": {
+        "week": "every week",
+        "month": "every month",
+        "quarter": "every three months",
+        "half": "every six months",
+        "year": "every year"
+      },
+      "sum": "How much",
+      "before": "Tell me before",
+      "before0": "on the day",
+      "beforeN": "{n} days before",
+      "full": "That was not kept. Is there a name and a day?",
+      "late": "{n} days late",
+      "today": "today",
+      "left": "{n} days left",
+      "sums": "About {month} a month, {year} a year.",
+      "pay": "Paid",
+      "paid": "{text} is paid. The next is on {day}.",
+      "paidBooked": "{text} is paid and in the small accounts. The next is on {day}.",
+      "book": "When I press Paid, write it in the small accounts too",
+      "wait": "{text}: {left}",
+      "waitMore": "{text}: {left}, {n} things in all",
+      "once": "just this once",
+      "paidOnce": "{text} is paid.",
+      "paidOnceBooked": "{text} is paid and in the small accounts."
+    },
+    "gauges": {
+      "title": "A number a day",
+      "about": "Weight, blood pressure, hours of sleep: write one a day and see how it goes. It stays on this computer.",
+      "more": "Something else to write down",
+      "usual": [
+        {
+          "name": "Weight",
+          "unit": "kg",
+          "two": false
+        },
+        {
+          "name": "Blood pressure",
+          "unit": "mmHg",
+          "two": true
+        },
+        {
+          "name": "Sleep",
+          "unit": "hours",
+          "two": false
+        },
+        {
+          "name": "Steps",
+          "unit": "steps",
+          "two": false
+        }
+      ],
+      "name": "What to write down",
+      "unit": "Unit",
+      "two": "Two numbers at a time, as with blood pressure",
+      "begin": "Begin",
+      "value": "How much",
+      "first": "Upper",
+      "second": "Lower",
+      "day": "Which day",
+      "note": "A few words, or nothing",
+      "keep": "Write it down",
+      "kept": "Written down.",
+      "span": "How far back",
+      "spans": [
+        "A month",
+        "Three months",
+        "A year",
+        "All"
+      ],
+      "sums": "{n} days, {mean} on average, lowest {least}, highest {most}.",
+      "weekMore": "{now} on average these seven days, {by} more than the seven before.",
+      "weekLess": "{now} on average these seven days, {by} less than the seven before.",
+      "weekSame": "{now} on average these seven days, the same as the seven before.",
+      "dropOne": "Take away {day}",
+      "drop": "Stop writing this down",
+      "sure": "Click again, and “{name}” goes with all its entries.",
+      "full": "That was not kept. Is the name there already? There is room for twenty."
     },
     "cinema": [
       "An iron box. The label says The Riverside Picture Show.",
@@ -12115,6 +12618,14 @@
       "back": "What came back, into my accounts",
       "bought": "What this trip cost"
     },
+    "nameLists": {
+      "title": "Kept lists",
+      "call": "What to call it, then Enter",
+      "keep": "Keep as a list",
+      "kept": "“{name}” is kept, {n} names.",
+      "empty": "There are no names in the box yet.",
+      "full": "Not kept. Thirty lists at most."
+    },
     "knows": {
       "title": "What the staff know about you",
       "about": "All that goes to the staff with your slips is on this card. Going on with a project takes that project’s own background along too. They know nothing else.",
@@ -12136,6 +12647,29 @@
       "dropFile": "Leave it out",
       "filesNone": "None yet. A file put on a slip can be set to go with every slip."
     },
+    "oneLine": {
+      "got": "Got it: {what}",
+      "billYear": "Remember to pay each year: {what}",
+      "aims": "Start saving: {what}",
+      "split": "On the shared bill: {what}"
+    },
+    "fix": {
+      "one": "Change",
+      "of": "Change “{name}”",
+      "keep": "Done",
+      "cancel": "Leave it"
+    },
+    "answers": {
+      "notYet": "{name}: not yet today",
+      "owed": "To be even: {what}",
+      "even": "Even. Nobody owes anybody",
+      "cook": "You could make {what}",
+      "needs": "{name} takes {what}",
+      "dish": "{name}: {what}"
+    },
+    "related": {
+      "title": "Written of elsewhere, {n}"
+    },
     "weekAhead": {
       "which": "One day or seven",
       "one": "One day",
@@ -12152,6 +12686,21 @@
       "after": "Seven days on",
       "month": "A month",
       "shop": "{at} the shop makes {title}"
+    },
+    "statement": {
+      "title": "A statement into the accounts",
+      "about": "What a bank or a wallet lets you download, as Excel or CSV, with a column for the day and one for the amount. It is read on this computer only.",
+      "none": "I could not make out {name}.",
+      "other": "Another file",
+      "found": "{name}: {n} payments. Change the kind of one and those with the same words follow.",
+      "had": "already noted",
+      "own": "between your own accounts",
+      "all": "Tick all",
+      "no": "Tick none",
+      "sums": "{n} ticked: {out} out, {in} in.",
+      "take": "Put {n} in",
+      "full": "There is no room for so many. Tick fewer.",
+      "pays": "pays {text}, which moves on to its next turn"
     },
     "takeOut": {
       "title": "Lines into your own lists",

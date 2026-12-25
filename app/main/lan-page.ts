@@ -13,6 +13,8 @@ export type LanWords = {
   /** E5: a device that only watches, and the slip of one that may hand in commissions, with the kinds it offers. */
   watching: string; handIn: string; want: string; kind: string; send: string; sent: string; cap: string; form: string;
   kinds: Record<string, string>;
+  todayPlan: string; todayHabits: string; todayBuy: string;
+  todayDated: string; todayMeals: string; todayChores: string; todayWater: string; todayGlass: string; todayLess: string; todayNumbers: string; todayKeep: string; asNote: string;
 };
 
 const ENGLISH: LanWords = {
@@ -34,6 +36,7 @@ const ENGLISH: LanWords = {
   cap: 'Your limit for this month is reached, so the shop cannot take it.',
   form: 'Say what you would like made.',
   kinds: { page: 'A web page' },
+  todayHabits: 'Habits', todayBuy: 'Things to buy', todayDated: 'On this day', todayMeals: 'Meals', todayChores: 'Due round the house', todayWater: 'Water, {n} of {goal}', todayGlass: 'One glass more', todayLess: 'One glass less', todayNumbers: 'Numbers of the day', todayKeep: 'Note it', asNote: 'As a note',
 };
 
 const escape = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -176,6 +179,8 @@ export function lanPage(words: LanWords = ENGLISH): string {
       said.textContent = r.ok ? W.sent : r.why === 'cap' ? W.cap : W.form;
       if (r.ok) want.value = '';
     }, function () { send.disabled = false; said.textContent = W.refused; });
+    if ((t.meals || []).length) { todayBox.appendChild(line('h3', '', W.todayMeals)); t.meals.forEach(function (x) { todayBox.appendChild(line('p', '', x)); }); }
+      todayPart(W.todayBuy, r.today.buy, function (x) { return x.text; }, function (x) { return { buy: x.id }; });
   };
 
   var after = 0, version = -1;

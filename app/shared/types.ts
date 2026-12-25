@@ -435,6 +435,7 @@ export interface LamplightApi {
   copyText(text: string): Promise<void>;
   /** A picture, as a data URL, onto the clipboard (plan-2.1.md K360). */
   copyPicture(png: string): Promise<boolean>;
+  saveText(text: string, name: string, kind?: 'md' | 'json' | 'csv' | 'vcf'): Promise<boolean>;
   /** Notes, days counted down to and scheduled commissions as a calendar file (plan-2.1.md K58): how many, null if put off. */
   saveCalendar(): Promise<number | null>;
   /** A picture (a data: address) saved where the user picks; false if they cancel. */

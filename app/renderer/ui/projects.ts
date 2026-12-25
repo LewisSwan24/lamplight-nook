@@ -7,9 +7,11 @@ import { localDay } from '../../shared/localday';
 import { ROUND_NOTE_CHARS } from '../../shared/roundmarks';
 import { BRIEF_LAST_ROUND_CHARS, BRIEF_PREF_CHARS, BRIEF_PREFS_MAX } from '../../shared/types';
 import { el, layer } from './dom';
+import { fixLink } from './fix';
 import { offerLines } from './lines';
 import { duration } from './notebook';
 import { showCompare } from './compare';
+import { related } from './related';
 import { closeButton, closePanel, replaceOpen } from './panels';
 import { withPortrait } from './portraits';
 
@@ -278,6 +280,7 @@ function listBlock(api: LamplightApi, id: string, title: string, commission: str
     return el(`li${i.done ? '.done' : ''}`, {}, el('label', {}, tick, el('span', {}, i.text)),
       el('span.todo-acts', {},
         commission && !i.done ? el('button.link', { type: 'button', onclick: () => handItem(commission, title, i.text, () => void change({ do: 'tickItem', project: id, id: i.id, done: true })) }, L.hand) : null,
+        i.done ? null : fixLink(i.text, () => [{ key: 'text', label: L.add, value: i.text, max: ITEM_CHARS }], (patch) => change({ do: 'putRight', of: 'lists', project: id, id: i.id, patch })),
         first ? null : el('button.link', { type: 'button', 'aria-label': fill(L.raise, { text: i.text }), title: fill(L.raise, { text: i.text }), onclick: () => void change({ do: 'raiseItem', project: id, id: i.id }) }, '\u2191'),
         el('button.link', { type: 'button', 'aria-label': fill(L.drop, { text: i.text }), title: fill(L.drop, { text: i.text }), onclick: () => void change({ do: 'dropItem', project: id, id: i.id }) }, '\u00D7')));
   };
@@ -397,6 +400,8 @@ export async function showTimeline(api: LamplightApi, id: string, said = '') {
   };
   const gone = t.rounds.filter((r) => r.gone).map((r) => r.n);
   const p = t.project;
+  // What was written of it elsewhere; a title of a letter or two would find anything.
+  const about = [...p.title].length > 1 ? related(await api.desk(), p.title, (m) => m.where === 'lists' && m.at === id) : null;
   replaceOpen(el('div.card.paper.project-card.timeline-card', { role: 'dialog' },
     closeButton(),
     el('div.card-title', {}, swatch(p.color), ' ', p.title),
@@ -409,6 +414,7 @@ export async function showTimeline(api: LamplightApi, id: string, said = '') {
     el('div.timeline-scroll', { tabindex: 0 },
       listBlock(api, id, p.title, t.rounds.at(-1)?.commission),
       briefBlock(api, id, t.brief, again),
+      about,
       el('ol.timeline', {}, ...[...t.rounds].reverse().map(row))),
     el('div.actions', {},
       el('button.timeline-archive', { type: 'button', onclick: async () => { await api.archiveProject(id, !p.archived); void showProjects(api); } }, p.archived ? P.unarchive : P.archive),

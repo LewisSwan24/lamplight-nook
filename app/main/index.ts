@@ -1,6 +1,8 @@
 import { rightClicks } from './rightclick';
+import { byAisle } from '../shared/buying';
 import { changedLines } from '../shared/fixedlines';
 import { plansRinging } from '../shared/dayplan';
+import { habitsRinging } from '../shared/habits';
 import { calendarFile } from '../shared/ics-out';
 import { notesRinging } from '../shared/desk';
 import type { Photo } from '../shared/album';
@@ -80,6 +82,7 @@ import { copiedFrom, copyOutPrompt, COPY_OUT_SCHEMA } from './readers';
 import { badFormula, changeCells, sheetsOf } from './cells';
 import type { CellChange, Rang, WorkSheet } from '../shared/types';
 import { askedBy, sendTo, sendToNamed, taskbarTasks } from './from-windows';
+import { mealsOn } from '../shared/meals';
 import { canBeOffice, toSlides, toWord } from './to-office';
 import { addContents, headings } from './contents';
 import { bringHome, fromTheWeb } from './bring-home';
@@ -2288,6 +2291,7 @@ ipcMain.handle(IPC.copyPicture, (_e, png: unknown): boolean => {
   clipboard.writeImage(picture);
   return true;
 });
+  const to = kind === 'vcf' ? await saveAs(`${folderName(String(name))}.vcf`, 'vCard', 'vcf') : kind === 'csv' ? await saveAs(`${folderName(String(name))}.csv`, 'CSV', 'csv') : kind === 'json' ? await saveAs(`${folderName(String(name))}.json`, 'JSON', 'json') : await saveAs(`${folderName(String(name))}.md`, 'Markdown', 'md');
 // A picture the user took, as a print to keep outside the shop (plan-2.1.md K14).
 ipcMain.handle(IPC.exportPicture, async (_e, png: unknown, name: unknown): Promise<boolean> => {
   // A PNG, or for a picture made smaller (plan-2.1.md K150) a JPEG or a WebP, or one that moves (K347).
