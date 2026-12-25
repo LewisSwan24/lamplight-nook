@@ -488,6 +488,9 @@ ul.queue-list { list-style: none; padding: 0; }
 .after-then { margin: 6px 0 0; padding-left: 22px; }
 .after-then[hidden], .split-row[hidden] { display: none; }
 .after-then textarea { width: 100%; box-sizing: border-box; }
+/* A picture in other sizes (plan-2.1.md K264). */
+.own-size { margin: 6px 0; }
+.own-size input { width: 84px; }
 /* A small piece first (plan-2.1.md K267). */
 .result-sample { margin: 8px 0; padding: 8px; border: 1px dashed rgba(59, 42, 30, 0.5); }
 .result-sample button { margin-top: 6px; }
@@ -526,6 +529,15 @@ ul.queue-list { list-style: none; padding: 0; }
 .many-out textarea { display: block; width: 100%; box-sizing: border-box; margin: 6px 0; }
 /* A table drawn as a chart (plan-2.1.md K293). */
 .table-chart-look svg { display: block; width: 100%; height: auto; margin: 6px 0; border: 1px solid rgba(59, 42, 30, 0.2); }
+/* A photographed sheet laid flat (plan-2.1.md K294). */
+.flatten-card { --card-w: 760px; }
+.flatten-stage { position: relative; width: fit-content; max-width: 100%; margin: 12px auto; touch-action: none; }
+.flatten-stage[hidden] { display: none; }
+.flatten-stage canvas { display: block; max-width: 100%; max-height: 56vh; }
+.flatten-stage svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.flatten-stage polygon { fill: rgba(47, 111, 154, 0.12); stroke: #2f6f9a; stroke-width: 2; vector-effect: non-scaling-stroke; }
+.flatten-dot { position: absolute; width: 26px; height: 26px; margin: -13px 0 0 -13px; padding: 0; border: 3px solid #fff; border-radius: 50%; background: #2f6f9a; box-shadow: 0 0 0 1px #22303a; cursor: grab; touch-action: none; }
+.flatten-out canvas { display: block; max-width: 100%; border: 1px solid rgba(59, 42, 30, 0.25); }
 /* Postcards from away (plan-2.1.md K301). */
 .far-cards { --card-w: 720px; }
 .far-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; margin: 8px 0; padding: 0; list-style: none; }
@@ -558,6 +570,8 @@ ul.queue-list { list-style: none; padding: 0; }
 .cells-view td:focus { outline: 2px solid #2f6f9a; outline-offset: -2px; }
 .cells-view td.changed { background: rgba(224, 168, 72, 0.3); }
 .cells-view td input { width: 100%; min-width: 120px; box-sizing: border-box; }
+/* What is written on a photograph (plan-2.1.md K324). */
+.copy-out-card textarea { width: 100%; box-sizing: border-box; }
 /* A tune written by hand (plan-2.1.md K328). */
 .tune-card { --card-w: 620px; }
 .tune-grid { display: inline-block; margin: 0 0 12px; border: 1px solid rgba(59, 42, 30, 0.35); touch-action: none; user-select: none; }
@@ -572,9 +586,47 @@ ul.queue-list { list-style: none; padding: 0; }
 .tune-how { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
 .own-tune { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; margin: 0 0 6px; }
 .own-tune .record { flex: 1 1 230px; }
+/* Marks on a picture (plan-2.1.md K329). */
+.draw-on-card { --card-w: 820px; }
+.draw-on-picture { display: block; max-width: 100%; max-height: 56vh; margin: 0 auto; touch-action: none; cursor: crosshair; }
+.draw-on-picture[hidden] { display: none; }
+.draw-on-colour { width: 26px; height: 26px; padding: 0; border: 2px solid rgba(59, 42, 30, 0.5); border-radius: 50%; }
+.draw-on-colour[aria-pressed='true'] { outline: 3px solid #2f6f9a; outline-offset: 2px; }
+/* A picture cut into pieces (plan-2.1.md K330). */
+.cut-look { display: grid; gap: 6px; align-items: start; justify-items: center; }
+.cut-look[hidden] { display: none; }
+.cut-look canvas { max-width: 100%; border: 1px solid rgba(59, 42, 30, 0.35); }
 /* The street's weekly paper (plan-2.1.md K334). */
 .gazette-card { --card-w: 760px; }
 .gazette-page { display: block; width: 100%; height: 60vh; border: 1px solid rgba(59, 42, 30, 0.4); background: #f6efdd; }
+/* The screen, and the part of it wanted (plan-2.1.md K340). */
+.shot-card { --card-w: 900px; }
+.shot-stage { position: relative; cursor: crosshair; touch-action: none; user-select: none; overflow: hidden; line-height: 0; }
+.shot-stage img { width: 100%; height: auto; pointer-events: none; }
+.shot-frame { position: absolute; border: 2px solid #d5281b; box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.45); pointer-events: none; }
+/* Photos for papers (plan-2.1.md K343). */
+.id-look { display: block; max-width: 100%; max-height: 46vh; margin: 8px auto; border: 1px solid rgba(59, 42, 30, 0.5); cursor: grab; touch-action: none; }
+.id-kb input { width: 6em; }
+/* A picture over many sheets (plan-2.1.md K344). */
+.poster-look { display: block; max-width: 100%; max-height: 46vh; margin: 8px auto; border: 1px solid rgba(59, 42, 30, 0.35); }
+/* A calendar for the wall (plan-2.1.md K345). */
+.wall-strip { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; padding: 0; list-style: none; }
+.wall-strip img { display: block; width: 72px; height: 54px; object-fit: cover; }
+.wall-strip span { display: flex; justify-content: center; gap: 8px; }
+.wall-frame { height: 44vh; overflow: auto; border: 1px solid rgba(59, 42, 30, 0.35); background: #fff; }
+.wall-frame iframe { width: 210mm; height: 297mm; border: 0; }
+/* Photos on sheets of paper (plan-2.1.md K346). */
+.sheet-card { --card-w: 720px; }
+.sheet-photos { max-height: 24vh; overflow-y: auto; margin: 8px 0; padding: 0; list-style: none; }
+.sheet-photos li { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; }
+.sheet-photos img { width: 56px; height: 42px; object-fit: cover; flex: none; }
+.sheet-photos input, .sheet-photos span { flex: 1; min-width: 0; }
+.sheet-look { width: 100%; height: 40vh; border: 1px solid rgba(59, 42, 30, 0.35); background: #fff; }
+/* Pictures that move (plan-2.1.md K347). */
+.moving-look { display: block; max-width: 100%; max-height: 38vh; margin: 8px auto; }
+/* Stills out of a video (plan-2.1.md K348). */
+.video-card { --card-w: 760px; }
+.from-video { display: block; width: 100%; max-height: 48vh; background: #000; }
 /* Everyone in one picture (plan-2.1.md K349). */
 .group-card { --card-w: 700px; }
 .group-look { display: block; width: 100%; max-width: 640px; margin: 0 auto 8px; image-rendering: pixelated; }
@@ -592,6 +644,14 @@ ul.queue-list { list-style: none; padding: 0; }
 .near-figures { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
 .near-lines { min-height: 150px; }
 .near-lines p { margin: 0 0 12px; }
+/* What is behind it taken away (plan-2.1.md K360): squares show through where nothing is left. */
+.cutout-ground { margin: 8px 0; background: repeating-conic-gradient(#d9d2c4 0 25%, #fff 0 50%) 0 0 / 16px 16px; }
+.cutout-look { display: block; max-width: 100%; max-height: 46vh; margin: 0 auto; cursor: crosshair; }
+.cutout-most { display: flex; gap: 8px; align-items: center; }
+.cutout-most input { flex: 1; }
+/* A seal (plan-2.1.md K361). */
+.seal-look { display: block; width: 200px; height: 200px; margin: 8px auto; }
+.seal-look.empty { opacity: 0.35; }
 /* The picture show on the bank (plan-2.1.md K377). */
 .film-card { --card-w: 620px; }
 .film-screen { position: relative; width: 576px; max-width: 100%; aspect-ratio: 192 / 108; margin: 0 auto 10px; background: #1c1611; }
@@ -615,6 +675,9 @@ ul.queue-list { list-style: none; padding: 0; }
 /* What the staff know (plan-2.1.md K404). */
 .knows-rule { display: block; margin: 8px 0; }
 .knows-rule textarea { width: 100%; }
+/* Pictures joined into one (plan-2.1.md K169). */
+.join-list { padding-left: 22px; margin: 0 0 8px; }
+.join-list li > span { display: inline-block; max-width: 70%; margin-right: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
 /* The staff, a page each (plan-2.1.md K164). */
 .crew-tabs { display: flex; gap: 6px; padding-bottom: 8px; margin-bottom: 8px; overflow-x: auto; border-bottom: 1px solid rgba(122, 82, 54, 0.35); }
 .crew-tab { display: flex; flex: none; flex-direction: column; align-items: center; min-width: 62px; padding: 4px; font-size: 13px; background: none; border: 2px solid transparent; box-shadow: none; }
@@ -651,6 +714,12 @@ ul.queue-list { list-style: none; padding: 0; }
 .palette-pairs { padding: 0; margin: 0; list-style: none; }
 .palette-pairs li { display: flex; gap: 12px; align-items: center; margin-bottom: 4px; }
 .palette-sample { flex: 0 0 190px; padding: 4px 10px; }
+/* A picture made smaller, cut or turned (plan-2.1.md K150). */
+.picture-card { --card-w: 560px; }
+.picture-how { display: grid; gap: 6px; margin: 8px 0; justify-items: start; }
+.picture-how[hidden] { display: none; }
+.picture-how .kind-chips { align-items: center; }
+.picture-made { display: block; max-width: 100%; max-height: 40vh; margin: 8px auto; }
 /* Clouds to look at (plan-2.1.md K149). */
 .cloud-picture { display: block; margin: 6px auto 10px; image-rendering: pixelated; }
 .cloud-wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; padding: 0; margin: 0; list-style: none; }

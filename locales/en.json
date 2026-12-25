@@ -4554,20 +4554,36 @@
         "aims": "goal progress target saving",
         "recipes": "cooking food dish ingredients",
         "riddles": "riddle puzzle guess game",
+        "clouds": "sky river daydream",
         "weigh": "choose decide compare score",
         "front": "blackboard sign chalk door fairy lights",
         "sights": "falling star meteor shower rainbow fireflies wish moon phase full constellation stars",
         "boats": "paper boat river fold",
+        "lampWish": "light brightness dark evening",
         "twoTexts": "diff difference changes contract",
         "queue": "queue order waiting progress",
         "lookback": "replay before growth history",
         "regular": "schedule weekly daily monthly automatic recurring",
+        "yearsum": "year review summary annual recap",
         "flatten": "scan photo receipt straighten perspective",
+        "packs": "moving job thesis wedding trip birthday opening exam checklist",
         "renamefiles": "batch bulk rename number date filename",
+        "news": "whats new version update features",
         "labels": "label sticker address badge place card avery print",
+        "tunemaker": "compose music song melody notes band",
+        "drawon": "annotate screenshot arrow blur redact mosaic mark",
         "tablefix": "dedupe sort split clean excel csv columns dates",
+        "cover": "hide privacy blur screen share",
+        "sortfolder": "organise organize downloads desktop tidy folder",
+        "idphoto": "passport photo id photo visa headshot",
+        "poster": "tile print large picture enlarge",
+        "wallcalendar": "photo calendar year wall gift",
+        "photosheet": "album contact sheet print photos captions",
+        "movingpic": "gif animate animation frames",
         "fromvideo": "video frame still screenshot gif",
-        "groupphoto": "group photo everyone together picture"
+        "groupphoto": "group photo everyone together picture",
+        "foldbook": "zine booklet mini book fold craft",
+        "cutout": "remove background transparent signature png"
       }
     },
     "notes": {
@@ -6816,19 +6832,34 @@
         "aims": "Add a little at a time to a total",
         "recipes": "Your dishes, for as many as there are",
         "riddles": "Twenty-four, about things close by",
+        "clouds": "Lie by the river and say what they are",
         "weigh": "Marks for each choice, and which leads",
         "front": "A board on the pavement, lights along the front",
         "sights": "The moon, the stars, and fireflies in summer",
         "boats": "Send one off, or read somebody else’s",
+        "crewBook": "A page for each, and what you made together",
         "queue": "What is under way and what waits, in the order you like",
         "lookback": "From the first work to today, the street growing",
         "regular": "Work that starts by itself, on one card",
         "flatten": "A slanted photo of a page, made straight",
+        "packs": "Moving, a job, a wedding, counted back",
         "renamefiles": "Numbers, dates, a few words swapped",
+        "news": "Twelve new things in this version",
         "labels": "Addresses, name tags and place cards out of one list",
+        "tunemaker": "Eight bars in squares, for the band to play",
+        "drawon": "Arrows and numbers on a screenshot, secrets covered",
         "tablefix": "Sort, split, fill in and drop doubles in a click",
+        "cover": "Your words are blurred, except the line you point at",
+        "sortfolder": "Loose files into folders by kind or month",
+        "idphoto": "Cut to size, kept under a limit, or a sheet to print",
+        "poster": "One picture over several sheets, to glue together",
+        "wallcalendar": "Twelve photos, a page to a month, with birthdays",
+        "photosheet": "Several photos to a page, with a line under each",
+        "movingpic": "Several pictures one after the other, as a GIF",
         "fromvideo": "Save the moment you stop at, or make a piece a GIF",
         "groupphoto": "Staff, neighbours and Chestnut in one picture",
+        "foldbook": "Eight pages on one A4, folded with one cut",
+        "cutout": "A see-through picture, or only the ink",
         "gauges": "Weight or sleep, one a day, drawn as a line"
       }
     },
@@ -7307,6 +7338,26 @@
       "drop": "Forget",
       "dropOne": "Forget “{name}”"
     },
+    "picture": {
+      "title": "Change a picture",
+      "pick": "Choose a picture",
+      "cannot": "That picture cannot be read. Try another.",
+      "side": "Longest side",
+      "whole": "As it is",
+      "shape": "Cut to",
+      "uncut": "No cut",
+      "kind": "Format",
+      "ease": "Clear or small",
+      "eases": [
+        "Clear",
+        "In between",
+        "Small"
+      ],
+      "turn": "Turn it",
+      "now": "{w}×{h}, {size}. It was {was}.",
+      "save": "Save a copy",
+      "saved": "Saved."
+    },
     "palette": {
       "title": "Colours that go together",
       "base": "Starting from",
@@ -7733,6 +7784,37 @@
           ]
         }
       }
+    },
+    "joinPics": {
+      "title": "Join pictures",
+      "about": "Pick a few and make one of them. It all stays on this computer, and the originals are not touched.",
+      "pick": "Pick pictures",
+      "more": "One more and they can be joined.",
+      "now": "{n} joined, {w}×{h}.",
+      "shrunk": "{n} joined. Too long as they were, so made smaller: {w}×{h}.",
+      "way": "Layout",
+      "ways": {
+        "down": "Top to bottom",
+        "across": "Side by side",
+        "pairs": "Two to a row"
+      },
+      "gap": "Gap",
+      "gaps": [
+        "None",
+        "Narrow",
+        "Wide"
+      ],
+      "back": "Behind",
+      "backs": [
+        "White",
+        "Cream",
+        "Dark"
+      ],
+      "up": "Move {name} forward",
+      "down": "Move {name} back",
+      "out": "Take {name} out",
+      "file": "{name} and others",
+      "save": "Save as one"
     },
     "teams": {
       "title": "Split into groups",
@@ -8246,6 +8328,26 @@
       "dropStep": "Take out step {n}",
       "drop": "Take out"
     },
+    "sizes": {
+      "open": "Other sizes",
+      "about": "Each one is laid out afresh, never stretched. The one you have stays.",
+      "names": {
+        "square": "Square, for a post",
+        "phone": "Tall, fills a phone",
+        "wide": "Wide, for a slide",
+        "banner": "Banner",
+        "cover": "Tall cover",
+        "a4": "A4, to print"
+      },
+      "own": "Your own",
+      "width": "Width",
+      "height": "Height",
+      "line": "{name}: {w} × {h}",
+      "range": "Width and height go from {min} to {max}.",
+      "none": "Tick one first.",
+      "go": "Make them all",
+      "want": "Make the picture there is now in these sizes too, one picture each. Lay each one out afresh with nothing stretched and all the words whole and readable. Put the size in the file name. Leave the picture there is now alone:\n{list}"
+    },
     "neighbourOrders": {
       "title": "Would like the shop to make",
       "take": "Take it on",
@@ -8669,6 +8771,22 @@
       "column": "Column {n}",
       "save": "Save as a picture",
       "most": "Only the first {n} rows are drawn."
+    },
+    "flatten": {
+      "title": "Lay a photographed page flat",
+      "about": "A receipt, a handout, a page of handwriting photographed at an angle: put four corners in place and it comes out straight. Done on this computer. The photo stays as it is.",
+      "drag": "Drag the four dots to the corners of the paper. The arrow keys move them too.",
+      "corners": [
+        "Top left corner",
+        "Top right corner",
+        "Bottom right corner",
+        "Bottom left corner"
+      ],
+      "white": "White paper, no shadow",
+      "go": "Lay it flat",
+      "done": "Done, {w} × {h}.",
+      "save": "Save as a picture",
+      "hand": "Hand it to the staff"
     },
     "packs": {
       "title": "Everything for a big day",
@@ -9153,6 +9271,21 @@
       "times": " ({n} places)",
       "go": "Write them in"
     },
+    "manyPictures": {
+      "title": "Many pictures at once",
+      "about": "Make them smaller, change the kind, sign the corner, up to 200 at a time. The originals stay as they are, and the new ones do not say when or where they were taken.",
+      "pick": "Choose pictures",
+      "picked": "Pictures chosen: {n}.",
+      "tooMany": "No more than {n} at a time, so these come first.",
+      "sign": "A line in the corner",
+      "signHint": "Leave empty for none",
+      "go": "Choose a folder and start",
+      "dialog": "Where the new pictures go",
+      "going": "Done {n} of {all}…",
+      "done": "Pictures saved: {n}.",
+      "bad": " Not done: {n} ({list}).",
+      "join": ", "
+    },
     "farCards": {
       "title": "Postcards from away",
       "about": "{n} of {all} have come. Click one to turn it over.",
@@ -9447,6 +9580,22 @@
       "formula": "One formula points outside the workbook, so it cannot go in.",
       "fixed": "This workbook has a chart or a pivot table that a change by hand could break. Ask the staff instead."
     },
+    "copyOut": {
+      "title": "Copy out what a photo says",
+      "about": "Pick a few photos, or paste one with Ctrl+V. Clem copies out what is written, with [?] where it cannot be read. The photo is sent out to be read, so cover anything private first.",
+      "words": "What was copied out",
+      "reading": "Clem is copying photo {i} of {n}…",
+      "nothing": "Nothing is written on it.",
+      "done": "Copied out. You can change it right here.",
+      "unsure": "Clem is not sure of these, so check them against the photo: {list}",
+      "between": ", ",
+      "copy": "Copy",
+      "clip": "Put it in the scrapbook",
+      "clipped": "It is in the scrapbook.",
+      "clipFull": "The scrapbook is full. Take a few out first.",
+      "order": "Start a commission with it",
+      "want": "Make something out of this:\n{text}"
+    },
     "tuneMaker": {
       "title": "Write a tune",
       "how": "Click a square to put a note there, and drag to the right to hold it. Whatever you pick will go together.",
@@ -9485,6 +9634,61 @@
       "bandNo": "The band can leave it out",
       "bandOn": "The band plays it on Saturday evening",
       "atConcert": "You wrote this one. Fern says it sits well on the accordion."
+    },
+    "drawOn": {
+      "title": "Draw on a picture",
+      "about": "Pick a picture, or paste a screenshot with Ctrl+V. It all happens on this computer, and the first one stays as it is.",
+      "picture": "The picture being drawn on. The arrow keys move, Enter puts the pen down, and Enter again lifts it.",
+      "tool": "What to draw",
+      "tools": {
+        "arrow": "Arrow",
+        "box": "Box",
+        "number": "Number",
+        "text": "Words",
+        "cover": "Cover up",
+        "blur": "Blur"
+      },
+      "hows": {
+        "arrow": "Drag from where it starts to what it points at.",
+        "box": "Drag a box round what matters.",
+        "number": "Each click puts the next number there: 1, 2, 3.",
+        "text": "Write the words in the box first, then click where they go.",
+        "cover": "Drag over something to hide all of it.",
+        "blur": "Drag over something to turn it into large squares. For a number that matters use “Cover up”: nobody can undo that."
+      },
+      "words": "The words to write",
+      "wordsFirst": "Write the words here first, then click where they go.",
+      "colour": "Colour",
+      "colours": [
+        "Red",
+        "Yellow",
+        "Blue",
+        "Green",
+        "Black",
+        "White"
+      ],
+      "undo": "One step back",
+      "clear": "Wipe all of it off",
+      "file": "{name} drawn on"
+    },
+    "cutPic": {
+      "title": "Cut a picture up",
+      "about": "Pick a picture. It can become a grid of squares, or a long one can become pages. The first one stays as it is.",
+      "how": "How to cut it",
+      "grid": "{c} across, {r} down",
+      "pages": {
+        "a4": "Pages as high as A4",
+        "phone": "Pages as high as a phone",
+        "three": "Pages, 3:4",
+        "square": "Pages, square"
+      },
+      "square": "Trim it to a square first",
+      "now": "Pieces: {n}.",
+      "many": "It is very long. These are the first {n} pieces.",
+      "piece": "Piece {n}",
+      "save": "Pick a folder and save",
+      "saving": "Saved {n} of {all}…",
+      "saved": "Pieces saved: {n}."
     },
     "gazette": {
       "title": "The Street Weekly",
@@ -9586,6 +9790,126 @@
         "We do not print two hundred copies. We print twenty, and you pass them round.",
         "In one issue the answer was printed right beside the riddle. Sorry."
       ]
+    },
+    "screenshot": {
+      "title": "Take a piece of the screen",
+      "about": "This is what was behind the shop. Drag a frame round the part you want.",
+      "cannot": "It could not be taken. Try once more.",
+      "picture": "The screen as it was",
+      "again": "Take it again",
+      "whole": "All of it",
+      "copy": "Copy the words out",
+      "draw": "Draw on it",
+      "file": "Screenshot"
+    },
+    "idPhoto": {
+      "title": "Photos for papers",
+      "about": "Pick a photo taken from the front and cut it to the size you need. It stays on this computer.",
+      "frame": "Drag the photo so that the head and chin meet the two lines",
+      "zoom": "Zoom",
+      "size": "Size",
+      "sizes": {
+        "one": "25 × 35 mm",
+        "smallOne": "22 × 32 mm",
+        "two": "35 × 49 mm",
+        "smallTwo": "35 × 45 mm",
+        "passport": "33 × 48 mm",
+        "square": "51 × 51 mm"
+      },
+      "paper": "Paper",
+      "papers": {
+        "six": "4 × 6 in",
+        "five": "3.5 × 5 in",
+        "a4": "A4"
+      },
+      "now": "Drag the photo into place. One is {w} × {h} dots, and {n} fit on a sheet.",
+      "small": "It is enlarged too far and will print soft.",
+      "kb": "No more than",
+      "kbHint": "any",
+      "one": "Save one",
+      "sheet": "Save a full sheet",
+      "tooFew": "{n} KB is too small for it."
+    },
+    "poster": {
+      "title": "A big poster from small sheets",
+      "about": "Pick a picture, print it over several ordinary sheets and glue them into a large one.",
+      "across": "Across",
+      "sheets": "{n} sheets",
+      "size": "Paper",
+      "look": "What goes on each sheet",
+      "now": "{n} sheets in all. Put together it is about {w} cm wide and {h} cm high.",
+      "soft": "At that size it will be a little soft up close.",
+      "which": "Row {r}, sheet {c}",
+      "file": "poster",
+      "saved": "Saved. Print it at actual size, and trim along the dashed marks before gluing."
+    },
+    "wallCalendar": {
+      "title": "Make a calendar for the wall",
+      "about": "Pick some photos, one page to a month. With fewer than twelve they come round again. They stay on this computer.",
+      "year": "Which year",
+      "pick": "Photos",
+      "month": "Look at",
+      "births": "Put birthdays in",
+      "look": "How the month looks",
+      "photo": "Photo {n}",
+      "earlier": "Move photo {n} earlier",
+      "away": "Take photo {n} away",
+      "round": "{n} photos. They come round again for the other months.",
+      "full": "{n} photos, one for each month.",
+      "clear": "Take all the photos away",
+      "file": "Calendar {year}"
+    },
+    "photoSheet": {
+      "title": "Photos on paper",
+      "about": "Pick some photos, say how many to a page, and write a line under each. For an album, or to go with other papers.",
+      "pick": "Pick photos",
+      "heading": "A heading for each page, or nothing",
+      "how": "How many to a page",
+      "each": "{n} to a page",
+      "withWords": "A line under each",
+      "whole": "Show each one whole, without cutting",
+      "words": "What to write under photo {n}",
+      "earlier": "Move photo {n} earlier",
+      "later": "Move photo {n} later",
+      "away": "Take photo {n} away",
+      "look": "How the first page looks",
+      "now": "{n} photos on {pages} pages.",
+      "reading": "Reading {n} of {all}...",
+      "most": "No more than {n}. The rest were left out.",
+      "file": "photos"
+    },
+    "movingPic": {
+      "title": "Pictures that move",
+      "about": "Pick two or more. They are shown one after the other and saved as a GIF.",
+      "pick": "Pick pictures",
+      "hold": "How long each is up",
+      "wide": "Width",
+      "dots": "{n} dots",
+      "back": "Play it back again from the end",
+      "look": "How it moves",
+      "one": "Picture {n}",
+      "earlier": "Move picture {n} earlier",
+      "away": "Take picture {n} away",
+      "two": "It needs one more to move.",
+      "making": "Putting them together...",
+      "now": "{n} pictures, {size}.",
+      "clear": "Take them all away",
+      "file": "moving"
+    },
+    "fromVideo": {
+      "title": "Stills out of a video",
+      "about": "Pick a video and stop where you like. It is only played on this computer.",
+      "pick": "Pick a video",
+      "cannot": "The shop cannot play that one. Most MP4 and WebM files work.",
+      "now": "Stop where you want it, then use the buttons below.",
+      "back": "Back a little",
+      "on": "On a little",
+      "still": "Save this one",
+      "from": "Start here",
+      "to": "End here",
+      "span": "{from} to {to}, {n} seconds",
+      "move": "Make this piece a GIF",
+      "taking": "Taking {n} of {all}..."
     },
     "groupPhoto": {
       "title": "A photo of everyone",
@@ -10011,6 +10335,53 @@
           }
         ]
       }
+    },
+    "cutOut": {
+      "title": "Take the background away",
+      "about": "Pick a picture. A plain background goes in one go. For a photo of a signature, keep only the ink. It all happens on this computer.",
+      "look": "The picture without its background",
+      "ways": {
+        "ground": "Background away",
+        "ink": "Only the ink"
+      },
+      "edge": "Take the colour round the edge away",
+      "back": "Undo the last spot",
+      "most": "How much goes",
+      "trim": "Cut off the empty edges",
+      "ink": "Colour of the ink",
+      "inks": {
+        "own": "as it is",
+        "black": "black",
+        "blue": "blue",
+        "red": "red"
+      },
+      "how": "Click any patch that is still there. If too much went, move the slider to the left.",
+      "inkHow": "If the lines break up, move the slider left. If there are specks, move it right.",
+      "nothing": "Everything went. Move the slider a little to the left.",
+      "save": "Save it see-through",
+      "copy": "Copy the picture",
+      "file": "{name} cut out"
+    },
+    "seal": {
+      "title": "A little seal",
+      "about": "Your name or a few words as a small red seal, for a picture or a letter. It is no use on official papers.",
+      "look": "How it prints",
+      "hint": "Lamplight Nook",
+      "text": "What goes on it, a few letters",
+      "kind": "Cut",
+      "kinds": {
+        "red": "Red letters",
+        "white": "White letters"
+      },
+      "font": "Letters",
+      "fonts": {
+        "li": "Clerical",
+        "kai": "Regular",
+        "song": "Printed"
+      },
+      "worn": "More worn",
+      "again": "Stamp again",
+      "file": "seal {text}"
     },
     "catDays": {
       "title": "Chestnut today",

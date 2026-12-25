@@ -91,14 +91,14 @@ export type ToPng = (from: string, to: string) => Promise<void>;
 
 /**
  * Copy what was handed over into the commission folder; the originals are never touched. A picture Claude can't look at
- * also gets a PNG copy beside it. Returns the copies' names.
+ * also gets a PNG copy beside it, and `stand` puts a photo that lies on its side upright (plan-2.1.md K473). Returns the copies' names.
  */
-export async function copyMaterials(workDir: string, paths: string[], toPng?: ToPng): Promise<string[]> {
+export async function copyMaterials(workDir: string, paths: string[], toPng?: ToPng, stand?: (copy: string) => void): Promise<string[]> {
   if (!paths.length) return [];
   const dir = join(workDir, materialsDir());
   mkdirSync(dir, { recursive: true });
   const names = materialNames(paths);
-  paths.forEach((p, i) => copyFileSync(p, join(dir, names[i])));
+  paths.forEach((p, i) => { take(p, join(dir, names[i])); stand?.(join(dir, names[i])); });
   if (!toPng) return names;
   for (const [from, to] of pngCopies(names)) {
     // A picture Chromium can't decode after all gets no copy; the prompt has the staff say so.
@@ -115,6 +115,31 @@ export async function copyMaterials(workDir: string, paths: string[], toPng?: To
  * More handed over with a round of changes (plan-2.1.md K197): copied beside the first ones, under names not used yet.
  * Returns where they are, from the work's folder; a picture Claude can't look at is given by its PNG copy.
  */
+export async function addMaterials(workDir: string, paths: string[], toPng: ToPng, stand?: (copy: string) => void): Promise<string[]> {
+  const dir = join(workDir, materialsDir());
+  mkdirSync(dir, { recursive: true });
+  const free = (name: string) => {
+    const ext = extname(name);
+    const stem = name.slice(0, name.length - ext.length);
+    let candidate = name;
+    for (let n = 2; existsSync(join(dir, candidate)); n++) candidate = `${stem} (${n})${ext}`;
+    return candidate;
+  };
+  const out: string[] = [];
+  for (const p of paths) {
+    let name = free(basename(p));
+    take(p, join(dir, name));
+    stand?.(join(dir, name));
+    if (needsPng(name)) {
+      const png = free(`${name.slice(0, name.length - extname(name).length)}.png`);
+      // One Chromium can't decode either goes by its own name; the staff say so.
+      if (await toPng(join(dir, name), join(dir, png)).then(() => true, () => false)) name = png;
+    }
+    out.push(`${materialsDir()}/${name}`);
+  }
+  return out;
+}
+
 /** The most said about one of them. */
 const NOTE_CHARS = 200;
 

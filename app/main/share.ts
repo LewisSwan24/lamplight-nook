@@ -4,6 +4,7 @@ import { dirname, extname, join, resolve } from 'node:path';
 import { folderName } from './commission';
 import { workEntries } from './export';
 import { textIn } from './own-write';
+import { asPath, isInside, reallyInside } from './paths';
 import { LOCALES } from '../shared/i18n';
 import { zip } from './zip';
 
@@ -67,12 +68,7 @@ const MIME: Record<string, string> = {
 /** A file the page asks for, if it is in the work's folder for real; null for the network, another computer or anywhere else. */
 function local(folder: string, from: string, ref: string): string | null {
   if (/^([a-z][a-z0-9+.-]*:|\/\/)/i.test(ref)) return null;
-  let rel: string;
-  try {
-    rel = decodeURI(ref.split(/[?#]/)[0]);
-  } catch {
-    return null;
-  }
+  const rel = asPath(ref);
   if (!rel) return null;
   const path = resolve(dirname(from), rel);
   return isInside(folder, path) && statSync(path, { throwIfNoEntry: false })?.isFile() && reallyInside(folder, path) ? path : null;

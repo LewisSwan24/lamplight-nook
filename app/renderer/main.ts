@@ -94,17 +94,30 @@ import { showSkate } from './ui/skate';
 import { showOwnFilm } from './ui/ownfilm';
 import { showCinema } from './ui/cinema';
 import { onTonight } from '../shared/films';
+import { showSeal } from './ui/seal';
+import { showCutOut } from './ui/cutout';
 import { nearWaiting } from './ui/neartales';
 import { showSwapShelf } from './ui/swapshelf';
 import { swapReady } from '../shared/swapshelf';
 import { showGroupPhoto } from './ui/groupphoto';
+import { showFromVideo } from './ui/fromvideo';
+import { showMovingPic } from './ui/movingpic';
+import { showPhotoSheet } from './ui/photosheet';
+import { showWallCalendar } from './ui/wallcalendar';
+import { showPoster } from './ui/poster';
+import { showIdPhoto } from './ui/idphoto';
+import { showScreenshot } from './ui/screenshot';
 import { latestIssue, showGazette } from './ui/gazette';
+import { showCutPic } from './ui/cutpic';
+import { showDrawOn } from './ui/drawon';
 import { showTuneMaker } from './ui/tunemaker';
 import { score } from './audio/tunes';
 import { asTune, type MyTune } from '../shared/mytunes';
+import { showCopyOut } from './ui/copyout';
 import { showFarCards } from './ui/farcards';
 import { cardHere } from '../shared/farcards';
 import { showPacks } from './ui/packs';
+import { showFlatten } from './ui/flatten';
 import { onNeighbourOrder } from './ui/folk';
 import { NEIGHBOUR_ORDERS } from '../shared/neighbour-orders';
 import { projectColor } from '../shared/project-colors';
@@ -169,6 +182,7 @@ import { replaceOpen } from './ui/panels';
 import { showLightUp } from './ui/lightup';
 import { refreshQueue, showQueue } from './ui/queue';
 import { showScores } from './ui/scores';
+import { showJoinPics } from './ui/joinpics';
 import { showCrewBook } from './ui/crewbook';
 import { showBoats, showTheirBoat } from './ui/boats';
 import { showSights, showWish } from './ui/sights';
@@ -176,6 +190,7 @@ import { phaseOf } from '../shared/moon';
 import { showFrontBoard } from './ui/front';
 import { readFront, type Front } from '../shared/front';
 import { showPalette } from './ui/palette';
+import { showPicture } from './ui/picture';
 import { showClouds } from './ui/clouds';
 import { showRiddles } from './ui/riddles';
 import { showGreeting } from './ui/greeting';
@@ -2220,12 +2235,16 @@ const openSounds = () => void showSounds(window.lamplight, syncNotes);
     void window.lamplight.changeDesk({ do: 'setSounds', on: false, focus, levels }).then((d) => { if (d) syncNotes(d); });
   }
 /** The next commission with finished works as its material (plan-2.1.md K19): their files are copied in, as anything handed over is. */
+async function goOnFrom(works: Work[], into?: TemplateId, writeIn?: WriteIn) {
   const files = await window.lamplight.workFiles(works.map((w) => w.id));
   if (!files.length) return greet(strings.ui.shelf.gone);
   // The same thing in another language (plan-2.1.md K219): what is wanted is in the shop's language, the files in theirs.
   if (writeIn) return void (await newCommission(files, true, { writeIn, want: fill(strings.ui.into.translateWant, { title: works[0].title, lang: new Intl.DisplayNames(locale(), { type: 'language' }).of(writeIn) ?? writeIn }) }));
   // Made into another kind (plan-2.1.md K54): the kind is stuck on, and the words say where it all comes from.
   if (into) return void (await newCommission(files, true, { template: into, want: fill(strings.ui.into.want, { title: works[0].title, kind: (strings.ui.templates as unknown as Record<string, string>)[into] }) }));
+  await newCommission(files, true, { want: fill(strings.ui.shelf.goOnWant, { titles: works.map((w) => fill(strings.ui.shelf.heldTitle, { title: w.title })).join('') }) });
+}
+
 /** Another one like an old work (plan-2.1.md K2): a new slip with the same words, to change before it goes in. */
 async function orderAgain(id: string, title: string) {
   const { commissions } = await window.lamplight.getMemory();
@@ -3025,6 +3044,9 @@ async function openShop() {
     if (canEnter(towerAt) && lookFor(scene.period, out.sky) === null) waits.push({ kind: 'stars', go: () => walkTo(RIVER.tower.x) });
     const idea = hunchOf(hunchesFor(desk, (await api.getMemory()).commissions, localDay(now), (k) => strings.ui.purse.kinds[k]), localDay(now));
     const hunch = idea && hunchCard(api, idea, { slip: (start) => void newCommission([], true, start), revise: (w) => void revise(w.id, w.title) });
+  const copyOut = (first?: string) => showCopyOut(api, (want) => void newCommission([], true, { want }), first);
+  /** A picture made here, on a slip of its own. */
+  const handPicture = (png: string) => void api.pasteMaterial(Uint8Array.from(atob(png.slice(png.indexOf(',') + 1)), (c) => c.charCodeAt(0)), []).then((r) => { if (r.items.length) void newCommission(r.items.map((m) => m.path), true); });
       act('portfolio', strings.ui.portfolio.button, () => void showPortfolio(api, () => scene.onWorksClick()), F.also.portfolio),
       act('regular', strings.ui.regular.title, () => void showRegular(api), F.also.regular),
       act('inbox', strings.ui.inbox.title, () => void showInbox(api), F.also.inbox),
@@ -3038,7 +3060,21 @@ async function openShop() {
       act('stroll', strings.ui.stroll.title, stroll, F.also.stroll),
       act('knows', strings.ui.knows.title, () => void showKnows(api), F.also.knows),
       act('palette', strings.ui.palette.title, () => showPalette(api), F.also.palette),
+      act('joinPics', strings.ui.joinPics.title, () => showJoinPics(api), F.also.joinPics),
+      act('copyout', strings.ui.copyOut.title, () => copyOut(), F.also.copyout),
+      act('cutout', strings.ui.cutOut.title, () => showCutOut(api, handPicture), F.also.cutout),
+      act('seal', strings.ui.seal.title, () => showSeal(api), F.also.seal),
+      act('flatten', strings.ui.flatten.title, () => showFlatten(api, handPicture, (png) => copyOut(png)), F.also.flatten),
+      act('cutpic', strings.ui.cutPic.title, () => showCutPic(api), F.also.cutpic),
+      act('screenshot', strings.ui.screenshot.title, () => void showScreenshot(api, { hand: handPicture, draw: (png) => showDrawOn(api, handPicture, png), copy: (png) => copyOut(png) }), F.also.screenshot),
+      act('idphoto', strings.ui.idPhoto.title, () => showIdPhoto(api), F.also.idphoto),
+      act('photosheet', strings.ui.photoSheet.title, () => showPhotoSheet(api), F.also.photosheet),
+      act('movingpic', strings.ui.movingPic.title, () => showMovingPic(api), F.also.movingpic),
+      act('fromvideo', strings.ui.fromVideo.title, () => showFromVideo(api, handPicture), F.also.fromvideo),
       act('ownfilm', strings.ui.ownFilm.title, () => void showOwnFilm(api), F.also.ownfilm),
+      act('poster', strings.ui.poster.title, () => showPoster(api), F.also.poster),
+      act('wallcalendar', strings.ui.wallCalendar.title, () => void showWallCalendar(api, localDay(new Date())), F.also.wallcalendar),
+      act('drawon', strings.ui.drawOn.title, () => showDrawOn(api, handPicture), F.also.drawon),
       act('greeting', strings.ui.greeting.title, () => showGreeting(api), F.also.greeting),
       act('farcards', strings.ui.farCards.title, openFarCards, F.also.farcards),
       act('records', strings.ui.records.title, () => void showRecords(api, syncNotes), F.also.records),

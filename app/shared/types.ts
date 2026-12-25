@@ -423,6 +423,8 @@ export interface LamplightApi {
   /** A picture (its PNG) or a text pasted on the slip, made into a file to hand over (plan-2.1.md K41). */
   /** `name`: what to call the file, for words that have a name of their own (plan-2.1.md K417). */
   pasteMaterial(data: Uint8Array | string, already: Material[], name?: string): Promise<HandOver>;
+  /** A picture, as a data URL, onto the clipboard (plan-2.1.md K360). */
+  copyPicture(png: string): Promise<boolean>;
   /** A picture (a data: address) saved where the user picks; false if they cancel. */
   exportPicture(png: string, name: string): Promise<boolean>;
   /** A picture from the album as a data URL, or null. */
@@ -605,6 +607,10 @@ export interface LamplightApi {
   hardToRead(id: string): Promise<HardToRead[] | null>;
   /** A work read into a sound file where the user says (plan-2.1.md K290); null when put away. */
   recordWork(id: string): Promise<'done' | 'noVoice' | 'trouble' | null>;
+  /** Many pictures into one folder (plan-2.1.md K298): the folder picked, each written, and the folder shown. */
+  picturesInto(): Promise<boolean>;
+  pictureInto(data: string, name: string): Promise<boolean>;
+  picturesDone(): Promise<void>;
   /** How much lighter a work could be with its pictures made smaller (plan-2.1.md K302), in bytes; and that done. */
   slimLook(id: string): Promise<{ n: number; was: number; now: number } | null>;
   slimWork(id: string): Promise<HandChange>;
@@ -621,10 +627,14 @@ export interface LamplightApi {
   /** The cells of a table that is a work, and some of them changed by hand (plan-2.1.md K323); 'formula' for one that may not go in. */
   workSheets(id: string): Promise<WorkSheet[]>;
   changeCells(id: string, changes: CellChange[]): Promise<HandChange | 'formula'>;
+  /** What is written on a photograph (plan-2.1.md K324), and what was hard to read; `noWords` when there is nothing. */
+  copyOut(picture: string): Promise<{ text: string; unsure: string[] } | SideEnd>;
   /** What is at an address, kept as a material (plan-2.1.md K326); 'empty' for a page that says nothing by itself. */
   pageMaterial(address: string, already: Material[]): Promise<HandOver | 'empty' | null>;
   /** A tune written in the shop, kept as a WAV file (plan-2.1.md K328). */
   saveSound(sound: Uint8Array, name: string): Promise<boolean>;
+  /** The screen the shop is on, as it looks without the shop's window (plan-2.1.md K340); null if it cannot be taken. */
+  shotOfScreen(): Promise<string | null>;
   /** A waiting round put at the front of the line (plan-2.1.md K195). */
   firstInLine(run: string): Promise<boolean>;
   /** How a scheduled round ended (B6): the page shows its card as for a round the user started. */
@@ -1019,6 +1029,7 @@ export const IPC = {
   dropPhoto: 'shop:drop-photo',
   exportPicture: 'shop:export-picture',
   pasteMaterial: 'commission:paste',
+  copyPicture: 'app:copy-picture',
   readPhoto: 'shop:read-photo',
   yearReview: 'shop:year-review',
   signGuestbook: 'shop:sign-guestbook',
@@ -1067,8 +1078,10 @@ export const IPC = {
   removeSchedule: 'schedule:remove',
   changeSchedule: 'schedule:change',
   firstInLine: 'commission:first',
+  shotOfScreen: 'screen:shot',
   saveSound: 'app:save-sound',
   pageMaterial: 'commission:page-material',
+  copyOut: 'desk:copy-out',
   workSheets: 'works:sheets',
   changeCells: 'works:change-cells',
   saveAsOffice: 'works:save-as-office',
@@ -1080,6 +1093,9 @@ export const IPC = {
   sayPictures: 'works:say-pictures',
   slimLook: 'works:slim-look',
   slimWork: 'works:slim',
+  picturesInto: 'pictures:into',
+  pictureInto: 'pictures:one',
+  picturesDone: 'pictures:done',
   recordWork: 'works:record',
   hardToRead: 'works:hard-to-read',
   linksIn: 'works:links-in',

@@ -1,8 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, extname } from 'node:path';
-import { BrowserWindow, nativeImage, session, type WebContents } from 'electron';
+import { BrowserWindow, session, type WebContents } from 'electron';
 import { printMayLoad } from './export';
+import { uprightFile } from './upright';
 
 /**
  * A work's web page, opened where it can do no harm (road-to-1.1.md A8): loaded from disk in a hidden window, so its
@@ -168,4 +169,4 @@ export async function pageThumb(folder: string, file: string, size: { width: num
 }
 
 /** A picture, shrunk for the card's thumbnail. PNG and JPEG only: what nativeImage reads. */
-export const imageThumb = (file: string) => thumbPng(nativeImage.createFromPath(file));
+export const imageThumb = (file: string, wide?: number) => thumbPng(uprightFile(file), wide);

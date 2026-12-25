@@ -7,7 +7,7 @@ import { copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, 
 import { arch, homedir, release, tmpdir } from 'node:os';
 import { basename, dirname, extname, isAbsolute, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { app, BrowserWindow, clipboard, crashReporter, dialog, ipcMain, Menu, net, powerMonitor, powerSaveBlocker, safeStorage, session, shell } from 'electron';
+import { app, BrowserWindow, clipboard, crashReporter, desktopCapturer, dialog, globalShortcut, ipcMain, Menu, nativeImage, net, powerMonitor, powerSaveBlocker, safeStorage, screen as screens, session, shell } from 'electron';
 import electronUpdater, { type BaseUpdater } from 'electron-updater';
 import { fill, locale, shorten, strings } from '../shared/i18n';
 import { FROM_AFAR, finishOf, movesOn, template, workShop } from '../shared/templates';
@@ -69,11 +69,14 @@ import { maskedCopy, privateBits } from './private';
 import { picturesIn } from './pictures-out';
 import { workFiles } from './work-files';
 import { webPage } from './page-in';
+import { copiedFrom, copyOutPrompt, COPY_OUT_SCHEMA } from './readers';
 import { badFormula, changeCells, sheetsOf } from './cells';
 import { canBeOffice, toSlides, toWord } from './to-office';
 import { addContents, headings } from './contents';
 import { bringHome, fromTheWeb } from './bring-home';
 import { barePictures, isPage, writeAlts } from './alts';
+import { standUp } from './upright';
+import { PicturesOut } from './pictures-bulk';
 import { recordAloud } from './record-aloud';
 import { hardToRead } from './legible';
 import { checkLinks, linksIn } from './links-out';
@@ -1103,6 +1106,15 @@ ipcMain.handle(IPC.recordWork, async (_e, id: unknown): Promise<'done' | 'noVoic
     return 'trouble';
   }
 });
+const picturesOut = new PicturesOut();
+ipcMain.handle(IPC.picturesInto, async (): Promise<boolean> => {
+  const r = await dialog.showOpenDialog(win!, { title: strings.ui.manyPictures.dialog, defaultPath: app.getPath('pictures'), properties: ['openDirectory', 'createDirectory'] });
+  if (r.canceled || !r.filePaths[0]) return false;
+  picturesOut.dir = r.filePaths[0];
+  return true;
+});
+ipcMain.handle(IPC.pictureInto, (_e, data: unknown, name: unknown): boolean => !!picturesOut.keep(String(data), folderName(String(name))));
+ipcMain.handle(IPC.picturesDone, () => { if (picturesOut.dir) void shell.openPath(picturesOut.dir); });
 ipcMain.handle(IPC.slimLook, (_e, id: unknown) => {
   const memo = memory.find(String(id));
   const main = mainFile(memo);
@@ -1166,12 +1178,42 @@ ipcMain.handle(IPC.changeCells, (_e, id: unknown, changes: unknown): HandChange 
   if (!memo || !main || !list.length) return 'gone';
   return badFormula(list) ? 'formula' : byHand(memo, list.length, () => changeCells(main, list), 'cells');
 });
+// What is written on a photograph (plan-2.1.md K324): one turn of talk, the picture and nothing else.
+ipcMain.handle(IPC.copyOut, async (_e, picture: unknown): Promise<{ text: string; unsure: string[] } | SideEnd> => {
+  if (typeof picture !== 'string' || picture.length > 6_000_000 || !/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(picture)) return { end: 'trouble' };
+  const keys = credentials();
+  if (!keys) return { end: 'noKey' };
+  const grant = reservations.reserve('copyOut', undefined, { roundUsd: CONSULT_CAP_USD, monthUsd: settings.get().monthCapUsd }, { month: spend.thisMonth(now()), project: 0 });
+  if ('refused' in grant) return { end: 'cap' };
+  const cwd = join(app.getPath('userData'), 'consult');
+  mkdirSync(cwd, { recursive: true });
+  const turn = await consultTurn(withPicture(picture, 'Please copy out what is written here.'), consultOptions({ cwd, maxBudgetUsd: grant.usd!, env: agentEnv(keys, process.env), finish: false, schema: COPY_OUT_SCHEMA, claude: locateClaude() ?? undefined, model: talkModel(), system: copyOutPrompt() }));
+  reservations.settle('copyOut');
+  spend.record(consultFolder(`c${Date.now()}`), turn.sessionId, turn.costUsd, now(), undefined, talkModel());
+  log?.info('a photograph copied out', { ok: turn.ok, budget: turn.budget, costUsd: turn.costUsd });
+  const copied = copiedFrom(turn.output);
+  return !copied ? { end: turn.budget ? 'cap' : 'trouble' } : copied.text ? copied : { end: 'noWords' };
+});
 ipcMain.handle(IPC.saveSound, async (_e, sound: unknown, name: unknown): Promise<boolean> => {
   const to = sound instanceof Uint8Array && await saveAs(`${folderName(String(name))}.wav`, 'WAV', 'wav');
   if (!to) return false;
   writeFileSync(to, sound);
   saved(to);
   return true;
+});
+// What is behind the shop (plan-2.1.md K340): only when asked for with a click, and the shop's window made clear for that moment.
+ipcMain.handle(IPC.shotOfScreen, async (): Promise<string | null> => {
+  if (!win) return null;
+  const at = screens.getDisplayMatching(win.getBounds());
+  win.setOpacity(0);
+  try {
+    await new Promise((r) => setTimeout(r, 350));
+    const all = await desktopCapturer.getSources({ types: ['screen'], thumbnailSize: { width: Math.round(at.size.width * at.scaleFactor), height: Math.round(at.size.height * at.scaleFactor) } });
+    const shot = (all.find((s) => s.display_id === String(at.id)) ?? all[0])?.thumbnail;
+    return shot && !shot.isEmpty() ? shot.toDataURL() : null;
+  } finally {
+    win?.setOpacity(1);
+  }
 });
 ipcMain.handle(IPC.consultsThisMonth, () => spend.consultsThisMonth(now()));
 
@@ -1758,7 +1800,7 @@ function startNew(form: CommissionForm, by: Ticket['by'] = 'user', schedule?: st
     mkdirSync(workDir, { recursive: true });
     if (f.demo) prepareDemoFolder(workDir, join(app.getAppPath(), 'demo', 'check.js'));
     prepareSource(workDir, f);
-    try { await copyMaterials(workDir, f.materials ?? [], pictureToPng); } catch (e) { return { run, ok: false, recordingPath: '', workDir, error: 'source', detail: String(e) }; }
+    try { await copyMaterials(workDir, f.materials ?? [], pictureToPng, standUp); } catch (e) { return { run, ok: false, recordingPath: '', workDir, error: 'source', detail: String(e) }; }
     const preexisting = [...snapshot(workDir)];
     // A repair works in a worktree on a branch of its own (H9), checked out after the folder's own files are counted: the
     // fixer changes the code there without a card each time, since the branch is what keeps it apart from the user's.
@@ -1826,6 +1868,7 @@ async function reviseRound(memo: CommissionMemo, ask: string, by: Ticket['by'] =
     keepLatest(latest);
     // Not into a folder the user lent: there the words say where, by the ring's number and place.
     const marked = picture && !lent ? putMarked(folder, picture) : undefined;
+    const added = more.length && !lent ? await addMaterials(folder, more, pictureToPng, standUp) : [];
     // Changes asked for at the desk are the owner's, whoever handed the work in (E5).
     // A tier changed on the first slip was for that round alone; a schedule's round runs on the tier the schedule keeps (F6).
     const form = { ...(latest.form ?? { want: latest.title }), by: undefined, model };
@@ -2145,8 +2188,18 @@ ipcMain.handle(IPC.scatterCrust, () => memory.scatterCrust(now()));
 ipcMain.handle(IPC.buyAtMarket, (_e, stall: string, holiday: string, day: string) => memory.buyAtMarket(String(stall), String(holiday), String(day)));
 ipcMain.handle(IPC.savePhoto, (_e, photo: Photo, png: string) => memory.savePhoto(photo, String(png)));
 ipcMain.handle(IPC.dropPhoto, (_e, id: unknown): boolean => memory.dropPhoto(String(id)));
+ipcMain.handle(IPC.copyPicture, (_e, png: unknown): boolean => {
+  const picture = typeof png === 'string' && png.startsWith('data:image/') ? nativeImage.createFromDataURL(png) : null;
+  if (!picture || picture.isEmpty()) return false;
+  clipboard.writeImage(picture);
+  return true;
+});
 // A picture the user took, as a print to keep outside the shop (plan-2.1.md K14).
 ipcMain.handle(IPC.exportPicture, async (_e, png: unknown, name: unknown): Promise<boolean> => {
+  // A PNG, or for a picture made smaller (plan-2.1.md K150) a JPEG or a WebP, or one that moves (K347).
+  const [, kind, data] = /^data:image\/(png|jpeg|webp|gif);base64,([A-Za-z0-9+/=]+)$/.exec(String(png)) ?? [];
+  const ext = kind === 'jpeg' ? 'jpg' : kind;
+  const to = data && await saveAs(`${folderName(String(name))}.${ext}`, ext.toUpperCase(), ext);
   if (!to) return false;
   writeFileSync(to, Buffer.from(data, 'base64'));
   saved(to);
@@ -2665,6 +2718,7 @@ ipcMain.handle(IPC.addNote, async (_e, text: string, run?: string, files?: strin
   if (!clean || !to?.note) return false;
   // Files with it (plan-2.1.md K230) are copied in beside the first ones; never into a folder the user lent.
   const more = (Array.isArray(files) ? files : []).filter((f) => picked.has(f));
+  const added = more.length && !to.job.form.inPlace ? await addMaterials(to.job.workDir, more, pictureToPng, standUp) : [];
   return to.note(clean, added);
 });
 ipcMain.handle(IPC.clearMemory, (): boolean => {

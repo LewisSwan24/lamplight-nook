@@ -79,6 +79,9 @@ function flowerDayIn(day: FlowerDay, year: number): Date | null {
   }
 }
 
+/** The festival whose own day it is (plan-2.1.md K345), not the days its lanterns hang. */
+export const festivalOn = (date: Date): Holiday | null => HOLIDAYS.find((h) => { const d = flowerDayIn(h, date.getFullYear()); return d !== null && daysBetween(d, date) === 0; }) ?? null;
+
 /** The nearest day for flowers from `date` on, today included. */
 export function nextFlowerDay(date: Date): FlowerDay {
   let best: { day: FlowerDay; in: number } | null = null;
