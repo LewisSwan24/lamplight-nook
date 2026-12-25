@@ -2,9 +2,12 @@ import { fill, locale, strings } from '../../shared/i18n';
 import { formatUsd } from '../../shared/money';
 import { projectColor } from '../../shared/project-colors';
 import type { LamplightApi, ProjectBrief, ProjectRow, Schedule, ScheduleEvery, TimelineRow } from '../../shared/types';
+import { daysTo, ITEM_CHARS, type DeskChange, type ListItem } from '../../shared/desk';
+import { localDay } from '../../shared/localday';
 import { ROUND_NOTE_CHARS } from '../../shared/roundmarks';
 import { BRIEF_LAST_ROUND_CHARS, BRIEF_PREF_CHARS, BRIEF_PREFS_MAX } from '../../shared/types';
 import { el, layer } from './dom';
+import { offerLines } from './lines';
 import { duration } from './notebook';
 import { showCompare } from './compare';
 import { closeButton, closePanel, replaceOpen } from './panels';
@@ -23,7 +26,16 @@ let meet: (p: ProjectRow) => void = () => {};
 export const onProjectMeet = (cb: (p: ProjectRow) => void) => { meet = cb; };
 
 /** One project on the board: what it is called, when it was last touched, its rounds and spending, and where it stands. */
-function boardRow(api: LamplightApi, p: ProjectRow): HTMLElement {
+/** How long a project has until its day (plan-2.1.md K97). */
+export function dueWords(day: string): string {
+  const left = daysTo(localDay(new Date()), day);
+  const D = strings.ui.projectDue;
+  return left > 1 ? fill(D.left, { n: String(left) }) : left === 1 ? D.tomorrow : left === 0 ? D.today : fill(D.over, { n: String(-left) });
+}
+function boardRow(api: LamplightApi, p: ProjectRow, due?: string, final?: number, list: readonly ListItem[] = []): HTMLElement {
+  // What comes next on its list, ticked off here as well (plan-2.1.md K440).
+  const next = list.find((i) => !i.done);
+  const todo = next && !p.archived ? el('label.toggle.project-next', {}, el('input', { type: 'checkbox', onchange: async () => { if (await api.changeDesk({ do: 'tickItem', project: p.id, id: next.id, done: true })) void showProjects(api); } }), next.text, el('span.hint', {}, ` ${fill(P.list.count, { done: String(list.filter((i) => i.done).length), n: String(list.length) })}`)) : null;
   const q = p.queue;
   // A new commission waiting in the queue has no project yet, so nothing to open; any queued round can be called off.
   const name = p.fresh ? el('span.project-name', {}, p.title) : el('button.link.project-open', { type: 'button', onclick: () => void showTimeline(api, p.id) }, p.title);
@@ -35,7 +47,7 @@ function boardRow(api: LamplightApi, p: ProjectRow): HTMLElement {
   return el('li.project-row', {},
     swatch(p.color),
     el('div.project-text', {},
-      name,
+      name, due ? el(`span.project-due${daysTo(localDay(new Date()), due) <= 1 ? '.soon' : ''}`, { title: due }, dueWords(due)) : null,
       final ? el('span.round-final', {}, fill(P.versions.finalOf, { n: String(final) })) : null,
       el('div.hint', {}, p.fresh ? fill(P.touched, { date: p.touched }) : [fill(P.touched, { date: p.touched }), roundCount(p.rounds), fill(P.spent, { usd: formatUsd(p.usd) })].join(' · ')),
       todo,
@@ -304,6 +316,13 @@ export async function showTimeline(api: LamplightApi, id: string, said = '') {
   const t = await api.projectTimeline(id);
   if (!t) return;
   const note = el('div.hint.timeline-note', { role: 'status' }, said);
+  // The day it is due (plan-2.1.md K97), shown on the board and on the day's card.
+  const dueSaid = el('span.hint');
+  const due = el('input', { type: 'date', 'aria-label': strings.ui.projectDue.label, onchange: async () => {
+    const next = await api.changeDesk({ do: 'projectDue', project: id, day: due.value || null });
+    if (next) dueSaid.textContent = next.dues[id] ? dueWords(next.dues[id]) : '';
+  } }) as HTMLInputElement;
+  void api.desk().then(({ dues }) => { if (dues[id]) { due.value = dues[id]; dueSaid.textContent = dueWords(dues[id]); } });
   const again = (text: string) => {
     void showTimeline(api, id, text);
     void api.projectBoard().then(renderPins);
@@ -385,6 +404,7 @@ export async function showTimeline(api: LamplightApi, id: string, said = '') {
     t.from ? el('div.hint.timeline-from', {}, fill(P.from, { title: t.from.title, n: String(t.from.round) })) : null,
     p.lent ? el('div.hint.timeline-lent', {}, P.lent) : null,
     gone.length ? el('div.hint.timeline-gone', {}, fill(P.goneRounds, { list: gone.join(strings.app.listSeparator) })) : null,
+    el('label.timeline-due', {}, strings.ui.projectDue.label, ' ', due, ' ', dueSaid),
     note,
     el('div.timeline-scroll', { tabindex: 0 },
       listBlock(api, id, p.title, t.rounds.at(-1)?.commission),

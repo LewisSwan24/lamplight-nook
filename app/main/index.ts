@@ -1,5 +1,8 @@
 import { rightClicks } from './rightclick';
 import { changedLines } from '../shared/fixedlines';
+import { plansRinging } from '../shared/dayplan';
+import { calendarFile } from '../shared/ics-out';
+import { notesRinging } from '../shared/desk';
 import type { Photo } from '../shared/album';
 import { isStaffTeller } from '../shared/staffstories';
 import { oldInstallerData } from './store-home';
@@ -38,7 +41,7 @@ import { isInside } from './paths';
 import { diagnosticsEntries } from './diagnostics';
 import { Log } from './log';
 import { SettingsStore, defaultWorkRoot, loginItem } from './settings';
-import { ScheduleStore, due, nextTime, wakeIn } from './schedule';
+import { ScheduleStore, due, nextTime, timesBefore, timesTo, wakeIn } from './schedule';
 import { pruneRecordings } from './recorder';
 import { SpendLedger } from './spend';
 import { modelCosts } from './prices';
@@ -75,6 +78,8 @@ import type { LooseFolder, SameFound } from '../shared/folders';
 import { webPage } from './page-in';
 import { copiedFrom, copyOutPrompt, COPY_OUT_SCHEMA } from './readers';
 import { badFormula, changeCells, sheetsOf } from './cells';
+import type { CellChange, Rang, WorkSheet } from '../shared/types';
+import { askedBy, sendTo, sendToNamed, taskbarTasks } from './from-windows';
 import { canBeOffice, toSlides, toWord } from './to-office';
 import { addContents, headings } from './contents';
 import { bringHome, fromTheWeb } from './bring-home';
@@ -184,6 +189,40 @@ const mini = new MiniWindow(join(here, '../preload/index.cjs'), (w) => {
   if (process.env.ELECTRON_RENDERER_URL) w.loadURL(`${process.env.ELECTRON_RENDERER_URL}/mini.html`);
   else w.loadFile(join(here, '../renderer/mini.html'));
 });
+/**
+ * The notes with a time (plan-2.1.md K52): told by the system when the shop is out of sight, by the shop itself when it is
+ * not. After the computer has slept, what came due meanwhile is told at the first look.
+ */
+const RING_LOOK_MS = 15_000;
+let held: Rang[] = [];
+/** By the system when the shop is out of sight, and in the shop either way, where it waits to be seen to. */
+function tellRing(title: string, due: Rang[], late: boolean) {
+  const told = settings.get().notify && tray.notice(title, due.map((d) => d.text).join(strings.app.listSeparator).slice(0, 200), () => {});
+  send(IPC.noteRing, { due, late, told });
+}
+let rungTo = Date.now();
+function ringNotes() {
+  const from = rungTo;
+  rungTo = Date.now();
+  // A new day finds what comes every week in its plan (plan-2.1.md K363).
+  const planned = memory.changeDesk({ do: 'weekToday' }, new Date());
+  if (planned) win?.webContents.send(IPC.deskPush, planned);
+  const desk = memory.desk();
+  const today = localDay(new Date());
+  // The habits with a time of their own (plan-2.1.md K131) are told in the same breath, and what the day's plan has begin now (K143).
+  const notes = notesRinging(desk.notes, from, rungTo).map((n): Rang => ({ of: 'note', id: n.id, text: n.text.replace(/\s+/g, ' ') }));
+  const habits = habitsRinging(desk.habits, from, rungTo, today).map((h): Rang => ({ of: 'habit', id: h.id, text: h.name }));
+  const plans = plansRinging(desk.plan, from, rungTo, today).map((b): Rang => ({ of: 'plan', id: b.at, text: b.text }));
+  const due = [...notes, ...habits, ...plans];
+  if (late.length) tellRing(strings.ui.notes.heldTitle, late, true);
+  if (due.length) tellRing(notes.length ? strings.ui.notes.ringTitle : habits.length ? strings.ui.habits.ringTitle : strings.ui.dayPlan.ringTitle, due, false);
+}
+/** A note from anywhere (plan-2.1.md K48): the same keys whatever program is in front, only if switched on. */
+const NOTE_KEYS = 'CommandOrControl+Alt+N';
+function watchNoteKeys() {
+  globalShortcut.unregister(NOTE_KEYS);
+  if (settings.get().quickNote && !globalShortcut.register(NOTE_KEYS, () => mini.write())) log?.warn('the keys for a note are taken by another program');
+}
 /** Someone else's shop, from a postcard (docs/plan-1.5.md E3), in a window of its own over this one. */
 const visit = new VisitWindow(join(here, '../preload/visit.cjs'), (w) => {
   if (process.env.ELECTRON_RENDERER_URL) w.loadURL(`${process.env.ELECTRON_RENDERER_URL}/visit.html`);
@@ -1079,6 +1118,15 @@ ipcMain.handle(IPC.splitWant, async (_e, want: unknown, details: unknown): Promi
   const steps = stepsFrom(r.output);
   return steps.length ? { steps } : { end: 'trouble' };
 });
+ipcMain.handle(IPC.comingUp, (_e, before: unknown): ComingUp[] => {
+  const asked = Date.parse(`${String(before)}T00:00:00`);
+  if (!Number.isFinite(asked)) return [];
+  const end = new Date(Math.min(asked, now().getTime() + 366 * 86_400_000));
+  return schedules.list().flatMap((s) => {
+    const title = memory.get().projects.find((p) => p.id === s.project)?.title ?? commissionTitle(s.form);
+    return timesTo(s, end).map((t) => ({ day: localDay(t), time: `${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}`, title }));
+  }).sort((a, b) => `${a.day} ${a.time}`.localeCompare(`${b.day} ${b.time}`));
+});
 ipcMain.handle(IPC.linksIn, (_e, id: unknown): number => {
   const main = mainFile(memory.find(String(id)));
   try { return main ? linksIn(main).length : 0; } catch (err) { log?.warn('no links out of a work', String(err)); return 0; }
@@ -1271,6 +1319,7 @@ ipcMain.handle(IPC.saveSettings, (_e, patch: Partial<Settings>): Settings => {
   // Switched back on: look now rather than in up to six hours.
   if (saved.updates && !before.updates) void updates?.check();
   if (saved.lan !== before.lan) void applyLan(saved);
+  if (saved.quickNote !== before.quickNote) watchNoteKeys();
   if (saved.openAtLogin !== before.openAtLogin) {
     app.setLoginItemSettings(loginItem(saved.openAtLogin));
     log?.info('open at login', { on: saved.openAtLogin });
@@ -2231,6 +2280,8 @@ ipcMain.handle(IPC.scatterCrust, () => memory.scatterCrust(now()));
 ipcMain.handle(IPC.buyAtMarket, (_e, stall: string, holiday: string, day: string) => memory.buyAtMarket(String(stall), String(holiday), String(day)));
 ipcMain.handle(IPC.savePhoto, (_e, photo: Photo, png: string) => memory.savePhoto(photo, String(png)));
 ipcMain.handle(IPC.dropPhoto, (_e, id: unknown): boolean => memory.dropPhoto(String(id)));
+// Words the user asked for, on the clipboard or in a Markdown file (plan-2.1.md K20).
+ipcMain.handle(IPC.copyText, (_e, text: unknown) => clipboard.writeText(String(text)));
 ipcMain.handle(IPC.copyPicture, (_e, png: unknown): boolean => {
   const picture = typeof png === 'string' && png.startsWith('data:image/') ? nativeImage.createFromDataURL(png) : null;
   if (!picture || picture.isEmpty()) return false;
@@ -2245,6 +2296,20 @@ ipcMain.handle(IPC.exportPicture, async (_e, png: unknown, name: unknown): Promi
   const to = data && await saveAs(`${folderName(String(name))}.${ext}`, ext.toUpperCase(), ext);
   if (!to) return false;
   writeFileSync(to, Buffer.from(data, 'base64'));
+  saved(to);
+  return true;
+});
+// A page the shop itself has written, as a PDF where the user picks (plan-2.1.md K90): by way of a folder of its own, gone at once.
+ipcMain.handle(IPC.printPage, async (_e, html: unknown, name: unknown): Promise<boolean> => {
+  const to = typeof html === 'string' && await saveAs(`${folderName(String(name))}.pdf`, 'PDF', 'pdf');
+  if (!to) return false;
+  const dir = mkdtempSync(join(app.getPath('temp'), 'lamplight-page-'));
+  try {
+    writeFileSync(join(dir, 'page.html'), html as string);
+    writeFileSync(to, await pageToPdf(dir, join(dir, 'page.html')));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
   saved(to);
   return true;
 });
@@ -2850,7 +2915,10 @@ app.whenReady().then(() => {
   createWindow();
   startUpdates();
   tray.create();
+  setInterval(ringNotes, RING_LOOK_MS);
   setInterval(lookInInbox, 30_000);
+  tray.onNote = () => mini.write();
+  watchNoteKeys();
   tray.onPause = (on) => {
     settings.update({ schedulesPaused: on });
     log?.info('schedules paused', { on });
@@ -2861,6 +2929,7 @@ app.whenReady().then(() => {
   win?.on('focus', () => tray.calm());
   // Scheduled commissions once the page can show their rounds, and again on waking from sleep (B6).
   win?.webContents.once('did-finish-load', lookAtSchedules);
+  if (!storeBuild()) sendToNamed(settings.get().sendTo);
   // Sleep (B7): when it went down, and on waking the time it came back; rounds that failed for the network around it carry on.
   powerMonitor.on('suspend', () => {
     sleep.suspend(Date.now());
@@ -2888,6 +2957,7 @@ app.whenReady().then(() => {
 });
 // The corner window: what to show now, and a click on it brings the shop back.
 ipcMain.handle(IPC.miniState, () => mini.state);
+ipcMain.handle(IPC.miniWrote, () => mini.wrote());
 ipcMain.handle(IPC.showShop, () => tray.show());
 // Files let go over the corner window (plan-2.1.md K71): only their paths go on; the slip hands them over as it does any.
 ipcMain.handle(IPC.dropOnMini, (_e, paths: unknown) => {
@@ -2902,6 +2972,7 @@ app.on('before-quit', () => {
 // After the windows have gone: the question on closing can still be answered with "keep going", which cancels the quit.
 app.on('will-quit', () => {
   putAwayLook();
+  globalShortcut.unregisterAll();
   mini.destroy();
   broker.cancelAll();
   // Stopped on the way out, written down as such now: the shop may be gone before the rounds end (B7). What they spent

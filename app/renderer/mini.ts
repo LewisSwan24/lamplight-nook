@@ -1,3 +1,4 @@
+import { counted } from '../shared/counts';
 import cafeUrl from '../../assets/sprites/cafe.png';
 import studyUrl from '../../assets/sprites/study.png';
 import adengUrl from '../../assets/sprites/adeng.png';
@@ -5,6 +6,8 @@ import catUrl from '../../assets/sprites/cat.png';
 import emotesUrl from '../../assets/ui/emotes.png';
 import { strings } from '../shared/i18n';
 import { homeScene } from '../shared/scenes';
+import { dayLog } from '../shared/daylog';
+import { nowOn } from '../shared/dayplan';
 import { MINI_IDLE, type MiniState, miniLine } from '../shared/mini';
 import { standPoint } from './game/layout';
 import { CAT_FRAME, STAFF_ANIMS, STAFF_FRAME, staffFrames } from './game/sprites';
@@ -76,6 +79,58 @@ async function start() {
   tick();
 }
 
+  // With no note due, the next of today's three (plan-2.1.md K76), and after them the nearest day counted down to (K60).
+  const three = threeOn(desk.three, today).items;
+  if (at >= 0) deskBar.append(node('span', 'note', fill(M.three, { n: String(at + 1), text: three[at].text })), node('button', 'tick', '\u2713', () => void change({ do: 'tickThree', at, done: true })));
+  // What the day's plan has now or next, and the first thing of the day's sheet not noted yet (plan-2.1.md K419): one line, one tick.
+  const free = !note && at < 0;
+  const time = new Date().toTimeString().slice(0, 5);
+  const on = free && has('plan') ? nowOn(desk.plan[today] ?? [], time) : {};
+  const block = on.now ?? on.next;
+  if (block) deskBar.append(node('span', 'note', `${block.at} ${block.text}`));
+  const log = free && !block && has('log') ? dayLog(desk, today) : null;
+  const habit = log?.habits.find((h) => !h.done.includes(today) && (!h.at || h.at <= time));
+  const chore = habit ? undefined : log?.chores.find((c) => !c.done.includes(today));
+  const thirsty = !!log?.water && !habit && !chore && (desk.water.days[today] ?? 0) < desk.water.goal;
+  if (habit) deskBar.append(node('span', 'note', habit.name), node('button', 'tick', '\u2713', () => void change({ do: 'tickHabit', id: habit.id, day: today, done: true })));
+  else if (chore) deskBar.append(node('span', 'note', chore.name), node('button', 'tick', '\u2713', () => void change({ do: 'didChore', id: chore.id, done: true })));
+  else if (thirsty) deskBar.append(node('span', 'note', `${strings.ui.water.title} ${desk.water.days[today] ?? 0}/${desk.water.goal}`), node('button', 'tick', '+', () => void change({ do: 'water', n: (desk!.water.days[today] ?? 0) + 1 })));
+  const near = !free || block || habit || chore || thirsty || !has('counts') ? undefined : counted(desk.counts, today).find((c) => c.left >= 0);
+  const C = strings.ui.counts;
+  if (near) deskBar.append(node('span', 'note', fill(C.line, { name: near.name, left: near.left === 0 ? C.today : near.left === 1 ? C.tomorrow : fill(C.left, { n: String(near.left) }) })));
+  deskBar.append(Object.assign(node('button', 'plus', '+', startWriting), { title: M.write, ariaLabel: M.write }));
+/** A note written down here (plan-2.1.md K48): Enter keeps it, Esc or clicking elsewhere leaves it; a word like "tomorrow" gives it a day. */
+const writeForm = document.querySelector<HTMLFormElement>('#write')!;
+const writeBox = writeForm.querySelector('input')!;
+writeBox.placeholder = M.writeHint;
+writeBox.setAttribute('aria-label', M.writeHint);
+const endWriting = () => {
+  if (writeForm.hidden) return;
+  writeForm.hidden = true;
+  deskBar.hidden = false;
+  void window.lamplight.miniWrote();
+};
+const startWriting = () => {
+  writeForm.hidden = false;
+  deskBar.hidden = true;
+  writeBox.focus();
+};
+writeForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const text = writeBox.value.trim();
+  if (text) {
+    // "tomorrow 3pm" is told tomorrow at three; a time alone is today's.
+    if (!next) return void (writeBox.placeholder = strings.ui.notes.full, writeBox.value = '');
+    desk = next;
+    paintDesk();
+  }
+  writeBox.value = '';
+  endWriting();
+});
+writeBox.addEventListener('keydown', (e) => { if (e.key === 'Escape') { writeBox.value = ''; endWriting(); } });
+// What was half written stays for the next time.
+window.addEventListener('blur', endWriting);
+window.lamplight.onMiniWrite(startWriting);
 // Files let go over it (plan-2.1.md K71): the shop comes up with a slip and the files already handed over.
 document.addEventListener('dragover', (e) => { if (e.dataTransfer?.types.includes('Files')) { e.preventDefault(); document.body.classList.add('dropping'); } });
 document.addEventListener('dragleave', (e) => { if (!e.relatedTarget) document.body.classList.remove('dropping'); });

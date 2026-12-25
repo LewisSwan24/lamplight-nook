@@ -23,6 +23,8 @@ export class ShopTray {
   private paused = false;
   /** The menu's "pause scheduled commissions" was switched. */
   onPause: (on: boolean) => void = () => {};
+  /** "Write a note" was picked (plan-2.1.md K48). */
+  onNote: () => void = () => {};
 
   constructor(private iconDir: string, private window: () => BrowserWindow | null, private quit: () => void) {}
 
@@ -58,6 +60,7 @@ export class ShopTray {
       : [{ label: T.idle, enabled: false }];
     this.tray?.setContextMenu(Menu.buildFromTemplate([
       { label: T.show, click: () => this.show() },
+      { label: T.note, click: () => this.onNote() },
       { type: 'separator' },
       ...rows,
       { type: 'separator' },

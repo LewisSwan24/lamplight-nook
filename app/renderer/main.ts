@@ -88,6 +88,7 @@ import { onFollow } from './ui/readings';
 import { showFerry } from './ui/ferry';
 import { onMerge } from './ui/mergeworks';
 import { showRegular } from './ui/regular';
+import { showDayLog, toNote } from './ui/daylog';
 import { showInbox } from './ui/inbox';
 import { showKnows } from './ui/knows';
 import { showSignSheet } from './ui/signsheet';
@@ -101,6 +102,8 @@ import { onTonight } from '../shared/films';
 import { showChartOf } from './ui/chartof';
 import { showLinesDrawn } from './ui/linesdrawn';
 import { intoTool, watchPaste } from './ui/intotool';
+import { showBackward } from './ui/backward';
+import { showWeekly } from './ui/weekly';
 import { wordsIn } from '../shared/decoded';
 import { showRuled } from './ui/ruled';
 import { showSeal } from './ui/seal';
@@ -136,8 +139,12 @@ import { cardHere } from '../shared/farcards';
 import { showRenameFiles } from './ui/renamefiles';
 import { showPacks } from './ui/packs';
 import { showFlatten } from './ui/flatten';
+import { openSpan } from './ui/sums3';
 import { onNeighbourOrder } from './ui/folk';
 import { NEIGHBOUR_ORDERS } from '../shared/neighbour-orders';
+import { againFrom, notesDue, slipsInOrder, type Desk, type SlipStart } from '../shared/desk';
+import { noteCounts, showNotes } from './ui/notes';
+import { dueWords, onProjectItem, onProjectMeet, renderPins, showProjects, showTimeline } from './ui/projects';
 import { projectColor } from '../shared/project-colors';
 import { birthdayToday } from '../shared/days';
 import { localDay } from '../shared/localday';
@@ -148,7 +155,7 @@ import { showUpdateLetter } from './ui/letter';
 import { askMoveIn } from './ui/move-in';
 import { type BubbleBox, placeBubbles } from './ui/bubble-layout';
 import { emoteEl } from './ui/emotes';
-import { mountToolbar, noteEvent, setCalling, setOutsideButton, setWorking, syncToolbar, view } from './ui/toolbar';
+import { setNotes, mountToolbar, noteEvent, setCalling, setOutsideButton, setWorking, syncToolbar, view } from './ui/toolbar';
 import { el, layer } from './ui/dom';
 import { MOVERS, OPEN, RIVER, doorOf, entering, followsOrder, roomFor, streetAt, type ShopId } from './game/town';
 import { anglerOut, dayLine, DOCK_AT, riversideLine, SKY_LINE, type RiversideId, type RiversideStrings } from './game/riverside';
@@ -181,6 +188,7 @@ import { PATH_LAMPS } from './game/PathLamps';
 import { showConcert } from './ui/concert';
 import { showPortfolio } from './ui/portfolio';
 import { showPhoto } from './ui/camera';
+import { showWeek } from './ui/week';
 import { showCards } from './ui/cards';
 import { showCat } from './ui/cat';
 import { readCat } from '../shared/cat';
@@ -199,6 +207,7 @@ import { showCompare } from './ui/compare';
 import { replaceOpen } from './ui/panels';
 import { showLightUp } from './ui/lightup';
 import { refreshQueue, showQueue } from './ui/queue';
+import { showMonthPrint } from './ui/monthprint';
 import { showPractice } from './ui/practice';
 import { showScores } from './ui/scores';
 import { showTwoTexts } from './ui/twotexts';
@@ -214,9 +223,21 @@ import { showPalette } from './ui/palette';
 import { showPicture } from './ui/picture';
 import { showClouds } from './ui/clouds';
 import { showRiddles } from './ui/riddles';
+import { clipOf } from '../shared/clips';
 import { showQr } from './ui/qr';
+import { blockWords, showDayPlan } from './ui/dayplan';
+import { onDay } from '../shared/onday';
+import { showWeekAhead } from './ui/weekahead';
+import { BLOCK_CHARS, later, nowOn } from '../shared/dayplan';
 import { showGreeting } from './ui/greeting';
+import { showIcsIn } from './ui/icsin';
+import { showMonthSum } from './ui/monthsum';
+import { monthsFrom } from '../shared/month';
+import { emptyMonth, monthSum } from '../shared/monthsum';
 import { showNono } from './ui/nono';
+import { showLater } from './ui/later';
+import { arrived as lettersHere } from '../shared/later';
+import { showZones, zoneWords } from './ui/zones';
 import { showSeeds } from './ui/seeds';
 import { showBirthday } from './ui/birthday';
 import { neighbourBirthday, readBirthdays } from '../shared/birthdays';
@@ -224,21 +245,28 @@ import { showDrawings } from './ui/drawings';
 import { showConvert } from './ui/convert';
 import { showSudoku } from './ui/sudoku';
 import { showPeek } from './ui/peek';
+import { backThen, wroteThen } from '../shared/backthen';
+import { daysTo } from '../shared/desk';
 import { showTank } from './ui/tank';
+import { printDay } from './ui/dayprint';
 import { showPairs } from './ui/pairs';
 import { readPairs } from '../shared/pairs';
 import { showSets } from './ui/sets';
 import type { SavedSlip } from '../shared/desk';
+import { ringBox } from './ui/ringing';
 import { showStones } from './ui/stones';
 import { readSkipping } from '../shared/stones';
 import { showSorting } from './ui/sorting';
 import { showWires } from './ui/wires';
 import { readHandiwork } from '../shared/handiwork';
+import { leftWords, showCounts } from './ui/counts';
+import { counted } from '../shared/counts';
 import { inBloom, readPots, thirsty } from '../shared/pots';
 import { showFavour } from './ui/favours';
 import { showFolk } from './ui/folk';
 import { showRecords } from './ui/records';
 import { favourDone, favourToday, readFavours } from '../shared/favours';
+import { showMonth } from './ui/month';
 import { showStamps } from './ui/stamps';
 import { showFloat, showLanterns } from './ui/lanterns';
 import { floatedOn, lanternBack, readLanterns, type Lantern } from '../shared/lanterns';
@@ -260,6 +288,7 @@ import { showBird } from './ui/birds';
 import { sing } from './audio/birdsong';
 import { eventsOn, placeOf, weekAfter, type Waiting } from './game/today';
 import { showToday } from './ui/today';
+import { threeBox } from './ui/three';
 import zhMemories from '../../lines/memories.yaml?raw';
 import enMemories from '../../lines/en/memories.yaml?raw';
 import { memoryLines, type Recalled } from '../shared/memories';
@@ -1776,6 +1805,17 @@ async function openLetters() {
 }
 /** Files let go over the corner window (plan-2.1.md K71). */
 window.lamplight.onDroppedOnMini((paths) => { if (commissionFormOpen()) greet(strings.ui.mini.dropBusy); else void newCommission(paths, true); });
+/** A note's time (plan-2.1.md K52): the bell, and Wick reads it out; from the notice, the notes open. */
+const rings = ringBox(window.lamplight, (desk) => syncNotes(desk));
+window.lamplight.onNoteRing(({ due, late, told }) => {
+  rings.add(due);
+  if (told) return;
+  sfx('bell');
+  const [many, words] = [due.length > 1, due[0].text];
+  const room = locale() === 'zh-CN' ? (many ? 7 : 14) : many ? 18 : 26;
+  const text = [...words].length > room ? `${[...words].slice(0, room - 1).join('')}\u2026` : words;
+  greet(fill(late ? (many ? N.heldMany : N.held) : many ? N.ringMany : N.ring, { text, n: String(due.length - 1) }));
+});
 /** Small favours for the neighbours (plan-2.1.md K46). Once one is taken on, the shop looks now and then whether it is done and says so. */
 let favourSaid = false;
 const openFavour = () => showFavour(window.lamplight, localDay(towerClock.now()), () => { favourSaid = false; });
@@ -2125,7 +2165,7 @@ async function putDown(at: string, slips: CommissionForm[]) {
   greet(kept.every(Boolean) ? fill(strings.ui.startAt.put, { when: new Date(at).toLocaleString(locale(), { weekday: 'short', hour: 'numeric', minute: '2-digit' }) }) : strings.ui.startAt.past);
 }
 /** `another`: asked for from the running card, so a second commission is taken while the first is under way (B5). */
-async function newCommission(dropped: string[] = [], another = false) {
+async function newCommission(dropped: string[] = [], another = false, start?: SlipStart, placed: () => void = () => {}) {
   if (answerFirst()) return;
   if (running && !another) {
     if (dropped.length) return greet(strings.ui.materials.busy);
@@ -2133,7 +2173,7 @@ async function newCommission(dropped: string[] = [], another = false) {
   }
   // Check what the shop needs before the form is filled in, not after.
   const env = await window.lamplight.envStatus();
-  if (notReady(env)) return showNotReady(window.lamplight, env, startTrial, () => void newCommission(dropped), () => { oldClaudeOk = true; void newCommission(dropped); });
+  if (notReady(env)) return showNotReady(window.lamplight, env, startTrial, () => void newCommission(dropped, another, start, placed), () => { oldClaudeOk = true; void newCommission(dropped, another, start, placed); });
   const handed = dropped.length ? await window.lamplight.handOver(dropped, []) : undefined;
   const settings = await window.lamplight.getSettings();
   // The bouquet list starts from the next day for flowers, the book club guide from the book at home (plan-2.0.md J14).
@@ -2141,6 +2181,7 @@ async function newCommission(dropped: string[] = [], another = false) {
   setSlipFills(slipFills(strings, { day: nextFlowerDay(new Date(`${bookShop.day}T12:00`)), book: onLoan(bookShop.loans)?.book }));
   const form = await showCommissionForm(window.lamplight, settings.budgetUsd, handed, await window.lamplight.monthBudget(), settings.modelTier, settings.handInFirst, start);
   if (!form) return;
+  placed();
   append(`commission: ${form.want}${form.demo ? ' (demo)' : ''}`);
   placedAt = Date.now();
   await prepare(form);
@@ -2234,6 +2275,9 @@ onChangeAll((works) => void (async () => {
 onPicks((id, title, words, then, picture) => void revise(id, title, words, then, picture));
 onProjectItem((id, title, words, then) => void revise(id, title, words, then));
 
+  rings.rang(names);
+  void window.lamplight.desk().then((desk) => rings.settle(desk));
+/** The notes by the board (plan-2.1.md K4); one handed in is ticked off as its slip goes in. */
 /** What stands outside the shop at home (plan-2.1.md K159). */
 let front: Front = readFront(null);
 /** What of yours lies on the shelf under the lamp (plan-2.1.md K358), and since which day. */
@@ -2241,11 +2285,14 @@ let onShelf: Desk['swapShelf'] | null = null;
 street.shelfLook = () => ({ mine: !!onShelf?.on, ready: !!onShelf && swapReady(onShelf, localDay(new Date())) });
 /** 1 once the whole street has had breakfast (plan-2.1.md K365), for what people talk about since. */
 let feasted = 0;
+  rings.settle(desk);
   feasted = desk.nearTales.feast ? 1 : 0;
   onShelf = desk.swapShelf;
   front = desk.front;
   shelfSounds = desk.sounds;
   bandOwn = desk.myTunes.list.find((t) => t.id === desk.myTunes.band) ?? null;
+/** The shop's own hand on the desk: whatever a card changes, the board, the clock and the shelf in the shop know of it at once (plan-2.1.md K419). */
+const shopApi: LamplightApi = { ...window.lamplight, changeDesk: async (change) => { const desk = await window.lamplight.changeDesk(change); if (desk) syncNotes(desk); return desk; } };
 /** The sound shelf (plan-2.1.md K22): what is on it, looked at with the focus clock. */
 let shelfSounds: Sounds | undefined;
 const softer = (s: Sounds) => { const by = fading(s, Date.now()); return by === 1 ? s.levels : Object.fromEntries(Object.entries(s.levels).map(([k, v]) => [k, Math.round(v * by)])); };
@@ -2257,6 +2304,10 @@ const openSounds = () => void showSounds(window.lamplight, syncNotes);
     shelfSounds = { ...shelfSounds, on: false };
     void window.lamplight.changeDesk({ do: 'setSounds', on: false, focus, levels }).then((d) => { if (d) syncNotes(d); });
   }
+const openNotes = () => void showNotes(window.lamplight, localDay(new Date()), (note) => {
+  void newCommission([], true, { want: note.text }, () => void window.lamplight.changeDesk({ do: 'editNote', id: note.id, done: true }).then((desk) => { if (desk) syncNotes(desk); }));
+}, syncNotes);
+
 /** The next commission with finished works as its material (plan-2.1.md K19): their files are copied in, as anything handed over is. */
 async function goOnFrom(works: Work[], into?: TemplateId, writeIn?: WriteIn) {
   const files = await window.lamplight.workFiles(works.map((w) => w.id));
@@ -2391,10 +2442,15 @@ async function greetBack(name: string) {
     ...(term ? [pickLine(lines.solar_term ?? [], [`term_${term}`], {})] : []),
     ...birthdayOn(now).map((who) => pickLine(lines.birthday ?? [], [`birthday_${who}`], {})),
   ].flatMap((t) => (t && t.every((x) => scene.anchorOf(x.speaker) !== null) ? t : []));
-  if (turns.length || days.length) void stage.talk([...turns, ...days]);
+  // A note whose day has come (plan-2.1.md K4): Wick reads out the one that has waited longest.
+  const desk = await window.lamplight.desk();
+  syncNotes(desk);
+  const due = notesDue(desk.notes, localDay(now));
+  const reminder = due.length ? [{ speaker: 'adeng' as const, text: fill(due.length > 1 ? strings.ui.notes.sayMany : strings.ui.notes.sayDue, { text: shorten(due[0].text), n: String(due.length) }) }] : [];
+  if (turns.length || days.length || reminder.length) void stage.talk([...turns, ...days, ...reminder]);
 }
 async function openShop() {
-  const api = window.lamplight;
+  const api = shopApi;
   // The Store build's first open beside the installer build's shop: brought over or not, before anything is read.
   const move = await api.moveInOffer();
   let moved: boolean | null = null;
@@ -3049,25 +3105,72 @@ async function openShop() {
       return state ? strings.ui.hours.map[state] : null;
     });
   };
+    for (const n of desk.notes) if (!n.done && n.due && n.due <= localDay(now)) waits.push({ kind: 'note', text: n.text, again: !!n.every, go: openNotes, done: async (on) => { const next = await api.changeDesk({ do: 'editNote', id: n.id, done: on }); if (next) syncNotes(next); } });
     // Something made on this day some time ago (plan-2.1.md K100).
     const { works, met } = town;
     // A neighbour's birthday (plan-2.1.md K125), until something is given.
     const whose = neighbourBirthday(localDay(now));
+    if (whose && met?.some((m) => m.id === whose) && !readBirthdays(town.town?.birthdays).some((b) => b.day === localDay(now))) waits.push({ kind: 'count', of: 'town', text: fill(strings.ui.birthday.title, { name: strings.guests[whose] }), go: () => void showBirthday(api, localDay(new Date())) });
     const then = backThen(works, localDay(now));
     if (then) {
       const B = strings.ui.backThen;
       const { ago, work } = then;
       const when = 'years' in ago ? (ago.years === 1 ? B.year : fill(B.years, { n: String(ago.years) })) : 'days' in ago ? B.hundred : ago.months === 6 ? B.half : B.month;
+      waits.push({ kind: 'count', of: 'look', text: fill(B.line, { when, title: work.title }), go: () => void showPeek(api, [work], 0, () => void openToday()) });
+    }
+    // Projects due within a week, or past their day (plan-2.1.md K97), but not the ones put away.
+    const dueSoon = Object.entries(desk.dues).filter(([, day]) => daysTo(localDay(now), day) <= 7);
+    if (dueSoon.length) {
+      const board = await api.projectBoard();
+      for (const [id, day] of dueSoon.sort((a, b) => a[1].localeCompare(b[1]))) {
+        const p = board.find((b) => b.id === id && !b.archived);
+        if (p) waits.push({ kind: 'count', text: `${p.title} ${dueWords(day)}`, go: () => void showTimeline(api, id) });
+      }
+    }
+    // What the day's plan has now, or next (plan-2.1.md K143).
+    const on = nowOn(desk.plan[localDay(now)] ?? [], `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`);
+    if (on.now ?? on.next) waits.push({ kind: 'count', text: blockWords((on.now ?? on.next)!), go: () => void showDayPlan(api, localDay(new Date())) });
+    // The month just over, on the first two days of the next (plan-2.1.md K134).
+    if (now.getDate() <= 2) {
+      const past = monthsFrom(localDay(now).slice(0, 7), -1);
+      if (!emptyMonth(monthSum(past, localDay(now), { works, commissions: [], desk }))) waits.push({ kind: 'count', of: 'look', text: strings.ui.monthSum.ready, go: () => void showMonthSum(api, localDay(new Date()), past) });
     }
     // A picture postcard from someone who took the ferry (plan-2.1.md K301).
+    if (ferryRuns() && cardHere(desk.farCards, localDay(now)) !== null) waits.push({ kind: 'count', of: 'town', text: strings.ui.farCards.arrived, go: openFarCards });
     // A neighbour with something to say (plan-2.1.md K359).
     const state = await api.shopState();
     const near = nearWaiting(api, desk, (state.met ?? []).map((m) => m.id), state.works.length);
+    if (near) waits.push({ kind: 'count', of: 'town', ...near });
     // The weekly paper on the counter (plan-2.1.md K334), until it has been opened.
     const paper = latestIssue(await api.shopState(), localDay(now));
+    if (paper && paper > (desk.gazette ?? '')) waits.push({ kind: 'count', of: 'town', text: strings.ui.gazette.waiting, go: () => void showGazette(api, localDay(new Date()), syncNotes) });
     // Something else on the little shelf (plan-2.1.md K350).
+    if (swapReady(desk.swapShelf, localDay(now))) waits.push({ kind: 'count', of: 'town', text: strings.ui.swapShelf.waiting, go: () => void showSwapShelf(api, localDay(new Date()), syncNotes) });
+    if (desk.news !== NEWS && works.length) waits.push({ kind: 'count', of: 'look', text: strings.ui.news.waiting, go: openNews });
+    // A letter from oneself whose day has come (plan-2.1.md K132).
+    if (lettersHere(desk.later, localDay(now)).length) waits.push({ kind: 'count', of: 'look', text: strings.ui.later.arrived, go: () => void showLater(api, localDay(new Date())) });
+    // The day's sheet in one line: habits, chores, numbers, water, how the day was (plan-2.1.md K396).
+    const toWrite = toNote(desk, localDay(now));
+    if (toWrite.length) waits.push({ kind: 'habits', text: toWrite.slice(0, 5).join(strings.ui.habits.join) + (toWrite.length > 5 ? fill(strings.ui.dayLog.andMore, { n: String(toWrite.length - 5) }) : ''), go: () => void showDayLog(api, localDay(new Date()), syncNotes) });
+    // The days counted down to (plan-2.1.md K60), the nearest two within a month.
+    for (const c of counted(desk.counts, localDay(now)).filter((c) => c.left >= 0 && c.left <= 31).slice(0, 2)) waits.push({ kind: 'count', text: fill(strings.ui.counts.line, { name: c.name, left: leftWords(c) }), go: () => void showCounts(api, localDay(new Date()), syncNotes) });
+    // The user's own words about this day before (plan-2.1.md K154).
+    const wrote = wroteThen(desk.days, localDay(now));
+    if (wrote) {
+      const B = strings.ui.backThen;
+      const when = 'years' in wrote.ago ? (wrote.ago.years === 1 ? B.year : fill(B.years, { n: String(wrote.ago.years) })) : wrote.ago.months === 6 ? B.half : B.month;
+      const words = [...wrote.words.replace(/\s+/g, ' ')];
+      waits.push({ kind: 'count', of: 'look', text: fill(B.wrote, { when, text: words.length > 40 ? `${words.slice(0, 40).join('')}\u2026` : words.join('') }), go: () => void showMonth(api, localDay(new Date()), wrote.day.slice(0, 7), wrote.day) });
+    }
+    // One of the user's own clippings, another each day (plan-2.1.md K146).
+    const clip = clipOf(desk.clips, localDay(now));
+    if (clip) {
+      const words = [...clip.text.replace(/\s+/g, ' ')];
+      waits.push({ kind: 'count', of: 'look', text: fill(strings.ui.clips.today, { text: words.length > 40 ? `${words.slice(0, 40).join('')}\u2026` : words.join('') }), go: () => void showClips(api, (want) => void newCommission([], true, { want })) });
+    }
     if (anglerOut(scene.period, out.sky)) waits.push({ kind: 'angler', go: () => walkTo(RIVER.x + DOCK_AT.x + 16) });
     if (canEnter(towerAt) && lookFor(scene.period, out.sky) === null) waits.push({ kind: 'stars', go: () => walkTo(RIVER.tower.x) });
+    // From the evening on, a look back at the day (plan-2.1.md K216).
     const idea = hunchOf(hunchesFor(desk, (await api.getMemory()).commissions, localDay(now), (k) => strings.ui.purse.kinds[k]), localDay(now));
     const hunch = idea && hunchCard(api, idea, { slip: (start) => void newCommission([], true, start), revise: (w) => void revise(w.id, w.title) });
   const copyOut = (first?: string) => showCopyOut(api, (want) => void newCommission([], true, { want }), first);
@@ -3078,12 +3181,17 @@ async function openShop() {
       act('inbox', strings.ui.inbox.title, () => void showInbox(api), F.also.inbox),
       act('queue', strings.ui.queue.title, openQueue, F.also.queue),
       act('gazette', strings.ui.gazette.title, () => void showGazette(api, localDay(new Date()), syncNotes), F.also.gazette),
+      act('notes', strings.ui.notes.title, openNotes, F.also.notes),
+      act('week', strings.ui.alsoThen.card, () => void openSpan(api, localDay(new Date())), `${F.also.week} ${F.also.monthsum} ${F.also.yearsum}`),
       act('sounds', strings.ui.sounds.title, openSounds, F.also.sounds),
       act('clips', strings.ui.clips.title, () => void showClips(api, (want) => void newCommission([], true, { want })), F.also.clips),
+      act('counts', strings.ui.counts.title, () => void showCounts(api, localDay(new Date()), syncNotes), F.also.counts),
       act('sets', strings.ui.sets.title, () => void showSets(api, (slips) => void orderSet(slips)), F.also.sets),
       act('scores', strings.ui.scores.title, () => void showScores(api), F.also.scores),
       act('lookback', strings.ui.lookback.title, () => void lookBack(), F.also.lookback),
       act('stroll', strings.ui.stroll.title, stroll, F.also.stroll),
+      act('monthPrint', strings.ui.monthPrint.title, () => void showMonthPrint(api, localDay(new Date())), F.also.monthPrint),
+      act('dayPrint', strings.ui.dayPrint.title, () => void printDay(api, localDay(new Date())), F.also.dayPrint),
       act('labels', strings.ui.labels.title, () => showLabels(api), F.also.labels),
       act('practice', strings.ui.practice.title, () => showPractice(api), F.also.practice),
       act('knows', strings.ui.knows.title, () => void showKnows(api), F.also.knows),
@@ -3120,8 +3228,13 @@ async function openShop() {
       act('wallcalendar', strings.ui.wallCalendar.title, () => void showWallCalendar(api, localDay(new Date())), F.also.wallcalendar),
       act('drawon', strings.ui.drawOn.title, () => showDrawOn(api, handPicture), F.also.drawon),
       act('qr', strings.ui.qr.title, () => showQr(api), F.also.qr),
+      act('weekly', strings.ui.weekly.title, () => void showWeekly(api, syncNotes), F.also.weekly),
+      act('dayPlan', strings.ui.dayPlan.title, () => void showDayPlan(api, localDay(new Date())), F.also.dayPlan),
       act('greeting', strings.ui.greeting.title, () => showGreeting(api), F.also.greeting),
       act('farcards', strings.ui.farCards.title, openFarCards, F.also.farcards),
+      act('later', strings.ui.later.title, () => void showLater(api, localDay(new Date())), F.also.later),
+      act('zones', strings.ui.zones.title, () => void showZones(api), F.also.zones),
+      act('month', strings.ui.month.title, () => void showMonth(api, localDay(new Date())), F.also.month),
       act('records', strings.ui.records.title, () => void showRecords(api, syncNotes), F.also.records),
       act('tunemaker', strings.ui.tuneMaker.title, () => showTuneMaker(api, null, () => void showRecords(api, syncNotes), syncNotes), F.also.tunemaker),
       act('crewBook', strings.ui.crewBook.title, () => void showCrewBook(api), F.also.crewBook),
@@ -3223,7 +3336,7 @@ window.lamplight.envStatus().then(({ hasApiKey, hasClaude, debug }) => {
   document.body.classList.toggle('debug', debug);
   // Handles for driving the scene from dev tools and screenshot scripts.
   if (debug) {
-    const api = window.lamplight;
+    const api = shopApi;
     const ui = {
       showFailure: (kind: string) => showFailure(api, kind, () => {}, { cost: formatUsd(0.5) }),
       showCommissionForm: () => showCommissionForm(api),

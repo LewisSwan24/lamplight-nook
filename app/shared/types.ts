@@ -189,7 +189,11 @@ export type WorkLook = { colours: { colour: string; times: number }[]; /** In pe
 export type KeptAnswer = { key: string; day: string; old: boolean; value: unknown };
 /** `left`: how many more may begin today; `gone`: the folder is not there. */
 export type InboxState = { dir: string; slip: string; on: boolean; most: number; left: number; gone: boolean; /** The folder just picked is where the works land. */ clash?: true; done: { name: string; day: string }[] };
+/** Something with a time that has come: a note or a habit by its id, an hour of the plan by when it begins (plan-2.1.md K446). `told`: the system has said it already. */
+export type Rang = { of: 'note' | 'habit' | 'plan'; id: string; text: string };
+export type Ring = { due: Rang[]; late: boolean; told: boolean };
 export type MovedLast = { day: string; n: number; /** The name of the folder they were in. */ folder: string };
+export type ComingUp = { day: string; time: string; title: string };
 export type LinkSeen = { url: string; how: 'ok' | 'gone' | 'unsure' | 'unreached'; status?: number };
 /** `n`: how many places on the page look the same way. */
 export type HardToRead = { why: 'faint' | 'small'; text: string; n: number; ratio: number; size: number };
@@ -333,6 +337,7 @@ export interface LamplightApi {
   shopState(): Promise<ShopState>;
   /** Open the main thing a finished commission made (or its folder); false if it is gone. */
   openWork(id: string): Promise<boolean>;
+  /** What the user keeps on the counter: saved slips (plan-2.1.md K2) and the notes by the board (K4). */
   desk(): Promise<Desk>;
   /** Change it; null when the change made no sense, and nothing was written. */
   changeDesk(change: DeskChange): Promise<Desk | null>;
@@ -426,8 +431,12 @@ export interface LamplightApi {
   /** A picture (its PNG) or a text pasted on the slip, made into a file to hand over (plan-2.1.md K41). */
   /** `name`: what to call the file, for words that have a name of their own (plan-2.1.md K417). */
   pasteMaterial(data: Uint8Array | string, already: Material[], name?: string): Promise<HandOver>;
+  /** Words on the clipboard, or saved as a Markdown file where the user picks (plan-2.1.md K20); false if they cancel. */
+  copyText(text: string): Promise<void>;
   /** A picture, as a data URL, onto the clipboard (plan-2.1.md K360). */
   copyPicture(png: string): Promise<boolean>;
+  /** Notes, days counted down to and scheduled commissions as a calendar file (plan-2.1.md K58): how many, null if put off. */
+  saveCalendar(): Promise<number | null>;
   /** A picture (a data: address) saved where the user picks; false if they cancel. */
   exportPicture(png: string, name: string): Promise<boolean>;
   /** A picture from the album as a data URL, or null. */
@@ -599,6 +608,8 @@ export interface LamplightApi {
   setInbox(change: { slip?: string; on?: boolean; most?: number }): Promise<InboxState>;
   /** Asks which folder; as it was when the dialog is put away. */
   chooseInbox(): Promise<InboxState>;
+  /** The regular and the booked jobs still to come before a day, YYYY-MM-DD (plan-2.1.md K281); at most a year ahead. */
+  comingUp(before: string): Promise<ComingUp[]>;
   /** All the words of a work, a line each (plan-2.1.md K283); null when there are none to read. */
   readWork(id: string): Promise<string[] | null>;
   /** One work saved as many, a row each, into a new folder where the user says (plan-2.1.md K286): how many, or null when nothing was saved. */
@@ -673,6 +684,13 @@ export interface LamplightApi {
   /** Files let go over the corner window (plan-2.1.md K71), and the shop told of them. */
   dropOnMini(paths: string[]): Promise<void>;
   onDroppedOnMini(cb: (paths: string[]) => void): () => void;
+  /** A page the shop wrote, saved as a PDF (plan-2.1.md K90); false when no place was picked. */
+  printPage(html: string, name: string): Promise<boolean>;
+  /** A note's time has come (plan-2.1.md K52): its words, or null when the notice of it was clicked. */
+  onNoteRing(cb: (ring: Ring) => void): () => void;
+  /** The corner window is to take a note down (plan-2.1.md K48), and it has, or was told never mind. */
+  onMiniWrite(cb: () => void): () => void;
+  miniWrote(): Promise<void>;
   showShop(): Promise<void>;
   /** Move the shop to another scene: saves it and reloads the page; false while a commission runs. */
   moveScene(scene: SceneId): Promise<boolean>;
@@ -924,6 +942,10 @@ export const IPC = {
   miniPush: 'mini:state',
   dropOnMini: 'mini:drop',
   droppedOnMini: 'mini:dropped',
+  printPage: 'app:print-page',
+  noteRing: 'desk:note-ring',
+  miniWrite: 'mini:write',
+  miniWrote: 'mini:wrote',
   showShop: 'mini:show-shop',
   envStatus: 'env:status',
   getSettings: 'settings:get',
@@ -1047,7 +1069,10 @@ export const IPC = {
   dropPhoto: 'shop:drop-photo',
   exportPicture: 'shop:export-picture',
   pasteMaterial: 'commission:paste',
+  copyText: 'app:copy-text',
   copyPicture: 'app:copy-picture',
+  saveText: 'app:save-text',
+  saveCalendar: 'app:save-calendar',
   readPhoto: 'shop:read-photo',
   yearReview: 'shop:year-review',
   signGuestbook: 'shop:sign-guestbook',
@@ -1130,6 +1155,7 @@ export const IPC = {
   checkLinks: 'works:check-links',
   manyOut: 'works:many-out',
   readWork: 'works:read',
+  comingUp: 'schedule:coming-up',
   inbox: 'inbox:state',
   setInbox: 'inbox:set',
   chooseInbox: 'inbox:choose',

@@ -1147,8 +1147,8 @@ export class MemoryStore {
     forgetAside(this.file);
     const backups = join(dirname(this.file), 'backup');
     if (!existsSync(backups)) return;
-    // A copy of an unfinished commission says what it was about as well.
-    for (const dir of readdirSync(backups)) for (const name of [basename(this.file), 'pending.json', 'pending']) rmSync(join(backups, dir, name), { recursive: true, force: true });
+    // A copy of an unfinished commission says what it was about as well, and so does what was put aside when a shop moved in (plan-2.1.md K505).
+    for (const dir of readdirSync(backups)) for (const name of [basename(this.file), basename(this.lastGood), basename(this.deskFile), 'pending.json', 'pending', 'actions.jsonl', 'versions']) rmSync(join(backups, dir, name), { recursive: true, force: true });
   }
 
   /**

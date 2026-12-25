@@ -22,8 +22,32 @@ export class MiniWindow {
     this.win?.webContents.send(IPC.miniPush, this.state);
   }
 
+  /** A note is being written in it (plan-2.1.md K48): it stays up whether the shop is out of sight or not. */
+  private writing = false;
+  private wanted = false;
+
+  /** Up with a line to write on, and the keys go to it. */
+  write() {
+    if (!this.win || this.win.isDestroyed()) this.create();
+    const w = this.win!;
+    this.writing = true;
+    w.show();
+    w.focus();
+    const say = () => w.webContents.send(IPC.miniWrite);
+    if (w.webContents.isLoading()) w.webContents.once('did-finish-load', () => setTimeout(say, 200));
+    else say();
+  }
+  wrote() {
+    this.writing = false;
+    if (!this.wanted) this.win?.hide();
+    // Back to whatever was in front before.
+    else this.win?.blur();
+  }
+
   /** Show it (without taking focus from whatever the user is doing), or put it away. */
   setVisible(on: boolean) {
+    this.wanted = on;
+    if (this.writing) return;
     if (!on) return this.win?.hide();
     if (!this.win || this.win.isDestroyed()) this.create();
     if (!this.win!.isVisible()) this.win!.showInactive();

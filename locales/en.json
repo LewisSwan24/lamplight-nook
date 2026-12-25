@@ -4439,7 +4439,29 @@
       "done": "All done. Click to have a look.",
       "failed": "Didn't work out. Click to go back in.",
       "open": "Back to the shop",
-      "drop": "Let go to start a slip with these"
+      "tick": "Done, tick it off",
+      "write": "Jot down a note",
+      "writeHint": "Write a note, Enter to pin it",
+      "quickNote": "Press Ctrl+Alt+N anywhere to write a note",
+      "dayWords": [
+        [
+          "today",
+          "tonight"
+        ],
+        [
+          "tomorrow"
+        ],
+        [
+          "day after tomorrow"
+        ]
+      ],
+      "drop": "Let go to start a slip with these",
+      "dropBusy": "Finish the slip in hand first.",
+      "parts": {
+        "counts": "The nearest day to come",
+        "plan": "What the plan has now",
+        "log": "What is not noted yet today"
+      }
     },
     "moveIn": {
       "title": "Bring your shop over?",
@@ -4527,9 +4549,11 @@
     },
     "finder": {
       "also": {
+        "trouble": "feedback diagnostics problem",
         "notes": "todo reminder sticky",
         "focus": "timer pomodoro countdown",
         "portfolio": "portfolio collection book export",
+        "camera": "photo picture screenshot",
         "bar": "drink coffee tea counter",
         "sounds": "white noise rain ambience background",
         "gomoku": "game board chess play",
@@ -4540,20 +4564,31 @@
         "warm": "night light eyes colour temperature",
         "favour": "help neighbours task errand",
         "folk": "neighbours people who guests",
+        "records": "music songs vinyl play band",
         "quick": "shortcut hotkey quick note anywhere",
         "pots": "plants garden water flowers seeds grow",
+        "quiet": "do not disturb silent night",
+        "clips": "quotes excerpts snippets collect",
         "bake": "bread bakery olive oven",
         "sorting": "post office pip letters mail game",
         "decks": "flashcards study learn revise memorise exam",
         "reckon": "calculator sum percent math",
         "pairs": "memory match game play",
+        "stroll": "relax idle walk look around screensaver",
         "dayPrint": "print planner day pdf today",
         "tank": "fish tank aquarium feed",
         "tally": "word count characters length reading time",
+        "shopName": "rename shop sign name",
+        "mood": "mood day feeling log",
         "extraCopy": "copy sync cloud folder export",
         "eyes": "eyes rest break reminder",
+        "paper": "cards colour theme",
+        "zones": "time zone world clock abroad",
         "later": "future letter time capsule self",
+        "nono": "nonogram picture puzzle game",
         "aims": "goal progress target saving",
+        "greeting": "birthday wishes thanks card",
+        "dayPlan": "schedule timetable planner hours week seven days",
         "recipes": "cooking food dish ingredients",
         "riddles": "riddle puzzle guess game",
         "clouds": "sky river daydream",
@@ -4565,9 +4600,11 @@
         "joinPics": "stitch merge collage screenshots",
         "tidy": "blank lines punctuation duplicates sort number case",
         "twoTexts": "diff difference changes contract",
+        "practice": "handwriting letters trace grid print",
         "queue": "queue order waiting progress",
         "lookback": "replay before growth history",
         "regular": "schedule weekly daily monthly automatic recurring",
+        "inbox": "inbox in-tray folder watch automatic",
         "yearsum": "year review summary annual recap",
         "flatten": "scan photo receipt straighten perspective",
         "packs": "moving job thesis wedding trip birthday opening exam checklist",
@@ -4598,15 +4635,57 @@
         "foldbook": "zine booklet mini book fold craft",
         "cutout": "remove background transparent signature png",
         "seal": "stamp chop name signature",
+        "ruled": "lined grid dot paper staff music notebook template",
+        "buying": "shopping list groceries supermarket",
         "backward": "deadline schedule plan backwards due",
         "dictation": "spelling words read aloud",
         "ownfilm": "movie animation gif silent",
         "sums": "maths arithmetic worksheet times tables homework",
         "papergames": "word search bingo crossword classroom party",
         "skate": "ice skating winter pond game"
+      },
+      "use": {
+        "noted": "Noted.",
+        "plan": "Into the plan of {day}, from {at}",
+        "planned": "In the plan of {day} from {at}, an hour for now.",
+        "notedOn": "Noted. You will be told on {day}."
       }
     },
     "notes": {
+      "title": "Notes",
+      "count": "Notes, {n} still to do",
+      "placeholder": "Something you want to do",
+      "due": "Remind me on",
+      "text": "What the note says",
+      "add": "Pin it",
+      "added": "Pinned.",
+      "full": "Not pinned. A note can't be empty, and sixty fit on the board.",
+      "empty": "Nothing on the board yet. Write one when something comes to mind.",
+      "tick": "Done: {text}",
+      "dueOn": "Reminder on {day}",
+      "dueNow": "Due since {day}",
+      "writtenOn": "Written on {day}",
+      "doneOn": "Done on {day}",
+      "order": "Hand it to the shop",
+      "edit": "Edit",
+      "color": "Change colour",
+      "drop": "Take down",
+      "dropped": "Taken down.",
+      "keep": "Done",
+      "cancel": "Never mind",
+      "clearDone": "Take down the finished ones",
+      "sayDue": "A note is due: {text}",
+      "sayMany": "{n} notes are due today.",
+      "every": "How often",
+      "once": "Just once",
+      "everys": {
+        "day": "Every day",
+        "week": "Every week",
+        "month": "Every month",
+        "year": "Every year"
+      },
+      "at": "Tell me at",
+      "ring": "It's time: {text}",
       "ringTitle": "It's time",
       "openWork": "Open that work"
     },
@@ -4682,7 +4761,8 @@
         "lantern": "A lantern you set out has come back",
         "favour": "{who} would like a small favour",
         "favourDone": "{who}'s favour is done, go and say so",
-        "water": "The pots on the windowsill want water"
+        "water": "The pots on the windowsill want water",
+        "habits": "Not noted yet today: {names}"
       },
       "sky": {
         "clear": "clear",
@@ -4719,7 +4799,16 @@
         "minor_snow": "Minor Snow",
         "major_snow": "Major Snow",
         "winter_solstice": "Winter Solstice"
-      }
+      },
+      "sides": {
+        "mine": "Yours",
+        "town": "Waiting in the town",
+        "look": "Worth another look"
+      },
+      "more": "{n} more",
+      "tick": "Done: {text}",
+      "own": "{n} of your own",
+      "ownOne": "one of your own"
     },
     "finds": {
       "found": "You found {what}",
@@ -4906,11 +4995,13 @@
     },
     "comfort": {
       "darkContrast": "With high contrast on, the cards use its colours.",
-      "shopName": "What the shop at home is called"
+      "shopName": "What the shop at home is called",
+      "ruler": "Reading ruler: only one line of a card stays bright"
     },
     "shortcuts": {
       "letters": {
         "f": "The focus clock",
+        "c": "Take a picture",
         "l": "The week in short",
         "d": "Mix a drink",
         "s": "The sound shelf",
@@ -5026,6 +5117,32 @@
       "groupOwn": "Change it yourself",
       "groupTake": "Take it along",
       "groupReady": "Before it goes out"
+    },
+    "week": {
+      "title": "The week in short",
+      "span": "{from} to {to}",
+      "thisWeek": "This week, {span}",
+      "before": "The week before",
+      "after": "The next week",
+      "empty": "Nothing is written down for this week yet.",
+      "made": "Finished",
+      "madeN": "Finished, {n} in all",
+      "cost": "Together they cost about {usd}.",
+      "changed": "Changed",
+      "focus": "Focused work",
+      "focusAll": "{time} of focused work in all.",
+      "ticked": "Notes ticked off",
+      "town": "In town",
+      "townPart": "{part}: {n}",
+      "join": ", ",
+      "colon": ": ",
+      "words": "In your own words",
+      "wordsHint": "How the week went, and what you want from the next",
+      "copy": "Copy",
+      "copied": "Copied. Paste it wherever you like.",
+      "save": "Save as Markdown",
+      "saved": "Saved. Its folder is open.",
+      "file": "The week of {day}"
     },
     "drinks": {
       "title": "Mix a drink",
@@ -5441,6 +5558,92 @@
       "always": "On every slip",
       "shops": "Only on slips for",
       "everyShop": "On every shop’s slips, or pick a few"
+    },
+    "month": {
+      "title": "The month",
+      "before": "The month before",
+      "after": "The month after",
+      "today": "Back to today",
+      "made": "Made this day",
+      "madeN": "{n} made",
+      "changed": "Changed",
+      "due": "Notes due",
+      "dueN": "{n} due",
+      "ticked": "Notes ticked off",
+      "focus": "Focused for {time}.",
+      "focusKey": "Focused",
+      "words": "A few words",
+      "wordsHint": "Anything to remember about this day...",
+      "mood": "The day was",
+      "moods": ["Not good", "All right", "Good", "Very good"],
+      "moodAct": "How was today",
+      "another": "Another",
+      "prompts": [
+        "What was the first thing you saw today?",
+        "What was the best thing you ate today?",
+        "Who helped you today?",
+        "Which way did you walk today?",
+        "What did someone say today that you still remember?",
+        "What took less time than you thought?",
+        "What colour was the sky?",
+        "What did you find today?",
+        "What did you hear that you usually miss?",
+        "If you had the day again, which part would you keep?",
+        "What made you laugh out loud?",
+        "What did you learn, however small?",
+        "What animal did you see?",
+        "What did you put off until tomorrow?",
+        "Whose name did you say the most?",
+        "What was next to you all day?",
+        "Which ten minutes were the slowest?",
+        "What did you want to say and didn't?",
+        "Who was the best dressed person you met?",
+        "When was it quietest?",
+        "Who did you think of that you haven't seen in years?",
+        "What was the best money you spent today?",
+        "What broke today, and what got mended?",
+        "What did you smell today?",
+        "What made you stop and look a little longer?",
+        "What is different from a week ago?",
+        "What did you do on your own today?",
+        "What small thing would you like to read about in a year?",
+        "What did you carry all day and never use?",
+        "What will you do first tomorrow?"
+      ],
+      "coming": "Jobs that come round",
+      "comingN": "jobs coming round: {n}",
+      "comingKey": "Regular and booked jobs",
+      "feasts": {
+        "spring": "New Year",
+        "lantern": "Lanterns",
+        "dragonboat": "Dragon boats",
+        "qixi": "Qixi",
+        "midautumn": "Mid-autumn",
+        "double9": "Double ninth",
+        "laba": "Laba",
+        "eve": "New Year’s Eve"
+      },
+      "dated": "On this day",
+      "on": {
+        "birth": "{name}’s birthday",
+        "count": "{name}",
+        "project": "“{name}” is due",
+        "bill": "{name}",
+        "aim": "“{name}” should be there",
+        "letter": "A letter to later can be opened",
+        "chore": "{name}, time to do it again"
+      },
+      "put": {
+        "hint": "Something for this day",
+        "as": "Keep it as",
+        "go": "Put it down",
+        "kinds": {
+          "note": "A note",
+          "plan": "In the plan",
+          "count": "A countdown"
+        },
+        "full": "Not kept, there is no more room."
+      }
     },
     "lanterns": {
       "title": "River lanterns",
@@ -6369,6 +6572,24 @@
       "gap": "The gap",
       "tile": "Piece {n}, row {row}, column {col}"
     },
+    "counts": {
+      "title": "Days to come",
+      "name": "What is it",
+      "day": "Which day",
+      "yearly": "every year",
+      "add": "Add",
+      "drop": "Remove",
+      "dropOne": "Remove {name}",
+      "none": "Nothing here yet. An exam, a deadline, somebody's birthday: put it here.",
+      "full": "It could not be added. Fill in the name and the day, or remove one first.",
+      "today": "Today",
+      "tomorrow": "Tomorrow",
+      "left": "{n} days",
+      "over": "{n} days ago",
+      "line": "{name}: {left}",
+      "lunar": "By the lunar calendar",
+      "lunarDay": "day {d} of lunar month {m}"
+    },
     "clips": {
       "title": "Scrapbook",
       "search": "Find in the scrapbook",
@@ -6388,7 +6609,15 @@
       "use": "Take the ticked ones to a slip",
       "want": "Make this from the passages below:\n\n{clips}",
       "cut": "Cut out",
-      "cutDone": "It is in the scrapbook"
+      "cutDone": "It is in the scrapbook",
+      "selectFirst": "Select some words first"
+    },
+    "calendarFile": {
+      "save": "Save as a calendar file",
+      "kind": "Calendar",
+      "file": "Days from the shop",
+      "saved": "{n} dates are in the file.",
+      "none": "Nothing has a date yet."
     },
     "two": {
       "ask": "Make two, and pick one",
@@ -6789,6 +7018,44 @@
         "{n} skips. A duck turned to look."
       ]
     },
+    "three": {
+      "title": "Three things for today",
+      "lines": [
+        "The one that matters most",
+        "The second",
+        "If there is time"
+      ],
+      "one": "Today's number {n}",
+      "tick": "Number {n} is done",
+      "carry": "{n} left from last time. Bring them into today",
+      "all": "All that mattered today is done."
+    },
+    "lines": {
+      "found": "{n} lines pasted.",
+      "each": "One each, {n} in all",
+      "one": "All in one",
+      "leave": "Never mind"
+    },
+    "year": {
+      "title": "A year in squares",
+      "of": {
+        "works": "Work done",
+        "focus": "Focus",
+        "ticked": "Ticked off",
+        "mood": "How it was"
+      },
+      "n": {
+        "works": "works: {n}",
+        "ticked": "ticked off: {n}"
+      },
+      "day": "{day}: {what}",
+      "nothing": "nothing",
+      "less": "Less",
+      "more": "More",
+      "sums": "In all, {all}, on {days} days. The longest run was {run} days, and the best day {best}, {most}.",
+      "empty": "Nothing this year yet.",
+      "moodSums": "{days} days written down. The darker, the better the day."
+    },
     "sets": {
       "title": "Slips done together",
       "none": "None yet. Saved slips you often want at once can be made into a set.",
@@ -6844,14 +7111,31 @@
       "title": "Just looking",
       "note": "Press anything to stop"
     },
+    "dayPrint": {
+      "title": "Print a page for today",
+      "button": "Print it on a page",
+      "file": "Today {day}",
+      "due": "For today",
+      "later": "Next",
+      "words": "A few words",
+      "hours": "By the hour"
+    },
     "allThings": {
       "about": {
         "sound": "The shop's sound, off or on",
         "tank": "What you caught, to watch and feed",
         "sudoku": "Four levels, and it waits for you",
         "convert": "One unit into another, and days apart",
+        "purse": "Your own money, and a bank statement goes in too",
+        "meals": "The week’s menu, and how each dish is made",
+        "seeds": "A handful a day brings the birds",
+        "zones": "What time it is for people far away",
         "later": "Seal a letter for a day to come",
+        "nono": "A picture out of numbers",
+        "people": "Birthdays, and who to say hello to",
         "aims": "Add a little at a time to a total",
+        "greeting": "A pattern, a few words, one picture",
+        "dayPlan": "What to do when, for a day or for seven",
         "recipes": "Your dishes, for as many as there are",
         "riddles": "Twenty-four, about things close by",
         "clouds": "Lie by the river and say what they are",
@@ -6862,9 +7146,11 @@
         "crewBook": "A page for each, and what you made together",
         "joinPics": "A few screenshots made into one long picture",
         "split": "Who paid what, and who owes whom",
+        "practice": "Lined paper with letters to trace, to print",
         "queue": "What is under way and what waits, in the order you like",
         "lookback": "From the first work to today, the street growing",
         "regular": "Work that starts by itself, on one card",
+        "inbox": "New files in a folder, made by a saved slip",
         "flatten": "A slanted photo of a page, made straight",
         "packs": "Moving, a job, a wedding, counted back",
         "renamefiles": "Numbers, dates, a few words swapped",
@@ -6893,6 +7179,8 @@
         "foldbook": "Eight pages on one A4, folded with one cut",
         "cutout": "A see-through picture, or only the ink",
         "seal": "A name as a small red seal",
+        "ruled": "Lined, squared, music or letter paper to print",
+        "buying": "A shopping list sorted by aisle",
         "backward": "Counts back from the day it is due",
         "dictation": "Words read out to write down and check",
         "gauges": "Weight or sleep, one a day, drawn as a line",
@@ -6930,6 +7218,13 @@
       "yes": "yes",
       "join": " "
     },
+    "projectDue": {
+      "label": "Due on",
+      "left": "due in {n} days",
+      "tomorrow": "due tomorrow",
+      "today": "due today",
+      "over": "{n} days over"
+    },
     "slideshow": {
       "title": "Slide show",
       "at": "{n} of {all}",
@@ -6946,7 +7241,9 @@
       "year": "A year ago today",
       "years": "{n} years ago today",
       "half": "Six months ago today",
-      "hundred": "A hundred days ago"
+      "hundred": "A hundred days ago",
+      "month": "A month ago today",
+      "wrote": "{when}, you wrote: {text}"
     },
     "tally": {
       "title": "Count the words",
@@ -6965,6 +7262,14 @@
       "limit": "At most",
       "left": "{n} more to go.",
       "over": "{n} too many."
+    },
+    "did": {
+      "sum": "{n} things since {day}.",
+      "n": "{n}",
+      "find": "Look through what is done",
+      "more": "{n} earlier ones",
+      "none": "Nothing yet. Tick off a note or a line on a project's list, and it is kept here.",
+      "notFound": "Nothing found. Try another word."
     },
     "sudoku": {
       "title": "Sudoku",
@@ -7198,6 +7503,56 @@
         "apple": "Blackbirds and bulbuls, and rare guests in winter"
       }
     },
+    "takeaway": {
+      "parts": {
+        "did": "Things done"
+      }
+    },
+    "zones": {
+      "title": "The time elsewhere",
+      "line": "{name} {time} {day}",
+      "tomorrow": "tomorrow",
+      "yesterday": "yesterday",
+      "now": "It is {time} here.",
+      "then": "When it is {time} here:",
+      "slide": "A few hours on or back",
+      "ahead": "{n} h ahead",
+      "behind": "{n} h behind",
+      "same": "the same as here",
+      "asleep": "probably asleep",
+      "none": "Nobody yet. Write a name, then where they are.",
+      "name": "Who, like \"Mum\"",
+      "place": "Which city",
+      "add": "Add",
+      "drop": "Take {name} off",
+      "full": "That did not go in. Eight at most.",
+      "noPlace": "No such place here. Try a bigger city nearby."
+    },
+    "later": {
+      "title": "Letters to later",
+      "none": "No letters yet. Write one to yourself, to open in half a year.",
+      "write": "Write one",
+      "words": "To you, later on",
+      "when": "The day to open it",
+      "after": [
+        "In a month",
+        "In three months",
+        "In half a year",
+        "In a year"
+      ],
+      "seal": "Seal it",
+      "tooSoon": "Give it until tomorrow at least.",
+      "full": "That one did not go in. Sixty letters at most.",
+      "done": "Sealed until {day}.",
+      "from": "Written {day}",
+      "sealed": "Opens {day}",
+      "open": "Open",
+      "again": "Read again",
+      "drop": "Throw away",
+      "dropOne": "Throw away the letter of {day}",
+      "back": "Put it away",
+      "arrived": "A letter you wrote has arrived"
+    },
     "nono": {
       "title": "Fill the squares",
       "about": "The numbers say how many squares in a row are filled, across and down. Each picture is the same left and right, and none needs a guess.",
@@ -7225,6 +7580,54 @@
       "helped": "Row {n} is filled in, for one more minute on the clock.",
       "leave": "Another one",
       "how": "Hold and drag to fill several. Right-click crosses out. By keyboard: arrows to move, Space to fill, X to cross out."
+    },
+    "monthSum": {
+      "title": "The month added up",
+      "this": "This month",
+      "last": "The one before",
+      "soFar": "{month}, up to today",
+      "before": "The month before",
+      "after": "The month after",
+      "empty": "Nothing was kept in this month.",
+      "made": "Works finished",
+      "changed": "Changes made",
+      "focus": "Focus",
+      "ticked": "Notes ticked off",
+      "written": "Days written about",
+      "books": "Books finished",
+      "out": "Money out",
+      "in": "Money in",
+      "habits": "Habits",
+      "habit": "{name}: {did} of {of} days",
+      "moods": "How the days were",
+      "save": "Save as text",
+      "ready": "Last month, added up"
+    },
+    "people": {
+      "cardsNone": "Nobody new in there. It takes a .vcf file saved from a phone.",
+      "cardFor": "A birthday card for {name}",
+      "giftAsk": "Remind me of a present a week before",
+      "giftNote": "A birthday present for {name}"
+    },
+    "icsIn": {
+      "about": "Phones, schools and other calendars can save an .ics file. It is read on this computer only, and lists what is still to come. Classes and meetings that come every week go to the weekly times when taken as notes.",
+      "pick": "Choose a calendar file",
+      "found": "{n} found. Tick what to take.",
+      "nothing": "Nothing in it is still to come.",
+      "notOne": "That does not look like a calendar file.",
+      "all": "Tick all",
+      "none": "Untick all",
+      "toNotes": "Take as notes",
+      "toCounts": "Count down to them",
+      "done": "{n} taken.",
+      "some": "{n} taken, no room for the other {left}.",
+      "has": "here already",
+      "every": {
+        "day": "every day",
+        "week": "every week",
+        "month": "every month",
+        "year": "every year"
+      }
     },
     "greeting": {
       "title": "Write a card",
@@ -7259,6 +7662,35 @@
       "save": "Save as a picture",
       "saved": "Saved.",
       "file": "A card for {name}"
+    },
+    "dayPlan": {
+      "title": "The day, hour by hour",
+      "today": "Today, {day}",
+      "before": "The day before",
+      "after": "The day after",
+      "copy": "Take over {day}",
+      "from": "From",
+      "to": "Until",
+      "what": "What to do",
+      "ring": "Tell me when it starts",
+      "rings": "with a reminder",
+      "add": "Put it in",
+      "keep": "Keep the change",
+      "edit": "Change",
+      "editOne": "Change “{text}”",
+      "drop": "Remove",
+      "dropOne": "Remove “{text}”",
+      "clash": "overlaps the one before",
+      "now": "on now",
+      "line": "{at} to {to}: {text}",
+      "backwards": "It has to end later than it starts.",
+      "full": "No more room. Twenty-four a day at most.",
+      "ringTitle": "It is time",
+      "loose": "Without an hour yet:",
+      "fit": "Put them all into the gaps",
+      "fitted": "All {n} are in, half an hour each. Move them as you like.",
+      "focusHint": "Starts the focus clock for as long as this takes",
+      "print": "Print this day"
     },
     "qr": {
       "title": "Make a QR code",
@@ -8044,6 +8476,9 @@
       "over": "Other players",
       "sure": "This wipes the board. Click again to go on"
     },
+    "split": {
+      "sure": "This wipes it all. Click again to clear"
+    },
     "practice": {
       "title": "Writing practice",
       "hint": "What to practise, such as “The quick brown fox”. Leave it empty for blank paper.",
@@ -8071,6 +8506,23 @@
       ],
       "file": "Writing practice {words}",
       "save": "Save as PDF"
+    },
+    "monthPrint": {
+      "title": "Print a month",
+      "month": "Which month",
+      "look": "How it will print",
+      "what": {
+        "notes": "Notes",
+        "counts": "Days counted down to",
+        "births": "Friends’ birthdays",
+        "days": "Holidays and solar terms",
+        "bills": "Bills and due days",
+        "hours": "Hours of the week"
+      },
+      "monday": "Weeks begin on Monday",
+      "born": "{name}’s birthday",
+      "more": "{n} more",
+      "file": "Month {month}"
     },
     "slipWrites": "The language the work is written in",
     "slipWritesDefault": "As in the shop ({language})",
@@ -8278,6 +8730,25 @@
       "save": "Save as PDF",
       "back": "Back to the shelf",
       "name": "How {title} came about"
+    },
+    "dayEnd": {
+      "title": "Close the day",
+      "say": "This is what the day came to.",
+      "quiet": "Nothing written down today. A day off is fine too.",
+      "works": "Finished: {list}",
+      "changed": "Changed: {list}",
+      "did": "{n} ticked off: {list}",
+      "focus": "{n} minutes of focus",
+      "habits": "Habits: {n} of {all}",
+      "spent": "Spent {sum}",
+      "more": ", and {n} more",
+      "words": "A line about today",
+      "wordsHint": "A line about today, kept in the calendar",
+      "move": "Move {n} left over to tomorrow: {list}",
+      "first": "First thing tomorrow",
+      "firstHint": "Write it here and it waits on a note",
+      "go": "Done for today",
+      "ahead": "Keep it and look ahead"
     },
     "lookback": {
       "title": "How the street grew",
@@ -8978,6 +9449,30 @@
       "go": "Hand it in",
       "shorter": "It has about {now} words now. Please bring it down to about {n}. Take out what is said twice or in a roundabout way first, and keep every fact, number and name that matters. Keep the look. Tell me at the end what you took out.",
       "longer": "It has about {now} words now. Please bring it up to about {n}. Say more where it is too brief, without making up facts or repeating anything. Keep the look."
+    },
+    "yearSum": {
+      "title": "A year on one page",
+      "head": "{year}",
+      "soFar": "{year} until today",
+      "before": "The year before",
+      "after": "The year after",
+      "empty": "Nothing was written down that year.",
+      "sum": "Works made: {made}. Rounds of changes: {changed}.",
+      "bars": "Works a month",
+      "first": "The first was on {day}: {title}.",
+      "last": "The latest was on {day}: {title}.",
+      "kinds": "Made most often: {list}.",
+      "kind": "{name} ({n})",
+      "join": ", ",
+      "most": "Changed most often: {title}, {n} times.",
+      "people": "People who were given a work: {n}.",
+      "focus": "Time in focus: {time}.",
+      "ticked": "Things ticked off: {n}.",
+      "written": "Days with a diary entry: {n}.",
+      "books": "Books finished: {n}. {list}",
+      "book": "{title}. ",
+      "starred": "The ones with a star",
+      "print": "Print this page"
     },
     "tableChart": {
       "open": "Draw it",
@@ -10947,6 +11442,42 @@
       "spare": "And also",
       "saved": "Saved. Print it at actual size, so the lines come out right."
     },
+    "weekly": {
+      "title": "The same time every week",
+      "about": "A class, a meeting, piano practice. Write it once, and it goes into the plan of the day when the day comes.",
+      "days": "Which days",
+      "until": "Until",
+      "untilDay": "until {day}",
+      "dayFirst": "Tick a day of the week first.",
+      "kept": "Noted.",
+      "many": "Write several at once",
+      "manyHint": "Mon, Wed 9:00-10:30 maths\nFri 14:00-15:00 meeting",
+      "take": "Take them all",
+      "added": "{n} taken in.",
+      "noneIn": "That could not be read. One to a line: the day, from when to when, and what.",
+      "here": "Every week on this day: {list}",
+      "putIn": "Put it in",
+      "fromDay": "from {day}"
+    },
+    "backward": {
+      "title": "When to begin",
+      "about": "Say when it is due, what the steps are and how long each takes, and you will see when to begin.",
+      "what": "What it is, or nothing",
+      "due": "Due on",
+      "steps": "One step to a line",
+      "hint": "Look things up 3 days\nFirst draft 5 days\nRevise 2 days\nProofread",
+      "spare": "Days to spare",
+      "weekends": "Weekends count",
+      "days": "{n} days",
+      "begin": "Begin by {day} at the latest.",
+      "today": "You need to begin today.",
+      "short": "It is {n} days short, even if you begin today.",
+      "cannot": "It is {n} days short, even at one day a step. Leave some steps out, or hand it in later.",
+      "squeeze": "Squeeze the longest steps",
+      "note": "A note for every step",
+      "noted": "{n} notes on the board, each for the day its step should be done.",
+      "noRoom": "The board is full. Only {n} went up."
+    },
     "intoTool": {
       "tip": "You can also drop it here or press Ctrl+V",
       "wrong": "{name} is not the kind of file for this. Try another."
@@ -11460,7 +11991,11 @@
       "addPicture": "Add a receipt",
       "dropPicture": "Take the receipt out",
       "full": "Sixty lines at most.",
-      "fresh": "Start another"
+      "fresh": "Start another",
+      "sure": "Click again to clear this one.",
+      "fromBook": "Pick from my accounts",
+      "noneInBook": "Nothing else in the accounts to claim.",
+      "paidBack": "It was paid back"
     },
     "skate": {
       "title": "Round the pond on skates",
@@ -11539,6 +12074,47 @@
         "runs": "Arranging the work"
       }
     },
+    "alsoThen": {
+      "card": "Looking back",
+      "spans": "How long",
+      "span": {
+        "week": "A week",
+        "month": "A month"
+      },
+      "title": "Small daily things",
+      "gauge": "{name}: {n} days, from {from} to {to} {unit}, {mean} on average.",
+      "gaugeOne": "{name}: {n} days, {mean} {unit} on average.",
+      "aims": "Put by: {list}.",
+      "habits": "Habits: {list}.",
+      "habit": "{name} {n} d",
+      "water": "Water noted on {days} days, enough on {full}.",
+      "chores": "Things round the house: {n}.",
+      "books": "Finished {list}.",
+      "films": "New films seen by the river: {n}.",
+      "out": "Spent {sum}.",
+      "in": "Came in {sum}.",
+      "moods": "How the days were: {list}."
+    },
+    "dayLog": {
+      "title": "Today’s sheet",
+      "which": "Which day",
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "how": "How is today",
+      "howWas": "How was yesterday",
+      "more": "Open",
+      "left": "Still to note: {list}.",
+      "allDone": "All of today is noted.",
+      "none": "What would you like to keep",
+      "also": "You could also keep",
+      "andMore": " and {n} more"
+    },
+    "intoPurse": {
+      "done": "{sum} is in your accounts.",
+      "share": "My part, into my accounts",
+      "back": "What came back, into my accounts",
+      "bought": "What this trip cost"
+    },
     "knows": {
       "title": "What the staff know about you",
       "about": "All that goes to the staff with your slips is on this card. Going on with a project takes that project’s own background along too. They know nothing else.",
@@ -11561,6 +12137,19 @@
       "filesNone": "None yet. A file put on a slip can be set to go with every slip."
     },
     "weekAhead": {
+      "which": "One day or seven",
+      "one": "One day",
+      "seven": "Seven days",
+      "about": "Drag notes and hours to another day, or use the arrows beside them.",
+      "moved": "Moved to {day}.",
+      "sooner": "A day sooner: {text}",
+      "later": "A day later: {text}",
+      "soonerShort": "A day sooner",
+      "laterShort": "A day later",
+      "busy": "{time} planned",
+      "free": "Free",
+      "before": "Seven days back",
+      "after": "Seven days on",
       "month": "A month",
       "shop": "{at} the shop makes {title}"
     },
@@ -11587,6 +12176,13 @@
       "sketch": "the plan first",
       "sample": "a small piece first",
       "cap": "at most {usd} a round"
+    },
+    "ringing": {
+      "title": "It's time",
+      "done": "Done",
+      "later": "Again in {n} minutes",
+      "close": "Put these away",
+      "full": "All the timers are in use. Stop one first."
     },
     "notDone": "That last thing did not work. Try once more. If it still fails, save the diagnostics in the settings.",
     "kindLike": {

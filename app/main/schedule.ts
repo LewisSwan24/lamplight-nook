@@ -67,6 +67,14 @@ export function due(s: Schedule, now: Date, held = false): { run: boolean; misse
   return { run, missed, next: nextTime(s.every, now)?.toISOString() ?? null };
 }
 
+/** When it still comes up before a day (plan-2.1.md K281). */
+export function timesTo(s: Schedule, end: Date): Date[] {
+  const times: Date[] = [];
+  if (s.enabled) for (let t: Date | null = new Date(s.next); t && t < end; t = nextTime(s.every, t)) times.push(t);
+  return times;
+}
+/** How many times that is (plan-2.1.md K260). */
+export const timesBefore = (s: Schedule, end: Date): number => timesTo(s, end).length;
 
 /** How long until the timer should look again: the next due time, an hour at most. */
 export function wakeIn(list: Schedule[], now: Date): number {

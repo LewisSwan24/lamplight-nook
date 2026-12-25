@@ -23,6 +23,8 @@ let paint = () => {};
 
 /** A shop out of sight with a question (road-to-1.4.md D3): its front is lit on the toolbar until answered or gone into. */
 let calling: RoomId | null = null;
+/** Notes still to do (plan-2.1.md K4), counted on the notes button; `due` when the day of one has come. */
+let notes = { open: 0, due: 0 };
 
 /** What the shop itself opens from the toolbar; `calling` goes into the shop whose front is lit. */
 export type ToolbarActions = { order: () => void; projects: () => void; shelf: () => void; street: () => void; map: () => void; today: () => void; focus: () => void; camera: () => void; find: () => void; notes: () => void; calling: (room: RoomId) => void };
@@ -52,10 +54,14 @@ export function mountToolbar(api: LamplightApi, onChange: (s: Settings) => void,
   const call = button('street', '', () => { if (calling) act.calling(calling); });
   call.classList.add('calling');
   call.append(name);
+  const count = el('span.tool-count', { 'aria-hidden': 'true' });
+  const pinned = button('notes', strings.ui.notes.title, act.notes);
+  pinned.append(count);
   const bar = el('div.toolbar', { role: 'toolbar', 'aria-label': T.label },
     order,
     button('projects', strings.ui.projects.button, act.projects),
     button('works', strings.ui.shelf.title, act.shelf),
+    pinned,
     button('notebook', strings.ui.notebook.title, () => void showNotebook(api)),
     button('captions', strings.ui.access.captionsButton, showCaptionLog),
     sound,
@@ -73,6 +79,9 @@ export function mountToolbar(api: LamplightApi, onChange: (s: Settings) => void,
     sound.setAttribute('aria-pressed', String(view.muted));
     look(street, 'street', outside ? T.back : T.street);
     call.hidden = calling === null;
+    count.textContent = notes.open ? String(notes.open) : '';
+    count.classList.toggle('due', notes.due > 0);
+    look(pinned, 'notes', notes.open ? fill(strings.ui.notes.count, { n: String(notes.open) }) : strings.ui.notes.title);
     if (calling) {
       const shop = strings.ui.town.shops[calling];
       look(call, 'street', fill(strings.ui.town.calling, { shop }));
@@ -104,6 +113,12 @@ export function setOutsideButton(on: boolean) {
 export function setCalling(room: RoomId | null, only?: RoomId) {
   if (room === null && only !== undefined && calling !== only) return;
   calling = room;
+  paint();
+}
+
+/** How many notes are still to do, and how many are due (plan-2.1.md K4). */
+export function setNotes(counts: { open: number; due: number }) {
+  notes = counts;
   paint();
 }
 
