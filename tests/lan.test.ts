@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import nacl from 'tweetnacl';
 import { afterEach, describe, expect, it } from 'vitest';
 import { DecisionBroker } from '../app/main/decision-broker';
+import { lanPage } from '../app/main/lan-page';
 import { homeAddresses, LanServer, toLanAsk } from '../app/main/lan';
 import type { DecisionRequest } from '../app/shared/types';
 
@@ -234,6 +235,14 @@ async function wired() {
   const { id, k } = await pairUp(s, port);
   return { s, broker, settled, port, id, k };
 }
+
+describe('the page on the phone', () => {
+  it('is a script that runs: a line break written in it stays inside its quotes', () => {
+    const scripts = [...lanPage().matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+    expect(scripts).toHaveLength(2);
+    expect(() => new Function(scripts[1])).not.toThrow();
+  });
+});
 
 describe('requests on the phone', () => {
   it('hands a paired device what waits for an answer, without the command or its paths', async () => {

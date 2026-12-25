@@ -5,7 +5,7 @@ import { SUPPORT } from '../../shared/support';
 import { formatUsd } from '../../shared/money';
 import { MODEL_TIERS, type ModelTier } from '../../shared/models';
 import { PRESETS, presetById, type Provider } from '../../shared/providers';
-import { BUDGET_CHOICES, MONTH_CAP_CHOICES, type EnvStatus, type LamplightApi, type LanguageChoice, type LanRole, type LanState, type Settings } from '../../shared/types';
+import { BUDGET_CHOICES, MONTH_CAP_CHOICES, type EnvStatus, type LamplightApi, type LanguageChoice, type LanRole, type LanSees, type LanState, type Settings } from '../../shared/types';
 import { setMix, sfx } from '../audio/sound';
 import { closeButton, closePanel, nameCard, replaceOpen } from './panels';
 import { el, layer } from './dom';
@@ -631,11 +631,18 @@ function deviceChoices(api: LamplightApi, d: LanState['devices'][number], change
   const role = el('select.lan-role', { 'aria-label': `${L.roleLabel} \u00B7 ${d.name}` }, ...(['watch', 'approve', 'commission'] as const).map((r) =>
     el('option', { value: r, selected: r === d.role }, L.roles[r]))) as HTMLSelectElement;
   role.addEventListener('change', async () => { await api.lanSetRole(d.id, role.value as LanRole); changed(); });
-  if (d.role !== 'commission') return el('span.lan-choices', {}, role);
+  // Which finished works it may look at (plan-2.1.md K229): none until the owner picks something else here.
+  const sees = el('select.lan-sees', { 'aria-label': `${L.seesLabel} \u00B7 ${d.name}` }, ...(['none', 'own', 'all'] as const).map((s) =>
+    el('option', { value: s, selected: s === d.sees }, L.sees[s]))) as HTMLSelectElement;
+  sees.addEventListener('change', async () => { await api.lanSetSees(d.id, sees.value as LanSees); changed(); });
+  // The notes on the board (plan-2.1.md K312): the owner's own words, so not until asked for.
+  const notes = el('input', { type: 'checkbox', checked: !!d.notes, onchange: async () => { await api.lanSetNotes(d.id, notes.checked); changed(); } }) as HTMLInputElement;
+  const notesToo = el('label.lan-notes', {}, notes, ' ', L.notesToo);
+  if (d.role !== 'commission') return el('span.lan-choices', {}, role, ' ', sees, ' ', notesToo);
   const cap = el('select.lan-cap', { 'aria-label': `${L.capLabel} \u00B7 ${d.name}` }, ...[0, 1, 2, 5, 10].map((usd) =>
     el('option', { value: usd, selected: usd === d.capUsd }, usd ? fill(L.capEach, { cap: formatUsd(usd) }) : L.capNone))) as HTMLSelectElement;
   cap.addEventListener('change', async () => { await api.lanSetCap(d.id, Number(cap.value)); changed(); });
-  return el('span.lan-choices', {}, role, ' ', cap);
+  return el('span.lan-choices', {}, role, ' ', sees, ' ', cap, ' ', notesToo);
 }
 
 function lanSection(api: LamplightApi, settings: Settings, onChange: (s: Settings) => void): HTMLElement {

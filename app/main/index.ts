@@ -86,11 +86,17 @@ import { copiedFrom, copyOutPrompt, COPY_OUT_SCHEMA } from './readers';
 import { badFormula, changeCells, sheetsOf } from './cells';
 import type { CellChange, Rang, WorkSheet } from '../shared/types';
 import { askedBy, sendTo, sendToNamed, taskbarTasks } from './from-windows';
+import { dayLog } from '../shared/daylog';
 import { morningWord } from '../shared/morning';
 import { answerSaid, answersTo, FOR_PHONES, isAsked, unitSaid } from '../shared/answers';
 import { meant, whenSaid } from '../shared/oneline';
+import { readMark } from '../shared/gauges';
+import { onDay } from '../shared/onday';
 import { mealsOn } from '../shared/meals';
 import { doneWords } from '../shared/echo';
+import type { LanNote, LanTick, LanToday } from './lan';
+import { habitsOn } from '../shared/habits';
+import { notesInOrder } from '../shared/desk';
 import { canBeOffice, toSlides, toWord } from './to-office';
 import { addContents, headings } from './contents';
 import { bringHome, fromTheWeb } from './bring-home';
@@ -136,7 +142,7 @@ import { portfolioPage } from './portfolio';
 import { readPortfolio } from '../shared/portfolio';
 import type { FileChange, FileComparison, MovingFile, WorkPeek } from '../shared/types';
 import qrcode from 'qrcode-generator';
-import { homeAddresses, LAN_ROLES, LanServer, type LanRole, toLanAsk } from './lan';
+import { homeAddresses, LAN_ROLES, LAN_SEES, type LanSees, type LanWork, LanServer, type LanRole, toLanAsk } from './lan';
 import { lanPage } from './lan-page';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -625,8 +631,9 @@ const PREVIEW_SCREEN = { width: 560, height: 420 };
 async function cardThumb(main: string, workDir: string, run: string, wide?: number): Promise<string | undefined> {
   const src = thumbSource(main, workDir, previewsDir(), run);
   if (!src) return undefined;
-  if ('image' in src) return imageThumb(src.image);
-  return 'preview' in src ? pageThumb(src.folder, src.page, PREVIEW_SCREEN, true) : pageThumb(src.folder, src.page, PAGE_SCREEN);
+  if ('image' in src) return imageThumb(src.image, wide);
+  return 'preview' in src ? pageThumb(src.folder, src.page, PREVIEW_SCREEN, true, wide) : pageThumb(src.folder, src.page, PAGE_SCREEN, false, wide);
+}
 /** The most lines a look at a work shows (K17). */
 const PEEK_LINES = 400;
 /** A work read through in the shop: more than this and the page would drag. */
@@ -890,6 +897,28 @@ ipcMain.handle(IPC.previewSlip, (_e, form: CommissionForm): string => {
   const notes = memory.promptNotes(commissionTitle(form));
   return form.demo ? demoPrompt(form, notes) : commissionPrompt(form, notes);
 });
+ipcMain.handle(IPC.lanSetSees, (_e, id: unknown, sees: unknown) => {
+  if (typeof id === 'string' && LAN_SEES.includes(sees as LanSees)) lan?.setSees(id, sees as LanSees);
+  return lanState();
+});
+/** The latest works a paired device may look at (plan-2.1.md K229): never one from a folder the user lent, nor one put away. */
+const LAN_WORKS = 40;
+const lanWorks = (device: string, sees: LanSees): LanWork[] => [...memory.get().commissions].reverse()
+  .filter((c) => c.result === 'done' && c.main && !c.away && !c.form?.inPlace && (sees === 'all' || c.form?.by?.id === device)).slice(0, LAN_WORKS)
+  .map((c) => ({ id: c.id, title: c.title, date: c.date }));
+/** One of them as a picture a phone's width wide: a page whole, anything else as the shop itself shows it. */
+async function lanLook(id: string): Promise<string | null> {
+  const memo = memory.find(id);
+  const main = mainFile(memo);
+  if (!main) return null;
+  try {
+    if (!/\.html?$/i.test(main)) return (await workPicture(main, memo!.folder, FRAMED_WIDTH)) ?? null;
+    const png = nativeImage.createFromBuffer(await pageToLong(memo!.folder, main, PHONE_WIDTH));
+    return `data:image/jpeg;base64,${png.toJPEG(82).toString('base64')}`;
+  } catch (err) {
+    log?.warn('no picture for a phone', String(err));
+    return null;
+  }
 }
 ipcMain.handle(IPC.connections, () => ({
   list: connections.list().flatMap((c) => { const def = kindOf(c.kind); return def ? [{ ...c, grant: def.grant }] : []; }),
@@ -1570,6 +1599,8 @@ function sendRuns() {
   const list = runInfos();
   send(IPC.runs, list);
   tray.setRuns(list, settings.get().schedulesPaused);
+  // A phone that may speak to the staff has them listed (plan-2.1.md K234).
+  lan?.asksChanged();
 }
 /**
  * Carry on a round that stopped (try again, left over from a crash, interrupted, or after waking): asked of the caps first,
@@ -1717,7 +1748,7 @@ async function runJob(run: string, grant: Grant, job: Job, again: boolean, proje
       resume: again ? job.sessionId : pickUp,
       onSession: (id) => { job.sessionId = id; pending.save(job); if (actions.readFrom) connectionReads.set(id, actions.readFrom); },
       onInit: (info) => log?.info('run session', info),
-      onInput: (add) => { me.note = (text) => add(meetingNote(text)); },
+      onInput: (add) => { me.note = (text, added) => add(meetingNote(text, added)); lan?.asksChanged(); },
       onUnreported: (estimate) => { me.unreported = estimate; },
       workDir: job.workDir,
       recordingPath: recordingFor(job.form.demo ? 'demo' : 'commission'),
@@ -2032,14 +2063,14 @@ function putMarked(folder: string, picture: string): string {
   }
 }
 /** Another round on a commission's project, from the result card or a schedule (B6), queued behind its project's other rounds. */
-async function reviseRound(memo: CommissionMemo, ask: string, by: Ticket['by'] = 'user', schedule?: string, model?: ModelTier): Promise<RunResult> {
+async function reviseRound(memo: CommissionMemo, ask: string, by: Ticket['by'] = 'user', schedule?: string, model?: ModelTier, picture?: string, more: string[] = [], who?: CommissionForm['by']): Promise<RunResult> {
   if (!memo.folder || !existsSync(memo.folder)) return { ok: false, recordingPath: '', workDir: memo.folder ?? '', error: 'gone' };
   // In a folder the user lent, their files are counted again (they may have added some), and a round that could not
   // be undone does not start. The originals kept so far are what undoing goes back to, so no previous version is kept.
   const lent = Boolean(memo.form?.inPlace);
   if (lent && tooBigToLend(memo.folder)) return { ok: false, recordingPath: '', workDir: '', error: 'tooBig' };
   const project = memory.get().projects.find((p) => p.id === memo.project);
-  const stop = refused(project, memo.folder);
+  const stop = refused(project, memo.folder, who?.id);
   if (stop) return stop;
   const folder = memo.folder;
   // What the round starts from is kept when its turn comes: a round of the same project before it may still change it.
@@ -2054,7 +2085,7 @@ async function reviseRound(memo: CommissionMemo, ask: string, by: Ticket['by'] =
     const added = more.length && !lent ? await addMaterials(folder, more, pictureToPng, standUp) : [];
     // Changes asked for at the desk are the owner's, whoever handed the work in (E5).
     // A tier changed on the first slip was for that round alone; a schedule's round runs on the tier the schedule keeps (F6).
-    const form = { ...(latest.form ?? { want: latest.title }), by: undefined, model };
+    const form = { ...(latest.form ?? { want: latest.title }), by: who, model };
     // A session grown long, or left for over a week, is not picked up: the project background and the folder carry the work
     // over (B3), and a fresh session reads far less each round.
     const fromSession = newSession(latest.rounds?.at(-1) ?? { date: latest.date }, localDay(now())) ? undefined : latest.sessionId;
@@ -2062,7 +2093,7 @@ async function reviseRound(memo: CommissionMemo, ask: string, by: Ticket['by'] =
       form, workDir: folder, preexisting, startedAt: Date.now(), ...(schedule ? { schedule } : {}),
       revise: { id: memo.id, ask, fromSession, summary: latest.summary, restored, ...(marked ? { marked } : {}), ...(added.length ? { added } : {}), ...(project?.rounds.at(-1)?.own ? { ownWords: true } : {}), ...(by === 'schedule' ? { scheduled: true } : {}) },
     }, false, project);
-  }, by);
+  }, by, runId(Date.now()), who?.id, memo.form?.capUsd);
 }
 
 /**
@@ -2125,11 +2156,29 @@ function runScheduled(s: Schedule) {
  * limit (or the shop's) is spent; otherwise it queues like one started at the desk, and its card shows here as a scheduled
  * one's does, since nobody pressed anything on this computer.
  */
-function fromAfar(who: { id: string; name: string }, form: { want: string; template: CommissionTemplate }): Promise<{ ok: true } | { ok: false; why: 'cap' }> {
+function fromAfar(who: { id: string; name: string }, form: { want: string; template: CommissionTemplate; photos: Buffer[] }): Promise<{ ok: true } | { ok: false; why: 'cap' }> {
   if (refused(undefined, '', who.id)) return Promise.resolve({ ok: false, why: 'cap' });
-  const f: CommissionForm = { want: form.want, template: form.template, by: who };
+  // Photos taken with the phone (plan-2.1.md K244) wait where pasted pictures do, and go the same way.
+  const materials = form.photos.map((data, i) => {
+    const dir = join(app.getPath('userData'), 'pasted');
+    mkdirSync(dir, { recursive: true });
+    const file = join(mkdtempSync(join(dir, 'p-')), `${fill(strings.ui.lan.photoName, { n: String(i + 1) })}.jpg`);
+    writeFileSync(file, data);
+    return file;
+  });
+  const f: CommissionForm = { want: form.want, template: form.template, by: who, ...(materials.length ? { materials } : {}) };
   void startNew(f).then((r) => { if (r.error !== 'cancelled') send(IPC.scheduled, { ...r, title: commissionTitle(f) }); });
   return Promise.resolve({ ok: true });
+}
+
+/** Something to change, asked for from a phone (plan-2.1.md K277): a round like any other, on that person's own cap. */
+function changeFromAfar(who: { id: string; name: string }, work: string, ask: string): { ok: true } | { ok: false; why: 'cap' | 'busy' } {
+  const memo = memory.find(work);
+  if (!memo?.folder || busyIn(memo.folder)) return { ok: false, why: 'busy' };
+  const project = memory.get().projects.find((p) => p.id === memo.project);
+  if (refused(project, memo.folder, who.id)) return { ok: false, why: 'cap' };
+  void reviseRound(memo, ask, 'user', undefined, memo.form?.model, undefined, [], who).then((r) => { if (r.error !== 'cancelled') send(IPC.scheduled, { ...r, title: project?.title ?? memo.title }); });
+  return { ok: true };
 }
 
 /** The folder kept an eye on (plan-2.1.md K278). */
@@ -2279,9 +2328,39 @@ ipcMain.handle(IPC.lanSetRole, (_e, id: unknown, role: unknown) => {
   if (typeof id === 'string' && LAN_ROLES.includes(role as LanRole)) lan?.setRole(id, role as LanRole);
   return lanState();
 });
+ipcMain.handle(IPC.lanSetNotes, (_e, id: unknown, on: unknown) => {
+  if (typeof id === 'string') lan?.setNotes(id, on === true);
+  return lanState();
+});
+/** A file sent over from a phone (plan-2.1.md K313): into a folder of its own among the downloads, and on the slip among the latest materials. */
+function fileFromAfar(who: { name: string }, name: string, data: Buffer): boolean {
+  const ext = extname(name);
+  const dir = join(app.getPath('downloads'), strings.ui.lan.filesFolder);
+  try {
+    mkdirSync(dir, { recursive: true });
+    const base = folderName(basename(name, ext));
+    let file = join(dir, `${base}${ext}`);
+    for (let n = 2; existsSync(file); n++) file = join(dir, `${base} (${n})${ext}`);
+    writeFileSync(file, data);
+    const desk = memory.changeDesk({ do: 'usedFiles', paths: [file] }, now());
+    if (desk) send(IPC.deskPush, desk);
+    if (settings.get().notify) tray.notice(fill(strings.ui.lan.fileCame, { who: who.name }), basename(file), () => shell.showItemInFolder(file));
+    return true;
+  } catch (err) {
+    log?.warn('a file from a phone was not kept', String(err));
+    return false;
+  }
+}
 /** What is told the phone about the line it just sent to where it belongs (plan-2.1.md K433). */
 let toldAfar: string | null = null;
+/** The board as a phone sees it (plan-2.1.md K312): what is still open, the earliest due first. */
+function notesFromAfar(change: { tick: string } | { add: string; there?: boolean } | null): LanNote[] {
+  const there = change && 'add' in change && change.there ? meant(change.add, memory.desk(), localDay(now()))[0] : undefined;
+  const desk = change && memory.changeDesk('tick' in change ? { do: 'editNote', id: change.tick, done: true } : there?.change ?? { do: 'addNote', text: change.add, ...whenSaid(change.add, now(), strings.ui.mini.dayWords) }, now());
+  if (desk) for (const w of BrowserWindow.getAllWindows()) if (w === win || mini.is(w)) w.webContents.send(IPC.deskPush, desk);
   toldAfar = desk && there ? doneWords(desk, there, localDay(now())) : null;
+  return notesInOrder(memory.desk().notes).filter((n) => !n.done).map(({ id, text, due, at }) => ({ id, text, ...(due ? { due } : {}), ...(at ? { at } : {}) }));
+}
 /** Where a line from the phone would rather go (plan-2.1.md K413). */
 const belongsFromAfar = (line: string): string | null => { const m = meant(line, memory.desk(), localDay(now()))[0]; return m ? fill(strings.ui.oneLine[m.to], { what: m.what }) : null; };
 /** What a question from the phone comes to (plan-2.1.md K498), of what it may see. */
@@ -3025,7 +3104,8 @@ app.whenReady().then(() => {
   keys = new KeyStore(join(app.getPath('userData'), 'api-key.bin'), safeStorage);
   providerKeys = new ProviderKeys(app.getPath('userData'), join(app.getPath('userData'), 'api-key.bin'), safeStorage);
   connections = new ConnectionStore(app.getPath('userData'), safeStorage);
-  lan = new LanServer({ file: join(app.getPath('userData'), 'devices.json'), addresses: () => homeAddresses(networkInterfaces()), page: () => lanPage({ ...strings.ui.lan.page, kinds: Object.fromEntries(FROM_AFAR.map((id) => [id, strings.ui.templates[id]])) }), asks: () => broker.open().map(toLanAsk), answer: (id, choice) => broker.answer({ id, choice }, 'phone'), commission: fromAfar });
+  lan = new LanServer({ file: join(app.getPath('userData'), 'devices.json'), addresses: () => homeAddresses(networkInterfaces()), page: () => lanPage({ ...strings.ui.lan.page, kinds: Object.fromEntries(FROM_AFAR.map((id) => [id, strings.ui.templates[id]])) }), asks: () => broker.open().map(toLanAsk), answer: (id, choice) => broker.answer({ id, choice }, 'phone'), commission: fromAfar, takeFile: fileFromAfar, notes: notesFromAfar, told: () => toldAfar, belongs: belongsFromAfar, question: answerAfar, today: todayFromAfar, works: lanWorks, look: lanLook, change: changeFromAfar,
+    running: () => [...runs.values()].filter((r) => r.note).map((r) => ({ run: r.id, title: r.project.title })), word: (run, text) => runs.get(run)?.note?.(text) ?? false });
   void applyLan(settings.get());
   pruneRecordings(join(app.getPath('userData'), 'recordings'));
   prunePreviews(previewsDir());

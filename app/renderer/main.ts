@@ -3451,7 +3451,11 @@ async function openShop() {
     if ((key !== '?' && !ownKeys[key] && !LETTERS.includes(key as Letter)) || riding || inTower || answerFirst() || commissionFormOpen() || document.querySelector('.backdrop')) return;
     if (e.ctrlKey || e.metaKey || e.altKey || (e.target as HTMLElement).closest?.('input, textarea, select, [contenteditable]')) return;
     e.preventDefault();
-    openMap();
+    // One letter for each thing opened most (plan-2.1.md K10); ? lists them.
+    const does: Record<Letter, () => void> = {
+      n: () => void newCommission([], true), w: () => scene.onWorksClick(), b: () => void showProjects(api), p: openNotes,
+      h: openAll, r: () => void showRecords(api, syncNotes), z: () => void showStamps(api), k: () => void showMonth(api, localDay(new Date())), i: () => void showKnows(api), s: openSounds, d: () => void openBar(), l: () => void showWeek(api, localDay(new Date())), c: () => void takeOwn(), f: openFocus, j: () => void openRecord(), m: openMap, t: () => void openToday(), g: () => goOut(!outside),
+    };
     if (key === '?') openShortcuts();
     else if (ownKeys[key]) void finderThings().then(({ acts, slips }) => { const t = [...acts, ...slips].find((x) => x.id === ownKeys[key]); if (t) t.go(); else openShortcuts(); });
     else does[key as Letter]();

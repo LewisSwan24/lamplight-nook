@@ -13,8 +13,22 @@ export type LanWords = {
   /** E5: a device that only watches, and the slip of one that may hand in commissions, with the kinds it offers. */
   watching: string; handIn: string; want: string; kind: string; send: string; sent: string; cap: string; form: string;
   kinds: Record<string, string>;
+  /** The finished works, for a device that may look at them (plan-2.1.md K229). */
+  /** Photos with a slip (K244). */
+  photos: string; photosN: string; photosDrop: string; photosWait: string; photosBad: string;
+  /** A word to the staff at work (K234). */
+  word: string; wordHint: string; wordGo: string; wordHeard: string; wordLate: string; wordTo: string;
+  /** Files sent to the computer (K313). */
+  files: string; filesHint: string; filesGoing: string; filesDone: string; filesKind: string; filesSize: string;
+  /** The notes on the board (K312). */
+  notes: string; notesNone: string; noteHint: string; noteAdd: string; noteTick: string;
+  /** What is on today, above them (K335). */
   todayPlan: string; todayHabits: string; todayBuy: string;
+  /** The rest of the day's sheet (K402). */
   todayDated: string; todayMeals: string; todayChores: string; todayWater: string; todayGlass: string; todayLess: string; todayNumbers: string; todayKeep: string; asNote: string;
+  works: string; worksNone: string; looking: string; noPicture: string; back: string;
+  /** Something to change in one of them (K277). */
+  change: string; changeHint: string; changeGo: string; changeSent: string; changeBusy: string;
 };
 
 const ENGLISH: LanWords = {
@@ -36,7 +50,40 @@ const ENGLISH: LanWords = {
   cap: 'Your limit for this month is reached, so the shop cannot take it.',
   form: 'Say what you would like made.',
   kinds: { page: 'A web page' },
+  photos: 'Add photos (up to 4)',
+  photosN: 'Photos to go with it: {n}',
+  photosDrop: 'Take them off',
+  photosWait: 'Sending the photos…',
+  photosBad: 'One of the photos could not be read.',
+  word: 'Say something to the staff',
+  wordHint: 'For example: add a total at the bottom',
+  wordGo: 'Tell them',
+  wordHeard: 'They heard you.',
+  wordLate: 'That one has just wrapped up.',
+  wordTo: 'Which commission',
+  files: 'Send files to the computer',
+  filesHint: 'Photos, PDF, Office files and text, 20 MB each.',
+  filesGoing: 'Sending {name}…',
+  filesDone: 'Sent: {n}.',
+  filesKind: 'Not of a kind that can go: {name}',
+  filesSize: 'Larger than 20 MB: {name}',
+  notes: 'Notes on the board',
+  notesNone: 'Nothing on the board.',
+  noteHint: 'Write something down',
+  noteAdd: 'Put it up',
+  noteTick: 'Done',
+  todayPlan: 'Today',
   todayHabits: 'Habits', todayBuy: 'Things to buy', todayDated: 'On this day', todayMeals: 'Meals', todayChores: 'Due round the house', todayWater: 'Water, {n} of {goal}', todayGlass: 'One glass more', todayLess: 'One glass less', todayNumbers: 'Numbers of the day', todayKeep: 'Note it', asNote: 'As a note',
+  works: 'Finished works',
+  worksNone: 'Nothing here yet.',
+  looking: 'Fetching it…',
+  noPicture: 'There is no picture of this one.',
+  back: 'Back to the list',
+  change: 'Have something changed',
+  changeHint: 'For example: the date in the heading is wrong, it is the 14th',
+  changeGo: 'Send it back',
+  changeSent: 'Sent back. The staff will change it when its turn comes.',
+  changeBusy: 'The staff are working on this one. Try again when they are done.',
 };
 
 const escape = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -59,8 +106,16 @@ h1{font-size:24px;margin:0 0 8px}h2{font-size:17px;margin:16px 0 8px}
 #events{list-style:none;padding:0;margin:12px 0 0}#events li{padding:6px 0;border-bottom:1px solid #e0cfae}
 #hand-in{background:#fbf5e8;border:2px solid #8a6a4a;border-radius:6px;padding:12px;margin:12px 0 0;max-width:560px}
 #hand-in h2{margin-top:0}#hand-in label{display:block;font-size:14px;margin:8px 0 4px}#hand-in textarea,#hand-in select{font:inherit;width:100%;box-sizing:border-box;border:1px solid #8a6a4a;border-radius:4px;background:#fffdf7;padding:6px}
-#hand-in textarea{min-height:88px}#hand-in button{font:inherit;min-height:44px;margin-top:10px;padding:6px 16px;border:2px solid #8a6a4a;border-radius:6px;background:#e3ecd2;color:#3b2a1e}
-#said{font-size:14px;margin:8px 0 0}`;
+#hand-in input[type=file]{font:inherit;max-width:100%}#hand-in p{font-size:14px;margin:6px 0 0}#hand-in textarea{min-height:88px}#hand-in button{font:inherit;min-height:44px;margin-top:10px;padding:6px 16px;border:2px solid #8a6a4a;border-radius:6px;background:#e3ecd2;color:#3b2a1e}
+#said{font-size:14px;margin:8px 0 0}
+#word{background:#fbf5e8;border:2px solid #8a6a4a;border-radius:6px;padding:12px;margin:12px 0 0;max-width:560px}#word h2{margin-top:0}#word label{display:block;font-size:14px;margin:8px 0 4px}
+#word textarea,#word select{font:inherit;width:100%;box-sizing:border-box;border:1px solid #8a6a4a;border-radius:4px;background:#fffdf7;padding:6px}#word textarea{min-height:66px;margin-top:8px}
+#word button{font:inherit;min-height:44px;margin-top:10px;padding:6px 16px;border:2px solid #8a6a4a;border-radius:6px;background:#f6ecd8;color:#3b2a1e}#word p{font-size:14px;margin:8px 0 0}
+#files{background:#fbf5e8;border:2px solid #8a6a4a;border-radius:6px;padding:12px;margin:12px 0 0;max-width:560px}#files label{display:block;font-weight:600;margin:0 0 8px}#files input{font:inherit;max-width:100%}#files p{font-size:14px;margin:8px 0 0;white-space:pre-line}
+#notes{margin:12px 0 0;max-width:560px}#notes-today h3{font-size:15px;margin:12px 0 4px}#notes-today label{display:flex;gap:10px;align-items:center;min-height:44px;overflow-wrap:anywhere}#notes-today input{min-height:0;width:22px;height:22px;flex:none}#notes-today input[type=number]{width:88px;height:40px;margin-right:6px}#notes-today p{margin:4px 0}#notes-today form{margin:6px 0}#notes button,#notes input{font:inherit;min-height:44px;padding:6px 14px;border:2px solid #8a6a4a;border-radius:6px;background:#fbf5e8;color:#3b2a1e}#notes ul{list-style:none;padding:0;margin:8px 0}#notes li{display:flex;gap:10px;align-items:center;margin:0 0 6px}#notes li span{flex:1;min-width:0;overflow-wrap:anywhere}#notes small{color:#7a6450}#notes form{display:flex;gap:8px}#notes input{flex:1;min-width:0;background:#fffdf7}
+#works{margin:12px 0 0;max-width:560px}#works button{font:inherit;min-height:44px;padding:6px 14px;border:2px solid #8a6a4a;border-radius:6px;background:#fbf5e8;color:#3b2a1e}
+#works ul{list-style:none;padding:0;margin:8px 0 0}#works li{margin:0 0 6px}#works li button{width:100%;text-align:left}#works small{color:#7a6450}
+#works .change-box{display:block;width:100%;box-sizing:border-box;font:inherit;padding:8px;margin:6px 0}#works img{display:block;width:100%;height:auto;margin:10px 0 0;border:1px solid #8a6a4a}`;
 
 export function lanPage(words: LanWords = ENGLISH): string {
   return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -71,8 +126,15 @@ export function lanPage(words: LanWords = ENGLISH): string {
 <form id="hand-in" hidden><h2>${escape(words.handIn)}</h2>
 <label for="want">${escape(words.want)}</label><textarea id="want" maxlength="2000"></textarea>
 <label for="kind">${escape(words.kind)}</label><select id="kind">${Object.entries(words.kinds).map(([id, label]) => `<option value="${escape(id)}">${escape(label)}</option>`).join('')}</select>
+<label for="photos">${escape(words.photos)}</label><input type="file" id="photos" accept="image/*" multiple><p id="photos-said" role="status"></p><button type="button" id="photos-drop" hidden>${escape(words.photosDrop)}</button>
 <button type="submit" id="send">${escape(words.send)}</button><p id="said" role="status"></p></form>
+<form id="word" hidden><h2>${escape(words.word)}</h2>
+<label for="word-to">${escape(words.wordTo)}</label><select id="word-to"></select>
+<textarea id="word-text" maxlength="500" placeholder="${escape(words.wordHint)}" aria-label="${escape(words.word)}"></textarea>
+<button type="submit">${escape(words.wordGo)}</button><p id="word-said" role="status"></p></form>
+<section id="files" hidden><label for="files-in">${escape(words.files)}</label><input type="file" id="files-in" multiple><p id="files-said" role="status">${escape(words.filesHint)}</p></section>
 <section id="notes" hidden><button type="button" id="notes-open" aria-expanded="false">${escape(words.notes)}</button><div id="notes-body" aria-live="polite" hidden><div id="notes-today"></div><div id="notes-ask" role="status"></div><ul id="notes-list"></ul><form id="notes-form"><input id="notes-text" maxlength="200" placeholder="${escape(words.noteHint)}" aria-label="${escape(words.noteHint)}"><button type="submit">${escape(words.noteAdd)}</button></form></div></section>
+<section id="works" hidden><button type="button" id="works-open" aria-expanded="false">${escape(words.works)}</button><div id="works-body" aria-live="polite"></div></section>
 <ul id="events"></ul>
 <script>${naclSource}</script>
 <script>
@@ -171,17 +233,114 @@ export function lanPage(words: LanWords = ENGLISH): string {
 
   // The slip of a device that may hand in commissions (E5). The shop decides what it takes; this only says how it went.
   var role = '', form = document.getElementById('hand-in'), said = document.getElementById('said');
+  // Photos to go with it (K244), made smaller here and without where they were taken: a canvas keeps only the picture.
+  var photos = [], picks = document.getElementById('photos'), photosSaid = document.getElementById('photos-said'), photosDrop = document.getElementById('photos-drop'), sending = false;
+  function showPhotos(bad) {
+    photosSaid.textContent = (photos.length ? W.photosN.replace('{n}', photos.length) : '') + (bad ? ' ' + W.photosBad : '');
+    photosDrop.hidden = !photos.length;
+  }
+  photosDrop.onclick = function () { photos = []; picks.value = ''; showPhotos(false); };
+  picks.onchange = function () {
+    var files = Array.prototype.slice.call(picks.files, 0, 4 - photos.length), bad = false;
+    files.reduce(function (before, file) {
+      return before.then(function () { return createImageBitmap(file); }).then(function (img) {
+        var k = Math.min(1, 1800 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+        c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        photos.push(c.toDataURL('image/jpeg', 0.85).split(',')[1]);
+      }).catch(function () { bad = true; });
+    }, Promise.resolve()).then(function () { picks.value = ''; showPhotos(bad); });
+  };
   form.onsubmit = function (e) {
     e.preventDefault();
     var want = document.getElementById('want'), send = document.getElementById('send');
     send.disabled = true;
-    post('/commission', { want: want.value, template: document.getElementById('kind').value }).then(function (r) {
-      send.disabled = false;
+    // Messages are numbered: nothing else goes while a large one is on its way, or it would come too late to count.
+    sending = photos.length > 0;
+    if (sending) said.textContent = W.photosWait;
+    post('/commission', { want: want.value, template: document.getElementById('kind').value, photos: photos }).then(function (r) {
+      send.disabled = false; sending = false;
       said.textContent = r.ok ? W.sent : r.why === 'cap' ? W.cap : W.form;
-      if (r.ok) want.value = '';
-    }, function () { send.disabled = false; said.textContent = W.refused; });
+      if (r.ok) { want.value = ''; photos = []; showPhotos(false); }
+    }, function () { send.disabled = false; sending = false; said.textContent = W.refused; });
+  };
+
+  // A word to the staff at work (K234). The list is drawn again only when it changes, so the one picked stays picked.
+  var word = document.getElementById('word'), wordTo = document.getElementById('word-to'), wordText = document.getElementById('word-text'), wordSaid = document.getElementById('word-said'), under = '';
+  function showRunning(list) {
+    word.hidden = !list.length && !wordText.value;
+    if (JSON.stringify(list) === under) return;
+    under = JSON.stringify(list);
+    var was = wordTo.value;
+    wordTo.textContent = '';
+    list.forEach(function (r) { var o = line('option', '', r.title); o.value = r.run; wordTo.appendChild(o); });
+    if (list.some(function (r) { return r.run === was; })) wordTo.value = was;
+  }
+  word.onsubmit = function (e) {
+    e.preventDefault();
+    if (!wordText.value.trim()) return;
+    post('/word', { run: wordTo.value, text: wordText.value }).then(function (r) {
+      wordSaid.textContent = r.ok ? W.wordHeard : W.wordLate;
+      if (r.ok) wordText.value = '';
+    }, function () { wordSaid.textContent = W.refused; });
+  };
+
+  // Files sent over one after the other (K313). Nothing else goes meanwhile, for the messages are numbered.
+  var files = document.getElementById('files'), filesIn = document.getElementById('files-in'), filesSaid = document.getElementById('files-said');
+  filesIn.onchange = function () {
+    var list = Array.prototype.slice.call(filesIn.files), n = 0, bad = [];
+    filesIn.disabled = sending = true;
+    list.reduce(function (before, file) {
+      return before.then(function () {
+        filesSaid.textContent = W.filesGoing.replace('{name}', file.name);
+        if (file.size > 20 * 1024 * 1024) { bad.push(W.filesSize.replace('{name}', file.name)); return; }
+        return new Promise(function (done, no) { var r = new FileReader(); r.onload = function () { done(String(r.result).split(',')[1] || ''); }; r.onerror = no; r.readAsDataURL(file); })
+          .then(function (data) { return post('/file', { name: file.name, data: data }); })
+          .then(function (r) { if (r.ok) n++; else bad.push((r.why === 'size' ? W.filesSize : W.filesKind).replace('{name}', file.name)); });
+      });
+    }, Promise.resolve()).then(function () { filesSaid.textContent = [W.filesDone.replace('{n}', n)].concat(bad).join('\\n'); }, function () { filesSaid.textContent = W.refused; })
+      .then(function () { filesIn.disabled = sending = false; filesIn.value = ''; });
+  };
+
+  // The notes on the board, for a device the owner lets see them (K312).
+  var notes = document.getElementById('notes'), notesOpen = document.getElementById('notes-open'), notesBody = document.getElementById('notes-body'), notesList = document.getElementById('notes-list'), notesText = document.getElementById('notes-text');
+  // Today's plan and habits, each with a box to tick (K335).
   var todayBox = document.getElementById('notes-today'), notesAsk = document.getElementById('notes-ask');
+  function todayPart(title, rows, words, msg) {
+    if (!rows.length) return;
+    todayBox.appendChild(line('h3', '', title));
+    rows.forEach(function (x) {
+      var label = document.createElement('label'), box = document.createElement('input');
+      box.type = 'checkbox'; box.checked = x.done;
+      box.onchange = function () { box.disabled = true; var m = msg(x); m.done = box.checked; askNotes(m); };
+      label.appendChild(box); label.appendChild(line('span', '', words(x))); todayBox.appendChild(label);
+    });
+  }
+  function todayMore(t) {
     if ((t.meals || []).length) { todayBox.appendChild(line('h3', '', W.todayMeals)); t.meals.forEach(function (x) { todayBox.appendChild(line('p', '', x)); }); }
+    if (t.dated.length) { todayBox.appendChild(line('h3', '', W.todayDated)); t.dated.forEach(function (x) { todayBox.appendChild(line('p', '', x)); }); }
+    todayPart(W.todayChores, t.chores, function (x) { return x.name; }, function (x) { return { chore: x.id }; });
+    if (t.water) {
+      todayBox.appendChild(line('h3', '', W.todayWater.replace('{n}', t.water.n).replace('{goal}', t.water.goal)));
+      [[-1, '\u2212', W.todayLess], [1, '+', W.todayGlass]].forEach(function (x) {
+        var b = line('button', '', x[1]);
+        b.type = 'button'; b.setAttribute('aria-label', x[2]); b.disabled = t.water.n + x[0] < 0;
+        b.onclick = function () { b.disabled = true; askNotes({ glasses: t.water.n + x[0] }); };
+        todayBox.appendChild(b);
+      });
+    }
+    if (t.gauges.length) todayBox.appendChild(line('h3', '', W.todayNumbers));
+    t.gauges.forEach(function (g) {
+      var form = document.createElement('form'), boxes = g.two ? ['v', 'w'] : ['v'];
+      form.appendChild(line('span', '', g.name + ' '));
+      boxes = boxes.map(function (k) { var i = document.createElement('input'); i.type = 'number'; i.step = 'any'; i.required = true; i.inputMode = 'decimal'; i.setAttribute('aria-label', g.name + ' ' + g.unit); if (g[k] !== undefined) i.value = g[k]; form.appendChild(i); return i; });
+      form.appendChild(line('small', '', ' ' + g.unit + ' ')); form.appendChild(line('button', '', W.todayKeep));
+      form.onsubmit = function (e) { e.preventDefault(); var m = { gauge: g.id, v: boxes[0].valueAsNumber }; if (g.two) m.w = boxes[1].valueAsNumber; askNotes(m); };
+      todayBox.appendChild(form);
+    });
+  }
+  function askNotes(msg) {
+    return post('/notes', msg).then(function (r) {
       notesAsk.textContent = '';
       if (r.belongs) [[r.belongs, 'there'], [W.asNote, 'note']].forEach(function (x) {
         var b = line('button', '', x[0]); b.type = 'button';
@@ -195,12 +354,96 @@ export function lanPage(words: LanWords = ENGLISH): string {
         notesAsk.appendChild(keep);
       }
       if (r.told) notesAsk.appendChild(line('span', '', r.told));
+      todayBox.textContent = '';
+      todayPart(W.todayPlan, r.today.plan, function (x) { return x.at + '\u2013' + x.to + ' ' + x.text; }, function (x) { return { plan: x.n }; });
+      todayPart(W.todayHabits, r.today.habits, function (x) { return x.name; }, function (x) { return { habit: x.id }; });
+      todayMore(r.today);
       todayPart(W.todayBuy, r.today.buy, function (x) { return x.text; }, function (x) { return { buy: x.id }; });
+      notesList.textContent = '';
+      if (!r.notes.length) notesList.appendChild(line('li', '', W.notesNone));
+      r.notes.forEach(function (n) {
+        var li = document.createElement('li'), words = line('span', '', n.text + ' '), b = line('button', '', W.noteTick);
+        if (n.due) words.appendChild(line('small', '', n.due + (n.at ? ' ' + n.at : '')));
+        b.type = 'button'; b.setAttribute('aria-label', W.noteTick + ': ' + n.text);
+        b.onclick = function () { b.disabled = true; askNotes({ id: n.id }); };
+        li.appendChild(words); li.appendChild(b); notesList.appendChild(li);
+      });
+    }, function () { notesList.textContent = W.refused; });
+  }
+  notesOpen.onclick = function () {
+    var open = notesOpen.getAttribute('aria-expanded') !== 'true';
+    notesOpen.setAttribute('aria-expanded', String(open));
+    notesBody.hidden = !open;
+    if (open) askNotes({});
+  };
+  document.getElementById('notes-form').onsubmit = function (e) {
+    e.preventDefault();
+    if (!notesText.value.trim()) return;
     askNotes({ text: notesText.value }).then(function () { if (!notesAsk.firstChild) notesText.value = ''; });
+  };
+
+  // What has been made, for a device the owner lets look (K229): fetched when asked for, a picture at a time.
+  var works = document.getElementById('works'), worksOpen = document.getElementById('works-open'), shelf = document.getElementById('works-body');
+  function showWorks() {
+    shelf.textContent = W.looking;
+    post('/works', {}).then(function (r) {
+      shelf.textContent = r.works.length ? '' : W.worksNone;
+      var ul = document.createElement('ul');
+      r.works.forEach(function (w) {
+        var li = document.createElement('li'), b = document.createElement('button');
+        b.type = 'button';
+        b.appendChild(document.createTextNode(w.title + ' '));
+        b.appendChild(line('small', '', w.date));
+        b.onclick = function () { look(w); };
+        li.appendChild(b); ul.appendChild(li);
+      });
+      shelf.appendChild(ul);
+    }, function () { shelf.textContent = W.refused; });
+  }
+  // Something to change in it (K277), from a device that may hand work in.
+  var mayChange = false;
+  function changeForm(w) {
+    var f = document.createElement('form'), box = document.createElement('textarea'), go = line('button', '', W.changeGo), told = line('p', '', '');
+    box.rows = 3; box.maxLength = 2000; box.placeholder = W.changeHint; box.setAttribute('aria-label', W.change); box.className = 'change-box';
+    go.type = 'submit'; told.setAttribute('role', 'status');
+    f.appendChild(line('p', '', W.change)); f.appendChild(box); f.appendChild(go); f.appendChild(told);
+    f.onsubmit = function (e) {
+      e.preventDefault();
+      if (!box.value.trim()) return box.focus();
+      go.disabled = true;
+      post('/change', { id: w.id, text: box.value }).then(function (r) {
+        go.disabled = false;
+        told.textContent = r.ok ? W.changeSent : r.why === 'cap' ? W.cap : W.changeBusy;
+        if (r.ok) box.value = '';
+      }, function () { go.disabled = false; told.textContent = W.refused; });
+    };
+    return f;
+  }
+  function look(w) {
+    shelf.textContent = W.looking;
+    post('/look', { id: w.id }).then(function (r) {
+      shelf.textContent = '';
+      var back = line('button', '', W.back);
+      back.type = 'button';
+      back.onclick = showWorks;
+      shelf.appendChild(line('p', '', w.title));
+      shelf.appendChild(back);
+      if (mayChange) shelf.appendChild(changeForm(w));
+      if (!r.picture) return shelf.appendChild(line('p', '', W.noPicture));
+      var img = document.createElement('img');
+      img.src = r.picture; img.alt = w.title;
+      shelf.appendChild(img);
+    }, function () { shelf.textContent = W.refused; });
+  }
+  worksOpen.onclick = function () {
+    var open = worksOpen.getAttribute('aria-expanded') !== 'true';
+    worksOpen.setAttribute('aria-expanded', String(open));
+    if (open) showWorks(); else shelf.textContent = '';
   };
 
   var after = 0, version = -1;
   function poll() {
+    if (sending) return void setTimeout(poll, 300);
     post('/poll', { after: after, asks: version }).then(function (got) {
       state.textContent = W.connected;
       got.events.forEach(function (e) {
@@ -211,6 +454,13 @@ export function lanPage(words: LanWords = ENGLISH): string {
       role = got.role;
       document.body.dataset.role = role;
       form.hidden = role !== 'commission';
+      showRunning(got.running || []);
+      if (got.sees === 'none') { shelf.textContent = ''; worksOpen.setAttribute('aria-expanded', 'false'); }
+      works.hidden = got.sees === 'none';
+      files.hidden = role !== 'commission';
+      notes.hidden = !got.notes;
+      if (!got.notes) { notesBody.hidden = true; notesList.textContent = ''; todayBox.textContent = ''; notesOpen.setAttribute('aria-expanded', 'false'); }
+      mayChange = got.changes === true;
       if (got.version !== version || changed) showAsks(got.asks);
       after = got.next;
       version = got.version;

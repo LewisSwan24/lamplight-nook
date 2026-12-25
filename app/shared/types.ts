@@ -472,7 +472,10 @@ export interface LamplightApi {
   lanRemove(id: string): Promise<LanState>;
   /** What a device may do, and what its person may spend in a month (E5). */
   lanSetRole(id: string, role: LanRole): Promise<LanState>;
+  lanSetSees(id: string, sees: LanSees): Promise<LanState>;
   lanSetCap(id: string, usd: number): Promise<LanState>;
+  /** Whether a paired device may see and tick the notes (plan-2.1.md K312). */
+  lanSetNotes(id: string, on: boolean): Promise<LanState>;
   /** A postcard of the shop (docs/plan-1.5.md E3), saved where the user picks: true once saved, false if cancelled. */
   sendPostcard(): Promise<boolean>;
   /** A postcard to look at, picked by the user: 'open' once its window is up, why not otherwise, null if cancelled. */
@@ -1118,6 +1121,7 @@ export const IPC = {
   lanRemove: 'lan:remove',
   lanSetRole: 'lan:set-role',
   lanSetCap: 'lan:set-cap',
+  lanSetNotes: 'lan:set-notes',
   sendPostcard: 'postcard:send',
   openPostcard: 'postcard:open',
   keptPostcards: 'postcard:kept',
@@ -1213,6 +1217,7 @@ export const IPC = {
   datesInWork: 'works:dates',
   shareLocked: 'works:share-locked',
   lookOver: 'works:look-over',
+  lanSetSees: 'lan:sees',
   previewSlip: 'commission:preview',
   takePictures: 'works:pictures',
   privateBits: 'materials:private',
@@ -1577,7 +1582,9 @@ export type ShareResult = ExportResult | 'cloud';
 /** The home-network connection as the settings show it (docs/plan-1.5.md E1). */
 /** What a paired device may do (docs/plan-1.5.md E5): watch only, answer requests too, or hand in commissions as well. */
 export type LanRole = 'watch' | 'approve' | 'commission';
-export type LanState = { on: boolean; addresses: string[]; devices: { id: string; name: string; added: string; paired: boolean; lastSeen?: string; role: LanRole; capUsd: number }[] };
+/** Which finished works a paired device may look at (plan-2.1.md K229): none until the owner says so, those it handed in itself, or all. */
+export type LanSees = 'none' | 'own' | 'all';
+export type LanState = { on: boolean; addresses: string[]; devices: { id: string; name: string; added: string; paired: boolean; lastSeen?: string; role: LanRole; sees: LanSees; capUsd: number; notes?: boolean }[] };
 /** `today`: the day by the shop's clock (main/clock.ts), which the simulations can move on; the stories go by it (D4). */
 /** `crew`: how many finished works each member of staff was on (plan-1.9.md I0), for their stories (I1); `bonds`: how close each two at home are (I4). */
 export type ShopState = ShopDays & { works: Work[]; today: string; crew: Record<Staffer, number>; bonds: Record<string, Bond>; recall: Partial<Record<Staffer, Recalled[]>> };

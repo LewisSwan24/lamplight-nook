@@ -4,7 +4,7 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import type { NetworkInterfaceInfo } from 'node:os';
 import nacl from 'tweetnacl';
 import { FROM_AFAR, type TemplateId } from '../shared/templates';
-import type { DecisionRequest, LanRole } from '../shared/types';
+import type { DecisionRequest, LanRole, LanSees } from '../shared/types';
 import { lanPage } from './lan-page';
 
 /**
@@ -26,16 +26,26 @@ export type LanEvent = { t: number; kind: string; agent: string; plain: string }
 export const LAN_ROLES: readonly LanRole[] = ['watch', 'approve', 'commission'];
 /** What a person may spend in a calendar month, in US dollars (0: no cap of their own). */
 export const PERSON_CAP_CHOICES = [0, 1, 2, 5, 10] as const;
-export type LanDevice = { id: string; name: string; added: string; paired: boolean; lastSeen?: string; role: LanRole; capUsd: number };
+export const LAN_SEES: readonly LanSees[] = ['none', 'own', 'all'];
+export type LanNote = { id: string; text: string; due?: string; at?: string };
+/** What is on today, and the habits of the day (plan-2.1.md K335). */
 export type LanToday = { /** What is written for the day's meals (K429). */ meals: string[]; plan: { n: number; at: string; to: string; text: string; done: boolean }[]; habits: { id: string; name: string; done: boolean }[]; /** What is to be bought (K364). */ buy: { id: string; text: string; done: boolean }[]; /** The rest of the day's sheet (plan-2.1.md K402): what the day holds, chores, water and numbers. */ dated: string[]; chores: { id: string; name: string; done: boolean }[]; water: { n: number; goal: number } | null; gauges: { id: string; name: string; unit: string; two: boolean; v?: number; w?: number }[] };
 export const NO_DAY: LanToday = { meals: [], plan: [], habits: [], buy: [], dated: [], chores: [], water: null, gauges: [] };
+export type LanTick = { habit: string; done: boolean } | { plan: number; done: boolean } | { buy: string; done: boolean } | { chore: string; done: boolean } | { glasses: number } | { gauge: string; v: number; w?: number };
+export type LanDevice = { /** Whether it may see and tick the notes on the board (plan-2.1.md K312). */ notes?: boolean; id: string; name: string; added: string; paired: boolean; lastSeen?: string; role: LanRole; sees: LanSees; capUsd: number };
+/** A commission under way, as a device that may answer for it sees it. */
+export type LanRun = { run: string; title: string };
+/** A finished work as a device sees it in the list. */
+export type LanWork = { id: string; title: string; date: string };
 type Kept = LanDevice & { key: string; counter: number };
 /** A commission handed in from a browser: what is wanted and which kind of work (only one a page can hand in). */
-export type FarForm = { want: string; template: TemplateId };
+export type FarForm = { want: string; template: TemplateId; photos: Buffer[] };
 /** How a commission from afar was taken: queued, or why not (the form, or a cap that stops it starting). */
 export type FarTaken = { ok: true } | { ok: false; why: 'form' | 'cap' | 'busy' };
 /** The most a want may say from a page, as on the desk's own slip. */
 const WANT_MAX = 2000;
+/** And a word to the staff, as at the desk's meeting. */
+const WORD_MAX = 500;
 /** A request waiting for an answer, as the phone sees it (E4): never `detail`, which holds the whole command and its paths. */
 export type LanAsk = { id: string; kind: DecisionRequest['kind']; agent: string; title: string; reason?: string; options: { id: string; label: string }[] };
 
@@ -52,7 +62,7 @@ export function homeAddresses(nets: NodeJS.Dict<NetworkInterfaceInfo[]>): string
   return Object.values(nets).flatMap((list) => (list ?? []).filter((n) => n.family === 'IPv4' && !n.internal && home(n.address)).map((n) => n.address));
 }
 
-export type { LanRole };
+export type { LanRole, LanSees };
 
 const PAIR_TRIES = 5;
 const PAIR_PAUSE_MS = 60_000;
@@ -61,8 +71,24 @@ const PAIR_FRESH_MS = 10 * 60_000;
 const WAIT_MS = 25_000;
 const KEEP_EVENTS = 200;
 const MAX_BODY = 16_384;
+/** A slip with photos (plan-2.1.md K244): the page makes them smaller first, and sends no more than this many. */
+const MAX_PHOTO_BODY = 12 * 1024 * 1024;
+export const FAR_PHOTOS = 4;
+/** A file sent over from a phone (plan-2.1.md K313): up to 20 MB, which the two layers around it make nearly twice as much. */
+const MAX_FILE = 20 * 1024 * 1024;
+const MAX_FILE_BODY = 37 * 1024 * 1024;
+const FILE_SLOW_MS = 180_000;
+/** Things to look at, listen to or read; nothing that could run (plan-2.1.md K490). */
+const FILE_KINDS = /\.(jpe?g|png|webp|gif|hei[cf]|pdf|docx?|xlsx?|pptx?|txt|md|csv|srt|epub|ics|vcf|mp3|m4a|wav|aac|amr|ogg|mp4|mov)$/i;
+const MAX_PHOTO = 3 * 1024 * 1024;
+/** What a phone sent as a photo, if it is a JPEG and not too large. */
+function photoOf(v: unknown): Buffer[] {
+  if (typeof v !== 'string') return [];
+  const data = Buffer.from(v, 'base64');
+  return data.length > 3 && data.length <= MAX_PHOTO && data[0] === 0xff && data[1] === 0xd8 && data[2] === 0xff ? [data] : [];
+}
 /** A request still arriving after this long is cut off (E7). The long poll waits on our side, after it has arrived. */
-const SLOW_MS = 10_000;
+const SLOW_MS = 30_000;
 /**
  * What the page may do (E7): its own inline script and style, talk only to the shop that served it, never be framed by
  * another page (which could press its buttons), and send no address along when it is left.
@@ -96,19 +122,33 @@ export class LanServer {
     file: string; addresses: () => string[]; now?: () => number; waitMs?: number; slowMs?: number; page?: () => string; asks?: () => LanAsk[]; answer?: (id: string, choice: string) => boolean;
     /** A commission handed in from a device allowed to (E5). */
     commission?: (who: { id: string; name: string }, form: FarForm) => Promise<FarTaken>;
+    /** A file from a phone that may hand work in, put where the owner finds it (plan-2.1.md K313). */
+    takeFile?: (who: { id: string; name: string }, name: string, data: Buffer) => boolean;
+    /** The notes still open, after one was ticked or added from a phone that may (plan-2.1.md K312). */
     notes?: (change: { tick: string } | { add: string; there?: boolean } | null) => LanNote[];
     /** Where a line would rather go than on the board (plan-2.1.md K413), in words; null for an ordinary note. */
     belongs?: (line: string) => string | null;
     /** What a question comes to (K498); it is then not written down. */
+    question?: (line: string) => string | null;
     /** What to tell about the line that was just put where it belongs (K433). */
     told?: () => string | null;
+    /** Today as the board has it, after one of its lines was ticked, or a tick taken back (K335). */
+    today?: (tick: LanTick | null) => LanToday;
+    /** The finished works a device may look at, and a picture of one of them (plan-2.1.md K229). */
+    works?: (device: string, sees: LanSees) => LanWork[];
+    look?: (work: string) => Promise<string | null>;
+    /** The commissions under way, and a word to the staff at work on one of them (plan-2.1.md K234); false when it has wrapped up. */
+    running?: () => LanRun[];
+    word?: (run: string, text: string) => boolean;
+    /** Something to change in a finished work (plan-2.1.md K277), from a device that may both see it and hand work in. */
+    change?: (who: { id: string; name: string }, work: string, ask: string) => { ok: true } | { ok: false; why: 'cap' | 'busy' };
   }) {
     this.file = opts.file;
     this.now = opts.now ?? Date.now;
     this.waitMs = opts.waitMs ?? WAIT_MS;
     this.slowMs = opts.slowMs ?? SLOW_MS;
     const read = existsSync(this.file) ? (JSON.parse(readFileSync(this.file, 'utf8')) as Partial<Kept>[]) : [];
-    this.kept = read.map((d) => ({ ...d, role: LAN_ROLES.includes(d.role!) ? d.role! : 'approve', capUsd: typeof d.capUsd === 'number' ? d.capUsd : 0 }) as Kept);
+    this.kept = read.map((d) => ({ ...d, role: LAN_ROLES.includes(d.role!) ? d.role! : 'approve', sees: LAN_SEES.includes(d.sees!) ? d.sees! : 'none', capUsd: typeof d.capUsd === 'number' ? d.capUsd : 0 }) as Kept);
   }
 
   get listening() {
@@ -126,7 +166,7 @@ export class LanServer {
     this.port = port;
     for (const address of this.opts.addresses()) {
       // A request that dribbles in (a slow sender holding connections open) is cut off once it has taken too long.
-      const slow = { requestTimeout: this.slowMs, headersTimeout: this.slowMs, connectionsCheckingInterval: Math.min(1000, this.slowMs / 3) };
+      const slow = { requestTimeout: Math.max(this.slowMs, this.opts.takeFile ? FILE_SLOW_MS : 0), headersTimeout: this.slowMs, connectionsCheckingInterval: Math.min(1000, this.slowMs / 3) };
       const server = createServer(slow, (req, res) => void this.handle(req, res));
       await new Promise<void>((resolve, reject) => {
         server.once('error', reject);
@@ -151,7 +191,7 @@ export class LanServer {
   pair(name: string): { id: string; key: string; url: string } {
     const id = randomBytes(8).toString('hex');
     const key = b64(nacl.randomBytes(nacl.secretbox.keyLength));
-    this.kept.push({ id, name, key, added: new Date(this.now()).toISOString(), paired: false, counter: 0, role: 'approve', capUsd: 0 });
+    this.kept.push({ id, name, key, added: new Date(this.now()).toISOString(), paired: false, counter: 0, role: 'approve', sees: 'none', capUsd: 0 });
     this.save();
     // A Wi-Fi router hands out 192.168.x.x; 172.x is often a virtual adapter (WSL, Hyper-V) that no phone can reach.
     const rank = (h: string) => (h.startsWith('192.168.') ? 0 : h.startsWith('10.') ? 1 : 2);
@@ -160,7 +200,7 @@ export class LanServer {
   }
 
   devices(): LanDevice[] {
-    return this.kept.map(({ id, name, added, paired, lastSeen, role, capUsd }) => ({ id, name, added, paired, ...(lastSeen ? { lastSeen } : {}), role, capUsd }));
+    return this.kept.map(({ id, name, added, paired, lastSeen, role, sees, capUsd, notes }) => ({ id, name, added, paired, ...(lastSeen ? { lastSeen } : {}), role, sees, capUsd, notes: Boolean(notes) }));
   }
 
   /** The owner changed what a device may do; a poll it has waiting hears at once. */
@@ -168,6 +208,24 @@ export class LanServer {
     const d = this.kept.find((x) => x.id === id);
     if (!d || !LAN_ROLES.includes(role)) return;
     d.role = role;
+    this.save();
+    for (const wake of this.waiting) wake();
+  }
+
+  /** The owner let a device see the notes, or no longer (plan-2.1.md K312). */
+  setNotes(id: string, on: boolean) {
+    const d = this.kept.find((x) => x.id === id);
+    if (!d) return;
+    d.notes = on;
+    this.save();
+    for (const wake of this.waiting) wake();
+  }
+
+  /** The owner changed which works a device may look at (plan-2.1.md K229). */
+  setSees(id: string, sees: LanSees) {
+    const d = this.kept.find((x) => x.id === id);
+    if (!d || !LAN_SEES.includes(sees)) return;
+    d.sees = sees;
     this.save();
     for (const wake of this.waiting) wake();
   }
@@ -215,10 +273,10 @@ export class LanServer {
     };
     if (!this.hosts.has(req.headers.host ?? '')) return end(403);
     if (req.method === 'GET' && req.url === '/') return end(200, (this.opts.page ?? lanPage)(), 'text/html; charset=utf-8', PAGE_HEADERS);
-    if (req.method !== 'POST' || !['/pair', '/poll', '/answer', '/commission'].includes(req.url ?? '')) return end(404);
+    if (req.method !== 'POST' || !['/pair', '/poll', '/answer', '/commission', '/file', '/notes', '/works', '/look', '/word', '/change'].includes(req.url ?? '')) return end(404);
     const pairing = req.url === '/pair';
     if (pairing && this.now() < this.pausedUntil) return end(429);
-    const said = await this.read(req);
+    const said = await this.read(req, req.url === '/file' ? MAX_FILE_BODY : req.url === '/commission' ? MAX_PHOTO_BODY : MAX_BODY);
     const device = said && this.kept.find((d) => d.id === said.id);
     const message = device && said ? this.unseal(device, said) : null;
     // A QR code pairs once, and only while it is fresh (E7): a photo of it, or the address copied, is no use later.
@@ -255,12 +313,52 @@ export class LanServer {
       const want = typeof message.want === 'string' ? message.want.trim() : '';
       const kind = message.template;
       if (!want || want.length > WANT_MAX || typeof kind !== 'string' || !(FROM_AFAR as readonly string[]).includes(kind)) return reply({ ok: false, why: 'form' });
-      return reply(await this.opts.commission({ id: device.id, name: device.name }, { want, template: kind as TemplateId }));
+      return reply(await this.opts.commission({ id: device.id, name: device.name }, { want, template: kind as TemplateId, photos: (Array.isArray(message.photos) ? message.photos : []).slice(0, FAR_PHOTOS).flatMap(photoOf) }));
+    }
+    if (req.url === '/word') {
+      // Whoever may answer the staff may tell them something too; one that only watches may do neither.
+      if (device.role === 'watch') return end(403);
+      const text = typeof message.text === 'string' ? message.text.trim().slice(0, WORD_MAX) : '';
+      return reply({ ok: Boolean(text) && typeof message.run === 'string' && (this.opts.word?.(message.run, text) ?? false) });
+    }
+    if (req.url === '/change') {
+      if (device.role !== 'commission' || device.sees === 'none' || !this.opts.works || !this.opts.change) return end(403);
+      const ask = typeof message.text === 'string' ? message.text.trim().slice(0, WANT_MAX) : '';
+      // Only a work on the list it was given.
+      if (!ask || !this.opts.works(device.id, device.sees).some((w) => w.id === message.id)) return reply({ ok: false, why: 'form' });
+      return reply(this.opts.change({ id: device.id, name: device.name }, String(message.id), ask));
+    }
+    if (req.url === '/file') {
+      if (device.role !== 'commission' || !this.opts.takeFile) return end(403);
+      const name = typeof message.name === 'string' ? message.name.slice(-120) : '';
+      const data = typeof message.data === 'string' ? Buffer.from(message.data, 'base64') : Buffer.alloc(0);
+      if (!FILE_KINDS.test(name)) return reply({ ok: false, why: 'kind' });
+      if (!data.length || data.length > MAX_FILE) return reply({ ok: false, why: 'size' });
+      return reply({ ok: this.opts.takeFile({ id: device.id, name: device.name }, name, data) });
+    }
+    if (req.url === '/notes') {
+      if (!device.notes || !this.opts.notes) return end(403);
+      const add = typeof message.text === 'string' ? message.text.trim().slice(0, WORD_MAX) : '';
       // It has a place of its own: which of the two is asked first.
       const belongs = add && message.where === undefined ? this.opts.belongs?.(add) : null;
+      const answer = add && message.where === undefined && !belongs ? this.opts.question?.(add) : null;
+      const done = message.done === true;
+      const tick: LanTick | null = typeof message.habit === 'string' ? { habit: message.habit, done } : typeof message.plan === 'number' ? { plan: message.plan, done } : typeof message.buy === 'string' ? { buy: message.buy, done }
+        : typeof message.chore === 'string' ? { chore: message.chore, done } : Number.isInteger(message.glasses) ? { glasses: message.glasses as number }
+        : typeof message.gauge === 'string' && typeof message.v === 'number' ? { gauge: message.gauge, v: message.v, ...(typeof message.w === 'number' ? { w: message.w } : {}) } : null;
       const notes = this.opts.notes(typeof message.id === 'string' ? { tick: message.id } : add && !belongs && !answer ? { add, there: message.where === 'there' } : null);
       const told = message.where === 'there' ? this.opts.told?.() : null;
       return reply({ ...(belongs ? { belongs } : {}), ...(answer ? { answer } : {}), ...(told ? { told } : {}), notes, today: this.opts.today?.(tick) ?? NO_DAY });
+    }
+    if (req.url === '/works' || req.url === '/look') {
+      if (device.sees === 'none' || !this.opts.works) return end(403);
+      const works = this.opts.works(device.id, device.sees);
+      if (req.url === '/works') return reply({ works });
+      // Only one on the list it was given, whatever it asks for.
+      const picture = works.some((w) => w.id === message.id) ? await this.opts.look?.(String(message.id)) : null;
+      // Taken back while it was being drawn.
+      if (!this.kept.includes(device) || (device.sees as LanSees) === 'none') return end(403);
+      return reply({ picture: picture ?? null });
     }
     const after = typeof message.after === 'number' ? message.after : 0;
     // A phone that already has the current list of requests waits for something new; one that has not, gets it now.
@@ -268,7 +366,7 @@ export class LanServer {
     // Removed while it waited: nothing more for it.
     if (!this.kept.includes(device)) return end(403);
     const events = this.events.filter((e) => e.seq > after);
-    return reply({ events, next: this.seq, asks: this.opts.asks?.() ?? [], version: this.version, role: device.role });
+    return reply({ events, next: this.seq, asks: this.opts.asks?.() ?? [], version: this.version, role: device.role, sees: device.sees, notes: Boolean(device.notes), changes: device.role === 'commission' && Boolean(this.opts.change), running: device.role === 'watch' ? [] : this.opts.running?.() ?? [] });
   }
 
   private waitForNews() {
@@ -279,12 +377,12 @@ export class LanServer {
     });
   }
 
-  private read(req: IncomingMessage): Promise<{ id: string; n: string; b: string } | null> {
+  private read(req: IncomingMessage, most: number): Promise<{ id: string; n: string; b: string } | null> {
     return new Promise((resolve) => {
       let body = '';
       req.on('data', (c: Buffer) => {
         body += c;
-        if (body.length > MAX_BODY) { resolve(null); req.destroy(); }
+        if (body.length > most) { resolve(null); req.destroy(); }
       });
       req.on('end', () => {
         try {
@@ -299,7 +397,7 @@ export class LanServer {
     });
   }
 
-  private unseal(device: Kept, said: { n: string; b: string }): { c?: unknown; after?: unknown; asks?: unknown; id?: unknown; choice?: unknown; want?: unknown; template?: unknown } | null {
+  private unseal(device: Kept, said: { n: string; b: string }): { c?: unknown; after?: unknown; asks?: unknown; id?: unknown; choice?: unknown; run?: unknown; text?: unknown; photos?: unknown; want?: unknown; template?: unknown; name?: unknown; data?: unknown; habit?: unknown; chore?: unknown; glasses?: unknown; gauge?: unknown; v?: unknown; w?: unknown; where?: unknown; plan?: unknown; buy?: unknown; done?: unknown } | null {
     const nonce = unb64(said.n);
     if (nonce.length !== nacl.secretbox.nonceLength) return null;
     const opened = nacl.secretbox.open(unb64(said.b), nonce, unb64(device.key));

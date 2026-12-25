@@ -970,6 +970,7 @@ export class MemoryStore {
     return structuredClone(this.data.desk ?? emptyDesk());
   }
 
+    const step = id === undefined ? [...this.stepList].reverse().find((s) => canGoBack(desk, s)) : this.stepList.find((s) => s.id === id);
   changeDesk(change: DeskChange, now = new Date()): Desk | null {
     if (!next) return null;
     const last = this.stepList.at(-1);
