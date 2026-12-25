@@ -1,3 +1,4 @@
+import type { Comfort } from './comfort';
 import type { Furnishings } from './furnish';
 import type { TownDays } from './town';
 import type { Todo } from './board';
@@ -107,7 +108,7 @@ export type KeySaveResult = { ok: true; verified: boolean; hint: string } | { ok
  * the scene also shows what is really happening underneath (detailed mode).
  */
 /** volume is 0-100 and covers both effects and music. budgetUsd caps what one run may spend (0 = no cap). */
-export type Settings = { name: string; /** The player's look in the shop, 1..AVATAR_COUNT (shared/avatars.ts). */ avatar: number; workRoot: string; onboarded: boolean; muted: boolean; detailed: boolean; volume: number; captions: boolean; reducedMotion: boolean; /** Fewer frames a second, for a slow computer or a battery (road-to-1.4.md D8). */ powerSaving: boolean; /** The counter opens the hand-in card first, not the slip (plan-1.8.md H8, Q-F11). */ handInFirst: boolean; /** Paired phones and computers on the home network may connect (docs/plan-1.5.md E1). */ lan: boolean; /** Its port, picked the first time it is switched on (0 until then). */ lanPort: number; notify: boolean; closeToTray: boolean; /** Open in the tray when the computer starts (road-to-1.2.md B6); never in the Store build. */ openAtLogin: boolean; /** Scheduled commissions are paused, from the tray's menu (B6). */ schedulesPaused: boolean; /** Every connection is paused, from settings (road-to-1.3.md C6). */ connectionsPaused: boolean; /** A small window in the corner of the desktop while the shop is out of sight. */ mini: boolean; /** Look for new versions (never in the Store build); downloading still waits for the user. */ updates: boolean; /** Where the shop is (shared/scenes.ts). */ scene: SceneId; /** How each scene is furnished (shared/furnish.ts). */ furnish: Furnishings; /** Which model the staff work on (plan-1.6.md F6). */ modelTier: ModelTier; /** Where the work is sent (plan-1.6.md F7); never a key. */ provider: Provider; budgetUsd: number; /** The most all rounds may spend in a calendar month (0 = no cap; road-to-1.2.md B8). */ monthCapUsd: number; language: LanguageChoice };
+export type Settings = Comfort & { name: string; /** The player's look in the shop, 1..AVATAR_COUNT (shared/avatars.ts). */ avatar: number; workRoot: string; onboarded: boolean; muted: boolean; detailed: boolean; volume: number; /** Text size, how long bubbles stay, the music beside the rest, high contrast and one plain font (plan-2.1.md K10, shared/comfort.ts). */ captions: boolean; reducedMotion: boolean; /** Fewer frames a second, for a slow computer or a battery (road-to-1.4.md D8). */ powerSaving: boolean; /** The counter opens the hand-in card first, not the slip (plan-1.8.md H8, Q-F11). */ handInFirst: boolean; /** Paired phones and computers on the home network may connect (docs/plan-1.5.md E1). */ lan: boolean; /** Its port, picked the first time it is switched on (0 until then). */ lanPort: number; notify: boolean; closeToTray: boolean; /** Open in the tray when the computer starts (road-to-1.2.md B6); never in the Store build. */ openAtLogin: boolean; /** In Explorer's "Send to" (plan-2.1.md K317); never in the Store build. */ sendTo: boolean; /** Scheduled commissions are paused, from the tray's menu (B6). */ schedulesPaused: boolean; /** Every connection is paused, from settings (road-to-1.3.md C6). */ connectionsPaused: boolean; /** A small window in the corner of the desktop while the shop is out of sight. */ mini: boolean; /** Look for new versions (never in the Store build); downloading still waits for the user. */ updates: boolean; /** Where the shop is (shared/scenes.ts). */ scene: SceneId; /** How each scene is furnished (shared/furnish.ts). */ furnish: Furnishings; /** Which model the staff work on (plan-1.6.md F6). */ modelTier: ModelTier; /** Where the work is sent (plan-1.6.md F7); never a key. */ provider: Provider; budgetUsd: number; /** The most all rounds may spend in a calendar month (0 = no cap; road-to-1.2.md B8). */ monthCapUsd: number; language: LanguageChoice };
 
 /** The app's language: one of the locales, or whatever the system uses. Takes effect on restart. */
 export type LanguageChoice = 'system' | 'zh-CN' | 'en';
@@ -696,6 +697,10 @@ export interface LamplightApi {
   /** A page the shop wrote, saved as a PDF (plan-2.1.md K90); false when no place was picked. */
   printPage(html: string, name: string): Promise<boolean>;
   /** Timers that are over (plan-2.1.md K85), by name; null when the notice about them was clicked. */
+  /** It is time to look up (plan-2.1.md K114), after so many minutes. */
+  onEyeRest(cb: (minutes: number) => void): () => void;
+  /** A notice was clicked that belongs to one of the finder's things. */
+  onOpenThing(cb: (id: string) => void): () => void;
   onTimerRing(cb: (names: string | null) => void): () => void;
   /** A note's time has come (plan-2.1.md K52): its words, or null when the notice of it was clicked. */
   onNoteRing(cb: (ring: Ring) => void): () => void;
@@ -703,6 +708,9 @@ export interface LamplightApi {
   onMiniWrite(cb: () => void): () => void;
   miniWrote(): Promise<void>;
   /** The desk as another of the app's windows left it (plan-2.1.md K27). */
+  /** The user's own words blurred while someone looks on (plan-2.1.md K338), until it is lifted or the shop closes; whether they are. */
+  cover(on?: boolean): Promise<boolean>;
+  onCovered(cb: (on: boolean) => void): () => void;
   onDesk(cb: (desk: Desk) => void): () => void;
   showShop(): Promise<void>;
   /** Move the shop to another scene: saves it and reloads the page; false while a commission runs. */
@@ -955,12 +963,16 @@ export const IPC = {
   miniPush: 'mini:state',
   dropOnMini: 'mini:drop',
   droppedOnMini: 'mini:dropped',
+  eyeRest: 'shop:eye-rest',
+  openThing: 'shop:open-thing',
   timerRing: 'desk:timer-ring',
   printPage: 'app:print-page',
   noteRing: 'desk:note-ring',
   miniWrite: 'mini:write',
   miniWrote: 'mini:wrote',
   deskPush: 'desk:changed',
+  cover: 'app:cover',
+  coveredPush: 'app:covered',
   showShop: 'mini:show-shop',
   envStatus: 'env:status',
   getSettings: 'settings:get',

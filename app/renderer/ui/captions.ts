@@ -3,6 +3,7 @@ import type { ActorId, GuestId, Speaker } from '../../shared/types';
 import { type Caption, CaptionLog } from './caption-log';
 import { el, layer } from './dom';
 import { closeButton, replaceOpen } from './panels';
+import { sayLine } from './speak';
 
 const A = strings.ui.access;
 /** Lines the caption bar shows at once. */
@@ -17,7 +18,9 @@ const clock = (at: number) => new Date(at).toLocaleTimeString([], { hour: '2-dig
 
 /** Keep a line someone said; the caption bar shows it straight away. */
 export function recordLine(who: Speaker, text: string) {
-  if (log.add(who, text, Date.now()) && bar) bar.replaceChildren(...log.latest(BAR_LINES).map(line));
+  if (!log.add(who, text, Date.now())) return;
+  bar?.replaceChildren(...log.latest(BAR_LINES).map(line));
+  sayLine(who, text);
 }
 
 /** The caption bar along the bottom: the last couple of lines, read out by screen readers as they come. */

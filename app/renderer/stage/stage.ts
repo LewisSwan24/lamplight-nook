@@ -393,7 +393,7 @@ export class Stage {
     if (!turns.length && cmd.bubble) this.show(actor, actor, '', cmd.bubble);
     let last: ActorId | undefined;
     for (const [i, t] of turns.entries()) {
-      if (i) await this.wait(SPEAK_MS);
+      if (i) await this.wait(readFor(SPEAK_MS));
       if (replaced()) return;
       if (last && last !== t.who) this.hide(actor, last);
       this.show(actor, t.who, this.named(cmd.run, t.text), t.who === actor ? cmd.bubble : undefined);
@@ -401,20 +401,20 @@ export class Stage {
       last = t.who;
     }
     if (goingOut) {
-      if (turns.length) await this.wait(SPEAK_MS);
+      if (turns.length) await this.wait(readFor(SPEAK_MS));
       if (replaced()) return;
       if (last) this.hide(actor, last);
       await this.scene.walkTo(actor, 'door');
     }
     // Handed over what they came with (D3): out of the door again, once the line has been read.
     if (cmd.leave && !goingOut) {
-      await this.wait(turns.length ? SPEAK_MS : ACTION_MS);
+      await this.wait(turns.length ? readFor(SPEAK_MS) : ACTION_MS);
       if (replaced()) return;
       if (last) this.hide(actor, last);
       await this.scene.walkTo(actor, 'door');
     }
     if (replaced()) return;
-    this.timers.set(actor, setTimeout(() => this.done(actor), (turns.length && !goingOut && !cmd.leave ? SPEAK_MS : ACTION_MS) / this.speed));
+    this.timers.set(actor, setTimeout(() => this.done(actor), (turns.length && !goingOut && !cmd.leave ? readFor(SPEAK_MS) : ACTION_MS) / this.speed));
   }
 
   /**
@@ -475,7 +475,7 @@ export class Stage {
       this.scene.say(t.speaker, t.text);
       // Whoever is listening turns to whoever is talking.
       for (const other of turns) if (other.speaker !== t.speaker) this.scene.lookAt(other.speaker, t.speaker);
-      await new Promise((r) => setTimeout(r, 2000 + 150 * [...t.text].length));
+      await new Promise((r) => setTimeout(r, lineMs(t.text)));
       // Only its own line: a click may have had them answer over it meanwhile (J34).
       if (this.scene.isSaying(t.speaker, t.text)) this.scene.say(t.speaker, null);
       await new Promise((r) => setTimeout(r, 300));
@@ -485,7 +485,7 @@ export class Stage {
   /** Someone clicked something: the answer comes now, over whatever was being said. */
   async answer(speaker: ActorId, text: string): Promise<void> {
     this.scene.say(speaker, text);
-    await new Promise((r) => setTimeout(r, 2000 + 150 * [...text].length));
+    await new Promise((r) => setTimeout(r, lineMs(text)));
     if (this.scene.isSaying(speaker, text)) this.scene.say(speaker, null);
   }
 

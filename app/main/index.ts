@@ -5,6 +5,8 @@ import { changedLines } from '../shared/fixedlines';
 import { plansRinging } from '../shared/dayplan';
 import { habitsRinging } from '../shared/habits';
 import { calendarFile } from '../shared/ics-out';
+import { isQuiet } from '../shared/comfort';
+import { leftMs } from '../shared/focus';
 import { notesRinging } from '../shared/desk';
 import type { Photo } from '../shared/album';
 import { isStaffTeller } from '../shared/staffstories';
@@ -84,6 +86,7 @@ import { copiedFrom, copyOutPrompt, COPY_OUT_SCHEMA } from './readers';
 import { badFormula, changeCells, sheetsOf } from './cells';
 import type { CellChange, Rang, WorkSheet } from '../shared/types';
 import { askedBy, sendTo, sendToNamed, taskbarTasks } from './from-windows';
+import { morningWord } from '../shared/morning';
 import { answerSaid, answersTo, FOR_PHONES, isAsked, unitSaid } from '../shared/answers';
 import { meant, whenSaid } from '../shared/oneline';
 import { mealsOn } from '../shared/meals';
@@ -196,13 +199,19 @@ const busyIn = (folder: string) => [...runs.values()].some((r) => r.job.workDir 
 const mini = new MiniWindow(join(here, '../preload/index.cjs'), (w) => {
   if (process.env.ELECTRON_RENDERER_URL) w.loadURL(`${process.env.ELECTRON_RENDERER_URL}/mini.html`);
   else w.loadFile(join(here, '../renderer/mini.html'));
-});
+}, () => ({ corner: settings.get().miniCorner, size: settings.get().miniSize }));
 /**
  * The notes with a time (plan-2.1.md K52): told by the system when the shop is out of sight, by the shop itself when it is
  * not. After the computer has slept, what came due meanwhile is told at the first look.
  */
 const RING_LOOK_MS = 15_000;
+/** What came due where it was not to be told (plan-2.1.md K443): in the quiet hours out of sight, or in a stretch of focus that is not to be broken into. Told together afterwards. */
 let held: Rang[] = [];
+function holding(): boolean {
+  const s = settings.get();
+  const { clock } = memory.desk();
+  return (tray.away() && isQuiet(new Date().getHours(), s)) || (s.focusHold && !!clock && !clock.resting && leftMs(clock, Date.now()) > 0);
+}
 /** By the system when the shop is out of sight, and in the shop either way, where it waits to be seen to. */
 function tellRing(title: string, due: Rang[], late: boolean) {
   const told = settings.get().notify && tray.notice(title, due.map((d) => d.text).join(strings.app.listSeparator).slice(0, 200), () => {});
@@ -222,8 +231,22 @@ function ringNotes() {
   const habits = habitsRinging(desk.habits, from, rungTo, today).map((h): Rang => ({ of: 'habit', id: h.id, text: h.name }));
   const plans = plansRinging(desk.plan, from, rungTo, today).map((b): Rang => ({ of: 'plan', id: b.at, text: b.text }));
   const due = [...notes, ...habits, ...plans];
+  if (holding()) return void held.push(...due);
+  const late = held;
+  held = [];
   if (late.length) tellRing(strings.ui.notes.heldTitle, late, true);
   if (due.length) tellRing(notes.length ? strings.ui.notes.ringTitle : habits.length ? strings.ui.habits.ringTitle : strings.ui.dayPlan.ringTitle, due, false);
+}
+/** One word about the day (plan-2.1.md K414), at the hour chosen or the first time the computer is on after it, once a day and not past two. */
+function tellMorning() {
+  const { morning, morningTold, notify } = settings.get();
+  const day = localDay(new Date());
+  const hour = new Date().getHours();
+  if (!morning || !notify || morningTold === day || hour < morning || hour >= 14 || powerMonitor.getSystemIdleTime() >= 300) return;
+  settings.update({ morningTold: day });
+  const M = strings.ui.morning;
+  const said = morningWord(memory.desk(), day, new Map(memory.get().projects.map((p) => [p.id, p.title])), { on: strings.ui.month.on, soon: M.soon, notes: M.notes, chores: M.chores, join: M.join, comma: strings.app.listSeparator });
+  if (said) tray.notice(M.title, said.slice(0, 240), () => send(IPC.openThing, 'today'));
 }
 /** The timers (plan-2.1.md K85): looked at each second while one is going; what came due while the computer slept is told on waking. */
 function ringTimers() {
@@ -236,6 +259,24 @@ function ringTimers() {
   const text = over.map((t) => t.name || T.plain).join(strings.app.listSeparator);
   if (settings.get().notify) tray.notice(T.over, text, () => win?.webContents.send(IPC.timerRing, null));
   win?.webContents.send(IPC.timerRing, text);
+}
+/**
+ * Time to look up (plan-2.1.md K114): minutes at the computer, in any program, counted by when a key or the mouse was last
+ * touched. Five minutes away is a rest already. Nothing is said in the quiet hours or while a stretch of focus runs; it
+ * waits for the end of it. Only how long ago the last touch was is read, never what it was.
+ */
+let atWork = 0;
+function watchEyes() {
+  const every = settings.get().eyeRest;
+  const idle = powerMonitor.getSystemIdleTime();
+  if (!every || idle >= 300) { atWork = 0; return; }
+  if (idle < 60) atWork++;
+  const clock = memory.desk().clock;
+  if (atWork < every || (clock && !clock.resting) || isQuiet(new Date().getHours(), settings.get())) return;
+  atWork = 0;
+  if (win?.isFocused()) return send(IPC.eyeRest, every);
+  const E = strings.ui.eyes;
+  if (settings.get().notify) tray.notice(E.title, fill(E.words, { n: String(every) }), () => send(IPC.eyeRest, every));
 }
 /** A note from anywhere (plan-2.1.md K48): the same keys whatever program is in front, only if switched on. */
 const NOTE_KEYS = 'CommandOrControl+Alt+N';
@@ -1309,6 +1350,16 @@ ipcMain.handle(IPC.saveSound, async (_e, sound: unknown, name: unknown): Promise
   saved(to);
   return true;
 });
+/** The cover over the user's words (plan-2.1.md K338): not kept, so the shop never opens with everything blurred. */
+let covered = false;
+ipcMain.handle(IPC.cover, (_e, on: unknown): boolean => {
+  if (typeof on === 'boolean' && on !== covered) {
+    covered = on;
+    tray.setCovered(on);
+    for (const w of BrowserWindow.getAllWindows()) if (w === win || mini.is(w)) w.webContents.send(IPC.coveredPush, on);
+  }
+  return covered;
+});
 // What is behind the shop (plan-2.1.md K340): only when asked for with a click, and the shop's window made clear for that moment.
 ipcMain.handle(IPC.shotOfScreen, async (): Promise<string | null> => {
   if (!win) return null;
@@ -1350,16 +1401,18 @@ ipcMain.handle(IPC.saveSettings, (_e, patch: Partial<Settings>): Settings => {
   const { workRoot: _ignored, ...rest } = patch && typeof patch === 'object' ? patch : ({} as Partial<Settings>);
   const before = settings.get();
   // The Store build can't register itself to open at login this way (an MSIX package needs a startup task), so it has no switch.
-  if (storeBuild()) delete rest.openAtLogin;
+  if (storeBuild()) { delete rest.openAtLogin; delete rest.sendTo; }
   const saved = settings.update(rest);
   // Switched back on: look now rather than in up to six hours.
   if (saved.updates && !before.updates) void updates?.check();
   if (saved.lan !== before.lan) void applyLan(saved);
   if (saved.quickNote !== before.quickNote) watchNoteKeys();
+  if (saved.miniCorner !== before.miniCorner || saved.miniSize !== before.miniSize) mini.moved();
   if (saved.openAtLogin !== before.openAtLogin) {
     app.setLoginItemSettings(loginItem(saved.openAtLogin));
     log?.info('open at login', { on: saved.openAtLogin });
   }
+  if (saved.sendTo !== before.sendTo && !sendTo(saved.sendTo) && app.isPackaged) log?.warn('no place in Send to');
   if (saved.schedulesPaused !== before.schedulesPaused) lookAtSchedules();
   // A higher monthly cap may let a round waiting for money start.
   pump();
@@ -2949,7 +3002,14 @@ app.on('web-contents-created', (_e, contents) => {
 if (!app.requestSingleInstanceLock()) app.exit(0);
 // Electron's own File, Edit and View menus, developer tools among them, are not for the people the shop serves.
 Menu.setApplicationMenu(null);
-app.on('second-instance', () => tray.show());
+/** What the shop was started, or started again, to do (plan-2.1.md K317). */
+function doAsked(argv: readonly string[]) {
+  const asked = askedBy(argv);
+  if (asked?.do === 'note') return void mini.write();
+  tray.show();
+  if (asked) win?.webContents.send(IPC.droppedOnMini, asked.files);
+}
+app.on('second-instance', (_e, argv) => doAsked(argv));
 
 app.whenReady().then(() => {
   // Nothing in the shop needs the camera, the microphone, notifications from the page or anything like them.
@@ -2973,8 +3033,11 @@ app.whenReady().then(() => {
   startUpdates();
   tray.create();
   setInterval(ringNotes, RING_LOOK_MS);
+  setInterval(tellMorning, 60_000);
   setInterval(lookInInbox, 30_000);
   setInterval(ringTimers, 1000);
+  setInterval(watchEyes, 60_000);
+  tray.quiet = () => isQuiet(new Date().getHours(), settings.get());
   tray.onNote = () => mini.write();
   watchNoteKeys();
   tray.onPause = (on) => {
@@ -2987,6 +3050,8 @@ app.whenReady().then(() => {
   win?.on('focus', () => tray.calm());
   // Scheduled commissions once the page can show their rounds, and again on waking from sleep (B6).
   win?.webContents.once('did-finish-load', lookAtSchedules);
+  win?.webContents.once('did-finish-load', () => { if (askedBy(process.argv)) doAsked(process.argv); });
+  taskbarTasks();
   if (!storeBuild()) sendToNamed(settings.get().sendTo);
   // Sleep (B7): when it went down, and on waking the time it came back; rounds that failed for the network around it carry on.
   powerMonitor.on('suspend', () => {

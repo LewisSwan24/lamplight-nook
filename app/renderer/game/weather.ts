@@ -56,6 +56,11 @@ export function skyOn(date: Date): Sky {
   return sky;
 }
 
+/** The weather the user asked for in the settings (plan-2.1.md K44), or null for the day's own. */
+let asked: Sky | null = null;
+export const askSky = (sky: Sky | null) => { asked = sky; };
+export const skyNow = (date: Date): Sky => asked ?? skyOn(date);
+
 /**
  * Conditions for lines that fit today (lines/cafe.yaml `when`): sky_rain, sky_snow, sky_petals,
  * sky_leaves, and holiday_ with each of HOLIDAYS.

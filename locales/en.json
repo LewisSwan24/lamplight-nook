@@ -947,7 +947,9 @@
         "basics": "Basics",
         "sight": "Sight and sound",
         "work": "Work",
-        "about": "About"
+        "about": "About",
+        "remind": "Reminders",
+        "data": "Your data"
       },
       "settingsTitle": "Settings",
       "nameLabel": "Your name",
@@ -3707,7 +3709,9 @@
       "budgetTitle": "{project} stopped at its budget",
       "budgetBody": "Click to decide whether to carry on.",
       "skippedTitle": "Scheduled: {project} skipped this time",
-      "skippedBody": "Not enough budget left. It will try again next time."
+      "skippedBody": "Not enough budget left. It will try again next time.",
+      "note": "Write a note",
+      "coveredBody": "Something in the shop. Click to see."
     },
     "meeting": {
       "title": "A quick meeting",
@@ -4464,7 +4468,25 @@
       ],
       "drop": "Let go to start a slip with these",
       "dropBusy": "Finish the slip in hand first.",
+      "three": "{n}. {text}",
+      "place": "Where the corner window stands",
+      "corner": "Corner",
+      "corners": {
+        "bottomRight": "Bottom right",
+        "bottomLeft": "Bottom left",
+        "topRight": "Top right",
+        "topLeft": "Top left"
+      },
+      "size": "Size",
+      "times": "{n} times",
+      "restLeft": "Rest {time}",
+      "partsLabel": "What it shows:",
       "parts": {
+        "time": "The time",
+        "focus": "The focus clock",
+        "timer": "The nearest timer",
+        "notes": "Today's notes",
+        "three": "Today's three things",
         "counts": "The nearest day to come",
         "plan": "What the plan has now",
         "log": "What is not noted yet today"
@@ -4591,6 +4613,8 @@
         "lan": "phone qr code network",
         "trouble": "feedback diagnostics problem",
         "notes": "todo reminder sticky",
+        "today": "today calendar week events weather",
+        "keys": "keyboard shortcuts keys",
         "textSize": "font size bigger larger zoom too small text letters read",
         "focus": "timer pomodoro countdown",
         "portfolio": "portfolio collection book export",
@@ -4601,15 +4625,19 @@
         "gomoku": "game board chess play",
         "moving": "backup export transfer computer new move import back-up",
         "room": "disk space storage clean size",
+        "month": "calendar diary journal day",
         "voice": "speech voice read out tts",
         "lanterns": "wish river float",
         "carry": "share export import templates",
+        "cat": "cat feed pet stroke",
+        "wish": "weather rain snow day night",
         "warm": "night light eyes colour temperature",
         "favour": "help neighbours task errand",
         "folk": "neighbours people who guests",
         "records": "music songs vinyl play band",
         "quick": "shortcut hotkey quick note anywhere",
         "pots": "plants garden water flowers seeds grow",
+        "puzzle": "game slide tiles photo jigsaw",
         "quiet": "do not disturb silent night",
         "counts": "countdown exam birthday anniversary days until wedding how long",
         "clips": "quotes excerpts snippets collect",
@@ -4633,11 +4661,13 @@
         "shopName": "rename shop sign name",
         "mood": "mood day feeling log",
         "extraCopy": "copy sync cloud folder export",
+        "convert": "convert units inches pounds date days between",
         "eyes": "eyes rest break reminder",
         "drawings": "draw pixel paint art sketch",
         "purse": "money expenses budget income spending bank statement import salary spent track",
         "reading": "books reading list pages review ebook epub txt novel reader",
         "meals": "menu dinner cooking food plan",
+        "takeaway": "export notes text diary markdown",
         "paper": "cards colour theme",
         "zones": "time zone world clock abroad",
         "later": "future letter time capsule self",
@@ -4659,6 +4689,8 @@
         "front": "blackboard sign chalk door fairy lights",
         "sights": "falling star meteor shower rainbow fireflies wish moon phase full constellation stars",
         "boats": "paper boat river fold",
+        "crewBook": "staff crew birthdays friends",
+        "kinds": "effects mute chime mono hearing",
         "lampWish": "light brightness dark evening",
         "joinPics": "stitch merge collage screenshots",
         "tidy": "blank lines punctuation duplicates sort number case",
@@ -4685,6 +4717,7 @@
         "drawon": "annotate screenshot arrow blur redact mosaic mark",
         "cutpic": "split slice grid crop long image pages",
         "tablefix": "dedupe sort split clean excel csv columns dates",
+        "gazette": "newspaper weekly news ads",
         "cover": "hide privacy blur screen share",
         "screenshot": "screenshot screen capture snip",
         "samefiles": "duplicates duplicate files clean up space",
@@ -4719,7 +4752,9 @@
         "skate": "ice skating winter pond game",
         "signsheet": "attendance register names checklist",
         "daylog": "log check in habits water weight mood chores evening review tomorrow wrap up drink glass",
-        "knows": "privacy what is sent rules preferences about me info brand address snippets words glossary style banned terms spelling voice tone sound like writing memory forget"
+        "knows": "privacy what is sent rules preferences about me info brand address snippets words glossary style banned terms spelling voice tone sound like writing memory forget",
+        "morning": "morning notice reminder today birthday bills",
+        "reminders": "notification notice popup disturb quiet focus"
       },
       "mine": {
         "notes": "Note",
@@ -4833,7 +4868,12 @@
       "workGone": "The files of that work cannot be found.",
       "colors": "By colour",
       "colorN": "Colour {n}",
-      "colorFor": "What this colour is for"
+      "colorFor": "What this colour is for",
+      "tomorrow": "Tomorrow",
+      "ringMany": "It's time: {text}, and {n} more",
+      "held": "While you were busy: {text}",
+      "heldMany": "Meanwhile: {text}, and {n} more",
+      "heldTitle": "What came due meanwhile"
     },
     "concert": {
       "title": "Concert by the river",
@@ -5142,13 +5182,112 @@
       }
     },
     "comfort": {
+      "music": "Music",
+      "musicHint": "Only the background music. Alerts and the sounds of the street stay as they are.",
+      "text": "Text size",
+      "textSizes": [
+        "Standard",
+        "Larger",
+        "Large",
+        "Very large"
+      ],
+      "bubble": "How long bubbles stay",
+      "bubbleTimes": [
+        "Standard",
+        "Longer",
+        "Much longer"
+      ],
+      "contrast": "High contrast (black on white, black edges on cards)",
+      "plainFont": "Plain font (no handwriting anywhere)",
+      "wishTitle": "Weather and hour",
+      "sky": "Weather",
+      "skies": {
+        "real": "As the day brings it",
+        "clear": "Clear",
+        "rain": "Rain",
+        "snow": "Snow",
+        "fog": "Fog",
+        "wind": "Wind",
+        "petals": "Falling petals",
+        "leaves": "Falling leaves"
+      },
+      "hour": "Hour",
+      "hours": {
+        "real": "By the clock",
+        "dawn": "Early morning",
+        "day": "Daytime",
+        "dusk": "Dusk",
+        "night": "Night"
+      },
+      "wishHint": "This changes the shop, the garden and the streets. What depends on the sky, like fishing or stargazing, goes by it too.",
+      "warm": "Warmer screen",
+      "warmths": ["Off", "A little", "Warm", "Very warm"],
+      "warmNight": "Only from six in the evening to six in the morning",
+      "bigPointer": "Bigger mouse pointer",
+      "bigFocus": "A thicker frame around where the keyboard is",
+      "quiet": "Quiet hours",
+      "quietFrom": "From",
+      "quietTo": "to",
+      "quietHint": "In these hours the shop makes no sound and shows no notices. The lamp still flickers. Notes that come due are told together afterwards. The same hour twice means never.",
+      "dark": "Dark cards",
+      "darks": {
+        "never": "Never",
+        "evening": "After dark",
+        "always": "Always"
+      },
       "darkContrast": "With high contrast on, the cards use its colours.",
       "shopName": "What the shop at home is called",
-      "ruler": "Reading ruler: only one line of a card stays bright"
+      "shopNameHint": "Leave it empty for its own name",
+      "paper": "Colour of the paper",
+      "papers": {
+        "cream": "Cream",
+        "white": "White",
+        "blue": "Pale blue",
+        "green": "Pale green",
+        "pink": "Pale pink"
+      },
+      "kinds": "Which sounds",
+      "kindsHint": "Reminders and the one serious alert are always heard.",
+      "soundKinds": {
+        "cards": "Cards and buttons",
+        "work": "The door, mallet and pencil in the shop",
+        "town": "Water, rain and ducks on the street",
+        "tower": "The clock tower striking"
+      },
+      "mono": "The same sound in both ears",
+      "lamps": "The lamps in the shop",
+      "lampWishes": {
+        "soft": "Turned down",
+        "usual": "As usual",
+        "bright": "Turned up"
+      },
+      "lines": "Space between lines",
+      "lineRooms": ["Usual", "More", "A lot more"],
+      "colours": "Telling colours apart",
+      "colourAids": {
+        "none": "As they are",
+        "red": "Weak in red",
+        "green": "Weak in green",
+        "blue": "Weak in blue"
+      },
+      "coloursHint": "If some colours look alike to you, pick one, and the colours of the whole shop move apart. The works themselves do not change.",
+      "ruler": "Reading ruler: only one line of a card stays bright",
+      "lunar": "The lunar day in the calendar",
+      "wideLetters": "More room between letters"
     },
     "shortcuts": {
+      "title": "Keyboard shortcuts",
+      "button": "See the shortcuts",
+      "anywhere": "In the shop and on the street",
       "find": "Look for anything, or write a line and it goes where it belongs",
       "letters": {
+        "n": "Write a commission",
+        "w": "The works shelf",
+        "b": "The project board",
+        "p": "Notes",
+        "j": "The town's record",
+        "m": "The town map",
+        "t": "Today in town",
         "g": "Go out, or back to the shop",
         "f": "The focus clock",
         "c": "Take a picture",
@@ -5161,6 +5300,14 @@
         "r": "The record player",
         "h": "Everything in the shop"
       },
+      "help": "Open this list",
+      "close": "Close the open card",
+      "tab": "Go round the people and things in the shop; Enter opens one",
+      "street": "On the street",
+      "walk": "Walk left, walk right",
+      "enter": "Go into the shop in front of you",
+      "back": "Go back",
+      "tower": "In the clock tower",
       "stairs": "Up the stairs, down the stairs",
       "mine": "Your own",
       "mineNone": "None yet. Pick a letter, then what it opens. A saved slip will do too.",
@@ -5217,7 +5364,9 @@
       "restFor": "Rest between them",
       "roundsLeft": "Rounds still to come: {n}.",
       "resting": "Time to rest.",
-      "restNow": "Rest for {time} minutes. Get up a little."
+      "restNow": "Rest for {time} minutes. Get up a little.",
+      "backNow": "Rested. On with the next one.",
+      "hold": "Notes and plans that come due wait until it is over"
     },
     "compare": {
       "title": "What changed in \"{title}\"",
@@ -5854,6 +6003,19 @@
         },
         "full": "Not kept, there is no more room."
       }
+    },
+    "voice": {
+      "title": "Reading aloud",
+      "bubbles": "Read out what is said in the shop",
+      "which": "Which voice",
+      "rate": "How fast",
+      "rateOf": "{r}x",
+      "sampleButton": "Try it",
+      "sample": "Hello, and welcome to Lamplight Nook.",
+      "hint": "This uses the voices on your computer, so nothing that is read leaves it. Letters and works have a button of their own.",
+      "none": "This computer has no English voice. You can add one in Windows Settings, under Time & language.",
+      "read": "Read it to me",
+      "stop": "Stop reading"
     },
     "lanterns": {
       "title": "River lanterns",
@@ -7601,6 +7763,7 @@
         "drawon": "Arrows and numbers on a screenshot, secrets covered",
         "cutpic": "A grid of nine, or a long picture in pages",
         "tablefix": "Sort, split, fill in and drop doubles in a click",
+        "gazette": "Out every Monday, news of the shop and the town",
         "cover": "Your words are blurred, except the line you point at",
         "screenshot": "What is behind the shop, framed and handed in",
         "samefiles": "Duplicates listed together, extras to the recycle bin",
@@ -7844,6 +8007,20 @@
       "day": "days",
       "apart": "{n} days apart: {weeks} weeks and {rest} days, with {work} weekdays among them.",
       "then": "It is {day}."
+    },
+    "eyes": {
+      "title": "Look up for a moment",
+      "words": "You have been at the computer for {n} minutes. Look at something far away for twenty seconds, and blink.",
+      "skip": "Done",
+      "setting": "A reminder to rest your eyes",
+      "often": [
+        "Never",
+        "Every 20 minutes",
+        "Every 30 minutes",
+        "Every 45 minutes",
+        "Every hour"
+      ],
+      "hint": "Time in any program counts, and five minutes away starts it over. It keeps quiet during focus and the quiet hours. It only sees how long ago you last touched the keyboard or mouse, never what you did."
     },
     "drawings": {
       "title": "Pixel sketchbook",
@@ -11229,6 +11406,14 @@
         }
       ]
     },
+    "fromWindows": {
+      "name": "Lamplight Nook",
+      "toggle": "Put the shop in “Send to” on a right click on files",
+      "tasks": {
+        "slip": "New commission",
+        "note": "Write a note"
+      }
+    },
     "otherEyes": {
       "label": "Seen by",
       "how": {
@@ -11566,6 +11751,10 @@
         "We do not print two hundred copies. We print twenty, and you pass them round.",
         "In one issue the answer was printed right beside the riddle. Sorry."
       ]
+    },
+    "cover": {
+      "title": "Somebody is looking, cover up",
+      "lift": "Covered. Click to lift it"
     },
     "screenshot": {
       "title": "Take a piece of the screen",
@@ -13388,6 +13577,23 @@
       "needs": "{name} takes {what}",
       "dish": "{name}: {what}"
     },
+    "morning": {
+      "title": "What today holds",
+      "setting": "A word in the morning about the day",
+      "hours": [
+        "No",
+        "7:00",
+        "8:00",
+        "9:00",
+        "10:00",
+        "11:00"
+      ],
+      "hint": "One notice from the system at that hour: whose birthday it is, what is to pay, what begins when. If the computer is off it waits until it is on, but not past two. On a day with nothing in it, nothing is said.",
+      "soon": "{name} is due in {n} days",
+      "notes": "{n} notes are due, the first is “{first}”",
+      "chores": "To do: {list}",
+      "join": "; "
+    },
     "related": {
       "title": "Written of elsewhere, {n}"
     },
@@ -13465,6 +13671,10 @@
       "run": "{n} days in a row.",
       "toBuy": "{n} things on the list.",
       "aDay": "That is {n} {unit} a day."
+    },
+    "reminders": {
+      "title": "When to call you",
+      "focus": "While the focus clock runs, notes and plans that come due wait until it is over"
     },
     "ringing": {
       "title": "It's time",

@@ -7,16 +7,23 @@ import { SettingsStore, defaultWorkRoot, loginItem } from '../app/main/settings'
 
 const fresh = () => join(mkdtempSync(join(tmpdir(), 'lamplight-settings-')), 'settings.json');
 
+/** What 2.1 added, as it is at first. */
+const SINCE_2_1 = {
+  bigFocus: false, bigPointer: false, bubbleTime: 1, colourAid: 'none', contrast: false, darkCards: 'never', eyeRest: 0, focusHold: false, hourWish: 'real', hush: [], lampWish: 'usual', lineRoom: 0, lunar: true,
+  miniCorner: 'bottomRight', miniSize: 1, mono: false, morning: 0, morningTold: '', music: 100, paper: 'cream', plainFont: false, quickNote: false, quietFrom: 0, quietTo: 0, readAloud: false, ruler: false, sendTo: false,
+  shopName: '', skyWish: 'real', textSize: 1, voice: '', voiceRate: 1, warmNight: true, warmth: 0, wideLetters: false,
+};
+
 describe('settings store', () => {
   it('starts with the default work folder and no name', () => {
     const s = new SettingsStore(fresh(), '/docs').get();
-    expect(s).toEqual({ name: '', avatar: 1, workRoot: defaultWorkRoot('/docs'), onboarded: false, muted: false, detailed: false, volume: 70, captions: false, reducedMotion: false, powerSaving: false, handInFirst: false, lan: false, lanPort: 0, notify: true, closeToTray: false, openAtLogin: false, schedulesPaused: false, connectionsPaused: false, mini: true, updates: true, scene: 'cafe', furnish: cleanFurnishings(undefined), modelTier: 'balanced', provider: { kind: 'anthropic' }, budgetUsd: 3, monthCapUsd: 20, language: 'system' });
+    expect(s).toEqual({ ...SINCE_2_1, name: '', avatar: 1, workRoot: defaultWorkRoot('/docs'), onboarded: false, muted: false, detailed: false, volume: 70, captions: false, reducedMotion: false, powerSaving: false, handInFirst: false, lan: false, lanPort: 0, notify: true, closeToTray: false, openAtLogin: false, schedulesPaused: false, connectionsPaused: false, mini: true, updates: true, scene: 'cafe', furnish: cleanFurnishings(undefined), modelTier: 'balanced', provider: { kind: 'anthropic' }, budgetUsd: 3, monthCapUsd: 20, language: 'system' });
   });
 
   it('saves and reloads changes', () => {
     const file = fresh();
     new SettingsStore(file, '/docs').update({ name: '  Lin  ', avatar: 5, onboarded: true, workRoot: '/work', muted: true, detailed: true, volume: 40, captions: true, reducedMotion: true, powerSaving: true, handInFirst: true, lan: true, lanPort: 47801, notify: false, closeToTray: true, openAtLogin: true, schedulesPaused: true, connectionsPaused: true, mini: false, updates: false, scene: 'study', modelTier: 'best', provider: { kind: 'anthropic' }, budgetUsd: 5, monthCapUsd: 100, language: 'en' });
-    expect(new SettingsStore(file, '/docs').get()).toEqual({ name: 'Lin', avatar: 5, workRoot: '/work', onboarded: true, muted: true, detailed: true, volume: 40, captions: true, reducedMotion: true, powerSaving: true, handInFirst: true, lan: true, lanPort: 47801, notify: false, closeToTray: true, openAtLogin: true, schedulesPaused: true, connectionsPaused: true, mini: false, updates: false, scene: 'study', furnish: cleanFurnishings(undefined), modelTier: 'best', provider: { kind: 'anthropic' }, budgetUsd: 5, monthCapUsd: 100, language: 'en' });
+    expect(new SettingsStore(file, '/docs').get()).toEqual({ ...SINCE_2_1, name: 'Lin', avatar: 5, workRoot: '/work', onboarded: true, muted: true, detailed: true, volume: 40, captions: true, reducedMotion: true, powerSaving: true, handInFirst: true, lan: true, lanPort: 47801, notify: false, closeToTray: true, openAtLogin: true, schedulesPaused: true, connectionsPaused: true, mini: false, updates: false, scene: 'study', furnish: cleanFurnishings(undefined), modelTier: 'best', provider: { kind: 'anthropic' }, budgetUsd: 5, monthCapUsd: 100, language: 'en' });
   });
 
   it('keeps the home-network connection off at first, and takes only a sensible port (docs/plan-1.5.md E1)', () => {

@@ -1,6 +1,7 @@
 import { BrowserWindow, screen } from 'electron';
 import { strings } from '../shared/i18n';
 import { IPC } from '../shared/types';
+import type { MiniCorner } from '../shared/comfort';
 import { MINI_IDLE, type MiniEvent, type MiniState, nextMini } from '../shared/mini';
 
 /** The corner window in screen pixels: the counter corner at 3x, and a line of status under it. */
@@ -15,7 +16,23 @@ export class MiniWindow {
   private win: BrowserWindow | null = null;
   state: MiniState = MINI_IDLE;
 
-  constructor(private preload: string, private load: (w: BrowserWindow) => void) {}
+  constructor(private preload: string, private load: (w: BrowserWindow) => void, private place: () => { corner: MiniCorner; size: number }) {}
+
+  /** The corner and the size the user picked (plan-2.1.md K80), on the screen it is on. */
+  private bounds() {
+    const { corner, size } = this.place();
+    const area = (this.win && !this.win.isDestroyed() ? screen.getDisplayMatching(this.win.getBounds()) : screen.getPrimaryDisplay()).workArea;
+    const [width, height] = [Math.round(MINI_SIZE.width * size), Math.round(MINI_SIZE.height * size)];
+    return {
+      width, height,
+      x: corner.endsWith('Left') ? area.x + MARGIN : area.x + area.width - width - MARGIN,
+      y: corner.startsWith('top') ? area.y + MARGIN : area.y + area.height - height - MARGIN,
+    };
+  }
+  moved() {
+    if (!this.win || this.win.isDestroyed()) return;
+    this.win.setBounds(this.bounds());
+  }
 
   feed(ev: MiniEvent) {
     this.state = nextMini(this.state, ev);
@@ -67,11 +84,8 @@ export class MiniWindow {
   }
 
   private create() {
-    const area = screen.getPrimaryDisplay().workArea;
     this.win = new BrowserWindow({
-      ...MINI_SIZE,
-      x: area.x + area.width - MINI_SIZE.width - MARGIN,
-      y: area.y + area.height - MINI_SIZE.height - MARGIN,
+      ...this.bounds(),
       title: strings.ui.mini.title,
       frame: false,
       resizable: false,

@@ -107,7 +107,7 @@ import type { SceneId } from '../../shared/scenes';
 import type { GrowthId } from '../../shared/growth';
 import { walkBetween } from './layout';
 import { ACTORS, CUP_AT, GIFT_AT, GUESTBOOK, MAILSLOT, OUTBOX, ZONES, pathBetween, standPoint, type Facing } from './layout';
-import { LOOKS, type Look, type Period, msToNextHour, periodAt } from './daytime';
+import { LOOKS, type Look, type Period, lampsNow, msToNextHour, periodNow, withLamps } from './daytime';
 import { WALK_SPEED, glanceFacing, idleDelay, napDelay } from './life';
 import { GardenView } from './GardenView';
 import { StreetView, type Walker } from './StreetView';
@@ -123,7 +123,8 @@ import { DOG_FRAME, HEN_FRAME } from './animals';
 import { GUEST_DOOR, GUEST_IDS, GUEST_SPEED, GUEST_SPOT, POST_SPOT } from './guests';
 import { ClubTable, readerOf, readerTarget, STOOL_TARGET } from './ClubTable';
 import { PASSER_FEET, WINDOW_PANES, passBy } from './passers';
-import { HOLIDAYS, SEASONS, type Holiday, type Season, type Sky, holidayOn, seasonOf, skyOn, withWeather } from './weather';
+import { lineMs } from '../comfort';
+import { HOLIDAYS, SEASONS, type Holiday, type Season, type Sky, holidayOn, seasonOf, skyNow, withWeather } from './weather';
 import { MENU_BOARD, menuFrame } from '../../shared/menu';
 import { COUNTER_CARD, FlowerStand, cardSpot, flowerCardIndex, orderSlipIndex, preloadFlowers, slipSpot } from './FlowerStand';
 import { BookCase, LentBook, lentSpot } from './BookCase';
@@ -269,6 +270,8 @@ export class CafeScene extends Phaser.Scene {
   private floorLamp!: { img: Phaser.GameObjects.Image; base: number; sun: boolean };
   /** How strong the lamps are at this time of day. */
   private lampLevel = 1;
+  /** How the user had the lamps when the light was last set (plan-2.1.md K168). */
+  private lampsAt = lampsNow();
   onObjectClick: (id: ObjectId) => void = () => {};
   onYouClick: () => void = () => {};
   /** A postcard on the post office's cork board was clicked (plan-1.6.md F2), by its place; null for the bare board. */
@@ -977,20 +980,28 @@ export class CafeScene extends Phaser.Scene {
   private addDaylightRest() {
     this.weather.setReducedMotion(this.reducedMotion);
     // The hour first, so today's weather (and the animals) start out right for it.
-    this.period = periodAt(new Date().getHours());
+    this.period = periodNow(new Date().getHours());
     this.followCalendar(new Date(), false);
-    this.setPeriod(periodAt(new Date().getHours()), true);
+    this.setPeriod(periodNow(new Date().getHours()), true);
     const tick = () => this.time.delayedCall(msToNextHour(new Date()) + 1000, () => {
       this.followCalendar(new Date(), true);
-      this.setPeriod(periodAt(new Date().getHours()));
+      this.setPeriod(periodNow(new Date().getHours()));
       tick();
     });
     tick();
   }
 
+  /** Another hour or weather was asked for in the settings (plan-2.1.md K44): turn to it now. */
+  followAsked() {
+    if (!this.weather) return;
+    this.followCalendar(new Date(), false);
+    const period = periodNow(new Date().getHours());
+    if (period !== this.period || this.lampsAt !== lampsNow()) this.setPeriod(period);
+  }
+
   /** A new day may bring new weather, a new season or put the decorations up (checked every hour with the light). */
   private followCalendar(date: Date, open: boolean) {
-    const sky = skyOn(date);
+    const sky = skyNow(date);
     const holiday = holidayOn(date);
     if (seasonOf(date) !== this.weather.season) {
       this.setSeason(seasonOf(date));
@@ -1027,7 +1038,7 @@ export class CafeScene extends Phaser.Scene {
 
   /** Show a kind of weather and a holiday's decorations (also for screenshots: lamplightDebug.scene.setWeather). */
   setWeather(sky: Sky, holiday: Holiday | null = null, now = true) {
-    const before = withWeather(LOOKS[this.period], this.weather.sky);
+    const before = withLamps(withWeather(LOOKS[this.period], this.weather.sky));
     this.weather.set(sky, holiday);
     this.street?.setOutside(this.outside());
     this.setPeriod(this.period, now, before);
@@ -1037,8 +1048,9 @@ export class CafeScene extends Phaser.Scene {
   private lightChange?: Phaser.Tweens.Tween;
 
   setPeriod(period: Period, now = false, fromLook?: Look) {
-    const look = withWeather(LOOKS[period], this.weather?.sky ?? 'clear');
-    const from = fromLook ?? withWeather(LOOKS[this.period], this.weather?.sky ?? 'clear');
+    const look = withLamps(withWeather(LOOKS[period], this.weather?.sky ?? 'clear'));
+    this.lampsAt = lampsNow();
+    const from = fromLook ?? withLamps(withWeather(LOOKS[this.period], this.weather?.sky ?? 'clear'));
     this.period = period;
     this.garden?.setOutdoors(this.weather?.sky ?? 'clear', period);
     this.pet?.setOutdoors(this.weather?.sky ?? 'clear', period, this.outside().season);
@@ -1494,7 +1506,7 @@ export class CafeScene extends Phaser.Scene {
         } else {
           this.say(t.speaker as ActorId, t.text);
         }
-        await wait(2000 + 150 * [...t.text].length);
+        await wait(lineMs(t.text));
         if (t.speaker === id) g.speech = undefined;
         else if (this.speech.get(t.speaker as ActorId)?.text === t.text) this.say(t.speaker as ActorId, null);
         await wait(300);

@@ -25,3 +25,5 @@ body.dropping::after { content: attr(data-drop); position: fixed; inset: 0; z-in
 body[data-status='waiting'] #status { background: #6b4a1c; }
 body[data-status='serious'] #status { background: #7a2a1e; font-weight: 600; }
 body[data-status='done'] #status { background: #3d5a2e; }
+/* Someone is looking on (plan-2.1.md K338). */
+html.covered :is(#desk, #status):not(:hover, :focus-within) { filter: blur(5px); }

@@ -6,7 +6,10 @@ import catUrl from '../../assets/sprites/cat.png';
 import emotesUrl from '../../assets/ui/emotes.png';
 import { strings } from '../shared/i18n';
 import { homeScene } from '../shared/scenes';
+import { notesInOrder, threeOn, type Desk, type MiniPart } from '../shared/desk';
+import { clockWords, timersInOrder, type Timer } from '../shared/timers';
 import { leftMs } from '../shared/focus';
+import { fill, locale } from '../shared/i18n';
 import { doneWords } from '../shared/echo';
 import { dayLog } from '../shared/daylog';
 import { nowOn } from '../shared/dayplan';
@@ -35,6 +38,10 @@ const ctx = canvas.getContext('2d')!;
 ctx.imageSmoothingEnabled = false;
 const status = document.querySelector<HTMLElement>('#status')!;
 document.title = M.title;
+/** The page is drawn 288 wide, and as many times that as the window is (plan-2.1.md K80). */
+const fit = () => { document.documentElement.style.zoom = String(window.innerWidth / 288); };
+fit();
+window.addEventListener('resize', fit);
 document.querySelector('#stage')!.setAttribute('aria-label', M.open);
 
 const load = (src: string) => new Promise<HTMLImageElement>((ok, fail) => {
@@ -103,13 +110,27 @@ const change = async (c: Parameters<typeof window.lamplight.changeDesk>[0]) => {
   paintDesk();
 };
 const leftWords = (ms: number) => { const s = Math.ceil(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+const timeNow = () => new Intl.DateTimeFormat(locale(), { hour: '2-digit', minute: '2-digit' }).format(new Date());
+const timerNow = (t: Timer) => `${t.name || strings.ui.timers.plain} ${clockWords(t.until - Date.now())}`;
 /** What the shop answers to a line written here, for a few seconds (plan-2.1.md K433). */
 let echoed = '';
+function paintDesk() {
+  if (!desk) return;
   if (echoed) return void deskBar.replaceChildren(node('span', 'note', echoed));
   const today = localDay(new Date());
+  // Only what was picked for the corner (plan-2.1.md K128).
+  const has = (p: MiniPart) => desk!.mini.includes(p);
+  const due = has('notes') ? notesInOrder(desk.notes).filter((n) => !n.done && n.due && n.due <= today) : [];
   const clock = desk.clock && leftMs(desk.clock, Date.now()) > 0
+    ? node('span', 'clock', fill(desk.clock.resting ? M.restLeft : M.focusLeft, { time: leftWords(leftMs(desk.clock, Date.now())) }))
+    : node('button', 'clock', fill(M.focusStart, { n: String(FOCUS_MINUTES) }), () => void change({ do: 'startClock', minutes: FOCUS_MINUTES }));
+  const note = due[0];
+  // The nearest timer (K85) goes before the focus clock when that is not running.
+  const timer = has('timer') ? timersInOrder(desk.timers)[0] : undefined;
+  deskBar.replaceChildren(...(has('time') ? [node('span', 'time', timeNow())] : []), ...(timer ? [node('span', 'timer', timerNow(timer))] : []), ...(has('focus') && (!timer || desk.clock) ? [clock] : []), ...(note ? [node('span', 'note', due.length > 1 ? fill(M.notes, { n: String(due.length), text: note.text }) : note.text), node('button', 'tick', '\u2713', () => void change({ do: 'editNote', id: note.id, done: true }))] : []));
   // With no note due, the next of today's three (plan-2.1.md K76), and after them the nearest day counted down to (K60).
   const three = threeOn(desk.three, today).items;
+  const at = note || !has('three') ? -1 : three.findIndex((i) => i.text && !i.done);
   if (at >= 0) deskBar.append(node('span', 'note', fill(M.three, { n: String(at + 1), text: three[at].text })), node('button', 'tick', '\u2713', () => void change({ do: 'tickThree', at, done: true })));
   // What the day's plan has now or next, and the first thing of the day's sheet not noted yet (plan-2.1.md K419): one line, one tick.
   const free = !note && at < 0;
@@ -128,6 +149,10 @@ let echoed = '';
   const C = strings.ui.counts;
   if (near) deskBar.append(node('span', 'note', fill(C.line, { name: near.name, left: near.left === 0 ? C.today : near.left === 1 ? C.tomorrow : fill(C.left, { n: String(near.left) }) })));
   deskBar.append(Object.assign(node('button', 'plus', '+', startWriting), { title: M.write, ariaLabel: M.write }));
+  const tick = deskBar.querySelector('.tick');
+  tick?.setAttribute('aria-label', M.tick);
+  tick?.setAttribute('title', M.tick);
+}
 /** A note written down here (plan-2.1.md K48): Enter keeps it, Esc or clicking elsewhere leaves it; a word like "tomorrow" gives it a day. */
 const writeForm = document.querySelector<HTMLFormElement>('#write')!;
 const writeBox = writeForm.querySelector('input')!;
@@ -184,6 +209,25 @@ writeBox.addEventListener('keydown', (e) => { if (e.key === 'Escape') { writeBox
 window.addEventListener('blur', endWriting);
 window.lamplight.onMiniWrite(startWriting);
 window.lamplight.onDesk((d) => { desk = d; paintDesk(); });
+const covered = (on: boolean) => document.documentElement.classList.toggle('covered', on);
+window.lamplight.onCovered(covered);
+void window.lamplight.cover().then(covered);
+void window.lamplight.desk().then((d) => { desk = d; paintDesk(); });
+// Only the time left moves by itself; a button under the pointer is not drawn again beneath it.
+let shownDay = localDay(new Date());
+setInterval(() => {
+  const clock = deskBar.querySelector('span.clock');
+  const left = desk?.clock ? leftMs(desk.clock, Date.now()) : 0;
+  const day = localDay(new Date());
+  const time = deskBar.querySelector('span.time');
+  if (time && time.textContent !== timeNow()) time.textContent = timeNow();
+  const timer = deskBar.querySelector('span.timer');
+  if (timer && desk?.timers.length) timer.textContent = timerNow(timersInOrder(desk.timers)[0]);
+  if (clock && left > 0) clock.textContent = fill(desk?.clock?.resting ? M.restLeft : M.focusLeft, { time: leftWords(left) });
+  else if (clock || day !== shownDay) paintDesk();
+  shownDay = day;
+}, 500);
+
 // Files let go over it (plan-2.1.md K71): the shop comes up with a slip and the files already handed over.
 document.addEventListener('dragover', (e) => { if (e.dataTransfer?.types.includes('Files')) { e.preventDefault(); document.body.classList.add('dropping'); } });
 document.addEventListener('dragleave', (e) => { if (!e.relatedTarget) document.body.classList.remove('dropping'); });

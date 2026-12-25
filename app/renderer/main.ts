@@ -1,3 +1,4 @@
+import { isQuiet } from '../shared/comfort';
 import type { TemplateId } from '../shared/templates';
 import { homeScene, isKeptRoom, isScene, ROOMS, type RoomId } from '../shared/scenes';
 import Phaser from 'phaser';
@@ -8,6 +9,7 @@ import { normalizeAll } from '../main/event-normalizer';
 import { fill, locale, sentences, shorten, strings } from '../shared/i18n';
 import { NO_TALLY, tallyLine, tallyRepair, type RepairTally } from '../shared/repair';
 import type { ActorId, AnchorId, HandOver, CharacterCommand, CommissionForm, CommissionResult, EnvStatus, LamplightApi, Material, PendingRound, RawAgentEvent, RunInfo, RunResult, Settings, GuestId, ShopState, UpdateOffer, Work } from '../shared/types';
+import { chime, heard, setAmbience, setMix, setMono, setPeriod, sfx } from './audio/sound';
 import { ambience } from './audio/ambience';
 import { CafeScene } from './game/CafeScene';
 import { StreetScene } from './game/StreetScene';
@@ -265,6 +267,7 @@ import { leftOf } from '../shared/purse';
 import { doneWords } from '../shared/echo';
 import { leftWords as purseLeft, showPurse } from './ui/purse';
 import { showDrawings } from './ui/drawings';
+import { showEyes } from './ui/eyes';
 import { showConvert } from './ui/convert';
 import { showSudoku } from './ui/sudoku';
 import { showPeek } from './ui/peek';
@@ -303,6 +306,7 @@ import { showRecords } from './ui/records';
 import { favourDone, favourToday, readFavours } from '../shared/favours';
 import { showMonth } from './ui/month';
 import { showStamps } from './ui/stamps';
+import { setVoice } from './ui/speak';
 import { showFloat, showLanterns } from './ui/lanterns';
 import { floatedOn, lanternBack, readLanterns, type Lantern } from '../shared/lanterns';
 import { showLetters } from './ui/letters';
@@ -316,6 +320,7 @@ import { fading, playsNow, soundsOver, type Sounds } from '../shared/sounds';
 import { DRINKERS, readBar } from '../shared/drinks';
 import { showFramed } from './ui/framed';
 import { hangingOn } from '../shared/framed';
+import { readFor, setComfort, withText } from './comfort';
 import { LETTERS, onShortcuts, showShortcuts, type Letter } from './ui/shortcuts';
 import { focusPill, showFocus, showFocusOver } from './ui/focus';
 import { leftMs, stretchOf, type FocusClock } from '../shared/focus';
@@ -324,6 +329,8 @@ import { showFind } from './ui/finds';
 import { readBirds, readFed, type Fed, type Seen } from '../shared/birds';
 import { showBird } from './ui/birds';
 import { sing } from './audio/birdsong';
+import { askSky, seasonOf, skyOn } from './game/weather';
+import { askLamps, askPeriod } from './game/daytime';
 import { eventsOn, placeOf, weekAfter, type Waiting } from './game/today';
 import { showToday } from './ui/today';
 import { threeBox } from './ui/three';
@@ -389,7 +396,7 @@ const game = new Phaser.Game({
 // Integer zoom keeps pixels crisp; leftover space stays dark.
 function fit() {
   game.scale.setZoom(integerScale(window.innerWidth, window.innerHeight, window.devicePixelRatio));
-  const ui = uiScale(window.innerWidth, window.innerHeight);
+  const ui = withText(uiScale(window.innerWidth, window.innerHeight));
   document.documentElement.style.setProperty('--ui', String(ui));
   document.documentElement.style.setProperty('--tool-px', String(toolIconPx(ui, window.devicePixelRatio)));
 }
@@ -1688,7 +1695,7 @@ function strikeHour() {
   lastStruck = at;
   const where = hearingFrom();
   const level = chimeLevel(where);
-  chime(strokes, level);
+  chime(strokes, level, true);
   chimes.push({ at, strokes, level });
   onStrike(strokes);
   const day = localDay(now);
@@ -1852,6 +1859,7 @@ window.lamplight.onNoteRing(({ due, late, told }) => {
   rings.add(due);
   if (told) return;
   sfx('bell');
+  const N = strings.ui.notes;
   const [many, words] = [due.length > 1, due[0].text];
   const room = locale() === 'zh-CN' ? (many ? 7 : 14) : many ? 18 : 26;
   const text = [...words].length > room ? `${[...words].slice(0, room - 1).join('')}\u2026` : words;
@@ -2324,6 +2332,7 @@ const openBackward = () => showBackward(window.lamplight, localDay(new Date()), 
 const openDayEnd = () => void showDayLog(window.lamplight, localDay(new Date()), syncNotes, localDay(new Date()), true);
 const openTimers = () => void showTimers(window.lamplight, syncNotes);
 const drawTimers = timerPill(openTimers);
+window.lamplight.onEyeRest(showEyes);
 window.lamplight.onTimerRing((names) => {
   if (names === null) return openTimers();
   rings.rang(names);
@@ -2356,6 +2365,12 @@ const syncNotes = (desk: Desk) => {
 window.lamplight.onDesk((desk) => syncNotes(desk));
 /** The shop's own hand on the desk: whatever a card changes, the board, the clock and the shelf in the shop know of it at once (plan-2.1.md K419). */
 const shopApi: LamplightApi = { ...window.lamplight, changeDesk: async (change) => { const desk = await window.lamplight.changeDesk(change); if (desk) syncNotes(desk); return desk; } };
+// Someone is looking on (plan-2.1.md K338): the user's own words are blurred, and a button says so and lifts it.
+const uncover = el('button.cover-lift', { type: 'button', hidden: true, onclick: () => void window.lamplight.cover(false) }, strings.ui.cover.lift);
+document.body.append(uncover);
+const setCovered = (on: boolean) => { document.documentElement.classList.toggle('covered', on); uncover.hidden = !on; };
+window.lamplight.onCovered(setCovered);
+void window.lamplight.cover().then(setCovered);
 /** The sound shelf (plan-2.1.md K22): what is on it, looked at with the focus clock. */
 let shelfSounds: Sounds | undefined;
 const softer = (s: Sounds) => { const by = fading(s, Date.now()); return by === 1 ? s.levels : Object.fromEntries(Object.entries(s.levels).map(([k, v]) => [k, Math.round(v * by)])); };
@@ -2502,7 +2517,14 @@ function applySettings(s: Settings) {
   nameHome(s.shopName);
   const before = current;
   current = s;
-  setMix({ volume: s.volume, muted: s.muted, period: scene.period });
+  askSky(s.skyWish === 'real' ? null : s.skyWish);
+  askLamps(s.lampWish);
+  askPeriod(s.hourWish === 'real' ? null : s.hourWish);
+  for (const r of rooms.values()) r.scene.followAsked();
+  setMix({ volume: s.volume, muted: s.muted || isQuiet(new Date().getHours(), s), period: scene.period, music: s.music, hush: s.hush });
+  setMono(s.mono);
+  setVoice(s);
+  if (setComfort(s)) fit();
   setCaptionBar(s.captions);
   const calm = s.reducedMotion || systemCalm.matches;
   document.body.classList.toggle('reduce-motion', calm);
@@ -2521,12 +2543,14 @@ function applySettings(s: Settings) {
   syncToolbar(s);
 }
 systemCalm.addEventListener('change', () => current && applySettings(current));
+// The quiet hours begin and end by the clock (plan-2.1.md K56).
+setInterval(() => { if (current) setMix({ muted: current.muted || isQuiet(new Date().getHours(), current) }); }, 60_000);
 
 // Adeng greets the user by name; the first visit walks through setup first.
 const GREET_MS = 3500;
 const greet = (text: string) => {
   scene.say('adeng', text);
-  setTimeout(() => scene.say('adeng', null), GREET_MS);
+  setTimeout(() => scene.say('adeng', null), readFor(GREET_MS));
 };
 /** Welcome back, bringing up the last commission once if there is one to ask about. */
 async function greetBack(name: string) {
@@ -2665,7 +2689,7 @@ async function openShop() {
         streetNote.replaceChildren(fill(S.line, { who: strings.guests[lines[i].who as GuestId], text: lines[i].text }), el('span.show-skip', {}, S.skip));
         streetNote.hidden = false;
       },
-      strike: () => chime(1, chimeLevel(hearingFrom())),
+      strike: () => chime(1, chimeLevel(hearingFrom()), true),
     });
     window.removeEventListener('pointerdown', skip, true);
     window.removeEventListener('keydown', skip, true);
@@ -3138,7 +3162,7 @@ async function openShop() {
     streetNote.textContent = text;
     streetNote.hidden = false;
     clearTimeout(noteTimer);
-    noteTimer = window.setTimeout(() => { streetNote.hidden = true; }, 3000);
+    noteTimer = window.setTimeout(() => { streetNote.hidden = true; }, readFor(3000));
   };
   /**
    * The move onto the street: out of the door, the four carry the shop in, back inside, and what it had gathered settles
@@ -3305,6 +3329,7 @@ async function openShop() {
       act('notes', strings.ui.notes.title, openNotes, F.also.notes),
       act('focus', strings.ui.focus.title, openFocus, F.also.focus),
       act('week', strings.ui.alsoThen.card, () => void openSpan(api, localDay(new Date())), `${F.also.week} ${F.also.monthsum} ${F.also.yearsum}`),
+      act('cover', strings.ui.cover.title, () => void api.cover(!document.documentElement.classList.contains('covered')), F.also.cover),
       act('sounds', strings.ui.sounds.title, openSounds, F.also.sounds),
       act('clips', strings.ui.clips.title, () => void showClips(api, (want) => void newCommission([], true, { want })), F.also.clips),
       act('calendar', strings.ui.icsIn.title, () => showIcsIn(api, localDay(new Date()), syncNotes, () => void api.saveCalendar().then((n) => { if (n !== null) greet(n ? fill(strings.ui.calendarFile.saved, { n: String(n) }) : strings.ui.calendarFile.none); })), F.also.calendar),
@@ -3419,6 +3444,7 @@ async function openShop() {
       act('camera', strings.ui.camera.button, () => void takeOwn(), F.also.camera),
       act('map', strings.ui.map.button, openMap, F.also.map),
       act('today', strings.ui.today.button, () => void openToday(), F.also.today),
+  api.onOpenThing((id) => void finderThings().then(({ acts }) => { if (!answerFirst() && !commissionFormOpen()) acts.find((a) => a.id === id)?.go(); }));
   window.addEventListener('keydown', (e) => {
     if ((e.key !== 'm' && e.key !== 'M') || riding || inTower) return;
     const key = e.key.toLowerCase();
@@ -3428,6 +3454,7 @@ async function openShop() {
     openMap();
     if (key === '?') openShortcuts();
     else if (ownKeys[key]) void finderThings().then(({ acts, slips }) => { const t = [...acts, ...slips].find((x) => x.id === ownKeys[key]); if (t) t.go(); else openShortcuts(); });
+    else does[key as Letter]();
   });
   window.addEventListener('keydown', (e) => {
     if (!outside || riding || inTower || (e.target as HTMLElement).closest?.('input, textarea, select, button, [role=dialog]')) return;

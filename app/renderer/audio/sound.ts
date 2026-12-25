@@ -105,7 +105,8 @@ const STROKE_S = 1.8;
  * The clock tower striking the hour (plan-2.0.md J6): so many strokes, at a level for how far away it is
  * (shared/tower.ts chimeLevel). Quiet if muted or in serious mode, as every other sound of the shop.
  */
-export function chime(strokes: number, level: number) {
+export function chime(strokes: number, level: number, tower = false) {
+  if (tower && state.hush?.includes('tower')) return;
   const volume = sfxVolume('bell', state, performance.now()) * level;
   const buffer = buffers.get('bell');
   if (!volume || !buffer || strokes <= 0) return;
@@ -134,6 +135,8 @@ export function setMix(patch: Partial<MixState>) {
   applyLoops();
 }
 
+/** Both ears the same (plan-2.1.md K167): everything mixed down to one before it goes out. */
+export const setMono = (on: boolean) => { ctx.destination.channelCount = on ? 1 : Math.min(2, ctx.destination.maxChannelCount); };
 export const setSerious = (serious: boolean) => setMix({ serious });
 export const setPeriod = (period: Period) => { if (period !== state.period) setMix({ period }); };
 

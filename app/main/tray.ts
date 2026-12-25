@@ -25,6 +25,8 @@ export class ShopTray {
   onPause: (on: boolean) => void = () => {};
   /** "Write a note" was picked (plan-2.1.md K48). */
   onNote: () => void = () => {};
+  /** In the user's quiet hours (plan-2.1.md K56) nothing pops up; the lamp still flickers for a decision. */
+  quiet: () => boolean = () => false;
 
   constructor(private iconDir: string, private window: () => BrowserWindow | null, private quit: () => void) {}
 
@@ -46,6 +48,13 @@ export class ShopTray {
     return this.tray !== null;
   }
 
+  /** Someone is looking on (plan-2.1.md K338): what is being made is not named in the menu or in a notification. */
+  setCovered(on: boolean) {
+    this.covered = on;
+    this.menu();
+  }
+  private covered = false;
+
   /** The rounds under way and in the queue, and whether scheduled commissions are paused, as the menu shows them. */
   setRuns(runs: RunInfo[], paused: boolean) {
     this.runs = runs;
@@ -56,7 +65,7 @@ export class ShopTray {
   private menu() {
     const status = strings.ui.projects.status;
     const rows: MenuItemConstructorOptions[] = this.runs.length
-      ? this.runs.map((r) => ({ label: fill(T.runLine, { title: r.project.title, status: status[r.state] }), enabled: false }))
+      ? this.runs.map((r) => ({ label: this.covered ? status[r.state] : fill(T.runLine, { title: r.project.title, status: status[r.state] }), enabled: false }))
       : [{ label: T.idle, enabled: false }];
     this.tray?.setContextMenu(Menu.buildFromTemplate([
       { label: T.show, click: () => this.show() },
@@ -81,7 +90,7 @@ export class ShopTray {
   }
 
   /** The user is not looking at the shop: hidden, minimised, or another window in front. */
-  private away() {
+  away() {
     const win = this.window();
     return Boolean(win && !(win.isVisible() && !win.isMinimized() && win.isFocused()));
   }
@@ -96,7 +105,7 @@ export class ShopTray {
       let lit = false;
       this.flicker = setInterval(() => this.tray?.setImage((lit = !lit) ? this.glow : this.plain), FLICKER_MS);
     }
-    if (!notify || this.notified.has(req.id) || !Notification.isSupported()) return false;
+    if (!notify || this.quiet() || this.notified.has(req.id) || !Notification.isSupported()) return false;
     this.notified.add(req.id);
     // The project first, so two rounds' questions are told apart (B5).
     const body = `${req.project ? `${req.project.title} · ` : ''}${req.kind === 'serious' ? `${T.notifySerious}: ${req.title}` : req.title}`;
@@ -109,13 +118,13 @@ export class ShopTray {
    * `open` shows what it was about. True if it went out.
    */
   notice(title: string, body: string, open: () => void): boolean {
-    if (!this.away() || !Notification.isSupported()) return false;
+    if (!this.away() || this.quiet() || !Notification.isSupported()) return false;
     this.tell(title, body, open);
     return true;
   }
 
   private tell(title: string, body: string, open: () => void) {
-    const note = new Notification({ title, body, silent: false });
+    const note = new Notification(this.covered ? { title: strings.app.title, body: T.coveredBody, silent: false } : { title, body, silent: false });
     note.on('click', () => {
       this.show();
       open();

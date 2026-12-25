@@ -9,6 +9,7 @@ import { BUDGET_CHOICES, MONTH_CAP_CHOICES, type LanguageChoice, type Settings }
 import { MONTH_CAP_DEFAULT } from './budget';
 import { DEFAULT_TIER, cleanTier } from '../shared/models';
 import { DEFAULT_PROVIDER, cleanProvider } from '../shared/providers';
+import { cleanBubbleTime, cleanColourAid, cleanLineRoom, cleanMusic, cleanTextSize, COMFORT, HOUR_WISHES, DARK_CARDS, HOURS, LAMP_WISHES, SOUND_KINDS, PAPERS, EYE_RESTS, MORNINGS, SHOP_NAME_CHARS, MINI_CORNERS, MINI_SIZES, SKY_WISHES, WARMTHS } from '../shared/comfort';
 
 /**
  * What Electron's setLoginItemSettings is given for "open in the tray when the computer starts" (road-to-1.2.md B6). The
@@ -42,11 +43,16 @@ export class SettingsStore {
 
   /** `firstMonthCap` decides the monthly cap for settings saved before there was one (budget.ts startingMonthCap). */
   constructor(private file: string, documentsDir: string, firstMonthCap = () => MONTH_CAP_DEFAULT) {
-    const defaults: Settings = { name: '', avatar: DEFAULT_AVATAR, workRoot: defaultWorkRoot(documentsDir), onboarded: false, muted: false, detailed: false, volume: DEFAULT_VOLUME, captions: false, reducedMotion: false, powerSaving: false, handInFirst: false, lan: false, lanPort: 0, notify: true, closeToTray: false, openAtLogin: false, schedulesPaused: false, connectionsPaused: false, mini: true, updates: true, scene: DEFAULT_SCENE, furnish: cleanFurnishings(undefined), modelTier: DEFAULT_TIER, provider: DEFAULT_PROVIDER, budgetUsd: DEFAULT_BUDGET, monthCapUsd: MONTH_CAP_DEFAULT, language: 'system' };
+    const defaults: Settings = { name: '', avatar: DEFAULT_AVATAR, workRoot: defaultWorkRoot(documentsDir), onboarded: false, muted: false, detailed: false, volume: DEFAULT_VOLUME, ...COMFORT, captions: false, reducedMotion: false, powerSaving: false, handInFirst: false, lan: false, lanPort: 0, notify: true, closeToTray: false, openAtLogin: false, sendTo: false, schedulesPaused: false, connectionsPaused: false, mini: true, updates: true, scene: DEFAULT_SCENE, furnish: cleanFurnishings(undefined), modelTier: DEFAULT_TIER, provider: DEFAULT_PROVIDER, budgetUsd: DEFAULT_BUDGET, monthCapUsd: MONTH_CAP_DEFAULT, language: 'system' };
     const saved = this.read();
     this.data = { ...defaults, ...saved };
     if (!this.data.workRoot) this.data.workRoot = defaults.workRoot;
     this.data.volume = cleanVolume(this.data.volume) ?? DEFAULT_VOLUME;
+    this.data.textSize = cleanTextSize(this.data.textSize) ?? COMFORT.textSize;
+    this.data.bubbleTime = cleanBubbleTime(this.data.bubbleTime) ?? COMFORT.bubbleTime;
+    this.data.lineRoom = cleanLineRoom(this.data.lineRoom) ?? COMFORT.lineRoom;
+    this.data.colourAid = cleanColourAid(this.data.colourAid) ?? COMFORT.colourAid;
+    this.data.music = cleanMusic(this.data.music) ?? COMFORT.music;
     this.data.budgetUsd = cleanBudget(this.data.budgetUsd) ?? DEFAULT_BUDGET;
     this.data.modelTier = cleanTier(this.data.modelTier) ?? DEFAULT_TIER;
     this.data.provider = cleanProvider(this.data.provider) ?? DEFAULT_PROVIDER;
@@ -70,7 +76,7 @@ export class SettingsStore {
     const clean: Partial<Settings> = {};
     if (typeof patch.name === 'string') clean.name = patch.name.trim().slice(0, 20);
     if (typeof patch.workRoot === 'string' && patch.workRoot.trim()) clean.workRoot = patch.workRoot.trim();
-    for (const flag of ['onboarded', 'muted', 'detailed', 'captions', 'reducedMotion', 'powerSaving', 'handInFirst', 'notify', 'closeToTray', 'openAtLogin', 'schedulesPaused', 'connectionsPaused', 'mini', 'updates', 'lan'] as const) {
+    for (const flag of ['onboarded', 'muted', 'detailed', 'captions', 'reducedMotion', 'powerSaving', 'handInFirst', 'notify', 'closeToTray', 'openAtLogin', 'sendTo', 'schedulesPaused', 'connectionsPaused', 'mini', 'updates', 'lan', 'contrast', 'plainFont', 'ruler', 'lunar', 'wideLetters', 'readAloud', 'warmNight', 'bigPointer', 'bigFocus', 'quickNote', 'focusHold', 'mono'] as const) {
       if (typeof patch[flag] === 'boolean') clean[flag] = patch[flag];
     }
     // The home-network port (docs/plan-1.5.md E1): picked once, kept; 0 until then.
@@ -79,7 +85,33 @@ export class SettingsStore {
     if (avatar !== undefined) clean.avatar = avatar;
     const volume = cleanVolume(patch.volume);
     if (volume !== undefined) clean.volume = volume;
+    const textSize = cleanTextSize(patch.textSize);
+    if (textSize !== undefined) clean.textSize = textSize;
+    const colourAid = cleanColourAid(patch.colourAid);
+    if (colourAid) clean.colourAid = colourAid;
+    const lineRoom = cleanLineRoom(patch.lineRoom);
+    if (lineRoom !== undefined) clean.lineRoom = lineRoom;
+    const bubbleTime = cleanBubbleTime(patch.bubbleTime);
+    if (bubbleTime !== undefined) clean.bubbleTime = bubbleTime;
+    if (typeof patch.voice === 'string') clean.voice = patch.voice.slice(0, 200);
+    if (typeof patch.voiceRate === 'number' && patch.voiceRate >= 0.5 && patch.voiceRate <= 2) clean.voiceRate = patch.voiceRate;
+    if (SKY_WISHES.includes(patch.skyWish!)) clean.skyWish = patch.skyWish;
+    if (HOUR_WISHES.includes(patch.hourWish!)) clean.hourWish = patch.hourWish;
+    if (WARMTHS.includes(patch.warmth as 0)) clean.warmth = patch.warmth;
     if (typeof patch.shopName === 'string') clean.shopName = [...patch.shopName.replace(/\s+/g, ' ').trim()].slice(0, SHOP_NAME_CHARS).join('');
+    if (LAMP_WISHES.includes(patch.lampWish!)) clean.lampWish = patch.lampWish;
+    if (Array.isArray(patch.hush)) clean.hush = SOUND_KINDS.filter((k) => patch.hush!.includes(k));
+    if (PAPERS.includes(patch.paper!)) clean.paper = patch.paper;
+    if (EYE_RESTS.includes(patch.eyeRest!)) clean.eyeRest = patch.eyeRest;
+    if (MORNINGS.includes(patch.morning!)) clean.morning = patch.morning;
+    if (typeof patch.morningTold === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(patch.morningTold)) clean.morningTold = patch.morningTold;
+    if (MINI_CORNERS.includes(patch.miniCorner!)) clean.miniCorner = patch.miniCorner;
+    if (MINI_SIZES.includes(patch.miniSize!)) clean.miniSize = patch.miniSize;
+    if (DARK_CARDS.includes(patch.darkCards!)) clean.darkCards = patch.darkCards;
+    if (HOURS.includes(patch.quietFrom!)) clean.quietFrom = patch.quietFrom;
+    if (HOURS.includes(patch.quietTo!)) clean.quietTo = patch.quietTo;
+    const music = cleanMusic(patch.music);
+    if (music !== undefined) clean.music = music;
     const budget = cleanBudget(patch.budgetUsd);
     if (budget !== undefined) clean.budgetUsd = budget;
     const tier = cleanTier(patch.modelTier);

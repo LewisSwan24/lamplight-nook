@@ -1,3 +1,4 @@
+import { darkRow, paperRow } from './dark';
 import { fill, gap, locale, strings } from '../../shared/i18n';
 import { monthName } from '../../shared/localday';
 import { SUPPORT } from '../../shared/support';
@@ -15,7 +16,11 @@ import { moveTo, scenePicker, sceneRow } from './scenes';
 import { FURNISH_CHOICES, FURNISH_PARTS, SWATCHES, type Furnishing } from '../../shared/furnish';
 import { keyTextParts } from './key-text';
 import { homeScene, type SceneId } from '../../shared/scenes';
+import { LAMP_WISHES, SOUND_KINDS, HOUR_WISHES, EYE_RESTS, MORNINGS, SHOP_NAME_CHARS, SKY_WISHES, WARMTHS, BUBBLE_TIMES, COLOUR_AIDS, LINE_ROOMS, TEXT_SIZES } from '../../shared/comfort';
 import { openShortcutsCard } from './shortcuts';
+import { voiceRow } from './speak';
+import { quietRow } from './quiet';
+import { miniPlaceRow } from './miniplace';
 
 const S = strings.ui.setup;
 /** Where people write to; the same address as on the website and the store page. */
@@ -275,7 +280,45 @@ function volumeRow(api: LamplightApi, settings: Settings, changed: (s: Settings)
   return el('div.volume-row', {}, slider, el('div.hint', {}, S.volumeHint));
 }
 
-type Switch = 'captions' | 'reducedMotion' | 'powerSaving' | 'handInFirst' | 'detailed' | 'notify' | 'closeToTray' | 'openAtLogin' | 'mini' | 'updates' | 'connectionsPaused' | 'lan';
+type Switch = 'captions' | 'reducedMotion' | 'powerSaving' | 'handInFirst' | 'detailed' | 'notify' | 'closeToTray' | 'openAtLogin' | 'sendTo' | 'mini' | 'updates' | 'connectionsPaused' | 'lan' | 'contrast' | 'plainFont' | 'readAloud' | 'warmNight' | 'ruler' | 'lunar' | 'wideLetters' | 'bigPointer' | 'bigFocus' | 'quickNote' | 'focusHold' | 'mono';
+
+/** A few sizes to pick from, side by side (plan-2.1.md K10), saved and shown at once. */
+function pickRow<T extends number | string>(label: string, choices: readonly T[], names: readonly string[], at: T, save: (v: T) => Promise<unknown>): HTMLElement {
+  const buttons = choices.map((v, i) => el('button', { type: 'button', 'aria-pressed': String(v === at), onclick: async () => {
+    await save(v);
+    for (const [j, b] of buttons.entries()) b.setAttribute('aria-pressed', String(j === i));
+  } }, names[i]));
+  return el('div', {}, el('h4', {}, label), el('div.pick-row', { role: 'group', 'aria-label': label }, ...buttons));
+}
+/** The weather and the hour as one likes them (plan-2.1.md K44). */
+function wishRow(api: LamplightApi, settings: Settings, changed: (s: Settings) => void): HTMLElement {
+  const A = strings.ui.comfort;
+  const pick = <T extends string>(label: string, list: readonly T[], names: Record<T, string>, at: T, save: (v: T) => Partial<Settings>) => {
+    const box = el('select', { 'aria-label': label }, ...list.map((v) => el('option', { value: v, selected: v === at }, names[v]))) as HTMLSelectElement;
+    box.addEventListener('change', async () => changed(await api.saveSettings(save(box.value as T))));
+    return el('label.wish-row', {}, el('span', {}, label), box);
+  };
+  return el('div', {}, pick(A.sky, SKY_WISHES, A.skies, settings.skyWish, (skyWish) => ({ skyWish })), pick(A.hour, HOUR_WISHES, A.hours, settings.hourWish, (hourWish) => ({ hourWish })),
+    el('div.hint', {}, A.wishHint));
+}
+/** Sounds by kind, each on or off (plan-2.1.md K167). */
+function kindsRow(api: LamplightApi, settings: Settings, changed: (s: Settings) => void): HTMLElement {
+  let off = [...settings.hush];
+  const names = strings.ui.comfort.soundKinds;
+  return el('div.access-rows', {}, ...SOUND_KINDS.map((k) => {
+    const box = el('input', { type: 'checkbox' }) as HTMLInputElement;
+    box.checked = !off.includes(k);
+    box.addEventListener('change', async () => { off = box.checked ? off.filter((o) => o !== k) : [...off, k]; changed(await api.saveSettings({ hush: off })); });
+    return el('label.toggle', {}, box, names[k]);
+  }));
+}
+function musicRow(api: LamplightApi, settings: Settings, changed: (s: Settings) => void): HTMLElement {
+  const A = strings.ui.comfort;
+  const slider = el('input', { type: 'range', min: 0, max: 100, step: 5, value: settings.music, 'aria-label': A.music }) as HTMLInputElement;
+  slider.addEventListener('input', () => setMix({ music: Number(slider.value) }));
+  slider.addEventListener('change', async () => changed(await api.saveSettings({ music: Number(slider.value) })));
+  return el('div.volume-row', {}, slider, el('div.hint', {}, A.musicHint));
+}
 
 /** On/off switches, saved as soon as they change. */
 function switchRows(api: LamplightApi, settings: Settings, changed: (s: Settings) => void, rows: [Switch, string][]): HTMLElement {
@@ -536,7 +579,7 @@ function writeRow(api: LamplightApi, version: string, platform: string): HTMLEle
     said);
 }
 
-export const SETTINGS_TABS = ['basics', 'furnish', 'sight', 'work', 'about'] as const;
+export const SETTINGS_TABS = ['basics', 'furnish', 'sight', 'remind', 'work', 'data', 'about'] as const;
 export type SettingsTab = (typeof SETTINGS_TABS)[number];
 /** The tab settings opened on last time, so a second visit lands where the first one left off. */
 let lastTab: SettingsTab = 'basics';
@@ -652,11 +695,32 @@ export async function showSettings(api: LamplightApi, onChange: (s: Settings) =>
     furnish: [
       el('section', {}, el('h4', {}, strings.ui.scene.label), sceneRow(api)),
       ...furnishRows(api, settings, onChange),
+      el('section', {}, el('h4', {}, strings.ui.comfort.wishTitle), wishRow(api, settings, onChange)),
     ],
     sight: [
       el('section', {}, el('h4', {}, S.volumeLabel), volumeRow(api, settings, onChange)),
+      el('section', {}, el('h4', {}, strings.ui.comfort.music), musicRow(api, settings, onChange)),
+      el('section', {}, el('h4', {}, strings.ui.comfort.kinds), kindsRow(api, settings, onChange), el('div.hint', {}, strings.ui.comfort.kindsHint), switchRows(api, settings, onChange, [['mono', strings.ui.comfort.mono]])),
+      el('section', {}, pickRow(strings.ui.comfort.text, TEXT_SIZES, strings.ui.comfort.textSizes, settings.textSize, async (textSize) => onChange(await api.saveSettings({ textSize })))),
+      el('section', {}, pickRow(strings.ui.comfort.colours, COLOUR_AIDS, COLOUR_AIDS.map((c) => strings.ui.comfort.colourAids[c]), settings.colourAid, async (colourAid) => onChange(await api.saveSettings({ colourAid }))), el('div.hint', {}, strings.ui.comfort.coloursHint)),
+      el('section', {}, pickRow(strings.ui.comfort.lines, LINE_ROOMS, strings.ui.comfort.lineRooms, settings.lineRoom, async (lineRoom) => onChange(await api.saveSettings({ lineRoom })))),
+      el('section', {}, pickRow(strings.ui.comfort.bubble, BUBBLE_TIMES, strings.ui.comfort.bubbleTimes, settings.bubbleTime, async (bubbleTime) => onChange(await api.saveSettings({ bubbleTime })))),
       el('section', {}, el('h4', {}, strings.ui.access.sectionLabel),
-        switchRows(api, settings, onChange, [['captions', strings.ui.access.captionsToggle], ['reducedMotion', strings.ui.access.reduceMotion], ['powerSaving', strings.ui.access.powerSaving], ['detailed', strings.ui.access.detailedToggle]])),
+        switchRows(api, settings, onChange, [['captions', strings.ui.access.captionsToggle], ['reducedMotion', strings.ui.access.reduceMotion], ['powerSaving', strings.ui.access.powerSaving], ['detailed', strings.ui.access.detailedToggle], ['contrast', strings.ui.comfort.contrast], ['plainFont', strings.ui.comfort.plainFont], ['bigPointer', strings.ui.comfort.bigPointer], ['bigFocus', strings.ui.comfort.bigFocus], ['ruler', strings.ui.comfort.ruler], ['wideLetters', strings.ui.comfort.wideLetters], ...(locale() === 'zh-CN' ? [['lunar', strings.ui.comfort.lunar] as [Switch, string]] : [])])),
+      paperRow(api, settings, onChange),
+      darkRow(api, settings, onChange),
+      el('section', {}, pickRow(strings.ui.comfort.lamps, [0, 1, 2], LAMP_WISHES.map((l) => strings.ui.comfort.lampWishes[l]), LAMP_WISHES.indexOf(settings.lampWish), async (i) => onChange(await api.saveSettings({ lampWish: LAMP_WISHES[i] })))),
+      el('section', {}, pickRow(strings.ui.comfort.warm, WARMTHS, strings.ui.comfort.warmths, settings.warmth, async (warmth) => onChange(await api.saveSettings({ warmth }))),
+        switchRows(api, settings, onChange, [['warmNight', strings.ui.comfort.warmNight]])),
+      el('section', {}, el('h4', {}, strings.ui.voice.title), switchRows(api, settings, onChange, [['readAloud', strings.ui.voice.bubbles]]), voiceRow(api, settings, onChange)),
+      el('section', {}, el('h4', {}, strings.ui.shortcuts.title), el('button', { type: 'button', onclick: openShortcutsCard }, strings.ui.shortcuts.button)),
+    ],
+    // Everything that calls out, on one page (plan-2.1.md K445).
+    remind: [
+      el('section', {}, el('h4', {}, strings.ui.reminders.title), switchRows(api, settings, onChange, [['notify', strings.ui.tray.notifyToggle], ['focusHold', strings.ui.reminders.focus]])),
+      quietRow(api, settings, onChange),
+      el('section', {}, pickRow(strings.ui.morning.setting, MORNINGS, strings.ui.morning.hours, settings.morning, async (v) => onChange(await api.saveSettings({ morning: v as (typeof MORNINGS)[number] }))), el('div.hint', {}, strings.ui.morning.hint)),
+      el('section', {}, pickRow(strings.ui.eyes.setting, EYE_RESTS, strings.ui.eyes.often, settings.eyeRest, async (v) => onChange(await api.saveSettings({ eyeRest: v as (typeof EYE_RESTS)[number] }))), el('div.hint', {}, strings.ui.eyes.hint)),
     ],
     work: [
       el('section', {}, el('h4', {}, S.checkLabel), envRows(api, env)),
@@ -670,13 +734,21 @@ export async function showSettings(api: LamplightApi, onChange: (s: Settings) =>
       el('section', {}, el('h4', {}, S.spendLabel), spendRows(api, settings, month, onChange)),
       el('section', {}, el('h4', {}, strings.ui.tray.sectionLabel),
         // The Store build can't open itself at login this way (road-to-1.2.md B6), so it has no such switch.
-        switchRows(api, settings, onChange, [['notify', strings.ui.tray.notifyToggle], ['closeToTray', strings.ui.tray.closeToTrayToggle],
-          ...(env.store ? [] : [['openAtLogin', strings.ui.tray.openAtLoginToggle] as [Switch, string]]), ['mini', strings.ui.mini.toggle]])),
+        switchRows(api, settings, onChange, [['closeToTray', strings.ui.tray.closeToTrayToggle],
+          ...(env.store ? [] : [['openAtLogin', strings.ui.tray.openAtLoginToggle], ['sendTo', strings.ui.fromWindows.toggle]] as [Switch, string][]), ['mini', strings.ui.mini.toggle], ['quickNote', strings.ui.mini.quickNote]])),
+      miniPlaceRow(api, settings, onChange),
       // One switch for every connection (road-to-1.3.md C6): off the slip, and refused mid-round at the next call.
       el('section.connections-pause', {}, el('h4', {}, strings.ui.connections.settingsLabel),
         switchRows(api, settings, onChange, [['connectionsPaused', strings.ui.connections.pauseAll]]),
         el('div.hint', {}, strings.ui.connections.pauseAllHint)),
       lanSection(api, settings, onChange),
+    ],
+    data: [
+      el('section', {}, el('h4', {}, strings.ui.moving.title), movingRow(api)),
+      el('section', {}, el('h4', {}, strings.ui.takeaway.title), takeawayRow(api)),
+      el('section', {}, el('h4', {}, strings.ui.backup.title), backupRow(api)),
+      el('section', {}, el('h4', {}, strings.ui.extraCopy.title), extraCopyRow(api)),
+      el('section', {}, el('h4', {}, strings.ui.room.title), roomRow(api)),
     ],
     about: [
       el('section', {}, el('h4', {}, S.legalLabel),
