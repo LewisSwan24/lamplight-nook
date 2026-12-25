@@ -3814,7 +3814,7 @@
   "legal": {
     "privacy": [
       "# Privacy",
-      "Last updated: November 27, 2026",
+      "Last updated: December 25, 2026",
       "Lamplight Nook collects none of your data: no analytics, no ads, nothing reported in the background. We run no servers and cannot see what happens in your shop.",
       "# What stays on your computer",
       "Your name and settings; your API key, encrypted with the system's own encryption so only you on this computer can unlock it; Wick's notebook (past commissions, the choices you made, where things got stuck); an estimate of what each month cost; records of the last 50 commissions; the last 7 days of the app's log; crash records; your connections and the record of outside actions (a calendar's address is encrypted like the key).",
@@ -3825,7 +3825,7 @@
       "When you save an API key, Lamplight Nook makes one free request to Anthropic to check that it works.",
       "When you talk an order over with Wick, the titles and days of your latest twelve works go along too, so Wick knows which one you mean by “last time”. Not what is in them, nor where they are.",
       "If you choose another provider under Provider in settings (a service with an Anthropic-compatible API, Amazon Bedrock or Google Vertex AI), all of the above goes to that provider instead, under its own terms and privacy rules. Each provider's key is stored encrypted on this computer, on its own, and never goes into the log, the diagnostics or the ledger. When you save a compatible service's key, Lamplight Nook sends it the shortest message there is to check the address, key and model, which that provider may charge a tiny amount for.",
-      "If you connect a calendar, the calendar's address you gave is used to fetch it straight from this computer. Other than that, Lamplight Nook connects to no servers. When the staff look things up they visit the web pages they find.",
+      "If you connect a calendar, the calendar's address you gave is used to fetch it straight from this computer. When it opens and every six hours after, Lamplight Nook looks on GitHub for a new version; this can be turned off in settings, and the Store version does not look. Other than that, it connects to no servers. When the staff look things up they visit the web pages they find.",
       "# Sharing, postcards and your home network",
       "Sharing a work or sending a postcard saves a file that you pass on yourself; Lamplight Nook uploads nothing for you. A shared work carries the work alone: folder paths, your home folder and anything like a key are wiped from it, and the slip, the staff's notes and the recordings are not in it. A postcard carries only how your shop looks and the name you go by, with no works, commissions, spending or dates.",
       "The home network switch is off by default. When it is on, Lamplight Nook serves a small page on this computer to your home network only, just phones and computers you have paired can connect, and every message is encrypted with the key made when pairing. A paired phone sees what the shop is doing and what it is waiting for you to answer, never your key, folder paths or spending. None of it goes through a server of ours.",

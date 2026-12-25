@@ -154,6 +154,11 @@ describe('the privacy note (road-to-1.3.md C9)', () => {
     expect(note(en)).toMatch(/home network[^\n]*off[^\n]*paired/i);
   });
 
+  it('says that the shop looks on GitHub for a new version, and that this can be turned off', () => {
+    expect(note(zh)).toMatch(/每六小时[^\n]*GitHub[^\n]*新版本[^\n]*能关/);
+    expect(note(en)).toMatch(/every six hours[^\n]*GitHub[^\n]*new version[^\n]*turned off/i);
+  });
+
   it('lists the connections and the record of outside actions among what stays on the computer', () => {
     expect(note(zh)).toMatch(/连接[^\n]*外部动作的记录/);
     expect(note(en)).toMatch(/connections[^\n]*record of outside actions/i);
