@@ -1,4 +1,6 @@
 import { isKind, type KindRules } from '../../shared/kindrules';
+import { besides } from './bench';
+import { siftLists } from './sift';
 import { tellInto } from './intotool';
 import { changedBlock } from './fixedlines';
 import { slipHelper } from './helper';
@@ -74,6 +76,8 @@ export function replaceOpen(node: HTMLElement) {
   open = node;
   layer().append(node);
   tellInto(node);
+  besides(node);
+  siftLists(node);
   sfx('open');
   if (!node.contains(document.activeElement)) FOCUS_FIRST.map((s) => node.querySelector<HTMLElement>(s)).find(Boolean)?.focus();
 }

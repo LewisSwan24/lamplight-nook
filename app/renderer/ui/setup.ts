@@ -8,11 +8,14 @@ import { BUDGET_CHOICES, MONTH_CAP_CHOICES, type EnvStatus, type LamplightApi, t
 import { setMix, sfx } from '../audio/sound';
 import { closeButton, closePanel, nameCard, replaceOpen } from './panels';
 import { el, layer } from './dom';
+import { findThings } from '../../shared/find';
+import { SETTING_WORDS } from './settingwords';
 import { lookPicker, withPortrait } from './portraits';
 import { moveTo, scenePicker, sceneRow } from './scenes';
 import { FURNISH_CHOICES, FURNISH_PARTS, SWATCHES, type Furnishing } from '../../shared/furnish';
 import { keyTextParts } from './key-text';
 import { homeScene, type SceneId } from '../../shared/scenes';
+import { openShortcutsCard } from './shortcuts';
 
 const S = strings.ui.setup;
 /** Where people write to; the same address as on the website and the store page. */
@@ -629,7 +632,8 @@ function lanSection(api: LamplightApi, settings: Settings, onChange: (s: Setting
   return el('section.lan', {}, el('h4', {}, L.title), switchRows(api, settings, changed, [['lan', L.toggle]]), el('div.hint', {}, L.intro), body, qr);
 }
 
-export async function showSettings(api: LamplightApi, onChange: (s: Settings) => void, tab?: SettingsTab) {
+/** `at`: the name of the one setting it is opened for, brought into sight and marked for a moment (plan-2.1.md K423). */
+export async function showSettings(api: LamplightApi, onChange: (s: Settings) => void, tab?: SettingsTab, at?: string) {
   const [settings, env, version, month] = await Promise.all([api.getSettings(), api.envStatus(), api.appVersion(), api.spendThisMonth()]);
   const name = el('input', { type: 'text', maxlength: 10, value: settings.name, 'aria-label': S.nameLabel }) as HTMLInputElement;
   name.addEventListener('change', async () => onChange(await api.saveSettings({ name: name.value })));
@@ -693,9 +697,23 @@ export async function showSettings(api: LamplightApi, onChange: (s: Settings) =>
   // Only the inside scrolls, so the paper behind it always covers the whole card.
   const body = el('div.settings-body', { role: 'tabpanel' });
   const tabs = SETTINGS_TABS.map((id) => el('button.tab', { role: 'tab', 'data-tab': id }, S.settingsTabs[id]) as HTMLButtonElement);
+  // A word typed looks through every page of it (plan-2.1.md K423), each section under the page it is on.
+  const find = el('input.settings-find', { type: 'search', maxlength: 40, placeholder: strings.ui.settingsFind.hint, 'aria-label': strings.ui.settingsFind.hint, oninput: () => {
+    const words = find.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    if (!words.length) return pick(lastTab);
+    for (const t of tabs) { t.classList.remove('on'); t.setAttribute('aria-selected', 'false'); }
+    // Asked for in a whole question or by another name (plan-2.1.md K529), when no section has the words themselves.
+    const all = SETTINGS_TABS.flatMap((id) => groups[id].flatMap((n, i) => (n ? [{ n, id: `${id}-${i}`, kind: 'setting' as const, name: n.querySelector('h4')?.textContent ?? '' }] : [])));
+    const plain = all.filter(({ n }) => words.every((w) => (n.textContent ?? '').toLowerCase().includes(w)));
+    const hits = new Set((plain.length ? plain : findThings(all.map((x) => ({ ...x, also: SETTING_WORDS.find(([, name]) => name === x.name)?.[2] ?? '' })), find.value)).map((x) => x.n));
+    const found = SETTINGS_TABS.flatMap((id) => { const some = groups[id].filter((n): n is HTMLElement => !!n && hits.has(n)); return some.length ? [el('p.hint', {}, S.settingsTabs[id]), ...some] : []; });
+    body.replaceChildren(...(found.length ? found : [el('p.hint', {}, strings.ui.settingsFind.none)]));
+    body.scrollTop = 0;
+  } }) as HTMLInputElement;
   const card = el('div.card.paper.settings', {},
     closeButton(),
     el('div.card-title', {}, S.settingsTitle),
+    find,
     el('div.tabs', { role: 'tablist' }, ...tabs),
     body,
   );
@@ -712,7 +730,7 @@ export async function showSettings(api: LamplightApi, onChange: (s: Settings) =>
     body.scrollTop = 0;
   };
   tabs.forEach((t, i) => {
-    t.addEventListener('click', () => pick(SETTINGS_TABS[i]));
+    t.addEventListener('click', () => { find.value = ''; pick(SETTINGS_TABS[i]); });
     // Arrow keys move between tabs, as in any tab list.
     t.addEventListener('keydown', (e) => {
       const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
@@ -725,4 +743,13 @@ export async function showSettings(api: LamplightApi, onChange: (s: Settings) =>
   });
   pick(tab ?? lastTab);
   replaceOpen(card);
+  if (!at) return;
+  // The smallest thing that has the name: its own row in a long section, or the section itself.
+  const named = Array.from(body.querySelectorAll<HTMLElement>('h4, label, .pick-label, span')).find((n) => n.textContent?.trim().startsWith(at));
+  const row = named?.closest<HTMLElement>(named.matches('h4') ? 'section' : 'label, section') ?? null;
+  if (!row) return;
+  row.scrollIntoView({ block: 'center' });
+  row.classList.add('sought');
+  setTimeout(() => row.classList.remove('sought'), 2500);
+  row.querySelector<HTMLElement>('input, select, button')?.focus({ preventScroll: true });
 }

@@ -7,8 +7,7 @@ import enTrial from '../../demo/trial.en.jsonl?raw';
 import { normalizeAll } from '../main/event-normalizer';
 import { fill, locale, sentences, shorten, strings } from '../shared/i18n';
 import { NO_TALLY, tallyLine, tallyRepair, type RepairTally } from '../shared/repair';
-import type { ActorId, AnchorId, CharacterCommand, CommissionForm, CommissionResult, EnvStatus, LamplightApi, PendingRound, RawAgentEvent, RunInfo, RunResult, Settings, GuestId, ShopState, UpdateOffer, Work } from '../shared/types';
-import { chime, heard, setAmbience, setMix, setPeriod, sfx } from './audio/sound';
+import type { ActorId, AnchorId, HandOver, CharacterCommand, CommissionForm, CommissionResult, EnvStatus, LamplightApi, Material, PendingRound, RawAgentEvent, RunInfo, RunResult, Settings, GuestId, ShopState, UpdateOffer, Work } from '../shared/types';
 import { ambience } from './audio/ambience';
 import { CafeScene } from './game/CafeScene';
 import { StreetScene } from './game/StreetScene';
@@ -80,7 +79,8 @@ import zhRiverVisits from '../../lines/river-visits.yaml?raw';
 import enRiverVisits from '../../lines/en/river-visits.yaml?raw';
 import { nextBookVisit, nextDropIn, offShelf, readBookSales, type BookSale } from '../shared/rivervisits';
 import { nextBuyer, shelfOn, soldOn, type FlowerSale } from '../shared/flowers';
-import { showLegal, showNotReady, showSettings, showTrialEnd, showWelcome } from './ui/setup';
+import { showLegal, showNotReady, showSettings, type SettingsTab, showTrialEnd, showWelcome } from './ui/setup';
+import { SETTING_WORDS } from './ui/settingwords';
 import { onNotebookForget, showDataTrouble, onNotebookRevise, showMonthCapNews, showNotebook } from './ui/notebook';
 import { showGrant } from './ui/connections';
 import { onAnotherWay, onChangeAll, onSameLook, showShelf } from './ui/shelf';
@@ -105,6 +105,7 @@ import { billWords, showDues } from './ui/dues';
 import { showChartOf } from './ui/chartof';
 import { showDictation } from './ui/dictation';
 import { showLinesDrawn } from './ui/linesdrawn';
+import { knowTools, setBench, watchPicked } from './ui/bench';
 import { intoTool, watchPaste } from './ui/intotool';
 import { showBackward } from './ui/backward';
 import { showBuying } from './ui/buying';
@@ -139,6 +140,7 @@ import { score } from './audio/tunes';
 import { asTune, type MyTune } from '../shared/mytunes';
 import { showLabels } from './ui/labels';
 import { showCopyOut } from './ui/copyout';
+import { NEWS, showNews } from './ui/news';
 import { showFarCards } from './ui/farcards';
 import { cardHere } from '../shared/farcards';
 import { showRenameFiles } from './ui/renamefiles';
@@ -149,6 +151,7 @@ import { onNeighbourOrder } from './ui/folk';
 import { NEIGHBOUR_ORDERS } from '../shared/neighbour-orders';
 import { againFrom, notesDue, slipsInOrder, type Desk, type SlipStart } from '../shared/desk';
 import { noteCounts, showNotes } from './ui/notes';
+import { showFinder, type FinderThing } from './ui/finder';
 import { dueWords, onProjectItem, onProjectMeet, renderPins, showProjects, showTimeline } from './ui/projects';
 import { projectColor } from '../shared/project-colors';
 import { birthdayToday } from '../shared/days';
@@ -212,6 +215,7 @@ import { showCompare } from './ui/compare';
 import { replaceOpen } from './ui/panels';
 import { showLightUp } from './ui/lightup';
 import { refreshQueue, showQueue } from './ui/queue';
+import { inFront } from '../shared/tools';
 import { showMonthPrint } from './ui/monthprint';
 import { showPractice } from './ui/practice';
 import { showSplit } from './ui/split';
@@ -270,7 +274,10 @@ import { showTank } from './ui/tank';
 import { ownLines } from '../shared/asks';
 import { answerSaid, answersTo, PAGE_OF, unitSaid } from '../shared/answers';
 import { meant, whenSaid } from '../shared/oneline';
+import { KEPT_BY, minesFound, minesOf, type Mine } from '../shared/mine';
+import { showAll } from './ui/allthings';
 import { printDay } from './ui/dayprint';
+import { openLuck } from './ui/luck';
 import { showPairs } from './ui/pairs';
 import { readPairs } from '../shared/pairs';
 import { showReckon } from './ui/reckon';
@@ -309,6 +316,7 @@ import { fading, playsNow, soundsOver, type Sounds } from '../shared/sounds';
 import { DRINKERS, readBar } from '../shared/drinks';
 import { showFramed } from './ui/framed';
 import { hangingOn } from '../shared/framed';
+import { LETTERS, onShortcuts, showShortcuts, type Letter } from './ui/shortcuts';
 import { focusPill, showFocus, showFocusOver } from './ui/focus';
 import { leftMs, stretchOf, type FocusClock } from '../shared/focus';
 import { bankOn, isOwned, readFound, takenOn, type BankDay, type Found } from '../shared/finds';
@@ -2313,6 +2321,7 @@ let timers: Timer[] = [];
 // The day it has to be done by, counted back: everyday things for a big day, or steps of one's own. Each leads to the other.
 const openPacks = () => showPacks(window.lamplight, localDay(new Date()), () => void showSets(window.lamplight, (slips) => void orderSet(slips)), openNotes, openBackward);
 const openBackward = () => showBackward(window.lamplight, localDay(new Date()), syncNotes, openPacks);
+const openDayEnd = () => void showDayLog(window.lamplight, localDay(new Date()), syncNotes, localDay(new Date()), true);
 const openTimers = () => void showTimers(window.lamplight, syncNotes);
 const drawTimers = timerPill(openTimers);
 window.lamplight.onTimerRing((names) => {
@@ -2322,6 +2331,8 @@ window.lamplight.onTimerRing((names) => {
   for (let i = 0; i < 3; i++) setTimeout(() => sfx('bell'), i * 900);
   greet(fill(strings.ui.timers.ring, { names }));
 });
+/** The user's own keys (plan-2.1.md K69), before the shop's. */
+let ownKeys: Record<string, string> = {};
 /** The notes by the board (plan-2.1.md K4); one handed in is ticked off as its slip goes in. */
 /** What stands outside the shop at home (plan-2.1.md K159). */
 let front: Front = readFront(null);
@@ -2338,6 +2349,7 @@ const syncNotes = (desk: Desk) => {
   setNotes(noteCounts(desk, localDay(new Date())));
   focusClock = desk.clock;
   shelfSounds = desk.sounds;
+  ownKeys = desk.keys;
   timers = desk.timers;
   bandOwn = desk.myTunes.list.find((t) => t.id === desk.myTunes.band) ?? null;
 };
@@ -2452,6 +2464,7 @@ document.addEventListener('dragover', (e) => {
   if (e.dataTransfer?.types.includes('Files')) document.body.classList.add('drop-ready');
 });
 watchPaste();
+watchPicked();
 document.addEventListener('dragleave', (e) => { if (!e.relatedTarget) document.body.classList.remove('drop-ready'); });
 document.addEventListener('drop', (e) => {
   e.preventDefault();
@@ -3246,6 +3259,7 @@ async function openShop() {
     if (paper && paper > (desk.gazette ?? '')) waits.push({ kind: 'count', of: 'town', text: strings.ui.gazette.waiting, go: () => void showGazette(api, localDay(new Date()), syncNotes) });
     // Something else on the little shelf (plan-2.1.md K350).
     if (swapReady(desk.swapShelf, localDay(now))) waits.push({ kind: 'count', of: 'town', text: strings.ui.swapShelf.waiting, go: () => void showSwapShelf(api, localDay(new Date()), syncNotes) });
+    // What this version brought (plan-2.1.md K315), for someone who was here before it.
     if (desk.news !== NEWS && works.length) waits.push({ kind: 'count', of: 'look', text: strings.ui.news.waiting, go: openNews });
     // A letter from oneself whose day has come (plan-2.1.md K132).
     if (lettersHere(desk.later, localDay(now)).length) waits.push({ kind: 'count', of: 'look', text: strings.ui.later.arrived, go: () => void showLater(api, localDay(new Date())) });
@@ -3272,6 +3286,7 @@ async function openShop() {
     if (anglerOut(scene.period, out.sky)) waits.push({ kind: 'angler', go: () => walkTo(RIVER.x + DOCK_AT.x + 16) });
     if (canEnter(towerAt) && lookFor(scene.period, out.sky) === null) waits.push({ kind: 'stars', go: () => walkTo(RIVER.tower.x) });
     // From the evening on, a look back at the day (plan-2.1.md K216).
+    if (now.getHours() >= 18) waits.push({ kind: 'count', text: strings.ui.dayEnd.title, go: openDayEnd });
     const idea = hunchOf(hunchesFor(desk, (await api.getMemory()).commissions, localDay(now), (k) => strings.ui.purse.kinds[k]), localDay(now));
     const hunch = idea && hunchCard(api, idea, { slip: (start) => void newCommission([], true, start), revise: (w) => void revise(w.id, w.title) });
     const known = await api.desk();
@@ -3283,21 +3298,27 @@ async function openShop() {
       act('regular', strings.ui.regular.title, () => void showRegular(api), F.also.regular),
       act('inbox', strings.ui.inbox.title, () => void showInbox(api), F.also.inbox),
       act('queue', strings.ui.queue.title, openQueue, F.also.queue),
+      act('projects', strings.ui.projects.button, () => void showProjects(api), F.also.projects),
+      act('notebook', strings.ui.notebook.title, () => void showNotebook(api), F.also.notebook),
       act('gazette', strings.ui.gazette.title, () => void showGazette(api, localDay(new Date()), syncNotes), F.also.gazette),
+      act('record', strings.ui.chronicle.title, () => void openRecord(), F.also.record),
       act('notes', strings.ui.notes.title, openNotes, F.also.notes),
       act('focus', strings.ui.focus.title, openFocus, F.also.focus),
       act('week', strings.ui.alsoThen.card, () => void openSpan(api, localDay(new Date())), `${F.also.week} ${F.also.monthsum} ${F.also.yearsum}`),
       act('sounds', strings.ui.sounds.title, openSounds, F.also.sounds),
       act('clips', strings.ui.clips.title, () => void showClips(api, (want) => void newCommission([], true, { want })), F.also.clips),
+      act('calendar', strings.ui.icsIn.title, () => showIcsIn(api, localDay(new Date()), syncNotes, () => void api.saveCalendar().then((n) => { if (n !== null) greet(n ? fill(strings.ui.calendarFile.saved, { n: String(n) }) : strings.ui.calendarFile.none); })), F.also.calendar),
       act('decks', strings.ui.decks.title, () => void showDecks(api, localDay(new Date()), syncNotes), F.also.decks),
       act('counts', strings.ui.counts.title, () => void showCounts(api, localDay(new Date()), syncNotes), F.also.counts),
       act('packs', strings.ui.packs.title, openPacks, F.also.packs),
       act('sets', strings.ui.sets.title, () => void showSets(api, (slips) => void orderSet(slips)), F.also.sets),
+      act('daylog', strings.ui.dayLog.title, () => void showDayLog(api, localDay(new Date()), syncNotes), `${F.also.daylog} ${F.also.mood}`),
       act('habits', strings.ui.habits.title, () => void showHabits(api, localDay(new Date()), syncNotes), F.also.habits),
       act('timers', strings.ui.timers.title, openTimers, F.also.timers),
       act('reckon', strings.ui.reckon.title, () => void showReckon(api), F.also.reckon),
       act('weigh', strings.ui.weigh.title, () => void showWeighs(api), F.also.weigh),
       act('scores', strings.ui.scores.title, () => void showScores(api), F.also.scores),
+      act('lots', strings.ui.luck.title, () => openLuck(api), F.also.lots),
       act('lookback', strings.ui.lookback.title, () => void lookBack(), F.also.lookback),
       act('stroll', strings.ui.stroll.title, stroll, F.also.stroll),
       act('monthPrint', strings.ui.monthPrint.title, () => void showMonthPrint(api, localDay(new Date())), F.also.monthPrint),
@@ -3306,6 +3327,7 @@ async function openShop() {
       act('labels', strings.ui.labels.title, () => showLabels(api), F.also.labels),
       act('practice', strings.ui.practice.title, () => showPractice(api), F.also.practice),
       act('knows', strings.ui.knows.title, () => void showKnows(api), F.also.knows),
+      act('tidy', strings.ui.tidy.title, () => showTidy(api), `${F.also.tidy} ${F.also.tally}`),
       act('convert', strings.ui.convert.title, () => showConvert(api, localDay(new Date())), F.also.convert),
       act('split', strings.ui.split.title, () => void showSplit(api), F.also.split),
       act('purse', strings.ui.purse.title, () => void showPurse(api, localDay(new Date())), F.also.purse),
@@ -3343,6 +3365,7 @@ async function openShop() {
       act('poster', strings.ui.poster.title, () => showPoster(api), F.also.poster),
       act('wallcalendar', strings.ui.wallCalendar.title, () => void showWallCalendar(api, localDay(new Date())), F.also.wallcalendar),
       act('drawon', strings.ui.drawOn.title, () => showDrawOn(api, handPicture), F.also.drawon),
+      act('picture', strings.ui.picture.title, () => showPicture(api), `${F.also.picture} ${F.also.manypictures}`),
       act('recipes', strings.ui.recipes.title, () => void showRecipes(api, localDay(new Date())), F.also.recipes),
       act('qr', strings.ui.qr.title, () => showQr(api), F.also.qr),
       act('buying', strings.ui.buying.title, () => void showBuying(api, syncNotes, (text) => void api.copyText(text)), F.also.buying),
@@ -3357,6 +3380,7 @@ async function openShop() {
       act('aims', strings.ui.aims.title, () => void showAims(api, localDay(new Date())), F.also.aims),
       act('people', strings.ui.people.title, () => void showPeople(api, localDay(new Date())), F.also.people),
       act('farcards', strings.ui.farCards.title, openFarCards, F.also.farcards),
+      act('news', strings.ui.news.title, () => openNews(), F.also.news),
       act('later', strings.ui.later.title, () => void showLater(api, localDay(new Date())), F.also.later),
       act('zones', strings.ui.zones.title, () => void showZones(api), F.also.zones),
       act('month', strings.ui.month.title, () => void showMonth(api, localDay(new Date())), F.also.month),
@@ -3393,13 +3417,17 @@ async function openShop() {
       act('swapshelf', strings.ui.swapShelf.title, () => void showSwapShelf(api, localDay(new Date()), syncNotes), F.also.swapshelf),
       act('groupphoto', strings.ui.groupPhoto.title, async () => showGroupPhoto(api, (await api.getSettings()).avatar, (png) => { sfx('click'); keepOrPrint(png); }), F.also.groupphoto),
       act('camera', strings.ui.camera.button, () => void takeOwn(), F.also.camera),
+      act('map', strings.ui.map.button, openMap, F.also.map),
       act('today', strings.ui.today.button, () => void openToday(), F.also.today),
   window.addEventListener('keydown', (e) => {
     if ((e.key !== 'm' && e.key !== 'M') || riding || inTower) return;
     const key = e.key.toLowerCase();
+    if ((key !== '?' && !ownKeys[key] && !LETTERS.includes(key as Letter)) || riding || inTower || answerFirst() || commissionFormOpen() || document.querySelector('.backdrop')) return;
     if (e.ctrlKey || e.metaKey || e.altKey || (e.target as HTMLElement).closest?.('input, textarea, select, [contenteditable]')) return;
     e.preventDefault();
     openMap();
+    if (key === '?') openShortcuts();
+    else if (ownKeys[key]) void finderThings().then(({ acts, slips }) => { const t = [...acts, ...slips].find((x) => x.id === ownKeys[key]); if (t) t.go(); else openShortcuts(); });
   });
   window.addEventListener('keydown', (e) => {
     if (!outside || riding || inTower || (e.target as HTMLElement).closest?.('input, textarea, select, button, [role=dialog]')) return;

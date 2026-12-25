@@ -139,6 +139,15 @@ body.debug #debug { display: block; }
 .notes-empty { grid-column: 1 / -1; padding: 14px 2px; text-align: center; }
 .notes-clear { align-self: flex-end; margin-top: 6px; }
 .notes-clear[hidden] { display: none; }
+/* Find anything by typing (plan-2.1.md K3). */
+.finder { --card-w: var(--card-form); display: flex; flex-direction: column; }
+.finder > * { flex-shrink: 0; }
+.finder-box { width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; padding: 7px 10px; margin-top: 6px; color: inherit; background: rgba(255, 253, 247, 0.8); border: 1px solid rgba(122, 82, 54, 0.5); border-radius: 8px; }
+.finder-box:focus { outline: 2px dashed var(--accent); outline-offset: 2px; }
+.finder > .finder-list { flex: 0 1 auto; min-height: 0; max-height: calc(50vh / var(--ui, 1)); overflow-y: auto; list-style: none; margin: 4px 0 0; padding: 0; }
+.finder-row { display: flex; align-items: center; gap: 10px; padding: 5px 8px; border-radius: 6px; cursor: pointer; }
+.finder-row[aria-selected="true"] { background: rgba(181, 101, 59, 0.18); box-shadow: inset 3px 0 0 var(--accent); }
+.finder-name { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* Slips saved to use again (plan-2.1.md K2), and the boxes for the blanks left in one. */
 .saved-slips { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 2px 0 6px; }
 .saved-slip { display: inline-flex; align-items: baseline; gap: 4px; max-width: 100%; }
@@ -625,6 +634,13 @@ ul.queue-list { list-style: none; padding: 0; }
 .work-tools-find { margin: 10px 0 0; }
 .work-tools-find input { width: 100%; max-width: 280px; }
 .peek-group .sifted, .peek-group.sifted { display: none; }
+/* One thing to try (plan-2.1.md K314). */
+.all-tip { margin: 0 0 10px; }
+.all-tip:empty { display: none; }
+/* What this version brought (plan-2.1.md K315). */
+.news-list { margin: 0; padding: 0; list-style: none; }
+.news-list li { padding: 10px 0; border-bottom: 1px solid rgba(59, 42, 30, 0.18); }
+.news-list p { margin: 2px 0; }
 /* The oars in one's own hands (plan-2.1.md K322). */
 .rowing:focus-visible { outline: 2px solid #2f6f9a; outline-offset: 4px; }
 /* A table's cells changed by hand (plan-2.1.md K323). */
@@ -839,16 +855,28 @@ small.month-lunar.feast { color: #8f2f22; opacity: 1; }
 .read-tools select { max-width: 16em; }
 /* The pond in winter (plan-2.1.md K387). */
 .pond { display: block; width: 576px; max-width: 100%; margin: 0 auto 8px; aspect-ratio: 240 / 132; image-rendering: pixelated; touch-action: none; cursor: crosshair; }
+/* A family of tools, on its row and on the card of each (plan-2.1.md K393). */
+.all-family { grid-column: 1 / -1; padding: 8px 11px; background: var(--sheet); border: 1px solid rgba(122, 82, 54, 0.35); border-radius: 4px; }
+.all-family .kind-chips { margin-top: 5px; }
+.all-family .kind-chip { padding: 3px 10px; font-size: 14px; }
+.all-family .all-new { margin-left: 5px; }
+.bench { margin: 0 0 8px; font-size: 13px; }
+.bench summary { cursor: pointer; }
+.bench .kind-chips { margin: 5px 0; }
+.bench .kind-chip:disabled { color: #fff; background: var(--accent); opacity: 1; }
 /* The day's sheet (plan-2.1.md K396). */
 .day-log-part { padding: 6px 0 10px; border-bottom: 1px solid rgba(59, 42, 30, 0.2); }
 .day-log-part h4 { margin: 4px 0; }
 .day-log-part .toggle { display: flex; gap: 8px; align-items: baseline; padding: 3px 0; }
+.day-log-part .toggle[hidden] { display: none; }
 .day-log-row { display: flex; gap: 10px; align-items: center; padding: 3px 0; }
 .day-log-row > span:first-child { min-width: 8em; overflow-wrap: anywhere; }
 /* Out of the accounts into a claim (plan-2.1.md K401). */
 .claim-book { margin: 10px 0; }
 .claim-book .try-chip { margin: 4px 4px 0 0; }
 .finder .try-row { margin: 6px 0 0; } .finder .try-row[hidden] { display: none; }
+.settings-find { width: 100%; margin-bottom: 8px; }
+.sought { outline: 2px solid #c9863a; outline-offset: 4px; border-radius: 4px; }
 .purse-limits { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 4px 12px; }
 .purse-limits label { display: flex; justify-content: space-between; align-items: center; }
 .purse-limits input { width: 86px; }
@@ -865,9 +893,14 @@ small.month-lunar.feast { color: #8f2f22; opacity: 1; }
 .ahead-thing > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .ahead-note > span { border-bottom: 1px dashed rgba(122, 82, 54, 0.4); }
 .ahead-dated { padding: 2px 0; opacity: 0.8; overflow-wrap: anywhere; }
+/* What is typed over a long list (plan-2.1.md K427). */
+.sift-row { display: flex; gap: 8px; align-items: center; margin: 4px 0 8px; }
+.sift-row[hidden], .sifted { display: none !important; }
+.sift-row input { flex: 1; }
 .meal-how { white-space: nowrap; }
 .recipe-time { text-decoration: underline dotted; }
 .take-lines { max-height: 260px; overflow: auto; }
+.came-back { align-self: flex-start; margin-bottom: 4px; }
 .slip-rest > :not(summary) { margin-left: 12px; }
 .slip-rest > summary > .hint { font-weight: 400; }
 .hours-list li.hours-note { border-style: dashed; }
@@ -882,6 +915,12 @@ small.month-lunar.feast { color: #8f2f22; opacity: 1; }
 /* What the staff know (plan-2.1.md K404). */
 .knows-rule { display: block; margin: 8px 0; }
 .knows-rule textarea { width: 100%; }
+/* The things put in front (plan-2.1.md K182). */
+.all-things li { position: relative; }
+.all-thing { padding-right: 34px; }
+.all-thing kbd { margin-right: 6px; font-size: 0.75em; font-weight: 400; }
+.all-pin { position: absolute; top: 4px; right: 4px; min-width: 0; padding: 2px 6px; font-size: 16px; color: var(--accent); background: none; border: 0; box-shadow: none; }
+.all-pin::before { content: none; }
 /* Pictures joined into one (plan-2.1.md K169). */
 .join-list { padding-left: 22px; margin: 0 0 8px; }
 .join-list li > span { display: inline-block; max-width: 70%; margin-right: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
@@ -1221,6 +1260,13 @@ small.month-lunar.feast { color: #8f2f22; opacity: 1; }
 /* The tank at home (plan-2.1.md K94). */
 .tank-card { --card-w: 620px; }
 .tank { display: block; width: 100%; height: auto; image-rendering: pixelated; border: 6px solid #7a5236; border-radius: 4px; cursor: pointer; }
+/* Everything in the shop (plan-2.1.md K91). */
+.all-card { --card-w: 700px; }
+.all-things { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; padding: 0; margin: 10px 0; list-style: none; }
+.all-thing { display: flex; flex-direction: column; gap: 3px; width: 100%; height: 100%; padding: 9px 11px; font: inherit; color: var(--ink); text-align: left; background: var(--sheet); border: 1px solid rgba(122, 82, 54, 0.4); border-radius: 6px; cursor: pointer; }
+.all-thing:hover, .all-thing:focus-visible { background: var(--chosen); }
+.all-new { padding: 0 6px; margin-left: 6px; font-size: 0.75em; font-style: normal; color: var(--accent); border: 1px solid currentColor; border-radius: 8px; }
+.finder-all { align-self: flex-start; margin-top: 8px; }
 /* Just looking (plan-2.1.md K89): nothing over the street. */
 body.strolling :is(.toolbar, .street-note, .crust-bag, .focus-pill, .undo-pill, .kite-strip, .ring-box) { visibility: hidden; }
 body.strolling { cursor: none; }
@@ -1328,6 +1374,9 @@ body.strolling { cursor: none; }
 .work-card-both { display: grid; grid-template-columns: minmax(0, 300px) 1fr; gap: 18px; align-items: start; }
 .work-card-both > div { display: flex; flex-direction: column; gap: 10px; }
 .work-card-picture { width: 100%; height: auto; border: 1px solid rgba(59, 42, 30, 0.4); }
+/* A key of one's own (plan-2.1.md K69). */
+.key-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0 10px; }
+.key-form select { max-width: 220px; }
 /* The day's goal of focus (plan-2.1.md K68). */
 .focus-goal { display: flex; flex-direction: column; gap: 5px; margin: 12px 0; }
 .focus-goal-line { height: 14px; background: rgba(122, 82, 54, 0.18); border: 1px solid rgba(122, 82, 54, 0.5); }
@@ -2203,6 +2252,7 @@ body.riding .crust-bag { visibility: hidden; }
 .kite-strip { position: fixed; left: 50%; bottom: calc(14px * var(--ui)); transform: translateX(-50%); display: flex; align-items: center; gap: 8px; padding: 6px 12px; z-index: 30; }
 .kite-strip[hidden], body:not(.outside) .kite-strip, body.riding .kite-strip, body.in-tower .kite-strip { display: none; }
 .kite-strip .kite-name { font-family: var(--hand); font-size: 18px; white-space: nowrap; margin-right: 4px; }
+.all-begin { grid-column: 1 / -1; } .all-begin > div { display: flex; gap: 8px; align-items: baseline; margin-top: 8px; } .all-begin .kind-chip { flex: none; }
 .today-own { margin-left: 8px; font-size: 12px; }
 .ring-box { position: absolute; left: 12px; bottom: 60px; z-index: 45; zoom: var(--ui, 1); width: 300px; padding: 8px 12px; color: #2e2219; background: var(--sheet); border: 1.5px solid #8a6a4a; border-radius: 6px; font-size: 14px; }
 .ring-box[hidden] { display: none; }

@@ -4556,16 +4556,50 @@
       "lessonLine": "Said about this kind of work before, to mind now: {text}"
     },
     "finder": {
+      "title": "Find",
+      "button": "Find (Ctrl+K)",
       "placeholder": "Find, work out a sum, or write a line",
+      "hint": "Arrow keys to pick, Enter to go there.",
+      "found": "{n} found",
+      "none": "Nothing found. Try other words.",
+      "kinds": {
+        "do": "To do",
+        "work": "Work",
+        "project": "Project",
+        "slip": "Saved slip",
+        "kind": "New order",
+        "place": "Shop",
+        "setting": "Setting",
+        "mine": "My words",
+        "use": "These words"
+      },
       "also": {
+        "order": "new start commission",
+        "shelf": "history files results download save pdf print works",
+        "projects": "versions schedule",
+        "notebook": "memory ledger spending postcard connections",
+        "record": "album stories chronicle",
+        "map": "where places",
+        "street": "outside go out river",
+        "captions": "subtitles lines",
+        "sound": "sound music volume mute quiet noise off loud",
+        "language": "language chinese",
+        "access": "subtitles motion power accessibility",
+        "key": "api key claude",
+        "spend": "cost cap budget money",
+        "tray": "notifications tray startup",
+        "lan": "phone qr code network",
         "trouble": "feedback diagnostics problem",
         "notes": "todo reminder sticky",
+        "textSize": "font size bigger larger zoom too small text letters read",
         "focus": "timer pomodoro countdown",
         "portfolio": "portfolio collection book export",
         "camera": "photo picture screenshot",
+        "week": "weekly report summary review year heatmap squares streak history done finished completed notes",
         "bar": "drink coffee tea counter",
         "sounds": "white noise rain ambience background",
         "gomoku": "game board chess play",
+        "moving": "backup export transfer computer new move import back-up",
         "room": "disk space storage clean size",
         "voice": "speech voice read out tts",
         "lanterns": "wish river float",
@@ -4577,16 +4611,21 @@
         "quick": "shortcut hotkey quick note anywhere",
         "pots": "plants garden water flowers seeds grow",
         "quiet": "do not disturb silent night",
+        "counts": "countdown exam birthday anniversary days until wedding how long",
         "clips": "quotes excerpts snippets collect",
+        "calendar": "phone ics export events reminders import schedule timetable class",
         "bake": "bread bakery olive oven",
         "sorting": "post office pip letters mail game",
+        "backup": "backup copy restore automatic back-up lost find",
         "dark": "dark mode night black",
         "decks": "flashcards study learn revise memorise exam",
+        "undo": "undo take back restore deleted put mistake revert",
         "sets": "set bundle batch together saved slips",
         "habits": "habit tracker daily streak routine",
         "timers": "timer countdown alarm egg tea",
         "reckon": "calculator sum percent math",
         "pairs": "memory match game play",
+        "lots": "random pick choose decide draw dice coin toss roll teams names list",
         "stroll": "relax idle walk look around screensaver",
         "dayPrint": "print planner day pdf today",
         "tank": "fish tank aquarium feed",
@@ -4596,6 +4635,7 @@
         "extraCopy": "copy sync cloud folder export",
         "eyes": "eyes rest break reminder",
         "drawings": "draw pixel paint art sketch",
+        "purse": "money expenses budget income spending bank statement import salary spent track",
         "reading": "books reading list pages review ebook epub txt novel reader",
         "meals": "menu dinner cooking food plan",
         "paper": "cards colour theme",
@@ -4603,6 +4643,7 @@
         "later": "future letter time capsule self",
         "nono": "nonogram picture puzzle game",
         "monthsum": "month report summary review",
+        "people": "birthday friends family contacts phone birthdays",
         "aims": "goal progress target saving",
         "greeting": "birthday wishes thanks card",
         "dayPlan": "schedule timetable planner hours week seven days",
@@ -4610,9 +4651,11 @@
         "recipes": "cooking food dish ingredients",
         "riddles": "riddle puzzle guess game",
         "clouds": "sky river daydream",
+        "picture": "resize crop compress photo jpg png webp shrink convert image",
         "palette": "color scheme brand palette",
         "weigh": "choose decide compare score",
         "chores": "chores cleaning housework repeat",
+        "things": "find lost lent storage borrow",
         "front": "blackboard sign chalk door fairy lights",
         "sights": "falling star meteor shower rainbow fireflies wish moon phase full constellation stars",
         "boats": "paper boat river fold",
@@ -4621,6 +4664,7 @@
         "tidy": "blank lines punctuation duplicates sort number case",
         "twoTexts": "diff difference changes contract",
         "scores": "points cards board game",
+        "split": "split bill owe trip dinner share costs",
         "practice": "handwriting letters trace grid print",
         "monthPrint": "calendar wall print A4",
         "queue": "queue order waiting progress",
@@ -4633,7 +4677,9 @@
         "manypictures": "batch bulk resize compress watermark photos convert",
         "twotables": "compare sheets excel csv diff reconcile lists",
         "renamefiles": "batch bulk rename number date filename",
+        "farcards": "postcards travel mail pip stamp",
         "news": "whats new version update features",
+        "copyout": "ocr scan text recognise screenshot photo picture to image",
         "labels": "label sticker address badge place card avery print",
         "tunemaker": "compose music song melody notes band",
         "drawon": "annotate screenshot arrow blur redact mosaic mark",
@@ -4664,14 +4710,50 @@
         "linesdrawn": "mind map flowchart timeline outline diagram",
         "dictation": "spelling words read aloud",
         "chartof": "graph bar line plot",
+        "dues": "subscription rent bill renewal warranty passport expiry electricity pay due",
+        "gauges": "weight blood pressure sleep log chart track weigh steps",
         "ownfilm": "movie animation gif silent",
         "sums": "maths arithmetic worksheet times tables homework",
         "papergames": "word search bingo crossword classroom party",
         "claim": "expenses receipts reimbursement travel",
         "skate": "ice skating winter pond game",
-        "signsheet": "attendance register names checklist"
+        "signsheet": "attendance register names checklist",
+        "daylog": "log check in habits water weight mood chores evening review tomorrow wrap up drink glass",
+        "knows": "privacy what is sent rules preferences about me info brand address snippets words glossary style banned terms spelling voice tone sound like writing memory forget"
+      },
+      "mine": {
+        "notes": "Note",
+        "clips": "Scrapbook",
+        "days": "Month",
+        "weeks": "Week",
+        "lists": "List",
+        "cards": "Info card",
+        "counts": "Countdown",
+        "habits": "Habit",
+        "decks": "Card",
+        "things": "Where things are",
+        "people": "People",
+        "recipes": "Recipes",
+        "bills": "To pay, to renew",
+        "purse": "Accounts",
+        "reading": "Reading list",
+        "plan": "A day’s plan",
+        "weekly": "Every week",
+        "buying": "To buy",
+        "meals": "Meals",
+        "chores": "Now and again",
+        "aims": "Put by",
+        "gauges": "Numbers",
+        "letters": "Letters to later",
+        "lots": "Jars of choices",
+        "claim": "Expense claim",
+        "drawings": "Drawings",
+        "films": "Own films",
+        "tunes": "Own tunes"
       },
       "use": {
+        "order": "Commission \"{words}\"",
+        "note": "Write down \"{words}\"",
         "noted": "Noted.",
         "plan": "Into the plan of {day}, from {at}",
         "planned": "In the plan of {day} from {at}, an hour for now.",
@@ -5073,9 +5155,21 @@
         "l": "The week in short",
         "d": "Mix a drink",
         "s": "The sound shelf",
+        "i": "What the staff know about you",
         "k": "The month",
-        "z": "The stamp book"
+        "z": "The stamp book",
+        "r": "The record player",
+        "h": "Everything in the shop"
       },
+      "stairs": "Up the stairs, down the stairs",
+      "mine": "Your own",
+      "mineNone": "None yet. Pick a letter, then what it opens. A saved slip will do too.",
+      "which": "Which letter",
+      "opens": "opens",
+      "acts": "In the shop",
+      "set": "Set it",
+      "unset": "Give it back",
+      "instead": "{key} (now: {what})",
       "gone": "No longer there",
       "undo": "Take back the last change; while you type, only the words",
       "pinned": "Open one of those with a star",
@@ -6647,6 +6741,7 @@
       }
     },
     "spendPage": {
+      "title": "What the shop costs",
       "total": "About {usd} in all, on {n} pieces of work.",
       "nothing": "Nothing has been spent yet.",
       "byMonth": "The last twelve months: click one to look",
@@ -7393,7 +7488,68 @@
       "hours": "By the hour"
     },
     "allThings": {
+      "title": "Everything in the shop",
+      "open": "See everything there is",
+      "fresh": "new",
+      "foot": "Press H to open this at any time. Alt and a number opens a starred one, Alt+0 the last one again.",
+      "groups": {
+        "work": "Work",
+        "desk": "On the counter",
+        "days": "Days",
+        "home": "Around the shop",
+        "town": "In town",
+        "shop": "The rest",
+        "mine": "In front",
+        "files": "Pictures and files"
+      },
       "about": {
+        "order": "Say what you want and the staff make it",
+        "sets": "Several saved slips, their blanks filled in once",
+        "carry": "Slips and cards in a file for a friend",
+        "projects": "Each project's versions, list and schedule",
+        "shelf": "All that was made, to sort, search and pack",
+        "portfolio": "A few works in one book, as a web page",
+        "clips": "Passages you liked, or wrote yourself",
+        "spend": "What each month cost, and on what",
+        "notes": "Things to do, with a day to be told",
+        "habits": "Habits to keep up, a tick a day",
+        "timers": "Tea, an egg, several at once",
+        "decks": "Cards to learn, asked when they are due",
+        "counts": "How long until the exam or the birthday",
+        "reckon": "A sum, with its answer kept on the tape",
+        "lots": "Draw one, throw dice, deal out names",
+        "calendar": "Dates out to a file, or in from another",
+        "undo": "Take back what was changed, step by step",
+        "today": "What is on, and three things to do",
+        "dayPrint": "The day on a sheet of A4",
+        "focus": "A stretch of focus, with a daily goal",
+        "week": "A week, a month or a year, and all that is done",
+        "month": "A month to a page, with room to write",
+        "record": "The town's stories, album and keepsakes",
+        "notebook": "Wick's notes: work, costs, connections",
+        "records": "Which tune plays in the shop",
+        "sounds": "Rain, a fire, each as loud as you like",
+        "bar": "Mix a drink for one of the staff",
+        "pots": "Three pots, watered once a day",
+        "cat": "A pat, and a bowl of something",
+        "pairs": "Cards face down, two of each",
+        "puzzle": "Your own photo in pieces, to put right",
+        "bake": "A loaf, with Auntie Olive",
+        "sorting": "Letters into the right boxes for Pip",
+        "wires": "Wire up a radio with Tack",
+        "street": "Two streets and a river",
+        "map": "Pick a shop on the map",
+        "stroll": "The view wanders by itself",
+        "stones": "Pick a stone and see how far it skips",
+        "lanterns": "A wish set on the river at night",
+        "camera": "A photo with a line, for the album",
+        "gomoku": "Five in a row with a neighbour",
+        "folk": "A page for each neighbour you know",
+        "favour": "A neighbour asks for a small favour",
+        "letters": "Miss Willow's letters, and your replies",
+        "stamps": "A stamp for each thing done in town",
+        "keys": "What each key opens, and your own",
+        "captions": "What was said, and by whom",
         "sound": "The shop's sound, off or on",
         "tank": "What you caught, to watch and feed",
         "sudoku": "Four levels, and it waits for you",
@@ -7414,6 +7570,7 @@
         "recipes": "Your dishes, for as many as there are",
         "riddles": "Twenty-four, about things close by",
         "clouds": "Lie by the river and say what they are",
+        "picture": "Smaller, cut or another format, one or many",
         "palette": "Five colours, ready for a slip",
         "weigh": "Marks for each choice, and which leads",
         "chores": "Counted from the last time you did it",
@@ -7423,6 +7580,7 @@
         "boats": "Send one off, or read somebody else’s",
         "crewBook": "A page for each, and what you made together",
         "joinPics": "A few screenshots made into one long picture",
+        "tidy": "Blank lines, breaks and marks put right, counted as you go",
         "twoTexts": "Old and new, two texts or two tables: what differs",
         "scores": "Points for a game of cards, round by round",
         "split": "Who paid what, and who owes whom",
@@ -7435,6 +7593,7 @@
         "flatten": "A slanted photo of a page, made straight",
         "packs": "Moving, a job, a wedding, counted back",
         "renamefiles": "Numbers, dates, a few words swapped",
+        "farcards": "Pictures from neighbours who travel",
         "news": "Twelve new things in this version",
         "copyout": "Notices, cards and handouts turned into text",
         "labels": "Addresses, name tags and place cards out of one list",
@@ -7474,7 +7633,28 @@
         "papergames": "Bingo, hidden words or a crossword",
         "claim": "Lines, receipts and a total, ready to sign",
         "skate": "Skate on the pond in winter",
-        "signsheet": "Names and days, to sign or tick"
+        "signsheet": "Names and days, to sign or tick",
+        "daylog": "Habits, chores, water, and closing the day",
+        "knows": "What you often say, your words and your voice"
+      },
+      "pin": "Keep {name} in front",
+      "unpin": "Take {name} from the front",
+      "none": "What you open is listed here. Click the star on anything to keep it in front.",
+      "full": "Nine are in front already. Take one away first.",
+      "tip": "Something to try today:",
+      "tipGo": "Open it",
+      "tipNext": "Another one",
+      "tipOff": "No need to tell me",
+      "tipOn": "Name one I have not used, every day",
+      "find": "Type a word to find one",
+      "nothing": "Nothing like that. Try another word.",
+      "start": "Nothing is in front yet. What is the shop for? Take a set to begin with; it can change at any time.",
+      "started": "There they are. Alt and a number opens one, and a click on its star takes it away.",
+      "starts": {
+        "school": "For school",
+        "work": "For work",
+        "home": "For home",
+        "play": "To play"
       }
     },
     "tank": {
@@ -7740,6 +7920,7 @@
       "drop": "Strike this one out",
       "before": "The month before",
       "after": "The month after",
+      "none": "Nothing written this month. Note one payment, or put in a statement from the bank.",
       "sums": "{out} out, {in} in, {left} left.",
       "moreThan": "{n} more than last month.",
       "lessThan": "{n} less than last month.",
@@ -8071,6 +8252,7 @@
       "listNone": "Everyone on that list is here already."
     },
     "icsIn": {
+      "title": "Calendar out and in",
       "about": "Phones, schools and other calendars can save an .ics file. It is read on this computer only, and lists what is still to come. Classes and meetings that come every week go to the weekly times when taken as notes.",
       "pick": "Choose a calendar file",
       "found": "{n} found. Tick what to take.",
@@ -8088,7 +8270,9 @@
         "week": "every week",
         "month": "every month",
         "year": "every year"
-      }
+      },
+      "weekly": "goes to the weekly times",
+      "take": "Take some in from another calendar"
     },
     "aims": {
       "title": "Bit by bit",
@@ -8153,6 +8337,7 @@
       "today": "Today, {day}",
       "before": "The day before",
       "after": "The day after",
+      "none": "Nothing planned for this day. Write what begins when, or pick from your notes.",
       "copy": "Take over {day}",
       "from": "From",
       "to": "Until",
@@ -8444,6 +8629,7 @@
     },
     "picture": {
       "title": "Change a picture",
+      "about": "Smaller, cut, turned, or another format. It stays on this computer, and the original is not touched. Pick several and they are done together.",
       "pick": "Choose a picture",
       "cannot": "That picture cannot be read. Try another.",
       "side": "Longest side",
@@ -9030,6 +9216,7 @@
       "save": "Save as one"
     },
     "tidy": {
+      "title": "Tidy and count words",
       "hint": "Paste some text, then click below. To tidy only a part, select it first.",
       "text": "Text to tidy",
       "groups": {
@@ -10973,6 +11160,75 @@
       "empty": "There are no words in it to convert.",
       "failed": "That did not work. The work is as it was."
     },
+    "news": {
+      "title": "What 2.1 brought",
+      "about": "There is a lot that is new. These twelve are a good start.",
+      "waiting": "There is a lot that is new in 2.1",
+      "go": "Go and see",
+      "all": "Everything in the shop",
+      "items": [
+        {
+          "act": "",
+          "title": "A toolbox for every work",
+          "text": "Have a look at a work on the shelf. Below it are ways to ask about it, change it and take it along, and a box to find them by a word."
+        },
+        {
+          "act": "",
+          "title": "Small changes at no cost",
+          "text": "Change a few words, a picture or the colours, or add a list of contents, by yourself and without another commission."
+        },
+        {
+          "act": "",
+          "title": "Point at what should change",
+          "text": "Draw a ring on the picture and write a line. Ask for several things, and tick them off when it comes back."
+        },
+        {
+          "act": "notes",
+          "title": "One line finds its place",
+          "text": "Press Ctrl+K and type “lunch $12”, “weight 60.5” or “the passport is in the blue drawer”. One click puts it where it belongs."
+        },
+        {
+          "act": "",
+          "title": "Ask, and it answers",
+          "text": "The same Ctrl+K: “what’s on tomorrow”, “shopping list”, “what does Tom like”. It looks on your computer only and costs nothing."
+        },
+        {
+          "act": "daylog",
+          "title": "The day on one sheet",
+          "text": "Habits, chores, water and a few numbers, ticked off on one card, or on your phone."
+        },
+        {
+          "act": "undo",
+          "title": "Changes can be undone",
+          "text": "Notes, accounts, lists: every step can go back. Press Ctrl+Z when you are not writing."
+        },
+        {
+          "act": "packs",
+          "title": "Everything for a big day",
+          "text": "Moving, a new job, a thesis, a wedding: what is to be done counted back, with the slips ready."
+        },
+        {
+          "act": "inbox",
+          "title": "An inbox folder",
+          "text": "Put a file into a folder, and the shop makes a commission of it. It is off until you turn it on."
+        },
+        {
+          "act": "dayPlan",
+          "title": "Seven days side by side",
+          "text": "Notes, hours, birthdays and bills together, and you drag things from day to day. Ticked in one place, a thing is ticked everywhere."
+        },
+        {
+          "act": "street",
+          "title": "What came after the clock tower",
+          "text": "Four more years of the street: a band, lamps by the river, a ferry, and a film night."
+        },
+        {
+          "act": "keys",
+          "title": "Easier on the eyes",
+          "text": "Larger letters, more room between lines, less movement: all in the settings."
+        }
+      ]
+    },
     "otherEyes": {
       "label": "Seen by",
       "how": {
@@ -12114,6 +12370,7 @@
     "weekly": {
       "title": "The same time every week",
       "about": "A class, a meeting, piano practice. Write it once, and it goes into the plan of the day when the day comes.",
+      "none": "Nothing comes every week yet. Write one below, or take your timetable in with “Calendar out and in”.",
       "days": "Which days",
       "until": "Until",
       "untilDay": "until {day}",
@@ -12718,6 +12975,7 @@
       "gif": "Save as a moving picture",
       "making": "Making the moving picture. A few seconds.",
       "kept": "Kept. It can be shown on the river bank after dark too.",
+      "none": "There is nothing in it yet. Begin with a card that has the title on it.",
       "full": "There is room for thirty.",
       "away": "Throw this one away"
     },
@@ -12909,16 +13167,52 @@
     },
     "bench": {
       "names": {
+        "pictures": "Pictures",
+        "photos": "Photos on paper",
+        "words": "Words",
+        "tables": "Tables",
+        "names": "A list of names",
+        "paper": "Sheets to print",
+        "money": "Money",
+        "daily": "Small daily things",
+        "hours": "Time",
+        "back": "Looking back",
+        "chance": "Can’t decide",
+        "read": "Reading and learning",
+        "puzzles": "Sit down and play",
+        "help": "A hand for the neighbours",
+        "river": "By the river",
         "music": "Things to hear",
-        "runs": "Arranging the work"
-      }
+        "runs": "Arranging the work",
+        "notes": "Notes and scraps",
+        "works": "Finished works",
+        "files": "Files in order",
+        "kitchen": "Cooking and shopping",
+        "tend": "Looking after the shop",
+        "makes": "Make one yourself",
+        "folks": "Neighbours and staff",
+        "scenes": "The town in pictures",
+        "kin": "People and things",
+        "street": "On the street"
+      },
+      "takeAlong": "Another tool, with what is in hand",
+      "also": "Also here",
+      "brought": "“{name}” came along.",
+      "broughtWords": "The words came along.",
+      "unnamed": "picture",
+      "hand": "Let the staff go on with it",
+      "nothing": "Nothing in hand yet. Pick something first.",
+      "back": "Back to {name}"
     },
     "alsoThen": {
       "card": "Looking back",
       "spans": "How long",
       "span": {
         "week": "A week",
-        "month": "A month"
+        "month": "A month",
+        "year": "A year",
+        "squares": "The year in squares",
+        "did": "Things done"
       },
       "title": "Small daily things",
       "gauge": "{name}: {n} days, from {from} to {to} {unit}, {mean} on average.",
@@ -13097,6 +13391,10 @@
     "related": {
       "title": "Written of elsewhere, {n}"
     },
+    "settingsFind": {
+      "hint": "Find a setting",
+      "none": "There is no such setting. Try another word."
+    },
     "weekAhead": {
       "which": "One day or seven",
       "one": "One day",
@@ -13113,6 +13411,10 @@
       "after": "Seven days on",
       "month": "A month",
       "shop": "{at} the shop makes {title}"
+    },
+    "sift": {
+      "hint": "Find in this list",
+      "left": "{n} found"
     },
     "statement": {
       "title": "A statement into the accounts",
@@ -13176,6 +13478,9 @@
       "sounds": "It sounds like a kind we know:",
       "pick": "Make it a “{kind}”",
       "no": "No, thanks"
+    },
+    "luck": {
+      "title": "Leave it to chance"
     }
   },
   "states": {
