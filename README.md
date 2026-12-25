@@ -20,6 +20,7 @@ The app speaks English and Simplified Chinese, and follows the system language. 
 
 | Line | State | Where |
 |---|---|---|
+| 2.1.0 | In development and not tested yet: one line written anywhere goes where it belongs, a day, a week and a month of your own, accounts, recipes and study cards, over a hundred small tools, 56 more kinds of work, and four more years on the street | `dev/2.1`; plan in `docs/plan-2.1.md` |
 | 2.0.0 | Not released yet: a second street by the river with a flower shop and a bookshop, a year of mending the old clock tower, six new kinds of work, a town map and the town's record | `release-2.0`; plan in `docs/plan-2.0.md` |
 | 1.9.0 | Released 27 Nov 2026: the staff's own stories, friendships and memories, Bean growing up, three animals on the street | [Releases](https://github.com/LewisSwan24/lamplight-nook/releases); plan in `docs/plan-1.9.md` |
 | 1.8.0 | Released 27 Nov 2026, with everything from 1.1 to 1.8 | [Releases](https://github.com/LewisSwan24/lamplight-nook/releases); plans in `docs/plan-1.5.md` to `docs/plan-1.8.md` |

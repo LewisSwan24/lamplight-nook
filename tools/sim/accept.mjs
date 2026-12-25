@@ -5745,7 +5745,7 @@ const SCENARIOS = {
       // The sample shelf: every kind but the three that start from a file or a work of the user's.
       await card.locator('.handin-shelf').waitFor();
       const kinds = await card.locator('button.handin-sample').evaluateAll((bs) => bs.map((b) => b.dataset.kind));
-      check(kinds.length === 29 && !kinds.includes('edit') && !kinds.includes('tidy') && kinds.includes('picturebook'), `the shelf has ${kinds.join(',')}`);
+      check(kinds.length === 75 && !kinds.includes('edit') && !kinds.includes('tidy') && !kinds.includes('repair') && kinds.includes('picturebook'), `the shelf has ${kinds.join(',')}`);
       await shop.shot(join(out, 'handin-shelf.png'));
       await card.locator('button.handin-sample[data-kind="letter"]').click();
 
@@ -6989,6 +6989,9 @@ const SCENARIOS = {
       await phone.screenshot({ path: join(out, 'lan-phone-events.png') });
       check((await shop.workUntilDone()).ok, 'the commission did not finish');
 
+      // The result reaches over the toolbar: put it away first.
+      await page.keyboard.press('Escape');
+      await sleep(300);
       await shop.openSettings('work');
       await page.locator('.settings .lan-devices li button.link').first().click();
       await phone.waitForFunction((w) => document.getElementById('state')?.textContent === w, L.ui.lan.page.refused, { timeout: 10_000 });

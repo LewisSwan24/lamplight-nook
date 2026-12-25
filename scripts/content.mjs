@@ -15,7 +15,7 @@ import { parse } from 'yaml';
  * @returns {Promise<Tables>}
  */
 export async function loadTables() {
-  const [{ TEMPLATES }, { ROOMS, SCENES }, { ALL_STAFF }, { GUESTS }, { CHAPTERS }, { GROWTH }, town, { HOLIDAYS }, { STAFF_CHAPTERS }, { YEAR_TELLERS }] = await Promise.all([
+  const [{ TEMPLATES }, { ROOMS, SCENES }, { ALL_STAFF }, { GUESTS }, { CHAPTERS }, { GROWTH }, town, { HOLIDAYS }, { STAFF_CHAPTERS }, { YEAR_TELLERS, BAND_TELLERS, LAMP_TELLERS, FERRY_TELLERS, CINEMA_TELLERS }] = await Promise.all([
     import('../app/shared/templates.ts'),
     import('../app/shared/scenes.ts'),
     import('../app/shared/staff.ts'),
@@ -43,12 +43,13 @@ export async function loadTables() {
     },
     holidays: [...HOLIDAYS],
     year: [...YEAR_TELLERS],
+    later: [BAND_TELLERS, LAMP_TELLERS, FERRY_TELLERS, CINEMA_TELLERS].map((t) => t?.length ?? 0),
   };
 }
 
 /**
  * @typedef {{ templates: { id: string, shop?: string }[], scenes: string[], rooms: string[], staff: string[], guests: string[],
- *   tellers: Record<string, { works: number, left: string }[]>, staffTellers?: Record<string, { works: number, left: string }[]>, growth: Record<string, number>, holidays: string[], year?: string[] }} Tables
+ *   tellers: Record<string, { works: number, left: string }[]>, staffTellers?: Record<string, { works: number, left: string }[]>, growth: Record<string, number>, holidays: string[], year?: string[], later?: number[] }} Tables
  * @typedef {{ file: string, keys: number, zh: number, en: number }} LineCount
  * @typedef {{ totals: { label: string, value: number }[], lines: LineCount[], problems: string[], notes: string[] }} Count
  */
@@ -175,7 +176,15 @@ export function count(root, t) {
   const staffTellers = t.staffTellers ?? {};
   problems.push(...checkStories(root, staffTellers, ['lines/staff-stories.yaml', 'lines/en/staff-stories.yaml'], false).problems);
   // The year's story (plan-2.0.md J7): a chapter for each of its tellers, in each language.
+  // The four years after it (plan-2.1.md K6, K243, K284, K376) the same way.
   const year = t.year ?? [];
+  const later = t.later ?? [];
+  later.forEach((n, i) => {
+    for (const file of [`lines/year${i + 2}.yaml`, `lines/en/year${i + 2}.yaml`]) {
+      const written = (parse(read(root, file) ?? '') ?? []).length;
+      if (written !== n) problems.push(`第 ${i + 2} 年在代码里 ${n} 章，${file} 里 ${written} 章`);
+    }
+  });
   for (const file of ['lines/year.yaml', 'lines/en/year.yaml']) {
     const text = read(root, file);
     const written = text === null ? 0 : (parse(text) ?? []).length;
@@ -194,7 +203,7 @@ export function count(root, t) {
     ['客人', t.guests.length],
     ['讲故事的人', Object.keys(t.tellers).length],
     ['故事章数', Object.values(t.tellers).reduce((n, c) => n + c.length, 0)],
-    ['主线章数', year.length],
+    ['主线章数', year.length + later.reduce((n, l) => n + l, 0)],
     ['讲故事的店员', Object.keys(staffTellers).length],
     ['店员故事章数', Object.values(staffTellers).reduce((n, c) => n + c.length, 0)],
     ['长出来的东西', Object.values(t.growth).reduce((n, g) => n + g, 0)],

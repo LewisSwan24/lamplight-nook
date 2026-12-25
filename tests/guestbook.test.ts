@@ -64,7 +64,7 @@ describe('the guestbook', () => {
   });
 
   it('is a page of the town’s record, before the album, newest first', () => {
-    expect(CHRONICLE_PARTS.slice(-3)).toEqual(['guestbook', 'album', 'review']);
+    expect(CHRONICLE_PARTS.slice(-4)).toEqual(['guestbook', 'album', 'concerts', 'review']);
     const input: ChronicleInput = { shop: { done: 0, grown: [], told: [TOWN_MOVE], town: { ...emptyTown(), guestbook: book } }, postcards: [] };
     const page = chronicle(input).find((p) => p.id === 'guestbook')!;
     expect(page.entries.map((e) => [e.date, e.who, e.n, e.holiday])).toEqual([

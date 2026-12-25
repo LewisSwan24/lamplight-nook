@@ -8,7 +8,6 @@ import {
   type HookCallback,
   type HookEvent,
 } from '@anthropic-ai/claude-agent-sdk';
-import { strings } from '../shared/i18n';
 import type { AiEvent, RawAgentEvent, RunResult } from '../shared/types';
 import { REPLY_LANGUAGE } from './commission';
 import type { Asker } from './decision-broker';

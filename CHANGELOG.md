@@ -1,5 +1,491 @@
 # Changelog
 
+## 2.1.0 (in development)
+
+Nothing here has been tested yet; the whole list is in `docs/plan-2.1.md`. A save from 2.0 opens as it is.
+
+- **A second year by the river.** Twelve new chapters build a small bandstand on the bank, and once it stands there is a
+  concert every Saturday evening. The river also gains finds on the shore, birds to name, lanterns with a wish, stones to
+  skip, seeds to scatter, and clouds to look at.
+- **A sky worth looking up at.** The moon over the river is in the phase it is really in, clear nights have constellations and
+  a falling star now and then, more of them when a real shower is on. There are fireflies in summer and a rainbow after rain.
+- **Outside your own door.** A blackboard with your words on it, which passers-by answer in chalk, a string of lights along the
+  front, and paper boats to send down the river.
+- **Neighbours to know.** A page for everyone who has come by, a question a day to ask them, small favours to do,
+  letters that come and go, and a birthday each. The staff have a page each too, with what you made together.
+- **More kinds of work, easier to find.** Four new kinds from every shop, sorted by shop with your own most used ones first.
+  Slips can be saved with blanks to fill, done as a set, filled from a list, left half written, or ordered in two drafts.
+- **Say it your way.** Pick the language a work is written in, eighteen to choose from, and draw rings on a work's picture to
+  show what should change.
+- **What the shop knows about you.** Info cards go in with a slip, by themselves if you like and only for the shops you
+  pick. What you say about a finished work is on the next slip of its kind. The staff's memory of your answers is laid out
+  to change or forget, words you never want to see can be listed, and a slip can show everything the staff will be sent.
+- **A slip that says exactly what you mean.** Tick off what must be in the work, say what each file handed over is for, give
+  one slip its own limit, hear the outline before anything is made, start it later tonight, or have a second job go on from the
+  first. Answer the staff's questions in your own words, on the phone too. The queue has a card, and any slip can go first.
+- **Your files stay yours.** Identity card, bank card and phone numbers, addresses and keys in a file you hand over are pointed
+  out before it goes in, and most kinds of file can go in with them starred.
+- **Looked over before you get it.** The shop checks a finished work itself for missing pictures, dead links and places left
+  unfinished, and one click has them put right. See what a round changed, or how a page looks on a phone.
+- **Changes without a round.** Fix a few words yourself in a page, a text, a Word or a PowerPoint file, at no cost and with the
+  old version kept. Ask about a work without changing it. Change several works with one sentence, and mark which round is final.
+- **How it should look.** Pick one of eight looks on the slip, have a new work made to look like an older one, or show a
+  finished one to Iris, who says what she would change and has it changed.
+- **Many works, one question.** Take a few off the shelf and ask about them together. Pin the days written in a plan up as
+  notes that ring, and find works whose folders have moved all at once.
+- **A year by the river.** After the band comes a third year: twelve lamps along the path, a chapter a month, and someone who
+  lights them before anyone else gets there.
+- **More from the phone.** Hand in a commission with photos you just took, say a word to the staff at work, and look at finished
+  works, if you let that phone. One that may do both can send a work back with what should change.
+- **Eight more kinds of work.** A year in review, a programme, colouring pages, an explainer with things to move, a food card for
+  travelling, a book of messages, a flower calendar and a glossary. One slip can ask for several kinds at once.
+- **Sending it on.** Save a page that opens only with a password, print from the shop, save a page as one tall picture, take every picture out of a work, have it made again
+  in another language, copy a few words to send with it, or save a page on how it came about for whoever asks about AI.
+- **Regular jobs that bend.** Weekdays or once a month as well, and each can be changed, rested, skipped once or done right away.
+- **Ask more of a finished work.** Wick draws study cards, likely questions, a short version, what to check and what could follow
+  out of it. Clem finds slips of the pen, five neighbours read it and say where they got lost, and what other people wrote back
+  is sorted into changes to tick. What was asked and answered is kept, so nothing is paid for twice.
+- **Before it goes out, at no cost.** Try every web address in a work, find letters that are too faint or too small, see how long it
+  takes to read, and have it brought to the length you need.
+- **One work, many copies.** A certificate or an invitation and a list of names: a copy a line, without the staff and without cost.
+- **Read in peace, or listen.** A long work on a quiet page that keeps your place and reads aloud from where you are, or saved as a
+  recording for the way.
+- **Everything for a big day.** Moving, a wedding, a thesis, an exam and four more: say when it is, and what is to be done is counted
+  back into notes, with the slips for it ready to hand in.
+- **Go on with it in Word or PowerPoint.** A page or a text is saved as a Word file, or as a first draft of slides with the full text in
+  the notes, by the shop itself and at no cost.
+- **The fifth year.** The ferry brings an iron box for a picture show nobody remembers. Twelve chapters later there are films on the
+  river bank again.
+- **An evening at the pictures.** On a dry evening, click the screen on the bank for a short silent film. There are eight, a new one every
+  week, and those you have seen can be shown again.
+- **A silent film of your own.** Pick a place, who is in it and which way they go, and write the cards in between. It plays on the screen by
+  the river, and saves as a moving picture.
+- **Tools that hand things on.** Tools that belong together share one row in the list of everything, and each card leads to the others.
+  The picture, the words or the list in hand go along, so nothing has to be saved and picked again. The staff can take over from any of them.
+- **One place to look back.** A week, a month and a year are tabs of one card, and all three now count what is noted every day: numbers,
+  habits, things put by, water, chores, books and films.
+- **Today's sheet.** How the day was, habits, chores that are due, numbers, water and what is being put by, all noted on one card, and
+  yesterday can be filled in. The calendar leaf says what is left in one line.
+- **Ctrl+K finds everything you wrote.** Where things are, people, recipes, bills, accounts, books, plans, meals and the rest, twenty-eight
+  kinds in all. A click opens the right card with the same words in its search box.
+- **The calendar knows every date you gave the shop.** Birthdays, bills, project due days, chores, the hours of every week and letters to
+  open are on the month, on the printed month and in the calendar file. Days kept by the lunar calendar go into the file on the right days.
+- **Take all of it with you.** The text file of everything you wrote now holds the accounts, habits, numbers, bills, plans, meals and
+  shopping list too.
+- **Money written once.** Your part of a shared bill, a claim that was paid back and a trip to the shops go into your accounts in one step,
+  and a claim can be put together out of what the accounts already hold.
+- **The day's sheet on the phone.** Chores, water and the numbers of the day can be noted from the paired phone, with birthdays and bills
+  of the day beside them.
+- **A list of names, kept once.** A class, a team or the family is a click away in every tool that asks for names: sign-in sheets, seats,
+  teams, rosters, labels, draws and shared bills.
+- **What the staff know about you, on one card.** Everything that goes along with a slip, what goes every time and what only with some
+  kinds of work, and a way to change each.
+- **Fewer tools that do more.** Counting words is part of tidying text, a stack of pictures is changed in the same place as one, and the day's
+  sheet and the end of the day know about each other.
+- **Write one line, and it finds its place.** “Lunch $12”, “weight 60.5”, “the passport is in the blue drawer” or “buy milk”, typed into
+  Ctrl+K, the note board or the small window, goes into the accounts, the numbers, the list of things or the shopping list. A day or an hour
+  in a note is filled in by itself.
+- **Undo for everything you write down.** Each change to notes, accounts, habits, lists and the rest since the shop was opened can be taken
+  back, one by one on a card or with Ctrl+Z.
+- **Every tool among its own kind.** Notes, works, files, cooking and shopping, the neighbours and the rest are each one row among all
+  things, a click away from one another.
+- **Put right what was written.** Habits, aims, chores, numbers, countdowns, scraps, shopping and project lists can be changed where they
+  stand without losing what was ticked. A deck of cards can be looked through, corrected and added to.
+- **The printed day is the whole day.** Chores due, birthdays and bills, what is to buy, and blanks for the numbers and glasses of the day.
+- **Answers while you type.** Ctrl+K works out sums, turns miles into kilometres, counts the days until something and tells the time where
+  somebody is. “In 25 minutes take it off the heat” sets a timer, “every two weeks wash the sheets” is remembered.
+- **The same line from the phone.** What is written on the paired phone can go straight into the accounts, the numbers or the shopping list,
+  after one question. Ctrl+K shows three lines to try, others every day.
+- **A word in the morning.** At an hour you choose, one notice says what the day holds: birthdays, bills, plans, notes and chores. Off by
+  default, and silent on a day with nothing in it.
+- **Two texts or two tables, in one place.** Cells can be pasted in too. A ready-made plan for a big day and one of your own lead to each
+  other, and what was added in one go is undone in one go.
+- **All that was written of somebody.** A person or a project shows what else speaks of them: things lent, notes, accounts and days.
+- **Hand over what you keep in the shop.** The accounts, the diary, habits, recipes or the reading list can go along with an order as a
+  copy, one click each.
+- **Write on the calendar.** Pick a day and put down what it is for, as a note, an hour of its plan or a countdown. Birthdays and bills on
+  the page lead to where they are kept.
+- **More in the corner of the desktop.** The small window shows what the plan has now, and the habits, chores and glasses not noted yet,
+  each with one tick.
+- **Notes find their hour.** The day's plan lists what is due without a time, and puts it all into the gaps in one click. Done in the plan is
+  done on the board.
+- **From the plan to the clock.** Each hour of the plan can start the focus clock for as long as it takes, and a note that is late moves to
+  tomorrow in one click.
+- **Words to learn from a book.** Select a word while reading and it becomes a card with its sentence on the back. The reading list saves
+  your notes on a book with what you cut out.
+- **Find a setting.** A box at the top looks through every page of the settings, and Ctrl+K leads to the very line.
+- **A limit for the month.** Set the most to spend in all or on one kind of thing. Each line you note says what is left, and Today mentions
+  it when it is nearly gone.
+- **Print what you are looking at.** The month and the day's plan print the page that is open, and printed calendars in Chinese carry the
+  lunar day.
+- **Seven days at once.** The day's plan has a second face: seven days side by side with birthdays, bills, notes and hours, and notes and
+  hours move between days by dragging or with the arrows.
+- **Find in a long list.** Once people, bills, books, notes or countdowns pass twelve lines, a box appears over them and leaves only the
+  lines that say what you type.
+- **Statements into the accounts.** A bank's or a wallet's exported sheet is read on this computer, sorted by kind, and what is already
+  noted is left out. The accounts can be searched across all months.
+- **Cook from the week's meals.** A meal that is in the recipe book opens its recipe, a time in the recipe starts a timer, several dishes
+  to a meal are known, and the shopping list adds the same things up.
+- **A work's lines into your own lists.** Tick lines of a finished work and they go on the shopping list, on the board with their days, or
+  into the recipe book.
+- **A way back.** A card opened from a link on another card leads back to it, to the same month or the same work.
+- **A shorter order form.** What few orders need, from musts to the model and the time, folds into one row that says what of it is set.
+- **An answer to every line.** A line put where it belongs is answered with what is worth knowing: what is left to spend, how a number
+  moved, how far there is to go, how many days in a row.
+- **From a birthday to a card.** A birthday within the week opens a greeting card with the names filled in, and one further off can
+  remind you of a present a week before.
+- **Done once is done.** The same thing on the board, among today's three, in the plan and on a project's list is ticked everywhere when it
+  is ticked in one place. The next thing on each project's list is offered to the plan and the focus clock.
+- **Everything with an hour is in the plan.** Notes with a time stand in the day's plan and can be ticked there, and a line with a day and
+  an hour typed in Ctrl+K can go straight into that day's plan.
+- **One day, seven days, a month.** The plan, the seven days and the calendar are three faces of one card, and changing from one to another
+  keeps the day.
+- **The end of the day moves the plan too.** What the plan still held goes to tomorrow with the notes, and the seven days ahead are one
+  click away.
+- **The save is looked after.** The first start of 2.1 copies the 2.0 data aside, and what is on the desk has a file of its own, so that
+  opening the shop with 2.0 in between does not lose it.
+- Fixed: in English, one line of Pip's third story showed as "[object Object]".
+- **The next step of every project.** Each row of the board shows the next thing on its list, to tick off there, and the seven days show the
+  work the shop does by itself.
+- **Somewhere to begin.** While nothing is in front, the card of everything in the shop offers four sets to put there: for school, for
+  work, for home, to play. Only what is on the news card is marked as new.
+- **Tick it off where you read it.** A note that is due has a box on the Today card, and the days after it say how much of your own they
+  hold, one click from the seven days.
+- **Told afterwards.** What comes due in the quiet hours is told together when they are over, instead of not at all. The focus clock can
+  hold notes and plans back in the same way, and several things due at the same minute are all counted.
+- **Bills and the bank agree.** A payment on a bank statement is matched with the bill it pays, within a week and to the cent: one that
+  was ticked as paid is not booked twice, and one that was not moves on to its next turn.
+- **Two more pages in the settings.** Everything that calls you is on "Reminders", and moving, backups and disk space are on "Your data",
+  instead of between the sounds and under "About".
+- **What has come due waits in a corner.** Notes, habits and plans that ring can be ticked off there, or called again in fifteen minutes.
+  One seen to elsewhere goes by itself.
+- **Nothing stands alone.** People and things, the gazette, the swap shelf and the stamps, the codes and the palette each have their
+  neighbours beside them now, and the focus clock is next to the plan of the day.
+- **Forgetting the work is not forgetting you.** "Forget everything" in the notebook leaves your notes, accounts, habits and recipes unless
+  you tick the box that clears them too.
+- **Nothing left off the card.** "What the staff know about you" lists the files that go with every slip too, each to be taken off there.
+- **The log keeps no titles.** An error from the system quotes where a file was, and a work's folder is named after its title. Only the
+  kind of file is written down now.
+- **Put back, even tomorrow.** Files that were renamed or sorted into folders can still go back after the shop has been closed, and a
+  computer that goes off half way leaves a list of where everything was.
+- **The cloud is left alone.** Looking for identical files passes over those kept in the cloud only instead of fetching them, and makes
+  sure the copy that stays is still there before another goes.
+- **The in-tray begins nothing twice.** Files that were there already stay known however many there are, and it pauses by itself if finished
+  works or their second copies are later made to land in the same folder.
+- **Said the way people say it.** A line such as "lunch 35", yesterday's taxi, or a sum in Chinese characters goes into the accounts on the
+  right day. Something lent out or brought back and the page a book is open at are understood too. What is still to be paid is not.
+- **Days and hours read right.** A date written out in a note, "Jan 3" or "the 5th" in Chinese, puts it on that day. Minutes said in Chinese are
+  kept, twelve at night is the end of the day, and two at night is the small hours of the next one.
+- **Plain English is understood as well.** "Need milk", "lent Sam the drill", "Emma p. 40" and "10 minute timer" go where they belong, and
+  "dinner is at 7" is an hour of the evening instead of a payment.
+- **A change by hand is whole or not at all.** If one file of a work cannot be written, the others go back as they were. A picture you handed
+  over yourself is never written over: the new one is put beside it. In a folder of your own, the original of a file is kept first.
+- **Going back leaves nothing half done.** If a file is open in another program, the work stays as it was, the card says why, and the button can
+  be pressed again.
+- **A move that fails changes nothing.** If a file is held by another program at the last step, the shop that was here comes back whole.
+  A backup never writes over a file of the same name that is your own.
+- **The list of keys is complete.** It has the key that takes a change back and those that open what has a star. If another program is using the
+  keys for a quick note, the settings say so.
+- **A timetable from school, read straight in.** Classes and meetings in a calendar file that come on set days for a term go to the weekly
+  times, with their first and last day and the days they stay away. One written out week by week becomes a single line.
+- **Statements without headings are read too.** Some banks leave out the line that names the columns, so the day, the sum and the words are told
+  apart by what is in them. Common shops, rides and phone companies find their kind by themselves.
+- **Ask what the shop has been told.** The finder answers where a thing is or who has it, how long until a birthday, and what was spent this
+  month, in all or on one kind of thing. It works out "20% off 80" and "100 days ago" as well.
+- **Paste a recipe whole.** The name, what goes in, how it is made and for how many go to their places by themselves. Halves and amounts in
+  Chinese characters are worked out for more people, and "200 g flour" adds up on the shopping list.
+- **Paste study cards as they come.** A word and its meaning with only a space between, questions and answers on lines of their own, and what
+  other card programs save are all understood. A comma in a question no longer cuts it in two.
+- **Older Chinese files read right everywhere.** Calendars, address books, texts and sheets that are not in UTF-8 are understood, and an old
+  page or sheet of your own stays readable after you change a few words in it.
+- **A button that fails says so.** When something goes wrong behind a card in a way nobody foresaw, Wick and the card both tell you, and where to
+  save the diagnostics.
+- **The lunar calendar is right to the day.** The computer's own puts the New Year of 2027 on 7 February; it is on the 6th. The month page,
+  countdowns and lunar birthdays now go by a table of the years from 1900 to 2049.
+- **Tables know more ways to write a number.** 1.2万, 3亿, CNY 88 and full-width digits count as numbers when you tidy, add up, chart or compare
+  tables, so one cell written another way no longer leaves a column without its sum.
+- **What you hand over is readable to the staff.** A list of payments from a wallet or a sheet from an old Excel goes in as a UTF-8 copy; your own
+  file stays as it is. Starring private details and comparing files read them right too.
+- **Word files without stray marks.** Quotes, code, links and tick boxes in Markdown come out as words, Chinese lines run on without a space
+  between them, and each line of a plain text is a paragraph of its own.
+- **Letters brought home stay whole.** When a page's pictures and fonts are put beside it, a font in two formats no longer loses one of them. An
+  address with Chinese written right after it is checked as the address alone.
+- **Phone photos stand upright.** A photo taken with the phone held up no longer lies on its side when it is handed over, put into a work, made
+  lighter or shown small. Pictures with commas or number signs in their names can be changed too.
+- **Long numbers keep every digit.** Card and identity numbers and codes such as 007 are left as written when a table is tidied, and two tables
+  that differ only in the last digit are told apart. Books also find chapter headings written without a space.
+- **Days in a work are read better.** Afternoon and evening times, days written in Chinese characters and days such as 1/15 at the head of a line
+  are found when you take the dates out of a work, and "3 points" is no longer a time.
+- **Find things by their first letters.** In Chinese, the first letters of the sounds find a tool, a work or a kind of commission: xzb is 小账本.
+- **Shopping sorts itself better.** English names go to their aisle by whole words, so watermelon is fruit and eggplant is a vegetable. Two
+  boxes of milk and one more make three.
+- **Years of it, and the sums stay right.** Accounts, habits, daily numbers, meals and finished things are kept for many years. A goal with too
+  many entries folds the oldest into one, and two people without names who answer a survey alike count as two.
+- **What does not fit is said.** Paste a long list on a board that fills up, and you are told how many went in and can copy the rest. The
+  shopping list says when it is full.
+- **Spending lands in the right kind.** The accounts guess the kind from what is written: a wardrobe is for the home, not clothing, and
+  English goes by whole words, so "business" is no bus. Bank statements and "how much did I spend on…" follow.
+- **A timetable, pasted as it is.** Afternoon hours, am and pm, "Mon-Fri", weekends and names in front of the day are all read, and a night
+  shift is split at midnight. Lines that were not understood stay in the box, and nothing goes in twice.
+- **Every kind of repeat in a calendar file.** Every second week, every quarter, the first Tuesday, the last weekday: their next days are
+  listed, where they used to be left out. A full list of weekly times says so instead of dropping one.
+- **Private numbers from more places.** Before a work leaves, phones written the Australian, North American and international way,
+  Chinese landlines and IBANs are found too.
+- **Dictation reads the word, not its meaning**, and "XX", "{{company}}" and "<your name>" count as places left open.
+- **Lists of people, read whole.** In seating, teams and rosters two people of one name are two, a class list from a sheet gives its names
+  without the numbers beside them, and "1. Ann" is Ann.
+- **"1.5 L of milk" stays 1.5** when a list is pasted: a decimal is no longer taken for numbering.
+- **Cooking times read as one.** "1 hour 20 minutes" in a recipe is one timer of eighty, and times in Chinese characters, "1½ hours"
+  and "half an hour" can be tapped too.
+- **Tables keep their columns.** CSV files parted by semicolons or tabs are read, and written back the same way; cells merged downwards in
+  a page no longer push the rest to the left. Code and poems in a page brought home keep their lines.
+- **A page sent as one file works as it did.** Scripts that wait for the page still wait, print styles stay for printing, and pages in
+  older encodings come out whole. The legibility check reads newer kinds of colour.
+- **More to send from a phone.** Recordings, videos, e-books, calendars, contacts and Apple's photo format go to the computer too, 20 MB
+  each. Nothing that could run is taken, as before.
+- **Numbers go on in Word.** A list with a line left between its things, or with smaller ones under them, keeps counting 1, 2, 3 in the
+  Word file, and what stands under a thing is set further in.
+- **What the shop finds, you can fix yourself.** Where it says something was left open, a picture has no words, or a page needs the
+  internet, one click opens the work beside the free tools for it. A page called "Todo list" is no longer taken for unfinished.
+- **A changed colour takes its tints along.** Shadows and pale grounds made from the same colour follow it, as thin as they were.
+- **Text out of a PDF, in its own paragraphs.** Joining broken lines now sees where a paragraph ends, and leaves lists and headings on
+  lines of their own. In the workshop, Chinese file names are shown as they are.
+- **From one hour to another, in one line.** "swimming every Tuesday 7-8pm" goes to the times of every week and "meeting tomorrow 2-3pm"
+  into that day's plan, with its end. "Rent $1200 every month on the 1st" is a bill, no longer money spent today.
+- **More ways of saying it.** "3,200" is no longer read as 200. Several sums in one line are noted one by one, "last Friday dinner 40" goes
+  to that Friday, "Tom returned my umbrella" and "anniversary every October 3" find their places, and birthdays by the lunar calendar come round each year.
+- **What you noted, asked for in a line.** Ctrl+K answers "when is the dentist", "how much did I spend last week", what you weighed last, when a
+  chore was last done and what page you are on. It knows when Thanksgiving, Spring Festival and Mother's Day fall, and today's lunar date.
+- **Ask anywhere.** The notice board, the corner window and the phone answer a question on the spot in place of pinning it up; one click
+  keeps it a note. A phone is told nothing of money, nor where things are.
+- **Things that come round again.** "Gym every Monday and Thursday", "take vitamins every morning", "change sheets every other week" and "run on
+  weekdays" are each understood with all their days. "Pay phone bill on the 15th" is for the 15th, no longer 15 spent today.
+- **Say it is done.** "Called Mum" notes when you were last in touch, "paid the rent" ticks the bill and puts it in the accounts once, "bought
+  bread" crosses it off, and "pasta for dinner tomorrow" goes on the menu. Ask "what's for dinner" or how long since you called.
+- **Examples in your own words.** With nothing typed, Ctrl+K offers one line made of a name you wrote down, such as "latest weight" or "when did
+  I last wash the sheets", and more examples of what it understands.
+- **Hours and days in a hurry.** "3:30 p.m." is no longer half past three at night, and "half past three", "tmr 3pm", "Mon 9am", "next week"
+  and "in two weeks" each fall on the right day.
+- **An hour already past is the next one.** "Call the bank at 9:30", written in the afternoon, is for tomorrow morning. It used to ring at once.
+- **Days in a column are read as one.** Tidying or sorting 13/02/2026 and 03/02/2026 no longer takes one for February and the other for March.
+  Bank sheets with two-figure years are read, and two tables that write a day differently are told to agree.
+- **Forgotten means forgotten.** After a shop has moved in from another computer, forgetting everything also clears the notebook out of the copy
+  put aside at the move. The name under "Send to" follows the language, and a recording that fails leaves no half file.
+- **The calendar file has your plans in it.** Appointments put in the plan of a coming day go along, with their hours. A bill due on the 31st falls
+  on the last day of a shorter month, where the file used to skip it.
+- **A note for the 31st stays a note for the 31st.** One that comes every month falls on the last day of a shorter one, then goes back to the
+  31st. After February it used to stay on the 28th for good.
+- **A day's jottings, each to its place.** Paste several lines on the notice board and it can put lunch in the accounts, your weight with the
+  numbers and milk on the shopping list, after showing where each would go. Habits and chores may have longer names.
+- **More questions, and one answered right.** "How many days from March 1 to May 20" used to look at the first day only. Ctrl+K also knows
+  the time in thirty cities, ages, tips and shares, heights in feet, minutes in hours, and "45 days before March 1".
+- **"What's on tomorrow".** Ask about any day and its notes, plans, weekly hours, birthdays and bills are told by the hour, or that it is free.
+- **One is one.** English lines say "1 day to go" and "1 note is due" where they used to say "1 days" and "1 notes are due". It covers over
+  two hundred lines.
+- **What is still to pay, in a line.** "Pay the phone bill 45 by Friday" goes with the bills and is told on its day, no longer taken for money
+  spent today, and "car insurance 900 every March 1" comes round each year.
+- **More ways to say what to buy.** "We ran out of eggs", "pick up milk and bread" and "add milk to the shopping list" go on the shopping
+  list. "Pick up the kids" stays a note.
+- **The day's numbers and how it went.** "Weight 65.2", "slept 7 hours" and "walked 9.5k steps" are written down at once, and the page for them is
+  begun if it was not there. "I feel great today" goes with the day, and "running 5 km" ticks the habit.
+- **What you know about people.** "Tom likes jazz" and "Mom's phone number is …" go on that person's page, a new number in place of the old. Ask
+  "what does Tom like" and it is told, on the computer only.
+- **Saving up, and money owed.** "Save 5000 for a trip by June" starts something to save for, and "Tom owes me 20" goes with what is lent. "Lunch 12
+  dinner 30" is two lines of the accounts, and "gym every Mon Wed Fri" is a habit on those days.
+- **Questions with a list for an answer.** "Who owes me money", "shopping list", "what did I spend money on", "whose birthday is next", "did I read
+  today": told from what is written down. Money and what is lent stay off the phone.
+- **How much a day.** Start saving for something by a day, and it is told what that comes to a day. The examples under Ctrl+K have the new sentences.
+- **A plain note stays a note.** A hundred everyday notes were tried against the one-line writing: "get some sleep", "out of office next week"
+  and "Tom likes the second version better" are left as they are.
+- **What 2.1 brought.** The twelve now have "Ask, and it answers" in place of the card for today, which the seven days side by side already speak of.
+- **An answer opens where it stands.** Click "2 things to buy" and the shopping list opens; "what's on tomorrow" opens tomorrow. Sums and phone
+  numbers are copied, as before.
+- **Outlines, timelines and charts read more.** An outline numbered "1.", "(1)", "a)" with nothing set in finds its own levels, a timeline knows "2024 Q3"
+  and "Morning", steps know "Survey (3 days)", and a chart takes cells like "5 km" and "$1.2k".
+- **A whole survey pasted in.** Paste questions written elsewhere, with their A, B, C or "(cat / dog)", into any question box: each gets its choices and
+  its way of answering, and the lines on top become the title and the opening.
+- **A list of people pasted in.** Names with birthdays, a phone number or a word about them, in lines or out of a spreadsheet, go into "People to keep
+  up with" once you have ticked them. The year of birth is not kept.
+- **Lists pasted into six more cards.** The reading list, days counted, chores, where things are, bills and habits take a pasted list: each line is shown
+  as it was read, and goes in when you say so. It used to run together into one long line.
+- **Days gone by, all at once.** Paste lines like "12-20 lunch 12" into the small accounts, or "12-20 65.2" into a number a day, and each goes to its own
+  day. One line, "Dec 22 lunch $12", does the same anywhere you can write one.
+- **A whole day pasted in.** Lines such as "7:00 get up", "9:30-10:30 design review" and "2pm call Tom" go into the plan of the day that is open. One with no
+  end takes an hour, or stops where the next begins.
+- **Find it by asking.** "How do I back up", "make the text bigger" and "where is the shopping list" find the tool or the setting under Ctrl+K, which
+  used to want the name of it.
+- **All three search boxes ask alike.** The box over everything in the shop and the one over the settings take a whole question or another name too:
+  "new computer", "too small", "turn off the sound".
+- **Any way of saying how long.** "An hour and a half from now", "turn off the oven in 20 minutes" and "in half an hour" set a timer. "Buy flowers on
+  Valentine's Day" is a note for that day.
+- **It knows what it sounds like.** Write "make a CV for a barista job" with no kind picked, and the slip offers the résumé kind. One click takes it and leaves
+  your words alone. "No, thanks" and it is not offered again on that slip.
+- **Amounts in front, and days away as they are written.** "1 egg" in one dish and "2 eggs" in another are three eggs on the shopping list. In the roster
+  "Bob away 28 Dec" and "Kate 3 to 5 Jan" keep those days free.
+- **The shopping list knows more.** "2 pints of milk" and "1 pint of milk" make three pints. "Eggs, milk and bread" is three things. A phone charger, hand soap and
+  hummus are each found in their own part of the shop.
+- **Cards, names and days as people write them.** "Capital of Peru? Lima" on one line is a card, and so is a question with its answer under it. "Tom, Amy and Bob"
+  are three people. "31/12/2026" is a day.
+- **Several things in one sentence.** "Buy 2 onions 3 carrots" is two things and "buy mac and cheese" is one, whether it is written in the finder, on the phone
+  or on the list itself.
+- **The shared bill reads sentences.** Once the names are there, "Tom paid 60 for lunch" goes on it from anywhere, and "Tom paid 24 for snacks, not Amy" leaves Amy out.
+  A list kept in a chat is pasted in line by line. Ask "who owes who" and it says who gives whom how much.
+- **Sums in words.** "20% off 80", "12 times 7", "half of 48" and "square root of 144" come out on the abacus and in the finder.
+- **What can be made of what there is.** "What can I make with eggs and milk" looks through your own recipe book and says what each dish still needs. "Ingredients for
+  pancakes" and "how do I make pancakes" are answered too, and the box in the recipe book takes several ingredients.
+- **A metronome.** Set the speed, the beats and how each is divided, or tap along to find how fast a tune goes.
+- **Talk about the ice.** Ten new conversations for winter.
+- **Cards on paper.** Print a deck to cut out, on two sides or folded, or as two columns to cover up.
+- **A sheet to sign.** Names down the side, days or your own headings across the top, printed for signing or ticking.
+- **Room between the letters.** A setting puts letters and words further apart, for whoever sees them run together.
+- **Skating on the pond.** In winter the pond behind the bookshop freezes. Hold the mouse or the arrow keys to skate. The skates leave a
+  line, and somebody at the edge has an opinion on it.
+- **Read your own books.** Put a .txt or .epub on your reading list and read it in the shop, a chapter at a time. The place is kept, the
+  letters can be larger, and it can be read out.
+- **An expense claim.** A line for each thing you paid, a photo of the receipt behind it, added up and ready to sign. In Chinese the
+  total is written in full as well.
+- **House rules for each kind of work.** Under "must have" on the slip, keep the list for that kind. Every slip of that kind starts with it.
+- **After the film.** Fifteen new conversations once there are films by the river again.
+- **The lunar calendar.** A day counted down to can come round by the lunar calendar, such as a grandmother's birthday. In Chinese, the
+  month shows the lunar day and the old festivals.
+- **Games on paper from your own words.** Type a list and print bingo cards that are all different, words hidden in a square, or a
+  crossword with your own clues.
+- **Sums to print.** Adding, taking away, times tables, division with a remainder. A new sheet every time, with the answers on another page.
+- **A number a day.** Weight, blood pressure, hours of sleep or anything else, one entry a day, drawn as a line and compared with the week
+  before. Print it for a doctor or save it as a table.
+- **What is due.** Rent, subscriptions and bills come round by themselves and add up to a month and a year. A passport, a warranty or a
+  medicine is mentioned before it runs out.
+- **Eighty-eight kinds of work now.** The new eight: what to bring to an office, a menu or price list, a room laid out to scale, a small calculator, dinner
+  out of what is left, a complaint that gets an answer, flowers for a day, and a week of bedtime stories.
+- **A chart from any table.** Paste a table, open a file or type a few lines, and see it as bars or a line.
+- **A reading ruler.** When it is on, the line under the pointer or the keyboard stays bright and the rest of the card is dimmed.
+- **What Chestnut did today.** One line for every day you look in, some of them for rain, snow and the seasons, and all of them kept.
+- **Dictation.** The computer reads your words out one by one, with time to write each. Write on paper or type. The ones you get wrong can
+  be read again or kept as cards to learn.
+- **A few lines drawn as a picture.** An outline grows into branches, dates into a line of time, and steps into a row of boxes, as you type.
+  Save it, copy it or give it to the staff.
+- **Drop it, paste it, right-click it.** Every tool that asks for a file takes one dropped on it or pasted. The right button now offers cut,
+  copy and paste, and copies a picture from a card.
+- **When to begin.** Give the day something is due and how long each step takes, and the days are laid back from there. If time is short,
+  the longest steps can be squeezed. Every step can go on the board as a note.
+- **They still talk about that breakfast.** Fifteen new conversations once the whole street has eaten together.
+- **Things to buy.** The list sorts itself by where things are in the shop, remembers what you often buy, and can be ticked off on the
+  phone at home. The week’s recipes go on it in one click.
+- **The same time every week.** Write down a class or a meeting once, and each day finds its own in the plan of the day, until the last day
+  you give. A whole timetable can be pasted in, and printed.
+- **Paper to write on.** Lined, squared, dotted, for Chinese letters, for music, for notes, a week on a page, or for a letter. Choose how
+  far apart the lines are and print as many as you like.
+- **A little seal.** Your name or a few words as a square red seal, new or a bit worn, to put on a picture or a letter.
+- **Take the background away.** A plain background goes with one tick, and any other patch with a click. For a signature or a sketch, keep
+  only the ink. The picture is saved see-through.
+- **Eight more neighbours have a story.** Old Ma, Lin, Mrs Wu and five others tell theirs in three parts each, in the neighbours’ book.
+  When all of them have, the whole street has breakfast.
+- **The little shelf stands on the street.** Beside the lamp on the river street. What you left is on it, and a slip of paper shows when
+  someone has left you something.
+- **More to ask the staff.** Three more questions for each of them in the staff book, one a day as before.
+- **Leave these lines alone.** Tick the lines of a work that are settled. The staff are told each time something is changed, and
+  afterwards the shop looks for every one of them and says which came back different.
+- **A little book from one sheet.** Eight small pages with your words and pictures on one sheet of A4. One cut and a few folds, and it is
+  a book.
+- **A code on every label.** When a list becomes labels, one of its columns can go on as a QR code.
+- **Who sits where.** In rows or at round tables, with some near the front and some kept apart. Click two people to change their places,
+  and print it.
+- **Who is on when.** Write who cannot come on which days and how many each shift needs, and the shifts are shared out evenly. Change
+  any of it by hand and print it.
+- **Ask a few people a few things.** Write the questions and send the page they make. The answers come back as text: paste them in, and
+  they are added up. No account and no website in between.
+- **The little shelf under the lamp.** Leave something you picked up by the river. By morning a neighbour has taken it and left something
+  else, with a note.
+- **Everyone in one picture.** Ask the staff, the neighbours you have met and Chestnut to stand together in front of a painted cloth,
+  and keep the photo or print it.
+- **Stills out of a video.** Stop where you like and save or hand in that picture, or turn a few seconds into a GIF.
+- **Pictures that move.** A few pictures become one GIF, each up for as long as you say, and back again if you like.
+- **Photos on paper.** One to twenty to a page, with a line under each, in the order you like.
+- **A calendar for the wall.** Twelve photos of yours, a sheet to a month, with festivals and the birthdays of the people you keep up
+  with.
+- **A big poster from small sheets.** One picture over several sheets of A4 or A3, with an edge to glue and the place of each marked.
+- **Photos for papers and forms.** Cut to the size asked for, saved on its own under a limit in KB, or laid out on a sheet of photo
+  paper.
+- **A folder sorted out.** Loose files go into smaller folders by kind, month or year. You see how first, and can put it all back.
+- **The same file twice.** Pick a folder and see which files are in it more than once. Those you tick go to the recycle bin, and one of
+  each always stays.
+- **A piece of the screen.** The shop steps aside for a moment, takes what is behind it, and you frame the part to hand in, draw on, read
+  the words from or save.
+- **More to ask the neighbours.** Three more questions for each of the fifteen, taking up where the first three left off.
+- **Somebody is looking.** One press blurs your notes, slips, works and accounts; the line under the pointer stays clear, and
+  notifications stop naming things.
+- **Where a photo was taken.** Phones write that into the picture. The shop says so before you hand one in, and hands in a copy without
+  it if you like.
+- **Birthdays from your address book.** A contacts file from a phone is read on this computer, and the people you tick join “People to
+  keep up with”. It goes the other way too.
+- **Today on your phone.** A phone that may see the notes also sees today's plan and habits, and can tick them.
+- **The street's own weekly paper.** Every Monday, what the shop made, what happened in town, small ads from the neighbours, a riddle
+  and a correction, ready to print.
+- **Which day is that?** Write “next Wednesday” on a slip and it says which day that is, ready to be written in. A quick note
+  understands it as well.
+- **Pictures and tables, a little handier.** Arrows, numbers and covered-up spots on a screenshot, a picture cut into nine or a long one
+  into pages, and a table sorted, split, filled in and freed of doubles, a click each.
+- **A tune of your own.** Write eight bars by clicking squares, hear them on the piano, a musical box, strings or the whole band, keep
+  them as a sound file, and ask the band to play them on Saturday evening.
+- **Rowing over by yourself.** After ten rides on the ferry the old man hands you the oars.
+- **Hand over a web page.** Paste an address on a slip, and one click brings its words, or the PDF or picture there, along as a
+  material.
+- **Off paper and back onto it.** Copy out what a photograph says, print a list on sheets of labels or as place cards that stand, and
+  change the cells of a table right where you look at it.
+- **Two more things to draw out of a work.** What is to be done, by whom and by when, put on the board, and the words an outsider would
+  stumble over, each explained in a sentence.
+- **Telling colours apart.** Three ways to move the colours of the whole shop for those who are weak in red, green or blue, and a look at
+  any work as such eyes, or a printer without colours, would have it.
+- **From Windows itself.** A right click on the icon in the taskbar starts a commission or a note, and, if you turn it on, files go to
+  the shop from Explorer's Send to.
+- **Between the phone and the computer.** A paired phone can send photos and files over, and, if you let it, see the notes on the board,
+  tick them and add one.
+- **Changes ticked off.** Ask for several things in a round of changes, and the card that comes back has them one by one. What is left
+  is asked for again with a click.
+- **What a page may lack.** Words for its pictures, a list of contents at the top, and everything it fetches from the web kept beside it,
+  so that it opens offline. Heavy pictures can be made lighter before a work is sent.
+- **Small jobs done on the spot.** A table in a work drawn as a chart, the blanks left in a work filled in, a photographed page laid
+  flat and white, many pictures made smaller at once, two tables compared, a pile of files renamed, and a year on one page.
+- **Farther than the river.** Once the ferry runs, neighbours who travel send picture postcards, and there are places to call at on the
+  far bank.
+- **One more chapter from each of the staff,** and the little thing it leaves.
+- **Change it yourself.** Swap a picture for one of your own, change the colours of a page or make all of it larger, and have a
+  picture laid out again in other sizes. The old version is kept each time.
+- **Big jobs, small steps.** Have a long slip taken apart into steps that follow each other, see a small piece before the whole is
+  made, look at the half-done work while the staff are at it, or have the same slip done in an entirely different way.
+- **Write the way I do.** Give the staff up to three pieces you wrote, and letters and messages come back sounding like you.
+- **Better as it was.** Compare two rounds, tick what was better before, and have it put back in one go. Find a word in a work, and
+  have the lines set further apart if that is easier on your eyes.
+- **The fourth year.** Once the river lamps are lit, the old ferry turns up in the reeds. It is mended a piece a month, and on fine
+  days it takes you across.
+- **Work that starts by itself, in one place.** All the regular jobs on one card, counted into the month's spending, and an
+  in-tray: a folder whose new files are made into something by a slip you saved.
+- **The shelf, and who has what.** Put your older files up beside the shop's works, make two to four works into one, start another
+  in the look of an old one, take the tables out to a spreadsheet, and write down who was given which.
+- **Neighbours with a wish.** Each of the fifteen has something they would like the shop to make, and a word to say when it is done.
+  With all twelve lamps up by the river, the old angler hands you the matches.
+- **Eight kinds of work more.** A sheet for whoever looks after your home, a booklet folded from one page, stickers, a dashboard, a
+  stock list, replies to a hard letter, a page in memory, and a study plan.
+- **Ideas from the staff.** One a day at most, from the birthdays, dates and books you wrote down, worked out on your computer.
+- **The day closed, the street played back.** A look at what today came to with the first thing for tomorrow, and the street
+  growing again from your first work to now.
+- **A shelf that finds things.** Stars, tags, notes, a wall of pictures, words inside the works, two works side by side, a
+  slideshow, a list for a spreadsheet, and a look at a work without opening it.
+- **Your day in the shop.** Notes with times, three things for today, an hour-by-hour plan, habits, timers, a focus clock
+  with rests, days counted down to, a month with a line for each day, and summaries of a week, a month and a year.
+- **Things to keep.** A scrapbook, accounts, books read, recipes with the week's shopping, people to keep up with, letters to
+  yourself for a later day, and totals that grow bit by bit. All of it can be taken along as one text file.
+- **Small tools.** An abacus, a word count, units, QR codes, a picture resizer, colours that go together, a choice weighed
+  up, greeting cards, and a pixel drawing pad. Text to tidy or compare, pictures to join, a bill to share, a teleprompter, and
+  paper to print: a month, and lines to practise writing on. The ones you star open with Alt and a number.
+- **Games for a break.** Pairs, sudoku, squares to fill, windows to light, peg solitaire, riddles, typing, a sliding puzzle,
+  baking with Auntie Olive, sorting the post, wiring a radio, picking fruit, a maze a day, and turning stones with Pip.
+- **Easier on the eyes and ears.** Text size, contrast, a plainer font, bubbles that stay longer or are read out, a warmer
+  screen, dark cards, coloured paper, a larger pointer, and quiet hours. Sounds can be
+  switched off by kind or made the same in both ears, and the lamps turned up or down.
+- **Copies and moving.** The whole shop in one file to take to another computer, a copy made by itself each day or week, and a
+  second copy of every finished work.
+
 ## 2.0.0 (not yet released)
 
 - **Stargazing from the belfry.** Once the clock tower is lit, a brass telescope stands on the bell floor under a hatch

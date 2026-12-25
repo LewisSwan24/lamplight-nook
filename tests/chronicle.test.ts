@@ -27,9 +27,11 @@ const furnish = Object.fromEntries(SCENES.map((s) => [s, DEFAULT_FURNISHING])) a
 const card = (name: string): Postcard => makePostcard(name, { scene: 'cafe', furnish }, { done: 3, grown: [], told: [] });
 
 describe('the parts of the record', () => {
-  it('has nine parts, in order: the fish caught (plan-2.0.md J31), the flowers pressed (J40), the book club last (J42)', () => {
-    expect(CHRONICLE_PARTS).toEqual(['year', 'stories', 'staff', 'grown', 'holidays', 'postcards', 'fish', 'pressed', 'club', 'stars', 'guestbook', 'album', 'review']);
-    expect(chronicle(fresh()).map((p) => p.id)).toEqual([...CHRONICLE_PARTS]);
+  it('has its parts in order: the five years of the street first, the concerts (plan-2.1.md K6) and the year in review last', () => {
+    expect(CHRONICLE_PARTS).toEqual(['year', 'band', 'path', 'ferry', 'cinema', 'stories', 'staff', 'grown', 'holidays', 'postcards', 'fish', 'finds', 'birds', 'drinks', 'pressed', 'club', 'stars', 'guestbook', 'album', 'concerts', 'review']);
+    // A later year and the concerts have no page before there is something of them.
+    const later = ['band', 'path', 'ferry', 'cinema', 'concerts'];
+    expect(chronicle(fresh()).map((p) => p.id)).toEqual(CHRONICLE_PARTS.filter((p) => !later.includes(p)));
   });
 
   it('a new shop’s record is all blanks: every chapter, every piece, every festival; no postcards yet', () => {

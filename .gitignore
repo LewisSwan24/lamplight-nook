@@ -34,6 +34,8 @@ assets/sprites/*.png
 !assets/sprites/grow-flowershop-*.png
 !assets/sprites/grow-bookshop-*.png
 !assets/sprites/river-boards.png
+!assets/sprites/bandstand.png
+!assets/sprites/band-things.png
 !assets/sprites/book-cart.png
 !assets/sprites/club-stool.png
 !assets/sprites/guestbook.png
@@ -48,6 +50,8 @@ assets/sprites/*.png
 !assets/sprites/belfry.png
 !assets/sprites/door-signs.png
 !assets/sprites/market.png
+!assets/sprites/finds.png
+!assets/sprites/birds.png
 !assets/sprites/fish.png
 !assets/sprites/flowers.png
 !assets/sprites/season-*.png

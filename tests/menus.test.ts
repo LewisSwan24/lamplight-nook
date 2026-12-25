@@ -60,14 +60,22 @@ describe('the toolbar and settings words', () => {
 describe('the cards', () => {
   it('have three widths and one rule for the window', () => {
     const tokens = [...css.matchAll(/--card-(\w+):\s*\d+px/g)].map((m) => m[1]);
-    expect(tokens.sort()).toEqual(['form', 'reading', 'small']);
+    // A card may ask for a width of its own (--card-w), within the same rule.
+    expect(tokens.filter((t) => t !== 'w').sort()).toEqual(['form', 'reading', 'small']);
     const rules = [...css.matchAll(/^([^{}\n]*)\{[^{}]*width:\s*min\(/gm)].map((m) => m[1].trim());
     const cards = rules.filter((r) => /card|dialog|serious|commission|settings|notebook|meeting|legal|notice|shelf/.test(r));
-    expect(cards).toEqual(['.card, .dialog, .serious']);
+    // The three months ahead and two works side by side need more room than a card has.
+    expect(cards).toEqual(['.card, .dialog, .serious', '.ahead-card', '.beside-card']);
   });
 
   it('never leave the close label in English', () => {
     expect(source('app/renderer/ui')).not.toMatch(/'aria-label': 'close'/);
+  });
+
+  it('are made of tags with classes only, and never put the word null on a card', () => {
+    // el() takes 'div.card'; an id goes in the attributes. replaceChildren() writes a null as a word.
+    expect(source('app/renderer/ui')).not.toMatch(/\bel\('[a-z0-9]+[^' ]*#/);
+    expect(source('app/renderer/ui')).not.toMatch(/null as unknown as/);
   });
 
   it('close with one shared button', () => {

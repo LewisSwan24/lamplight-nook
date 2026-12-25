@@ -95,7 +95,8 @@ describe('what the apprentice says, and what is said about them', () => {
   it('is never in a chat before they have come', () => {
     for (const { chats } of books) {
       for (const c of parseChats(readFileSync(chats, 'utf8'))) {
-        if (c.turns.some((t) => t.speaker === 'xiaodou')) expect(c.after ?? 0, `${chats} ${c.id}`).toBeGreaterThanOrEqual(APPRENTICE_AT);
+        // The years by the river begin only once Bean is there (shared/mainstory.ts).
+        if (c.turns.some((t) => t.speaker === 'xiaodou') && !c.lamps && !c.ferry && !c.feast && !c.cinema) expect(c.after ?? 0, `${chats} ${c.id}`).toBeGreaterThanOrEqual(APPRENTICE_AT);
       }
     }
   });

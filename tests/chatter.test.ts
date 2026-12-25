@@ -73,7 +73,7 @@ describe('small talk', () => {
     const rainy = { sky: 'rain' as const, holiday: 'halloween' as const };
     // Every chat for the rain or for Halloween that a new shop can hear in the day, before anything else.
     const special = chats.filter((x) => !x.guest && x.when === 'idle' && (x.sky === 'rain' || x.holiday === 'halloween') && (!x.period || x.period === 'day')
-      && x.after === undefined && !x.made && !x.once).map((x) => x.id);
+      && x.after === undefined && !x.made && !x.once && !x.lamps && !x.ferry && !x.feast && !x.cinema).map((x) => x.id);
     expect(special).toEqual(expect.arrayContaining(['rain_umbrella', 'rain_fix', 'halloween_pumpkin']));
     const first = special.map((_, i) => c.next('idle', (i + 1) * CHAT_GAP_MS, 'day', rainy)?.id);
     expect(new Set(first)).toEqual(new Set(special));

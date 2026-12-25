@@ -90,7 +90,7 @@ describe('what neighbours say', () => {
 
   it('goes through every visit before repeating one', () => {
     const used = new Set<string>();
-    const everyday = chats.filter((c) => c.guest === 'baker' && !c.sky && !c.holiday && !c.period && !c.made && !c.mentions && !c.season && c.after === undefined);
+    const everyday = chats.filter((c) => c.guest === 'baker' && !c.sky && !c.holiday && !c.period && !c.made && !c.mentions && !c.season && c.after === undefined && !c.lamps && !c.ferry && !c.feast && !c.cinema);
     const ids = everyday.map((_, i) => pickVisit(chats, 'baker', { sky: 'clear', holiday: null, season: 'summer' }, 'day', everyone, used, nothing, seeded(i + 10))!.id);
     expect(new Set(ids).size).toBe(everyday.length);
   });

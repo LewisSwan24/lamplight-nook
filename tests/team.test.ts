@@ -107,7 +107,7 @@ describe('roles', () => {
     const r = await laptop.say('/commission', { want: 'a page about tea', template: 'page' });
     expect(r.status).toBe(200);
     expect(laptop.open(r.text)).toEqual({ ok: true });
-    expect(commissions).toEqual([{ who: { id: laptop.id, name: 'laptop' }, want: 'a page about tea', template: 'page' }]);
+    expect(commissions).toEqual([{ who: { id: laptop.id, name: 'laptop' }, want: 'a page about tea', template: 'page', photos: [] }]);
   });
 
   it('turns away a commission that says nothing, or asks for a kind the page cannot hand in', async () => {

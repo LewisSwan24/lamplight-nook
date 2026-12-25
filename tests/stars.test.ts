@@ -140,7 +140,7 @@ describe('the record', () => {
   });
 
   it('has a page in the town\'s record before the guestbook and the album, the year\'s review still last: each constellation found with its night, the rest blank', () => {
-    expect(CHRONICLE_PARTS.slice(-4)).toEqual(['stars', 'guestbook', 'album', 'review']);
+    expect(CHRONICLE_PARTS.slice(-5)).toEqual(['stars', 'guestbook', 'album', 'concerts', 'review']);
     const shop = { done: 1, grown: [], told: [], town: { ...emptyTown(), stars: [{ id: 'leo', date: DAY }] } } as unknown as ShopDays;
     const page = chronicle({ shop, postcards: [] }).find((p) => p.id === 'stars')!;
     expect(page.entries.map((e) => e.id)).toEqual([...CONSTELLATION_IDS]);

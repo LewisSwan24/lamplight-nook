@@ -824,7 +824,6 @@
     "audiencePlaceholder": "e.g. my parents",
     "budgetCap": "This round spends at most {cap}; the staff stop and ask before going over. Change it in Settings.",
     "budgetNoCap": "This round has no spending cap. You can set one in Settings.",
-    "slipMore": "More",
     "slipModel": "Model for this commission",
     "slipModelDefault": "As in Settings ({tier})",
     "budgetLeft": "{left} left this month, of the {cap} monthly limit.",

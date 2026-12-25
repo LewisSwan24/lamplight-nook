@@ -824,7 +824,6 @@
     "audiencePlaceholder": "比如：我爸妈",
     "budgetCap": "这一轮最多花 {cap}，到了会先停下问你。上限可以在设置里改。",
     "budgetNoCap": "这一轮没设花费上限，可以在设置里设一个。",
-    "slipMore": "更多",
     "slipModel": "这一单用的模型",
     "slipModelDefault": "照设置（{tier}）",
     "budgetLeft": "这个月还剩 {left}，每月上限是 {cap}。",
