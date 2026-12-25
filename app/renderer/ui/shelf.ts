@@ -1,5 +1,8 @@
 import { showSlides } from './slideshow';
 import { workList, workListName } from '../../shared/worklist';
+import { showBeside } from './beside';
+import { showInto } from './into';
+import type { TemplateId } from '../../shared/templates';
 import worksUrl from '../../../assets/sprites/works.png';
 import { WORK_ICONS, type WorkIcon } from '../../shared/growth';
 import { fill, locale, strings } from '../../shared/i18n';
@@ -8,9 +11,13 @@ import { byMonth, filterWorks, inOrder, kindsOf, SHELF_ORDERS, shopsOf, VIEW_CHA
 import { LESSON_CHARS, MARK_NOTE_CHARS, SCORES, tagCounts, tagsOf, TITLE_CHARS } from '../../shared/shelfmarks';
 import type { LamplightApi, ShareFormat, ShareOptions, Work } from '../../shared/types';
 import { el } from './dom';
+import { askWork } from './askwork';
+import { MERGE_MOST, mergeWorks } from './mergeworks';
 import { showShelfCheck } from './shelfcheck';
+import { swapWords } from './swapwords';
 import { closeButton, replaceOpen } from './panels';
 import { showPeek } from './peek';
+import { showOrigin } from './origin';
 import { withPortrait } from './portraits';
 
 const W = strings.ui.shelf;
@@ -45,12 +52,17 @@ function marked(line: string, query: string): (string | HTMLElement)[] {
 
 /** The works shelf: everything finished together, latest first, to find, open again or change a bit. */
 export async function showShelf(api: LamplightApi, revise: (id: string, title: string) => void, project: (id: string) => void) {
+/** As many works as one question goes to (plan-2.1.md K238). */
+const ASK_AT_ONCE = 8;
 /** The same look with something new in it (plan-2.1.md K252), set by the shop. */
 let same: (id: string, title: string) => void = () => {};
 export const onSameLook = (f: typeof same) => { same = f; };
 /** The same slip done another way (plan-2.1.md K273). */
 let otherWay: (id: string, title: string) => void = () => {};
 export const onAnotherWay = (f: typeof otherWay) => { otherWay = f; };
+let changeAll: (works: { id: string; title: string }[]) => void = () => {};
+export const onChangeAll = (f: typeof changeAll) => { changeAll = f; };
+
   const back = () => void showShelf(api, revise, project, again, goOn);
   const { works } = await api.shopState();
   const row = (w: Work) => {
@@ -185,6 +197,7 @@ export const onAnotherWay = (f: typeof otherWay) => { otherWay = f; };
           note.textContent = W.framed[await api.frameWork(w.id)];
           window.dispatchEvent(new Event('framed'));
         } }, W.frame) : null,
+        el('button.link.work-origin', { type: 'button', onclick: () => void showOrigin(api, w, back) }, strings.ui.origin.title),
         // Looked at again in a while (plan-2.1.md K98): a note with its day, that opens this work.
         (() => {
           const box = el('span.work-later');
@@ -263,7 +276,9 @@ export const onAnotherWay = (f: typeof otherWay) => { otherWay = f; };
       el('button.link', { type: 'button', onclick: async () => { await each(() => ({ away: !away })); paintAway(); held.length = 0; paintHeld(); } }, away ? W.bringAllBack : W.putAllAway),
     ];
   };
+  const askBox = el('div.held-ask');
   const paintHeld = () => {
+    askBox.replaceChildren();
     hand.hidden = !held.length;
     for (const b of Array.from(list.querySelectorAll<HTMLElement>('.work-hold'))) b.textContent = held.some((h) => h.id === b.dataset.hold) ? W.putBack : W.hold;
     hand.replaceChildren(el('span', {}, fill(W.holding, { n: String(held.length), titles: held.map((h) => fill(W.heldTitle, { title: h.title })).join('') })),
@@ -275,6 +290,11 @@ export const onAnotherWay = (f: typeof otherWay) => { otherWay = f; };
         b.disabled = false;
         if (n !== null) b.textContent = n < 0 ? W.packFailed : fill(W.packed, { n: String(n) });
       } }, W.pack),
+      held.length === 2 ? el('button.link.held-beside', { type: 'button', onclick: () => void showBeside(api, [held[0], held[1]], back) }, strings.ui.beside.go) : '',
+      held.length > 1 && held.length <= MANY ? el('button.link.held-change', { type: 'button', onclick: () => changeAll(held.map(({ id, title }) => ({ id, title }))) }, W.changeAll) : '',
+      held.length > 1 && held.length <= ASK_AT_ONCE ? el('button.link.held-ask-open', { type: 'button', onclick: () => { askBox.replaceChildren(askWork(api, held[0], held.slice(1))); askBox.querySelector('input')?.focus(); } }, strings.ui.askWork.many) : '',
+      held.length > 1 && held.length <= MERGE_MOST && held.every((h) => h.hasMain) ? el('button.link.held-merge', { type: 'button', onclick: () => { askBox.replaceChildren(mergeWorks([...held])); askBox.querySelector('input')?.focus(); } }, strings.ui.mergeWorks.open) : '',
+      el('button.link.held-swap', { type: 'button', onclick: () => { askBox.replaceChildren(swapWords(api, [...held])); askBox.querySelector('input')?.focus(); } }, strings.ui.swapWords.open),
       ...tidyHeld(),
       el('button.default', { type: 'button', onclick: () => goOn([...held]) }, W.goOn));
   };
@@ -449,6 +469,7 @@ export const onAnotherWay = (f: typeof otherWay) => { otherWay = f; };
     lostLine,
     works.length ? list : null,
     hand,
+    askBox,
     el('div.actions', {}, shelve, works.length ? el('button.shelf-check-open', { type: 'button', onclick: () => void showShelfCheck(api, works, back) }, strings.ui.shelfCheck.open) : null, works.length ? el('button.shelf-book', { type: 'button', onclick: () => void showPortfolio(api, back) }, strings.ui.portfolio.button) : null),
   ));
   if (many) search.focus();

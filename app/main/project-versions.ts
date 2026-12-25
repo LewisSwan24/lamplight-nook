@@ -81,6 +81,12 @@ export class ProjectVersions {
     return (JSON.parse(readFileSync(this.manifestPath(project, round), 'utf8')) as Manifest).files;
   }
 
+  /** Where a round's file is kept, by its content; null when the round has no such file (plan-2.1.md K12). */
+  kept(project: string, round: number, rel: string): string | null {
+    const files = this.files(project, round);
+    return Object.hasOwn(files, rel) ? this.object(files[rel]) : null;
+  }
+
   /** What a project's versions take up: each content once. */
   size(project: string): number {
     const shas = new Set(this.rounds(project).flatMap((n) => Object.values(this.files(project, n))));
@@ -109,13 +115,13 @@ export class ProjectVersions {
     for (const sha of readdirSync(join(this.root, OBJECTS))) if (!used.has(sha)) rmSync(this.object(sha));
   }
 
-  /** Write a round's files into `dir` (a new folder, or one to look at). */
-  extract(project: string, round: number, dir: string) {
+  /** Write a round's files into `dir` (a new folder, or one to look at). `asFar`: one that cannot be written does not keep the others back. */
+  extract(project: string, round: number, dir: string, asFar = false) {
     for (const [rel, sha] of Object.entries(this.files(project, round))) {
       // Never through a link that leads out of the folder.
       if (!reallyInside(dir, join(dir, rel))) continue;
       mkdirSync(dirname(join(dir, rel)), { recursive: true });
-      copyFileSync(this.object(sha), join(dir, rel));
+      try { copyFileSync(this.object(sha), join(dir, rel)); } catch (err) { if (!asFar) throw err; }
     }
     mkdirSync(dir, { recursive: true });
   }

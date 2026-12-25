@@ -30,7 +30,7 @@ function apply(text: string, splices: Splice[]): string {
 }
 
 /** The package again, with the named parts changed or (null) left out; everything else goes back as it came out. */
-function repack(parts: ZipEntries, changed: Map<string, string | null>): Buffer {
+export function repack(parts: ZipEntries, changed: Map<string, string | Buffer | null>): Buffer {
   const entries: { name: string; data: Buffer | string }[] = [];
   for (const [name, get] of parts) {
     const now = changed.get(name);
@@ -269,6 +269,8 @@ export function editPptx(buf: Buffer, edits: PptxEdit[]): Buffer {
 /** What a workbook may hang off its cells that a change of cells could leave wrong: charts, pivot tables, links out, tables. */
 const EXTRAS = /^xl\/(charts|chartsheets|pivotTables|pivotCache|externalLinks|tables)\//i;
 
+/** A workbook whose cells are left alone (plan-2.1.md K323). */
+export const cellsFixed = (buf: Buffer): boolean => [...readZip(buf).keys()].some((name) => EXTRAS.test(name));
 const ADDRESS = /^([A-Z]{1,3})([1-9]\d{0,6})$/;
 const columnOf = (letters: string) => [...letters].reduce((n, ch) => n * 26 + ch.charCodeAt(0) - 64, 0);
 

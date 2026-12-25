@@ -6,6 +6,7 @@ import { strings } from '../shared/i18n';
 import { MAIN_FILES, shopOf, template, type TemplateId } from '../shared/templates';
 import type { CommissionForm, ScriptCheck, ScriptRisk } from '../shared/types';
 import { now } from './clock';
+import { cleanMusts, mustsStep, pointsIn } from '../shared/musts';
 import { lookStep } from '../shared/looks';
 import { cleanWriteIn, WRITE_IN } from '../shared/writein';
 import { materialsSteps } from './materials';
@@ -232,13 +233,18 @@ const withBackground = (prompt: string, background = '') => (background ? `${bac
 export function revisePrompt(r: Revision, resumed: boolean, notes?: string): string {
   const ask = `The user has looked at the finished work and asks for a change: "${r.ask}"`;
   const restored = r.restored ? ['Since your last round the user went back to the previous version of the files: work from the folder as it is now.'] : [];
-  if (resumed) return withBackground([ask, ...restored, ...lentSteps(r.form), '', REVISE_RULES].join('\n'), r.background);
+  const marked = r.marked ? [`They drew on a picture of the work to show where: look at "${r.marked}" with the Read tool first. Each red ring has the number of the point it belongs to. The rings are the user's marks and not part of the work: never copy them into it, and leave that picture as it is.`] : [];
+  if (r.added?.length) marked.push(`With this they handed over: ${r.added.map((f) => `"${f}"`).join(', ')}. Look at them first (images too) and use them for the change; do not change or move them.`);
+  const points = pointsIn(r.ask).length;
+  if (points) marked.push(`There are ${points} points in what they ask. Do them all. Before finishing, go through them one by one against the files, and if one could not be done, say which and why in your final reply.`);
   marked.push(...fixedStep(r.fixed));
+  if (r.ownWords) restored.push('Since your last round the user changed some of the words, pictures or colours in the files by hand: read the files again before you edit them, and keep what they changed.');
+  if (resumed) return withBackground([ask, ...marked, ...restored, ...lentSteps(r.form), '', rulesFor(REVISE_RULES, r.form)].join('\n'), r.background);
   const before = [`Earlier the shop made this for the user. Their original request: ${r.form.demo ? strings.demo.brief : r.form.want}`];
   if (r.form.details) before.push(`Particulars: ${r.form.details}`);
   if (r.form.audience) before.push(`Who it is for: ${r.form.audience}`);
   if (r.summary) before.push(`What the shop said it made: ${r.summary}`);
-  before.push('The files are in this folder: look at them first.', ...lentSteps(r.form));
+  before.push('The files are in this folder: look at them first.', ...marked, ...lentSteps(r.form));
   const steps = r.form.template && template(r.form.template).revise ? templateSteps(r.form) : [];
   return withBackground(withNotes([...before, ...steps, '', ask, '', rulesFor(REVISE_RULES, r.form)].join('\n'), notes), r.background);
 }

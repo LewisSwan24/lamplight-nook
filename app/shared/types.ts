@@ -19,6 +19,7 @@ import type { TemplateId, TemplateLayout } from './templates';
 import type { Shop } from './dispatch';
 import type { WorkMarks } from './shelfmarks';
 import type { Desk, DeskChange } from './desk';
+import type { DiffRow } from './diff';
 import type { Photo } from './album';
 import type { Drinker, Mix, Poured } from './drinks';
 import type { Match, Table } from './gomoku';
@@ -28,6 +29,7 @@ import type { Recalled } from './memories';
 import type { StaffTeller } from './staffstories';
 import type { ModelTier } from './models';
 import type { WriteIn } from './writein';
+import type { DateIn } from './datesin';
 import type { LookId } from './looks';
 import type { PrivateKind } from './private';
 import type { Provider } from './providers';
@@ -143,15 +145,58 @@ export type RunResult = { /** The round's run id (B5), for trying it again. */ r
 export type BudgetNote = { cap: 'month' | 'project' | 'person'; capUsd: number; spentUsd: number; leftUsd: number; project?: string; /** A person's own cap (E5): the device's name. */ person?: string };
 
 /** A look at a work (K17): its main file's name, a picture of it as a data: address, and the lines of words in it. */
+/** A line of a work changed by the user (plan-2.1.md K208): which one, what it said and what it says now. */
+export type WordChange = { i: number; was: string; now: string };
 /** `told`: goes along with the next commission still. */
 export type RememberedAnswer = { q: string; a: string; title: string; date: string; told: boolean };
+/** One work's share of it: how many, one of the lines, and why it was left as it was. */
+export type Swapped = { id: string; n: number; line?: string; why?: 'busy' | 'locked' | 'stale' | 'gone' };
 export type HalfDone = { file: string; at: number; picture?: string; words?: string[] };
+export type Sorted = { changes: { text: string; who?: string }[]; questions: string[] };
+/** Why a short talk about a work came to nothing. */
+export type SideEnd = { end: 'cap' | 'trouble' | 'noKey' | 'noWords' };
+/** A slip and the line it is on, as `linesIn` counts them. */
+export type Fix = { i: number; line: string; was: string; now: string; why: string };
+/** The neighbours who read a work for you, each with an eye of their own. */
+export const READERS = ['granny', 'student', 'mechanic', 'editor', 'dad'] as const;
+export type Reader = (typeof READERS)[number];
+export type Reading = { says: string; stuck: { where: string; change: string }[] };
+export type QA = { q: string; a: string };
+export type Drawn = { cards: QA[] } | { questions: QA[]; gaps: string[] } | { line: string; paragraph: string; points: string[] } | { next: NextStep[] } | { claims: Claim[] } | { todo: ToDo[] } | { terms: QA[] };
+/** Something a work says is to be done (plan-2.1.md K320): by whom and by when, as far as it says so. */
+export type ToDo = { what: string; who?: string; due?: string };
+/** Something in a work to be checked: `clash`: it says two things; `old`: it may have changed since; `source`: nobody says where it is from. */
+export type Claim = { says: string; kind: 'source' | 'clash' | 'old'; why: string };
+/** A commission that could follow a work, and what it would be good for. */
+export type NextStep = { want: string; why: string; kind?: TemplateId };
+export type DrawnKind = 'cards' | 'questions' | 'short' | 'next' | 'check' | 'todo' | 'terms';
+export type WorkTable = { name: string; rows: string[][] };
 /** One of a row of commissions: what is wanted, and the kind when it is known. */
 export type AfterStep = { want: string; template?: TemplateId };
 /** How many can follow the first. */
 export const THEN_MOST = 5;
+export type WorkPicture = { key: string; name: string; width: number; height: number; /** Small, to choose by. */ look: string };
+/** How a change by hand went. */
+export type HandChange = 'done' | 'busy' | 'locked' | 'stale' | 'gone';
+/** What was changed by hand, when it was not the words. */
+export type OwnHow = 'cells' | 'picture' | 'look' | 'alts' | 'offline' | 'contents';
+/** A picture on a page with nothing said about it (plan-2.1.md K304), by its place among those. */
+export type BarePicture = { i: number; look?: string };
+export type WorkLook = { colours: { colour: string; times: number }[]; /** In per cent; none for a drawing. */ zoom?: number };
+export type KeptAnswer = { key: string; day: string; old: boolean; value: unknown };
 /** `left`: how many more may begin today; `gone`: the folder is not there. */
 export type InboxState = { dir: string; slip: string; on: boolean; most: number; left: number; gone: boolean; /** The folder just picked is where the works land. */ clash?: true; done: { name: string; day: string }[] };
+export type LinkSeen = { url: string; how: 'ok' | 'gone' | 'unsure' | 'unreached'; status?: number };
+/** `n`: how many places on the page look the same way. */
+export type HardToRead = { why: 'faint' | 'small'; text: string; n: number; ratio: number; size: number };
+/** A cell as it is typed; `v` what a formula comes to (plan-2.1.md K323). */
+export type SheetCell = { t: string; v?: string };
+/** `fixed`: it has a chart or the like, and its cells are not changed by hand. */
+export type WorkSheet = { name: string; fixed?: true; rows: { n: number; cells: SheetCell[] }[] };
+export type CellChange = { s: number; row: number; col: number; was: string; now: string };
+export type LookedOver = { good: string; changes: string[] } | { end: 'cap' | 'trouble' | 'noKey' | 'noPicture' };
+/** One of the files in a work, by its place in the folder (plan-2.1.md K201). */
+export type WorkFile = { name: string; size: number };
 export type WorkPeek = { file: string; picture?: string; words: string[]; more: boolean };
 /** Whitelisted API exposed to the renderer by the preload script. */
 export type DataDamage = { notebook: 'restored' | 'lost' | 'missing' | null; settings: boolean; ledger: boolean };
@@ -447,6 +492,9 @@ export interface LamplightApi {
   projectTimeline(id: string): Promise<ProjectTimeline | null>;
   /** Open a round's version from a copy made for looking at; the project's folder is not touched. False if it is gone. */
   openVersion(id: string, round: number): Promise<boolean>;
+  /** What changed between two rounds of a project (plan-2.1.md K12): its files, and inside one; null if a version is gone. */
+  compareRounds(id: string, a: number, b: number): Promise<FileChange[] | null>;
+  compareFile(id: string, a: number, b: number, rel: string, source: boolean): Promise<FileComparison | null>;
   /** Go back to a round's version, keeping what is there now first: one more round on the timeline. False if it can't. */
   revertProject(id: string, round: number): Promise<boolean>;
   /** A new project in a new folder from a round's version; its id, or null (a lent folder, or the version is gone). */
@@ -467,6 +515,15 @@ export interface LamplightApi {
   laterList(): Promise<LaterWork[]>;
   /** Started now instead of at its time. */
   laterNow(id: string): Promise<void>;
+  /** The files in a finished work, and one of them opened, or shown in its folder when it is not of a kind that is safe to open. */
+  filesInWork(id: string): Promise<WorkFile[]>;
+  openWorkFile(id: string, name: string, how: 'open' | 'reveal'): Promise<boolean>;
+  /** The lines of a work's main file that can be changed by hand; null when it is of another kind. */
+  workLines(id: string): Promise<string[] | null>;
+  changeWords(id: string, changes: WordChange[]): Promise<'done' | 'busy' | 'locked' | 'stale' | 'gone'>;
+  /** A question about a finished work, answered from what is in it (plan-2.1.md K209). */
+  /** Several at once (plan-2.1.md K238) are answered for together. */
+  askWork(id: string | string[], question: string): Promise<{ reply: string } | { end: 'cap' | 'trouble' | 'noKey' | 'noWords' }>;
   /** What the user has answered the staff before (plan-2.1.md K214), and one of those changed or, with null, forgotten. */
   remembered(): Promise<RememberedAnswer[]>;
   rememberAs(q: string, a: string | null): Promise<RememberedAnswer[]>;
@@ -475,26 +532,73 @@ export interface LamplightApi {
   maskMaterial(path: string): Promise<Material | null>;
   /** What the staff would be sent for a slip as it stands (plan-2.1.md K226); nothing is started. */
   previewSlip(form: CommissionForm): Promise<string>;
+  /** Iris on how a finished work looks, from its picture (plan-2.1.md K237): one thing that works and up to four changes. */
+  lookOver(id: string): Promise<LookedOver>;
+  /** The days to come and the things to do written in a work (plan-2.1.md K240); null when its words cannot be read. */
+  datesInWork(id: string): Promise<DateIn[] | null>;
   /** The works whose files are no longer where they were, and all of them looked for under one folder the user picks (plan-2.1.md K241). */
   lostWorks(): Promise<string[]>;
   findLostWorks(): Promise<{ found: number; left: number } | null>;
+  /** How often some words are in each of these works, and with `to` changed for it everywhere (plan-2.1.md K246). */
+  swapWords(ids: string[], find: string, to: string | null): Promise<Swapped[]>;
   /** Every finished work looked over by the shop (plan-2.1.md K247): those with something to say. */
   checkShelf(): Promise<{ id: string; checked: Checked[] }[]>;
   /** Files the user made before, picked and put on the shelf as works of their own (plan-2.1.md K249): how many, null when put away. */
   shelveFiles(): Promise<number | null>;
   /** What a round under way has made so far (plan-2.1.md K251): its picture or first lines, or null when there is nothing to see yet. */
   halfDone(run: string): Promise<HalfDone | null>;
+  /** What other people wrote about a work, sorted into changes and questions (plan-2.1.md K253). */
+  sortFeedback(id: string, said: string): Promise<Sorted | SideEnd>;
+  /** Slips of the pen in a work (plan-2.1.md K254); `byHand`: they can be put right in the file without a round. */
+  proofread(id: string): Promise<{ fixes: Fix[]; byHand: boolean } | SideEnd>;
+  /** A neighbour reads a work and says where they got lost (plan-2.1.md K255). */
+  neighbourReads(id: string, who: Reader): Promise<Reading | SideEnd>;
+  /** Something drawn out of a work by reading it (plan-2.1.md K256 to K258). */
+  drawFrom(id: string, what: DrawnKind): Promise<Drawn | SideEnd>;
+  /** The tables in a work, and one of them saved as CSV (plan-2.1.md K259). */
+  tablesOf(id: string): Promise<WorkTable[]>;
+  saveTable(id: string, i: number): Promise<ExportResult>;
   /** What is set to be done by itself before the month is out (plan-2.1.md K260), and about what it comes to. */
   setAhead(): Promise<{ n: number; usd: number }>;
   /** A big commission taken apart into steps that follow each other (plan-2.1.md K263). */
   splitWant(want: string, details: string): Promise<{ steps: AfterStep[] } | SideEnd>;
+  /** The pictures in a work, and one of them changed for a file of the user's own (plan-2.1.md K271); null when they put the dialog away. */
+  swappablePictures(id: string): Promise<WorkPicture[]>;
+  swapPicture(id: string, key: string): Promise<HandChange | null>;
+  /** The colours a page is made with, changed by hand (plan-2.1.md K272); null when it is no page. */
+  workLook(id: string): Promise<WorkLook | null>;
+  changeLook(id: string, to: Record<string, string>, zoom?: number): Promise<HandChange>;
   /** What a work was made from: the files handed over with its slip, as the shop kept them (plan-2.1.md K273). */
   handedOver(id: string): Promise<string[]>;
+  /** What was said about a work before (plan-2.1.md K276); `old`: it has changed since. */
+  keptAnswers(id: string): Promise<KeptAnswer[]>;
+  dropAnswer(id: string, key: string): Promise<void>;
   /** The folder whose new files are made into something by themselves (plan-2.1.md K278). */
   inbox(): Promise<InboxState>;
   setInbox(change: { slip?: string; on?: boolean; most?: number }): Promise<InboxState>;
   /** Asks which folder; as it was when the dialog is put away. */
   chooseInbox(): Promise<InboxState>;
+  /** All the words of a work, a line each (plan-2.1.md K283); null when there are none to read. */
+  readWork(id: string): Promise<string[] | null>;
+  /** One work saved as many, a row each, into a new folder where the user says (plan-2.1.md K286): how many, or null when nothing was saved. */
+  manyOut(id: string, finds: string[], rows: string[][]): Promise<number | null>;
+  /** Whether the web addresses in a work still open (plan-2.1.md K288): how many there are, and what each answered. */
+  linksIn(id: string): Promise<number>;
+  checkLinks(id: string): Promise<LinkSeen[] | null>;
+  /** Words on a finished page that are too faint or too small (plan-2.1.md K289); null for one that could not be drawn. */
+  hardToRead(id: string): Promise<HardToRead[] | null>;
+  /** Pictures on a work's page with nothing said about them (plan-2.1.md K304), and words for them; none for one that is only there for its looks. */
+  barePictures(id: string): Promise<BarePicture[]>;
+  sayPictures(id: string, words: { i: number; text: string }[]): Promise<HandChange>;
+  /** How many things a work's page fetches from the web (plan-2.1.md K305), and those brought into its folder. */
+  fromTheWeb(id: string): Promise<number>;
+  bringHome(id: string): Promise<{ how: HandChange; got: number; missed: string[] }>;
+  /** How many headings a long page has that could be listed at its top (plan-2.1.md K306); none when it has such a list. */
+  headings(id: string): Promise<number>;
+  addContents(id: string): Promise<HandChange>;
+  /** The cells of a table that is a work, and some of them changed by hand (plan-2.1.md K323); 'formula' for one that may not go in. */
+  workSheets(id: string): Promise<WorkSheet[]>;
+  changeCells(id: string, changes: CellChange[]): Promise<HandChange | 'formula'>;
   /** What is at an address, kept as a material (plan-2.1.md K326); 'empty' for a page that says nothing by itself. */
   pageMaterial(address: string, already: Material[]): Promise<HandOver | 'empty' | null>;
   /** A tune written in the shop, kept as a WAV file (plan-2.1.md K328). */
@@ -656,6 +760,8 @@ export type Citations = {
   broken?: 'noSources' | 'unreadable';
 };
 
+/** One thing found in a finished work: how many (for `big`, megabytes) and a few of them. */
+export type Checked = { kind: 'missing' | 'online' | 'dead' | 'noAlt' | 'blank' | 'cells' | 'big'; n: number; some: string[] };
 export type CommissionResult = {
   /** The round (B5) and the project it was for, which the card names. */
   run?: string;
@@ -665,6 +771,8 @@ export type CommissionResult = {
   ok: boolean; workDir: string; files: string[]; main?: string; costUsd?: number;
   /** What the staff say they made, in their own words. */
   summary?: string;
+  /** What the shop found looking the work over (plan-2.1.md K210). */
+  checked?: Checked[];
   /** Words the user does not want, found in it all the same (plan-2.1.md K200). */
   shunned?: { word: string; n: number }[];
   /** Lines that were to stay as they are and no longer do (plan-2.1.md K356). */
@@ -673,6 +781,8 @@ export type CommissionResult = {
   sample?: true;
   /** The neighbour it was made for (K265), who has a word to say. */
   neighbour?: GuestId;
+  /** What was asked for in this round, point by point, to tick off (plan-2.1.md K307). */
+  points?: string[];
   /** What the slip said must be in it, for the user to tick off (plan-2.1.md K190). */
   musts?: string[];
   /** The commission's entry in Adeng's notebook, for asking for changes afterwards. */
@@ -727,7 +837,8 @@ export type ScriptRisk = 'deletes' | 'noPreview';
 export type ScriptCheck = { file: string; risks: ScriptRisk[] };
 
 /** Asking for changes to finished work: the notebook entry (the last commission when absent) and what to change. */
-export type ReviseRequest = { id?: string; ask: string };
+/** `picture`: the work's picture with the user's marks on it (plan-2.1.md K188), a path from `pasteMaterial`. */
+export type ReviseRequest = { id?: string; ask: string; picture?: string; /** Files handed over with it (plan-2.1.md K197). */ materials?: string[] };
 
 export type DecisionOption = { id: string; label: string; hint?: string };
 
@@ -921,6 +1032,8 @@ export const IPC = {
   framePhoto: 'shop:frame-photo',
   frameDrawing: 'shop:frame-drawing',
   framedPicture: 'shop:framed-picture',
+  compareRounds: 'project:compare-rounds',
+  compareFile: 'project:compare-file',
   revertProject: 'project:revert',
   forkProject: 'project:fork',
   archiveProject: 'project:archive',
@@ -932,22 +1045,55 @@ export const IPC = {
   firstInLine: 'commission:first',
   saveSound: 'app:save-sound',
   pageMaterial: 'commission:page-material',
+  workSheets: 'works:sheets',
+  changeCells: 'works:change-cells',
+  headings: 'works:headings',
+  addContents: 'works:add-contents',
+  fromTheWeb: 'works:from-the-web',
+  bringHome: 'works:bring-home',
+  barePictures: 'works:bare-pictures',
+  sayPictures: 'works:say-pictures',
+  hardToRead: 'works:hard-to-read',
+  linksIn: 'works:links-in',
+  checkLinks: 'works:check-links',
+  manyOut: 'works:many-out',
+  readWork: 'works:read',
   inbox: 'inbox:state',
   setInbox: 'inbox:set',
   chooseInbox: 'inbox:choose',
+  keptAnswers: 'works:kept-answers',
+  dropAnswer: 'works:drop-answer',
   handedOver: 'works:handed-over',
+  workLook: 'works:look',
+  changeLook: 'works:change-look',
+  swappablePictures: 'works:swappable-pictures',
+  swapPicture: 'works:swap-picture',
   splitWant: 'commission:split',
   setAhead: 'spend:set-ahead',
+  tablesOf: 'works:tables',
+  saveTable: 'works:save-table',
+  drawFrom: 'works:draw-from',
+  neighbourReads: 'works:neighbour-reads',
+  proofread: 'works:proofread',
+  sortFeedback: 'works:sort-feedback',
   halfDone: 'commission:half-done',
   shelveFiles: 'works:shelve-files',
   checkShelf: 'works:check-shelf',
+  swapWords: 'works:swap-words',
   lostWorks: 'works:lost',
   findLostWorks: 'works:find-lost',
+  datesInWork: 'works:dates',
+  lookOver: 'works:look-over',
   previewSlip: 'commission:preview',
   privateBits: 'materials:private',
   maskMaterial: 'materials:mask',
   remembered: 'memory:remembered',
   rememberAs: 'memory:remember-as',
+  askWork: 'works:ask',
+  workLines: 'works:lines',
+  changeWords: 'works:change-words',
+  filesInWork: 'works:files',
+  openWorkFile: 'works:open-file',
   laterCommission: 'commission:later',
   laterList: 'commission:later-list',
   laterNow: 'commission:later-now',
@@ -1142,6 +1288,9 @@ export type ProjectRound = {
   version?: string;
   /** This round went back to the version of round n (B2). */
   restoredFrom?: number;
+  /** The user changed this many lines in it themselves (plan-2.1.md K208), or a picture or the colours (K271, K272). */
+  own?: number;
+  ownHow?: OwnHow;
 };
 
 /** What the staff remember about a project between rounds (B3). */
@@ -1258,6 +1407,13 @@ export type ScheduleChange = { want: string; every: ScheduleEvery } | { enabled:
 export type LaterWork = { id: string; title: string; at: string; skipped?: true };
 
 /** One round on a project's timeline, with whether its version can still be had. */
+/** A file in one round or the other (plan-2.1.md K12), and how it is compared. */
+export type FileChange = { rel: string; kind: 'page' | 'text' | 'office' | 'picture' | 'other'; change: 'added' | 'removed' | 'changed' | 'same' };
+export type FileComparison =
+  | { kind: 'rows'; rows: DiffRow[] }
+  | { kind: 'pictures'; before: string | null; after: string | null }
+  | { kind: 'sizes'; before: number | null; after: number | null };
+
 export type TimelineRow = ProjectRound & {
   /** What the round was for: the change asked for, or the commission itself on its first round. */
   what: string;

@@ -349,6 +349,10 @@ body.debug #debug { display: block; }
 .front-replies li { margin: 3px 0; color: #cfe3d2; }
 .front-replies li:nth-child(even) { color: #f0d6b0; text-align: right; }
 .front-replies span { font-size: 0.8em; opacity: 0.75; }
+/* Rings drawn on a work's picture (plan-2.1.md K188). */
+.markup-head { display: flex; gap: 12px; justify-content: space-between; }
+.markup-picture { display: block; width: 100%; margin: 6px 0; cursor: crosshair; border: 1px solid rgba(59, 42, 30, 0.35); touch-action: none; }
+.markup-open { display: block; margin: 0 0 4px auto; }
 /* What must be in a work (plan-2.1.md K190). */
 .slip-more textarea { width: 100%; margin-top: 4px; }
 .result-musts { max-height: 12em; flex-shrink: 1; padding: 8px 10px; margin: 0 0 8px; overflow-y: auto; border: 1px solid rgba(122, 82, 54, 0.35); }
@@ -371,6 +375,8 @@ ul.queue-list { list-style: none; padding: 0; }
 /* Words wanted and not (plan-2.1.md K200). */
 .wording-card label { display: block; margin: 8px 0; }
 .wording-card textarea { display: block; width: 100%; margin-top: 4px; }
+/* The files in a work (plan-2.1.md K201). */
+.peek-files ul { max-height: 9em; margin: 4px 0; padding: 0; overflow-y: auto; list-style: none; }
 /* The final round, and what was said of each (plan-2.1.md K202). */
 .round-final:not(:empty) { margin-left: 6px; padding: 0 6px; border: 1px solid currentColor; font-size: 12px; color: var(--accent); }
 .round-say { display: inline-flex; gap: 6px; }
@@ -380,12 +386,31 @@ ul.queue-list { list-style: none; padding: 0; }
 /* Who it was for before (plan-2.1.md K205). */
 .slip-readers { margin: 2px 0 6px; }
 .slip-readers:empty { display: none; }
+/* Words changed by hand (plan-2.1.md K208). */
+.own-words p { margin: 3px 0; padding: 2px 6px; border: 1px solid transparent; }
+.own-words p:hover, .own-words p:focus { border-color: rgba(59, 42, 30, 0.35); }
+.own-words p.changed { border-left: 3px solid var(--accent); }
+/* Asking about a work (plan-2.1.md K209). */
+.ask-work { margin: 6px 0; }
+.ask-talk { max-height: 11em; overflow-y: auto; }
+.ask-talk p { margin: 4px 0; white-space: pre-line; }
+.ask-q { opacity: 0.75; }
+.ask-row { display: flex; gap: 8px; }
+.ask-row input { flex: 1; }
+/* What the shop found looking a work over (plan-2.1.md K210). */
+.result-checked { margin: 0 0 8px; padding: 8px 10px; border: 1px solid rgba(122, 82, 54, 0.35); }
+.result-checked ul { margin: 4px 0; padding-left: 1.3em; overflow-wrap: anywhere; }
 /* What one of the staff would make next (plan-2.1.md K213). */
 .hunch { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 10px; padding: 8px 10px; border: 1px dashed rgba(122, 82, 54, 0.5); }
 .hunch-acts { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 6px; }
 /* What the staff remember (plan-2.1.md K214). */
 .remembered { max-height: 46vh; margin: 8px 0; padding: 0; overflow-y: auto; list-style: none; }
 .remembered li { padding: 6px 0; border-bottom: 1px solid rgba(122, 82, 54, 0.2); }
+/* How a work came about (plan-2.1.md K215). */
+.origin-card textarea { width: 100%; margin: 6px 0; }
+.origin-page { max-height: 34vh; padding: 8px 12px; overflow-y: auto; border: 1px solid rgba(59, 42, 30, 0.35); overflow-wrap: anywhere; }
+.origin-page h4 { margin: 8px 0 2px; }
+.origin-page p { margin: 2px 0; }
 /* How the street came to be (plan-2.1.md K217). */
 .lookback { position: absolute; left: 50%; bottom: 16px; z-index: 3; display: flex; gap: 10px; align-items: center; width: min(760px, calc(100% - 32px)); padding: 8px 14px; transform: translateX(-50%); }
 .lookback input { flex: 1 1 220px; min-width: 120px; }
@@ -405,6 +430,15 @@ ul.queue-list { list-style: none; padding: 0; }
 .material-like { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0; }
 .material-like[hidden] { display: none; }
 .material-like select { max-width: 100%; }
+/* Iris on how a work looks (plan-2.1.md K237). */
+.look-over { margin: 6px 0; }
+.look-over .toggle { display: flex; gap: 6px; align-items: baseline; margin: 4px 0; }
+/* The days written in a work (plan-2.1.md K240). */
+/* One word for another in several works (plan-2.1.md K246). */
+.swap-words { display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; margin: 6px 0; }
+.swap-words input { width: 12em; max-width: 100%; }
+.swap-words > div { flex-basis: 100%; }
+.swap-words ul { margin: 4px 0; max-height: 140px; overflow: auto; }
 /* The whole shelf looked over (plan-2.1.md K247). */
 .shelf-check { list-style: none; margin: 0; padding: 0; }
 .shelf-check > li { padding: 8px 0; border-top: 1px dashed rgba(59, 42, 30, 0.3); }
@@ -417,6 +451,27 @@ ul.queue-list { list-style: none; padding: 0; }
 .half-done img { display: block; max-width: 100%; max-height: 260px; object-fit: contain; object-position: left top; border: 1px solid rgba(59, 42, 30, 0.35); }
 .half-words { max-height: 200px; overflow: auto; }
 .half-words p { margin: 2px 0; }
+/* Lists of changes out of a reading (plan-2.1.md K253). */
+.tick-list { margin: 6px 0; }
+.tick-list .toggle { display: flex; gap: 6px; align-items: baseline; margin: 4px 0; }
+.feedback-question { display: grid; gap: 4px; margin: 6px 0; }
+.ask-work > textarea { width: 100%; box-sizing: border-box; }
+/* What people will ask about a work (plan-2.1.md K257). */
+.likely { margin: 4px 0; }
+.likely summary { cursor: pointer; }
+.likely p { margin: 2px 0 6px 16px; }
+/* A work told in few words (plan-2.1.md K258). */
+.said-short { margin: 6px 0; }
+.said-short p { margin: 2px 0; white-space: pre-line; }
+.said-short .link { margin-left: 8px; }
+/* The tables in a work (plan-2.1.md K259). */
+.work-table { margin: 8px 0; }
+.work-table-look { overflow-x: auto; }
+.work-table-look table { border-collapse: collapse; }
+.work-table-look th, .work-table-look td { border: 1px solid rgba(59, 42, 30, 0.35); padding: 2px 6px; text-align: left; max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* What could follow a work (plan-2.1.md K261). */
+.next-step { margin: 8px 0; padding-top: 6px; border-top: 1px dashed rgba(59, 42, 30, 0.35); }
+.next-step p { margin: 0 0 2px; }
 /* A big commission in steps (plan-2.1.md K263). */
 .after-then { margin: 6px 0 0; padding-left: 22px; }
 .after-then[hidden], .split-row[hidden] { display: none; }
@@ -424,6 +479,14 @@ ul.queue-list { list-style: none; padding: 0; }
 /* A small piece first (plan-2.1.md K267). */
 .result-sample { margin: 8px 0; padding: 8px; border: 1px dashed rgba(59, 42, 30, 0.5); }
 .result-sample button { margin-top: 6px; }
+/* Pictures to change by hand (plan-2.1.md K271). */
+.swap-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; }
+.swap-one { display: grid; gap: 2px; justify-items: center; padding: 4px; }
+.swap-one img { max-width: 120px; max-height: 90px; }
+/* The colours of a page (plan-2.1.md K272). */
+.recolour-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; }
+.recolour-row label { display: grid; justify-items: center; gap: 2px; }
+.recolour-row input { width: 44px; height: 32px; padding: 0; }
 /* What can be done with a work, in rows, and a word found in it (plan-2.1.md K274). */
 .peek-group[hidden] { display: none; }
 .peek-group h4 { margin: 10px 0 2px; }
@@ -431,11 +494,26 @@ ul.queue-list { list-style: none; padding: 0; }
 .find-in input { width: 160px; }
 .peek-words .hit { background: rgba(255, 210, 90, 0.35); }
 .peek-words .here { background: rgba(255, 180, 40, 0.75); }
+/* A change that was better as it was (plan-2.1.md K280). */
+.diff-back { float: right; margin-left: 8px; font-size: 12px; white-space: nowrap; opacity: 0.6; }
+.diff-back:hover, .diff-back:focus-within, .diff-back:has(:checked) { opacity: 1; }
+/* A long work on a page of its own (plan-2.1.md K283). */
+.read-card { --card-w: 820px; display: flex; flex-direction: column; height: min(88vh, 900px); }
+.read-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.read-page { flex: 1; min-height: 0; overflow-y: auto; padding: 12px 10% 40vh; line-height: 1.9; }
+.read-page p { margin: 0 0 0.8em; padding: 0 6px; scroll-margin-top: 12px; }
+.read-page .read-now { background: rgba(255, 210, 90, 0.35); }
+.read-page .hit { background: rgba(255, 210, 90, 0.35); }
+.read-page .here { background: rgba(255, 180, 40, 0.75); }
 /* Over the river on the ferry (plan-2.1.md K285). */
 .ferry-card { --card-w: 540px; }
 .ferry-view { display: block; width: 480px; max-width: 100%; aspect-ratio: 240 / 100; image-rendering: pixelated; margin: 0 auto 8px; }
 .ferry-said { min-height: 14em; }
 .ferry-said p { margin: 4px 0; }
+/* One work saved as many (plan-2.1.md K286). */
+.many-out textarea { display: block; width: 100%; box-sizing: border-box; margin: 6px 0; }
+/* A table drawn as a chart (plan-2.1.md K293). */
+.table-chart-look svg { display: block; width: 100%; height: auto; margin: 6px 0; border: 1px solid rgba(59, 42, 30, 0.2); }
 /* Postcards from away (plan-2.1.md K301). */
 .far-cards { --card-w: 720px; }
 .far-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; margin: 8px 0; padding: 0; list-style: none; }
@@ -447,12 +525,27 @@ ul.queue-list { list-style: none; padding: 0; }
 .far-from { text-align: right; }
 /* A walk on the far bank (plan-2.1.md K303). */
 .far-bank .kind-chips { margin: 6px 0; }
+/* Words for a picture (plan-2.1.md K304). */
+.picture-words { display: flex; gap: 12px; align-items: center; margin: 8px 0; }
+.picture-words img { width: 96px; height: 72px; object-fit: contain; background: rgba(59, 42, 30, 0.08); }
+.picture-words > div { flex: 1; min-width: 0; }
+.picture-words input[type='text'] { width: 100%; }
 /* A tool looked for on a work's card (plan-2.1.md K309). */
 .work-tools-find { margin: 10px 0 0; }
 .work-tools-find input { width: 100%; max-width: 280px; }
 .peek-group .sifted, .peek-group.sifted { display: none; }
 /* The oars in one's own hands (plan-2.1.md K322). */
 .rowing:focus-visible { outline: 2px solid #2f6f9a; outline-offset: 4px; }
+/* A table's cells changed by hand (plan-2.1.md K323). */
+.cells-view { max-height: 320px; overflow: auto; margin: 6px 0; border: 1px solid rgba(59, 42, 30, 0.35); }
+.cells-view table { border-collapse: collapse; }
+.cells-view th { position: sticky; background: #e9dcc0; color: #3b2a1e; padding: 2px 6px; font-weight: normal; }
+.cells-view tr:first-child th { top: 0; z-index: 1; }
+.cells-view th[scope='row'] { left: 0; }
+.cells-view td { min-width: 64px; max-width: 260px; height: 1.6em; padding: 2px 6px; border: 1px solid rgba(59, 42, 30, 0.18); white-space: pre; overflow: hidden; text-overflow: ellipsis; cursor: cell; }
+.cells-view td:focus { outline: 2px solid #2f6f9a; outline-offset: -2px; }
+.cells-view td.changed { background: rgba(224, 168, 72, 0.3); }
+.cells-view td input { width: 100%; min-width: 120px; box-sizing: border-box; }
 /* A tune written by hand (plan-2.1.md K328). */
 .tune-card { --card-w: 620px; }
 .tune-grid { display: inline-block; margin: 0 0 12px; border: 1px solid rgba(59, 42, 30, 0.35); touch-action: none; user-select: none; }
@@ -504,6 +597,7 @@ ul.queue-list { list-style: none; padding: 0; }
 .own-shot-line { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
 /* The pond in winter (plan-2.1.md K387). */
 .pond { display: block; width: 576px; max-width: 100%; margin: 0 auto 8px; aspect-ratio: 240 / 132; image-rendering: pixelated; touch-action: none; cursor: crosshair; }
+.take-lines { max-height: 260px; overflow: auto; }
 .slip-rest > :not(summary) { margin-left: 12px; }
 .slip-rest > summary > .hint { font-weight: 400; }
 /* What the staff know (plan-2.1.md K404). */
@@ -712,6 +806,19 @@ body.strolling { cursor: none; }
 .bread-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
 .bread-list li { display: flex; flex-direction: column; align-items: center; text-align: center; }
 .bread-list .not-yet { opacity: 0.6; }
+/* Marks made while looking at a work (plan-2.1.md K63). */
+.picks-box { margin-top: 8px; }
+.picks { margin: 4px 0; padding-left: 1.5em; max-height: 22vh; overflow: auto; }
+.picks li > div { display: flex; gap: 6px; }
+.picks input { flex: 1; }
+/* Two works side by side (plan-2.1.md K62). */
+.beside-card { --card-w: min(1100px, 96vw); width: min(1100px, 96vw); max-width: 96vw; }
+.beside-top { display: flex; gap: 16px; align-items: center; }
+.beside { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.beside section { display: flex; flex-direction: column; min-width: 0; }
+.beside h4 { margin: 6px 0 0; overflow-wrap: anywhere; }
+.beside-body img { width: 100%; height: auto; }
+.beside-acts { display: flex; gap: 12px; align-items: center; justify-content: space-between; margin-top: 8px; }
 /* The scrapbook (plan-2.1.md K57). */
 .clips-card { --card-w: 600px; }
 .clips { margin: 8px 0; padding: 0; list-style: none; }
@@ -722,6 +829,9 @@ body.strolling { cursor: none; }
 .clip-form { display: flex; gap: 8px; align-items: flex-end; }
 .clip-form textarea { flex: 1; }
 .clip-cut { float: right; margin-left: 10px; }
+/* One work made into another kind (plan-2.1.md K54). */
+.into-kinds { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.into-kind { display: flex; gap: 8px; align-items: center; text-align: left; }
 /* Where the money went (plan-2.1.md K53). */
 .spend-card { --card-w: 600px; }
 .spend-months-bars { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; align-items: end; height: 112px; margin: 6px 0 10px; }
@@ -861,6 +971,27 @@ body.strolling { cursor: none; }
 .photo-shot { display: block; width: 100%; image-rendering: pixelated; border: 8px solid #fffdf7; box-sizing: border-box; box-shadow: 0 1px 5px rgba(0, 0, 0, 0.35); }
 .photo-form { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
 .photo-tear { font-size: 12px; }
+/* Two rounds of a project side by side (plan-2.1.md K12). */
+.compare-card { --card-w: 940px; display: flex; flex-direction: column; height: calc(88vh / var(--ui, 1)); }
+.compare-pick { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; font-size: 14px; }
+.compare-pick label:not(.toggle) { display: flex; gap: 6px; align-items: center; }
+.compare-pick .wide { flex: 1 1 260px; }
+.compare-pick .wide select { flex: 1; min-width: 0; }
+.diff-row { display: grid; grid-template-columns: 1fr 1fr; }
+.diff-cell { padding: 2px 10px; border-bottom: 1px solid rgba(59, 42, 30, 0.08); font-size: 13px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+.diff-cell + .diff-cell { border-left: 1px solid rgba(59, 42, 30, 0.25); }
+.diff-cell.out { background: #fbe9e4; box-shadow: inset 3px 0 0 #b5472f; }
+.diff-cell.in { background: #e6f1ea; box-shadow: inset 3px 0 0 #2f7a5a; }
+.diff-cell.none { background: rgba(59, 42, 30, 0.04); }
+.diff del { color: #7c2413; text-decoration-thickness: 1px; }
+.diff ins { color: #15503a; font-weight: 600; text-decoration: none; }
+.diff-row[data-kind='edit'] del { background: #f3c9be; }
+.diff-row[data-kind='edit'] ins { background: #bfe0cd; }
+.diff-fold { display: block; width: 100%; padding: 3px; border: none; border-bottom: 1px solid rgba(59, 42, 30, 0.12); border-radius: 0; background: #f1e8d6; color: var(--ink); font: 12px/1.6 'Microsoft YaHei', 'PingFang SC', sans-serif; cursor: pointer; }
+.compare-pictures { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 12px; }
+.compare-pictures figure { margin: 0; text-align: center; }
+.compare-pictures img { max-width: 100%; border: 1px solid rgba(59, 42, 30, 0.25); }
+.compare-none, .compare-body > p { padding: 24px; text-align: center; }
 /* What bird is that (plan-2.1.md K9). */
 .bird-icon { flex: none; display: inline-block; width: calc(18px * var(--s)); height: calc(16px * var(--s)); background-size: calc(72px * var(--s)) calc(16px * var(--s) * var(--rows)); background-position: 0 calc(16px * var(--s) * var(--row) * -1); image-rendering: pixelated; }
 .bird-close { display: grid; place-items: center; margin: 8px 0; padding: 10px; border: 1.5px solid rgba(59, 42, 30, 0.35); border-radius: 6px; background: #dfe7e4; }

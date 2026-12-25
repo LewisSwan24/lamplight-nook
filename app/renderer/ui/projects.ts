@@ -6,7 +6,7 @@ import { ROUND_NOTE_CHARS } from '../../shared/roundmarks';
 import { BRIEF_LAST_ROUND_CHARS, BRIEF_PREF_CHARS, BRIEF_PREFS_MAX } from '../../shared/types';
 import { el, layer } from './dom';
 import { duration } from './notebook';
-import { closeButton, replaceOpen } from './panels';
+import { showCompare } from './compare';
 import { closeButton, closePanel, replaceOpen } from './panels';
 import { withPortrait } from './portraits';
 
@@ -243,8 +243,61 @@ function briefBlock(api: LamplightApi, id: string, brief: ProjectBrief, again: (
   return box;
 }
 
+/** "Give this to the staff" on a project's list (plan-2.1.md K33): the page asks for the round; `then` once it has gone in. */
+let handItem: (commission: string, title: string, text: string, then: () => void) => void = () => {};
+export const onProjectItem = (cb: typeof handItem) => { handItem = cb; };
+
+/** What is still to do on a project (plan-2.1.md K33): written here, ticked off, moved up, or handed over as the next round. */
+function listBlock(api: LamplightApi, id: string, title: string, commission: string | undefined): HTMLElement {
+  const L = P.list;
+  const box = el('section.brief.project-todo', { 'aria-label': L.title });
+  const rows = el('ul.todo-rows', {});
+  const said = el('div.hint', { role: 'status' });
+  const head = el('span.hint', {});
+  const change = async (c: DeskChange) => {
+    const desk = await api.changeDesk(c);
+    said.textContent = desk ? '' : L.full;
+    if (desk) draw(desk.lists[id] ?? []);
+    return Boolean(desk);
+  };
+  const row = (i: ListItem, first: boolean) => {
+    const tick = el('input', { type: 'checkbox', onchange: () => void change({ do: 'tickItem', project: id, id: i.id, done: tick.checked }) }) as HTMLInputElement;
+    tick.checked = Boolean(i.done);
+    return el(`li${i.done ? '.done' : ''}`, {}, el('label', {}, tick, el('span', {}, i.text)),
+      el('span.todo-acts', {},
+        commission && !i.done ? el('button.link', { type: 'button', onclick: () => handItem(commission, title, i.text, () => void change({ do: 'tickItem', project: id, id: i.id, done: true })) }, L.hand) : null,
+        first ? null : el('button.link', { type: 'button', 'aria-label': fill(L.raise, { text: i.text }), title: fill(L.raise, { text: i.text }), onclick: () => void change({ do: 'raiseItem', project: id, id: i.id }) }, '\u2191'),
+        el('button.link', { type: 'button', 'aria-label': fill(L.drop, { text: i.text }), title: fill(L.drop, { text: i.text }), onclick: () => void change({ do: 'dropItem', project: id, id: i.id }) }, '\u00D7')));
+  };
+  const draw = (items: ListItem[]) => {
+    head.textContent = items.length ? ` \u00B7 ${fill(L.count, { done: String(items.filter((i) => i.done).length), n: String(items.length) })}` : '';
+    rows.replaceChildren(...items.map((i, at) => row(i, !at)));
+  };
+  const words = el('input', { type: 'text', maxlength: ITEM_CHARS, placeholder: L.placeholder, 'aria-label': L.placeholder }) as HTMLInputElement;
+  const add = el('form.todo-add', {}, words, el('button.sticker', { type: 'submit' }, L.add));
+  add.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (words.value.trim() && await change({ do: 'addItem', project: id, text: words.value })) words.value = '';
+    words.focus();
+  });
+  // A list to begin from (plan-2.1.md K109): its lines go in under what is there, and what is there already does not go in twice.
+  type Start = keyof typeof L.starts;
+  const start = el('select', { 'aria-label': L.start }, el('option', { value: '' }, L.start), ...(Object.keys(L.starts) as Start[]).map((k) => el('option', { value: k }, L.starts[k].name))) as HTMLSelectElement;
+  start.addEventListener('change', async () => {
+    const picked = L.starts[start.value as Start];
+    start.value = '';
+    if (!picked) return;
+    const has = new Set(((await api.desk()).lists[id] ?? []).map((i) => i.text));
+    const texts = picked.items.filter((t) => !has.has(t));
+    if (texts.length) await change({ do: 'addItems', project: id, texts });
+  });
+  void api.desk().then((desk) => draw(desk.lists[id] ?? []));
+  box.append(el('div.brief-head', {}, el('b', {}, L.title), head), rows, add, el('div.todo-start', {}, start), ask, said);
+  return box;
+}
+
 /** What a round was: the change asked for, the commission itself, or going back to an earlier one. */
-const roundWhat = (r: TimelineRow) => (r.restoredFrom ? fill(P.restoredFrom, { n: String(r.restoredFrom) }) : plain(r.what));
+const roundWhat = (r: TimelineRow) => (r.own && r.ownHow ? P.ownHow[r.ownHow] : r.own ? fill(P.ownWords, { n: String(r.own) }) : r.restoredFrom ? fill(P.restoredFrom, { n: String(r.restoredFrom) }) : plain(r.what));
 
 /** A project's timeline: one row per round, each with its version to open, go back to or branch off from. */
 export async function showTimeline(api: LamplightApi, id: string, said = '') {
@@ -258,6 +311,8 @@ export async function showTimeline(api: LamplightApi, id: string, said = '') {
   // What was said of each round, and the final one (plan-2.1.md K202).
   let said2 = (await api.desk()).rounds[id] ?? { notes: {} };
   const finals: (() => void)[] = [];
+  // Two rounds side by side (plan-2.1.md K12).
+  const compare = (from: number, to: number) => void showCompare(api, t.project, t.rounds, from, to, () => void showTimeline(api, id));
   const row = (r: TimelineRow) => {
     const rowNote = el('div.hint.round-note', { role: 'status' });
     const revert = el('button.link.round-revert', { type: 'button' }, P.revert) as HTMLButtonElement;
@@ -271,7 +326,7 @@ export async function showTimeline(api: LamplightApi, id: string, said = '') {
       }
       revert.disabled = true;
       if (await api.revertProject(id, r.n)) again(fill(P.reverted, { n: String(r.n) }));
-      else rowNote.textContent = P.failed;
+      else { rowNote.textContent = P.revertFailed; revert.disabled = false; revert.classList.remove('sure'); revert.textContent = P.revert; }
     });
     const fork = async () => {
       const made = await api.forkProject(id, r.n);
@@ -280,7 +335,8 @@ export async function showTimeline(api: LamplightApi, id: string, said = '') {
       again(fill(P.forked, { title: forked!.project.title }));
     };
     // Going back costs nothing and takes no time: such a round has neither.
-    const meta = r.restoredFrom ? '' : [r.usd ? fill(P.cost, { usd: formatUsd(r.usd) }) : P.noCost, r.seconds ? fill(P.took, { time: duration(r.seconds) }) : null].filter(Boolean).join(' · ');
+    const meta = r.restoredFrom || r.own ? '' : [r.usd ? fill(P.cost, { usd: formatUsd(r.usd) }) : P.noCost, r.seconds ? fill(P.took, { time: duration(r.seconds) }) : null].filter(Boolean).join(' · ');
+    const before = t.rounds.filter((x) => x.kept && x.n < r.n);
     const V = P.versions;
     const words = el('span');
     const badge = el('span.round-final');
@@ -314,6 +370,7 @@ export async function showTimeline(api: LamplightApi, id: string, said = '') {
       r.kept
         ? el('div.round-actions', {},
           el('button.link.round-open', { type: 'button', onclick: async () => { rowNote.textContent = (await api.openVersion(id, r.n)) ? P.opened : P.failed; } }, P.open),
+          before.length ? el('button.link.round-compare', { type: 'button', onclick: () => compare(before.at(-1)!.n, r.n) }, P.compare) : null,
           revert,
           t.project.lent ? null : el('button.link.round-fork', { type: 'button', onclick: () => void fork() }, P.fork))
         : el('div.hint.round-gone', {}, r.gone ? P.gone : P.none),

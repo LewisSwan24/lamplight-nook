@@ -12,7 +12,7 @@ const V = strings.ui.revise;
  * "Change it a bit": Adeng asks what isn't right, the user says it in their own words. Resolves with
  * what to change, or null if they leave it. `title` names an older commission picked from the notebook.
  */
-export function showRevise(look = DEFAULT_AVATAR, title?: string): Promise<string | null> {
+export function showRevise(look = DEFAULT_AVATAR, title?: string, asks?: { mine: string[]; keep: (text: string) => void; drop: (text: string) => void }, start = '', files?: { api: LamplightApi; items: Material[] }): Promise<string | null> {
   return new Promise((resolve) => {
     const ask = el('textarea', { rows: 3, maxlength: 2000, placeholder: V.placeholder, 'aria-label': V.text }) as HTMLTextAreaElement;
     ask.value = start;
@@ -23,6 +23,7 @@ export function showRevise(look = DEFAULT_AVATAR, title?: string): Promise<strin
       ask.value = had ? `${had}${/[。.!！?？]$/.test(had) ? V.after : V.join}${text}` : text;
       ask.focus();
     };
+    // A new photo, a corrected table: handed over with the change (plan-2.1.md K197), picked, dropped here or pasted.
     const more = files ? moreFiles(files.api, files.items, V.files) : null;
     const keep = el('input', { type: 'checkbox' }) as HTMLInputElement;
     const often = asks ? el('div.kind-chips.revise-often', { role: 'group', 'aria-label': V.often },

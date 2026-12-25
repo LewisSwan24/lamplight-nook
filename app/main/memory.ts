@@ -36,6 +36,7 @@ import type { Shop } from '../shared/dispatch';
 import type { WorkMarks } from '../shared/shelfmarks';
 import { wordingNotes } from '../shared/wording';
 import { voiceNotes } from '../shared/voice';
+import type { OwnHow } from '../shared/types';
 import { emptyTown, type Gathered, TOWN_MOVE } from '../shared/town';
 import { nextChapter, told } from '../shared/stories';
 import { bonds, worksBy } from '../shared/crew';
@@ -1052,6 +1053,15 @@ export class MemoryStore {
   versionKept(id: string, rounds: number[]) {
     for (const r of this.project(id).rounds) if (rounds.includes(r.n)) r.version = String(r.n);
     this.save();
+  }
+
+  /** The user changed some lines themselves (plan-2.1.md K208): a round of its own, without a cost. Returns its number. */
+  ownWords(id: string, commission: string, lines: number, now = new Date(), how?: OwnHow): number {
+    const p = this.project(id);
+    const n = p.rounds.length + 1;
+    p.rounds.push({ n, commission, date: localDay(now), own: lines, ...(how ? { ownHow: how } : {}) });
+    this.save();
+    return n;
   }
 
   /**

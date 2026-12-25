@@ -32,7 +32,7 @@ export type Job = {
   /** A repair's branch (plan-1.8.md H9): carried on, the round goes on in the same worktree. */
   repair?: RepairBranch;
   /** A round of changes to finished work: its notebook entry, what to change, the session to pick up. */
-  revise?: { id: string; ask: string; fromSession?: string; summary?: string; restored?: boolean; scheduled?: boolean };
+  revise?: { id: string; ask: string; fromSession?: string; summary?: string; restored?: boolean; scheduled?: boolean; /** Where in the folder the picture with the user's marks is (K188). */ marked?: string; /** Files handed over with this round, where they are in the folder (K197). */ added?: string[]; ownWords?: boolean };
 };
 
 /** A run id as runs.ts makes them; nothing else goes into a file name. */

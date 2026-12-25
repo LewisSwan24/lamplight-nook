@@ -1,3 +1,4 @@
+import type { TemplateId } from '../shared/templates';
 import { homeScene, isKeptRoom, isScene, ROOMS, type RoomId } from '../shared/scenes';
 import Phaser from 'phaser';
 import replayText from '../../demo/subagents.jsonl?raw';
@@ -70,7 +71,7 @@ import zhBookLoans from '../../lines/book-loans.yaml?raw';
 import enBookLoans from '../../lines/en/book-loans.yaml?raw';
 import { isDue, onLoan, shelfOf, type Cubby, type Loan } from '../shared/books';
 import { nextFlowerDay } from '../shared/holidays';
-import { slipFills } from '../shared/templates';
+import { FROM_AFAR, shopOf, slipFills, TEMPLATES } from '../shared/templates';
 import zhFlowerBuyers from '../../lines/flower-buyers.yaml?raw';
 import enFlowerBuyers from '../../lines/en/flower-buyers.yaml?raw';
 import zhBookBuyers from '../../lines/book-buyers.yaml?raw';
@@ -83,7 +84,9 @@ import { showLegal, showNotReady, showSettings, showTrialEnd, showWelcome } from
 import { onNotebookForget, showDataTrouble, onNotebookRevise, showMonthCapNews, showNotebook } from './ui/notebook';
 import { showGrant } from './ui/connections';
 import { onAnotherWay, onChangeAll, onSameLook, showShelf } from './ui/shelf';
+import { onFollow } from './ui/readings';
 import { showFerry } from './ui/ferry';
+import { onMerge } from './ui/mergeworks';
 import { showRegular } from './ui/regular';
 import { showInbox } from './ui/inbox';
 import { showKnows } from './ui/knows';
@@ -101,6 +104,7 @@ import { score } from './audio/tunes';
 import { asTune, type MyTune } from '../shared/mytunes';
 import { showFarCards } from './ui/farcards';
 import { cardHere } from '../shared/farcards';
+import { showPacks } from './ui/packs';
 import { onNeighbourOrder } from './ui/folk';
 import { NEIGHBOUR_ORDERS } from '../shared/neighbour-orders';
 import { projectColor } from '../shared/project-colors';
@@ -151,7 +155,9 @@ import { readCat } from '../shared/cat';
 import { showPots } from './ui/pots';
 import { showSpending } from './ui/spend';
 import { showClips } from './ui/clips';
+import { onPicks } from './ui/picks';
 import { showBake } from './ui/bake';
+import { showBeside } from './ui/beside';
 import { showLookback } from './ui/lookback';
 import { hunchCard } from './ui/hunch';
 import { hunchesFor, hunchOf } from '../shared/hunches';
@@ -1850,14 +1856,31 @@ window.lamplight.onResultPreview(({ run, png }) => {
 /** The latest results by round, and the rounds whose card has been up: a notice clicked later brings its card back (B6). */
 const results = new Map<string, CommissionResult>();
 const resultShown = new Set<string>();
+/** The other draft of the same slip (plan-2.1.md K61, K218), once both have come back; the one asked for plainly comes first. */
+async function draftsOf(id: string | undefined): Promise<[Work, Work] | null> {
+  if (!id) return null;
+  const { works } = await window.lamplight.shopState();
+  const second = `\n\n${strings.ui.two.other}`;
+  const mine = works.find((w) => w.id === id);
+  if (!mine?.want) return null;
+  const other = mine.want.endsWith(second) ? works.find((w) => w.want === mine.want!.slice(0, -second.length)) : works.find((w) => w.want === mine.want + second);
+  return other ? (mine.want.endsWith(second) ? [other, mine] : [mine, other]) : null;
+}
 function resultCard(result: CommissionResult) {
-  void whenFree().then(() => {
+  // Asked now: by the time the card opens, this one is on the shelf too.
+  const firstWork = worksKept === 0;
+  void whenFree().then(async () => {
+    const drafts = result.ok && !result.round ? await draftsOf(result.id) : null;
     if (result.run) resultShown.add(result.run);
     showResult(result, {
       open: (path, how) => window.lamplight.openOutput(path, how),
       openSource: (n) => void window.lamplight.openSource(result.run ?? '', n),
       // A repair is changed by another repair: its branch, once kept or dropped, is no longer the shop's to work on (H9).
       revise: result.repair ? undefined : (id) => void revise(id),
+      pick: drafts ? () => {
+        const card = document.querySelector<HTMLElement>('#ui .result-card');
+        void showBeside(window.lamplight, drafts, () => (card ? replaceOpen(card) : scene.onWorksClick()));
+      } : undefined,
       changes: result.project?.id && !result.lent ? () => void (async () => {
         const t = await window.lamplight.projectTimeline(result.project!.id!);
         const kept = t?.rounds.filter((r) => r.kept) ?? [];
@@ -1867,10 +1890,15 @@ function resultCard(result: CommissionResult) {
       })() : undefined,
       mark: (id, marks) => void window.lamplight.markWork(id, marks),
       missing: result.repair ? undefined : (id, words) => void revise(id, undefined, words),
+      lookIn: result.repair ? undefined : (id) => void (async () => {
+        const card = document.querySelector<HTMLElement>('#ui .result-card');
+        const work = (await window.lamplight.shopState()).works.find((w) => w.id === id);
+        if (work) void showPeek(window.lamplight, [work], 0, () => (card ? replaceOpen(card) : scene.onWorksClick()));
+      })(),
       restore: (id) => window.lamplight.restorePrevious(id),
       undo: (id) => window.lamplight.undoWork(id),
       decideRepair: (id, keep) => window.lamplight.decideRepair(id, keep),
-      firstWork: worksKept === 0,
+      firstWork,
       report: () => void window.lamplight.writeToUs({ about: 'content', title: result.project?.title ?? lastWant ?? undefined }),
     });
   });
@@ -2117,23 +2145,50 @@ async function orderSet(slips: SavedSlip[]) {
  * "Change it a bit": what to change, in the user's words, then another round in the same folder.
  * `title` is shown when the commission was picked from the notebook rather than the card just handed over.
  */
-async function revise(id: string, title?: string) {
+async function revise(id: string, title?: string, words?: string, then?: () => void, picture?: string) {
   // Another round may be under way: this one runs beside it, or waits in the queue behind its own project's (B5).
   const env = await window.lamplight.envStatus();
-  if (notReady(env)) return showNotReady(window.lamplight, env, startTrial, () => void revise(id, title), () => { oldClaudeOk = true; void revise(id, title); });
-  const ask = await showRevise(current?.avatar, title);
+  if (notReady(env)) return showNotReady(window.lamplight, env, startTrial, () => void revise(id, title, words, then, picture), () => { oldClaudeOk = true; void revise(id, title, words, then, picture); });
+  const [{ asks }, book] = await Promise.all([window.lamplight.desk(), window.lamplight.getMemory()]);
+  // In a folder the user lent nothing is put beside their files, so they put it there themselves.
+  const files = book.commissions.find((c) => c.id === id)?.form?.inPlace ? undefined : { api: window.lamplight, items: [] as Material[] };
+  const ask = await showRevise(current?.avatar, title, {
+    mine: asks, keep: (text) => void window.lamplight.changeDesk({ do: 'keepAsk', text }), drop: (text) => void window.lamplight.changeDesk({ do: 'dropAsk', text }),
+  }, words, files);
   if (!ask) return;
   then?.();
   append(`revise ${id}: ${ask}`);
   placedAt = Date.now();
   const { flags, vars } = await window.lamplight.recallForRevision(id);
   nextContext({ brief: shorten(ask), flags, vars });
-  await run(ask, () => window.lamplight.reviseCommission({ id, ask }));
+  await run(ask, () => window.lamplight.reviseCommission({ id, ask, picture, materials: files?.items.map((m) => m.path) }));
 }
 onNotebookRevise((id, title) => void revise(id, title));
+/** One change asked of several works (plan-2.1.md K191): a round each, side by side or waiting their turn as any others do. */
 onSameLook((id, title) => void sameLook(id, title));
+onMerge((works, base, want) => void (async () => {
+  const files = await window.lamplight.workFiles(works.map((w) => w.id));
+  await newCommission(files, true, { want, ...(FROM_AFAR.some((k) => k === base.template) ? { template: base.template as TemplateId } : {}) });
+})());
 onAnotherWay((id, title) => void anotherWay(id, title));
 onNeighbourOrder((who) => void newCommission([], true, { neighbour: who, template: NEIGHBOUR_ORDERS[who], want: strings.ui.neighbourOrders.list[who].want }));
+onFollow((id, step) => void (async () => {
+  const files = await window.lamplight.workFiles([id]);
+  await newCommission(files, true, { want: step.want, ...(step.kind ? { template: step.kind } : {}) });
+})());
+onChangeAll((works) => void (async () => {
+  const env = await window.lamplight.envStatus();
+  if (notReady(env)) return showNotReady(window.lamplight, env, startTrial, () => {}, () => { oldClaudeOk = true; });
+  const ask = await showRevise(current?.avatar, fill(strings.ui.shelf.changeTitle, { n: String(works.length) }), undefined, '');
+  if (!ask) return;
+  placedAt = Date.now();
+  await Promise.all(works.map(async ({ id }, i) => {
+    await wait(i * PILE_GAP_MS);
+    append(`revise ${id}: ${ask}`);
+    await run(ask, () => window.lamplight.reviseCommission({ id, ask }));
+  }));
+})());
+onPicks((id, title, words, then, picture) => void revise(id, title, words, then, picture));
 onProjectItem((id, title, words, then) => void revise(id, title, words, then));
 
 /** What stands outside the shop at home (plan-2.1.md K159). */
@@ -2162,6 +2217,8 @@ const openSounds = () => void showSounds(window.lamplight, syncNotes);
 /** The next commission with finished works as its material (plan-2.1.md K19): their files are copied in, as anything handed over is. */
   const files = await window.lamplight.workFiles(works.map((w) => w.id));
   if (!files.length) return greet(strings.ui.shelf.gone);
+  // Made into another kind (plan-2.1.md K54): the kind is stuck on, and the words say where it all comes from.
+  if (into) return void (await newCommission(files, true, { template: into, want: fill(strings.ui.into.want, { title: works[0].title, kind: (strings.ui.templates as unknown as Record<string, string>)[into] }) }));
 /** Another one like an old work (plan-2.1.md K2): a new slip with the same words, to change before it goes in. */
 async function orderAgain(id: string, title: string) {
   const { commissions } = await window.lamplight.getMemory();

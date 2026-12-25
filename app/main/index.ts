@@ -3,9 +3,9 @@ import type { Photo } from '../shared/album';
 import { isStaffTeller } from '../shared/staffstories';
 import { oldInstallerData } from './store-home';
 import './locale-boot';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { arch, homedir, release, tmpdir } from 'node:os';
-import { basename, dirname, extname, isAbsolute, join, relative } from 'node:path';
+import { basename, dirname, extname, isAbsolute, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { app, BrowserWindow, clipboard, crashReporter, dialog, ipcMain, Menu, net, powerMonitor, powerSaveBlocker, safeStorage, session, shell } from 'electron';
 import electronUpdater, { type BaseUpdater } from 'electron-updater';
@@ -13,9 +13,10 @@ import { fill, locale, shorten, strings } from '../shared/i18n';
 import { FROM_AFAR, finishOf, movesOn, template, workShop } from '../shared/templates';
 import { cleanMarks } from '../shared/shelfmarks';
 import type { Desk, DeskChange } from '../shared/desk';
+import { IPC, READERS, slipCap, type GuestId, type AiEvent, type CommissionForm, type CommissionMemo, type ExportResult, type ShareFormat, type ShareOptions, type ShareResult, type DataDamage, type HalfDone, type AfterStep, type Drawn, type DrawnKind, type Fix, type ComingUp, type HandChange, type HardToRead, type InboxState, type KeptAnswer, type LinkSeen, type LookedOver, type OwnHow, type WorkLook, type WorkPicture, type WorkTable, type Reading, type SideEnd, type Sorted, type Swapped, type PrivateBits, type Checked, type WordChange, type WorkFile, type LaterWork, type DecisionAnswer, type EnvStatus, type ExternalLink, type KeySaveResult, type Memory, type Project, type BudgetNote, type Recall, type ReviseRequest, type RunResult, type ShopState, type Settings, type SourcePick, type RepairSheet, type CommissionTemplate, type HandOver, type Material, type WriteResult, type Letter, type MoveOffer, type ConsultBrief, type ConsultLine, type ConsultReply, type ProjectRow, type ProjectStatus, type ProjectTimeline, type RunInfo, type RunProject, type Schedule, type ScheduleEvery, type PendingRound, type Connection, type NotOpened, type SetupError } from '../shared/types';
 import { DEBUG_PROMPTS, commissionDir, runAgent } from './agent-runner';
 import { KeyStore, agentEnv, keyHint, pickCredentials, saveKey } from './api-key';
-import { CONSULT_CAP_USD, CONSULT_MESSAGES, FINISH_PROMPT, briefFrom, briefFromChat, consultFolder, consultOptions, consultTurn, userMessage } from './consult';
+import { CONSULT_CAP_USD, CONSULT_MESSAGES, FINISH_PROMPT, briefFrom, briefFromChat, consultFolder, consultOptions, consultTurn, ASK_MANY, LOOK_SCHEMA, lookFrom, lookPrompt, userMessage, withPicture, workPrompt, worksPrompt } from './consult';
 import { installCommand, locateClaude, runInstaller } from './claude-locator';
 import { citationsIn, sourceUrl } from './citations';
 import { type Revision, collectOutputs, commissionPrompt, convertedNote, sourceProblem, commissionTitle, continuePrompt, demoPrompt, lentOutputs, meetingNote, prepareDemoFolder, prepareSource, revisePrompt, snapshot, folderName, withConnections } from './commission';
@@ -61,13 +62,31 @@ import { VisitWindow } from './visit';
 import { PostcardWall, readPostcardFile } from './postcard';
 import { makePostcard, postcardText, wallCards } from '../shared/postcard';
 import { OWN_CHARS, ownWords } from '../shared/decision';
+import { cleanMusts, pointsIn } from '../shared/musts';
 import { shunnedIn } from '../shared/wording';
+import { checkWork } from './checkup';
 import { maskedCopy, privateBits } from './private';
+import { workFiles } from './work-files';
 import { webPage } from './page-in';
+import { badFormula, changeCells, sheetsOf } from './cells';
+import { addContents, headings } from './contents';
+import { bringHome, fromTheWeb } from './bring-home';
+import { barePictures, isPage, writeAlts } from './alts';
+import { hardToRead } from './legible';
+import { checkLinks, linksIn } from './links-out';
+import { manyOut } from './many-out';
+import { MANY_MOST, MANY_WORDS } from '../shared/manyout';
 import { Inbox } from './inbox';
+import { KeptAnswers } from './kept-answers';
+import { canRecolour, lookOf, recolour, ZOOMS } from './recolour';
+import { canSwapPictures, slim, slimmer, swapPicture, swappable } from './swap-picture';
+import { csvOf, tablesIn } from './tables';
 import { DRAWN, FEEDBACK_CHARS, FEEDBACK_SCHEMA, feedbackPrompt, fixesFrom, PROOF_SCHEMA, proofPrompt, READING_SCHEMA, readingFrom, readingPrompt, sortedFrom, SPLIT_SCHEMA, splitPrompt, stepsFrom } from './readers';
 import { halfDone } from './half-done';
 import { findLost, lostWorks } from './lost-works';
+import { datesIn, type DateIn } from '../shared/datesin';
+import { canChangeWords, changeWords, linesIn } from './own-words';
+import { addMaterials, copyMaterials, materialsDir, sortHandOver } from './materials';
 import { stepCount } from '../shared/board';
 import { boardRow, projectFolders, projectSettled, timelineRows } from './projects';
 import { newSession, projectBackground } from './project-brief';
@@ -494,6 +513,8 @@ async function cardThumb(main: string, workDir: string, run: string, wide?: numb
   return 'preview' in src ? pageThumb(src.folder, src.page, PREVIEW_SCREEN, true) : pageThumb(src.folder, src.page, PAGE_SCREEN);
 /** The most lines a look at a work shows (K17). */
 const PEEK_LINES = 400;
+/** A work read through in the shop: more than this and the page would drag. */
+const READ_LINES = 8000;
 /**
  * A finished work as a picture as wide as asked (plan-2.1.md K15, K17): a page or a picture as the result card has it, and
  * a Word, Excel or PowerPoint file drawn again from what is in it now. Undefined for anything with no picture.
@@ -564,6 +585,135 @@ ipcMain.handle(IPC.peekWork, async (_e, id: unknown): Promise<WorkPeek | null> =
   try { words = wordsOfFile(main); } catch (err) { log?.warn('no words out of a work', err); }
   return { file: basename(main), ...(picture ? { picture } : {}), words: words.slice(0, PEEK_LINES), more: words.length > PEEK_LINES };
 });
+ipcMain.handle(IPC.readWork, (_e, id: unknown): string[] | null => {
+  const main = mainFile(memory.find(String(id)));
+  if (!main) return null;
+  try { return wordsOfFile(main).slice(0, READ_LINES); } catch (err) { log?.warn('no words out of a work', String(err)); return null; }
+});
+ipcMain.handle(IPC.datesInWork, (_e, id: unknown): DateIn[] | null => {
+  const main = mainFile(memory.find(String(id)));
+  if (!main) return null;
+  try { return datesIn(wordsOfFile(main), localDay(now())); } catch (err) { log?.warn('no words out of a work', String(err)); return null; }
+});
+ipcMain.handle(IPC.filesInWork, (_e, id: unknown): WorkFile[] => {
+  const memo = memory.find(String(id));
+  return memo?.folder && existsSync(memo.folder) ? workFiles(memo) : [];
+});
+ipcMain.handle(IPC.openWorkFile, async (_e, id: unknown, name: unknown, how: unknown): Promise<boolean> => {
+  const memo = memory.find(String(id));
+  // Only one that is on the list, and really inside the folder.
+  if (!memo?.folder || !existsSync(memo.folder) || !workFiles(memo).some((f) => f.name === name)) return false;
+  const file = join(memo.folder, String(name));
+  if (!insideForReal(memo.folder, file)) return false;
+  if (how === 'open' && howToOpen(file, drafts).open) return (await shell.openPath(file)) === '';
+  shell.showItemInFolder(file);
+  return true;
+});
+/** Changing words in a work oneself (plan-2.1.md K208). What it was before is kept as a version, and what it is now as the next. */
+ipcMain.handle(IPC.workLines, (_e, id: unknown): string[] | null => {
+  const main = mainFile(memory.find(String(id)));
+  if (!main || !canChangeWords(main)) return null;
+  try { return linesIn(main); } catch (err) { log?.warn('no lines out of a work', String(err)); return null; }
+});
+ipcMain.handle(IPC.manyOut, async (_e, id: unknown, finds: unknown, rows: unknown): Promise<number | null> => {
+  const memo = memory.find(String(id));
+  const main = mainFile(memo);
+  const strs = (v: unknown, most: number) => (Array.isArray(v) ? v : []).filter((s): s is string => typeof s === 'string' && s.length <= 500).slice(0, most);
+  const words = strs(finds, MANY_WORDS).filter((w) => w.trim());
+  const list = (Array.isArray(rows) ? rows : []).slice(0, MANY_MOST).map((r) => strs(r, MANY_WORDS));
+  if (!memo || !main || !canChangeWords(main) || !words.length || !list.length) return null;
+  const r = await dialog.showOpenDialog(win!, { properties: ['openDirectory', 'createDirectory'] });
+  if (r.canceled || !r.filePaths[0]) return null;
+  // A folder of its own, never one that is there: nothing of the user's is written over.
+  const name = memo.title.replace(/[\\/:*?"<>|]/g, ' ').trim().slice(0, 60) || 'works';
+  let to = join(r.filePaths[0], name);
+  for (let k = 2; existsSync(to); k++) to = join(r.filePaths[0], `${name} (${k})`);
+  try {
+    const n = manyOut(memo, main, to, words, list);
+    shell.openPath(to);
+    return n;
+  } catch (err) {
+    log?.warn('not saved as many', String(err));
+    return null;
+  }
+});
+/** Some words changed for others in several works (plan-2.1.md K246); `to` null only counts them. */
+ipcMain.handle(IPC.swapWords, (_e, ids: unknown, find: unknown, to: unknown): Swapped[] => {
+  if (typeof find !== 'string' || !find.trim() || find.length > 200 || (to !== null && (typeof to !== 'string' || to.length > 200))) return [];
+  return (Array.isArray(ids) ? ids : []).slice(0, 50).map(String).map((id): Swapped => {
+    const main = mainFile(memory.find(id));
+    if (!main || !canChangeWords(main)) return { id, n: 0 };
+    try {
+      const changes = linesIn(main, Infinity).flatMap((was, i) => (was.includes(find) ? [{ i, was, now: was.split(find).join(to ?? '') }] : []));
+      const n = changes.reduce((sum, c) => sum + c.was.split(find).length - 1, 0);
+      const line = changes[0]?.was.slice(Math.max(0, changes[0].was.indexOf(find) - 20)).slice(0, 60);
+      if (to === null || !n) return { id, n, ...(line ? { line } : {}) };
+      const r = changeIn(id, changes);
+      return { id, n, ...(r === 'done' ? {} : { why: r }) };
+    } catch (err) {
+      log?.warn('words not looked through', String(err));
+      return { id, n: 0 };
+    }
+  });
+});
+ipcMain.handle(IPC.swappablePictures, (_e, id: unknown): WorkPicture[] => {
+  const memo = memory.find(String(id));
+  const main = mainFile(memo);
+  if (!main || !canSwapPictures(main)) return [];
+  try { return swappable(memo!.folder, main); } catch (err) { log?.warn('no pictures out of a work', String(err)); return []; }
+});
+ipcMain.handle(IPC.swapPicture, async (_e, id: unknown, key: unknown): Promise<HandChange | null> => {
+  const memo = memory.find(String(id));
+  const main = mainFile(memo);
+  if (!memo || !main || typeof key !== 'string') return 'gone';
+  const r = await dialog.showOpenDialog(win!, { title: strings.ui.swapPicture.dialog, properties: ['openFile'], filters: [{ name: strings.ui.swapPicture.kinds, extensions: ['png', 'jpg', 'jpeg'] }] });
+  if (r.canceled || !r.filePaths[0]) return null;
+  return byHand(memo, 1, () => swapPicture(memo.folder, main, key, r.filePaths[0], theirsIn(memo)), 'picture');
+});
+ipcMain.handle(IPC.workLook, (_e, id: unknown): WorkLook | null => {
+  const memo = memory.find(String(id));
+  const main = mainFile(memo);
+  if (!main || !canRecolour(main)) return null;
+  try { return lookOf(memo!.folder, main, workFiles(memo!).map((f) => f.name)); } catch (err) { log?.warn('no colours out of a work', String(err)); return null; }
+});
+ipcMain.handle(IPC.changeLook, (_e, id: unknown, to: unknown, zoom: unknown): HandChange => {
+  const memo = memory.find(String(id));
+  const main = mainFile(memo);
+  if (!memo || !main || !canRecolour(main)) return 'gone';
+  const map = Object.fromEntries(Object.entries((to && typeof to === 'object' ? to : {}) as Record<string, unknown>).filter((e): e is [string, string] => e.every((c) => /^#[0-9a-f]{6}$/.test(String(c)))));
+  return byHand(memo, 1, () => recolour(memo.folder, main, workFiles(memo).map((f) => f.name), map, ZOOMS.find((z) => z === zoom)), 'look');
+});
+ipcMain.handle(IPC.changeWords, (_e, id: unknown, changes: unknown) => changeIn(String(id), changes));
+function changeIn(id: string, changes: unknown): 'done' | 'busy' | 'locked' | 'stale' | 'gone' {
+  const memo = memory.find(id);
+  const main = mainFile(memo);
+  const list = (Array.isArray(changes) ? changes : []).filter((c): c is WordChange => Number.isInteger(c?.i) && typeof c.was === 'string' && typeof c.now === 'string' && c.now.length < 20_000);
+  if (!memo || !main || !canChangeWords(main) || !list.length) return 'gone';
+  return byHand(memo, list.length, () => changeWords(main, list));
+}
+/** The user's own files beside a work: what they handed over, or all they had in a folder they lent. */
+function theirsIn(memo: CommissionMemo): (path: string) => boolean {
+  const own = new Set(memo.form?.inPlace ? versions.usersFiles(memo.folder) : memo.preexisting ?? []);
+  return (path) => own.has(path) || own.has(join(memo.folder, relative(memo.folder, path).split(sep)[0]));
+}
+/** A change the user makes in a work themselves: the version before it kept, and a round of its own on the timeline. `write` says whether it still fitted. */
+function byHand(memo: CommissionMemo, n: number, write: () => boolean, how?: OwnHow): HandChange {
+  if (busyIn(memo.folder)) return 'busy';
+  const p = projectFor(memo);
+  try {
+    if (!p.lent) keepLatest(memo);
+    const theirs = p.lent ? theirsIn(memo) : null;
+    if (!ok) return 'stale';
+    if (theirs) versions.noteAdded(memo.folder, [], made.map((path) => relative(memo.folder, path).split(sep).join('/')));
+  } catch (err) {
+    log?.warn('not changed by hand', String(err));
+    return 'locked';
+  }
+  const round = memory.ownWords(p.id, memo.id, n, now(), how);
+  projectVersions.save(p.id, round, memo.folder, scopeOf(memo));
+  memory.versionKept(p.id, [round]);
+  return 'done';
+}
 ipcMain.handle(IPC.remembered, () => memory.remembered());
 ipcMain.handle(IPC.rememberAs, (_e, q: unknown, a: unknown) => {
   if (typeof q === 'string' && (a === null || typeof a === 'string')) memory.rememberAs(q, a === null ? null : a.trim().slice(0, OWN_CHARS) || null);
@@ -687,6 +837,62 @@ ipcMain.handle(IPC.consultFinish, async (): Promise<ConsultBrief> => {
   const brief = briefFrom(turn.output, turn.text);
   return brief ? { ...brief, consult: t.id } : chatBrief(t, turn.budget ? 'cap' : undefined);
 });
+/** A question about a finished work (plan-2.1.md K209): one talk to a work until the shop closes, under the same small cap as a talk before a slip. */
+const askedOf = new Map<string, { talk: string; sessionId?: string; stamp: string }>();
+ipcMain.handle(IPC.askWork, async (_e, id: unknown, question: unknown): Promise<{ reply: string } | { end: 'cap' | 'trouble' | 'noKey' | 'noWords' }> => {
+  const works = [...new Set((Array.isArray(id) ? id : [id]).map(String))].slice(0, ASK_MANY).flatMap((x) => { const memo = memory.find(x); const main = mainFile(memo); return memo && main ? [{ memo, main }] : []; });
+  const text = typeof question === 'string' ? question.trim().slice(0, 1000) : '';
+  if (!works.length || !text) return { end: 'trouble' };
+  const keys = credentials();
+  if (!keys) return { end: 'noKey' };
+  const said = works.flatMap(({ memo, main }) => {
+    let words = '';
+    try { words = wordsOfFile(main).join('\n'); } catch (err) { log?.warn('no words out of a work', String(err)); }
+    return words.trim() ? [{ memo, main, words }] : [];
+  });
+  if (!said.length) return { end: 'noWords' };
+  // Changed since it was last asked about: the talk begins again with what it says now.
+  const stamp = said.map(({ main }) => `${main}|${statSync(main).mtimeMs}`).join('\n');
+  const key = said.map(({ memo }) => memo.id).join('+');
+  const had = askedOf.get(key);
+  const t: { talk: string; sessionId?: string; stamp: string } = had?.stamp === stamp ? had : { talk: `w${Date.now()}`, stamp };
+  askedOf.set(key, t);
+  const [{ memo, main, words }] = said;
+  const left = CONSULT_CAP_USD - spend.forCommission(consultFolder(t.talk));
+  const grant = left < 0.01 ? null : reservations.reserve('ask', undefined, { roundUsd: left, monthUsd: settings.get().monthCapUsd }, { month: spend.thisMonth(now()), project: 0 });
+  if (!grant || 'refused' in grant) return { end: 'cap' };
+  const cwd = join(app.getPath('userData'), 'consult');
+  mkdirSync(cwd, { recursive: true });
+  const turn = await consultTurn(text, consultOptions({ cwd, maxBudgetUsd: grant.usd!, env: agentEnv(keys, process.env), finish: false, resume: t.sessionId, claude: locateClaude() ?? undefined, model: talkModel(), system: said.length > 1 ? worksPrompt(said.map((w) => ({ title: w.memo.title, date: w.memo.date, file: basename(w.main), words: w.words }))) : workPrompt({ title: memo.title, file: basename(main), want: memo.form?.want, summary: memo.summary, words }) }));
+  reservations.settle('ask');
+  t.sessionId = turn.sessionId ?? t.sessionId;
+  spend.record(consultFolder(t.talk), t.sessionId, turn.costUsd, now(), undefined, talkModel());
+  log?.info('asked about a work', { ok: turn.ok, budget: turn.budget, costUsd: turn.costUsd });
+  // One work's talk goes on from where it was; one about several is over with the card.
+  if (turn.text && said.length === 1) {
+    const had = keptAnswers().of(memo.id).ask?.value;
+    keepAnswer(memo.id, 'ask', [...(Array.isArray(had) ? had : []), { q: text, a: turn.text }].slice(-20));
+  }
+  return turn.text ? { reply: turn.text } : { end: turn.budget ? 'cap' : 'trouble' };
+});
+ipcMain.handle(IPC.lookOver, async (_e, id: unknown): Promise<LookedOver> => {
+  const memo = memory.find(String(id));
+  const main = mainFile(memo);
+  if (!memo || !main) return { end: 'trouble' };
+  const keys = credentials();
+  if (!keys) return { end: 'noKey' };
+  const picture = await workPicture(main, memo.folder, FRAMED_WIDTH).catch(() => undefined);
+  if (!picture || !/^data:image\/(png|jpeg|gif|webp);base64,/.test(picture)) return { end: 'noPicture' };
+  const grant = reservations.reserve('look', undefined, { roundUsd: CONSULT_CAP_USD, monthUsd: settings.get().monthCapUsd }, { month: spend.thisMonth(now()), project: 0 });
+  if ('refused' in grant) return { end: 'cap' };
+  const cwd = join(app.getPath('userData'), 'consult');
+  mkdirSync(cwd, { recursive: true });
+  const turn = await consultTurn(withPicture(picture, 'How does it look?'), consultOptions({ cwd, maxBudgetUsd: grant.usd!, env: agentEnv(keys, process.env), finish: false, schema: LOOK_SCHEMA, claude: locateClaude() ?? undefined, model: talkModel(), system: lookPrompt({ title: memo.title, want: memo.form?.want }) }));
+  reservations.settle('look');
+  spend.record(consultFolder(`v${Date.now()}`), turn.sessionId, turn.costUsd, now(), undefined, talkModel());
+  log?.info('a work looked over', { ok: turn.ok, budget: turn.budget, costUsd: turn.costUsd });
+  return keepAnswer(id, 'look', lookFrom(turn.output) ?? { end: turn.budget ? 'cap' : 'trouble' });
+});
 ipcMain.handle(IPC.checkShelf, async () => {
   const found: { id: string; checked: Checked[] }[] = [];
   for (const memo of memory.finishedWorks()) {
@@ -717,7 +923,83 @@ ipcMain.handle(IPC.halfDone, async (_e, run: unknown): Promise<HalfDone | null> 
     return null;
   }
 });
+/** What was said about works, kept (plan-2.1.md K276); opened when it is first needed. */
+let answers: KeptAnswers | undefined;
+const keptAnswers = () => (answers ??= new KeptAnswers(join(app.getPath('userData'), 'answers.json')));
+const fileTime = (id: string) => { const main = mainFile(memory.find(id)); return main ? Math.round(statSync(main).mtimeMs) : 0; };
+function keepAnswer<T>(id: unknown, key: string, value: T): T {
+  if (value && !(typeof value === 'object' && 'end' in value)) keptAnswers().put(String(id), key, { day: localDay(now()), at: fileTime(String(id)), value });
+  return value;
+}
+ipcMain.handle(IPC.keptAnswers, (_e, id: unknown): KeptAnswer[] => {
+  const at = fileTime(String(id));
+  return Object.entries(keptAnswers().of(String(id))).map(([key, e]) => ({ key, day: e.day, old: e.at !== at, value: e.value }));
+});
+ipcMain.handle(IPC.dropAnswer, (_e, id: unknown, key: unknown) => keptAnswers().drop(String(id), String(key)));
+/** One turn of talk about a work, answered in a shape (K253 to K255): its words read, the caps asked, what it cost written down. */
+async function sideTurn(id: unknown, tag: string, ask: string, system: (w: { title: string; want?: string; words: string }) => string, schema: Record<string, unknown>): Promise<{ output: unknown } | SideEnd> {
+  const memo = memory.find(String(id));
+  const main = mainFile(memo);
+  if (!memo || !main) return { end: 'trouble' };
+  let words = '';
+  try { words = (canChangeWords(main) ? linesIn(main, Infinity) : wordsOfFile(main)).join('\n'); } catch (err) { log?.warn('no words out of a work', String(err)); }
+  if (!words.trim()) return { end: 'noWords' };
+  return askOnce(tag, ask, system({ title: memo.title, want: memo.form?.want, words }), schema);
+}
+/** The turn itself, for whatever is asked. */
+async function askOnce(tag: string, ask: string, system: string, schema: Record<string, unknown>): Promise<{ output: unknown } | SideEnd> {
+  const keys = credentials();
+  if (!keys) return { end: 'noKey' };
+  const grant = reservations.reserve(tag, undefined, { roundUsd: CONSULT_CAP_USD, monthUsd: settings.get().monthCapUsd }, { month: spend.thisMonth(now()), project: 0 });
+  if ('refused' in grant) return { end: 'cap' };
+  const cwd = join(app.getPath('userData'), 'consult');
+  mkdirSync(cwd, { recursive: true });
   const turn = await consultTurn(ask, consultOptions({ cwd, maxBudgetUsd: grant.usd!, env: agentEnv(keys, process.env), finish: false, schema, claude: locateClaude() ?? undefined, model: talkModel(), system }));
+  reservations.settle(tag);
+  spend.record(consultFolder(`${tag}${Date.now()}`), turn.sessionId, turn.costUsd, now(), undefined, talkModel());
+  log?.info('a talk about a work', { tag, ok: turn.ok, budget: turn.budget, costUsd: turn.costUsd });
+  return turn.output ? { output: turn.output } : { end: turn.budget ? 'cap' : 'trouble' };
+}
+ipcMain.handle(IPC.sortFeedback, async (_e, id: unknown, said: unknown): Promise<Sorted | SideEnd> => {
+  const text = typeof said === 'string' ? said.trim().slice(0, FEEDBACK_CHARS) : '';
+  if (!text) return { end: 'trouble' };
+  const r = await sideTurn(id, 'feedback', text, feedbackPrompt, FEEDBACK_SCHEMA);
+  return 'end' in r ? r : keepAnswer(id, 'feedback', sortedFrom(r.output) ?? { end: 'trouble' });
+});
+ipcMain.handle(IPC.proofread, async (_e, id: unknown): Promise<{ fixes: Fix[]; byHand: boolean } | SideEnd> => {
+  const r = await sideTurn(id, 'proof', 'Please look it over.', proofPrompt, PROOF_SCHEMA);
+  if ('end' in r) return r;
+  const main = mainFile(memory.find(String(id)));
+  if (!main) return { end: 'trouble' };
+  const byHand = canChangeWords(main);
+  const fixes = fixesFrom(r.output, byHand ? linesIn(main, Infinity) : wordsOfFile(main));
+  return fixes ? { fixes, byHand } : { end: 'trouble' };
+});
+ipcMain.handle(IPC.neighbourReads, async (_e, id: unknown, who: unknown): Promise<Reading | SideEnd> => {
+  const reader = READERS.find((r) => r === who);
+  if (!reader) return { end: 'trouble' };
+  const r = await sideTurn(id, 'reading', 'Please read it.', readingPrompt(reader), READING_SCHEMA);
+  return 'end' in r ? r : keepAnswer(id, `reading ${reader}`, readingFrom(r.output) ?? { end: 'trouble' });
+});
+ipcMain.handle(IPC.drawFrom, async (_e, id: unknown, what: unknown): Promise<Drawn | SideEnd> => {
+  const kind = typeof what === 'string' && Object.hasOwn(DRAWN, what) ? DRAWN[what as DrawnKind] : undefined;
+  if (!kind) return { end: 'trouble' };
+  const r = await sideTurn(id, 'drawn', 'Please.', kind.prompt, kind.schema);
+  return 'end' in r ? r : keepAnswer(id, `drawn ${String(what)}`, kind.read(r.output as Record<string, unknown>) ?? { end: 'trouble' });
+});
+const tablesOf = (id: unknown): WorkTable[] => {
+  const main = mainFile(memory.find(String(id)));
+  try { return main ? tablesIn(main) : []; } catch (err) { log?.warn('no tables out of a work', String(err)); return []; }
+};
+ipcMain.handle(IPC.tablesOf, (_e, id: unknown) => tablesOf(id));
+ipcMain.handle(IPC.saveTable, async (_e, id: unknown, i: unknown): Promise<ExportResult> => {
+  const table = tablesOf(id)[Number(i)];
+  if (!table) return 'empty';
+  const to = await saveAs(`${folderName(table.name)}.csv`, 'CSV', 'csv');
+  if (!to) return 'cancelled';
+  writeFileSync(to, csvOf(table.rows));
+  return saved(to);
+});
 ipcMain.handle(IPC.setAhead, (): { n: number; usd: number } => {
   const day = now();
   const end = new Date(day.getFullYear(), day.getMonth() + 1, 1);
@@ -741,6 +1023,64 @@ ipcMain.handle(IPC.splitWant, async (_e, want: unknown, details: unknown): Promi
   if ('end' in r) return r;
   const steps = stepsFrom(r.output);
   return steps.length ? { steps } : { end: 'trouble' };
+});
+ipcMain.handle(IPC.linksIn, (_e, id: unknown): number => {
+  const main = mainFile(memory.find(String(id)));
+  try { return main ? linksIn(main).length : 0; } catch (err) { log?.warn('no links out of a work', String(err)); return 0; }
+});
+ipcMain.handle(IPC.checkLinks, async (_e, id: unknown): Promise<LinkSeen[] | null> => {
+  const main = mainFile(memory.find(String(id)));
+  if (!main) return null;
+  const seen = await checkLinks(main).catch((err: unknown) => { log?.warn('links not looked at', String(err)); return null; });
+  if (seen) log?.info('links looked at', { n: seen.length, ok: seen.filter((s) => s.how === 'ok').length });
+  return seen;
+});
+ipcMain.handle(IPC.hardToRead, async (_e, id: unknown): Promise<HardToRead[] | null> => {
+  const memo = memory.find(String(id));
+  const main = mainFile(memo);
+  if (!memo || !main || !/\.html?$/i.test(main)) return null;
+  return hardToRead(memo.folder, main).catch((err: unknown) => { log?.warn('a page not looked over for its letters', String(err)); return null; });
+});
+  return byHand(memo, 1, () => slim(memo.folder, main, theirsIn(memo)) > 0, 'picture');
+/** The work's page, or null when it is of another kind. */
+const pageIn = (id: unknown) => { const memo = memory.find(String(id)); const main = mainFile(memo); return memo && main && isPage(main) ? { memo, main } : null; };
+ipcMain.handle(IPC.barePictures, (_e, id: unknown) => {
+  const at = pageIn(id);
+  try { return at ? barePictures(at.memo.folder, at.main) : []; } catch (err) { log?.warn('pictures not looked through', String(err)); return []; }
+});
+ipcMain.handle(IPC.sayPictures, (_e, id: unknown, words: unknown): HandChange => {
+  const at = pageIn(id);
+  if (!at) return 'gone';
+  const said = new Map((Array.isArray(words) ? words : []).flatMap((x) => (Number.isInteger(x?.i) && typeof x.text === 'string' ? [[x.i as number, (x.text as string).slice(0, 200)] as const] : [])));
+  return byHand(at.memo, 1, () => writeAlts(at.main, said), 'alts');
+});
+ipcMain.handle(IPC.fromTheWeb, (_e, id: unknown): number => {
+  const at = pageIn(id);
+  try { return at ? fromTheWeb(at.main).length : 0; } catch { return 0; }
+});
+ipcMain.handle(IPC.bringHome, async (_e, id: unknown): Promise<{ how: HandChange; got: number; missed: string[] }> => {
+  const at = pageIn(id);
+  if (!at) return { how: 'gone', got: 0, missed: [] };
+  const { got, missed, write } = await bringHome(at.main);
+  return { how: got ? byHand(at.memo, 1, write, 'offline') : 'stale', got, missed };
+});
+ipcMain.handle(IPC.headings, (_e, id: unknown): number => {
+  const at = pageIn(id);
+  try { return at ? headings(at.main) : 0; } catch { return 0; }
+});
+ipcMain.handle(IPC.addContents, (_e, id: unknown): HandChange => { const at = pageIn(id); return at ? byHand(at.memo, 1, () => addContents(at.main), 'contents') : 'gone'; });
+// A table's cells changed by hand (plan-2.1.md K323).
+ipcMain.handle(IPC.workSheets, (_e, id: unknown): WorkSheet[] => {
+  const main = mainFile(memory.find(String(id)));
+  try { return main ? sheetsOf(main).filter((s) => s.rows.length) : []; } catch (err) { log?.warn('no cells read', String(err)); return []; }
+});
+ipcMain.handle(IPC.changeCells, (_e, id: unknown, changes: unknown): HandChange | 'formula' => {
+  const memo = memory.find(String(id));
+  const main = mainFile(memo);
+  const whole = (v: unknown, from: number, most: number) => Number.isInteger(v) && (v as number) >= from && (v as number) <= most;
+  const list = (Array.isArray(changes) ? changes : []).filter((c): c is CellChange => whole(c?.s, 0, 200) && whole(c.row, 1, 1_000_000) && whole(c.col, 0, 16_000) && typeof c.was === 'string' && typeof c.now === 'string' && c.now.length <= 5000);
+  if (!memo || !main || !list.length) return 'gone';
+  return badFormula(list) ? 'formula' : byHand(memo, list.length, () => changeCells(main, list), 'cells');
 });
 ipcMain.handle(IPC.saveSound, async (_e, sound: unknown, name: unknown): Promise<boolean> => {
   const to = sound instanceof Uint8Array && await saveAs(`${folderName(String(name))}.wav`, 'WAV', 'wav');
@@ -1146,8 +1486,13 @@ async function runJob(run: string, grant: Grant, job: Job, again: boolean, proje
       if (result.ok && outputs.main && fixed.length) {
         try { unfixed = changedLines(fixed, canChangeWords(outputs.main) ? linesIn(outputs.main, Infinity) : wordsOfFile(outputs.main)); } catch (err) { log?.warn('no lines out of a work', String(err)); }
       }
+      let checked: Checked[] = [];
+      if (result.ok && outputs.main && !lent) {
+        try { checked = checkWork(outputs.main); } catch (err) { log?.warn('a work could not be looked over', String(err)); }
+      }
       send(IPC.result, {
         ...(checked.length ? { checked } : {}), ...(unfixed.length ? { unfixed } : {}), ...(shunned.length ? { shunned } : {}), ...(result.ok && !r && job.form.sample ? { sample: true as const } : {}), ...(result.ok && !r && job.form.neighbour ? { neighbour: job.form.neighbour } : {}), citations, run, project: { ...who, id: entry?.project ?? who.id }, ok: result.ok, error, workDir: job.workDir, costUsd, summary: result.summary, ...outputs,
+        ...(result.ok && r && pointsIn(r.ask).length ? { points: pointsIn(r.ask) } : {}), ...(!r && cleanMusts(job.form.musts).length ? { musts: cleanMusts(job.form.musts) } : {}), converted: convertedNote(job.form, outputs.main), id: entry?.id, round: entry?.asks?.length ?? 0, canRestore: Boolean(r && !lent && entry && previousRound(entry)), canUndo: lent && versions.canUndo(job.workDir), grew, budget,
         ...(repair ? { repair } : {}),
       });
       // The one to go on with (plan-2.1.md K207): a commission of its own, shown like one nobody pressed a button for.
@@ -1363,8 +1708,20 @@ ipcMain.handle(IPC.reviseCommission, async (_e, req: ReviseRequest): Promise<Run
   const ask = typeof req?.ask === 'string' ? req.ask.trim().slice(0, 2000) : '';
   const memo = typeof req?.id === 'string' ? memory.find(req.id) : memory.latest();
   if (!memo || !ask) return { ok: false, recordingPath: '', workDir: '', error: 'gone' };
-  return reviseRound(memo, ask);
+  const picture = typeof req.picture === 'string' && picked.has(req.picture) ? req.picture : undefined;
+  const more = Array.isArray(req.materials) ? req.materials.filter((m) => picked.has(m)) : [];
+  return reviseRound(memo, ask, 'user', undefined, undefined, picture, more);
 });
+/** The picture with the user's marks, put with the materials under a name not used yet (plan-2.1.md K188). */
+function putMarked(folder: string, picture: string): string {
+  mkdirSync(join(folder, materialsDir()), { recursive: true });
+  for (let n = 1; ; n++) {
+    const name = join(materialsDir(), `${fill(strings.ui.markUp.file, { n: String(n) })}.png`);
+    if (existsSync(join(folder, name))) continue;
+    copyFileSync(picture, join(folder, name));
+    return name.replaceAll('\\', '/');
+  }
+}
 /** Another round on a commission's project, from the result card or a schedule (B6), queued behind its project's other rounds. */
 async function reviseRound(memo: CommissionMemo, ask: string, by: Ticket['by'] = 'user', schedule?: string, model?: ModelTier): Promise<RunResult> {
   if (!memo.folder || !existsSync(memo.folder)) return { ok: false, recordingPath: '', workDir: memo.folder ?? '', error: 'gone' };
@@ -1377,12 +1734,14 @@ async function reviseRound(memo: CommissionMemo, ask: string, by: Ticket['by'] =
   if (stop) return stop;
   const folder = memo.folder;
   // What the round starts from is kept when its turn comes: a round of the same project before it may still change it.
-  return queued(folder, project, project?.title ?? memo.title, (run, grant) => {
+  return queued(folder, project, project?.title ?? memo.title, async (run, grant) => {
     const latest = memory.find(memo.id)!;
     const preexisting = lent ? versions.usersFiles(folder) : latest.preexisting ?? [];
     const restored = restoredSince.has(memo.id);
     restoredSince.delete(memo.id);
     keepLatest(latest);
+    // Not into a folder the user lent: there the words say where, by the ring's number and place.
+    const marked = picture && !lent ? putMarked(folder, picture) : undefined;
     // Changes asked for at the desk are the owner's, whoever handed the work in (E5).
     // A tier changed on the first slip was for that round alone; a schedule's round runs on the tier the schedule keeps (F6).
     const form = { ...(latest.form ?? { want: latest.title }), by: undefined, model };
@@ -1391,7 +1750,7 @@ async function reviseRound(memo: CommissionMemo, ask: string, by: Ticket['by'] =
     const fromSession = newSession(latest.rounds?.at(-1) ?? { date: latest.date }, localDay(now())) ? undefined : latest.sessionId;
     return runJob(run, grant, {
       form, workDir: folder, preexisting, startedAt: Date.now(), ...(schedule ? { schedule } : {}),
-      revise: { id: memo.id, ask, fromSession, summary: latest.summary, restored, ...(by === 'schedule' ? { scheduled: true } : {}) },
+      revise: { id: memo.id, ask, fromSession, summary: latest.summary, restored, ...(marked ? { marked } : {}), ...(added.length ? { added } : {}), ...(project?.rounds.at(-1)?.own ? { ownWords: true } : {}), ...(by === 'schedule' ? { scheduled: true } : {}) },
     }, false, project);
   }, by);
 }
@@ -1842,7 +2201,14 @@ function revert(id: string, to: number): boolean {
   const memo = memory.find(p.commissions.at(-1)!)!;
   const last = p.rounds.at(-1)!.n;
   projectVersions.save(p.id, last, p.folder, scopeOf(memo));
-  projectVersions.putBack(p.id, to, p.folder, scopeOf(memo));
+  try {
+    projectVersions.putBack(p.id, to, p.folder, scopeOf(memo));
+  } catch (err) {
+    // A file open in another program stops it half-way: what there was a moment ago comes back, as far as it can (plan-2.1.md K458).
+    log?.warn('not put back', String(err));
+    projectVersions.extract(p.id, last, p.folder, true);
+    return false;
+  }
   const n = memory.reverted(p.id, to);
   projectVersions.save(p.id, n, p.folder, scopeOf(memo));
   memory.versionKept(p.id, [last, n]);
@@ -1919,6 +2285,21 @@ ipcMain.handle(IPC.openVersion, async (_e, id: string, round: number): Promise<b
   // Same rule as opening a work: only kinds that are safe to open; anything else is shown in its folder.
   if (file !== lookingAt && !howToOpen(file, drafts).open) { shell.showItemInFolder(file); return true; }
   return (await shell.openPath(file)) === '';
+});
+/** Two rounds of a project side by side (plan-2.1.md K12), from the versions kept. */
+const bothKept = (id: unknown, a: unknown, b: unknown): id is string =>
+  typeof id === 'string' && memory.get().projects.some((x) => x.id === id) && [a, b].every((n) => Number.isInteger(n) && projectVersions.has(id, n as number));
+ipcMain.handle(IPC.compareRounds, (_e, id: unknown, a: number, b: number): FileChange[] | null =>
+  (bothKept(id, a, b) ? changesBetween(projectVersions.files(id, a), projectVersions.files(id, b)) : null));
+ipcMain.handle(IPC.compareFile, (_e, id: unknown, a: number, b: number, rel: unknown, source: unknown): FileComparison | null => {
+  if (!bothKept(id, a, b) || typeof rel !== 'string') return null;
+  try {
+    return compareFile(rel, projectVersions.kept(id, a, rel), projectVersions.kept(id, b, rel), source === true);
+  } catch (err) {
+    // A document that cannot be read (a password on it, say) is no reason to stop.
+    log?.info('compare failed', { error: (err as Error).name });
+    return null;
+  }
 });
 ipcMain.handle(IPC.revertProject, (_e, id: string, round: number): boolean => {
   const ok = typeof id === 'string' && Number.isInteger(round) && revert(id, round);

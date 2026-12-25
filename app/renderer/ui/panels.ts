@@ -1264,12 +1264,16 @@ export type ResultActions = {
   /** Opens source n of a research write-up in the browser (road-to-1.3.md C7). */
   openSource?: (n: number) => void;
   revise?: (id: string) => void;
+  /** The two drafts of one slip side by side, once both are done (plan-2.1.md K218). */
+  pick?: () => void;
   /** What this round changed, beside the one before (plan-2.1.md K212). */
   changes?: () => void;
   /** How it turned out, and what to mind next time, said as it is handed over (plan-2.1.md K199). */
   mark?: (id: string, marks: WorkMarks) => void;
   /** The things that must be in it and are not yet, asked for as a round of changes (plan-2.1.md K190). */
   missing?: (id: string, words: string) => void;
+  /** Opens the work in the shop, where the user can put it right themselves at no cost (plan-2.1.md K492). */
+  lookIn?: (id: string) => void;
   restore?: (id: string) => Promise<boolean>;
   /** Undo a commission done in the user's own folder. */
   undo?: (id: string) => Promise<string[] | null>;
@@ -1350,6 +1354,7 @@ export function showResult(result: CommissionResult, actions: ResultActions) {
     result.project ? el('div.hint.result-project', {}, fill(U.resultProject, { title: result.project.title })) : null,
     result.summary ? el('div.result-summary', {}, plainText(result.summary)) : null,
     // An edit that came back as another kind of file says so (C3), before the file is named.
+    result.checked?.length ? checkedBlock(result.checked, id, actions.missing, actions.lookIn) : null,
     result.sample && id && actions.missing ? el('div.result-sample', {}, el('div', {}, U.sample.said), el('button', { type: 'button', onclick: () => actions.missing!(id, U.sample.want) }, U.sample.go)) : null,
     result.neighbour ? el('blockquote.result-neighbour', {}, fill(U.stories.line, { who: strings.guests[result.neighbour], text: U.neighbourOrders.list[result.neighbour].thanks })) : null,
     result.shunned?.length ? el('div.hint.result-shunned', { role: 'note' },
@@ -1357,6 +1362,7 @@ export function showResult(result: CommissionResult, actions: ResultActions) {
       id && actions.missing ? el('button.link', { type: 'button', onclick: () => actions.missing!(id, fill(strings.ui.wording.ask, { words: result.shunned!.map((s) => s.word).join(strings.app.listSeparator) })) }, strings.ui.wording.go) : null) : null,
     result.unfixed?.length ? changedBlock(result.unfixed, id, actions.missing) : null,
     result.ok && result.musts?.length ? mustsBlock(result.musts, id, actions.missing) : null,
+    result.ok && result.points?.length ? mustsBlock(result.points, id, actions.missing, U.points) : null,
     result.converted ? el('div.hint.result-converted', { role: 'note' }, U.resultConverted[result.converted]) : null,
     result.citations ? citationBlock(result.citations, actions.openSource) : null,
     result.repair ? repairBlock(result.repair, id, actions.decideRepair) : null,
@@ -1374,6 +1380,7 @@ export function showResult(result: CommissionResult, actions: ResultActions) {
     // Changing the work sits apart from opening it: a quieter row on the left.
     result.ok && id && actions.revise ? el('div.actions.result-more', {},
       el('button.result-revise', { onclick: () => actions.revise!(id) }, U.resultRevise),
+      actions.pick ? el('button.default.result-pick', { type: 'button', onclick: actions.pick }, strings.ui.two.pick) : null,
       result.round && actions.changes ? el('button.result-changes', { type: 'button', onclick: actions.changes }, U.resultChanges) : null,
       restore, undo) : null,
     actions.report ? el('button.link.result-report', { type: 'button', onclick: actions.report }, U.resultReport) : null,
@@ -1448,8 +1455,32 @@ function markRow(id: string, mark: NonNullable<ResultActions['mark']>): HTMLElem
 export const checkedLines = (checked: readonly Checked[]): string[] =>
   checked.map((c) => [fill(U.checkup[c.kind], { n: String(c.n) }), c.some.length ? fill(U.checkup.such, { list: c.some.join(strings.app.listSeparator) }) : ''].join(''));
 
+/** What the shop found looking the work over (plan-2.1.md K210), with a round to put right what the staff can. */
+/** What the shop's own tools can put right when a work is looked through. */
+export const byHand = (checked: readonly Checked[]): boolean => checked.some((c) => c.kind === 'blank' || c.kind === 'noAlt' || c.kind === 'online');
+function checkedBlock(checked: readonly Checked[], id: string | undefined, fix?: ResultActions['missing'], lookIn?: ResultActions['lookIn']): HTMLElement {
+  const K = U.checkup;
   const lines = checkedLines(checked);
+  const theirs = lines.filter((_, i) => checked[i].kind !== 'big');
+  return el('div.result-checked', { role: 'note' }, el('div.result-sources-title', {}, K.title), el('ul', {}, ...lines.map((l) => el('li', {}, l))),
+    id && fix && theirs.length ? el('button.link', { type: 'button', onclick: () => fix(id, `${K.ask}\n${theirs.map((l, i) => `${i + 1}. ${l}`).join('\n')}`) }, K.go) : null,
+    ...(id && lookIn && byHand(checked) ? [' ', el('button.link', { type: 'button', onclick: () => lookIn(id) }, K.own)] : []));
+}
+
 /** What had to be in it, to tick off while looking at the work (plan-2.1.md K190); what is left can be asked for at once. */
+function mustsBlock(musts: readonly string[], id: string | undefined, missing?: ResultActions['missing'], M: { check: string; left: string; all: string; go: string; ask: string } = U.musts): HTMLElement {
+  const boxes = musts.map(() => el('input', { type: 'checkbox', onchange: () => count() }) as HTMLInputElement);
+  const said = el('span.hint', { role: 'status' });
+  const ask = id && missing ? el('button.link', { type: 'button', onclick: () => missing(id, `${M.ask}\n${musts.filter((_, i) => !boxes[i].checked).map((m, i) => `${i + 1}. ${m}`).join('\n')}`) }, M.go) as HTMLButtonElement : null;
+  const count = () => {
+    const left = boxes.filter((b) => !b.checked).length;
+    said.textContent = left ? fill(M.left, { n: String(left) }) : M.all;
+    if (ask) ask.hidden = !left;
+  };
+  count();
+  return el('div.result-musts', {}, el('div.result-sources-title', {}, M.check), ...musts.map((m, i) => el('label.toggle', {}, boxes[i], m)), el('div', {}, said, ' ', ask));
+}
+
 /** How many sources the result card lists before it only counts them. */
 const LISTED_SOURCES = 8;
 

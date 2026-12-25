@@ -3,6 +3,7 @@ import { basename, extname, join } from 'node:path';
 import { strings } from '../shared/i18n';
 import { cannotOpen, needsPng } from '../shared/pictures';
 import type { HandOver, Material } from '../shared/types';
+import { inUtf8 } from './own-write';
 
 /** How much can be handed over with one commission (plan.md S2). */
 export const MAX_MATERIALS = 10;
@@ -82,6 +83,9 @@ export function pngCopies(names: string[]): [string, string][] {
   });
 }
 
+/** A copy the staff can read (plan-2.1.md K470): a text in an older encoding, as a wallet's list of payments is, goes in as UTF-8. */
+const take = (from: string, to: string) => { copyFileSync(from, to); inUtf8(to); };
+
 /** Turns one picture into a PNG at `to` (print.ts pictureToPng in the app). */
 export type ToPng = (from: string, to: string) => Promise<void>;
 
@@ -107,6 +111,10 @@ export async function copyMaterials(workDir: string, paths: string[], toPng?: To
   return names;
 }
 
+/**
+ * More handed over with a round of changes (plan-2.1.md K197): copied beside the first ones, under names not used yet.
+ * Returns where they are, from the work's folder; a picture Claude can't look at is given by its PNG copy.
+ */
 /** The most said about one of them. */
 const NOTE_CHARS = 200;
 

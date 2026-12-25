@@ -41,6 +41,13 @@ export function pageToPdf(folder: string, file: string): Promise<Buffer> {
   return inIsolatedWindow(folder, file, undefined, (page) => page.printToPDF({ printBackground: true, pageSize: 'A4', preferCSSPageSize: true }));
 }
 
+/** A world of its own beside the page's: the page's scripts cannot change what the asking script works with, nor what it answers (K381). */
+const ASK_WORLD = 1001;
+/** What a script finds out about a work's page, drawn as on a usual screen (plan-2.1.md K289). */
+export function askPage<T>(folder: string, file: string, script: string): Promise<T> {
+  return inIsolatedWindow(folder, file, { width: 1280, height: 900 }, (page) => page.executeJavaScriptInIsolatedWorld(ASK_WORLD, [{ code: script }]) as Promise<T>);
+}
+
 /**
  * A work's web page drawn as a PNG exactly `size` big (road-to-1.3.md C2): what shows in a window that size. Windows
  * shrinks a window taller than the screen, so the page is told it is that size through Chromium's own device metrics,
