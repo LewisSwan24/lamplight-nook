@@ -118,8 +118,15 @@ export function chime(strokes: number, level: number) {
 }
 
 /** Change what the mix depends on; the music fades to its new level. */
+/** Told whenever the mix changes, for what plays its own sound (audio/band.ts). */
+const mixed: (() => void)[] = [];
+export const onMix = (cb: () => void) => { mixed.push(cb); };
+/** The one audio context, and the mix as it stands. */
+export const audio = () => ({ ctx, state });
+
 export function setMix(patch: Partial<MixState>) {
   Object.assign(state, patch);
+  for (const cb of mixed) cb();
   music.fadeTo(musicVolume(state));
   applyLoops();
 }

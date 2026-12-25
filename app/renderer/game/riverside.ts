@@ -2,6 +2,7 @@ import type { Season } from '../../shared/growth';
 import type { Holiday } from '../../shared/holidays';
 import { fill } from '../../shared/i18n';
 import type { TowerStage } from '../../shared/tower';
+import type { BandLook } from '../../shared/bandstand';
 import type { Period } from './daytime';
 import { RIVER } from './town';
 import type { Sky } from './weather';
@@ -12,7 +13,7 @@ import type { Sky } from './weather';
  * it; the old angler sits on the dock at dawn and dusk when it is dry.
  */
 
-export const RIVERSIDE = ['bridge', 'lamp', 'flowers', 'tower', 'tree', 'bench', 'wildflowers', 'river', 'dock', 'angler'] as const;
+export const RIVERSIDE = ['bridge', 'lamp', 'flowers', 'tower', 'tree', 'bench', 'wildflowers', 'river', 'dock', 'angler', 'stage'] as const;
 export type RiversideId = (typeof RIVERSIDE)[number];
 
 /** Where a thing is, on the river street's own picture (river.json, river-props.png, riverlife.py's dock). */
@@ -34,6 +35,8 @@ const ON_RIVER: Spot[] = [
   { id: 'wildflowers', x: 646, y: 116, w: 20, h: 18 },
   { id: 'wildflowers', x: 732, y: 114, w: 20, h: 20 },
   { id: 'river', x: 112, y: 156, w: 672, h: 24 },
+  // The little stage behind the bench and the flowers (plan-2.1.md K6), once it is begun.
+  { id: 'stage', x: 584, y: 62, w: 96, h: 62 },
 ];
 /** Where riverlife.py's dock and angler are put on the river street: their top-left. */
 export const DOCK_AT = { x: 704, y: 150 } as const;
@@ -41,9 +44,9 @@ export const ANGLER_AT = { x: 700, y: 154 } as const;
 /** The same, in the town's coordinates: the river street starts at RIVER.x. */
 export const SPOTS: readonly Spot[] = ON_RIVER.map((s) => ({ ...s, x: RIVER.x + s.x }));
 
-/** What is under a point on the street, if anything; the angler only while out on the dock. */
-export function riversideAt(x: number, y: number, anglerHere: boolean): RiversideId | null {
-  const s = SPOTS.find((p) => (anglerHere || p.id !== 'angler') && x >= p.x && x < p.x + p.w && y >= p.y && y < p.y + p.h);
+/** What is under a point on the street, if anything; the angler only while out on the dock, the stage only once begun. */
+export function riversideAt(x: number, y: number, anglerHere: boolean, stageHere = false): RiversideId | null {
+  const s = SPOTS.find((p) => (anglerHere || p.id !== 'angler') && (stageHere || p.id !== 'stage') && x >= p.x && x < p.x + p.w && y >= p.y && y < p.y + p.h);
   return s?.id ?? null;
 }
 
@@ -53,6 +56,8 @@ export const anglerOut = (period: Period, sky: Sky): boolean =>
 
 export type RiversideCtx = {
   season: Season; holiday: Holiday | null; sky: Sky; period: Period; tower: TowerStage; angler: boolean;
+  /** How far the stage is built (plan-2.1.md K6), and whether the band is on it. */
+  stage?: BandLook; concert?: boolean;
   /** How many times this thing has been clicked before. */
   turn: number;
 };
@@ -83,6 +88,7 @@ export function riversideLine(id: RiversideId, ctx: RiversideCtx, R: RiversideSt
   const line = dayLine(T, [
     id === 'dock' && !ctx.angler ? 'waiting' : null,
     id === 'tower' ? ctx.tower : null,
+    id === 'stage' ? (ctx.concert ? 'concert' : ctx.stage ?? null) : null,
     ctx.holiday,
     SKY_LINE[ctx.sky] ?? null,
     ctx.period === 'night' ? 'night' : null,

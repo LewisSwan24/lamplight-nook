@@ -22,7 +22,7 @@ describe('what can be clicked on the river street', () => {
       expect(s.x, s.id).toBeGreaterThanOrEqual(RIVER.x);
       expect(s.x + s.w, s.id).toBeLessThanOrEqual(RIVER.x + RIVER.width);
       const [x, y] = middle(s);
-      expect(riversideAt(x, y, s.id === 'angler'), s.id).toBe(s.id);
+      expect(riversideAt(x, y, s.id === 'angler', s.id === 'stage'), s.id).toBe(s.id);
     }
     const angler = SPOTS.find((s) => s.id === 'angler')!;
     expect(riversideAt(...middle(angler), false)).toBe('dock');

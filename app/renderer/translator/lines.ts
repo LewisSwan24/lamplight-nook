@@ -54,6 +54,14 @@ export type Chat = {
   stage?: ApprenticeStage;
   /** Only while the clock tower is mended this far (shared/tower.ts, plan-2.0.md J7). */
   tower?: TowerStage;
+  /** Only once this many lamps are up along the river (plan-2.1.md K270). */
+  lamps?: number;
+  /** Only once this many chapters of the fourth year are told: the ferry (plan-2.1.md K287). */
+  ferry?: number;
+  /** Only once the whole street has had breakfast (plan-2.1.md K365). */
+  feast?: number;
+  /** Only once this many chapters of the fifth year are told: the films by the river (plan-2.1.md K383). */
+  cinema?: number;
   turns: { speaker: Speaker; text: string }[];
 };
 
@@ -76,6 +84,10 @@ export function parseChats(text: string): Chat[] {
     ...(c.bond ? { bond: c.bond } : {}),
     ...(c.stage ? { stage: c.stage } : {}),
     ...(c.tower ? { tower: c.tower } : {}),
+    ...(typeof c.lamps === 'number' ? { lamps: c.lamps } : {}),
+    ...(typeof c.ferry === 'number' ? { ferry: c.ferry } : {}),
+    ...(typeof c.feast === 'number' ? { feast: c.feast } : {}),
+    ...(typeof c.cinema === 'number' ? { cinema: c.cinema } : {}),
     turns: c.turns.map((t) => {
       const [speaker, said] = Object.entries(t)[0];
       return { speaker: speaker as Speaker, text: String(said) };
@@ -256,7 +268,9 @@ export type StoryBook = Record<string, StoryChapter[]>;
 export function parseStories(text: string): StoryBook {
   const raw = (parse(text) ?? {}) as Record<string, Partial<StoryChapter>[]>;
   return Object.fromEntries(Object.entries(raw).map(([who, chapters]) => [who, chapters.map((c) => ({
-    title: String(c.title ?? ''), left: String(c.left ?? ''), note: String(c.note ?? ''), lines: (c.lines ?? []).map(String),
+    title: String(c.title ?? ''), left: String(c.left ?? ''), note: String(c.note ?? ''),
+    // A colon in a line without quotes makes a pair of it; it is still one line.
+    lines: (c.lines ?? []).map((l: unknown) => (l && typeof l === 'object' ? Object.entries(l).map(([k, v]) => `${k}: ${String(v)}`).join(' ') : String(l))),
   }))]));
 }
 

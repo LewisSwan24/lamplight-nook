@@ -1363,6 +1363,12 @@ ipcMain.handle(IPC.openKeptPostcard, (_e, i: number): boolean => {
 ipcMain.handle(IPC.tellStory, (_e, who: GuestId) => memory.tellStory(who, now()));
 ipcMain.handle(IPC.tellStaffStory, (_e, who: string) => (isStaffTeller(who) ? memory.tellStaffStory(who, now()) : null));
 ipcMain.handle(IPC.tellYear, () => memory.tellYear(now()));
+ipcMain.handle(IPC.tellBand, () => memory.tellBand(now()));
+ipcMain.handle(IPC.tellLamps, () => memory.tellLamps(now()));
+ipcMain.handle(IPC.tellFerry, () => memory.tellFerry(now()));
+ipcMain.handle(IPC.tellCinema, () => memory.tellCinema(now()));
+ipcMain.handle(IPC.litLamps, () => memory.litLamps(now()));
+ipcMain.handle(IPC.hearConcert, (_e, tune: unknown): boolean => typeof tune === 'string' && memory.hearConcert(tune, now()));
 ipcMain.handle(IPC.sellFlower, (_e, slot: number, who: GuestId) => memory.sellFlower(slot, who, now()));
 ipcMain.handle(IPC.borrowBook, (_e, book: string) => memory.borrowBook(book, now()));
 ipcMain.handle(IPC.returnBook, () => memory.returnBook(now()));

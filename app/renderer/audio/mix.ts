@@ -19,7 +19,8 @@ const AMBIENT: Partial<Record<Sfx, { level: number; gapMs: number }>> = {
 const MUSIC_LEVEL = 0.35;
 const MUSIC_BY_PERIOD: Record<Period, number> = { dawn: 0.8, day: 1, dusk: 0.85, night: 0.6 };
 
-export type MixState = { volume: number; muted: boolean; serious: boolean; period: Period };
+/** `band`: the river band can be heard (plan-2.1.md K6), and the shop's own music makes way. */
+const MUSIC_UNDER_BAND = 0.1;
 
 /** Music volume, 0-1. Serious mode stops the music. */
 export function musicVolume(s: MixState): number {
@@ -37,6 +38,9 @@ export function sfxVolume(name: Sfx, s: MixState, now: number, lastAt?: number):
   if (ambient && lastAt !== undefined && now - lastAt < ambient.gapMs) return 0;
   return (s.volume / 100) * (ambient?.level ?? 1);
 }
+
+/** The band on the stage at `level`, 0-1 (plan-2.1.md K6). */
+export const bandVolume = (level: number, s: MixState): number => (s.muted || s.serious ? 0 : (s.volume / 100) * 0.55 * level);
 
 /** The streets' loops sit under the effects (plan-2.0.md J20). */
 const LOOP_LEVEL = 0.5;

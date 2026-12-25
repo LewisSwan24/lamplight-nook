@@ -1,0 +1,130 @@
+# The second year's story (plan-2.1.md K6): twelve chapters, a month each, the town getting up a band and a little
+# stage by the river. Same shape and writing rules as year.yaml; the teller first (shared/mainstory.ts BAND_TELLERS).
+
+- title: "一月 桥上的口琴"
+  note: "小禾在桥上吹口琴，听的人越来越多。大家想凑一支乐队。"
+  lines:
+    - student: "钟修好了，晚上桥上有人坐了。"
+    - student: "我在桥上吹口琴，一停就有人问。"
+    - xiaoju: "问什么？"
+    - student: "问怎么不吹了。"
+    - adeng: "那就接着吹。"
+    - student: "我一个人，只会三首。"
+    - xiaoju: "再找几个人，就不止三首了。"
+
+- title: "二月 谁会什么"
+  note: "报名的纸写满了。河边量好了地方，打下四根桩。"
+  lines:
+    - adeng: "我在门口放了张纸，会什么写什么。"
+    - aqian: "纸是我裁的，笔也拴上了。"
+    - adeng: "老周写了两个字：敲的。"
+    - laoshi: "阿信写：会吹送信的号。"
+    - adeng: "芳姐写得最长，又都划掉了。"
+    - xiaoju: "划掉的是什么？"
+    - adeng: "手风琴，十年没碰。"
+
+- title: "三月 油桶鼓"
+  note: "老周和小钉用油桶做了三面鼓，鼓带是钟楼换下来的。"
+  lines:
+    - mechanic: "鼓有了，油桶改的。"
+    - xiaoding: "桶边我磨了两天，不割手。"
+    - mechanic: "一个大的，两个小的。"
+    - xiaoju: "敲起来像不像下雨？"
+    - mechanic: "小的像下雨，大的像打雷。"
+    - xiaoding: "钟楼的旧皮带，正好做鼓带。"
+    - mechanic: "先说好，晚上九点以后不敲。"
+
+- title: "四月 戏台的地板"
+  note: "钟楼的旧脚手架成了戏台的地板，河边有了个平平的台子。"
+  lines:
+    - laoshi: "台子的地板，今天铺完。"
+    - laoshi: "木头是钟楼拆下来的架子。"
+    - xiaoding: "一共四十二块板。"
+    - xiaodou: "每一块我都踩过，不响。"
+    - laoshi: "有一块响。"
+    - xiaodou: "那块我本来想晚点说。"
+    - laoshi: "换了。"
+
+- title: "五月 半张曲谱"
+  note: "简伯在旧书里翻出半张曲谱，写的是门口这条河。后半首还空着。"
+  lines:
+    - bookseller: "收来的旧书里，夹着半张曲谱。"
+    - student: "写的是这条河，第一句是水声。"
+    - bookseller: "写到一半，后面都空着。"
+    - xiaoju: "谁写的？"
+    - bookseller: "没署名，角上画了一座桥。"
+    - student: "后半首，我们接着写吧。"
+    - bookseller: "谱子我裱好了，别再折。"
+
+- title: "六月 十年没碰的琴"
+  note: "芳姐的手风琴又能拉了。戏台也搭好了顶。"
+  lines:
+    - florist: "琴箱一打开，掉出一朵干花。"
+    - qingdai: "什么花？"
+    - florist: "茉莉，我开店那天夹的。"
+    - xiaoding: "风箱漏气，我补了三处。"
+    - florist: "第一首拉错了，没人听出来。"
+    - qingdai: "我听出来了，没说。"
+    - florist: "那你下回说。"
+
+- title: "七月 回头的鱼"
+  note: "小赭在台沿上画了一排鱼，有一条是回头的。"
+  lines:
+    - qingdai: "台顶刷蓝，跟钟楼一个颜色。"
+    - xiaozhe: "台沿的花纹我来画。"
+    - qingdai: "他画了一排鱼，都往左游。"
+    - xiaozhe: "有一条往右。"
+    - qingdai: "为什么？"
+    - xiaozhe: "听见曲子，回头看一眼。"
+
+- title: "八月 信里的后半首"
+  note: "外地的老邻居一人一句，把后半首曲子接完了。戏台的漆也干了。"
+  lines:
+    - postman: "我把半张谱子寄给了老邻居。"
+    - adeng: "回信了？"
+    - postman: "回了一袋，每封里头一句谱。"
+    - student: "我数过，一共二十三句。"
+    - postman: "有一句是在船上写的。"
+    - student: "那句放在最后，正好靠岸。"
+
+- title: "九月 月饼和拍子"
+  note: "乐队借桂姨的后厨排练。中秋夜，整条街都会哼第一句了。"
+  lines:
+    - baker: "他们天天在我后厨排练。"
+    - xiaoju: "练完了正好吃饭。"
+    - baker: "老周一个人，五个月饼。"
+    - mechanic: "敲鼓费力气。"
+    - baker: "我听了一个月，会哼了。"
+    - baker: "揉面正好跟着拍子。"
+
+- title: "十月 两个台子"
+  note: "戏台挂上了灯。晚上从桥上看，水里还有一个。"
+  lines:
+    - xiaoju: "台子四角的灯，是我爬上去挂的。"
+    - laoshi: "我扶的梯子。"
+    - xiaoju: "扶也算！"
+    - laoshi: "算。"
+    - xiaodou: "我在桥上看，有两个台子。"
+    - xiaoju: "水里那个，也是我挂的。"
+
+- title: "十一月 一个长音"
+  note: "阿信病了，小豆替他吹号。整首曲子里，号只有一个长音。"
+  lines:
+    - xiaodou: "还有三天演出，阿信吹不了号。"
+    - adeng: "他感冒了，得歇一个礼拜。"
+    - xiaodou: "我说，我替他吹。"
+    - laoshi: "你会？"
+    - xiaodou: "他教过我一个音。"
+    - adeng: "曲子里，号就一个音。"
+    - xiaodou: "那我就吹那一个。"
+
+- title: "十二月 河边第一场"
+  note: "河边乐队开演了。从今以后，每个星期六傍晚，戏台上都有音乐会。"
+  lines:
+    - granny: "去年这时候，我拉了钟绳。"
+    - granny: "今年他们让我坐第一排。"
+    - student: "钟敲完六下，我们就开始。"
+    - mechanic: "鼓先进，别抢。"
+    - granny: "后半首里，有一句我认得。"
+    - student: "是您寄来的那句。"
+    - granny: "没署名，你们也听出来了。"

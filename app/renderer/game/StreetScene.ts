@@ -35,6 +35,11 @@ import { preloadSnowman, SnowmanView } from './SnowmanView';
 import { localDay } from '../../shared/localday';
 import type { Boat, RacePlan } from './festivals';
 import { preloadTower, TowerView } from './TowerView';
+import { BandstandView, preloadBandstand } from './BandstandView';
+import { BAND, type BandLook } from '../../shared/bandstand';
+import { lampAt, PathLamps } from './PathLamps';
+import { FerryView } from './FerryView';
+import { CinemaView } from './CinemaView';
 import { strollAt, type Stroll } from './strolls';
 import { CAST, showAt, showPlan, type Show, type ShowFrame, type ShowPlan } from './staging';
 import type { Delivery } from './delivery';
@@ -155,6 +160,24 @@ export class StreetScene extends Phaser.Scene {
   /** The old clock tower (plan-2.0.md J6), once the scene is up, and the look the year's story has mended it to. */
   tower?: TowerView;
   private towerStage: TowerStage = 'stopped';
+  /** The little stage by the river (plan-2.1.md K6), the look the second year has built it to, and the evening's playing. */
+  stand?: BandstandView;
+  private bandLook: BandLook = 'none';
+  /** What the band is doing, as main.ts has it: null when it is not on the stage. */
+  concert: () => { playing: boolean } | null = () => null;
+  private bandAway = '';
+  /** The lamps along the river path (plan-2.1.md K243), and a click on one. */
+  private pathLamps?: PathLamps;
+  /** The picture show on the bank (plan-2.1.md K376), and a click on it; `showing`: a film is on just now. */
+  private cinema?: CinemaView;
+  private cinemaTold = 0;
+  onCinema: (showing: boolean) => void = () => {};
+  /** The old ferry (plan-2.1.md K284): how far it is mended, and a click on it; `boarding`: it takes people over just now. */
+  private ferry?: FerryView;
+  private ferryTold = 0;
+  onFerry: (boarding: boolean) => void = () => {};
+  private lampsUp = 0;
+  onPathLamp: (i: number) => void = () => {};
   /** A neighbour on the way to the other street (plan-2.0.md J9), as last drawn; null when nobody is. */
   strolling: Stroll | null = null;
   /** The tower's scene playing (plan-2.0.md J22): its plan, when it began, its people, what it has said so far. */
@@ -207,6 +230,7 @@ export class StreetScene extends Phaser.Scene {
     if (!this.textures.exists('market')) this.load.image('market', marketUrl);
     if (!this.textures.exists('book-cart')) this.load.spritesheet('book-cart', bookCartUrl, { frameWidth: 22, frameHeight: 14 });
     if (!this.textures.exists('tower')) preloadTower(this.load);
+    if (!this.textures.exists('bandstand')) preloadBandstand(this.load);
     if (!this.textures.exists('bouquet')) preloadBouquet(this.load);
     PASSER_SHEETS.forEach((url, i) => {
       if (!this.textures.exists(passerKey(i + 1))) this.load.spritesheet(passerKey(i + 1), url, { frameWidth: STAFF_FRAME.width, frameHeight: STAFF_FRAME.height });
@@ -242,6 +266,16 @@ export class StreetScene extends Phaser.Scene {
     for (const o of this.market) (o as Phaser.GameObjects.Image).setVisible(false);
     this.tower = new TowerView(this, { tower: DEPTH.fronts, glow: RIVER_DEPTH.glow });
     this.tower.set(this.towerStage, periodAt(this.hour()));
+    // Behind the trees and the bench, which are on the props' picture.
+    this.stand = new BandstandView(this, { stand: DEPTH.fronts - 0.1, glow: RIVER_DEPTH.glow });
+    this.stand.set(this.bandLook, periodAt(this.hour()));
+    this.bandAway = '';
+    this.pathLamps = new PathLamps(this, { posts: DEPTH.people + 5, glow: RIVER_DEPTH.glow });
+    this.pathLamps.set(this.lampsUp);
+    this.ferry = new FerryView(this, { ashore: DEPTH.people + 6, afloat: RIVER_DEPTH.water + 0.22, glow: RIVER_DEPTH.glow });
+    this.ferry.set(this.ferryTold);
+    this.cinema = new CinemaView(this, { ground: DEPTH.up + 0.05, glow: RIVER_DEPTH.glow });
+    this.cinema.set(this.cinemaTold);
     this.growth = new TownGrowth(this);
     for (const image of this.growth.images) image.setDepth(DEPTH.grown);
     if (this.counts) this.growth.show(this.counts);
@@ -301,6 +335,20 @@ export class StreetScene extends Phaser.Scene {
       return true;
     }
     const thing = riversideAt(x, y, !!this.river?.anglerHere);
+    if (this.cinema?.under(x, y)) {
+      this.onCinema(this.cinema.showing);
+      return true;
+    }
+    if (this.ferry?.under(x, y)) {
+      this.onFerry(this.ferry.boarding);
+      return true;
+    }
+    const lamp = lampAt(x, y, this.lampsUp);
+    if (lamp >= 0) {
+      this.onPathLamp(lamp);
+      return true;
+    }
+    const thing = riversideAt(x, y, !!this.river?.anglerHere, this.bandLook !== 'none');
     if (thing) this.onThing(thing, x);
     return thing !== null;
   }
@@ -362,6 +410,48 @@ export class StreetScene extends Phaser.Scene {
   setTower(stage: TowerStage) {
     this.towerStage = stage;
     this.tower?.set(stage, periodAt(this.hour()));
+  }
+
+  /** Your evening with the matches (plan-2.1.md K250). */
+  lampsYours(on: boolean) {
+    this.pathLamps?.yours(on);
+  }
+
+  lightLamp(i: number): number | null {
+    return this.pathLamps?.light(i) ?? null;
+  }
+
+  setCinema(told: number) {
+    this.cinemaTold = told;
+    this.cinema?.set(told);
+  }
+
+  setFerry(told: number) {
+    this.ferryTold = told;
+    this.ferry?.set(told);
+  }
+
+  setPathLamps(up: number) {
+    this.lampsUp = up;
+    this.pathLamps?.set(up);
+  }
+
+  /** Show the stage by the river built so far (plan-2.1.md K6). */
+  setBandLook(look: BandLook) {
+    this.bandLook = look;
+    this.stand?.set(look, periodAt(this.hour()));
+  }
+
+  /** Put the band on the stage or take them off, and move them to the beat. */
+  private playBand() {
+    const c = this.concert();
+    const away = c ? [...this.tales.waiting, ...(this.marketOn ? Object.values(STALL_KEEPER) : []), ...(this.strolling ? [this.strolling.who] : [])] : [];
+    const key = c ? `on ${away.join(' ')}` : 'off';
+    if (key !== this.bandAway) {
+      this.bandAway = key;
+      this.stand?.setBand(!!c, away);
+    }
+    if (c) this.stand?.update(this.time.now, c.playing, this.calm());
   }
 
   /** Who has a chapter waiting and what the chapters told have left (D4). */
@@ -458,7 +548,7 @@ export class StreetScene extends Phaser.Scene {
 
   update(_time: number, delta: number) {
     if (this.showing) this.playShow();
-    if (this.going) {
+    if (this.going !== null) {
       this.startTravel(this.going);
       this.going = null;
     }
@@ -469,8 +559,12 @@ export class StreetScene extends Phaser.Scene {
     this.turnSigns();
     this.setMarket();
     this.snowman?.set(this.outside().sky, localDay(this.now()), this.calm());
+    this.pathLamps?.update(this.time.now, periodAt(this.hour()), this.calm());
+    this.cinema?.update(this.time.now, this.outside(), periodAt(this.hour()), this.calm());
+    this.ferry?.update(this.time.now, this.outside(), periodAt(this.hour()), this.calm());
     // The river street left behind rests (plan-2.0.md J10, road-to-1.4.md D8): nothing on the water moves out of sight.
     if (riverInView(this.cameras.main.scrollX)) {
+      this.playBand();
       this.festival?.update(this.time.now);
       this.fireworks?.update(Date.now());
       this.kite?.update(this.time.now);
@@ -582,7 +676,7 @@ export class StreetScene extends Phaser.Scene {
   /** Who is not free for a stroll: those waiting with a story, and the night market's keepers while it is out (J19). */
   private away(): Teller[] {
     const cast = this.showing ? CAST[this.showing.plan.show] : [];
-    return [...this.tales.waiting, ...(this.marketOn ? Object.values(STALL_KEEPER) : []), ...cast];
+    return [...this.tales.waiting, ...(this.marketOn ? Object.values(STALL_KEEPER) : []), ...cast, ...(this.concert() ? BAND : [])];
   }
 
   private passerAnim(p: Passer): string {
@@ -606,6 +700,7 @@ export class StreetScene extends Phaser.Scene {
     this.fireworks?.set(outside, period, calm);
     this.kite?.set(outside, period, calm);
     this.tower?.set(this.towerStage, period);
+    this.stand?.set(this.bandLook, period);
     this.growth?.putAway(putAway(outside));
     this.falling?.destroy();
     this.falling = undefined;
@@ -687,12 +782,16 @@ export class StreetScene extends Phaser.Scene {
   travelTo(id: ShopId) {
     this.going = id;
   }
-  private going: ShopId | null = null;
+  /** The same to any point along the town. */
+  travelToX(x: number) {
+    this.going = x;
+  }
+  private going: ShopId | number | null = null;
   private travel?: Phaser.Tweens.Tween;
 
-  private startTravel(id: ShopId) {
+  private startTravel(at: ShopId | number) {
     const cam = this.cameras.main;
-    const to = cameraFor(doorOf(id).x);
+    const to = cameraFor(typeof at === 'number' ? at : doorOf(at).x);
     this.travel?.stop();
     const ms = travelMs(cam.scrollX, to);
     if (this.calm() || ms === 0) cam.scrollX = to;

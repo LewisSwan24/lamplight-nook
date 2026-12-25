@@ -3573,3 +3573,703 @@
     - granny: "Every noon I count the strokes."
     - xiaoju: "How many today?"
     - granny: "Twelve. Not one missing."
+
+# The river lamps are all up (plan-2.1.md K270): said only once the third year has been told to its end.
+
+- id: lamps_first_walk
+  when: idle
+  period: night
+  lamps: 12
+  turns:
+    - laoshi: "Twelve. Not one out."
+    - xiaoju: "You went and counted again?"
+    - laoshi: "On my way."
+
+- id: lamps_from_window
+  when: idle
+  period: night
+  lamps: 12
+  turns:
+    - qingdai: "You can see three from the window."
+    - xiaoju: "Four on tiptoe."
+    - qingdai: "Then I will draw four."
+
+- id: lamps_matches
+  when: idle
+  period: dusk
+  lamps: 12
+  turns:
+    - xiaoju: "We go through matches fast."
+    - adeng: "Twelve a day."
+    - laoshi: "Fifteen in a wind."
+
+- id: lamps_colour
+  when: idle
+  lamps: 12
+  turns:
+    - qingdai: "The river lamps are yellower than ours."
+    - adeng: "Different oil."
+    - laoshi: "Different glass, too."
+
+- id: lamps_reading
+  when: idle
+  period: dusk
+  lamps: 12
+  turns:
+    - xiaoju: "Someone reads under the fifth lamp."
+    - adeng: "That one is the brightest."
+    - xiaoju: "And the nearest to the chestnuts."
+
+- id: lamps_glass
+  when: idle
+  lamps: 12
+  turns:
+    - laoshi: "The ninth wants its glass wiped."
+    - xiaoju: "I will go. The ducks are there."
+    - laoshi: "Lamp first."
+
+- id: lamps_rain
+  when: idle
+  sky: rain
+  lamps: 12
+  turns:
+    - adeng: "In the rain they shine in the water too."
+    - qingdai: "That makes twenty-four."
+    - laoshi: "Twelve."
+
+- id: lamps_dawn
+  when: idle
+  period: dawn
+  lamps: 12
+  turns:
+    - xiaoju: "It is light. Who puts the lamps out?"
+    - adeng: "They were out when I went to look."
+    - xiaoju: "Up before Auntie Olive, then."
+
+- id: lamps_count_steps
+  when: idle
+  lamps: 12
+  turns:
+    - laoshi: "Twenty-eight steps from lamp to lamp."
+    - xiaoju: "Thirty-five for me."
+    - laoshi: "Short legs."
+
+- id: lamps_snow
+  when: idle
+  sky: snow
+  lamps: 12
+  turns:
+    - qingdai: "There is a ring of snow on each lamp."
+    - xiaoju: "Like white caps."
+    - qingdai: "The third one wears it crooked."
+
+- id: visit_lamps_baker
+  when: idle
+  guest: baker
+  lamps: 12
+  turns:
+    - baker: "I see the river lamps while I knead."
+    - adeng: "They are still lit then."
+    - baker: "They go out one by one. Then it is ready."
+
+- id: visit_lamps_postman
+  when: idle
+  guest: postman
+  lamps: 12
+  turns:
+    - postman: "No torch for the late letters now."
+    - xiaoju: "Are twelve enough?"
+    - postman: "Enough to read a door number."
+
+- id: visit_lamps_granny
+  when: idle
+  guest: granny
+  lamps: 12
+  turns:
+    - granny: "There used to be twelve lamps here, too."
+    - adeng: "As many as now."
+    - granny: "None of them was as low as that one."
+
+- id: visit_lamps_student
+  when: idle
+  guest: student
+  lamps: 12
+  turns:
+    - student: "When I am stuck I walk the lamps."
+    - qingdai: "Which lamp helps?"
+    - student: "The eighth, as a rule."
+
+- id: visit_lamps_pupil
+  when: idle
+  guest: pupil
+  lamps: 12
+  turns:
+    - pupil: "I know who lit all twelve lamps!"
+    - xiaoju: "Who lit the sixth?"
+    - pupil: "Let me start from the first."
+
+- id: visit_lamps_florist
+  when: idle
+  guest: florist
+  lamps: 12
+  turns:
+    - florist: "I dropped some seeds by the lamps."
+    - qingdai: "Which ones?"
+    - florist: "You will know when they flower."
+
+- id: visit_lamps_mechanic
+  when: idle
+  guest: mechanic
+  lamps: 12
+  turns:
+    - mechanic: "I oiled the hinge on the second lamp."
+    - laoshi: "I heard."
+    - mechanic: "It is quiet now. How did you hear?"
+
+- id: visit_lamps_bookseller
+  when: idle
+  guest: bookseller
+  lamps: 12
+  turns:
+    - bookseller: "A customer finished a book by the lamps."
+    - adeng: "Borrowed or bought?"
+    - bookseller: "Read it first, then bought it."
+
+# The ferry runs again (plan-2.1.md K287): said only once the fourth year has been told to its end.
+
+- id: ferry_idle_wait
+  when: idle
+  period: day
+  ferry: 12
+  turns:
+    - xiaoju: "The ferry's off. I saw the lamp at the bow."
+    - adeng: "It's back in a few minutes."
+    - xiaoju: "I'll count to three hundred, then."
+
+- id: ferry_idle_plank
+  when: idle
+  ferry: 12
+  turns:
+    - laoshi: "Half a year, and no new boards."
+    - adeng: "You did it well, then."
+    - laoshi: "The water's clean, then."
+
+- id: ferry_idle_colour
+  when: idle
+  period: day
+  ferry: 12
+  turns:
+    - qingdai: "The green looks darker on the water."
+    - xiaoju: "That's the boat's shadow."
+    - qingdai: "The shadow's green, too."
+
+- id: ferry_idle_rain
+  when: idle
+  sky: rain
+  ferry: 12
+  turns:
+    - xiaoju: "It's raining. No ferry today."
+    - laoshi: "Half a bucket of rain in the boat."
+    - xiaoju: "Bailing again."
+
+- id: ferry_idle_night
+  when: idle
+  period: night
+  ferry: 12
+  turns:
+    - adeng: "The ferry's in, and its lamp is on."
+    - qingdai: "With the ones ashore, that's thirteen."
+    - laoshi: "Twelve. And a boat."
+
+- id: ferry_idle_snow
+  when: idle
+  sky: snow
+  ferry: 12
+  turns:
+    - xiaoju: "Snow on the ferry. The basket's white too."
+    - laoshi: "I swept it."
+    - xiaoju: "The boat, and not our doorstep?"
+
+- id: ferry_idle_basket
+  when: idle
+  ferry: 12
+  turns:
+    - xiaoju: "There's a button in the basket. Yours?"
+    - laoshi: "It fell off."
+    - xiaoju: "It fell very straight."
+
+- id: visit_ferry_baker
+  when: idle
+  guest: baker
+  ferry: 12
+  turns:
+    - baker: "They eat my bread over there now."
+    - adeng: "How many trips a day?"
+    - baker: "One. More, and I'd run out here."
+
+- id: visit_ferry_postman
+  when: idle
+  guest: postman
+  ferry: 12
+  turns:
+    - postman: "I take the far bank's post by ferry."
+    - xiaoju: "And your bicycle?"
+    - postman: "It comes along."
+
+- id: visit_ferry_mechanic
+  when: idle
+  guest: mechanic
+  ferry: 12
+  turns:
+    - mechanic: "I oiled the oarlock. It's quiet."
+    - laoshi: "Too quiet. He rows by the sound."
+    - mechanic: "Shall I make it squeak again?"
+
+- id: visit_ferry_granny
+  when: idle
+  guest: granny
+  ferry: 12
+  turns:
+    - granny: "I saw our street from the far bank."
+    - qingdai: "How did it look?"
+    - granny: "Very narrow, with a lot of lamps."
+
+- id: visit_ferry_student
+  when: idle
+  guest: student
+  ferry: 12
+  turns:
+    - student: "I rowed the ferry over alone yesterday."
+    - adeng: "Where was he?"
+    - student: "In a passenger's seat, eyes shut."
+
+- id: visit_ferry_florist
+  when: idle
+  guest: florist
+  ferry: 12
+  turns:
+    - florist: "Someone over there wants flowers."
+    - qingdai: "How do they get across?"
+    - florist: "In the basket. The old man takes them."
+
+- id: visit_ferry_bookseller
+  when: idle
+  guest: bookseller
+  ferry: 12
+  turns:
+    - bookseller: "I've gone on with the ferry's register."
+    - adeng: "What did you write?"
+    - bookseller: "Today: there and back six times. Fine."
+
+- id: visit_ferry_pupil
+  when: idle
+  guest: pupil
+  ferry: 12
+  turns:
+    - pupil: "I rode three times! I paid three stones."
+    - xiaoju: "He took them?"
+    - pupil: "He said the second one was the best."
+
+# Over on the far bank (plan-2.1.md K327): said only once the fourth year has been told to its end.
+
+- id: far_idle_persimmon
+  when: idle
+  ferry: 12
+  turns:
+    - xiaoju: "They have picked all the low persimmons."
+    - laoshi: "The high ones are for the birds."
+    - xiaoju: "The birds pick the sweet ones, too."
+
+- id: far_idle_tofu
+  when: idle
+  period: day
+  ferry: 12
+  turns:
+    - adeng: "Today's tofu comes from over there."
+    - qingdai: "White, with a little yellow in it."
+    - adeng: "That is the colour of the beans."
+
+- id: far_idle_well
+  when: idle
+  ferry: 12
+  turns:
+    - laoshi: "That well has no gaps between its stones."
+    - xiaoju: "You got off the boat to look at that?"
+    - laoshi: "I looked at the bridge first."
+
+- id: far_idle_tea
+  when: idle
+  ferry: 12
+  turns:
+    - xiaoju: "They play with bottle caps at the tea stall."
+    - qingdai: "Red against green?"
+    - xiaoju: "Soda against soy sauce."
+
+- id: far_idle_night
+  when: idle
+  period: night
+  ferry: 12
+  turns:
+    - adeng: "They go to bed early over there."
+    - qingdai: "One window is still lit."
+    - adeng: "Somebody mending a net, I expect."
+
+- id: far_idle_basket
+  when: idle
+  ferry: 12
+  turns:
+    - qingdai: "The basket maker works without a ruler."
+    - laoshi: "The hand is the ruler."
+    - qingdai: "Shall we put your square away, then?"
+
+- id: visit_far_baker
+  when: idle
+  guest: baker
+  ferry: 12
+  turns:
+    - baker: "The tofu maker swaps me tofu for bread."
+    - xiaoju: "How do you reckon it?"
+    - baker: "One for one, and nobody writes it down."
+
+- id: visit_far_cook
+  when: idle
+  guest: cook
+  ferry: 12
+  turns:
+    - cook: "I buy five bunches of their onions at once."
+    - adeng: "More of it in the noodles, then?"
+    - cook: "There already is."
+
+- id: visit_far_pupil
+  when: idle
+  guest: pupil
+  ferry: 12
+  turns:
+    - pupil: "Their school only has two rooms!"
+    - xiaoju: "Did you have lessons there?"
+    - pupil: "I went to bring them a leaf."
+
+- id: visit_far_organizer
+  when: idle
+  guest: organizer
+  ferry: 12
+  turns:
+    - organizer: "The whole village brings the rice in."
+    - qingdai: "Did you go and help?"
+    - organizer: "I did the calling."
+
+- id: visit_far_bookkeeper
+  when: idle
+  guest: bookkeeper
+  ferry: 12
+  turns:
+    - bookkeeper: "They keep the melon accounts in seeds."
+    - adeng: "And does it come out right?"
+    - bookkeeper: "To the last seed."
+
+- id: visit_far_editor
+  when: idle
+  guest: editor
+  ferry: 12
+  turns:
+    - editor: "That note on the tree needs no red pencil."
+    - xiaoju: "Not even a comma?"
+    - editor: "Not even a comma."
+
+- id: visit_far_lodger
+  when: idle
+  guest: lodger
+  ferry: 12
+  turns:
+    - lodger: "That old bench is covered in names."
+    - adeng: "Did you carve yours?"
+    - lodger: "No. I just sat there a long time."
+
+- id: visit_far_mum
+  when: idle
+  guest: mum
+  ferry: 12
+  turns:
+    - mum: "Xiaoman put a pinwheel in their field."
+    - laoshi: "A bird is sitting on it."
+    - mum: "Two of them."
+
+- id: visit_far_dad
+  when: idle
+  guest: dad
+  ferry: 12
+  turns:
+    - dad: "Duoduo fed the hens there all afternoon."
+    - xiaoju: "What did she feed them?"
+    - dad: "My lunch."
+
+# After the breakfast for the whole street (plan-2.1.md K365): said only once it has been eaten.
+
+- id: feast_idle_table
+  when: idle
+  feast: 1
+  turns:
+    - laoshi: "The doors are back on."
+    - adeng: "We will need tables again next time."
+    - laoshi: "I will make two."
+
+- id: feast_idle_chair
+  when: idle
+  feast: 1
+  turns:
+    - xiaoju: "Is that chair still by the bridge?"
+    - laoshi: "It is. Someone sits on it every day."
+    - xiaoju: "Who?"
+    - laoshi: "The cat."
+
+- id: feast_idle_salt
+  when: idle
+  period: day
+  feast: 1
+  turns:
+    - adeng: "Have you tried Old Ma’s soup lately?"
+    - qingdai: "A little lighter. Paler, too."
+    - adeng: "Old Ma says that is Xiaohe’s cooking."
+
+- id: feast_idle_early
+  when: idle
+  period: day
+  feast: 1
+  turns:
+    - xiaoju: "How often have you seen a quarter past six?"
+    - adeng: "Every day."
+    - xiaoju: "I have seen just the one."
+
+- id: feast_idle_photo
+  when: idle
+  feast: 1
+  turns:
+    - qingdai: "I drew that breakfast."
+    - laoshi: "How many people?"
+    - qingdai: "I got to twenty, and my soup went cold."
+
+- id: feast_idle_rain
+  when: idle
+  sky: rain
+  feast: 1
+  turns:
+    - xiaoju: "What if it had rained that day?"
+    - adeng: "We would have squeezed in here."
+    - laoshi: "There is room for eleven."
+
+- id: feast_idle_name
+  when: idle
+  period: night
+  feast: 1
+  turns:
+    - adeng: "I had a look at Mrs Wu’s list."
+    - qingdai: "Whose name was last?"
+    - adeng: "The first one written. The ink is old."
+
+- id: visit_feast_cook
+  when: idle
+  guest: cook
+  feast: 1
+  turns:
+    - cook: "Soup again tomorrow. Coming?"
+    - laoshi: "Yes."
+    - cook: "You can have the third-hour seat."
+
+- id: visit_feast_lodger
+  when: idle
+  guest: lodger
+  feast: 1
+  turns:
+    - lodger: "New curtain. No more strip of light."
+    - xiaoju: "Then how will people find you?"
+    - lodger: "That is why I left it open a little."
+
+- id: visit_feast_organizer
+  when: idle
+  guest: organizer
+  feast: 1
+  turns:
+    - organizer: "Next time, supper."
+    - adeng: "Will Xiaohe be up by then?"
+    - organizer: "That is when Olive goes to bed."
+
+- id: visit_feast_pupil
+  when: idle
+  guest: pupil
+  feast: 1
+  turns:
+    - pupil: "The duck came out from under the dock."
+    - xiaoju: "How many?"
+    - pupil: "Six, and five are little ones!"
+
+- id: visit_feast_bookkeeper
+  when: idle
+  guest: bookkeeper
+  feast: 1
+  turns:
+    - bookkeeper: "I have done the breakfast accounts."
+    - adeng: "How much are we short?"
+    - bookkeeper: "Not a penny. There is one flower over."
+
+- id: visit_feast_dad
+  when: idle
+  guest: dad
+  feast: 1
+  turns:
+    - dad: "The captain wants a second ship."
+    - laoshi: "A wooden one?"
+    - dad: "Cardboard. Only cardboard can sink."
+
+- id: visit_feast_editor
+  when: idle
+  guest: editor
+  feast: 1
+  turns:
+    - editor: "I wrote a piece about that breakfast."
+    - xiaoju: "Is it done?"
+    - editor: "It is, and it never saw the drawer."
+
+- id: visit_feast_mum
+  when: idle
+  guest: mum
+  feast: 1
+  turns:
+    - mum: "It was Xiaoman’s turn to begin last night."
+    - qingdai: "How far did it get?"
+    - mum: "To “tomorrow, at the same time”."
+
+# Once there are films by the river again (plan-2.1.md K383): said only after the fifth year.
+
+- id: cinema_idle_seat
+  when: idle
+  cinema: 12
+  turns:
+    - xiaodou: "I measured that place in the back row."
+    - laoshi: "What for?"
+    - xiaodou: "It has worn a little lower."
+
+- id: cinema_idle_goose
+  when: idle
+  cinema: 12
+  turns:
+    - xiaoju: "I made a goose too."
+    - laoshi: "The neck is short."
+    - xiaoju: "Then it is a duck."
+
+- id: cinema_idle_sheet
+  when: idle
+  period: day
+  cinema: 12
+  turns:
+    - qingdai: "They washed the screen. It is whiter."
+    - adeng: "Are the bears still on the back?"
+    - qingdai: "They are. A little paler."
+
+- id: cinema_idle_rain
+  when: idle
+  sky: rain
+  cinema: 12
+  turns:
+    - adeng: "Rain. No film tonight."
+    - xiaoju: "Then I’ll act it out for you."
+    - adeng: "Who will you be?"
+    - xiaoju: "The boat."
+
+- id: cinema_idle_wheel
+  when: idle
+  period: night
+  cinema: 12
+  turns:
+    - laoshi: "I oiled the bicycle chain."
+    - qingdai: "So that’s why it was silent last night."
+    - laoshi: "It is a silent film."
+
+- id: cinema_idle_loaf
+  when: idle
+  period: day
+  cinema: 12
+  turns:
+    - xiaoju: "Olive wore an apron at six, too."
+    - qingdai: "On the film it looks like her mother’s."
+    - xiaoju: "It touched the ground."
+
+- id: cinema_idle_frames
+  when: idle
+  cinema: 12
+  turns:
+    - xiaozhe: "Eleven thousand frames. Which one stays?"
+    - qingdai: "Number seven thousand. Someone turns round."
+    - xiaozhe: "At whom?"
+    - qingdai: "At whoever was filming."
+
+- id: visit_cinema_student
+  when: idle
+  guest: student
+  cinema: 12
+  turns:
+    - student: "Three shows, and my legs are thicker."
+    - laoshi: "I raised the saddle for you."
+    - student: "So that’s why I can’t reach the ground."
+
+- id: visit_cinema_granny
+  when: idle
+  guest: granny
+  cinema: 12
+  turns:
+    - granny: "I wrote down all five endings."
+    - adeng: "Now there is a sixth."
+    - granny: "I’m keeping the other five as well."
+
+- id: visit_cinema_florist
+  when: idle
+  guest: florist
+  cinema: 12
+  turns:
+    - florist: "Someone asked when the sheets go back."
+    - adeng: "What did you say?"
+    - florist: "When the films are over."
+
+- id: visit_cinema_bookseller
+  when: idle
+  guest: bookseller
+  cinema: 12
+  turns:
+    - bookseller: "I had that poster printed again."
+    - xiaoju: "Did you change anything?"
+    - bookseller: "\"Every fifteenth\" is now \"every evening\"."
+
+- id: visit_cinema_mechanic
+  when: idle
+  guest: mechanic
+  cinema: 12
+  turns:
+    - mechanic: "New belt. Cut from a tyre this time."
+    - laoshi: "How long will it last?"
+    - mechanic: "Longer than me."
+
+- id: visit_cinema_postman
+  when: idle
+  guest: postman
+  cinema: 12
+  turns:
+    - postman: "Another letter for the Picture Show."
+    - adeng: "Did you deliver it this time?"
+    - postman: "I did. I put it under the projector."
+
+- id: visit_cinema_pupil
+  when: idle
+  guest: pupil
+  cinema: 12
+  turns:
+    - pupil: "I saw the snowman one four times."
+    - xiaoju: "Which part is best?"
+    - pupil: "The bit with the missing button."
+
+- id: visit_cinema_cook
+  when: idle
+  guest: cook
+  cinema: 12
+  turns:
+    - cook: "More people come for soup after the film."
+    - adeng: "When do you close?"
+    - cook: "When the cat has seen it."

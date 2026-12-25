@@ -1,0 +1,128 @@
+# The fourth year's story (plan-2.1.md K284): twelve chapters, a month each; the old ferry comes up out of the reeds, is
+# mended piece by piece on the bank, and crosses again. Same shape and writing rules as year.yaml; the teller first
+# (shared/mainstory.ts FERRY_TELLERS).
+
+- title: "一月 芦苇里的船底"
+  note: "冬天水浅，阿信在芦苇里看见一块旧船底，上面摸得出一个“渡”字。缆绳是新系的。"
+  lines:
+    - postman: "水退了，芦苇里露出一块船底。"
+    - adeng: "谁家的船？"
+    - postman: "漆掉光了，摸得出一个“渡”字。"
+    - bookseller: "渡船。桥修好以后就停在那儿了。"
+    - adeng: "码头上那位知道吗？"
+    - postman: "缆绳是新系的，渔人结。"
+
+- title: "二月 拉上岸"
+  note: "老周用修车的绞盘，把渡船拉上了岸。底板烂了三块，老石说能换。"
+  lines:
+    - mechanic: "船太沉，我用修车的绞盘拉。"
+    - student: "拉了多久？"
+    - mechanic: "一个上午，绳子断了两回。"
+    - baker: "我送了两趟热面包。"
+    - mechanic: "上岸一看，底板烂了三块。"
+    - laoshi: "三块，能换。"
+
+- title: "三月 四十根木钉"
+  note: "老石换了三块底板，不用铁钉，用木钉。小豆削了四十根，能用的有十二根。"
+  lines:
+    - laoshi: "底板换好了，剩下的是钉子。"
+    - xiaodou: "铁钉我去拿。"
+    - laoshi: "船不用铁钉，用木钉。"
+    - xiaodou: "为什么？"
+    - laoshi: "木头泡了水会胀，越泡越紧。"
+    - xiaodou: "那我来削。削了四十根。"
+    - laoshi: "能用的，十二根。"
+
+- title: "四月 桐油"
+  note: "陈婆婆教大家用麻丝塞船缝，外面再抹桐油。栗子闻见桐油，打了一路喷嚏。"
+  lines:
+    - granny: "船缝塞麻丝，外面抹桐油。"
+    - qingdai: "婆婆，您怎么会这个？"
+    - granny: "小时候住河边，天天看人塞。"
+    - granny: "塞一遍，晒三天，再塞一遍。"
+    - qingdai: "整条街都是桐油味。"
+    - granny: "栗子打了一路喷嚏。"
+
+- title: "五月 船的名字"
+  note: "简伯找到了渡船的登记簿。船叫“来回”，坐得下十二个人，船主那一栏画着一条鱼。"
+  lines:
+    - bookseller: "渡船的登记簿，找着了。"
+    - adeng: "船有名字吗？"
+    - bookseller: "有，叫“来回”。"
+    - xiaoju: "就叫来回？"
+    - bookseller: "划过去，还得划回来。"
+    - adeng: "船主是谁？"
+    - bookseller: "那一栏没写字，画了一条鱼。"
+
+- title: "六月 一罐绿漆"
+  note: "船漆什么颜色，九个人说了十一个。第二天早上，船边放着一罐绿漆。"
+  lines:
+    - qingdai: "船漆什么颜色，我问了一圈。"
+    - xiaozhe: "有几个说法？"
+    - qingdai: "九个人，十一个颜色。"
+    - xiaozhe: "怎么会多两个？"
+    - qingdai: "小橘一个人就说了三个。"
+    - qingdai: "早上船边放着一罐绿漆。"
+    - xiaozhe: "盖子上，粘着一片鱼鳞。"
+
+- title: "七月 撑雨棚的那根"
+  note: "渡船的桨一直在花店里，撑着门口的雨棚。芳姐把桨还给了船，老周另外找了一根来撑。"
+  lines:
+    - florist: "桨找到了，一直在我店里。"
+    - adeng: "在你店里？"
+    - florist: "撑雨棚的那根。我接手就有。"
+    - adeng: "拿走了，雨棚怎么办？"
+    - florist: "老周找了根旧车架给我。"
+    - florist: "现在雨棚上，还带个车铃。"
+
+- title: "八月 漏了一夜"
+  note: "渡船下水就漏了。老石说泡一夜，木头胀开就好。有人在船上舀了一夜的水。"
+  lines:
+    - xiaodou: "船下水了，船底往上冒水。"
+    - laoshi: "正常。泡一夜，胀开就不漏。"
+    - xiaodou: "夜里我去看了三回。"
+    - laoshi: "三回都有人在舀水。"
+    - xiaodou: "你也去看了？"
+    - laoshi: "路过。"
+
+- title: "九月 原地转圈"
+  note: "小禾想学划渡船，在码头站了三天。第四天，老人把桨递了过来。"
+  lines:
+    - student: "我想学划船，在码头站了三天。"
+    - adeng: "他教你了？"
+    - student: "第四天，他把桨递给我了。"
+    - student: "划了半天，船在原地转圈。"
+    - adeng: "他怎么说？"
+    - student: "没说，拿脚在船板上打拍子。"
+    - student: "跟着拍子划，船就直了。"
+
+- title: "十月 船头的灯"
+  note: "小橘在对岸的鱼摊上，找到了渡船原来的灯。摊主不要钱，要坐头一趟船。"
+  lines:
+    - xiaoju: "船头也要一盏灯，我去找。"
+    - aqian: "找到了？"
+    - xiaoju: "对岸鱼摊上挂着，跟照片一样！"
+    - aqian: "多少钱？"
+    - xiaoju: "摊主说，这本来就是船上的。"
+    - xiaoju: "钱不要，要坐头一趟。"
+
+- title: "十一月 空鱼篓"
+  note: "从前的船票是两分钱。如今船头放着一个空鱼篓，坐船的人放一样东西就行。"
+  lines:
+    - adeng: "船票卖多少，说了一晚上。"
+    - bookseller: "登记簿上写着，两分。"
+    - postman: "两分的，我旧信封里有一枚。"
+    - adeng: "拿给他看，他摇头。"
+    - adeng: "第二天，船头多了个空鱼篓。"
+    - postman: "坐船的，放一样东西进去就行。"
+
+- title: "十二月 头一趟"
+  note: "天擦黑，渡船开了头一趟，靠岸前撑船的人喊了一声。以后天好的白天都有船。"
+  lines:
+    - baker: "天擦黑，头一趟船开了。"
+    - xiaodou: "十二个人，还有栗子。"
+    - baker: "岸上的灯，一盏一盏往后退。"
+    - laoshi: "快靠岸，他喊了一声。"
+    - xiaodou: "喊的什么？"
+    - laoshi: "“来——回——”"
+    - baker: "对岸有人应了一声。"

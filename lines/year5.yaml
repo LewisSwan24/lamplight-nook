@@ -1,0 +1,125 @@
+# The fifth year's story (plan-2.1.md K376): twelve chapters, a month each; an iron box comes over on the ferry, and in the
+# end there is a film on the river bank again. Same shape and writing rules as year.yaml; the teller first
+# (shared/mainstory.ts CINEMA_TELLERS).
+
+- title: "一月 对岸来的箱子"
+  note: "渡船从对岸捎来一只铁箱，寄给“河边放映队”。街上没人听过这个名字。"
+  lines:
+    - xiaoju: "渡船捎来一只铁箱，沉得很。"
+    - adeng: "寄给谁的？"
+    - xiaoju: "“河边放映队”。"
+    - adeng: "街上有这个队？"
+    - postman: "这个名字，我没送到过。"
+    - xiaoju: "鱼摊摊主说，在他家放了四十年。"
+    - laoshi: "先搬上岸。"
+
+- title: "二月 少一个镜头"
+  note: "老周打开铁箱，里面是一台放映机。齿轮是好的，皮带断了，镜头不见了。"
+  lines:
+    - mechanic: "箱子开了，是一台放映机。"
+    - student: "还能转吗？"
+    - mechanic: "齿轮好的，皮带断了。"
+    - mechanic: "前头空一个圆洞，少个镜头。"
+    - student: "能配吗？"
+    - mechanic: "皮带我有，镜头得找。"
+
+- title: "三月 自带板凳"
+  note: "简伯在旧账本里翻到一张海报：每月十五，河边放电影，不收钱，自带板凳。"
+  lines:
+    - bookseller: "旧账本里，夹着一张海报。"
+    - adeng: "写的什么？"
+    - bookseller: "“每月十五，天黑开映。”"
+    - bookseller: "“不收钱，自带板凳。”"
+    - xiaoju: "最后一场是哪天？"
+    - bookseller: "桥通车的前一晚。"
+
+- title: "四月 断在哪儿"
+  note: "最后一场电影放到一半，胶片断了。后来怎么样，问了五家，有五个说法。"
+  lines:
+    - granny: "最后那一场，我去看了。"
+    - qingdai: "讲什么的？"
+    - granny: "一个人划船，岸上有人等。"
+    - granny: "快靠岸的时候，胶片断了。"
+    - qingdai: "后来靠岸了吗？"
+    - granny: "问了五家，五个说法。"
+
+- title: "五月 六条床单"
+  note: "幕布要一整块白布。六户人家各拿来一条床单，芳姐缝成一块，有六种白。"
+  lines:
+    - florist: "幕布用床单拼，要六条。"
+    - xiaodou: "我拿来一条，印着小熊！"
+    - florist: "小熊那面朝后。"
+    - baker: "我那条补过，补丁也是白的。"
+    - florist: "六条缝好了，六种白。"
+    - xiaozhe: "天黑以后就是一种。"
+
+- title: "六月 压草稿的玻璃"
+  note: "放映机的镜头，一直在画室的桌上压草稿。小赭三年前在旧货摊买的。"
+  lines:
+    - xiaozhe: "镜头找到了，在我桌上。"
+    - mechanic: "在你桌上？"
+    - xiaozhe: "压草稿的那块厚玻璃。"
+    - xiaozhe: "对着窗一照，墙上有条倒着的街。"
+    - mechanic: "哪儿来的？"
+    - xiaozhe: "旧货摊，三年前当镇纸买的。"
+
+- title: "七月 蹬车发电"
+  note: "河边没有插座。小禾架起自行车，蹬着给放映机发电，码头上有人替他打拍子。"
+  lines:
+    - student: "河边没有插座，我来蹬车发电。"
+    - mechanic: "你蹬多快，机器就转多快。"
+    - student: "蹬了一段，忽快忽慢。"
+    - laoshi: "匀着蹬。"
+    - student: "码头上有人拿脚打拍子。"
+    - mechanic: "那就跟着他。"
+
+- title: "八月 手影"
+  note: "机器修好了，片子还没有。小豆把手伸进光里，幕布上飞出一只鸟。"
+  lines:
+    - xiaodou: "灯亮了，没有片子，幕布空着。"
+    - adeng: "然后呢？"
+    - xiaodou: "我伸手过去，飞出一只鸟！"
+    - xiaoju: "我比了一只兔子。"
+    - xiaodou: "老石比了一把锤子。"
+    - laoshi: "那是鹅。"
+
+- title: "九月 一格一格"
+  note: "箱底的一卷胶片粘住了。青黛一格一格揭开，擦了半个月，拍的是从前的小街。"
+  lines:
+    - qingdai: "胶片粘住了，得一格一格揭。"
+    - xiaozhe: "一共多少格？"
+    - qingdai: "一万一千多，擦了半个月。"
+    - xiaozhe: "拍的是什么？"
+    - qingdai: "就是这条街，桥还没有。"
+    - qingdai: "河上有条船，船头挂着灯。"
+
+- title: "十月 退过三回的信"
+  note: "邮局的柜子底下有一封退过三回的信，寄给河边放映队，里面夹着断掉的那截胶片。"
+  lines:
+    - postman: "柜子底下有封信，退过三回。"
+    - adeng: "寄给谁的？"
+    - postman: "“河边放映队”。"
+    - adeng: "跟箱子上一样。"
+    - postman: "里面夹着胶片，一尺来长。"
+    - qingdai: "接得上，齿孔对得齐。"
+
+- title: "十一月 二十一把椅子"
+  note: "老石做了两条长凳，各家又搬来二十一把椅子。最后一排靠码头的位子空着。"
+  lines:
+    - laoshi: "长凳两条，坐八个人。"
+    - xiaodou: "海报上写了，自带板凳。"
+    - baker: "我带藤椅，再给栗子带一把。"
+    - xiaodou: "二十一把，没有两把一样。"
+    - adeng: "最后一排，怎么空着一个？"
+    - laoshi: "留的。"
+
+- title: "十二月 后半截"
+  note: "电影放完了。船靠了岸，跳下来一个小姑娘，手里拿着半个面包。那年桂姨六岁。"
+  lines:
+    - baker: "灯一关，只听见车轮转。"
+    - student: "我蹬的，跟着拍子。"
+    - xiaoju: "放到断过的地方，没有断。"
+    - granny: "船靠了岸，跳下来一个小姑娘。"
+    - adeng: "手里拿着半个面包。"
+    - baker: "那是我，六岁。"
+    - laoshi: "最后一排，坐了人。"

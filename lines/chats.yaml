@@ -3574,3 +3574,703 @@
     - granny: "每天中午，我都数钟声。"
     - xiaoju: "今天数到几下？"
     - granny: "十二下，一下不少。"
+
+# The river lamps are all up (plan-2.1.md K270): said only once the third year has been told to its end.
+
+- id: lamps_first_walk
+  when: idle
+  period: night
+  lamps: 12
+  turns:
+    - laoshi: "十二盏，一盏没灭。"
+    - xiaoju: "你又去数了一遍？"
+    - laoshi: "顺路。"
+
+- id: lamps_from_window
+  when: idle
+  period: night
+  lamps: 12
+  turns:
+    - qingdai: "从窗口看得到三盏。"
+    - xiaoju: "踮起脚有四盏。"
+    - qingdai: "那我画四盏。"
+
+- id: lamps_matches
+  when: idle
+  period: dusk
+  lamps: 12
+  turns:
+    - xiaoju: "火柴用得真快。"
+    - adeng: "一天十二根。"
+    - laoshi: "有风的日子十五。"
+
+- id: lamps_colour
+  when: idle
+  lamps: 12
+  turns:
+    - qingdai: "河边的灯，比店里的黄一点。"
+    - adeng: "油不一样。"
+    - laoshi: "玻璃也不一样。"
+
+- id: lamps_reading
+  when: idle
+  period: dusk
+  lamps: 12
+  turns:
+    - xiaoju: "有人坐在第五盏下面看书。"
+    - adeng: "那盏最亮。"
+    - xiaoju: "也离卖栗子的最近。"
+
+- id: lamps_glass
+  when: idle
+  lamps: 12
+  turns:
+    - laoshi: "第九盏的玻璃该擦了。"
+    - xiaoju: "我去，正好看鸭子。"
+    - laoshi: "先擦灯。"
+
+- id: lamps_rain
+  when: idle
+  sky: rain
+  lamps: 12
+  turns:
+    - adeng: "下雨天，灯在水里也亮。"
+    - qingdai: "一下变成二十四盏。"
+    - laoshi: "十二盏。"
+
+- id: lamps_dawn
+  when: idle
+  period: dawn
+  lamps: 12
+  turns:
+    - xiaoju: "天亮了，灯是谁关的？"
+    - adeng: "去看的时候，已经灭好了。"
+    - xiaoju: "起得比桂姨还早。"
+
+- id: lamps_count_steps
+  when: idle
+  lamps: 12
+  turns:
+    - laoshi: "灯和灯，隔二十八步。"
+    - xiaoju: "我走是三十五步。"
+    - laoshi: "腿短。"
+
+- id: lamps_snow
+  when: idle
+  sky: snow
+  lamps: 12
+  turns:
+    - qingdai: "灯帽上积了一圈雪。"
+    - xiaoju: "像戴了白帽子。"
+    - qingdai: "第三盏的歪了。"
+
+- id: visit_lamps_baker
+  when: idle
+  guest: baker
+  lamps: 12
+  turns:
+    - baker: "早上揉面，看得见河边的灯。"
+    - adeng: "那时候还没灭吧。"
+    - baker: "一盏一盏灭，面也就好了。"
+
+- id: visit_lamps_postman
+  when: idle
+  guest: postman
+  lamps: 12
+  turns:
+    - postman: "夜里送急信，不用打手电了。"
+    - xiaoju: "十二盏够亮吗？"
+    - postman: "够看清门牌。"
+
+- id: visit_lamps_granny
+  when: idle
+  guest: granny
+  lamps: 12
+  turns:
+    - granny: "从前河边也是十二盏灯。"
+    - adeng: "跟现在一样多。"
+    - granny: "从前没有一盏这么矮。"
+
+- id: visit_lamps_student
+  when: idle
+  guest: student
+  lamps: 12
+  turns:
+    - student: "写不下去，我就去走一趟灯。"
+    - qingdai: "走到第几盏有用？"
+    - student: "一般是第八盏。"
+
+- id: visit_lamps_pupil
+  when: idle
+  guest: pupil
+  lamps: 12
+  turns:
+    - pupil: "我会背十二盏灯是谁点的！"
+    - xiaoju: "第六盏是谁？"
+    - pupil: "让我从头背。"
+
+- id: visit_lamps_florist
+  when: idle
+  guest: florist
+  lamps: 12
+  turns:
+    - florist: "灯脚下，我撒了一点花籽。"
+    - qingdai: "哪几盏？"
+    - florist: "开了花你就知道。"
+
+- id: visit_lamps_mechanic
+  when: idle
+  guest: mechanic
+  lamps: 12
+  turns:
+    - mechanic: "第二盏的铰链我上过油了。"
+    - laoshi: "听出来了。"
+    - mechanic: "不响了，你还听得出来？"
+
+- id: visit_lamps_bookseller
+  when: idle
+  guest: bookseller
+  lamps: 12
+  turns:
+    - bookseller: "有客人在灯下看完了一本书。"
+    - adeng: "是借的还是买的？"
+    - bookseller: "看完了才来买。"
+
+# The ferry runs again (plan-2.1.md K287): said only once the fourth year has been told to its end.
+
+- id: ferry_idle_wait
+  when: idle
+  period: day
+  ferry: 12
+  turns:
+    - xiaoju: "渡船开了，我看见船头的灯。"
+    - adeng: "几分钟就回来。"
+    - xiaoju: "那我数到三百。"
+
+- id: ferry_idle_plank
+  when: idle
+  ferry: 12
+  turns:
+    - laoshi: "船底，半年没换过木板。"
+    - adeng: "说明你钉得好。"
+    - laoshi: "说明水干净。"
+
+- id: ferry_idle_colour
+  when: idle
+  period: day
+  ferry: 12
+  turns:
+    - qingdai: "绿船在水里，比岸上深一点。"
+    - xiaoju: "那是船的影子。"
+    - qingdai: "影子也是绿的。"
+
+- id: ferry_idle_rain
+  when: idle
+  sky: rain
+  ferry: 12
+  turns:
+    - xiaoju: "下雨，今天没有船。"
+    - laoshi: "船上接了半桶水。"
+    - xiaoju: "又要舀了。"
+
+- id: ferry_idle_night
+  when: idle
+  period: night
+  ferry: 12
+  turns:
+    - adeng: "晚上船停着，灯还亮着。"
+    - qingdai: "加上岸上的，一共十三盏。"
+    - laoshi: "十二盏，加一条船。"
+
+- id: ferry_idle_snow
+  when: idle
+  sky: snow
+  ferry: 12
+  turns:
+    - xiaoju: "船上落了雪，鱼篓也白了。"
+    - laoshi: "扫过了。"
+    - xiaoju: "扫了船，没扫咱们门口？"
+
+- id: ferry_idle_basket
+  when: idle
+  ferry: 12
+  turns:
+    - xiaoju: "鱼篓里有一颗纽扣，像你的。"
+    - laoshi: "掉的。"
+    - xiaoju: "掉得真准。"
+
+- id: visit_ferry_baker
+  when: idle
+  guest: baker
+  ferry: 12
+  turns:
+    - baker: "对岸的人，也吃我的面包了。"
+    - adeng: "一天送几趟？"
+    - baker: "一趟。多了不够卖。"
+
+- id: visit_ferry_postman
+  when: idle
+  guest: postman
+  ferry: 12
+  turns:
+    - postman: "对岸的信，我坐船去送。"
+    - xiaoju: "自行车呢？"
+    - postman: "也坐船。"
+
+- id: visit_ferry_mechanic
+  when: idle
+  guest: mechanic
+  ferry: 12
+  turns:
+    - mechanic: "桨架上了油，不响了。"
+    - laoshi: "太安静，他听不见拍子。"
+    - mechanic: "那我再弄响一点？"
+
+- id: visit_ferry_granny
+  when: idle
+  guest: granny
+  ferry: 12
+  turns:
+    - granny: "我坐了船，从对岸看这条街。"
+    - qingdai: "看着怎么样？"
+    - granny: "窄窄一条，灯倒是多。"
+
+- id: visit_ferry_student
+  when: idle
+  guest: student
+  ferry: 12
+  turns:
+    - student: "昨天我一个人把船划过去了。"
+    - adeng: "他在哪儿？"
+    - student: "坐在客人那边，闭着眼。"
+
+- id: visit_ferry_florist
+  when: idle
+  guest: florist
+  ferry: 12
+  turns:
+    - florist: "对岸有人想要一束花。"
+    - qingdai: "怎么送过去？"
+    - florist: "放鱼篓里，老人家带过去。"
+
+- id: visit_ferry_bookseller
+  when: idle
+  guest: bookseller
+  ferry: 12
+  turns:
+    - bookseller: "登记簿，我接着往下写了。"
+    - adeng: "写了什么？"
+    - bookseller: "今天，来回六趟，天晴。"
+
+- id: visit_ferry_pupil
+  when: idle
+  guest: pupil
+  ferry: 12
+  turns:
+    - pupil: "我坐了三次船！票是三块石头。"
+    - xiaoju: "他收了？"
+    - pupil: "他说第二块最好看。"
+
+# Over on the far bank (plan-2.1.md K327): said only once the fourth year has been told to its end.
+
+- id: far_idle_persimmon
+  when: idle
+  ferry: 12
+  turns:
+    - xiaoju: "对岸的柿子，低的都摘完了。"
+    - laoshi: "高的留给鸟。"
+    - xiaoju: "鸟也挑甜的。"
+
+- id: far_idle_tofu
+  when: idle
+  period: day
+  ferry: 12
+  turns:
+    - adeng: "今天的豆腐是对岸做的。"
+    - qingdai: "白里带一点黄。"
+    - adeng: "那是豆子的颜色。"
+
+- id: far_idle_well
+  when: idle
+  ferry: 12
+  turns:
+    - laoshi: "对岸那口井，石头没有缝。"
+    - xiaoju: "你下了船就看这个？"
+    - laoshi: "先看的桥。"
+
+- id: far_idle_tea
+  when: idle
+  ferry: 12
+  turns:
+    - xiaoju: "茶摊下棋，用的是瓶盖。"
+    - qingdai: "红的对绿的？"
+    - xiaoju: "汽水对酱油。"
+
+- id: far_idle_night
+  when: idle
+  period: night
+  ferry: 12
+  turns:
+    - adeng: "对岸睡得早。"
+    - qingdai: "还有一家亮着。"
+    - adeng: "大概还在补网。"
+
+- id: far_idle_basket
+  when: idle
+  ferry: 12
+  turns:
+    - qingdai: "编篮子的人，不用尺。"
+    - laoshi: "手就是尺。"
+    - qingdai: "那你的曲尺收起来？"
+
+- id: visit_far_baker
+  when: idle
+  guest: baker
+  ferry: 12
+  turns:
+    - baker: "豆腐坊拿豆腐，跟我换面包。"
+    - xiaoju: "怎么算？"
+    - baker: "一块换一个，谁也不记。"
+
+- id: visit_far_cook
+  when: idle
+  guest: cook
+  ferry: 12
+  turns:
+    - cook: "对岸的葱香，我一次买五把。"
+    - adeng: "面里多放点？"
+    - cook: "已经多放了。"
+
+- id: visit_far_pupil
+  when: idle
+  guest: pupil
+  ferry: 12
+  turns:
+    - pupil: "对岸的学校，只有两间教室！"
+    - xiaoju: "你去上课了？"
+    - pupil: "我去送叶子。"
+
+- id: visit_far_organizer
+  when: idle
+  guest: organizer
+  ferry: 12
+  turns:
+    - organizer: "那边晒谷子，全村一起收。"
+    - qingdai: "你也去了？"
+    - organizer: "我管喊人。"
+
+- id: visit_far_bookkeeper
+  when: idle
+  guest: bookkeeper
+  ferry: 12
+  turns:
+    - bookkeeper: "瓜棚记账，用的是瓜子。"
+    - adeng: "对得上吗？"
+    - bookkeeper: "一颗不差。"
+
+- id: visit_far_editor
+  when: idle
+  guest: editor
+  ferry: 12
+  turns:
+    - editor: "柿子树上那张纸条，五个字。"
+    - xiaoju: "你想改？"
+    - editor: "一个字也不用动。"
+
+- id: visit_far_lodger
+  when: idle
+  guest: lodger
+  ferry: 12
+  turns:
+    - lodger: "候船的长椅上，刻着好多名字。"
+    - adeng: "你也刻了？"
+    - lodger: "没有，坐了很久。"
+
+- id: visit_far_mum
+  when: idle
+  guest: mum
+  ferry: 12
+  turns:
+    - mum: "小满做了个风车，插在菜地里。"
+    - laoshi: "鸟站上去了。"
+    - mum: "站了两只。"
+
+- id: visit_far_dad
+  when: idle
+  guest: dad
+  ferry: 12
+  turns:
+    - dad: "朵朵在对岸喂了一下午鸡。"
+    - xiaoju: "喂的什么？"
+    - dad: "我的午饭。"
+
+# After the breakfast for the whole street (plan-2.1.md K365): said only once it has been eaten.
+
+- id: feast_idle_table
+  when: idle
+  feast: 1
+  turns:
+    - laoshi: "门板装回去了。"
+    - adeng: "桌子下回还得借。"
+    - laoshi: "做两张。"
+
+- id: feast_idle_chair
+  when: idle
+  feast: 1
+  turns:
+    - xiaoju: "桥头那把椅子，还在吗？"
+    - laoshi: "在。有人天天坐。"
+    - xiaoju: "谁？"
+    - laoshi: "猫。"
+
+- id: feast_idle_salt
+  when: idle
+  period: day
+  feast: 1
+  turns:
+    - adeng: "老马最近的汤，喝出来没有？"
+    - qingdai: "淡了一点，颜色也浅了。"
+    - adeng: "老马说，那是小禾的手艺。"
+
+- id: feast_idle_early
+  when: idle
+  period: day
+  feast: 1
+  turns:
+    - xiaoju: "六点一刻的街，你见过几回？"
+    - adeng: "天天见。"
+    - xiaoju: "我就见过那一回。"
+
+- id: feast_idle_photo
+  when: idle
+  feast: 1
+  turns:
+    - qingdai: "早饭那天我画了一张。"
+    - laoshi: "画了几个人？"
+    - qingdai: "画到第二十个，汤凉了。"
+
+- id: feast_idle_rain
+  when: idle
+  sky: rain
+  feast: 1
+  turns:
+    - xiaoju: "那天要是下雨怎么办？"
+    - adeng: "那就搬进来吃，挤一挤。"
+    - laoshi: "坐得下十一个。"
+
+- id: feast_idle_name
+  when: idle
+  period: night
+  feast: 1
+  turns:
+    - adeng: "吴阿姨那张名单，我看了一眼。"
+    - qingdai: "最后一行写的谁？"
+    - adeng: "写得最早，墨都旧了。"
+
+- id: visit_feast_cook
+  when: idle
+  guest: cook
+  feast: 1
+  turns:
+    - cook: "明天还熬汤，来不来？"
+    - laoshi: "来。"
+    - cook: "你坐第三个钟头那个位子。"
+
+- id: visit_feast_lodger
+  when: idle
+  guest: lodger
+  feast: 1
+  turns:
+    - lodger: "窗帘换了，左边不漏光了。"
+    - xiaoju: "那别人怎么找你家？"
+    - lodger: "所以我又拉开一条。"
+
+- id: visit_feast_organizer
+  when: idle
+  guest: organizer
+  feast: 1
+  turns:
+    - organizer: "下一回，办晚饭。"
+    - adeng: "小禾起得来吗？"
+    - organizer: "那会儿桂姨该睡了。"
+
+- id: visit_feast_pupil
+  when: idle
+  guest: pupil
+  feast: 1
+  turns:
+    - pupil: "鸭子从船坞底下出来了。"
+    - xiaoju: "几只？"
+    - pupil: "六只，五只是小的！"
+
+- id: visit_feast_bookkeeper
+  when: idle
+  guest: bookkeeper
+  feast: 1
+  turns:
+    - bookkeeper: "早饭的账算好了。"
+    - adeng: "差多少？"
+    - bookkeeper: "一分不差，多了一枝花。"
+
+- id: visit_feast_dad
+  when: idle
+  guest: dad
+  feast: 1
+  turns:
+    - dad: "船长说，要造第二艘。"
+    - laoshi: "木头的？"
+    - dad: "还是纸箱。纸箱才会沉。"
+
+- id: visit_feast_editor
+  when: idle
+  guest: editor
+  feast: 1
+  turns:
+    - editor: "那天早饭，我写了一篇。"
+    - xiaoju: "写好了？"
+    - editor: "写好了，没进抽屉。"
+
+- id: visit_feast_mum
+  when: idle
+  guest: mum
+  feast: 1
+  turns:
+    - mum: "昨晚轮到小满先讲。"
+    - qingdai: "讲到哪儿了？"
+    - mum: "讲到明天，同一时间。"
+
+# Once there are films by the river again (plan-2.1.md K383): said only after the fifth year.
+
+- id: cinema_idle_seat
+  when: idle
+  cinema: 12
+  turns:
+    - xiaodou: "最后一排那个位子，我量过。"
+    - laoshi: "量来做什么？"
+    - xiaodou: "坐过的地方，低一点。"
+
+- id: cinema_idle_goose
+  when: idle
+  cinema: 12
+  turns:
+    - xiaoju: "我也比了一只鹅。"
+    - laoshi: "脖子短了。"
+    - xiaoju: "那是只鸭子。"
+
+- id: cinema_idle_sheet
+  when: idle
+  period: day
+  cinema: 12
+  turns:
+    - qingdai: "幕布洗过一回，更白了。"
+    - adeng: "小熊还在后面吗？"
+    - qingdai: "在，也白了一点。"
+
+- id: cinema_idle_rain
+  when: idle
+  sky: rain
+  cinema: 12
+  turns:
+    - adeng: "下雨，今天晚上不放了。"
+    - xiaoju: "那我把那部演给你看。"
+    - adeng: "你演谁？"
+    - xiaoju: "我演那条船。"
+
+- id: cinema_idle_wheel
+  when: idle
+  period: night
+  cinema: 12
+  turns:
+    - laoshi: "车链子上过油了。"
+    - qingdai: "怪不得昨晚没有声音。"
+    - laoshi: "本来就是默片。"
+
+- id: cinema_idle_loaf
+  when: idle
+  period: day
+  cinema: 12
+  turns:
+    - xiaoju: "桂姨六岁的时候，也扎围裙。"
+    - qingdai: "胶片上看着，是她妈妈的。"
+    - xiaoju: "拖到地上了。"
+
+- id: cinema_idle_frames
+  when: idle
+  cinema: 12
+  turns:
+    - xiaozhe: "一万一千格，你还记得哪一格？"
+    - qingdai: "第七千格，有人回头。"
+    - xiaozhe: "回头看谁？"
+    - qingdai: "看拍的人。"
+
+- id: visit_cinema_student
+  when: idle
+  guest: student
+  cinema: 12
+  turns:
+    - student: "蹬了三场，腿粗了一圈。"
+    - laoshi: "座子我给你垫高了。"
+    - student: "我说怎么够不着地。"
+
+- id: visit_cinema_granny
+  when: idle
+  guest: granny
+  cinema: 12
+  turns:
+    - granny: "五家的说法，我都写下来了。"
+    - adeng: "现在有第六个了。"
+    - granny: "前头那五个，也留着。"
+
+- id: visit_cinema_florist
+  when: idle
+  guest: florist
+  cinema: 12
+  turns:
+    - florist: "有人问，床单什么时候还。"
+    - adeng: "你怎么说？"
+    - florist: "等电影放完。"
+
+- id: visit_cinema_bookseller
+  when: idle
+  guest: bookseller
+  cinema: 12
+  turns:
+    - bookseller: "那张海报，我又印了一张。"
+    - xiaoju: "改了什么？"
+    - bookseller: "“每月十五”，改成了“每晚”。"
+
+- id: visit_cinema_mechanic
+  when: idle
+  guest: mechanic
+  cinema: 12
+  turns:
+    - mechanic: "皮带换了，这回用车胎剪的。"
+    - laoshi: "能用几年？"
+    - mechanic: "比我久。"
+
+- id: visit_cinema_postman
+  when: idle
+  guest: postman
+  cinema: 12
+  turns:
+    - postman: "放映队又来了一封信。"
+    - adeng: "这回送到了？"
+    - postman: "送到了，塞在机器底下。"
+
+- id: visit_cinema_pupil
+  when: idle
+  guest: pupil
+  cinema: 12
+  turns:
+    - pupil: "雪人那部，我看了四遍。"
+    - xiaoju: "哪一段最好看？"
+    - pupil: "不见扣子那一段。"
+
+- id: visit_cinema_cook
+  when: idle
+  guest: cook
+  cinema: 12
+  turns:
+    - cook: "散场以后，来喝汤的多了。"
+    - adeng: "几点收摊？"
+    - cook: "等猫看完。"

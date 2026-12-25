@@ -1,0 +1,127 @@
+# The third year's story (plan-2.1.md K243): twelve chapters, a month each, twelve lamps along the river path, and
+# whoever lights them. Same shape and writing rules as year.yaml; the teller first (shared/mainstory.ts LAMP_TELLERS).
+
+- title: "一月 雾里的台阶"
+  note: "雾天晚上，阿信在河边踩空了一级台阶。河边挂起了第一盏灯。"
+  lines:
+    - adeng: "昨晚起雾，阿信在河边踩空了。"
+    - postman: "就一级台阶，信没湿。"
+    - adeng: "人呢？"
+    - postman: "人湿了一点。"
+    - laoshi: "那段路，一盏矮灯都没有。"
+    - adeng: "柜台底下那盏旧的，我拿去挂了。"
+    - adeng: "先亮一盏，后面的慢慢来。"
+
+- title: "二月 十二个人"
+  note: "阿信数过，天黑后走河边的有十二个人，灯就定了十二盏。第二盏是旧信筒改的。"
+  lines:
+    - postman: "我记了一个月，谁天黑了走河边。"
+    - adeng: "有几个？"
+    - postman: "十一个，加上我，十二个。"
+    - xiaoju: "那就做十二盏。"
+    - postman: "第二盏我做，旧信筒改的。"
+    - postman: "投信的口子，正好透光。"
+
+- title: "三月 车灯"
+  note: "第三盏是老周用旧车灯改的，给回家最晚的小禾。"
+  lines:
+    - mechanic: "第三盏，旧车灯改的。"
+    - student: "给谁的？"
+    - mechanic: "你。书房你走得最晚。"
+    - student: "我走得快，不怕黑。"
+    - mechanic: "我怕你撞树。"
+    - student: "就撞过一回。"
+
+- title: "四月 窗帘布"
+  note: "陈婆婆用旧窗帘缝了第四盏的灯罩。她去点灯的时候，灯已经亮了。"
+  lines:
+    - granny: "第四盏的罩子，旧窗帘缝的。"
+    - qingdai: "这块布，花样现在没有了。"
+    - granny: "孙女小时候，老躲在它后头。"
+    - granny: "昨天我去点灯，已经亮了。"
+    - xiaoju: "谁点的？"
+    - granny: "我还想问你们呢。"
+
+- title: "五月 矮一截"
+  note: "老石把第五盏做矮了一截，小豆伸手就能点。可是每天都有人先点上。"
+  lines:
+    - laoshi: "四盏灯，每天都有人先点。"
+    - xiaodou: "不是我。"
+    - laoshi: "知道。你够不着。"
+    - xiaodou: "我去年长了两厘米。"
+    - laoshi: "第五盏，做矮了一截。"
+    - xiaodou: "这盏我够得着。"
+    - laoshi: "所以做矮的。"
+
+- title: "六月 镇志里的一行"
+  note: "简伯在旧镇志里查到，从前河边就有十二盏灯，由撑船的人来点。"
+  lines:
+    - bookseller: "旧镇志里有一行，讲河边的灯。"
+    - adeng: "从前也有？"
+    - bookseller: "有，十二盏，撑船的人点。"
+    - adeng: "后来呢？"
+    - bookseller: "桥修好，船停了，灯也拆了。"
+    - bookseller: "第六盏，照书里的样子做的。"
+
+- title: "七月 蹲了三晚"
+  note: "小橘在河边蹲了三个晚上，没看到点灯的人，早上身上多了一件雨衣。"
+  lines:
+    - xiaoju: "我蹲了三个晚上，等点灯的人。"
+    - aqian: "等到了？"
+    - xiaoju: "第一晚睡着了，第二晚也是。"
+    - xiaoju: "第三晚下雨，还是睡着了。"
+    - aqian: "淋湿了没有？"
+    - xiaoju: "没有，有人给我盖了件雨衣。"
+    - aqian: "这雨衣，有鱼腥味。"
+
+- title: "八月 罐子里的花"
+  note: "芳姐用玻璃罐和干花做了第八盏，给天不亮就出门的桂姨。"
+  lines:
+    - florist: "第八盏给桂姨，她四点就出门。"
+    - baker: "四点的河边，只有我和猫。"
+    - florist: "玻璃罐里，压了一圈干花。"
+    - baker: "亮起来，地上都是花影子。"
+    - florist: "早上我去收灯，已经灭好了。"
+    - baker: "那人起得比我还早。"
+
+- title: "九月 一个绳结"
+  note: "灯绳断过，有人用渔人结接好了。老石认得这个结。"
+  lines:
+    - xiaodou: "第九盏的绳子断过，有人接好了。"
+    - laoshi: "拿来看看。"
+    - laoshi: "这是渔人结。"
+    - xiaodou: "街上谁会打这个？"
+    - laoshi: "天天坐在码头上的那位。"
+    - xiaodou: "他一句也没提过。"
+    - laoshi: "不用提。"
+
+- title: "十月 只画背影"
+  note: "青黛在桥上看见，钓鱼的老人收了竿，一盏一盏点过去。她画了下来，只画背影。"
+  lines:
+    - qingdai: "天擦黑，我在桥上画画。"
+    - qingdai: "他收了竿，一盏一盏点过去。"
+    - xiaozhe: "你去问他了？"
+    - qingdai: "没有。他走得轻，不想让人看见。"
+    - xiaozhe: "那画呢？"
+    - qingdai: "画在第十盏上，只画了背影。"
+
+- title: "十一月 照片背面"
+  note: "镇志最后一页有张照片，最后一个撑船的人，戴着码头上那顶帽子。"
+  lines:
+    - student: "镇志最后一页，夹着一张照片。"
+    - bookseller: "最后一个撑船的，二十来岁。"
+    - student: "帽子跟码头上那顶一样。"
+    - bookseller: "船停了四十年，他还天天来。"
+    - student: "第十一盏，我刻了一条船。"
+    - student: "昨天，他在那盏底下站了很久。"
+
+- title: "十二月 第十二盏"
+  note: "第十二盏挂在码头上，是给他的。从今以后，天一黑，河边的十二盏灯都亮着。"
+  lines:
+    - baker: "第十二盏，挂在码头上了。"
+    - adeng: "这盏是给他的。"
+    - baker: "灯下面，我放了两个热面包。"
+    - laoshi: "我放了一盒火柴。"
+    - postman: "天黑了，十二盏都亮了。"
+    - adeng: "面包呢？"
+    - baker: "拿走了，留下一条鱼。"

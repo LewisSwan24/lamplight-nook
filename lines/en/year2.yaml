@@ -1,0 +1,130 @@
+# The second year's story (plan-2.1.md K6): twelve chapters, a month each, the town getting up a band and a little
+# stage by the river. Same shape and writing rules as year.yaml; the teller first (shared/mainstory.ts BAND_TELLERS).
+
+- title: "January: A harmonica on the bridge"
+  note: "Xiaohe plays on the bridge, and more people stop each night. The town wants a band."
+  lines:
+    - student: "The clock runs, so people sit on the bridge."
+    - student: "I play my harmonica. If I stop, they ask."
+    - xiaoju: "Ask what?"
+    - student: "Why I stopped."
+    - adeng: "Then keep playing."
+    - student: "On my own I only know three tunes."
+    - xiaoju: "Find a few more people. More tunes."
+
+- title: "February: Who can do what"
+  note: "The sign-up sheet is full. A spot by the river is measured, and four posts are in."
+  lines:
+    - adeng: "I left a sheet by the door: what can you do?"
+    - aqian: "I cut the paper. The pen's on a string."
+    - adeng: "Old Zhou wrote three words: things to hit."
+    - laoshi: "Pip wrote: can blow the post horn."
+    - adeng: "Fern wrote the most, then crossed it out."
+    - xiaoju: "What did she cross out?"
+    - adeng: "Accordion. Not touched in ten years."
+
+- title: "March: Oil drums"
+  note: "Old Zhou and Tack made three drums from oil drums. The straps came off the tower."
+  lines:
+    - mechanic: "We've got drums. They were oil drums."
+    - xiaoding: "Two days on the rims. They won't cut you."
+    - mechanic: "One big, two small."
+    - xiaoju: "Do they sound like rain?"
+    - mechanic: "The small ones do. The big one's thunder."
+    - xiaoding: "The tower's old belts made the straps."
+    - mechanic: "Rule one: no drumming after nine."
+
+- title: "April: Boards for a stage"
+  note: "The tower's old scaffolding is a floor now. There's a flat little stage by the river."
+  lines:
+    - laoshi: "The stage floor is done today."
+    - laoshi: "The wood is the tower's scaffolding."
+    - xiaoding: "Forty-two boards in all."
+    - xiaodou: "I stood on every one. No creaks."
+    - laoshi: "One creaks."
+    - xiaodou: "I was going to mention that one later."
+    - laoshi: "It's changed."
+
+- title: "May: Half a tune"
+  note: "Uncle Page found half a tune in an old book. It's about this river. The rest is blank."
+  lines:
+    - bookseller: "There was half a tune in a book I bought."
+    - student: "It's about this river. It starts with water."
+    - bookseller: "Half way down, the page goes blank."
+    - xiaoju: "Who wrote it?"
+    - bookseller: "No name. A bridge drawn in the corner."
+    - student: "Let's write the other half."
+    - bookseller: "I've mounted the page. No more folding."
+
+- title: "June: Ten years in a case"
+  note: "Fern's accordion plays again. The stage has its roof on."
+  lines:
+    - florist: "I opened the case and a dry flower fell out."
+    - qingdai: "What kind?"
+    - florist: "Jasmine. From the day I opened my shop."
+    - xiaoding: "The bellows leaked. I patched three holes."
+    - florist: "I got the first tune wrong. Nobody noticed."
+    - qingdai: "I noticed. I didn't say."
+    - florist: "Say so next time."
+
+- title: "July: The fish that looks back"
+  note: "Umber painted a row of fish along the stage. One of them is looking back."
+  lines:
+    - qingdai: "The roof's blue, the same as the tower."
+    - xiaozhe: "I'll do the pattern along the edge."
+    - qingdai: "A row of fish, all swimming left."
+    - xiaozhe: "One's swimming right."
+    - qingdai: "Why?"
+    - xiaozhe: "It heard the tune and turned to look."
+
+- title: "August: The other half, by post"
+  note: "Old neighbours far away wrote a line each, and the tune is whole. The paint is dry."
+  lines:
+    - postman: "I posted the half tune to old neighbours."
+    - adeng: "Did they write back?"
+    - postman: "A whole bag. One line of music in each."
+    - student: "I counted. Twenty-three lines."
+    - postman: "One was written on a boat."
+    - student: "That goes last. It sounds like landing."
+
+- title: "September: Mooncakes in time"
+  note: "The band practises in Olive's back kitchen. By Mid-Autumn the whole street can hum it."
+  lines:
+    - baker: "They practise in my back kitchen every day."
+    - xiaoju: "We finish just in time for supper."
+    - baker: "Old Zhou had five mooncakes by himself."
+    - mechanic: "Drumming is hard work."
+    - baker: "After a month of it, I can hum it too."
+    - baker: "It's the right beat for kneading."
+
+- title: "October: Two stages"
+  note: "The stage has its lamps. From the bridge at night there's another in the water."
+  lines:
+    - xiaoju: "I climbed up and hung all four lamps."
+    - laoshi: "I held the ladder."
+    - xiaoju: "Holding counts!"
+    - laoshi: "It does."
+    - xiaodou: "From the bridge I can see two stages."
+    - xiaoju: "I hung the one in the water too."
+
+- title: "November: One long note"
+  note: "Pip is ill, so Bean plays the horn. In the whole tune it has just one long note."
+  lines:
+    - xiaodou: "Three days to go, and Pip can't blow."
+    - adeng: "He's got a cold. A week in bed."
+    - xiaodou: "I said I'd play it for him."
+    - laoshi: "Can you?"
+    - xiaodou: "He taught me one note."
+    - adeng: "The horn only has one note in it."
+    - xiaodou: "Then I'll play that one."
+
+- title: "December: First night by the river"
+  note: "The river band has played. From now on there's a concert every Saturday evening."
+  lines:
+    - granny: "A year ago I pulled the bell rope."
+    - granny: "This year they sat me in the front row."
+    - student: "When the clock has struck six, we start."
+    - mechanic: "Drums first. Don't rush."
+    - granny: "There's a line in there I know."
+    - student: "It's the one you sent in."
+    - granny: "I didn't sign it. You could tell anyway."

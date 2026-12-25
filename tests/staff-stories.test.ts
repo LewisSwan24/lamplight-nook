@@ -22,10 +22,10 @@ const by = (o: Partial<typeof zero>) => ({ ...zero, ...o });
 describe('who tells, and when', () => {
   it('is the eight who are not already neighbours with a story of their own', () => {
     expect(STAFF_TELLERS).toEqual(['adeng', 'xiaoju', 'laoshi', 'qingdai', 'xiaodou', 'aqian', 'xiaozhe', 'xiaoding']);
-    for (const t of STAFF_TELLERS) expect(STAFF_CHAPTERS[t]).toHaveLength(3);
+    for (const t of STAFF_TELLERS) expect(STAFF_CHAPTERS[t]).toHaveLength(4);
   });
 
-  it('leaves twenty-four keepsakes, none named like a neighbour’s', () => {
+  it('leaves twenty-four keepsakes in the first three, none named like a neighbour’s', () => {
     const neighbours = new Set(Object.values(CHAPTERS).flat().map((c) => c.left));
     expect(KEEPSAKES).toHaveLength(24);
     expect(new Set(KEEPSAKES).size).toBe(24);
@@ -39,6 +39,7 @@ describe('who tells, and when', () => {
       expect(works[0]).toBeGreaterThan(0);
       expect(works[1]).toBeGreaterThan(works[0]);
       expect(works[2]).toBeGreaterThan(works[1]);
+      expect(works[3]).toBeGreaterThan(works[2]);
     }
   });
 
@@ -56,13 +57,15 @@ describe('who tells, and when', () => {
     expect(nextStaffChapter('qingdai', stories, lots, '2026-12-05')).toBe(2);
   });
 
-  it('tells each chapter once, and has nothing after the third', () => {
+  it('tells each chapter once, and has nothing after the fourth', () => {
     const lots = by({ aqian: 99 });
     let stories = toldStaff({}, 'aqian', lots, '2026-12-01');
     expect(stories.aqian).toEqual(['2026-12-01']);
     expect(toldStaff(stories, 'aqian', lots, '2026-12-01')).toBe(stories);
     stories = toldStaff(toldStaff(stories, 'aqian', lots, '2026-12-05'), 'aqian', lots, '2026-12-09');
     expect(stories.aqian).toHaveLength(3);
+    stories = toldStaff(stories, 'aqian', lots, '2026-12-13');
+    expect(stories.aqian).toHaveLength(4);
     expect(nextStaffChapter('aqian', stories, lots, '2027-01-01')).toBeNull();
   });
 

@@ -6,9 +6,7 @@ import type { ChronicleEntry, ChroniclePart } from './chronicle';
  * within a few days, and kept as a file beside the save. One picture a thing. Pure: what is owed, what is kept, and the
  * file each is in; main/memory.ts writes them, the street takes them, ui/chronicle.ts shows them.
  */
-export const ALBUM_PARTS = ['year', 'holidays', 'grown'] as const satisfies readonly ChroniclePart[];
-export type AlbumPart = (typeof ALBUM_PARTS)[number];
-export type Photo = { day: string; part: AlbumPart; id: string };
+export const ALBUM_PARTS = ['year', 'band', 'path', 'ferry', 'cinema', 'holidays', 'grown'] as const satisfies readonly ChroniclePart[];
 
 /** How many days after it happened a picture can still be taken of it. */
 export const ALBUM_RECENT_DAYS = 3;

@@ -32,7 +32,6 @@ export function welcomeGuests(made: Made): GuestId[] {
   return GUEST_IDS.filter((g) => OLD_FRIENDS.includes(g) || brought.includes(g));
 }
 
-type Point = { x: number; y: number };
 
 /** Where a guest stands to talk: at the end of the counter, facing Adeng, who stands behind it. */
 export const GUEST_SPOT = { x: 285, y: 90 } as const;
@@ -88,11 +87,11 @@ export class VisitPlanner {
  */
 export function pickVisit(
   chats: Chat[], guest: GuestId, outside: { sky: Sky; holiday: Holiday | null; season: Season }, period: Period,
-  present: (who: Speaker) => boolean, used: Set<string>, shop: { made: Made; done: number; lastWork?: string; tower?: TowerStage }, rand: () => number = Math.random,
+  present: (who: Speaker) => boolean, used: Set<string>, shop: { made: Made; done: number; lastWork?: string; tower?: TowerStage; lamps?: number; ferry?: number; feast?: number; cinema?: number }, rand: () => number = Math.random,
 ): Chat | null {
   const fits = chats.filter((c) => c.guest === guest && (!c.period || c.period === period)
     && (!c.sky || c.sky === outside.sky) && (!c.holiday || c.holiday === outside.holiday) && (!c.season || c.season === outside.season)
-    && (c.after === undefined || shop.done >= c.after) && (!c.tower || c.tower === (shop.tower ?? 'stopped'))
+    && (c.after === undefined || shop.done >= c.after) && (!c.tower || c.tower === (shop.tower ?? 'stopped')) && (!c.lamps || (shop.lamps ?? 0) >= c.lamps) && (!c.ferry || (shop.ferry ?? 0) >= c.ferry) && (!c.feast || !!shop.feast) && (!c.cinema || (shop.cinema ?? 0) >= c.cinema)
     && (!c.made || !!shop.made[c.made]) && (!c.mentions || !!shop.lastWork)
     && c.turns.every((t) => t.speaker === guest || present(t.speaker)));
   if (!fits.length) return null;

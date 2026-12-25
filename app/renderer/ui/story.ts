@@ -3,12 +3,21 @@ import enStories from '../../../lines/en/stories.yaml?raw';
 import zhStaff from '../../../lines/staff-stories.yaml?raw';
 import zhYear from '../../../lines/year.yaml?raw';
 import enYear from '../../../lines/en/year.yaml?raw';
+import zhYear2 from '../../../lines/year2.yaml?raw';
+import enYear2 from '../../../lines/en/year2.yaml?raw';
+import zhYear3 from '../../../lines/year3.yaml?raw';
+import enYear3 from '../../../lines/en/year3.yaml?raw';
+import zhYear4 from '../../../lines/year4.yaml?raw';
+import enYear4 from '../../../lines/en/year4.yaml?raw';
+import zhYear5 from '../../../lines/year5.yaml?raw';
+import enYear5 from '../../../lines/en/year5.yaml?raw';
 import enStaff from '../../../lines/en/staff-stories.yaml?raw';
 import keepsakesUrl from '../../../assets/sprites/keepsakes.png';
 import { fill, locale, strings } from '../../shared/i18n';
+import { drawnKeepsake } from './keepsakes';
 import { KEEPSAKES, KEEPSAKE_SIZE, STAFF_TELLERS, keepsakeOf, type StaffStories, type StaffTeller } from '../../shared/staffstories';
 import { TELLERS, type Stories, type Teller } from '../../shared/stories';
-import type { YearDays } from '../../shared/mainstory';
+import type { YearDays, YearStory } from '../../shared/mainstory';
 import type { GuestId } from '../../shared/types';
 import { parseStories, parseYear, type StoryBook, type YearChapter } from '../translator/lines';
 import { GUEST_IDS } from '../game/guests';
@@ -24,14 +33,17 @@ let book: StoryBook | null = null;
 let staffBook: StoryBook | null = null;
 const stories = () => (book ??= parseStories(locale() === 'en' ? enStories : zhStories));
 const staffStories = () => (staffBook ??= parseStories(locale() === 'en' ? enStaff : zhStaff));
-let yearBook: YearChapter[] | null = null;
-const yearChapters = () => (yearBook ??= parseYear(locale() === 'en' ? enYear : zhYear));
+const yearBooks: Partial<Record<YearStory, YearChapter[]>> = {};
+const YEAR_BOOKS: Record<YearStory, { zh: string; en: string }> = { year: { zh: zhYear, en: enYear }, band: { zh: zhYear2, en: enYear2 }, path: { zh: zhYear3, en: enYear3 }, ferry: { zh: zhYear4, en: enYear4 }, cinema: { zh: zhYear5, en: enYear5 } };
+const yearChapters = (story: YearStory) => (yearBooks[story] ??= parseYear(YEAR_BOOKS[story][locale() === 'en' ? 'en' : 'zh']));
 /** Who says a line of the year: a neighbour or one of the staff, by name. */
 const nameOf = (who: string) => (GUEST_IDS.includes(who as GuestId) ? strings.guests[who as GuestId] : strings.actors[who as keyof typeof strings.actors]);
 const yearLines = (c: YearChapter) => c.lines.map((l) => el('p.story-line.year-line', { 'data-who': l.who }, fill(strings.ui.stories.line, { who: nameOf(l.who), text: l.text })));
 
 /** A keepsake from keepsakes.png, drawn at `scale` times its size. */
 export function keepsake(id: string, scale = 3): HTMLElement {
+  const drawn = drawnKeepsake(id, scale);
+  if (drawn) return drawn;
   const size = KEEPSAKE_SIZE * scale;
   return el('span.keepsake', {
     'data-keepsake': id,
@@ -55,18 +67,18 @@ export function showStaffStory(who: StaffTeller, chapter: number, heard: () => v
  * A chapter of the year's story (plan-2.0.md J7): the same paper card, every line with who says it, and the note of
  * what changed in the town. Closing it is having heard it.
  */
-export function showYearChapter(chapter: number, heard: () => void) {
-  const c = yearChapters()[chapter - 1];
-  open(el('div.card.paper.story-card.year-card', { 'data-year': String(chapter) }, ...body(fill(strings.ui.stories.year, { n: chapter, title: c.title }), yearLines(c), c.note)), heard);
+export function showYearChapter(story: YearStory, chapter: number, heard: () => void) {
+  const c = yearChapters(story)[chapter - 1];
+  open(el('div.card.paper.story-card.year-card', { 'data-year': String(chapter), 'data-story': story }, ...body(fill(strings.ui.stories[story], { n: chapter, title: c.title }), yearLines(c), c.note)), heard);
 }
 
 /** What the teller says coming into the shop with the chapter: its first line. */
-export const yearOpening = (chapter: number): string => yearChapters()[chapter - 1].lines[0].text;
+export const yearOpening = (story: YearStory, chapter: number): string => yearChapters(story)[chapter - 1].lines[0].text;
 
 /** A chapter already told, as the town's record unfolds it (plan-2.0.md J8): its title, what was said, what changed. */
-export function toldChapter(part: 'year' | 'stories' | 'staff', who: string, n: number): { title: string; lines: HTMLElement[] } {
-  if (part === 'year') {
-    const c = yearChapters()[n - 1];
+export function toldChapter(part: YearStory | 'stories' | 'staff', who: string, n: number): { title: string; lines: HTMLElement[] } {
+  if (part === 'year' || part === 'band' || part === 'path' || part === 'ferry' || part === 'cinema') {
+    const c = yearChapters(part)[n - 1];
     return { title: c.title, lines: [...yearLines(c), el('p.story-left', {}, c.note)] };
   }
   const c = (part === 'stories' ? stories() : staffStories())[who][n - 1];
@@ -92,7 +104,7 @@ function open(card: HTMLElement, heard: () => void) {
  * The notebook's stories page (plan-1.9.md I1): every chapter told so far, the neighbours' and the staff's, to read
  * again. One not told yet is only a blank, its title kept back.
  */
-export function storiesPage(told: { stories: Stories; staff?: StaffStories; year?: YearDays }): HTMLElement {
+export function storiesPage(told: { stories: Stories; staff?: StaffStories; year?: YearDays; band?: YearDays; path?: YearDays; ferry?: YearDays; cinema?: YearDays }): HTMLElement {
   const N = strings.ui.notebook;
   const teller = (name: string, chapters: StoryBook[string], said: number, kept?: (n: number) => string) =>
     el('div.notebook-story-teller', {}, el('b', {}, name),
@@ -100,12 +112,20 @@ export function storiesPage(told: { stories: Stories; staff?: StaffStories; year
         ? el('details.notebook-story', {}, el('summary', {}, kept ? keepsake(kept(i + 1), 1) : null, fill(N.storyChapter, { n: i + 1, title: c.title })),
           ...c.lines.map((line) => el('p.story-line', {}, `“${line}”`)), el('p.story-left', {}, c.note))
         : el('div.notebook-story-blank', {}, fill(N.storyBlank, { n: i + 1 }))));
-  const said = told.year?.length ?? 0;
-  const year = el('div.notebook-story-teller.notebook-year', {}, el('b', {}, N.yearTitle), el('div', {}, N.yearText),
-    ...yearChapters().map((c, i) => i < said
+  const oneYear = (story: YearStory, said: number, title: string, text: string) => el('div.notebook-story-teller.notebook-year', { 'data-story': story }, el('b', {}, title), el('div', {}, text),
+    ...yearChapters(story).map((c, i) => i < said
       ? el('details.notebook-story', {}, el('summary', {}, fill(N.storyChapter, { n: i + 1, title: c.title })), ...yearLines(c), el('p.story-left', {}, c.note))
       : el('div.notebook-story-blank', {}, fill(N.storyBlank, { n: i + 1 }))));
-  return el('section.notebook-stories', {}, el('h4', {}, N.storiesTitle), el('div', {}, N.storiesText), year,
+  return el('section.notebook-stories', {}, el('h4', {}, N.storiesTitle), el('div', {}, N.storiesText),
+    oneYear('year', told.year?.length ?? 0, N.yearTitle, N.yearText),
+    // The second year (plan-2.1.md K6) has its place once the first is all told.
+    ...((told.year?.length ?? 0) >= yearChapters('year').length ? [oneYear('band', told.band?.length ?? 0, N.bandTitle, N.bandText)] : []),
+    // And the third (K243) once the second is.
+    ...((told.band?.length ?? 0) >= yearChapters('band').length ? [oneYear('path', told.path?.length ?? 0, N.pathTitle, N.pathText)] : []),
+    // And the fourth (K284) once the third is.
+    ...((told.path?.length ?? 0) >= yearChapters('path').length ? [oneYear('ferry', told.ferry?.length ?? 0, N.ferryTitle, N.ferryText)] : []),
+    // And the fifth (K376) once the fourth is.
+    ...((told.ferry?.length ?? 0) >= yearChapters('ferry').length ? [oneYear('cinema', told.cinema?.length ?? 0, N.cinemaTitle, N.cinemaText)] : []),
     ...TELLERS.map((t) => teller(strings.guests[t], stories()[t], told.stories[t]?.length ?? 0)),
     ...STAFF_TELLERS.map((t) => teller(strings.actors[t], staffStories()[t], told.staff?.[t]?.length ?? 0, (n) => keepsakeOf(t, n))));
 }

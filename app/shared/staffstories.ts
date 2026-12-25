@@ -1,7 +1,7 @@
 import type { Staffer } from './crew';
 
 /**
- * The staff's own stories (plan-1.9.md I1). Eight of them tell three chapters each (lines/staff-stories.yaml); Auntie
+ * The staff's own stories (plan-1.9.md I1). Eight of them tell four chapters each (the fourth since plan-2.1.md K296) (lines/staff-stories.yaml); Auntie
  * Olive and Pip are left out, having told theirs as neighbours (plan-1.6.md F4). A chapter comes once that person has
  * been on enough works (shared/crew.ts) and some days have gone by since their one before; the first needs only the
  * work. Each is told once, when the user clicks them, and leaves a keepsake, drawn on the story card and kept in the
@@ -21,18 +21,19 @@ export const STAFF_STORY_GAP = 4;
  * fewer works than Wick and Flint, so theirs come sooner.
  */
 export const STAFF_CHAPTERS: Record<StaffTeller, { works: number; left: string }[]> = {
-  adeng: [{ works: 3, left: 'lamp' }, { works: 15, left: 'inkpot' }, { works: 35, left: 'sign' }],
-  xiaoju: [{ works: 2, left: 'card' }, { works: 10, left: 'magnifier' }, { works: 25, left: 'slip' }],
-  laoshi: [{ works: 3, left: 'plane' }, { works: 12, left: 'square' }, { works: 28, left: 'chair' }],
-  qingdai: [{ works: 1, left: 'swatch' }, { works: 6, left: 'cloth' }, { works: 15, left: 'vial' }],
-  xiaodou: [{ works: 2, left: 'flyer' }, { works: 12, left: 'umbrella' }, { works: 30, left: 'pad' }],
-  aqian: [{ works: 2, left: 'sort' }, { works: 8, left: 'apron' }, { works: 18, left: 'seal' }],
-  xiaozhe: [{ works: 1, left: 'brush' }, { works: 7, left: 'coin' }, { works: 16, left: 'pebble' }],
-  xiaoding: [{ works: 1, left: 'screw' }, { works: 6, left: 'radio' }, { works: 15, left: 'watch' }],
+  adeng: [{ works: 3, left: 'lamp' }, { works: 15, left: 'inkpot' }, { works: 35, left: 'sign' }, { works: 60, left: 'bulb' }],
+  xiaoju: [{ works: 2, left: 'card' }, { works: 10, left: 'magnifier' }, { works: 25, left: 'slip' }, { works: 45, left: 'datestamp' }],
+  laoshi: [{ works: 3, left: 'plane' }, { works: 12, left: 'square' }, { works: 28, left: 'chair' }, { works: 50, left: 'shaving' }],
+  qingdai: [{ works: 1, left: 'swatch' }, { works: 6, left: 'cloth' }, { works: 15, left: 'vial' }, { works: 28, left: 'plaster' }],
+  xiaodou: [{ works: 2, left: 'flyer' }, { works: 12, left: 'umbrella' }, { works: 30, left: 'pad' }, { works: 55, left: 'pencil' }],
+  aqian: [{ works: 2, left: 'sort' }, { works: 8, left: 'apron' }, { works: 18, left: 'seal' }, { works: 32, left: 'carved' }],
+  xiaozhe: [{ works: 1, left: 'brush' }, { works: 7, left: 'coin' }, { works: 16, left: 'pebble' }, { works: 30, left: 'secondcoin' }],
+  xiaoding: [{ works: 1, left: 'screw' }, { works: 6, left: 'radio' }, { works: 15, left: 'watch' }, { works: 28, left: 'gear' }],
 };
 
-/** Every keepsake, teller by teller, chapter by chapter: the frames of keepsakes.png, in order. */
-export const KEEPSAKES: string[] = STAFF_TELLERS.flatMap((t) => STAFF_CHAPTERS[t].map((c) => c.left));
+/** The keepsakes of the first three chapters, teller by teller: the frames of keepsakes.png, in order. The fourth ones are drawn in ui/keepsakes.ts. */
+const DRAWN_CHAPTERS = 3;
+export const KEEPSAKES: string[] = STAFF_TELLERS.flatMap((t) => STAFF_CHAPTERS[t].slice(0, DRAWN_CHAPTERS).map((c) => c.left));
 /** One keepsake's frame, square. */
 export const KEEPSAKE_SIZE = 16;
 export const keepsakeOf = (who: StaffTeller, chapter: number) => STAFF_CHAPTERS[who][chapter - 1].left;
@@ -40,7 +41,7 @@ export const keepsakeOf = (who: StaffTeller, chapter: number) => STAFF_CHAPTERS[
 export const isStaffTeller = (who: string): who is StaffTeller => (STAFF_TELLERS as readonly string[]).includes(who);
 const daysBetween = (from: string, to: string) => Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);
 
-/** The chapter a member of staff has waiting (1 to 3), or null: none yet, or all told. */
+/** The chapter a member of staff has waiting (1 to 4), or null: none yet, or all told. */
 export function nextStaffChapter(who: StaffTeller, stories: StaffStories, by: Record<Staffer, number>, today: string): number | null {
   const said = stories[who] ?? [];
   const chapter = STAFF_CHAPTERS[who][said.length];

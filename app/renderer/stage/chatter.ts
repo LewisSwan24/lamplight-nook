@@ -26,7 +26,7 @@ export type Talk = { kind: 'chat' | 'mutter'; id: string; turns: { speaker: Acto
  * `bonds`, how close each two at home are (plan-1.9.md I4), strangers when absent.
  */
 /** `tower`: how far the clock tower is mended (plan-2.0.md J7), stopped when not said. */
-export type ShopProgress = { done: number; told: ReadonlySet<string>; made: Made; bonds?: Readonly<Record<string, number>>; tower?: TowerStage };
+export type ShopProgress = { done: number; told: ReadonlySet<string>; made: Made; bonds?: Readonly<Record<string, number>>; tower?: TowerStage; /** Lamps up along the river (plan-2.1.md K270). */ lamps?: number; /** The fourth year's chapters told (plan-2.1.md K287). */ ferry?: number; /** 1 once the street has had breakfast (plan-2.1.md K365). */ feast?: number; /** The fifth year's chapters told (plan-2.1.md K383). */ cinema?: number };
 const NEW_SHOP: ShopProgress = { done: 0, told: new Set(), made: {} };
 
 /** Draws without repeats until every item has been used once, then starts a fresh round. */
@@ -98,7 +98,7 @@ export class Chatter {
       const fits = this.allChats.filter((c) => !c.guest && c.when === mood && (!c.period || c.period === period)
         && (!c.sky || c.sky === outside.sky) && (!c.holiday || c.holiday === outside.holiday)
         && (c.after === undefined || shop.done >= c.after) && (!c.made || !!shop.made[c.made]) && !(c.once && shop.told.has(c.id))
-        && (!c.bond || (shop.bonds?.[bondPair(c) ?? ''] ?? 1) >= c.bond) && (!c.tower || c.tower === (shop.tower ?? 'stopped')));
+        && (!c.bond || (shop.bonds?.[bondPair(c) ?? ''] ?? 1) >= c.bond) && (!c.tower || c.tower === (shop.tower ?? 'stopped')) && (!c.lamps || (shop.lamps ?? 0) >= c.lamps) && (!c.ferry || (shop.ferry ?? 0) >= c.ferry) && (!c.feast || !!shop.feast) && (!c.cinema || (shop.cinema ?? 0) >= c.cinema));
       // A chat between friends comes first while it is new, so two who have just become closer show it the same day.
       const chat = this.chats.draw(fits, (c) => !!(c.sky || c.holiday || c.once || c.scene || c.made || c.bond));
       if (chat) {

@@ -417,6 +417,22 @@ grow:
   - { id: tower_chime_03, speaker: adeng, when: tower_chime, bubbles: ["The clock tower again.", "It keeps good time, day after day."] }
   - { id: tower_chime_04, speaker: qingdai, when: tower_chime, bubbles: ["There's the bell.", "I'll finish this stroke, then rest."] }
   - { id: tower_chime_05, speaker: xiaoju, when: tower_chime, bubbles: ["On the hour, the tower's ringing.", "Since it was mended, we hear it daily."] }
+  # The little stage by the river (plan-2.1.md K6): a word as each step of the building shows, and on a concert evening.
+  - { id: band_posts, speaker: xiaoju, when: band_posts, bubbles: ["Four posts went in by the river!", "They say there'll be a stage."] }
+  - { id: band_deck, speaker: laoshi, when: band_deck, bubbles: ["The stage floor by the river is down.", "It doesn't creak."] }
+  - { id: band_roof, speaker: adeng, when: band_roof, bubbles: ["The stage by the river has a roof now.", "The accordion will stay dry."] }
+  - { id: band_painted, speaker: qingdai, when: band_painted, bubbles: ["The stage's paint is dry. A blue roof.", "Find the fish that's looking back."] }
+  - { id: band_lamps, speaker: xiaoju, when: band_lamps, bubbles: ["The stage has its lamps up!", "From the bridge at night there are two."] }
+  - { id: band_open, speaker: adeng, when: band_open, bubbles: ["The river band has started playing.", "Saturday evenings, from six to eight."] }
+  - { id: path_first, speaker: xiaoju, when: path_first, bubbles: ["There's a little lamp by the river!", "Go at night. It's in the water too."] }
+  - { id: ferry_first, speaker: xiaodou, when: ferry_first, bubbles: ["There's an old boat in the reeds!", "Bottom up, with moss on it."] }
+  - { id: cinema_first, speaker: xiaoju, when: cinema_first, bubbles: ["The ferry brought an iron box!", "It's by the tree on the bank."] }
+  - { id: cinema_all, speaker: adeng, when: cinema_all, bubbles: ["There are films by the river again.", "Any dry evening. Bring a stool."] }
+  - { id: ferry_all, speaker: adeng, when: ferry_all, bubbles: ["The ferry is running again.", "On a fine day, wait for it at the dock."] }
+  - { id: path_all, speaker: adeng, when: path_all, bubbles: ["All twelve river lamps are lit.", "You can see your way home late now."] }
+  - { id: band_concert_01, speaker: xiaoju, when: band_concert, bubbles: ["It's Saturday. Concert by the river!", "You can hear it once you cross the bridge."] }
+  - { id: band_concert_02, speaker: adeng, when: band_concert, bubbles: ["The band's started by the river.", "Go and sit a while. I'll mind the shop."] }
+  - { id: band_concert_03, speaker: laoshi, when: band_concert, bubbles: ["Six o'clock. Drums by the river.", "The stage is holding."] }
   # In the study (shared/scenes.ts): the same moments, said to fit the room.
   - { id: grow_plant, scene: study, speaker: xiaoju, when: grow_plant, bubbles: ["A plant on the desk!", "I'll remember to water it."], reply: { speaker: laoshi, bubbles: ["You said that about the last one."] } }
   - { id: grow_teapot, scene: study, speaker: adeng, when: grow_teapot, bubbles: ["A teapot on the desk.", "A cup for anyone who comes in."] }

@@ -1,0 +1,128 @@
+# The fourth year's story (plan-2.1.md K284): twelve chapters, a month each; the old ferry comes up out of the reeds, is
+# mended piece by piece on the bank, and crosses again. Same shape and writing rules as year.yaml; the teller first
+# (shared/mainstory.ts FERRY_TELLERS).
+
+- title: "January: A hull in the reeds"
+  note: "The river was low. Pip saw a hull in the reeds, with the word FERRY and a new rope."
+  lines:
+    - postman: "River's low. There's a hull in the reeds."
+    - adeng: "Whose boat is it?"
+    - postman: "No paint left. You can feel the word FERRY."
+    - bookseller: "Left there when the bridge was finished."
+    - adeng: "Does he know, the one on the dock?"
+    - postman: "The rope's new. A fisherman's knot."
+
+- title: "February: Up on the bank"
+  note: "Old Zhou winched the ferry ashore. Three bottom boards are rotten. Flint can do that."
+  lines:
+    - mechanic: "It's heavy. I used the workshop winch."
+    - student: "How long did it take?"
+    - mechanic: "A whole morning. The rope broke twice."
+    - baker: "I brought hot bread. Twice."
+    - mechanic: "Three of the bottom boards are rotten."
+    - laoshi: "Three. That can be done."
+
+- title: "March: Forty wooden pegs"
+  note: "Flint fitted new boards with wooden pegs. Bean cut forty pegs. Twelve could be used."
+  lines:
+    - laoshi: "The boards are in. Now the nails."
+    - xiaodou: "I'll get the iron ones."
+    - laoshi: "No iron in a boat. Wooden pegs."
+    - xiaodou: "Why?"
+    - laoshi: "Wet wood swells. It only gets tighter."
+    - xiaodou: "I'll cut them. I cut forty."
+    - laoshi: "Twelve will do."
+
+- title: "April: Tung oil"
+  note: "Granny Chen showed how to pack the seams with hemp and tung oil. Chestnut sneezed."
+  lines:
+    - granny: "Hemp in the seams, tung oil on top."
+    - qingdai: "How do you know all this, Granny?"
+    - granny: "I grew up by a river. I watched them."
+    - granny: "Pack it, dry it three days, pack it again."
+    - qingdai: "The whole street smells of oil."
+    - granny: "Chestnut sneezed all the way home."
+
+- title: "May: The ferry's name"
+  note: "The ferry is called There and Back and holds twelve. Under owner, someone drew a fish."
+  lines:
+    - bookseller: "I've found the ferry's register."
+    - adeng: "Did it have a name?"
+    - bookseller: "It did. There and Back."
+    - xiaoju: "Just that?"
+    - bookseller: "You row there. You have to row back."
+    - adeng: "Who owned it?"
+    - bookseller: "No name there. Somebody drew a fish."
+
+- title: "June: A tin of green paint"
+  note: "Nine people named eleven colours. Next morning a tin of green stood beside the boat."
+  lines:
+    - qingdai: "I asked around what colour it should be."
+    - xiaozhe: "How many answers?"
+    - qingdai: "Nine people, eleven colours."
+    - xiaozhe: "Where did two more come from?"
+    - qingdai: "Clem alone said three."
+    - qingdai: "This morning there was a tin of green."
+    - xiaozhe: "With a fish scale stuck to the lid."
+
+- title: "July: The awning pole"
+  note: "The ferry's oar had been holding up Fern's awning. Old Zhou found her something else."
+  lines:
+    - florist: "The oar's been in my shop all along."
+    - adeng: "In your shop?"
+    - florist: "Holding up the awning, since before me."
+    - adeng: "What holds the awning up now?"
+    - florist: "An old bike frame Old Zhou found."
+    - florist: "So now my awning has a bell."
+
+- title: "August: A leaky night"
+  note: "The ferry leaked at first. Soaking closes the wood. Somebody bailed until the morning."
+  lines:
+    - xiaodou: "It's in the water. The water's in it too."
+    - laoshi: "As it should. A night, and it closes."
+    - xiaodou: "I went to look three times last night."
+    - laoshi: "Somebody was bailing, all three times."
+    - xiaodou: "You went to look too?"
+    - laoshi: "I was passing."
+
+- title: "September: Round in circles"
+  note: "Xiaohe stood on the dock for three days. On the fourth the old man held out the oar."
+  lines:
+    - student: "I wanted to row. I stood there three days."
+    - adeng: "Did he teach you?"
+    - student: "On the fourth day he gave me the oar."
+    - student: "I rowed for hours, round in circles."
+    - adeng: "What did he say?"
+    - student: "Nothing. He tapped time with his foot."
+    - student: "I kept to the beat, and it went straight."
+
+- title: "October: The lamp at the bow"
+  note: "Clem found the ferry's lamp at a far-bank stall. The price: a place on the first trip."
+  lines:
+    - xiaoju: "The bow needs a lamp. I'll find one."
+    - aqian: "Any luck?"
+    - xiaoju: "Fish stall, far bank. Same as the photo!"
+    - aqian: "How much?"
+    - xiaoju: "He says it came off the ferry anyway."
+    - xiaoju: "No money. He wants to be on the first trip."
+
+- title: "November: An empty basket"
+  note: "The fare used to be two cents. Now riders put something in a basket at the bow."
+  lines:
+    - adeng: "We talked about the fare all evening."
+    - bookseller: "The register says two cents."
+    - postman: "I have an old one, in an envelope."
+    - adeng: "I showed him. He shook his head."
+    - adeng: "Next day there was a basket at the bow."
+    - postman: "You ride, you put something in. That's all."
+
+- title: "December: The first trip"
+  note: "The ferry made its first trip at nightfall. From now on it crosses by day, if it's fine."
+  lines:
+    - baker: "It was getting dark when it set off."
+    - xiaodou: "Twelve people. And Chestnut."
+    - baker: "The lamps on the bank slid away, one by one."
+    - laoshi: "Near the far bank he called out."
+    - xiaodou: "What did he call?"
+    - laoshi: "\"There... and back.\""
+    - baker: "Somebody over there called back."

@@ -1,0 +1,125 @@
+# The fifth year's story (plan-2.1.md K376): twelve chapters, a month each; an iron box comes over on the ferry, and in the
+# end there is a film on the river bank again. Same shape and writing rules as year.yaml; the teller first
+# (shared/mainstory.ts CINEMA_TELLERS).
+
+- title: "January: A box from the far bank"
+  note: "An iron box came by ferry for the Riverside Picture Show. Nobody here knows the name."
+  lines:
+    - xiaoju: "The ferry brought an iron box. It's heavy."
+    - adeng: "Who is it for?"
+    - xiaoju: "\"The Riverside Picture Show.\""
+    - adeng: "Is there one on this street?"
+    - postman: "I've never had a door for that name."
+    - xiaoju: "It sat at the fish stall for forty years."
+    - laoshi: "Get it ashore first."
+
+- title: "February: One lens short"
+  note: "In the box was a film projector. The gears are good, the belt broke, the lens is gone."
+  lines:
+    - mechanic: "I opened the box. It's a film projector."
+    - student: "Does it still turn?"
+    - mechanic: "The gears are fine. The belt has snapped."
+    - mechanic: "There's a round hole where the lens goes."
+    - student: "Can you find another?"
+    - mechanic: "A belt I have. The lens, we'll have to look."
+
+- title: "March: Bring your own stool"
+  note: "Uncle Page found a poster: films by the river on the fifteenth, free, bring a stool."
+  lines:
+    - bookseller: "There was a poster in an old ledger."
+    - adeng: "What does it say?"
+    - bookseller: "\"Every fifteenth, when it gets dark.\""
+    - bookseller: "\"Free. Bring your own stool.\""
+    - xiaoju: "When was the last one?"
+    - bookseller: "The night before the bridge opened."
+
+- title: "April: Where it broke"
+  note: "The film broke halfway through the last show. Five homes give five different endings."
+  lines:
+    - granny: "I was there for the last one."
+    - qingdai: "What was it about?"
+    - granny: "A man rowing, and someone on the bank."
+    - granny: "He was nearly there when the film broke."
+    - qingdai: "Did he get there?"
+    - granny: "I asked five homes. Five different answers."
+
+- title: "May: Six bed sheets"
+  note: "The screen is six bed sheets from six homes. Fern sewed them up, in six kinds of white."
+  lines:
+    - florist: "The screen will be bed sheets. I need six."
+    - xiaodou: "I brought one! It has bears on it."
+    - florist: "The bears can face the back."
+    - baker: "Mine's been patched. The patch is white too."
+    - florist: "All six are sewn. Six kinds of white."
+    - xiaozhe: "After dark there's only one."
+
+- title: "June: The glass on the drafts"
+  note: "The lens had been holding down drafts in the studio since Umber bought it at a stall."
+  lines:
+    - xiaozhe: "I found the lens. It was on my desk."
+    - mechanic: "On your desk?"
+    - xiaozhe: "The thick glass that holds my drafts down."
+    - xiaozhe: "It put the street on my wall, upside down."
+    - mechanic: "Where did you get it?"
+    - xiaozhe: "A junk stall, three years ago."
+
+- title: "July: Pedal power"
+  note: "There is no socket by the river. Xiaohe pedals for the power, to a beat from the dock."
+  lines:
+    - student: "No socket by the river, so I'll pedal."
+    - mechanic: "It turns as fast as you do."
+    - student: "I went too fast, then too slow."
+    - laoshi: "Keep it even."
+    - student: "Someone on the dock is tapping his foot."
+    - mechanic: "Then follow him."
+
+- title: "August: Hand shadows"
+  note: "It runs, but there is no film yet. Bean put a hand in the light, and out flew a bird."
+  lines:
+    - xiaodou: "The light works. No film. A blank screen."
+    - adeng: "And then?"
+    - xiaodou: "I put my hand up and a bird flew out!"
+    - xiaoju: "I made a rabbit."
+    - xiaodou: "Flint made a hammer."
+    - laoshi: "That was a goose."
+
+- title: "September: Frame by frame"
+  note: "The film had stuck. Iris freed it frame by frame in two weeks. It shows the old street."
+  lines:
+    - qingdai: "It's stuck fast. One frame at a time."
+    - xiaozhe: "How many are there?"
+    - qingdai: "Over eleven thousand. It took two weeks."
+    - xiaozhe: "What's on it?"
+    - qingdai: "This street, before there was a bridge."
+    - qingdai: "And a boat, with a lamp at the bow."
+
+- title: "October: Returned three times"
+  note: "A letter for the Picture Show, returned three times, held the missing piece of film."
+  lines:
+    - postman: "An old letter. It came back three times."
+    - adeng: "Who was it for?"
+    - postman: "\"The Riverside Picture Show.\""
+    - adeng: "The same as on the box."
+    - postman: "There's film in it, about a foot long."
+    - qingdai: "It fits. Every hole lines up."
+
+- title: "November: Twenty-one chairs"
+  note: "Flint made two benches, and twenty-one chairs came. One place at the back stays empty."
+  lines:
+    - laoshi: "Two benches. Eight people."
+    - xiaodou: "The poster said to bring your own."
+    - baker: "My wicker chair, and one for Chestnut."
+    - xiaodou: "Twenty-one, and no two the same."
+    - adeng: "Why is one place at the back empty?"
+    - laoshi: "It's kept."
+
+- title: "December: The other half"
+  note: "The boat lands, and a girl jumps out with half a loaf. Auntie Olive was six that year."
+  lines:
+    - baker: "Lights off. You could only hear the wheel."
+    - student: "That was me, keeping the beat."
+    - xiaoju: "It came to the broken place and went on."
+    - granny: "The boat landed, and a girl jumped out."
+    - adeng: "With half a loaf in her hand."
+    - baker: "That's me. I was six."
+    - laoshi: "The place at the back was taken."

@@ -106,6 +106,12 @@ body.debug #debug { display: block; }
 .try-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin: 2px 0 6px; }
 .try-row .hint { margin: 0; }
 .commission button.try-chip { font-size: 14px; padding: 2px 10px; }
+/* The concert by the river (plan-2.1.md K6). */
+.concert-now { margin: 6px 0 2px; font-family: var(--hand); font-size: 18px; }
+.concert-card h4 { margin: 10px 0 2px; }
+.concert-list, .concert-players { margin: 0; padding-left: 1.5em; line-height: 1.6; }
+.concert-players { list-style: none; padding-left: 0; }
+.concert-list li[aria-current="true"] { font-weight: bold; color: var(--accent); }
 /* A kind's layouts (plan-1.8.md H6): a row under the stickers, lit like them. */
 .layout-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin: 2px 0; }
 .layout-chips { display: inline-flex; gap: 6px; }
@@ -282,6 +288,37 @@ body.debug #debug { display: block; }
 .gift-sends { display: flex; flex-wrap: wrap; gap: 6px; }
 .gift-note { font-size: 13px; opacity: 0.8; margin: 6px 0 0; min-height: 1em; }
 /* Uncle Page's old map (plan-2.0.md J29): the puzzle, four by three spaces over the pieces to hand, and the map whole. */
+/* Over the river on the ferry (plan-2.1.md K285). */
+.ferry-card { --card-w: 540px; }
+.ferry-view { display: block; width: 480px; max-width: 100%; aspect-ratio: 240 / 100; image-rendering: pixelated; margin: 0 auto 8px; }
+.ferry-said { min-height: 14em; }
+.ferry-said p { margin: 4px 0; }
+/* Postcards from away (plan-2.1.md K301). */
+.far-cards { --card-w: 720px; }
+.far-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; margin: 8px 0; padding: 0; list-style: none; }
+.far-card { display: block; width: 100%; aspect-ratio: 96 / 60; padding: 6px; border: 0; background: #fffdf6; box-shadow: 0 2px 6px rgba(59, 42, 30, 0.3); text-align: left; cursor: pointer; }
+.far-picture { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+.far-picture[hidden] { display: none; }
+.far-back { height: 100%; overflow: auto; color: #3b2a1e; font-size: 13px; }
+.far-back p { margin: 0 0 4px; }
+.far-from { text-align: right; }
+/* A walk on the far bank (plan-2.1.md K303). */
+.far-bank .kind-chips { margin: 6px 0; }
+/* The oars in one's own hands (plan-2.1.md K322). */
+.rowing:focus-visible { outline: 2px solid #2f6f9a; outline-offset: 4px; }
+/* A neighbour's short story (plan-2.1.md K359). */
+.near-card { --card-w: 560px; }
+.near-figures { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.near-lines { min-height: 150px; }
+.near-lines p { margin: 0 0 12px; }
+/* The picture show on the bank (plan-2.1.md K377). */
+.film-card { --card-w: 620px; }
+.film-screen { position: relative; width: 576px; max-width: 100%; aspect-ratio: 192 / 108; margin: 0 auto 10px; background: #1c1611; }
+.film-picture { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+.film-words { position: absolute; inset: 0; display: grid; place-items: center; padding: 0 12%; color: #f6edd6; font-size: calc(20px * var(--ui, 1)); letter-spacing: 0.06em; text-align: center; }
+.film-bill { padding: 14px 18px; border: 2px solid #b9503f; background: #f3e8d2; color: #2b221a; }
+.film-bill b { display: block; margin: 4px 0; font-size: 1.4em; }
+.film-bill .hint { color: #6a5648; }
 .oldmap-card { display: flex; flex-direction: column; }
 .oldmap-intro, .oldmap-count, .oldmap-note, .oldmap-empty { font-size: 13px; opacity: 0.8; margin: 4px 0 8px; min-height: 1em; }
 .oldmap-heading { margin: 8px 0 4px; }

@@ -4,6 +4,7 @@ import { chronicle, type ChronicleEntry, type ChronicleInput, type ChroniclePart
 import type { Holiday } from '../../shared/holidays';
 import { fill, locale, strings } from '../../shared/i18n';
 import type { GuestId } from '../../shared/types';
+import type { TuneId } from '../../shared/bandstand';
 import { GUEST_IDS } from '../game/guests';
 import { el } from './dom';
 import { guestbookEntry } from './guestbook';
@@ -48,13 +49,13 @@ function pageOf(part: ChroniclePart, entries: ChronicleEntry[]): HTMLElement {
   const C = strings.ui.chronicle;
   const seen = entries.filter((e) => e.date !== null).length;
   // Postcards and book club evenings (plan-2.0.md J42) are only those there are, with no blanks to count.
-  const open = part === 'postcards' || part === 'club' || part === 'album' || part === 'review' || part === 'guestbook';
+  const open = part === 'postcards' || part === 'club' || part === 'album' || part === 'review' || part === 'guestbook' || part === 'concerts';
   const blanks = open ? entries.length === 0 : seen < entries.length;
   const head = el('h4.chronicle-part', {}, C.parts[part],
     open ? null : el('span.chronicle-count', {}, fill(C.count, { n: seen, all: entries.length })));
   const hint = blanks ? el('p.chronicle-hint', {}, C.hints[part]) : null;
   let rows: HTMLElement[];
-  if (part === 'year' || part === 'stories' || part === 'staff') {
+  if (part === 'year' || part === 'band' || part === 'path' || part === 'ferry' || part === 'cinema' || part === 'stories' || part === 'staff') {
     const chapter = (e: ChronicleEntry) => e.date === null
       ? el('div.chronicle-blank', { 'data-id': e.id }, fill(strings.ui.notebook.storyBlank, { n: e.n! }))
       : (() => {
@@ -64,12 +65,15 @@ function pageOf(part: ChroniclePart, entries: ChronicleEntry[]): HTMLElement {
             ...c.lines);
         })();
     // The neighbours' and the staff's stories go teller by teller; the year is one story.
-    const tellers = part === 'year' ? [null] : [...new Set(entries.map((e) => e.who!))];
+    const tellers = part === 'year' || part === 'band' || part === 'path' || part === 'ferry' || part === 'cinema' ? [null] : [...new Set(entries.map((e) => e.who!))];
     rows = tellers.map((who) => el('div.chronicle-teller', who ? { 'data-who': who } : {},
       who ? el('b', {}, nameOf(who)) : null, ...entries.filter((e) => !who || e.who === who).map(chapter)));
   } else if (part === 'club') {
     rows = entries.map((e) => el('div.chronicle-entry', { 'data-id': e.id },
       el('span', {}, e.who ? fill(C.clubNight, { book: e.who }) : C.clubNightAny), el('span.chronicle-date', {}, dayOf(e.date))));
+  } else if (part === 'concerts') {
+    rows = entries.map((e) => el('div.chronicle-entry', { 'data-id': e.id },
+      el('span', {}, fill(C.concert, { tune: strings.ui.concert.tunes[e.who as TuneId] })), el('span.chronicle-date', {}, dayOf(e.date))));
   } else if (part === 'guestbook') {
     // The latest lines in the guestbook (plan-2.0.md J47), newest first, each with its day; the whole book is on the counter.
     const latest = entries.slice(0, GUESTBOOK_ON_PAGE).map((e) => el('div.chronicle-guestbook', { 'data-id': e.id },
@@ -80,6 +84,9 @@ function pageOf(part: ChroniclePart, entries: ChronicleEntry[]): HTMLElement {
   } else if (part === 'album') {
     // The pictures of the street (plan-2.0.md J23), two to a row, each read from its file as the page opens.
     const of = (e: ChronicleEntry) => e.who === 'year' ? fill(C.album.year, { n: Number(e.id.slice(5)) })
+      : e.who === 'path' ? fill(C.album.path, { n: Number(e.id.slice(5)) })
+      : e.who === 'ferry' ? fill(C.album.ferry, { n: Number(e.id.slice(6)) })
+      : e.who === 'cinema' ? fill(C.album.cinema, { n: Number(e.id.slice(7)) })
       : e.who === 'holidays' ? C.holidays[e.id as Holiday]
       : e.id.startsWith('street-') ? C.street[e.id.slice(7) as keyof typeof C.street] : strings.growth[e.id as keyof typeof strings.growth];
     rows = entries.length ? [el('div.chronicle-photos', {}, ...entries.map((e) => {

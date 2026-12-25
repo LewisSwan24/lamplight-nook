@@ -84,6 +84,12 @@ import { onNotebookForget, showDataTrouble, onNotebookRevise, showMonthCapNews, 
 import { showGrant } from './ui/connections';
 import { showShelf } from './ui/shelf';
 import { onProjectMeet, renderPins, showProjects, showTimeline } from './ui/projects';
+import { showFerry } from './ui/ferry';
+import { showCinema } from './ui/cinema';
+import { onTonight } from '../shared/films';
+import { nearWaiting } from './ui/neartales';
+import { showFarCards } from './ui/farcards';
+import { cardHere } from '../shared/farcards';
 import { projectColor } from '../shared/project-colors';
 import { birthdayToday } from '../shared/days';
 import { localDay } from '../shared/localday';
@@ -119,7 +125,13 @@ import { chronicle } from '../shared/chronicle';
 import { isStreetShop, roomGrown, townCounts, townNews, type TownCounts } from '../shared/towngrow';
 import { leftBehind, nextChapter, waiting, type Stories, type Teller } from '../shared/stories';
 import { showStaffStory, showStory, showYearChapter, yearOpening } from './ui/story';
-import { YEAR_TELLERS, isVisitingTeller, nextYearChapter, yearTower, type YearDays, type YearTeller } from '../shared/mainstory';
+import { CINEMA_TELLERS, FERRY_TELLERS, LAMP_TELLERS, STORY_TELLERS, isVisitingTeller, nextBandChapter, nextCinemaChapter, nextFerryChapter, nextLampChapter, nextYearChapter, yearTower, type YearDays, type YearStory, type YearTeller } from '../shared/mainstory';
+import { bandLook, bandNews, concertOn, playingAt, program, readConcerts, TUNE_IDS, type BandLook, type ConcertHeard, type TuneId } from '../shared/bandstand';
+import { hearBand, leaveBand, tuneMs } from './audio/band';
+import { BANDSTAND } from './game/BandstandView';
+import { PATH_LAMPS } from './game/PathLamps';
+import { showConcert } from './ui/concert';
+import { showLightUp } from './ui/lightup';
 import zhMemories from '../../lines/memories.yaml?raw';
 import enMemories from '../../lines/en/memories.yaml?raw';
 import { memoryLines, type Recalled } from '../shared/memories';
@@ -350,7 +362,7 @@ setInterval(() => {
   const blocked = document.hidden || document.querySelector('.backdrop');
   const busy = running || replaying;
   const mood: ShopMood = blocked ? 'blocked' : !busy ? 'idle' : stage.actorInfo('adeng').state === 'waiting' ? 'waiting' : 'working';
-  const talk = chatter.next(mood, Date.now(), scene.period, scene.outside(), { ...shopDays, tower: towerAt });
+  const talk = chatter.next(mood, Date.now(), scene.period, scene.outside(), { ...shopDays, tower: towerAt, lamps: tales.path.length, ferry: tales.ferry.length, feast: feasted, cinema: tales.cinema.length });
   if (talk) void stage.talk(talk.turns);
   // A one-off story is told once, ever.
   if (talk?.once) {
@@ -975,7 +987,7 @@ function dropIn(quiet: boolean) {
 }
 function welcome(guest: GuestId) {
   const present = (who: string) => scene.anchorOf(who as ActorId) !== null;
-  const chat = pickVisit(ruleBook(home.room).chats, guest, scene.outside(), scene.period, present, heardVisits, { ...shopDays, tower: towerAt });
+  const chat = pickVisit(ruleBook(home.room).chats, guest, scene.outside(), scene.period, present, heardVisits, { ...shopDays, tower: towerAt, lamps: tales.path.length, ferry: tales.ferry.length, feast: feasted, cinema: tales.cinema.length });
   if (chat) void scene.guestVisit(guest, chat.turns.map((t) => ({ ...t, text: fill(t.text, { lastWork: shopDays.lastWork ?? '' }) })));
 }
 
@@ -1202,16 +1214,24 @@ async function refreshShop(fresh: GrowthId[] = [], justFinished = false) {
  * with a bubble; what the chapters told have left stands there too, or for Auntie Olive and Pip hangs in their shops
  * (plan-1.6.md F4). Nothing else says a chapter is waiting.
  */
-let tales: { stories: Stories; done: number; today: string; staff: StaffStories; crew?: Record<Staffer, number>; year: YearDays } = { stories: {}, done: 0, today: '', staff: {}, year: [] };
-function tellAbout(state: { done: number; today: string; crew?: Record<Staffer, number>; town?: { stories: Stories; staff?: StaffStories; year?: YearDays } }) {
-  tales = { stories: state.town?.stories ?? {}, done: state.done, today: state.today, staff: state.town?.staff ?? {}, crew: state.crew, year: state.town?.year ?? [] };
+let tales: { stories: Stories; done: number; today: string; staff: StaffStories; crew?: Record<Staffer, number>; year: YearDays; band: YearDays; path: YearDays; ferry: YearDays; cinema: YearDays; concerts: ConcertHeard[] } = { stories: {}, done: 0, today: '', staff: {}, year: [], band: [], path: [], ferry: [], cinema: [], concerts: [] };
+function tellAbout(state: { done: number; today: string; crew?: Record<Staffer, number>; town?: { fed?: Fed; stories: Stories; staff?: StaffStories; year?: YearDays; band?: YearDays; path?: YearDays; ferry?: YearDays; cinema?: YearDays; lit?: { n: number; day: string }; concerts?: ConcertHeard[]; finds?: Found[]; bank?: BankDay; birds?: Seen[] } }) {
+  tales = { stories: state.town?.stories ?? {}, done: state.done, today: state.today, staff: state.town?.staff ?? {}, crew: state.crew, year: state.town?.year ?? [], band: state.town?.band ?? [], path: state.town?.path ?? [], ferry: state.town?.ferry ?? [], cinema: state.town?.cinema ?? [], concerts: readConcerts(state.town?.concerts) };
   syncTower(yearTower(tales.year));
+  syncBand(bandLook(tales.band.length));
+  syncPathLamps(tales.path.length);
+  syncFerry(tales.ferry.length);
+  syncCinema(tales.cinema.length);
+  litOn = state.town?.lit?.day ?? litOn;
   nudgeYear();
   street.setStories(waiting(tales.stories, tales.done, tales.today), leftBehind(tales.stories));
   for (const [, built] of rooms) built.scene.tales.show(leftBehind(tales.stories), built.scene.reducedMotion);
   nudgeStaff();
 }
 /** The staff's own stories (plan-1.9.md I1): the chapter someone has waiting today, or null. */
+/** The ferry goes to and fro once its year is told (plan-2.1.md K301). */
+const ferryRuns = () => tales.ferry.length >= FERRY_TELLERS.length;
+const openFarCards = () => void showFarCards(window.lamplight, localDay(new Date()), ferryRuns());
 const staffChapter = (who: StaffTeller) => (tales.crew ? nextStaffChapter(who, tales.staff, tales.crew, tales.today) : null);
 /** Whoever has a chapter waiting shows a note over their head, in whichever room they are in. */
 function nudgeStaff() {
@@ -1225,14 +1245,30 @@ function nudgeStaff() {
  */
 /** Set by the debug switch: no chapter comes while it is, for the scenarios that are about something else. */
 let yearHeld = false;
-const yearChapter = () => (yearHeld ? null : nextYearChapter(tales.year, tales.done, tales.today));
-const yearTeller = (): YearTeller | null => { const n = yearChapter(); return n === null ? null : YEAR_TELLERS[n - 1]; };
+/** The second year's chapters (plan-2.1.md K6) come the same way once the first year's are all told. */
+const yearChapter = (): { story: YearStory; n: number } | null => {
+  if (yearHeld) return null;
+  const first = nextYearChapter(tales.year, tales.done, tales.today);
+  if (first !== null) return { story: 'year', n: first };
+  const second = nextBandChapter(tales.year, tales.band, tales.done, tales.today);
+  if (second !== null) return { story: 'band', n: second };
+  // And the third year's (K243) after the second's.
+  const third = nextLampChapter(tales.band, tales.path, tales.done, tales.today);
+  if (third !== null) return { story: 'path', n: third };
+  // And the fourth year's (K284) after the third's.
+  const fourth = nextFerryChapter(tales.path, tales.ferry, tales.done, tales.today);
+  if (fourth !== null) return { story: 'ferry', n: fourth };
+  // And the fifth year's (K376) after the fourth's.
+  const fifth = nextCinemaChapter(tales.ferry, tales.cinema, tales.done, tales.today);
+  return fifth === null ? null : { story: 'cinema', n: fifth };
+};
+const yearTeller = (): YearTeller | null => { const c = yearChapter(); return c && STORY_TELLERS[c.story][c.n - 1]; };
 function hearYear() {
   const chapter = yearChapter();
   if (chapter === null) return;
-  const who = YEAR_TELLERS[chapter - 1];
+  const who = STORY_TELLERS[chapter.story][chapter.n - 1];
   for (const [, built] of rooms) if (!isVisitingTeller(who) && built.scene.isSaying(who as ActorId, '')) built.scene.say(who as ActorId, null);
-  showYearChapter(chapter, () => void window.lamplight.tellYear().then(async () => tellAbout(await window.lamplight.shopState())));
+  showYearChapter(chapter.story, chapter.n, () => void (chapter.story === 'cinema' ? window.lamplight.tellCinema() : chapter.story === 'ferry' ? window.lamplight.tellFerry() : chapter.story === 'path' ? window.lamplight.tellLamps() : chapter.story === 'band' ? window.lamplight.tellBand() : window.lamplight.tellYear()).then(async () => tellAbout(await window.lamplight.shopState())));
 }
 /** One of the staff with the year's chapter shows a note over their head, wherever they are. */
 function nudgeYear() {
@@ -1252,7 +1288,7 @@ function bringYear(quiet: boolean) {
   if (!who || !isVisitingTeller(who) || yearVisiting || !quiet || !canHandYear() || scene.hasGuest()) return;
   yearVisiting = true;
   const chapter = yearChapter()!;
-  void scene.guestVisit(who, [{ speaker: who, text: yearOpening(chapter) }], () => canHandYear() && hearYear()).then(() => { yearVisiting = false; });
+  void scene.guestVisit(who, [{ speaker: who, text: yearOpening(chapter.story, chapter.n) }], () => canHandYear() && hearYear()).then(() => { yearVisiting = false; });
 }
 /** How far the tower is mended, as the year's chapters say; the first time quietly, after that with a word at home. */
 let towerSynced = false;
@@ -1265,6 +1301,44 @@ function syncTower(stage: TowerStage) {
   towerAt = stage;
   street.setTower(stage);
 }
+/** How far the stage by the river is built (plan-2.1.md K6); the first time quietly, after that with a word at home. */
+let bandAt: BandLook = 'none';
+let bandSynced = false;
+function syncBand(look: BandLook) {
+  const news = bandSynced ? bandNews(bandAt, look) : null;
+  bandSynced = true;
+  bandAt = look;
+  street.setBandLook(look);
+  if (news) sayOnce(news, TOWER_LINE_DELAY_MS);
+}
+/** The lamps along the river path (plan-2.1.md K243): the first and the last one have a word at home. */
+let lampsUp: number | null = null;
+/** The day you last took the matches (K250), as the save has it, or since. */
+let litOn = '';
+function syncPathLamps(up: number) {
+  const news = lampsUp === null || up <= lampsUp ? null : up === 1 ? 'path_first' : up === LAMP_TELLERS.length ? 'path_all' : null;
+  lampsUp = up;
+  street.setPathLamps(up);
+  if (news) sayOnce(news, TOWER_LINE_DELAY_MS);
+}
+/** The old ferry (plan-2.1.md K284): the same, for the day it was found and the day it ran again. */
+let ferryTold: number | null = null;
+function syncFerry(told: number) {
+  const news = ferryTold === null || told <= ferryTold ? null : told === 1 ? 'ferry_first' : told === FERRY_TELLERS.length ? 'ferry_all' : null;
+  ferryTold = told;
+  street.setFerry(told);
+  if (news) sayOnce(news, TOWER_LINE_DELAY_MS);
+}
+/** The picture show on the bank (plan-2.1.md K376): the same, for the day the box came and the first film. */
+let cinemaTold: number | null = null;
+function syncCinema(told: number) {
+  const news = cinemaTold === null || told <= cinemaTold ? null : told === 1 ? 'cinema_first' : told === CINEMA_TELLERS.length ? 'cinema_all' : null;
+  cinemaTold = told;
+  street.setCinema(told);
+  if (news) sayOnce(news, TOWER_LINE_DELAY_MS);
+}
+/** What the band is playing on a Saturday evening, by the shop's clock; null when it is not out. */
+const TUNE_MS = Object.fromEntries(TUNE_IDS.map((t) => [t, tuneMs(t)])) as Record<TuneId, number>;
 function hearStaffStory(who: StaffTeller) {
   const chapter = staffChapter(who);
   if (chapter === null) return;
@@ -1752,6 +1826,9 @@ async function revise(id: string, title?: string) {
   await run(ask, () => window.lamplight.reviseCommission({ id, ask }));
 }
 onNotebookRevise((id, title) => void revise(id, title));
+/** 1 once the whole street has had breakfast (plan-2.1.md K365), for what people talk about since. */
+let feasted = 0;
+  feasted = desk.nearTales.feast ? 1 : 0;
 // A cap's card leads to where the cap is changed.
 onCapGo({ settings: () => void showSettings(window.lamplight, applySettings, 'work'), notebook: () => void showNotebook(window.lamplight) });
 
@@ -1941,7 +2018,7 @@ async function openShop() {
   let photographing = false;
   // The shop on its way onto the street (moveToTown): no photograph of that, and no word over the one about the move.
   let movingIn = false;
-  const photoAt = (part: AlbumPart) => (part === 'year' ? RIVER.tower.x + 28 : part === 'holidays' ? RIVER.bridge.x + RIVER.bridge.w / 2 : doorOf(home.room).x);
+  const photoAt = (part: AlbumPart) => (part === 'year' ? RIVER.tower.x + 28 : part === 'band' ? RIVER.x + BANDSTAND.x + BANDSTAND.w / 2 : part === 'path' ? RIVER.x + PATH_LAMPS[Math.max(0, tales.path.length - 1)].x : part === 'ferry' ? RIVER.x + 660 : part === 'cinema' ? RIVER.x + 753 : part === 'holidays' ? RIVER.bridge.x + RIVER.bridge.w / 2 : doorOf(home.room).x);
   const takePhotos = async () => {
     if (!outside || showing || photographing || movingIn) return;
     photographing = true;
@@ -2012,6 +2089,30 @@ async function openShop() {
   // The river street's things answer a click on the note, the line that fits the day first (plan-2.0.md J15): the count
   // goes round their lines, and starts again once the day has changed, so a festival or the rain is told first.
   const thingTurns = new Map<RiversideId, { day: string; turn: number }>();
+  street.onCinema = (showing) => {
+    if (showing) void showCinema(api, tales.cinema.at(-1)!.day, localDay(new Date()));
+    else if (tales.cinema.length >= CINEMA_TELLERS.length) say(fill(strings.ui.films.tonight, { name: strings.ui.films.list[onTonight(tales.cinema.at(-1)!.day, localDay(new Date()))].name }));
+    else if (tales.cinema.length) say(strings.ui.cinema[tales.cinema.length - 1]);
+  };
+  street.onFerry = (boarding) => {
+    if (boarding) void showFerry(api, scene.outside().season);
+    else if (tales.ferry.length) say(strings.ui.ferry[tales.ferry.length - 1]);
+  };
+  street.onPathLamp = (i) => {
+    const left = street.lightLamp(i);
+    // Your evening with the matches (plan-2.1.md K250), once all twelve are up and it is dark: one evening, once.
+    if (left === null) {
+      if (tales.path.length < LAMP_TELLERS.length || (scene.period !== 'dusk' && scene.period !== 'night') || litOn === tales.today) return say(strings.ui.pathLamps[i]);
+      return showLightUp(() => { litOn = tales.today; street.lampsYours(true); say(strings.ui.lightUp.go); });
+    }
+    sfx('click');
+    if (left) return say(fill(strings.ui.lightUp.left, { n: String(left) }));
+    void window.lamplight.litLamps().then((n) => {
+      street.lampsYours(false);
+      const L = strings.ui.lightUp;
+      say(n === null ? L.again : `${(L.nights as Record<string, string>)[String(n)] ?? L.nod} ${fill(L.count, { n: String(n) })}`);
+    });
+  };
   street.onThing = (id, x) => {
     // New Year's night: a round of fireworks from the dock (plan-2.0.md J45). Before the crusts: they only run at night,
     // when no duck comes for a handful anyway.
@@ -2020,7 +2121,7 @@ async function openShop() {
     if (id === 'river' && givenToday(crusts.bag, crusts.today)) return scatterCrusts(x, say);
     // On a snowy day the wildflowers by the bench are where a snowman goes up (plan-2.0.md J43).
     if (id === 'wildflowers' && snowmanSpot(x) && snowmanClick()) return;
-    const day = { ...scene.outside(), period: scene.period, tower: towerAt, angler: !!street.river?.anglerHere };
+    const day = { ...scene.outside(), period: scene.period, tower: towerAt, angler: !!street.river?.anglerHere, stage: bandAt, concert: concertNow() !== null };
     const key = Object.values(day).join('|');
     const was = thingTurns.get(id);
     const turn = was?.day === key ? was.turn + 1 : 0;
@@ -2040,6 +2141,8 @@ async function openShop() {
     if (id === 'angler' && day.angler) showRideOffer(startRide, sitAndFish);
     // Once the scaffolding is up, the door is open and you can go in (plan-2.0.md J17).
     if (id === 'tower' && canEnter(towerAt)) showBelfryOffer(enterTower);
+    // The band on a Saturday evening (plan-2.1.md K6).
+    if (id === 'stage' && day.concert) openConcert(say);
   };
   /** A round from the dock (J45): its shells whistle up and boom as they burst, and the note says so. */
   const setOffFireworks = () => {
@@ -2372,6 +2475,11 @@ async function openShop() {
       return state ? strings.ui.hours.map[state] : null;
     });
   };
+    // A picture postcard from someone who took the ferry (plan-2.1.md K301).
+    // A neighbour with something to say (plan-2.1.md K359).
+    const state = await api.shopState();
+    const near = nearWaiting(api, desk, (state.met ?? []).map((m) => m.id), state.works.length);
+      act('farcards', strings.ui.farCards.title, openFarCards, F.also.farcards),
   window.addEventListener('keydown', (e) => {
     if ((e.key !== 'm' && e.key !== 'M') || riding || inTower) return;
     if (e.ctrlKey || e.metaKey || e.altKey || (e.target as HTMLElement).closest?.('input, textarea, select, [contenteditable]')) return;
@@ -2473,7 +2581,7 @@ window.lamplight.envStatus().then(({ hasApiKey, hasClaude, debug }) => {
     // `year`: move the shop's clock (main/clock.ts) and look again; what the year's story is at.
     const year = {
       clock: async (iso: string) => { await window.lamplight.debugClock(iso); tellAbout(await window.lamplight.shopState()); },
-      state: () => ({ told: tales.year.length, chapter: yearChapter(), teller: yearTeller(), tower: towerAt }),
+      state: () => ({ told: tales.year.length, chapter: yearChapter()?.n ?? null, story: yearChapter()?.story ?? null, band: tales.band.length, look: bandAt, teller: yearTeller(), tower: towerAt }),
       hold: () => { yearHeld = true; },
     };
     // `flowers`: the flower shop's stand as drawn, and a neighbour sent in for flowers now (plan-2.0.md J12).

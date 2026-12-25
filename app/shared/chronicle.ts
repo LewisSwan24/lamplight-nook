@@ -5,7 +5,8 @@ import { FISH_IDS } from './fishing';
 import { FLOWER_IDS } from './flowers';
 import { GROWTH } from './growth';
 import { HOLIDAYS, type Holiday } from './holidays';
-import { YEAR_TELLERS } from './mainstory';
+import { BAND_TELLERS, CINEMA_TELLERS, FERRY_TELLERS, LAMP_TELLERS, YEAR_TELLERS } from './mainstory';
+import { readConcerts } from './bandstand';
 import type { SceneId } from './scenes';
 import { CONSTELLATION_IDS, readStars } from './stars';
 import { STAFF_CHAPTERS, STAFF_TELLERS } from './staffstories';
@@ -18,7 +19,7 @@ import type { ShopDays } from './types';
  * day it came. What has not come yet is still there, as a blank. Pure: the parts and their entries, from the shop's
  * days and the postcards received; the book (ui/chronicle.ts) gives them their words.
  */
-export const CHRONICLE_PARTS = ['year', 'stories', 'staff', 'grown', 'holidays', 'postcards', 'fish', 'pressed', 'club', 'stars', 'guestbook', 'album', 'review'] as const;
+export const CHRONICLE_PARTS = ['year', 'band', 'path', 'ferry', 'cinema', 'stories', 'staff', 'grown', 'holidays', 'postcards', 'fish', 'finds', 'birds', 'drinks', 'pressed', 'club', 'stars', 'guestbook', 'album', 'concerts', 'review'] as const;
 export type ChroniclePart = (typeof CHRONICLE_PARTS)[number];
 
 /** One thing in the record: whose chapter and which, or what it is; the day it came, or null for a blank. */
@@ -31,6 +32,16 @@ export function chronicle({ shop, postcards }: ChronicleInput): { id: ChronicleP
     Array.from({ length: count }, (_, i) => ({ id: `${who}-${i + 1}`, who, n: i + 1, date: days[i] ?? null }));
   const parts: Record<ChroniclePart, ChronicleEntry[]> = {
     year: YEAR_TELLERS.map((who, i) => ({ id: `year-${i + 1}`, who, n: i + 1, date: town?.year?.[i]?.day ?? null })),
+    // The second year (plan-2.1.md K6): a page of its own once the first is told.
+    band: BAND_TELLERS.map((who, i) => ({ id: `band-${i + 1}`, who, n: i + 1, date: town?.band?.[i]?.day ?? null })),
+    // And the third (K243), once the second is.
+    path: LAMP_TELLERS.map((who, i) => ({ id: `path-${i + 1}`, who, n: i + 1, date: town?.path?.[i]?.day ?? null })),
+    // And the fourth (K284), once the third is.
+    ferry: FERRY_TELLERS.map((who, i) => ({ id: `ferry-${i + 1}`, who, n: i + 1, date: town?.ferry?.[i]?.day ?? null })),
+    // And the fifth (K376), once the fourth is.
+    cinema: CINEMA_TELLERS.map((who, i) => ({ id: `cinema-${i + 1}`, who, n: i + 1, date: town?.cinema?.[i]?.day ?? null })),
+    // The concerts by the river sat through, newest first: what was being played, as `who`.
+    concerts: readConcerts(town?.concerts).reverse().map((c, i) => ({ id: `concert-${i + 1}`, date: c.day, who: c.tune })),
     stories: TELLERS.flatMap((t) => chapters(t, CHAPTERS[t].length, town?.stories[t])),
     staff: STAFF_TELLERS.flatMap((t) => chapters(t, STAFF_CHAPTERS[t].length, town?.staff?.[t])),
     grown: [
@@ -54,5 +65,9 @@ export function chronicle({ shop, postcards }: ChronicleInput): { id: ChronicleP
     stars: CONSTELLATION_IDS.map((id) => ({ id, date: readStars(town?.stars).find((c) => c.id === id)?.date ?? null })),
     pressed: FLOWER_IDS.map((id) => { const p = town?.pressed?.find((x) => x.id === id); return { id, date: p?.date ?? null, n: p?.n }; }),
   };
-  return CHRONICLE_PARTS.map((id) => ({ id, entries: parts[id] }));
+  // What the second year brings has no page until there is a second year.
+  const second = Boolean(town?.year && yearDone(town.year));
+  const open = Boolean(town?.band && town.band.length >= BAND_TELLERS.length);
+  const lit = (town?.path?.length ?? 0) >= LAMP_TELLERS.length;
+  return CHRONICLE_PARTS.filter((id) => (id === 'band' ? second : id === 'ferry' ? lit : id === 'cinema' ? (town?.ferry?.length ?? 0) >= FERRY_TELLERS.length : id === 'concerts' || id === 'path' ? open : true)).map((id) => ({ id, entries: parts[id] }));
 }

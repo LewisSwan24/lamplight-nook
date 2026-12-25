@@ -258,6 +258,18 @@ export interface LamplightApi {
   tellStaffStory(who: StaffTeller): Promise<number | null>;
   /** The year's story has moved on the chapter that was waiting (plan-2.0.md J7): the chapter, or null if none was. */
   tellYear(): Promise<number | null>;
+  /** The same for the second year's story (plan-2.1.md K6). */
+  tellBand(): Promise<number | null>;
+  /** And the third year's (plan-2.1.md K243). */
+  tellLamps(): Promise<number | null>;
+  /** And the fourth year's (plan-2.1.md K284). */
+  tellFerry(): Promise<number | null>;
+  /** And the fifth year's (plan-2.1.md K376). */
+  tellCinema(): Promise<number | null>;
+  /** You lit the river lamps this evening (K250). */
+  litLamps(): Promise<number | null>;
+  /** A concert by the river sat through; false when today's is written down already. */
+  hearConcert(tune: string): Promise<boolean>;
   /** A neighbour bought the flowers in this vase of the flower shop's stand (plan-2.0.md J12). */
   sellFlower(slot: number, who: GuestId): Promise<void>;
   /** A book from the bookshop's catalogue taken home (plan-2.0.md J13); none while another is out. */
@@ -658,6 +670,12 @@ export const IPC = {
   tellStory: 'shop:tell-story',
   tellStaffStory: 'shop:tell-staff-story',
   tellYear: 'shop:tell-year',
+  tellBand: 'shop:tell-band',
+  tellLamps: 'shop:tell-lamps',
+  tellFerry: 'shop:tell-ferry',
+  tellCinema: 'shop:tell-cinema',
+  litLamps: 'shop:lit-lamps',
+  hearConcert: 'shop:hear-concert',
   sellFlower: 'shop:sell-flower',
   borrowBook: 'shop:borrow-book',
   returnBook: 'shop:return-book',

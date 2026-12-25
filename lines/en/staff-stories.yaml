@@ -29,6 +29,15 @@ adeng:
       - "Crooked. Clem laughed for a week."
       - "The real sign hangs outside now."
       - "This one I could never throw away."
+  - title: "The lamps in the shop"
+    left: bulb
+    note: "Wick put the old bulb away in the drawer."
+    lines:
+      - "Last night I counted the lamps in here."
+      - "Seven. I only ever bought one."
+      - "The rest came in to be mended."
+      - "I mended them, and nobody took one back."
+      - "They said a lamp is better off in here."
 
 xiaoju:
   - title: "Under the Stairs"
@@ -58,6 +67,15 @@ xiaoju:
       - "One line. I read it five times."
       - "I copied it out and posted it to her."
       - "She wrote back that she knew I would!"
+  - title: "An overdue book"
+    left: datestamp
+    note: "There is a library date stamp on Clem's desk now."
+    lines:
+      - "I spent three days helping the library move."
+      - "A green book had slipped behind the shelf."
+      - "The last name on its card was mine."
+      - "I took it out at eleven. Never returned it!"
+      - "She stamped it, then gave me the stamp."
 
 laoshi:
   - title: "The Plane"
@@ -86,6 +104,15 @@ laoshi:
       - "I made it. He sat. It did not wobble."
       - "He said it was good."
       - "This is a small copy of it."
+  - title: "A shaving"
+    left: shaving
+    note: "Bean's first good shaving is pressed in Flint's notebook."
+    lines:
+      - "Bean wanted to learn the plane."
+      - "I said, a year of planing first."
+      - "After a week, Bean brought me a board."
+      - "I put my master's square to it. Nearly."
+      - "I said, that will do."
 
 qingdai:
   - title: "A Blue I Could Not Mix"
@@ -114,6 +141,15 @@ qingdai:
       - "The sky was that blue."
       - "I came in and mixed a jar. I got it."
       - "You only see it for that one minute."
+  - title: "Nine whites"
+    left: plaster
+    note: "A bit of white plaster lies beside Iris's colour cards."
+    lines:
+      - "The power was out last week. No painting."
+      - "I sat at the door and watched a wall."
+      - "The shadow went from left to right."
+      - "It is a white wall. I counted nine whites."
+      - "The light came back. I sat on for a while."
 
 xiaodou:
   - title: "Apprentice Wanted"
@@ -143,6 +179,16 @@ xiaodou:
       - "Where Flint left his mallet."
       - "It is full. I counted: 312 entries."
       - "The next one starts today!"
+  - title: "A page of my own"
+    left: pencil
+    note: "Bean has not used the pencil Flint sharpened."
+    lines:
+      - "My second notebook is full, too!"
+      - "It is all what other people want."
+      - "Only one page is mine."
+      - "It says: one day, a little shop of my own."
+      - "Flint saw it and said nothing."
+      - "The next day he sharpened me a pencil."
 
 aqian:
   - title: "One Piece of Type"
@@ -171,6 +217,15 @@ aqian:
       - "He said people want type set with care."
       - "The day we opened, I carved this seal."
       - "Every proof, I stamp it."
+  - title: "A missing character"
+    left: carved
+    note: "The type Pica carved has a case of its own."
+    lines:
+      - "I was setting a family book. One was gone."
+      - "Not in my cases, not in the computer."
+      - "It was in somebody's name."
+      - "I carved it myself. Three went wrong."
+      - "His family said it was never right before."
 
 xiaozhe:
   - title: "Leaving Home"
@@ -199,6 +254,15 @@ xiaozhe:
       - "My mum said the earth is not that red."
       - "I brought this stone back."
       - "It is red. I had it right."
+  - title: "Another coin"
+    left: secondcoin
+    note: "The second coin is pinned beside the first."
+    lines:
+      - "The child from the bridge came in today."
+      - "Taller now. The dog is old."
+      - "One more picture, please, of the same dog."
+      - "I drew it and said it was free."
+      - "There was a coin on the table, and no child."
 
 xiaoding:
   - title: "Taking It Apart"
@@ -227,3 +291,12 @@ xiaoding:
       - "I opened it up. One screw missing."
       - "I thought of that screw!"
       - "In it went, and the watch ran."
+  - title: "Five minutes slow"
+    left: gear
+    note: "Tack wears the old gear on a key ring."
+    lines:
+      - "I spent a month on one clock."
+      - "New parts, and still five minutes slow."
+      - "Its owner said, leave it slow."
+      - "Dinner at their place is five minutes late."
+      - "So I put the screwdriver down."

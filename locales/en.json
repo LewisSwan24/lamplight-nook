@@ -1128,7 +1128,11 @@
       "title": "{who} · Chapter {n} · {title}",
       "heard": "Thank you",
       "year": "The year · Chapter {n} · {title}",
-      "line": "{who}: “{text}”"
+      "line": "{who}: “{text}”",
+      "band": "The second year · Chapter {n} · {title}",
+      "path": "The third year · Chapter {n} · {title}",
+      "ferry": "The fourth year · Chapter {n} · {title}",
+      "cinema": "The fifth year · Chapter {n} · {title}"
     },
     "flowers": {
       "title": "Today's flowers",
@@ -1710,7 +1714,12 @@
         "guestbook": "Guestbook",
         "album": "The album",
         "review": "The year",
-        "stars": "The night sky"
+        "stars": "The night sky",
+        "band": "The second year",
+        "drinks": "Drinks mixed",
+        "path": "The third year",
+        "ferry": "The fourth year",
+        "cinema": "The fifth year"
       },
       "hints": {
         "year": "A chapter comes with a new month, or after ten more commissions.",
@@ -1725,7 +1734,12 @@
         "guestbook": "Neighbours who drop in write a line in the guestbook on the counter.",
         "album": "Go out in the days after a chapter, a festival or something new, and a picture of the street is taken.",
         "review": "When the year's story is told, this page will sum the year up.",
-        "stars": "On a clear night, look through the telescope at the top of the clock tower."
+        "stars": "On a clear night, look through the telescope at the top of the clock tower.",
+        "band": "The next chapter comes with a new month, or after ten more works.",
+        "drinks": "Click the cup on the counter at home, or press D, to mix one yourself.",
+        "path": "The next chapter comes with a new month, or after ten more works.",
+        "ferry": "The next chapter comes with a new month, or after ten more works.",
+        "cinema": "The next chapter comes with a new month, or after ten more works."
       },
       "fishCount": "{n} caught",
       "pressedCount": "pressed ×{n}",
@@ -1757,7 +1771,11 @@
       "album": {
         "taken": "Click. A picture of the street, kept in the town's record.",
         "year": "Chapter {n} of the year",
-        "alt": "A picture of the street"
+        "alt": "A picture of the street",
+        "tearSure": "Click again to tear it out",
+        "path": "Chapter {n} of the third year",
+        "ferry": "Chapter {n} of the fourth year",
+        "cinema": "Chapter {n} of the fifth year"
       },
       "review": {
         "title": "The year",
@@ -1882,6 +1900,21 @@
           "winter": "Cold. The fish don't want to move.",
           "fog": "Can't even see the float in this fog.",
           "dragon_boat": "Once the dragon boat goes by, the fish all scatter."
+        },
+        "stage": {
+          "plain": [
+            "The stage by the river, facing the bench.",
+            "It isn't big. Four people fit just right."
+          ],
+          "posts": "Four posts with a rope round them, all measured out.",
+          "deck": "A new floor, made of the scaffolding off the tower.",
+          "roof": "The roof is on. No paint yet.",
+          "painted": "A row of fish along the edge. One is looking back.",
+          "lamps": "Four lamps hang under the eaves. They come on at dusk.",
+          "open": "There's a concert here every Saturday evening.",
+          "concert": "The band is on. Half the bench is still free.",
+          "rain": "Rain drums on the roof. The boards are dry.",
+          "snow": "Snow lies on the roof. Someone has swept the boards."
         }
       }
     },
@@ -3381,7 +3414,14 @@
       "bedFull": "the beds out back filled up",
       "apprentice": "Bean came to the shop as an apprentice",
       "apprenticeHandy": "Bean got the hang of it, and an apron",
-      "apprenticeGrown": "Bean finished the apprenticeship, and minds the counter for Wick"
+      "apprenticeGrown": "Bean finished the apprenticeship, and minds the counter for Wick",
+      "bandTitle": "The second year",
+      "noMatch": "Nothing matches.",
+      "pathTitle": "The third year",
+      "pathText": "Twelve lamps along the river, a chapter a month.",
+      "ferryTitle": "The fourth year",
+      "ferryText": "The ferry that lay still for forty years, a chapter a month.",
+      "cinemaTitle": "The fifth year"
     },
     "tray": {
       "sectionLabel": "When you're away",
@@ -3780,6 +3820,898 @@
       "move": "Move there",
       "moving": "Everyone's moving house. Just a moment…",
       "busy": "A commission is under way. Move once it's done."
+    },
+    "finder": {
+      "also": {
+        "renamefiles": "batch bulk rename number date filename"
+      }
+    },
+    "concert": {
+      "title": "Concert by the river",
+      "now": "Now playing: \"{tune}\"",
+      "program": "This evening's tunes",
+      "players": "On the stage",
+      "plays": "{who}: {what}",
+      "when": "Saturday evenings from six to eight. The tunes go round and round.",
+      "again": "This evening is in the town's record already. Stay as long as you like.",
+      "sit": "Sit and listen",
+      "tunes": {
+        "river": "River",
+        "tower": "The Tower Keeps Time",
+        "dough": "Auntie Olive's Dough",
+        "lamps": "Lamps Going On"
+      },
+      "about": {
+        "river": "The first half came out of an old book. The rest came by post, a line from each old neighbour.",
+        "tower": "Written to the tower's tick. The long note at the end is the hour.",
+        "dough": "Written while practising in Auntie Olive's kitchen. It lasts as long as one piece of dough.",
+        "lamps": "The lamps along the river, coming on one by one as it gets dark."
+      },
+      "instruments": {
+        "florist": "accordion",
+        "mechanic": "oil drums",
+        "student": "harmonica",
+        "postman": "horn"
+      },
+      "said": [
+        "You sit down on the bench. Granny Chen moves over.",
+        "Old Zhou nods at you and never drops the beat.",
+        "Someone on the bridge is humming along.",
+        "When Xiaohe takes a breath, you can hear the water.",
+        "One long note from the horn, like a boat coming in."
+      ]
+    },
+    "allThings": {
+      "about": {
+        "renamefiles": "Numbers, dates, a few words swapped"
+      }
+    },
+    "lightUp": {
+      "title": "A box of matches",
+      "lines": [
+        "The old angler has put up his rod and come to the lamps.",
+        "He says nothing, and holds out the matches."
+      ],
+      "yes": "Take them",
+      "no": "Leave it to him tonight",
+      "go": "They are all waiting. One after the other.",
+      "left": "Still dark: {n}.",
+      "again": "They are all lit.",
+      "nod": "The old angler nods, puts the matches away and goes home.",
+      "count": "Evenings you have lit them: {n}.",
+      "nights": {
+        "1": "The old angler walks behind you, looks at each one, and nods.",
+        "3": "The old angler points at the water. The lights make one long line.",
+        "7": "The old angler speaks. Two words: “Steady hand.”",
+        "15": "The old angler says boats used to come in by these lights.",
+        "30": "The old angler shows you a brass plate off an oar, with twelve lines cut in it."
+      }
+    },
+    "ferry": [
+      "An old hull in the reeds, green with moss.",
+      "The ferry is up on the bank, with three holes in it.",
+      "Three new bottom boards, a little lighter than the rest.",
+      "Hemp in the seams and tung oil on top. Still sticky.",
+      "There is a name board at the bow: There and Back.",
+      "The green paint is wet. A note says not to touch it.",
+      "The oar leans on the hull, with rope marks from the awning.",
+      "It is in the water, with a bucket in it for bailing.",
+      "The oar is in place, and the boat rocks a little.",
+      "There is a lamp at the bow, the same as in the old photo.",
+      "An empty fish basket waits at the bow for the first riders.",
+      "The ferry lies at the dock. It crosses by day, when it is fine."
+    ],
+    "ferryRide": {
+      "title": "On the ferry",
+      "ask": "It is about to leave. Something for the basket?",
+      "hint": "A button, say",
+      "no": "Not today",
+      "go": "Get in",
+      "paid": "The old man has a look, and nods.",
+      "empty": "The old man waves it away and has you sit down.",
+      "off": "The boat leaves the bank, and the twelve lamps slide back.",
+      "call": "Near the far bank the old man calls out: \"There... and back.\"",
+      "there": "Somebody over there calls back. You stand on the steps for a while, and ride home again.",
+      "back": "Step ashore",
+      "basket": "What you have put in: {n}",
+      "gifts": {
+        "1": "The old man looks at it and puts it at the very bottom.",
+        "5": "The old man moves over and lets you sit at the front.",
+        "10": "The old man hands you the oar. You row three strokes.",
+        "20": "The old man gives you a sweet. The wrapper is a little old.",
+        "40": "The old man says, \"That makes forty.\" He has been counting."
+      },
+      "far": {
+        "spring": [
+          "The willows over there are green. Someone is flying a kite.",
+          "In the fields by the river people are planting rice."
+        ],
+        "summer": [
+          "A yellow dog sleeps in the shade on the far bank.",
+          "Some children sit on the steps with their feet in the water."
+        ],
+        "autumn": [
+          "Rice is spread out to dry over there. You can smell it from here.",
+          "The persimmon tree has no leaves left, only red fruit."
+        ],
+        "winter": [
+          "Smoke goes straight up from the chimneys over there.",
+          "There is frozen fish on the stall, and its owner is stamping his feet."
+        ]
+      },
+      "rides": [
+        {
+          "who": "baker",
+          "lines": [
+            "I take a basket of bread across.",
+            "It comes back empty, so there is room."
+          ]
+        },
+        {
+          "who": "baker",
+          "lines": [
+            "The first time, I held on to the side.",
+            "Now I have hands free for chestnuts."
+          ]
+        },
+        {
+          "who": "postman",
+          "lines": [
+            "Eight houses over there. I take the post.",
+            "Twenty minutes by bridge, six by boat."
+          ]
+        },
+        {
+          "who": "postman",
+          "lines": [
+            "Someone opened a letter on the boat.",
+            "Read it, folded it, put it back."
+          ]
+        },
+        {
+          "who": "mechanic",
+          "lines": [
+            "The oarlock is loose. I brought a spanner.",
+            "One repair, one ride."
+          ]
+        },
+        {
+          "who": "mechanic",
+          "lines": [
+            "Fern rings the bell on her awning all day.",
+            "I can hear it from my place."
+          ]
+        },
+        {
+          "who": "florist",
+          "lines": [
+            "There are wild daisies over there.",
+            "I cut ten and leave the rest for next year."
+          ]
+        },
+        {
+          "who": "florist",
+          "lines": [
+            "That oar held up my awning for years.",
+            "It looks better in the water."
+          ]
+        },
+        {
+          "who": "bookseller",
+          "lines": [
+            "I read the register again.",
+            "The ferry ran on this day forty years ago."
+          ]
+        },
+        {
+          "who": "bookseller",
+          "lines": [
+            "I brought a book and never opened it.",
+            "The water is enough to look at."
+          ]
+        },
+        {
+          "who": "granny",
+          "lines": [
+            "My granddaughter says to close your eyes.",
+            "Then you can hear the water going by."
+          ]
+        },
+        {
+          "who": "granny",
+          "lines": [
+            "The seams need no packing this year.",
+            "I felt them. Not a drop."
+          ]
+        },
+        {
+          "who": "student",
+          "lines": [
+            "I row half the way, he rows half.",
+            "We change over in the middle, not stopping."
+          ]
+        },
+        {
+          "who": "student",
+          "lines": [
+            "I tap time with my foot too, now.",
+            "My teacher asked me to stop."
+          ]
+        }
+      ]
+    },
+    "farCards": {
+      "title": "Postcards from away",
+      "about": "{n} of {all} have come. Click one to turn it over.",
+      "none": "No postcards yet. Pip says to look again in a few days.",
+      "noFerry": "Once the ferry runs, neighbours who travel send postcards.",
+      "arrived": "Pip has brought a postcard",
+      "fresh": "Just come",
+      "turn": "Turn over: {place}",
+      "ferryman": "The ferryman",
+      "list": [
+        {
+          "who": "florist",
+          "place": "Tea on a hillside",
+          "text": "Tea is planted in rows, like the stands in my shop. A picker showed me how to nip it. I spoiled a handful."
+        },
+        {
+          "who": "lodger",
+          "place": "A lighthouse",
+          "text": "The keeper asked where I was from. I said we have a ferry. He said they had one too, once."
+        },
+        {
+          "who": "mechanic",
+          "place": "Below the snow",
+          "text": "The bus broke down halfway and I mended it. Someone on it gave me half a baked sweet potato."
+        },
+        {
+          "who": "student",
+          "place": "On the night train",
+          "text": "A teacher sat opposite and watched me mark homework all the way. Before his stop he marked two for me."
+        },
+        {
+          "who": "cook",
+          "place": "A morning market",
+          "text": "They put vinegar in the noodles here. I ate two bowls standing up. I will try it at home."
+        },
+        {
+          "who": "postman",
+          "place": "A very long bridge",
+          "text": "It takes twenty minutes to walk across. A life of carrying letters, and this is the first stamp I bought for myself."
+        },
+        {
+          "who": "bookseller",
+          "place": "On a lake",
+          "text": "The boatman was reading a book with no cover. I looked. My shop sold it twenty years ago."
+        },
+        {
+          "who": "granny",
+          "place": "Woods in autumn",
+          "text": "I picked up a bagful of leaves to mark books with in the shop. My legs still carry me, do not worry."
+        },
+        {
+          "who": "dad",
+          "place": "The beach",
+          "text": "Duoduo built a street of seven shops in the sand. The tide came in. She says they open again tomorrow."
+        },
+        {
+          "who": "bookkeeper",
+          "place": "Where the windmills are",
+          "text": "I counted them. Forty-one. It is a habit, I count whatever I see."
+        },
+        {
+          "who": "editor",
+          "place": "Under a waterfall",
+          "text": "You have to shout here, so nobody talks. I did not change a single word all afternoon."
+        },
+        {
+          "who": "organizer",
+          "place": "A night in tents",
+          "text": "More stars than anyone could count. I brought twelve people. All twelve are asleep, and here I am."
+        },
+        {
+          "who": "mum",
+          "place": "A small island",
+          "text": "The island has one shop that sells a little of everything. Its owner heard about yours and asked for a menu."
+        },
+        {
+          "who": "pupil",
+          "place": "Steps in the bamboo",
+          "text": "There are 302 steps! I counted. Mum says 300. We counted again on the way down."
+        },
+        {
+          "who": "baker",
+          "place": "Yellow fields",
+          "text": "The rapeseed is out. In the wind it moves like dough rising. I bought a bottle of the oil to bake with."
+        },
+        {
+          "who": "ferry",
+          "place": "The street from over here",
+          "text": "The others all went far away. I only crossed the river. At night I can see every one of your lamps."
+        }
+      ]
+    },
+    "farBank": {
+      "open": "Walk about a little",
+      "time": "The boat goes back in a while. There is time for {n} places.",
+      "late": "A call from the boat. Time to go back.",
+      "home": "Take the boat home",
+      "spots": {
+        "stall": {
+          "name": "The fish stall",
+          "lines": [
+            "The fish lie in order of size. The smallest is for the cat, the seller says.",
+            "The seller asks if you want a fish head. You say no, and a woman behind you says yes at once.",
+            "It all sold early today. There is only water in the tub, and a cloud in the water."
+          ],
+          "known": "The seller no longer asks what you want. A little stool is pushed your way."
+        },
+        "well": {
+          "name": "The old well",
+          "lines": [
+            "The stone at its edge is worn smooth. One dip in it just fits a hand.",
+            "Someone is drawing water. The bucket knocks on the wall for a long while.",
+            "Looking down, there is you, and a very small piece of sky."
+          ],
+          "known": "The one at the well sees you, and draws half a bucket more for your hands."
+        },
+        "tofu": {
+          "name": "The tofu maker",
+          "lines": [
+            "The tofu has just been pressed. The cloth comes off, and up goes the steam.",
+            "The wall says who wants how many, in little squares of chalk.",
+            "With good water, says the maker, the beans look after themselves."
+          ],
+          "known": "There is a new little square on the wall, with a lamp beside it. That one is kept for you."
+        },
+        "school": {
+          "name": "The little school",
+          "lines": [
+            "It has two rooms. Bean sprouts stand along the sill, a name on every cup.",
+            "They are reading aloud. Halfway through, the whole class starts to laugh.",
+            "The board has not been wiped. It says to bring a leaf tomorrow."
+          ],
+          "known": "A child runs out, puts a leaf in your hand and runs back in."
+        },
+        "waiting": {
+          "name": "The old waiting room",
+          "lines": [
+            "The bench is full of carved names. Some can no longer be read.",
+            "The old timetable is still on the wall. Six boats a day.",
+            "Under the eaves is the mud of a swallow’s nest."
+          ],
+          "known": "There is a cushion on the bench now. You ask who put it there, and nobody says."
+        },
+        "baskets": {
+          "name": "The basket maker",
+          "lines": [
+            "The strips of bamboo soak in water. The hands never stop, the eyes are on the river.",
+            "A wall of baskets. Some handles are long, some short, each made to somebody’s height.",
+            "A half-made one lies on the floor, smaller than a bowl. It is for a child to play with."
+          ],
+          "known": "The basket maker has you stand up straight, looks you over, and says to come back for it."
+        },
+        "garden": {
+          "name": "The vegetable plots",
+          "lines": [
+            "An old gardener is weeding. All of it goes to the hens.",
+            "Little windmills stand along the path to frighten the birds. The birds sit on them.",
+            "A pumpkin has climbed the fence. The people next door let it."
+          ],
+          "known": "The gardener pulls you a handful of spring onions, to have with noodles."
+        },
+        "tea": {
+          "name": "The tea stand by the bridge",
+          "lines": [
+            "One bowl of tea, and you may sit as long as you like. The table has a chessboard cut in it. The pieces are bottle caps.",
+            "The kettle whistles, and several heads turn at once.",
+            "From this end of the bridge, says the owner, your street looks like a row of drawers."
+          ],
+          "known": "You have hardly sat down when the tea comes, and it is just cool enough."
+        },
+        "yard": {
+          "name": "The threshing yard",
+          "lines": [
+            "Rice covers the ground. Someone walks up and down it barefoot, turning it.",
+            "The sparrows come down and are chased up again, like a cloth being shaken.",
+            "The weather is turning. The whole village sweeps it up together, and in half an hour it is in."
+          ],
+          "known": "Someone hands you a wooden rake. You turn a whole row, and nobody says it is badly done."
+        },
+        "persimmon": {
+          "name": "Under the persimmon tree",
+          "lines": [
+            "Nobody picks the highest ones. They are for the birds.",
+            "A bamboo pole leans on the trunk. Whoever wants one can reach for it.",
+            "One falls, lands on a heap of straw, and does not break."
+          ],
+          "known": "There is a note by the pole: the branch on the left is the sweet one."
+        },
+        "melons": {
+          "name": "The melon hut",
+          "lines": [
+            "The melon keeper knocks on three and cuts you the fourth.",
+            "Wet towels hang over the hut. The wind that comes under them is cool.",
+            "The rinds are kept for the pigs in the evening."
+          ],
+          "known": "The keeper lets you do the knocking now. The one you pick is sweet, too."
+        },
+        "stove": {
+          "name": "The house with the stove",
+          "lines": [
+            "The door is open. There is a ring of stools by the stove for anyone who passes.",
+            "Peanuts roast on the lid. Whenever one cracks, everybody looks.",
+            "Someone is mending a net. For every hole there is a story from before."
+          ],
+          "known": "Your stool is already out, not too near the stove and not too far."
+        }
+      }
+    },
+    "rowing": {
+      "title": "Let me row",
+      "left": "Left oar",
+      "right": "Right oar",
+      "how": "One, then the other, with the buttons or the left and right arrow keys. The stream pushes to the right.",
+      "going": "{n}% of the way over.",
+      "slow": "Slowing down. A few more strokes.",
+      "offRight": "Off to the right. More of the right oar.",
+      "offLeft": "Off to the left. More of the left oar.",
+      "first": "There, in {s} seconds. No blisters, says the ferryman, means you can row.",
+      "again": "There, in {s} seconds. Your quickest was {best}.",
+      "best": "There, in {s} seconds, quicker than ever. The ferryman pushes back his straw hat."
+    },
+    "nearTales": {
+      "title": "Their own story ({n}/{all})",
+      "next": "Go on",
+      "end": "That was all",
+      "sit": "Sit down and listen",
+      "later": "The next part is not ready yet. Come back in a few days.",
+      "first": "Nothing said about themselves yet. It takes a few visits.",
+      "waits": "{who} would like a word with you",
+      "feastWaits": "Mrs Wu is at the door: breakfast",
+      "go": "Go to breakfast",
+      "feast": {
+        "title": "Breakfast for the whole street",
+        "text": [
+          "It was hardly light when Mrs Wu knocked. “They have all said it. Come on. Breakfast.”",
+          "The long table went from the bridge to the bakery. It was two tables short again, and doors made up for it again. Auntie Olive had been up three hours and Xiaohe had not slept. They saw each other from the two ends of the table at exactly a quarter past six.",
+          "Xiaohe had made the soup, and Old Ma only served it. Lin brought two chairs, still in their wrapping. Duoduo’s ship lay at anchor in the middle, full of chopsticks.",
+          "Lele counted the buns. There were enough, even with the ducks. Xiaosu had left the red pen at home. Xiaoman’s mum stopped halfway through a story, and the whole table shouted, “Tomorrow, at the same time!”",
+          "Auntie Qin counted heads. That is not right, she said. There is one too many.",
+          "Mrs Wu opened her notebook and showed her. The last name on the list had been there all along, and it was yours. The new chair by the bridge was still empty. You sat down. It did not rock."
+        ]
+      },
+      "list": {
+        "cook": [
+          {
+            "title": "Six hours",
+            "text": [
+              "Old Ma put a notice on the door: soup taught here, no charge.",
+              "Three people came the first day. In the first hour they all took notes. In the second they all looked at the clock.",
+              "By the third hour only Old Ma was left by the pot. The flame was low, and the soup made no sound.",
+              "“The notice stays,” said Old Ma. “There will be soup tomorrow anyway.”"
+            ]
+          },
+          {
+            "title": "The fourth one",
+            "text": [
+              "Xiaohe came because the library shut early and it was warm by the stove.",
+              "The book lay open on the chopping board. A few pages, a few stirs. When Old Ma said slower, Xiaohe stirred slower.",
+              "It was dark outside when the book was closed. “When do we start the soup?” asked Xiaohe.",
+              "Old Ma looked into the pot. “It has just finished.”"
+            ]
+          },
+          {
+            "title": "A heavy hand",
+            "text": [
+              "Old Ma had a cold and could taste nothing. That day Xiaohe made the soup from beginning to end.",
+              "An old customer took two spoonfuls and put the spoon down. “A little light today.”",
+              "Once the cold was gone, Old Ma made a pot with that day’s salt and drank a whole bowl of it.",
+              "“It was not light.” Old Ma pushed the salt jar further back. “I have had a heavy hand all these years.”"
+            ]
+          }
+        ],
+        "lodger": [
+          {
+            "title": "The window with no curtain",
+            "text": [
+              "Lin’s was the only window in the lane with no curtain. With the lamp on, anyone could count the boxes.",
+              "Iris brought round a roll of wrapping paper, grey-blue, left over from some samples.",
+              "Lin pinned it up a little crooked, and a strip of light came out on the left.",
+              "Lin’s place is easy to find, people say. Look for the strip of light."
+            ]
+          },
+          {
+            "title": "The wrong bell",
+            "text": [
+              "Somebody came to return an umbrella to whoever lived there before. They had moved, said Lin, and left no address.",
+              "The visitor stood there for a while. They had had the umbrella four years, and thought of it every time it rained.",
+              "So it stayed with Lin, on the back of the door.",
+              "Lin has never used it in the rain. Its owner might come back one day."
+            ]
+          },
+          {
+            "title": "Inside the cupboard",
+            "text": [
+              "Wiping out the cupboard, Lin found some lines of writing at the very back, in several hands.",
+              "“Turn the tap half a turn more to the left.” “On winter mornings the sun is by the stove.” “No walnut bread downstairs on Wednesdays.”",
+              "Lin found a pen, sat on the floor a long time, and added one more.",
+              "“When you smell bread at the corner, you are home.”"
+            ]
+          }
+        ],
+        "organizer": [
+          {
+            "title": "What is hard about breakfast",
+            "text": [
+              "Mrs Wu drew a chart of when everyone in the street gets up and goes to bed, a line for each.",
+              "Auntie Olive’s line began at three. Xiaohe’s ended at three. They lay side by side and never met.",
+              "She took it to Flint, who looked at it for a long time. “A quarter of an hour,” said Flint.",
+              "Mrs Wu wrote that on the right-hand page and drew a ring round it."
+            ]
+          },
+          {
+            "title": "One chair short",
+            "text": [
+              "Mrs Wu borrowed chairs from door to door, tall ones and short ones. In a row they looked like stairs.",
+              "She counted three times. It was one short every time.",
+              "Flint said nothing. Next day there was a new one by the bridge, with shavings still under it.",
+              "Mrs Wu sat on it. It did not rock. That one, she said, is for whoever comes last."
+            ]
+          },
+          {
+            "title": "No date yet",
+            "text": [
+              "There were tables, there were chairs, and somebody to make the soup. All it needed was a day.",
+              "Mrs Wu opened her notebook. The space for the date was empty.",
+              "“A few people have not finished what they wanted to say,” she said. “Breakfast is no good with something on your mind.”",
+              "“When they have, I will come and fetch you.”"
+            ]
+          }
+        ],
+        "pupil": [
+          {
+            "title": "Six hundred words",
+            "text": [
+              "The homework was to write about “Someone I Know”, in six hundred words.",
+              "Lele wrote down the name of everybody in the street and counted. Sixty-one words.",
+              "Uncle Page, when asked, said to choose one of them.",
+              "“But what if the others see it?” said Lele. “Won’t they mind?”"
+            ]
+          },
+          {
+            "title": "Half a bun each",
+            "text": [
+              "There is a duck on the river with one feather that sticks up. When the others fight over the bun, that one does not.",
+              "Lele followed it for three days before finding the nest under the dock.",
+              "After that the bun was broken in two, one half for the water and one half for the edge of the dock.",
+              "The homework still had sixty-one words."
+            ]
+          },
+          {
+            "title": "Six hundred and three",
+            "text": [
+              "The homework went in. It was about the duck.",
+              "It was meant to be someone you know, said the teacher. The duck knows me, said Lele, so it counts.",
+              "The teacher thought about it for a whole lesson, and gave it top marks.",
+              "Next day after school seven children stood by the river with half a bun each. The duck hid under the dock."
+            ]
+          }
+        ],
+        "bookkeeper": [
+          {
+            "title": "A penny over",
+            "text": [
+              "Every month when Auntie Qin did the flower shop’s books, there was a penny too much.",
+              "Never mind a penny, said Fern. Auntie Qin did mind. Too much and too little are the same. Something is not understood.",
+              "She spread three months of slips over the table and went through them until closing time.",
+              "The extra penny always came the day after rain."
+            ]
+          },
+          {
+            "title": "The morning after",
+            "text": [
+              "On a morning after rain, Auntie Qin sat down across from the flower shop with a bowl of soya milk.",
+              "Pip rode up, stopped, and picked up a flower the rain had knocked down. It went on the handlebars.",
+              "Before riding off, Pip put a penny in the change jar by Fern’s door.",
+              "The soya milk went cold. Auntie Qin did not go over, and did not ask."
+            ]
+          },
+          {
+            "title": "The books balance",
+            "text": [
+              "Auntie Qin added a column to the flower shop’s books and called it After Rain.",
+              "A penny a month, sometimes two. With that in, everything balanced.",
+              "Fern asked what the column was. “An old customer,” said Auntie Qin.",
+              "In her own book, next to the column for books, there was one flower that month."
+            ]
+          }
+        ],
+        "dad": [
+          {
+            "title": "A major repair",
+            "text": [
+              "The cardboard ship had stood in water in the kitchen, and its bottom had gone soft. The captain ordered a major repair.",
+              "Duoduo’s dad came to borrow tape. Tack heard the word ship and went along.",
+              "When they were done it had a rudder, two wheels and a window that opened.",
+              "The captain walked all round it. “Now it can get as far as the living room.”"
+            ]
+          },
+          {
+            "title": "The stairs in the dark",
+            "text": [
+              "The night the power went, Duoduo’s dad took her hand and they counted their way down the stairs.",
+              "At seven a voice said in the dark, “Who is it? I daren’t move.” It was the old lady from upstairs with a bag of eggs.",
+              "“You are on seven,” said Duoduo. “Six more.”",
+              "The three of them counted to thirteen. Not one egg was broken."
+            ]
+          },
+          {
+            "title": "The captain goes to school",
+            "text": [
+              "Duoduo had started school. Her dad went down the stairs alone, counted to thirteen, and stopped.",
+              "That evening he called up from the bottom: “Thirteen!”",
+              "A voice called back: “Received! Come alongside!”",
+              "There was a new notice on the ship in the kitchen. Captain away in the daytime. Please ask the first mate."
+            ]
+          }
+        ],
+        "editor": [
+          {
+            "title": "The drawer that would not open",
+            "text": [
+              "Xiaosu’s drawer was stuck. There were too many drafts in it.",
+              "Tack came to take it apart, on one condition: a draft read out for every screw.",
+              "There were six screws. By the fourth draft Tack had forgotten to turn them.",
+              "The drawer opened. Xiaosu pressed the drafts down a little and shut it again."
+            ]
+          },
+          {
+            "title": "Half a page",
+            "text": [
+              "The magazine was going to press with half a page empty. Blank paper looks as if you forgot something, said Pica.",
+              "Out of the drawer came a piece two years in the making. Only the title was left: Waiting for the Ferry.",
+              "And underneath? asked Pica. Leave it, said Xiaosu.",
+              "So that is how it was printed. A title, fourteen ruled lines, and not a word on them."
+            ]
+          },
+          {
+            "title": "Nineteen letters",
+            "text": [
+              "A month later there were nineteen letters. Everyone had filled in the fourteen lines and sent them back.",
+              "Some were waiting for the ferry, and some for a person on it. Old Ma was waiting for a basket of fish.",
+              "The old angler had written one line. Not waiting for a ferry. Waiting for a fish.",
+              "Xiaosu put the cap on the red pen and printed them all as they were."
+            ]
+          }
+        ],
+        "mum": [
+          {
+            "title": "No story tonight",
+            "text": [
+              "Xiaoman’s mum had lost her voice. She pointed to her throat, and then to the bedside lamp.",
+              "Xiaoman thought about it. “Then you lie down.”",
+              "“Once there was a pair of slippers. They had their supper and went out.”",
+              "She had meant to hear it all. What happened then, she asked next day. You fell asleep, said Xiaoman, so I stopped."
+            ]
+          },
+          {
+            "title": "Same time tomorrow",
+            "text": [
+              "Among some old things was a radio just like the one she had as a child.",
+              "Tack took two days to mend it. It got one station, with a hiss.",
+              "Someone was telling a story. There was a knock at the door, and that was all. “Tomorrow, at the same time.”",
+              "Xiaoman sat up, furious. Xiaoman’s mum laughed louder than she had in weeks."
+            ]
+          },
+          {
+            "title": "Whose ending",
+            "text": [
+              "The rule now is that the first half is mum’s and the second half is Xiaoman’s.",
+              "Mum sent a cat to the moon. Xiaoman gave the cat its supper and brought it back on the last ferry.",
+              "Xiaoman’s mum wrote them all down and asked the shop if they could be made into a book.",
+              "Whose name goes on the cover? Both. Xiaoman’s goes first, because endings are hard."
+            ]
+          }
+        ]
+      }
+    },
+    "cinema": [
+      "An iron box. The label says The Riverside Picture Show.",
+      "A projector on the lid of its box, with a round hole in front.",
+      "An old poster: every fifteenth, when it gets dark.",
+      "Someone has added a line to the poster: and then what?",
+      "A screen of six bed sheets. Up close there are six whites.",
+      "The lens is in, and polished.",
+      "A bicycle stands by the projector, joined to it by a belt.",
+      "No film yet. Hold up your hands and there is a bird.",
+      "The film is clean and wound on its reel.",
+      "The missing piece is in. You cannot feel the join.",
+      "Two benches and a row of chairs. One place at the back is kept.",
+      "The Riverside Picture Show. Any dry evening, when it gets dark."
+    ],
+    "films": {
+      "place": "The Riverside Picture Show",
+      "week": "On this week",
+      "title": "{name}",
+      "long": "A silent film, {s} seconds",
+      "start": "Sit down and watch",
+      "again": "Show it again",
+      "before": "Shown before",
+      "back": "See what else there is",
+      "now": "Now showing: {name}",
+      "end": "The End",
+      "count": "{n} of {all} seen. There is another every week.",
+      "tonight": "Tonight: {name}. It starts when it gets dark. Not in the rain.",
+      "list": {
+        "half": {
+          "name": "The Other Half",
+          "about": "The one that broke forty years ago, from beginning to end.",
+          "cards": [
+            "There was no bridge yet.",
+            "Someone waited on the bank.",
+            "Halfway over, it grew dark.",
+            "Ashore."
+          ],
+          "after": [
+            {
+              "who": "baker",
+              "text": "Half a loaf. I ate the rest on the way."
+            },
+            {
+              "who": "laoshi",
+              "text": "That oar is still in use."
+            }
+          ]
+        },
+        "moon": {
+          "name": "The Cat and the Moon",
+          "about": "A cat goes after the moon over the roofs.",
+          "cards": [
+            "The cat wanted the moon.",
+            "The moon walked, and so did the cat.",
+            "The roof came to an end.",
+            "There was one in the bucket."
+          ],
+          "after": [
+            {
+              "who": "granny",
+              "text": "Chestnut never moved a whisker."
+            },
+            {
+              "who": "xiaoju",
+              "text": "Afterwards Chestnut went to check the bucket."
+            }
+          ]
+        },
+        "train": {
+          "name": "The Last Train",
+          "about": "It leaves at nine. Someone comes at a minute past.",
+          "cards": [
+            "The last train, nine o’clock.",
+            "One minute past nine.",
+            "Four miles home, on foot.",
+            "It grew light.",
+            "The bakery had just opened."
+          ],
+          "after": [
+            {
+              "who": "postman",
+              "text": "Four miles. I’ve walked it twice."
+            },
+            {
+              "who": "baker",
+              "text": "The first loaf that day was for him."
+            }
+          ]
+        },
+        "umbrella": {
+          "name": "One Umbrella",
+          "about": "An umbrella goes from one end of the street to the other.",
+          "cards": [
+            "It rained, and someone had no umbrella.",
+            "One umbrella, two people.",
+            "One was home. The other took it on.",
+            "Then the other was home too.",
+            "The umbrella walked on."
+          ],
+          "after": [
+            {
+              "who": "florist",
+              "text": "Nobody ever came for the one at my door."
+            },
+            {
+              "who": "xiaodou",
+              "text": "Shall we let it out for a walk?"
+            }
+          ]
+        },
+        "kite": {
+          "name": "The String Broke",
+          "about": "A kite loses its string and goes out by itself.",
+          "cards": [
+            "The string broke.",
+            "Over the street.",
+            "Over the river.",
+            "A night went by.",
+            "It came back with a note on its tail."
+          ],
+          "after": [
+            {
+              "who": "xiaodou",
+              "text": "What did the note say?"
+            },
+            {
+              "who": "qingdai",
+              "text": "They didn’t film that."
+            }
+          ]
+        },
+        "clock": {
+          "name": "A Quarter of an Hour",
+          "about": "Someone climbs up to mend the clock. A bird was there first.",
+          "cards": [
+            "The clock had stopped.",
+            "A bird sat on the minute hand.",
+            "He waited.",
+            "The bird flew, and the clock went on.",
+            "All that day the street was a little late."
+          ],
+          "after": [
+            {
+              "who": "laoshi",
+              "text": "I would have waited too."
+            },
+            {
+              "who": "bookseller",
+              "text": "The tower’s book has that day in it."
+            }
+          ]
+        },
+        "loaf": {
+          "name": "One Loaf",
+          "about": "A loaf of bread sees the whole street.",
+          "cards": [
+            "It was for the house at the east end.",
+            "They said: the west end hasn’t eaten.",
+            "They said: the children first.",
+            "The children saw a cat.",
+            "The cat took it back to the bakery."
+          ],
+          "after": [
+            {
+              "who": "baker",
+              "text": "I think I know that loaf."
+            },
+            {
+              "who": "adeng",
+              "text": "Is it still warm?"
+            }
+          ]
+        },
+        "snowman": {
+          "name": "The Snowman Sees the River",
+          "about": "A snowman who has never seen the river goes one night.",
+          "cards": [
+            "The snowman had never seen the river.",
+            "Midnight, and nobody about.",
+            "The river was quiet. So was the snowman.",
+            "It had to be back before morning.",
+            "In the morning one button was missing."
+          ],
+          "after": [
+            {
+              "who": "xiaodou",
+              "text": "I found that button, by the river."
+            },
+            {
+              "who": "adeng",
+              "text": "Did you give it back?"
+            }
+          ]
+        }
+      }
     }
   },
   "states": {
@@ -3825,7 +4757,7 @@
       "When you save an API key, Lamplight Nook makes one free request to Anthropic to check that it works.",
       "When you talk an order over with Wick, the titles and days of your latest twelve works go along too, so Wick knows which one you mean by “last time”. Not what is in them, nor where they are.",
       "If you choose another provider under Provider in settings (a service with an Anthropic-compatible API, Amazon Bedrock or Google Vertex AI), all of the above goes to that provider instead, under its own terms and privacy rules. Each provider's key is stored encrypted on this computer, on its own, and never goes into the log, the diagnostics or the ledger. When you save a compatible service's key, Lamplight Nook sends it the shortest message there is to check the address, key and model, which that provider may charge a tiny amount for.",
-      "If you connect a calendar, the calendar's address you gave is used to fetch it straight from this computer. When it opens and every six hours after, Lamplight Nook looks on GitHub for a new version; this can be turned off in settings, and the Store version does not look. Other than that, it connects to no servers. When the staff look things up they visit the web pages they find.",
+      "If you connect a calendar, the calendar's address you gave is used to fetch it straight from this computer. Other than that, Lamplight Nook connects to no servers. When the staff look things up they visit the web pages they find.",
       "# Sharing, postcards and your home network",
       "Sharing a work or sending a postcard saves a file that you pass on yourself; Lamplight Nook uploads nothing for you. A shared work carries the work alone: folder paths, your home folder and anything like a key are wiped from it, and the slip, the staff's notes and the recordings are not in it. A postcard carries only how your shop looks and the name you go by, with no works, commissions, spending or dates.",
       "The home network switch is off by default. When it is on, Lamplight Nook serves a small page on this computer to your home network only, just phones and computers you have paired can connect, and every message is encrypted with the key made when pairing. A paired phone sees what the shop is doing and what it is waiting for you to answer, never your key, folder paths or spending. None of it goes through a server of ours.",

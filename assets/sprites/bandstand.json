@@ -1,0 +1,46 @@
+{
+  "w": 96,
+  "h": 66,
+  "stages": [
+    "posts",
+    "deck",
+    "roof",
+    "painted",
+    "lamps",
+    "open",
+    "lights"
+  ],
+  "floor": 54,
+  "things": {
+    "drums": [
+      0,
+      0,
+      20,
+      10
+    ],
+    "accordion": [
+      20,
+      0,
+      10,
+      7
+    ],
+    "accordion-in": [
+      30,
+      0,
+      10,
+      7
+    ],
+    "harmonica": [
+      40,
+      0,
+      6,
+      3
+    ],
+    "horn": [
+      46,
+      0,
+      9,
+      7
+    ]
+  }
+}

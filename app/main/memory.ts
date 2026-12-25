@@ -28,7 +28,8 @@ import { nextChapter, told } from '../shared/stories';
 import { bonds, worksBy } from '../shared/crew';
 import { RECALL_WORKS, recallOf } from '../shared/memories';
 import { nextStaffChapter, toldStaff, type StaffTeller } from '../shared/staffstories';
-import { nextYearChapter, toldYear } from '../shared/mainstory';
+import { LAMP_TELLERS, nextBandChapter, nextCinemaChapter, nextFerryChapter, nextLampChapter, nextYearChapter, toldBand, toldCinema, toldFerry, toldLamps, toldYear } from '../shared/mainstory';
+import { hearConcert, readConcerts } from '../shared/bandstand';
 import { roomGrown, streetGrown } from '../shared/towngrow';
 import { forgetAside, putAside } from './aside';
 import { addProjects, freeProjectId, projectIdFor, roundAgain, roundInfo } from './projects';
@@ -324,6 +325,85 @@ export class MemoryStore {
     this.data.shop = shop;
     this.save();
     return chapter;
+  }
+
+  /** You lit the twelve lamps this evening (plan-2.1.md K250): how many evenings now, or null when they were lit already or are not all up. */
+  litLamps(now = new Date()): number | null {
+    const shop = this.shop();
+    const day = localDay(now);
+    if ((shop.town?.path?.length ?? 0) < LAMP_TELLERS.length || shop.town!.lit?.day === day) return null;
+    const n = (shop.town!.lit?.n ?? 0) + 1;
+    shop.town!.lit = { n, day };
+    this.data.shop = shop;
+    this.save();
+    return n;
+  }
+
+  /** The third year's story moved on a chapter (plan-2.1.md K243), written down the same way. */
+  tellLamps(now = new Date()): number | null {
+    const shop = this.shop();
+    if (!shop.town) return null;
+    const today = localDay(now);
+    const [band, path] = [shop.town.band ?? [], shop.town.path ?? []];
+    const chapter = nextLampChapter(band, path, shop.done, today);
+    if (chapter === null) return null;
+    shop.town.path = toldLamps(band, path, shop.done, today);
+    this.data.shop = shop;
+    this.save();
+    return chapter;
+  }
+
+  /** The fourth year's story moved on a chapter (plan-2.1.md K284), written down the same way. */
+  tellFerry(now = new Date()): number | null {
+    const shop = this.shop();
+    if (!shop.town) return null;
+    const today = localDay(now);
+    const [path, ferry] = [shop.town.path ?? [], shop.town.ferry ?? []];
+    const chapter = nextFerryChapter(path, ferry, shop.done, today);
+    if (chapter === null) return null;
+    shop.town.ferry = toldFerry(path, ferry, shop.done, today);
+    this.data.shop = shop;
+    this.save();
+    return chapter;
+  }
+
+  /** The fifth year's story moved on a chapter (plan-2.1.md K376), written down the same way. */
+  tellCinema(now = new Date()): number | null {
+    const shop = this.shop();
+    if (!shop.town) return null;
+    const today = localDay(now);
+    const [ferry, cinema] = [shop.town.ferry ?? [], shop.town.cinema ?? []];
+    const chapter = nextCinemaChapter(ferry, cinema, shop.done, today);
+    if (chapter === null) return null;
+    shop.town.cinema = toldCinema(ferry, cinema, shop.done, today);
+    this.data.shop = shop;
+    this.save();
+    return chapter;
+  }
+
+  /** The second year's story moved on a chapter (plan-2.1.md K6), written down the same way. */
+  tellBand(now = new Date()): number | null {
+    const shop = this.shop();
+    if (!shop.town) return null;
+    const today = localDay(now);
+    const [year, band] = [shop.town.year ?? [], shop.town.band ?? []];
+    const chapter = nextBandChapter(year, band, shop.done, today);
+    if (chapter === null) return null;
+    shop.town.band = toldBand(year, band, shop.done, today);
+    this.data.shop = shop;
+    this.save();
+    return chapter;
+  }
+
+  /** A concert by the river sat through (plan-2.1.md K6), once a day. False, and nothing written, when it is there already. */
+  hearConcert(tune: string, now = new Date()): boolean {
+    const shop = this.shop();
+    const list = shop.town ? hearConcert(readConcerts(shop.town.concerts), tune, localDay(now)) : null;
+    if (!list || !shop.town) return false;
+    shop.town.concerts = list;
+    this.data.shop = shop;
+    this.save();
+    return true;
   }
 
   /** A neighbour bought the flowers in vase `slot` of the flower shop's stand (plan-2.0.md J12). */

@@ -14,6 +14,7 @@ import type { Gift } from './gift';
 import type { BookSale } from './rivervisits';
 import type { FlowerSale } from './flowers';
 import type { YearDays } from './mainstory';
+import type { ConcertHeard } from './bandstand';
 import type { StaffStories } from './staffstories';
 import type { GuestId } from './types';
 
@@ -58,6 +59,18 @@ export type TownDays = {
   staff?: StaffStories;
   /** How far the year's story has got: each chapter's day and works done by then (plan-2.0.md J7). Absent before 2.0. */
   year?: YearDays;
+  /** How far the second year's story has got, the same way (plan-2.1.md K6). Absent before 2.1. */
+  band?: YearDays;
+  /** The third year's story, the lamps along the river path: the same (plan-2.1.md K243). Absent before. */
+  path?: YearDays;
+  /** The fourth year's story, the old ferry: the same (plan-2.1.md K284). Absent before. */
+  ferry?: YearDays;
+  /** The fifth year's story, the picture show on the bank: the same (plan-2.1.md K376). Absent before. */
+  cinema?: YearDays;
+  /** The evenings you lit the river lamps yourself: how many, and the last (plan-2.1.md K250). Absent before. */
+  lit?: { n: number; day: string };
+  /** The river band's concerts sat through (plan-2.1.md K6, shared/bandstand.ts). Absent before 2.1. */
+  concerts?: ConcertHeard[];
   /** The first day the shop was open for each festival (plan-2.0.md J8, shared/holidays.ts). Absent before 2.0. */
   holidays?: Gathered[];
   /** The flower shop's recent sales: the day, the vase, who bought it (plan-2.0.md J12, shared/flowers.ts). Absent before. */

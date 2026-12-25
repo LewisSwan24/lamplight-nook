@@ -1,0 +1,127 @@
+# The third year's story (plan-2.1.md K243): twelve chapters, a month each, twelve lamps along the river path, and
+# whoever lights them. Same shape and writing rules as year.yaml; the teller first (shared/mainstory.ts LAMP_TELLERS).
+
+- title: "January: A step in the fog"
+  note: "One foggy night Pip missed a step by the river. The first lamp hangs there now."
+  lines:
+    - adeng: "Fog last night. Pip missed a step."
+    - postman: "Only the one. The post stayed dry."
+    - adeng: "And you?"
+    - postman: "Slightly less dry."
+    - laoshi: "No low light on that whole stretch."
+    - adeng: "I hung up the old lamp from the counter."
+    - adeng: "One for now. The rest can take their time."
+
+- title: "February: Twelve people"
+  note: "Pip counted twelve people out by the river after dark. The second lamp was a letter box."
+  lines:
+    - postman: "I kept count: who walks here after dark."
+    - adeng: "How many?"
+    - postman: "Eleven. Twelve with me."
+    - xiaoju: "Twelve lamps, then."
+    - postman: "I'll do the second, from an old post box."
+    - postman: "The slot lets the light out nicely."
+
+- title: "March: The bicycle lamp"
+  note: "Old Zhou made the third from a bicycle lamp, for Xiaohe, who goes home last."
+  lines:
+    - mechanic: "Number three. It was a bicycle lamp."
+    - student: "Who is it for?"
+    - mechanic: "You. You're last out of the study."
+    - student: "I walk fast. I don't mind the dark."
+    - mechanic: "I mind you walking into trees."
+    - student: "That was one time."
+
+- title: "April: Curtain cloth"
+  note: "Granny Chen sewed the fourth shade from a curtain. She went to light it. It was lit."
+  lines:
+    - granny: "The fourth shade was a curtain of mine."
+    - qingdai: "They don't print this pattern now."
+    - granny: "My granddaughter used to hide behind it."
+    - granny: "I went to light it. It was already lit."
+    - xiaoju: "Who lit it?"
+    - granny: "I was going to ask you."
+
+- title: "May: A little shorter"
+  note: "Flint made the fifth short enough for Bean to reach. Someone still lights them first."
+  lines:
+    - laoshi: "Four lamps. Someone lights them first."
+    - xiaodou: "Not me."
+    - laoshi: "I know. You can't reach."
+    - xiaodou: "I grew two centimetres last year."
+    - laoshi: "The fifth one is shorter."
+    - xiaodou: "I can reach this one."
+    - laoshi: "That's why."
+
+- title: "June: One line in a book"
+  note: "An old town book tells of twelve river lamps long ago. The boatman used to light them."
+  lines:
+    - bookseller: "The old town book has a line on lamps."
+    - adeng: "There were some before?"
+    - bookseller: "Twelve. The boatman lit them."
+    - adeng: "And then?"
+    - bookseller: "The bridge came. No boat, no lamps."
+    - bookseller: "I made the sixth the way it's drawn there."
+
+- title: "July: Three nights' watch"
+  note: "Clem kept watch for three nights and saw nobody, but woke up under a raincoat."
+  lines:
+    - xiaoju: "Three nights I waited for whoever it is."
+    - aqian: "And?"
+    - xiaoju: "Fell asleep the first. And the second."
+    - xiaoju: "The third it rained. Slept through that."
+    - aqian: "Did you get wet?"
+    - xiaoju: "No. Someone put a raincoat over me."
+    - aqian: "This raincoat smells of fish."
+
+- title: "August: Flowers in a jar"
+  note: "Fern made the eighth from a jar and dried flowers, for Olive, who is out before dawn."
+  lines:
+    - florist: "The eighth is Olive's. She's out by four."
+    - baker: "At four it's just me and the cat."
+    - florist: "A glass jar with dried flowers inside."
+    - baker: "Lit up, there are flowers on the ground."
+    - florist: "I went to put it out. It was out already."
+    - baker: "Somebody's up earlier than me."
+
+- title: "September: A knot"
+  note: "A cord had snapped, and someone tied it with a fisherman's knot. Flint knows that knot."
+  lines:
+    - xiaodou: "The ninth cord broke. Someone tied it."
+    - laoshi: "Let me see."
+    - laoshi: "That's a fisherman's knot."
+    - xiaodou: "Who here can tie one?"
+    - laoshi: "The one who sits on the dock all day."
+    - xiaodou: "He never mentioned it."
+    - laoshi: "He doesn't need to."
+
+- title: "October: Only his back"
+  note: "Iris saw the old angler light the lamps one by one. She painted him, only from behind."
+  lines:
+    - qingdai: "At dusk I was painting on the bridge."
+    - qingdai: "He put up his rod and lit them one by one."
+    - xiaozhe: "Did you ask him?"
+    - qingdai: "No. He walks softly, not to be seen."
+    - xiaozhe: "And the painting?"
+    - qingdai: "On the tenth lamp. Only his back."
+
+- title: "November: The back of a photo"
+  note: "The town book's last page has a photo: the last boatman, wearing the hat from the dock."
+  lines:
+    - student: "There's a photo in the back of the book."
+    - bookseller: "The last boatman. Twenty or so."
+    - student: "It's the same hat as on the dock."
+    - bookseller: "Forty years with no boat. He still comes."
+    - student: "I carved a boat on the eleventh."
+    - student: "He stood under it a long time yesterday."
+
+- title: "December: The twelfth lamp"
+  note: "The twelfth lamp, on the dock, is his. From now on all twelve are lit when it gets dark."
+  lines:
+    - baker: "The twelfth is up, out on the dock."
+    - adeng: "That one is his."
+    - baker: "I left two warm rolls under it."
+    - laoshi: "I left a box of matches."
+    - postman: "It's dark now, and all twelve are lit."
+    - adeng: "And the rolls?"
+    - baker: "Gone. There was a fish in their place."

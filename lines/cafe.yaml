@@ -417,6 +417,22 @@ grow:
   - { id: tower_chime_03, speaker: adeng, when: tower_chime, bubbles: ["钟楼又敲了。", "一天一天，它走得挺准。"] }
   - { id: tower_chime_04, speaker: qingdai, when: tower_chime, bubbles: ["钟声传过来了。", "我把这一笔画完再歇。"] }
   - { id: tower_chime_05, speaker: xiaoju, when: tower_chime, bubbles: ["整点了，钟楼在响。", "修好以后，每天都听得见。"] }
+  # The little stage by the river (plan-2.1.md K6): a word as each step of the building shows, and on a concert evening.
+  - { id: band_posts, speaker: xiaoju, when: band_posts, bubbles: ["河边打了四根桩！", "说是要搭个戏台。"] }
+  - { id: band_deck, speaker: laoshi, when: band_deck, bubbles: ["河边的台子铺好了。", "踩上去不响。"] }
+  - { id: band_roof, speaker: adeng, when: band_roof, bubbles: ["河边的戏台有顶了。", "下雨也淋不着琴。"] }
+  - { id: band_painted, speaker: qingdai, when: band_painted, bubbles: ["戏台的漆干了，顶是蓝的。", "台沿有一排鱼，找找回头的那条。"] }
+  - { id: band_lamps, speaker: xiaoju, when: band_lamps, bubbles: ["戏台挂上灯了！", "晚上去桥上看，有两个。"] }
+  - { id: band_open, speaker: adeng, when: band_open, bubbles: ["河边乐队开演了。", "每个星期六傍晚，六点到八点。"] }
+  - { id: path_first, speaker: xiaoju, when: path_first, bubbles: ["河边挂了一盏矮灯！", "晚上去看，影子在水里。"] }
+  - { id: ferry_first, speaker: xiaodou, when: ferry_first, bubbles: ["芦苇里有一条旧船！", "底朝天，长了青苔。"] }
+  - { id: cinema_first, speaker: xiaoju, when: cinema_first, bubbles: ["渡船捎来一只铁箱！", "在河边树底下。"] }
+  - { id: cinema_all, speaker: adeng, when: cinema_all, bubbles: ["河边又放电影了。", "不下雨的晚上，带上板凳去。"] }
+  - { id: ferry_all, speaker: adeng, when: ferry_all, bubbles: ["渡船又开了。", "天好的白天，去码头等一会儿。"] }
+  - { id: path_all, speaker: adeng, when: path_all, bubbles: ["河边十二盏灯，都亮了。", "晚一点回家，也看得清路。"] }
+  - { id: band_concert_01, speaker: xiaoju, when: band_concert, bubbles: ["今天星期六，河边有音乐会！", "过桥就能听见。"] }
+  - { id: band_concert_02, speaker: adeng, when: band_concert, bubbles: ["乐队在河边开始了。", "想听就去坐坐，店里我看着。"] }
+  - { id: band_concert_03, speaker: laoshi, when: band_concert, bubbles: ["六点了，河边在敲鼓。", "台子搭得稳。"] }
   # In the study (shared/scenes.ts): the same moments, said to fit the room.
   - { id: grow_plant, scene: study, speaker: xiaoju, when: grow_plant, bubbles: ["书桌上多了盆绿植！", "我会记得浇水。"], reply: { speaker: laoshi, bubbles: ["上回那盆也这么说。"] } }
   - { id: grow_teapot, scene: study, speaker: adeng, when: grow_teapot, bubbles: ["书桌上添了把茶壶。", "来的人都能喝一杯。"] }
