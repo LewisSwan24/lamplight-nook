@@ -51,7 +51,7 @@ function ledger(api: LamplightApi, memory: Memory, spent: number, talks: Talks):
 
 function pages(api: LamplightApi, memory: Memory, spent: number, talks: Talks, revise?: (id: string, title: string) => void): HTMLElement[] {
   if (!memory.commissions.length && !memory.stuckNotes.length) return [el('div.notebook-empty', {}, N.empty)];
-  const newest = [...memory.commissions].reverse();
+  let newest = [...memory.commissions].reverse();
   // A project's cap (B8) sits with its latest commission, until projects have a board of their own (B2).
   const capOf = (c: Memory['commissions'][number]) => {
     const p = memory.projects.find((x) => x.id === c.project && x.commissions.at(-1) === c.id);
@@ -66,6 +66,8 @@ function pages(api: LamplightApi, memory: Memory, spent: number, talks: Talks, r
       el('div', {}, el('span.notebook-date', {}, c.date), ' ', el('b', {}, c.title), ' \u00B7 ', c.result === 'done' ? N.done : N.failed,
         c.costUsd ? ` \u00B7 ${fill(N.cost, { cost: formatUsd(c.costUsd) })}` : null,
         c.folder && c.result === 'done' ? el('button.link.notebook-open', { type: 'button', onclick: () => void api.openCommissionFolder(c.id) }, N.openFolder) : null,
+        // The same slip once more (plan-2.1.md K227), most wanted for one that did not come off.
+        c.form && onAgain ? el('button.link.notebook-again', { type: 'button', onclick: () => onAgain!(c.id, c.title) }, c.result === 'done' ? N.again : N.tryAgain) : null,
         c.folder && c.result === 'done' && revise ? el('button.link.notebook-revise', { type: 'button', onclick: () => revise(c.id, c.title) }, N.revise) : null),
       ...Object.entries(c.choices).map(([q, a]) => el('div.notebook-choice', {}, fill(N.choice, { q, a }))),
       ...(c.asks ?? []).map((a) => el('div.notebook-choice', {}, fill(N.asked, { ask: a.ask }))),
@@ -80,7 +82,7 @@ function pages(api: LamplightApi, memory: Memory, spent: number, talks: Talks, r
   const draw = () => {
     const batch = newest.slice(drawn, drawn + NOTEBOOK_PAGE);
     drawn += batch.length;
-    const rows = batch.map(entry);
+    const rows = batch.length ? batch.map(entry) : [el('li.hint', {}, N.noMatch)];
     for (const row of rows) commissions.insertBefore(row, more.isConnected ? more : null);
     if (drawn < newest.length) {
       (more.firstChild as HTMLElement).textContent = fill(N.more, { n: String(newest.length - drawn) });
@@ -89,6 +91,22 @@ function pages(api: LamplightApi, memory: Memory, spent: number, talks: Talks, r
     return rows[0];
   };
   draw();
+  // Looking for one by its words, or only those that did not come off (plan-2.1.md K227).
+  const find = el('input', { type: 'search', placeholder: N.search, 'aria-label': N.search, spellcheck: 'false' }) as HTMLInputElement;
+  const failed = el('button.kind-chip', { type: 'button', 'aria-pressed': 'false', onclick: () => { failed.setAttribute('aria-pressed', String(failed.getAttribute('aria-pressed') !== 'true')); pick(); } }, N.onlyFailed) as HTMLButtonElement;
+  const pick = () => {
+    const words = find.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    newest = [...memory.commissions].reverse().filter((c) => {
+      if (failed.getAttribute('aria-pressed') === 'true' && c.result === 'done') return false;
+      const text = [c.title, c.form?.want, c.form?.details, c.date, c.summary, ...Object.values(c.choices), ...(c.asks ?? []).map((a) => a.ask)].join('\n').toLowerCase();
+      return words.every((w) => text.includes(w));
+    });
+    drawn = 0;
+    commissions.replaceChildren();
+    draw();
+  };
+  find.addEventListener('input', pick);
+  find.addEventListener('keydown', (e) => { if (e.key === 'Escape' && find.value) { e.stopPropagation(); find.value = ''; pick(); } });
   const stuck = [...memory.stuckNotes].reverse().map((s) => el('li', {}, el('span.notebook-date', {}, s.date), ' ', fill(N.stuckLine, s)));
   const shop = memory.shop;
   const days = shop?.done ? el('section.notebook-days', {}, el('h4', {}, N.days),
@@ -97,7 +115,7 @@ function pages(api: LamplightApi, memory: Memory, spent: number, talks: Talks, r
   return [
     ledger(api, memory, spent, talks),
     days,
-    newest.length ? el('section', {}, el('h4', {}, N.commissions), commissions) : null,
+    newest.length ? el('section', {}, el('h4', {}, N.commissions), el('div.notebook-find', {}, find, memory.commissions.some((c) => c.result !== 'done') ? failed : null), commissions) : null,
     stuck.length ? el('section', {}, el('h4', {}, N.stuck), el('ul', {}, ...stuck)) : null,
   ].filter((n): n is HTMLElement => n !== null);
 }
@@ -128,6 +146,11 @@ export function showMonthCapNews(capUsd: number) {
 
 /** "Change it a bit" on an old commission, set by the shop once it can take one (main.ts). */
 let reviseOld: ((id: string, title: string) => void) | undefined;
+let onAgain: ((id: string, title: string) => void) | undefined;
+/** Who takes on a slip handed in once more. */
+export function onNotebookAgain(fn: (id: string, title: string) => void) {
+  onAgain = fn;
+}
 export function onNotebookRevise(fn: (id: string, title: string) => void) {
   reviseOld = fn;
 }
@@ -171,21 +194,25 @@ export async function showNotebook(api: LamplightApi, at?: 'connections') {
     actions.replaceChildren(el('button', { onclick: confirm, disabled: !memory.commissions.length && !memory.stuckNotes.length }, N.forget));
     actions.querySelector('button')?.focus();
   };
+  // What the user wrote for themselves stays unless it is asked for (plan-2.1.md K448).
+  const own = el('input', { type: 'checkbox' }) as HTMLInputElement;
   const confirm = () => {
+    own.checked = false;
     actions.replaceChildren(
       el('div.notebook-warn', {}, N.forgetConfirm),
+      el('label.toggle', {}, own, N.forgetOwn),
       el('button', { onclick: forget }, N.forgetYes),
       el('button.default', { onclick: ask }, N.keep));
     actions.querySelector<HTMLButtonElement>('button.default')?.focus();
   };
   const forget = async () => {
-    if (!(await api.clearMemory())) {
+    if (!(await api.clearMemory(own.checked))) {
       actions.replaceChildren(el('div.notebook-warn', {}, N.forgetBusy), el('button', { onclick: ask }, N.keep));
       return;
     }
     forgotten?.();
     body.replaceChildren(el('div.notebook-empty', {}, N.forgotten));
-    actions.replaceChildren(el('button.default', { onclick: closePanel }, '\u2713'));
+    actions.replaceChildren(el('button.default', { onclick: closePanel, 'aria-label': strings.ui.closeLabel }, '\u2713'));
     actions.querySelector('button')?.focus();
   };
   replaceOpen(el('div.card.paper.notebook', { role: 'dialog', 'aria-label': N.title },

@@ -33,6 +33,8 @@ import { sessionExists } from './sessions';
 import { VersionStore, entriesIn, tooBigToLend } from './versions';
 import { backUp, migrate } from './migrate';
 import { moveIn, moveInOffer } from './move-in';
+import { BACKUP_DAYS, BackupStore } from './backups';
+import { movingSize, openMoving, packShop, unpackShop } from './moving';
 import { timersOver } from '../shared/timers';
 import { Updates } from './updates';
 import { claudeVersion } from './claude-version';
@@ -90,6 +92,7 @@ import { dayLog } from '../shared/daylog';
 import { morningWord } from '../shared/morning';
 import { answerSaid, answersTo, FOR_PHONES, isAsked, unitSaid } from '../shared/answers';
 import { meant, whenSaid } from '../shared/oneline';
+import type { StepSaid } from '../shared/undo';
 import { readMark } from '../shared/gauges';
 import { onDay } from '../shared/onday';
 import { mealsOn } from '../shared/meals';
@@ -126,8 +129,9 @@ import { stepCount } from '../shared/board';
 import { boardRow, projectFolders, projectSettled, timelineRows } from './projects';
 import { newSession, projectBackground } from './project-brief';
 import { localDay } from '../shared/localday';
+import { ExtraCopies } from './extra-copy';
 import { ProjectVersions, type Scope } from './project-versions';
-import { cleanRoom, cleanScene, type RoomId } from '../shared/scenes';
+import { cleanScene } from '../shared/scenes';
 import { CONNECTION_ID, ConnectionStore } from './connections';
 import { ActionLog, ConnectionReads, RoundActions } from './action-log';
 import { calendarKind, type FetchText, folderKind, type KindDef, maildraftKind, offerOf, testKind } from './connection-kinds';
@@ -135,6 +139,7 @@ import { type NookServer, connectionServers } from './nook-tools';
 import { randomUUID } from 'node:crypto';
 import { networkInterfaces } from 'node:os';
 import { changesBetween, compareFile, kindOf as fileKind, MAX_PICTURE, PICTURE, wordsOfFile } from './compare';
+import { CLEARED, clearRoom, roomTaken, type Cleared } from './storage';
 import { mainFile, WordsInside, type FoundInside } from './look';
 import { previewOfText } from './office/preview';
 import { readDocument } from './office/read';
@@ -1807,6 +1812,14 @@ async function runJob(run: string, grant: Grant, job: Job, again: boolean, proje
         ? memory.revise(r.id, r.ask, { ...outcome, main, round, touched, usd: spentThisRun }, stuckHere, undefined, Boolean(r.scheduled) && !again)
         : memory.remember({ title, ...outcome, folder: job.workDir, form: job.form, preexisting: lent ? undefined : job.preexisting, main, rounds: [round], touched, usd: spentThisRun, ...(repair ? { repair } : {}) }, stuckHere);
       if (entry) keepRound(entry);
+      // A second copy where the user wants one (plan-2.1.md K112). A lent folder is the user's own already, and so is a repository.
+      if (entry && result.ok && !lent && !job.repair) {
+        try {
+          extraCopies().keep(entry.title, job.workDir, outputs.files.filter((f) => existsSync(f)));
+        } catch (err) {
+          log?.warn('the second copy could not be made', String(err));
+        }
+      }
       // A new commission done together is one more for the shop; a round of changes is part of the same one.
       const grew = result.ok && !r ? memory.finished(new Date(), finishOf(job.form.template)) : [];
       // The neighbour this kind of work brings writes a line in the guestbook that day (plan-2.0.md J47).
@@ -2365,6 +2378,26 @@ function notesFromAfar(change: { tick: string } | { add: string; there?: boolean
 const belongsFromAfar = (line: string): string | null => { const m = meant(line, memory.desk(), localDay(now()))[0]; return m ? fill(strings.ui.oneLine[m.to], { what: m.what }) : null; };
 /** What a question from the phone comes to (plan-2.1.md K498), of what it may see. */
 const answerAfar = (line: string): string | null => { if (!isAsked(line)) return null; const a = answersTo(line, memory.desk(), now(), localDay(now()), unitSaid)[0]; return a && FOR_PHONES.includes(a.of) ? answerSaid(a) : null; };
+/** Today as a phone sees it (plan-2.1.md K335): the day's plan and habits, both of which it may tick. */
+function todayFromAfar(tick: LanTick | null): LanToday {
+  const day = localDay(now());
+  const plan = memory.desk().plan[day] ?? [];
+  if (tick) {
+    const gauge = 'gauge' in tick && memory.desk().gauges.find((g) => g.id === tick.gauge);
+    const mark = gauge && 'gauge' in tick && readMark({ ...gauge.list.find((m) => m.day === day), day, v: tick.v, w: tick.w }, !!gauge.two);
+    const desk = 'gauge' in tick ? mark && memory.changeDesk({ do: 'markGauge', id: tick.gauge, mark }, now()) : 'chore' in tick ? memory.changeDesk({ do: 'didChore', id: tick.chore, done: tick.done }, now()) : 'glasses' in tick ? memory.changeDesk({ do: 'water', n: tick.glasses }, now()) : memory.changeDesk('habit' in tick
+      ? { do: 'tickHabit', id: tick.habit, day, done: tick.done }
+      : 'buy' in tick ? { do: 'gotBuy', id: tick.buy, got: tick.done }
+      : { do: 'planDay', day, blocks: plan.map((b, i) => (i === tick.plan ? { ...b, done: tick.done || undefined } : b)) as typeof plan }, now());
+    if (desk) for (const w of BrowserWindow.getAllWindows()) if (w === win || mini.is(w)) w.webContents.send(IPC.deskPush, desk);
+  }
+  const desk = memory.desk();
+  const sheet = dayLog(desk, day);
+  const titles = new Map(memory.get().projects.map((p) => [p.id, p.title]));
+  return { meals: mealsOn(desk.meals, day, strings.ui.meals.meals), dated: onDay(desk, day, day, titles).flatMap((x) => (x.kind === 'plan' || x.kind === 'chore' ? [] : [fill(strings.ui.month.on[x.kind], { name: x.text })])), chores: sheet.chores.map((c) => ({ id: c.id, name: c.name, done: c.done.includes(day) })), water: sheet.water ? { n: desk.water.days[day] ?? 0, goal: desk.water.goal } : null,
+    gauges: desk.gauges.map((g) => { const m = g.list.find((x) => x.day === day); return { id: g.id, name: g.name, unit: g.unit, two: !!g.two, v: m?.v, w: m?.w }; }),
+    plan: (desk.plan[day] ?? []).map((b, n) => ({ n, at: b.at, to: b.to, text: b.text, done: !!b.done })), habits: habitsOn(desk.habits, day).map((h) => ({ id: h.id, name: h.name, done: h.done.includes(day) })), buy: byAisle(desk.buying).flatMap((a) => a.list.map((t) => ({ id: t.id, text: t.text, done: !!t.got }))) };
+}
 ipcMain.handle(IPC.lanSetCap, (_e, id: unknown, usd: unknown) => {
   if (typeof id === 'string' && typeof usd === 'number') lan?.setCap(id, usd);
   return lanState();
@@ -2470,7 +2503,25 @@ ipcMain.handle(IPC.copyPicture, (_e, png: unknown): boolean => {
   clipboard.writeImage(picture);
   return true;
 });
+ipcMain.handle(IPC.saveText, async (_e, text: unknown, name: unknown, kind: unknown): Promise<boolean> => {
   const to = kind === 'vcf' ? await saveAs(`${folderName(String(name))}.vcf`, 'vCard', 'vcf') : kind === 'csv' ? await saveAs(`${folderName(String(name))}.csv`, 'CSV', 'csv') : kind === 'json' ? await saveAs(`${folderName(String(name))}.json`, 'JSON', 'json') : await saveAs(`${folderName(String(name))}.md`, 'Markdown', 'md');
+  if (!to) return false;
+  writeFileSync(to, String(text), 'utf8');
+  saved(to);
+  return true;
+});
+// The days the shop knows of, as a calendar file for a phone (plan-2.1.md K58): how many went in, or null if nothing was saved.
+ipcMain.handle(IPC.saveCalendar, async (): Promise<number | null> => {
+  const C = strings.ui.calendarFile;
+  const desk = memory.desk();
+  const made = calendarFile({ notes: desk.notes, counts: desk.counts, schedules: schedules.list() }, strings.app.title, new Date(), { people: desk.people, bills: desk.bills, weekly: desk.weekly.list, plan: desk.plan, born: strings.ui.monthPrint.born, projects: memory.get().projects.flatMap((p) => (desk.dues[p.id] ? [{ id: p.id, title: p.title, day: desk.dues[p.id] }] : [])) });
+  if (!made.events) return 0;
+  const to = await saveAs(`${folderName(C.file)}.ics`, C.kind, 'ics');
+  if (!to) return null;
+  writeFileSync(to, made.text, 'utf8');
+  saved(to);
+  return made.events;
+});
 // A picture the user took, as a print to keep outside the shop (plan-2.1.md K14).
 ipcMain.handle(IPC.exportPicture, async (_e, png: unknown, name: unknown): Promise<boolean> => {
   // A PNG, or for a picture made smaller (plan-2.1.md K150) a JPEG or a WebP, or one that moves (K347).
@@ -2521,9 +2572,19 @@ ipcMain.handle(IPC.markTold, (_e, id: string) => { if (typeof id === 'string' &&
 ipcMain.handle(IPC.desk, (): Desk => memory.desk());
 ipcMain.handle(IPC.changeDesk, (e, change: DeskChange): Desk | null => {
   const desk = memory.changeDesk(change, now());
+  // Taken away: a word at the foot of the window, with the way back.
+  const last = desk && /^(?:drop|clear)/.test(change.do) ? memory.steps()[0] : undefined;
+  if (last?.how === 'gone' && last.can) e.sender.send(IPC.deskGone, last);
   // The shop and its corner window (plan-2.1.md K27) each hear what the other changed.
   if (desk) for (const w of BrowserWindow.getAllWindows()) if (w.webContents !== e.sender && (w === win || mini.is(w))) w.webContents.send(IPC.deskPush, desk);
   return desk;
+});
+ipcMain.handle(IPC.steps, (): StepSaid[] => memory.steps());
+ipcMain.handle(IPC.takeBack, (_e, id?: number): StepSaid | null => {
+  const back = memory.takeBack(id);
+  const desk = back && memory.desk();
+  if (desk) for (const w of BrowserWindow.getAllWindows()) if (w === win || mini.is(w)) w.webContents.send(IPC.deskPush, desk);
+  return back;
 });
 ipcMain.handle(IPC.markWork, (_e, id: unknown, marks: unknown): boolean => typeof id === 'string' && memory.mark(id, cleanMarks(marks)));
 ipcMain.handle(IPC.openWork, async (_e, id: string): Promise<boolean> => {
@@ -2982,12 +3043,105 @@ function openData() {
   schedules = new ScheduleStore(join(dir, 'schedules.json'));
   inbox = new Inbox(join(dir, 'inbox.json'));
   memory = new MemoryStore(join(dir, 'memory.json'));
+  if (memory.deskFound) log?.info('the desk was taken from its own file');
   postcards = new PostcardWall(dir);
   versions = new VersionStore(join(dir, 'versions'));
   projectVersions = new ProjectVersions(join(dir, 'versions'));
   if (memory.damage || settings.damaged || spend.damaged) log?.warn('data files could not be read', { notebook: memory.damage, settings: settings.damaged, ledger: spend.damaged });
   pending.load();
 }
+/** How much room the shop takes, and clearing what it can do without (plan-2.1.md K26, storage.ts). */
+const roomNow = () => roomTaken(app.getPath('userData'), [...new Set(memory.finishedWorks().filter((c) => c.folder && !c.form?.inPlace).map((c) => c.folder))]);
+ipcMain.handle(IPC.roomTaken, () => roomNow());
+ipcMain.handle(IPC.clearRoom, async (_e, what: unknown) => {
+  if (CLEARED.includes(what as Cleared) && !runs.size) clearRoom(app.getPath('userData'), what as Cleared);
+  return roomNow();
+});
+/** The whole shop as one file, and a shop out of such a file (plan-2.1.md K16, moving.ts). */
+const placeHere = () => ({ dir: app.getPath('userData'), workRoot: settings.get().workRoot });
+const MOVING_FILE = [{ name: 'ZIP', extensions: ['zip'] }];
+ipcMain.handle(IPC.movingSize, () => movingSize(placeHere()));
+ipcMain.handle(IPC.saveMoving, async (_e, works: unknown): Promise<'saved' | 'cancelled' | 'busy' | 'failed'> => {
+  if (runs.size || queue.queued.length) return 'busy';
+  const to = await saveAs(`${folderName(strings.ui.moving.file)} ${localDay(now())}.zip`, 'ZIP', 'zip');
+  if (!to) return 'cancelled';
+  try {
+    await packShop(placeHere(), to, works === true, now());
+  } catch (err) {
+    log?.error('could not pack the shop', err);
+    return 'failed';
+  }
+  saved(to);
+  return 'saved';
+});
+/**
+ * Copies made by itself (plan-2.1.md K64, backups.ts): looked at a minute after the start and every half hour, and made
+ * while nothing is being worked on. Without the works: they are in their own folder already, and a copy a day of them all
+ * would fill a disk.
+ */
+let extraStore: ExtraCopies | null = null;
+const extraCopies = () => (extraStore ??= new ExtraCopies(join(app.getPath('userData'), 'extra-copies.json')));
+ipcMain.handle(IPC.extraCopyView, () => extraCopies().get());
+ipcMain.handle(IPC.setExtraCopy, (_e, on: unknown) => extraCopies().set({ on: on === true && !!extraCopies().get().dir }));
+ipcMain.handle(IPC.chooseExtraFolder, async () => {
+  if (!win) return null;
+  const r = await dialog.showOpenDialog(win, { defaultPath: extraCopies().get().dir || app.getPath('documents'), properties: ['openDirectory', 'createDirectory'] });
+  return r.canceled || !r.filePaths[0] ? null : extraCopies().set({ dir: r.filePaths[0], on: true });
+});
+let backupStore: BackupStore | null = null;
+const backups = () => (backupStore ??= new BackupStore(join(app.getPath('userData'), 'backups.json')));
+let backingUp = false;
+async function copyShop(): Promise<'saved' | 'busy' | 'failed'> {
+  if (backingUp || runs.size) return 'busy';
+  backingUp = true;
+  try {
+    const day = localDay(now());
+    await backups().make(`${folderName(strings.ui.backup.file)} ${day}.zip`, day, (to) => packShop(placeHere(), to, false, now()));
+    log?.info('a copy of the shop was made');
+    return 'saved';
+  } catch (err) {
+    log?.error('could not make a copy of the shop', err);
+    return 'failed';
+  } finally {
+    backingUp = false;
+  }
+}
+const backUpIfDue = () => { if (backups().due(localDay(now()))) void copyShop(); };
+ipcMain.handle(IPC.backupView, () => backups().get());
+ipcMain.handle(IPC.setBackupEvery, (_e, every: unknown) => { const n = BACKUP_DAYS.find((d) => d === every); return n === undefined ? backups().get() : backups().set({ every: n }); });
+ipcMain.handle(IPC.chooseBackupFolder, async () => {
+  if (!win) return null;
+  const r = await dialog.showOpenDialog(win, { defaultPath: backups().get().dir || app.getPath('documents'), properties: ['openDirectory', 'createDirectory'] });
+  // A folder chosen for the first time means the user wants it done: once a week, until told otherwise.
+  return r.canceled || !r.filePaths[0] ? null : backups().set({ dir: r.filePaths[0], ...(backups().get().dir ? {} : { every: 7 as const }) });
+});
+ipcMain.handle(IPC.backupNow, async () => { const how = await copyShop(); return { how, view: backups().get() }; });
+/** The file picked and looked into, waiting for the user's yes. */
+let movingFile: Extract<Awaited<ReturnType<typeof openMoving>>, { ok: true }>['opened'] | null = null;
+ipcMain.handle(IPC.pickMoving, async (): Promise<MovingFile | { why: 'notShop' | 'newer' } | null> => {
+  movingFile = null;
+  const r = await dialog.showOpenDialog(win!, { properties: ['openFile'], filters: MOVING_FILE });
+  if (r.canceled || !r.filePaths[0]) return null;
+  const opened = await openMoving(r.filePaths[0]);
+  if (!opened.ok) return { why: opened.why };
+  movingFile = opened.opened;
+  return opened.file;
+});
+ipcMain.handle(IPC.moveShopIn, async (): Promise<'busy' | 'failed'> => {
+  if (!movingFile) return 'failed';
+  if (runs.size || queue.queued.length) return 'busy';
+  try {
+    const aside = await unpackShop(movingFile, placeHere(), now());
+    log?.info('a shop moved in from a file', { aside: basename(aside) });
+  } catch (err) {
+    log?.error('could not move the shop in', err);
+    return 'failed';
+  }
+  // Nothing of the shop before it may be written over the new one: straight out, and open afresh.
+  app.relaunch();
+  app.exit(0);
+  return 'failed';
+});
 /**
  * The Store build's first open beside an installer build's shop (move-in.ts): asked once, before the shop opens.
  * Yes copies it over and reads the data afresh; the original is never changed.
@@ -3018,10 +3172,12 @@ ipcMain.handle(IPC.addNote, async (_e, text: string, run?: string, files?: strin
   const added = more.length && !to.job.form.inPlace ? await addMaterials(to.job.workDir, more, pictureToPng, standUp) : [];
   return to.note(clean, added);
 });
-ipcMain.handle(IPC.clearMemory, (): boolean => {
+ipcMain.handle(IPC.clearMemory, (_e, everything: unknown): boolean => {
   // What it is doing would go straight back in the notebook, and the ledger would count the round twice.
   if (runs.size || queue.queued.length) return false;
-  memory.clear();
+  memory.clear(everything === true);
+  held = [];
+  for (const w of BrowserWindow.getAllWindows()) if (w === win || mini.is(w)) w.webContents.send(IPC.deskPush, memory.desk());
   versions.clear();
   renaming().forget();
   sorting().forget();
@@ -3112,6 +3268,8 @@ app.whenReady().then(() => {
   createWindow();
   startUpdates();
   tray.create();
+  setTimeout(backUpIfDue, 60_000);
+  setInterval(backUpIfDue, 30 * 60_000);
   setInterval(ringNotes, RING_LOOK_MS);
   setInterval(tellMorning, 60_000);
   setInterval(lookInInbox, 30_000);
@@ -3174,6 +3332,7 @@ app.on('before-quit', () => {
 });
 // After the windows have gone: the question on closing can still be answered with "keep going", which cancels the quit.
 app.on('will-quit', () => {
+  memory?.keepDesk();
   putAwayLook();
   globalShortcut.unregisterAll();
   mini.destroy();

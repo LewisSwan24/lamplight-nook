@@ -19,13 +19,15 @@ import type { CommissionMemo, GuestId, Memory, Project } from '../shared/types';
  *    for a notebook saved by an older version since.
  * 5: the shop is part of a town (1.4, road-to-1.4.md D7): its count and what it gathered stay the home shop's, an empty
  *    `town` holds the rest, and the move onto the street is still to be shown.
+ * 6: the notebook has a desk (2.1, plan-2.1.md K439). Nothing is rewritten: the step is there so that a copy of the 2.0
+ *    data is made before 2.1 writes in it, and so that 2.0 does not take in a shop packed by 2.1.
  */
-export const DATA_VERSION = 5;
+export const DATA_VERSION = 6;
 // A step that changes memory.json has to change memory.last-good.json the same way: that copy can take its place later.
 const MARKER = 'data-version.json';
 /** Data files copied aside before a migration touches anything. */
 // pending/ is a folder since B7, one file per round.
-const BACKED_UP = ['settings.json', 'memory.json', 'spend.json', 'pending.json', 'pending'];
+const BACKED_UP = ['settings.json', 'memory.json', 'spend.json', 'schedules.json', 'pending.json', 'pending'];
 
 /**
  * Copy the data files to backup/<date>-<label>/ (an upgrade's own copy, or the one before a new version goes in).
@@ -96,6 +98,8 @@ const STEPS: Record<number, Step> = {
     }
     return changes;
   },
+  // 5 -> 6
+  6: () => [],
 };
 
 /**

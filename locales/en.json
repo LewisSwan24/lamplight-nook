@@ -3711,7 +3711,7 @@
       "stuckLine": "{commission}: got stuck on {note}",
       "forget": "Forget everything",
       "forgetBusy": "Not while a commission is running. Whatever it's doing would go straight back in the notebook. Try again once it's finished.",
-      "forgetConfirm": "Really forget everything? It can't be brought back, and what the shop gathered gets packed away too. What each month cost stays, but no longer says which commission it went on. Claude Code's own records, in its .claude folder, stay too.",
+      "forgetConfirm": "Really forget everything? It can't be brought back: the commissions, the projects and what the shop gathered all go. What you wrote for yourself stays, such as notes, accounts and habits. What each month cost stays too, but no longer says which commission it went on. Claude Code's own records, in its .claude folder, also stay.",
       "forgetYes": "Forget",
       "keep": "Keep it",
       "forgotten": "OK, it's all crossed out. Your name is still in Settings; change it any time.",
@@ -3731,12 +3731,19 @@
       "apprenticeHandy": "Bean got the hang of it, and an apron",
       "apprenticeGrown": "Bean finished the apprenticeship, and minds the counter for Wick",
       "bandTitle": "The second year",
+      "bandText": "A band and a stage by the river, a chapter a month.",
+      "again": "Order it again",
+      "tryAgain": "Try it again",
+      "search": "Find one by name, words, answers or date",
+      "onlyFailed": "Only those that failed",
       "noMatch": "Nothing matches.",
       "pathTitle": "The third year",
       "pathText": "Twelve lamps along the river, a chapter a month.",
       "ferryTitle": "The fourth year",
       "ferryText": "The ferry that lay still for forty years, a chapter a month.",
-      "cinemaTitle": "The fifth year"
+      "cinemaTitle": "The fifth year",
+      "cinemaText": "The film that broke halfway, a chapter a month.",
+      "forgetOwn": "Clear what I wrote as well: notes, saved slips, accounts, habits, the diary, recipes, everything on the desk"
     },
     "tray": {
       "sectionLabel": "When you're away",
@@ -4674,11 +4681,13 @@
         "bar": "drink coffee tea counter",
         "sounds": "white noise rain ambience background",
         "gomoku": "game board chess play",
+        "letters": "letter mail Willow sea",
         "moving": "backup export transfer computer new move import back-up",
         "room": "disk space storage clean size",
         "month": "calendar diary journal day",
         "voice": "speech voice read out tts",
         "lanterns": "wish river float",
+        "stamps": "things to do goals achievements guide",
         "carry": "share export import templates",
         "cat": "cat feed pet stroke",
         "wish": "weather rain snow day night",
@@ -4695,9 +4704,11 @@
         "calendar": "phone ics export events reminders import schedule timetable class",
         "bake": "bread bakery olive oven",
         "sorting": "post office pip letters mail game",
+        "wires": "radio workshop tack wires repair game",
         "backup": "backup copy restore automatic back-up lost find",
         "dark": "dark mode night black",
         "decks": "flashcards study learn revise memorise exam",
+        "stones": "skip skimming river throw play",
         "undo": "undo take back restore deleted put mistake revert",
         "sets": "set bundle batch together saved slips",
         "habits": "habit tracker daily streak routine",
@@ -4711,6 +4722,7 @@
         "tally": "word count characters length reading time",
         "shopName": "rename shop sign name",
         "mood": "mood day feeling log",
+        "sudoku": "game numbers grid puzzle",
         "extraCopy": "copy sync cloud folder export",
         "convert": "convert units inches pounds date days between",
         "eyes": "eyes rest break reminder",
@@ -4718,6 +4730,7 @@
         "purse": "money expenses budget income spending bank statement import salary spent track",
         "reading": "books reading list pages review ebook epub txt novel reader",
         "meals": "menu dinner cooking food plan",
+        "seeds": "feed birds seeds birdwatching",
         "takeaway": "export notes text diary markdown",
         "paper": "cards colour theme",
         "zones": "time zone world clock abroad",
@@ -5499,6 +5512,39 @@
       "down": "Take it down",
       "open": "Open this work"
     },
+    "moving": {
+      "title": "Backup and moving",
+      "file": "Lamplight Nook",
+      "about": "Save the whole shop as one file, as a backup or to go on with it on another computer. Keys, connections, paired phones and unfinished commissions don't go in.",
+      "works": "Take the files of the works too",
+      "worksSize": "Take the files of the works too ({size})",
+      "worksTooBig": "The works are too big for one file ({size}). Copy the works folder yourself",
+      "mb": "{n} MB",
+      "save": "Save as one file",
+      "open": "Move in from a file",
+      "packing": "Packing...",
+      "unpacking": "Moving in...",
+      "saved": {
+        "saved": "Saved. Its folder is open.",
+        "cancelled": "",
+        "busy": "The shop is still working on something. Come back when it is done.",
+        "failed": "It was not saved. The disk may be full, or another program may be using one of the files."
+      },
+      "refused": {
+        "notShop": "This file was not saved by Lamplight Nook.",
+        "newer": "This file was saved by a newer Lamplight Nook. Update the one on this computer first.",
+        "busy": "The shop is still working on something. Come back when it is done.",
+        "failed": "It did not move in. The shop here is as it was."
+      },
+      "confirm": "Move in?",
+      "whose": "This is {name}'s shop, saved on {day}, with {n} finished works.",
+      "whoseNoName": "This shop was saved on {day}, with {n} finished works.",
+      "withFiles": "The files of the works are in it and go into this computer's works folder.",
+      "withoutFiles": "The files of the works are not in it. Copy the works folder over as well, and the shelf can open them.",
+      "aside": "The shop here is put in the backup folder first, so nothing is lost. Lamplight Nook then opens again by itself. Scheduled commissions stay paused until you turn them on.",
+      "yes": "Move in",
+      "no": "Never mind"
+    },
     "peek": {
       "looking": "Fetching it...",
       "before": "The one before",
@@ -5942,6 +5988,34 @@
         }
       ]
     },
+    "room": {
+      "title": "Room it takes",
+      "text": "See how much room Lamplight Nook takes on this computer. Works, versions and pictures are never deleted here.",
+      "count": "Count it",
+      "counting": "Counting...",
+      "total": "{size} in all.",
+      "clear": "Clear",
+      "clearOld": "Clear old ones",
+      "sure": "Click again to clear {size}",
+      "names": {
+        "works": "Works",
+        "versions": "Earlier versions",
+        "pictures": "Pictures",
+        "backups": "Backups",
+        "recordings": "Work records",
+        "previews": "Previews",
+        "logs": "Logs"
+      },
+      "about": {
+        "works": "What is in the works folder",
+        "versions": "How works were before a change, to go back to",
+        "pictures": "In the album and on the wall",
+        "backups": "Made before an update or a move. The latest two always stay",
+        "recordings": "How each commission was made, for when something goes wrong",
+        "previews": "Small pictures of files, drawn again when needed",
+        "logs": "For when something goes wrong"
+      }
+    },
     "before": {
       "both": "The last {n} like this usually cost {usd}, with a first round of about {m} min.",
       "usd": "The last {n} like this usually cost {usd}.",
@@ -6272,6 +6346,24 @@
           "how": "Sow a pot on the windowsill and water it every day"
         }
       }
+    },
+    "carry": {
+      "title": "Share your slips",
+      "text": "Save your slips and info cards to a file that a friend can take into their own shop. Cards may have your address or phone number on them, so untick any you would rather keep.",
+      "empty": "You have no saved slips or info cards yet. If a friend has given you a file, take it in here.",
+      "open": "Take one in...",
+      "save": "Save to a file",
+      "file": "lamplight-slips",
+      "saved": "Saved. Send the file to your friend.",
+      "pickSome": "Tick what you want to give first.",
+      "notOurs": "\"{name}\" is not a slips file from Lamplight Nook, or there is nothing in it.",
+      "inTitle": "What to take in",
+      "inText": "This is what \"{name}\" holds. The ticked ones go in with your own slips and cards, and none of yours is replaced.",
+      "back": "Never mind",
+      "take": "Take them in",
+      "allIn": "Took in {n}.",
+      "someIn": "Took in {n} of {all}. There was no room for the rest.",
+      "noneNew": "Nothing new came in. You have all of those already."
     },
     "cat": {
       "stages": [
@@ -7220,6 +7312,28 @@
         "That is the end of our programme. We leave the light on for you. Good night."
       ]
     },
+    "backup": {
+      "title": "Automatic copies",
+      "about": "Pick a folder, and the shop puts a copy of itself there: settings, notebook, what you wrote on the desk, ledger and album, but no work files and no keys. The last five are kept, and older ones are cleared. To go back to one, choose it with the open button above.",
+      "choose": "Pick a folder",
+      "other": "Another folder",
+      "often": "How often",
+      "every": {
+        "0": "Never",
+        "1": "Every day",
+        "7": "Every week"
+      },
+      "now": "Make one now",
+      "making": "Making it...",
+      "last": "The last one is from {day}. {n} are kept.",
+      "failed": "The last try did not work. Is the folder still there?",
+      "file": "Lamplight Nook copy",
+      "done": {
+        "saved": "It is saved.",
+        "busy": "The shop is at work. Try once it is done.",
+        "failed": "It did not work. Is the folder still there, and not full?"
+      }
+    },
     "workCard": {
       "title": "Make a card",
       "alt": "A card of \"{title}\"",
@@ -7505,6 +7619,26 @@
       "tick": "Number {n} is done",
       "carry": "{n} left from last time. Bring them into today",
       "all": "All that mattered today is done."
+    },
+    "undo": {
+      "title": "What was just changed",
+      "goneOne": "took one away",
+      "back": "Undo",
+      "none": "Nothing has been changed since the shop opened.",
+      "about": "Everything changed since the shop opened, the latest first. One click puts a thing back the way it was, and so does Ctrl+Z when you are not writing. It is not kept once the shop is closed.",
+      "one": {
+        "added": "added “{text}”",
+        "gone": "took away “{text}”",
+        "changed": "changed “{text}”"
+      },
+      "many": {
+        "added": "added “{text}” and others, {n} in all",
+        "gone": "took away “{text}” and others, {n} in all",
+        "changed": "changed “{text}” and others, {n} in all"
+      },
+      "touched": "changed",
+      "done": "Undone: {what}",
+      "later": "Changed again since, so it stays"
     },
     "lines": {
       "found": "{n} lines pasted.",
@@ -7976,6 +8110,14 @@
       "done": "Finished, at \"{level}\", in {time}.",
       "keys": "Arrows to move, digits to fill in, space for small numbers, Backspace to rub out."
     },
+    "extraCopy": {
+      "title": "A second copy of finished work",
+      "about": "Pick a folder, and every work finished from now on is copied there too, into one that syncs for example. Nothing already there is written over: a work that is changed goes in as a new copy.",
+      "choose": "Choose a folder",
+      "other": "Another folder",
+      "on": "Copy each one when it is done",
+      "failed": "The last copy failed. Check that the folder is still there and has room."
+    },
     "convert": {
       "title": "Units and days",
       "amount": "How much",
@@ -8326,12 +8468,47 @@
       }
     },
     "takeaway": {
+      "title": "Take along what I wrote",
+      "about": "Notes, diary, lists, accounts, habits, books, recipes: all you wrote and noted in the shop, as one text file that anything can open.",
+      "button": "Save it as text",
+      "saved": "Saved.",
+      "file": "What I wrote",
+      "head": "What I wrote at the shop ({day})",
+      "project": "A project",
+      "week": "The week of {day}",
       "parts": {
+        "notes": "Notes",
+        "lists": "Project lists",
+        "days": "Days",
+        "weeks": "Weeks",
+        "clips": "Scrapbook",
+        "reading": "Reading list",
+        "counts": "Days to come",
+        "cards": "About me",
+        "decks": "Cards to learn",
         "did": "Things done",
         "later": "Letters to later",
         "people": "People to keep up with",
         "aims": "Bit by bit",
-        "recipes": "Recipes"
+        "recipes": "Recipes",
+        "things": "Where things are",
+        "wishes": "Wishes on falling stars",
+        "boats": "Paper boats sent",
+        "split": "Shared costs",
+        "scores": "Score board",
+        "habits": "Habits",
+        "gauges": "Numbers",
+        "chores": "Now and again",
+        "purse": "Accounts",
+        "bills": "To pay, to renew",
+        "claim": "Expense claim",
+        "weekly": "Every week",
+        "plan": "Plans of the day",
+        "meals": "Meals",
+        "buying": "To buy",
+        "lots": "Jars of choices",
+        "weighs": "Held side by side",
+        "films": "Own films"
       }
     },
     "zones": {
@@ -13780,17 +13957,21 @@
       "Lamplight Nook collects none of your data: no analytics, no ads, nothing reported in the background. We run no servers and cannot see what happens in your shop.",
       "# What stays on your computer",
       "Your name and settings; your API key, encrypted with the system's own encryption so only you on this computer can unlock it; Wick's notebook (past commissions, the choices you made, where things got stuck); an estimate of what each month cost; records of the last 50 commissions; the last 7 days of the app's log; crash records; your connections and the record of outside actions (a calendar's address is encrypted like the key).",
-      "All of this is in the app's data folder (on Windows, %APPDATA%\\Lamplight Nook; the Microsoft Store version keeps it in the app's own storage, which Windows removes when you uninstall). You can clear everything the shop remembers from Wick's notebook. Claude Code also keeps its own record of each job, in the .claude folder in your home folder; those belong to Claude Code and stay when you do. If you installed from the setup file, delete that folder after uninstalling to remove everything.",
+      "What you write for yourself is here too: notes, plans, the diary, accounts, habits, body numbers, the birthdays of family and friends, recipes and drawings. It is not encrypted, so anyone who can use your account on this computer can read it. Notes, the diary, accounts and birthdays are not sent anywhere by themselves, only when you write them into a commission or hand them to the staff.",
+      "All of this is in the app's data folder (on Windows, %APPDATA%\\Lamplight Nook; the Microsoft Store version keeps it in the app's own storage, which Windows removes when you uninstall). You can clear everything the shop remembers from Wick's notebook, and with one tick what you wrote for yourself as well. Claude Code also keeps its own record of each job, in the .claude folder in your home folder; those belong to Claude Code and stay when you do. If you installed from the setup file, delete that folder after uninstalling to remove everything.",
       "What the staff make goes in the commission folder you chose, and it is yours. Email drafts stay there too: Lamplight Nook never sends them.",
       "# What is sent to Anthropic, or to the provider you chose",
       "The staff work through Claude Code on your computer. Your commissions, anything you add in a meeting, the contents of files the staff read in the commission folder, and web searches are sent to Anthropic through Claude Code with your own API key. If you tick a connection on a commission slip, the files the staff read in the synced folder and the events they read in the calendar are sent to Anthropic the same way. Anthropic's privacy policy and commercial terms apply to that, and the cost goes to your own Anthropic account.",
       "When you save an API key, Lamplight Nook makes one free request to Anthropic to check that it works.",
       "When you talk an order over with Wick, the titles and days of your latest twelve works go along too, so Wick knows which one you mean by “last time”. Not what is in them, nor where they are.",
+      "When you ask about a work, its title, what you asked for, what the staff said they made, the words in it and your question are sent. When you ask Iris how a work looks, its title, what you asked for and one picture of it are sent. Nothing goes unless you click.",
+      "Having Clem check the spelling, a neighbour read a work, or what others wrote sorted out sends the same things, and the words you pasted. While “Write the way I do” is on, the pieces you put there go along with every commission.",
+      "To copy the words out of a picture, that picture is sent. To have Wick split a job into steps, what you wrote is sent. The wordings you set, the words you do not want to see, the cards you tick and what you answered before go along with a commission. All that goes along is listed under “What the staff know about you”, and can be taken out there.",
       "If you choose another provider under Provider in settings (a service with an Anthropic-compatible API, Amazon Bedrock or Google Vertex AI), all of the above goes to that provider instead, under its own terms and privacy rules. Each provider's key is stored encrypted on this computer, on its own, and never goes into the log, the diagnostics or the ledger. When you save a compatible service's key, Lamplight Nook sends it the shortest message there is to check the address, key and model, which that provider may charge a tiny amount for.",
-      "If you connect a calendar, the calendar's address you gave is used to fetch it straight from this computer. Other than that, Lamplight Nook connects to no servers. When the staff look things up they visit the web pages they find.",
+      "If you connect a calendar, the calendar's address you gave is used to fetch it straight from this computer. When it opens and every six hours after, Lamplight Nook looks on GitHub for a new version; this can be turned off in settings, and the Store version does not look. When you click to fetch a web page, to bring the pictures of a work onto this computer or to check the links in a work, it visits those addresses straight from this computer. Other than that, it connects to no servers. When the staff look things up they visit the web pages they find.",
       "# Sharing, postcards and your home network",
       "Sharing a work or sending a postcard saves a file that you pass on yourself; Lamplight Nook uploads nothing for you. A shared work carries the work alone: folder paths, your home folder and anything like a key are wiped from it, and the slip, the staff's notes and the recordings are not in it. A postcard carries only how your shop looks and the name you go by, with no works, commissions, spending or dates.",
-      "The home network switch is off by default. When it is on, Lamplight Nook serves a small page on this computer to your home network only, just phones and computers you have paired can connect, and every message is encrypted with the key made when pairing. A paired phone sees what the shop is doing and what it is waiting for you to answer, never your key, folder paths or spending. None of it goes through a server of ours.",
+      "The home network switch is off by default. When it is on, Lamplight Nook serves a small page on this computer to your home network only, just phones and computers you have paired can connect, and every message is encrypted with the key made when pairing. A paired phone sees what the shop is doing and what it is waiting for you to answer, never your key, folder paths or spending. You can let one device see more: the works it handed in or all of them, and the notes with the day's plan, habits and shopping, which it can tick off and add to. Photos and files sent from a phone are kept on this computer. None of it goes through a server of ours.",
       "One known limit: the page itself reaches the phone over plain HTTP, because a home network has no other way to serve it. Someone else on the same network could change the page on its way, and a changed page could see what that phone sees and do what that device is allowed to do. Turn the switch on only on a network you trust, and off again when you are done.",
       "# Diagnostics",
       "A diagnostics file leaves your computer only when you export it in Settings and send it to us yourself. It holds the app's log and an outline of your computer and settings, with no API key and nothing from your commissions.",

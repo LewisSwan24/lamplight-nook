@@ -9,7 +9,7 @@ const MAX_LINE = 4000;
 const day = (d: Date) => d.toISOString().slice(0, 10);
 
 /**
- * Where a file was, as the system's own errors quote it, down to what kind it is: a work's folder is named
+ * Where a file was, as the system's own errors quote it, down to what kind it is (plan-2.1.md K450): a work's folder is named
  * after its title, and the log never says what a commission was about. The app's own places in a stack are not quoted, and stay.
  */
 export const withoutPaths = (line: string): string => line.replace(/'(?:[A-Za-z]:[\\/]|\\\\|\/)[^\n]*?'(?=$|[\s,;:)"\\])/gm, (path) => `'~${/\.[A-Za-z0-9]{1,8}(?='$)/.exec(path)?.[0] ?? ''}'`);

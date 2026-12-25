@@ -311,14 +311,14 @@ describe('the old shop becomes a town (1.4)', () => {
     return data;
   };
 
-  it('is version 5', () => {
-    expect(DATA_VERSION).toBe(5);
+  it('is version 6', () => {
+    expect(DATA_VERSION).toBe(6);
   });
 
   it('adds an empty town and keeps the count, what grew, the stories told, the neighbours and every work', () => {
     const data = at();
     const r = migrate(data, NOW);
-    expect(r).toMatchObject({ from: 4, to: 5, backup: join(data, 'backup', '2026-11-04-v4') });
+    expect(r).toMatchObject({ from: 4, to: DATA_VERSION, backup: join(data, 'backup', '2026-11-04-v4') });
     expect(read(join(r.backup!, 'memory.json'))).toEqual(shop13());
     const after = read<Memory>(join(data, 'memory.json'));
     const { town, ...shop } = after.shop!;
@@ -335,7 +335,7 @@ describe('the old shop becomes a town (1.4)', () => {
     const data = at();
     migrate(data, NOW);
     const once = readFileSync(join(data, 'memory.json'), 'utf8');
-    expect(migrate(data, NOW)).toEqual({ from: 5, to: 5, changes: [] });
+    expect(migrate(data, NOW)).toEqual({ from: DATA_VERSION, to: DATA_VERSION, changes: [] });
     writeFileSync(join(data, 'data-version.json'), JSON.stringify({ data: 4 }));
     expect(migrate(data, NOW).changes).toEqual([]);
     expect(readFileSync(join(data, 'memory.json'), 'utf8')).toBe(once);
@@ -344,7 +344,7 @@ describe('the old shop becomes a town (1.4)', () => {
   it('leaves a notebook with no shop in it alone: that shop never opened, so it starts in the town', () => {
     const { shop: _, ...noShop } = shop13();
     const data = at(noShop);
-    expect(migrate(data, NOW)).toMatchObject({ from: 4, to: 5, changes: [] });
+    expect(migrate(data, NOW)).toMatchObject({ from: 4, to: DATA_VERSION, changes: [] });
     expect(read(join(data, 'memory.json'))).toEqual(noShop);
   });
 
@@ -380,10 +380,11 @@ describe('a shop kept since 1.0.0', () => {
     expect(shop.told).not.toContain(TOWN_MOVE);
   });
 
-  it('reads the 1.9.0 data as it is: nothing to upgrade, every work and the town kept', () => {
+  it('reads the 1.9.0 data as it is: nothing rewritten, a copy put aside for the desk of 2.1, every work and the town kept', () => {
     const { data, memory } = homeFrom('1.9.0');
     expect(memory.commissions.length).toBeGreaterThanOrEqual(4);
-    expect(migrate(data, NOW)).toEqual({ from: DATA_VERSION, to: DATA_VERSION, changes: [] });
+    expect(migrate(data, NOW)).toEqual({ from: 5, to: DATA_VERSION, backup: join(data, 'backup', '2026-11-04-v5'), changes: [] });
+    expect(read(join(data, 'memory.json'))).toEqual(memory);
 
     const after = new MemoryStore(join(data, 'memory.json'));
     const shop = after.shopState();
@@ -392,6 +393,46 @@ describe('a shop kept since 1.0.0', () => {
     expect(shop.town).toEqual(memory.shop!.town);
     // The research done with 1.9.0 went out with Xiaoju, and counts towards Xiaoju's story.
     expect(shop.crew.xiaoju).toBeGreaterThan(0);
+  });
+});
+
+/**
+ * The data of a shop used with 2.0 itself (a page with a second round, a piece of research, the walls painted, and a town
+ * with everything in it), opened by 2.1, written in, and opened again.
+ */
+describe('a shop kept with 2.0', () => {
+  const files = readdirSync(join(FIXTURES, '2.0.0'));
+
+  it('has a copy put aside, and not a byte of it is rewritten by the upgrade', () => {
+    const { data } = homeFrom('2.0.0');
+    const before = Object.fromEntries(files.map((f) => [f, readFileSync(join(data, f), 'utf8')]));
+    expect(migrate(data, NOW)).toEqual({ from: 5, to: 6, backup: join(data, 'backup', '2026-11-04-v5'), changes: [] });
+    for (const f of files.filter((f) => f !== 'data-version.json')) expect(readFileSync(join(data, f), 'utf8'), f).toBe(before[f]);
+    for (const f of ['memory.json', 'settings.json', 'spend.json']) expect(readFileSync(join(data, 'backup', '2026-11-04-v5', f), 'utf8'), f).toBe(before[f]);
+  });
+
+  it('keeps every field of the notebook when 2.1 writes on the desk, and again after it is opened anew', () => {
+    const { data, memory } = homeFrom('2.0.0');
+    migrate(data, NOW);
+    const file = join(data, 'memory.json');
+    expect(memory.commissions.length).toBeGreaterThanOrEqual(2);
+    for (const n of [1, 2]) {
+      const store = new MemoryStore(file);
+      store.changeDesk({ do: 'addNote', text: `note ${n}` }, NOW);
+      const { desk, ...rest } = read<Memory & { desk?: { notes: unknown[] } }>(file);
+      expect(desk!.notes).toHaveLength(n);
+      expect(rest).toEqual(memory);
+    }
+  });
+
+  it('keeps every setting when 2.1 saves one of its own', () => {
+    const { data } = homeFrom('2.0.0');
+    migrate(data, NOW);
+    const file = join(data, 'settings.json');
+    const before = read<Record<string, unknown>>(file);
+    const store = new SettingsStore(file, join(data, 'works'));
+    store.update({ volume: 40 });
+    expect(read(file)).toMatchObject({ ...before, volume: 40 });
   });
 });
 
@@ -415,6 +456,7 @@ function keptWhole(data: string) {
       works: m.commissions.map((c) => ({ id: c.id, result: c.result, title: c.title, folder: c.folder, project: c.project })),
       projects: m.projects.map((p) => ({ id: p.id, commissions: p.commissions, rounds: p.rounds.length })),
       done: s.done, grown: s.grown, told: s.told, met: s.met,
+      holidays: Object.fromEntries((s.town?.holidays ?? []).map((h) => [h.id, h.date])),
       stories: s.town?.stories, staff: s.town?.staff, street: s.town?.street, shops: s.town?.shops,
       postcards: new PostcardWall(data).received(),
     };
@@ -425,7 +467,8 @@ function keptWhole(data: string) {
   const chapter = store.tellYear(LANTERN);
   new PostcardWall(data).keep(friendCard(), '2027-02-20');
   const after = look();
-  expect({ ...after, postcards: after.postcards.slice(0, before.postcards.length) }).toEqual(before);
+  expect({ ...after, holidays: before.holidays, postcards: after.postcards.slice(0, before.postcards.length) }).toEqual(before);
+  expect(after.holidays).toMatchObject(before.holidays);
   expect(after.postcards.slice(before.postcards.length).map((c) => c.date)).toEqual(before.postcards.some((c) => c.name === 'Mei') ? [] : ['2027-02-20']);
 
   const shop = new MemoryStore(join(data, 'memory.json')).shopState(NOW);
@@ -438,21 +481,21 @@ function keptWhole(data: string) {
   const chapters = (told: Record<string, string[]> | undefined) => Object.fromEntries(Object.entries(told ?? {}).flatMap(([who, days]) => days.map((d, i) => [`${who}-${i + 1}`, d])));
   expect(dated('stories')).toEqual(chapters(before.stories));
   expect(dated('staff')).toEqual(chapters(before.staff));
-  expect(dated('holidays')).toEqual(shop.town ? { lantern: '2027-02-20' } : {});
-  expect(dated('year')).toEqual(chapter === 1 ? { 'year-1': '2027-02-20' } : {});
+  expect(dated('holidays')).toEqual(shop.town ? { lantern: '2027-02-20', ...before.holidays } : {});
+  expect(dated('year')).toEqual(chapter === 1 ? { 'year-1': '2027-02-20' } : Object.fromEntries((shop.town?.year ?? []).map((c, i) => [`year-${i + 1}`, c.day])));
   expect(record.postcards.length).toBe(after.postcards.length);
   return { before, chapter };
 }
 
 describe('2.0 opens every old shop whole (plan-2.0.md J10)', () => {
-  for (const version of ['0.5.0', '0.6.1', '0.7.0', '1.0.0', '1.9.0']) {
+  for (const version of ['0.5.0', '0.6.1', '0.7.0', '1.0.0', '1.9.0', '2.0.0']) {
     it(`${version}: upgraded, used once by 2.0, and nothing lost; the town's record has it all`, () => {
       const { data, memory } = homeFrom(version);
       migrate(data, NOW);
       const { before, chapter } = keptWhole(data);
       expect(before.works.map((w) => w.id)).toEqual(memory.commissions.map((c) => c.id));
       // A shop with work behind it has the year's first chapter waiting on its first day.
-      expect(chapter).toBe(before.done >= 1 ? 1 : null);
+      expect(chapter).toBe(version === '2.0.0' ? null : before.done >= 1 ? 1 : null);
     });
   }
 

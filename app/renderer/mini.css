@@ -15,6 +15,7 @@ body:hover #grip { opacity: 1; }
 body.dropping::after { content: attr(data-drop); position: fixed; inset: 0; z-index: 9; display: grid; place-items: center; padding: 12px; background: rgba(27, 23, 18, 0.88); border: 3px dashed #f0b85a; color: #faf6ec; font-size: 14px; text-align: center; pointer-events: none; }
 #desk .plus { margin-left: auto; flex: none; }
 #write { position: fixed; left: 0; right: 0; bottom: 20px; z-index: 3; margin: 0; padding: 6px; background: #1b1712; }
+.mini-meant[hidden] { display: none !important; }
 .mini-meant { display: block; width: 100%; margin-top: 4px; padding: 3px 6px; border: 0; background: none; color: #f0b85a; font: 12px/1.3 inherit; font-family: inherit; text-align: left; overflow-wrap: anywhere; cursor: pointer; }
 #write input { width: 100%; padding: 6px 8px; border: 1px solid #f0b85a; border-radius: 3px; background: #faf6ec; color: #2a2219; font: 14px/1.3 inherit; font-family: inherit; }
 #desk .clock { flex: none; }

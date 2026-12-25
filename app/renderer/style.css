@@ -426,6 +426,7 @@ body.debug #debug { display: block; }
 .quiet-row { display: flex; gap: 16px; align-items: center; }
 .held-tags { display: inline-flex; gap: 6px; align-items: center; }
 .held-tag { width: 9em; }
+.backup-dir { overflow-wrap: anywhere; font-size: 0.9em; }
 .tidy-card { --card-w: 640px; }
 .tidy-card textarea { width: 100%; margin-bottom: 8px; }
 .two-texts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -544,6 +545,9 @@ ul.queue-list { list-style: none; padding: 0; }
 /* What goes to the staff with a slip (plan-2.1.md K226). */
 .slip-goes { margin: 6px 0; padding: 8px 10px; border: 1px solid rgba(122, 82, 54, 0.35); }
 .slip-goes pre { max-height: 240px; margin: 8px 0; overflow: auto; font: inherit; font-size: 0.9em; white-space: pre-wrap; overflow-wrap: anywhere; }
+/* Finding one in the notebook (plan-2.1.md K227). */
+.notebook-find { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 8px; }
+.notebook-find input { flex: 1 1 200px; }
 /* How a work should look (plan-2.1.md K235). */
 .look-chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; margin: 6px 0; }
 .look-chip { display: grid; gap: 4px; justify-items: center; padding: 5px; }
@@ -1430,6 +1434,10 @@ body.strolling { cursor: none; }
 .lines-ask[hidden] { display: none; }
 .lines-places { flex: 1 0 100%; margin: 0; padding: 0; list-style: none; max-height: 38vh; overflow-y: auto; }
 .lines-places li { padding: 3px 0; overflow-wrap: anywhere; }
+/* Something taken away, to put back (plan-2.1.md K77). */
+.undo-pill { position: absolute; left: 50%; bottom: 14px; z-index: 60; display: flex; gap: 12px; align-items: center; transform: translateX(-50%); zoom: var(--ui, 1); padding: 7px 16px; color: #faf6ec; background: #2e2219; border: 1px solid #b7793e; border-radius: 6px; }
+.undo-pill[hidden] { display: none; }
+.undo-pill .link { color: #ffd27a; }
 /* Today's three things (plan-2.1.md K76). */
 .three ol { margin: 4px 0; padding: 0; list-style: none; }
 .three li { display: flex; gap: 8px; align-items: center; margin: 4px 0; }
@@ -1573,6 +1581,11 @@ body.strolling { cursor: none; }
 .cat-gifts li { display: flex; gap: 12px; align-items: center; padding: 7px 0; border-top: 1px dashed rgba(122, 82, 54, 0.35); }
 .cat-gifts li div { display: flex; flex-direction: column; }
 .cat-gift { width: 32px; height: 32px; image-rendering: pixelated; flex: none; }
+/* Slips and cards given to someone (plan-2.1.md K38). */
+.carry-list { margin: 4px 0 12px; padding: 0; list-style: none; }
+.carry-list li { padding: 5px 0; border-bottom: 1px dashed rgba(122, 82, 54, 0.35); }
+.carry-list label { display: flex; gap: 8px; align-items: flex-start; }
+.carry-list label > span { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
 /* The stamp book (plan-2.1.md K37). */
 .stamps-card { --card-w: 640px; }
 .stamp-page { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 12px 8px; margin: 6px 0 14px; padding: 0; list-style: none; }
@@ -1635,6 +1648,12 @@ i.words { border: 2px solid #7a5236; }
 .tile-picture img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
 /* Changes asked for often (plan-2.1.md K28). */
 .revise-often { margin: 8px 0; }
+/* How much room the shop takes (plan-2.1.md K26). */
+.room-row { display: grid; grid-template-columns: 1.6fr 1fr 5em 7em; align-items: center; gap: 10px; padding: 5px 0; border-top: 1px dashed rgba(122, 82, 54, 0.35); }
+.room-name { display: flex; flex-direction: column; }
+.room-bar { height: 8px; background: rgba(122, 82, 54, 0.15); border-radius: 4px; overflow: hidden; }
+.room-bar span { display: block; height: 100%; background: #b7793e; }
+.room-size { text-align: right; font-variant-numeric: tabular-nums; }
 /* One slip for each material (plan-2.1.md K25). */
 .material-pile { margin: 4px 0; }
 .material-pile[hidden] { display: none; }

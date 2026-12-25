@@ -200,6 +200,7 @@ import { showPortfolio } from './ui/portfolio';
 import { showPhoto } from './ui/camera';
 import { showWeek } from './ui/week';
 import { showCards } from './ui/cards';
+import { showCarry } from './ui/carry';
 import { showCat } from './ui/cat';
 import { readCat } from '../shared/cat';
 import { showPots } from './ui/pots';
@@ -208,6 +209,7 @@ import { showPuzzles } from './ui/puzzle';
 import { showClips } from './ui/clips';
 import { onPicks } from './ui/picks';
 import { showBake } from './ui/bake';
+import { onNotebookAgain } from './ui/notebook';
 import type { WriteIn } from '../shared/writein';
 import { showBeside } from './ui/beside';
 import { showLookback } from './ui/lookback';
@@ -290,6 +292,7 @@ import { showHabits } from './ui/habits';
 import { showSets } from './ui/sets';
 import type { SavedSlip } from '../shared/desk';
 import { ringBox } from './ui/ringing';
+import { offerBack, showSteps, stepWords, watchGone } from './ui/undo';
 import { showStones } from './ui/stones';
 import { readSkipping } from '../shared/stones';
 import { showDecks } from './ui/decks';
@@ -1951,6 +1954,7 @@ scene.onBoardClick = () => {
   else showPlan(boardSteps());
 };
 scene.onWorksClick = () => void showShelf(window.lamplight, (id, title) => void revise(id, title), (project) => void showTimeline(window.lamplight, project), (id, title) => void orderAgain(id, title), (works, into, writeIn) => void goOnFrom(works, into, writeIn));
+onNotebookAgain((id, title) => void orderAgain(id, title));
 onNotebookForget(() => {
   forgotten++;
   void refreshShop();
@@ -2552,6 +2556,15 @@ const greet = (text: string) => {
   scene.say('adeng', text);
   setTimeout(() => scene.say('adeng', null), readFor(GREET_MS));
 };
+/** Something asked of the shop that came to an error nobody had words for (plan-2.1.md K467): Wick says so, since a button that does nothing tells nothing. The log has the rest. */
+let toldAt = 0;
+window.addEventListener('unhandledrejection', (e) => {
+  if (!/Error invoking remote method/.test(String(e.reason)) || Date.now() - toldAt < 8000 || !scene) return;
+  toldAt = Date.now();
+  greet(strings.ui.notDone);
+  const card = document.querySelector('#ui > .card');
+  if (card && !card.querySelector('.not-done')) card.append(el('p.hint.warn.not-done', { role: 'alert' }, strings.ui.notDone));
+});
 /** Welcome back, bringing up the last commission once if there is one to ask about. */
 async function greetBack(name: string) {
   const { flags, vars } = await window.lamplight.recallOnOpen();
@@ -3227,6 +3240,31 @@ async function openShop() {
       return state ? strings.ui.hours.map[state] : null;
     });
   };
+  /** Walk the view to a shop's door or a point along the town, out of the room first. */
+  const walkTo = (at: ShopId | number) => {
+    if (typeof at === 'number') street.travelToX(at);
+    else street.travelTo(at);
+    if (!outside) goOut(true);
+  };
+  /** What is on in the town today and this week (plan-2.1.md K7), and what is waiting for you, from the toolbar or T. */
+  const openToday = async () => {
+    if (riding || inTower || answerFirst() || commissionFormOpen() || document.querySelector('.backdrop')) return;
+    const desk = await api.desk();
+    const now = towerClock.now();
+    const out = scene.outside();
+    const so = { club: !!bookShop.guide, round: bookShop.cubbies.length > 0, concerts: bandAt === 'open' };
+    const waits: Waiting[] = [];
+    const teller = yearTeller();
+    if (teller) waits.push({ kind: 'story', who: teller, go: () => void enterRoom(homeScene(), true) });
+    for (const who of waiting(tales.stories, tales.done, tales.today)) waits.push({ kind: 'story', who, go: () => walkTo(waitAt(who).x) });
+    if (letterNow(await api.shopState()) !== null) waits.push({ kind: 'letter', go: () => void openLetters() });
+    const town = await api.shopState();
+    const pots = readPots(town.town?.pots).pots.filter((p) => p !== null);
+    if (pots.some(inBloom)) waits.push({ kind: 'bloom', go: () => void openPots() });
+    else if (pots.some((p) => thirsty(p, localDay(now)))) waits.push({ kind: 'water', go: () => void openPots() });
+    const favour = favourToday(town, localDay(now));
+    if (favour) waits.push({ kind: favourDone(town) ? 'favourDone' : 'favour', who: favour.who, go: () => void openFavour() });
+    if (lanternBack(lanterns, localDay(now))) waits.push({ kind: 'lantern', go: openLanterns });
     for (const n of desk.notes) if (!n.done && n.due && n.due <= localDay(now)) waits.push({ kind: 'note', text: n.text, again: !!n.every, go: openNotes, done: async (on) => { const next = await api.changeDesk({ do: 'editNote', id: n.id, done: on }); if (next) syncNotes(next); } });
     // Something made on this day some time ago (plan-2.1.md K100).
     const { works, met } = town;
@@ -3313,11 +3351,54 @@ async function openShop() {
     if (now.getHours() >= 18) waits.push({ kind: 'count', text: strings.ui.dayEnd.title, go: openDayEnd });
     const idea = hunchOf(hunchesFor(desk, (await api.getMemory()).commissions, localDay(now), (k) => strings.ui.purse.kinds[k]), localDay(now));
     const hunch = idea && hunchCard(api, idea, { slip: (start) => void newCommission([], true, start), revise: (w) => void revise(w.id, w.title) });
+    const titles = new Map((await api.projectBoard()).map((p) => [p.id, p.title]));
+    const own = { on: (day: string) => onDay(desk, day, localDay(now), titles).length + desk.notes.filter((n) => !n.done && n.due === day).length, go: (day: string) => void showWeekAhead(api, localDay(new Date()), day) };
+    showToday({ own, hunch, now, sky: out.sky, events: eventsOn(now, so), waiting: waits, week: weekAfter(now, so), print: () => void printDay(api, localDay(now)), zones: { text: desk.zones.map((z) => zoneWords(z, new Date())), go: () => void showZones(api) }, three: threeBox(desk, localDay(now), async (c) => { const next = await api.changeDesk(c); if (next) syncNotes(next); return next; }) }, (e) => {
+      const at = placeOf(e, { bridge: RIVER.bridge.x + RIVER.bridge.w / 2, stage: RIVER.x + BANDSTAND.x + BANDSTAND.w / 2 });
+      return at === null ? null : () => walkTo(at);
+    });
+  };
+  /**
+   * Find anything by typing (plan-2.1.md K3): what can be done, the works, the projects, the saved slips, the kinds of
+   * commission, the shops and the settings. With nothing typed: what is done most, then the latest works.
+   */
+  const openFinder = async () => {
+    if (riding || inTower || answerFirst() || commissionFormOpen() || document.querySelector('.backdrop')) return;
+    const { all, first, inside } = await finderThings();
+    const U = strings.ui.finder.use;
+    const use = (id: string, name: string, go: () => void): FinderThing => ({ id, kind: 'use', name, go });
     const known = await api.desk();
+    showFinder(all, first, inside, openAll, (typed) => [
+      // What can be worked out is told at once, and a click copies it (plan-2.1.md K412); what is written down opens where it stands (K521).
+      ...answersTo(typed, known, new Date(), localDay(new Date()), unitSaid).map((a) => use(`mean-say-${a.of}`, answerSaid(a), PAGE_OF[a.of] === 'dayPlan' && a.with.day ? () => void showDayPlan(api, localDay(new Date()), a.with.day) : all.find((t) => t.kind === 'do' && t.id === PAGE_OF[a.of])?.go ?? (() => void api.copyText(a.copy).then(() => greet(fill(strings.ui.answers.copied, { what: a.copy })))))),
+      // A line that has a place of its own goes there (plan-2.1.md K406).
+      ...meant(typed, known, localDay(new Date())).map((m) => use(`mean-${m.to}`, fill(strings.ui.oneLine[m.to], { what: m.what }), () => void api.changeDesk(m.change).then((desk) => { if (!desk) return greet(strings.ui.oneLine.full); syncNotes(desk); sfx('success'); void offerBack(api, doneWords(desk, m, localDay(new Date()))); }))),
+      use('use-order', fill(U.order, { words: typed }), () => void newCommission([], true, { want: typed })),
+      ...((said) => {
         const own = meant(typed, known, localDay(new Date())).some((m) => m.to === 'plan' || m.to === 'weekly');
+        const day = said.due ? new Intl.DateTimeFormat(locale(), { month: 'long', day: 'numeric', weekday: 'short', timeZone: 'UTC' }).format(new Date(`${said.due}T00:00:00Z`)) : '';
+        const { due, at } = said;
+        return [
+          // With an hour in it, it may as well stand in the plan of that day (plan-2.1.md K436).
+          ...(due && at && !own ? [use('use-plan', fill(U.plan, { day, at, words: typed }), () => void api.changeDesk({ do: 'planDay', day: due, blocks: [...(known.plan[due] ?? []), { at, to: later(at, 60), text: [...typed].slice(0, BLOCK_CHARS).join('') }].sort((a, b) => a.at.localeCompare(b.at)) }).then((desk) => { if (desk) void offerBack(api, fill(U.planned, { day, at })); else greet(strings.ui.dayPlan.full); }))] : []),
+          use('use-note', fill(U.note, { words: typed }), () => void api.changeDesk({ do: 'addNote', text: typed, ...said }).then((desk) => greet(!desk ? strings.ui.notes.full : due ? fill(U.notedOn, { day: at ? `${day} ${at}` : day }) : U.noted))),
+        ];
+      })(whenSaid(typed, new Date(), strings.ui.mini.dayWords)),
+    ], ownLines(known, localDay(new Date())));
+  };
+  /** Everything the finder lists; the user's own keys (plan-2.1.md K69) open the same things. */
   const copyOut = (first?: string) => showCopyOut(api, (want) => void newCommission([], true, { want }), first);
   /** A picture made here, on a slip of its own. */
   const handPicture = (png: string) => void api.pasteMaterial(Uint8Array.from(atob(png.slice(png.indexOf(',') + 1)), (c) => c.charCodeAt(0)), []).then((r) => { if (r.items.length) void newCommission(r.items.map((m) => m.path), true); });
+  const finderThings = async () => {
+    const [shop, projects, desk] = await Promise.all([api.shopState(), api.projectBoard(), api.desk()]);
+    const F = strings.ui.finder;
+    const T = strings.ui.toolbar;
+    const S = strings.ui.setup;
+    const act = (id: string, name: string, go: () => void, also = ''): FinderThing => ({ id, kind: 'do', name, also, go: () => { void api.changeDesk({ do: 'openedTool', id }); go(); } });
+    const acts: FinderThing[] = [
+      act('order', T.order, () => void newCommission([], true), F.also.order),
+      act('shelf', strings.ui.shelf.title, scene.onWorksClick, F.also.shelf),
       act('portfolio', strings.ui.portfolio.button, () => void showPortfolio(api, () => scene.onWorksClick()), F.also.portfolio),
       act('regular', strings.ui.regular.title, () => void showRegular(api), F.also.regular),
       act('inbox', strings.ui.inbox.title, () => void showInbox(api), F.also.inbox),
@@ -3409,6 +3490,7 @@ async function openShop() {
       act('later', strings.ui.later.title, () => void showLater(api, localDay(new Date())), F.also.later),
       act('zones', strings.ui.zones.title, () => void showZones(api), F.also.zones),
       act('month', strings.ui.month.title, () => void showMonth(api, localDay(new Date())), F.also.month),
+      act('carry', strings.ui.carry.title, () => void showCarry(api), F.also.carry),
       act('records', strings.ui.records.title, () => void showRecords(api, syncNotes), F.also.records),
       act('tunemaker', strings.ui.tuneMaker.title, () => showTuneMaker(api, null, () => void showRecords(api, syncNotes), syncNotes), F.also.tunemaker),
       act('crewBook', strings.ui.crewBook.title, () => void showCrewBook(api), F.also.crewBook),
@@ -3422,6 +3504,7 @@ async function openShop() {
       act('front', strings.ui.front.title, () => { walkTo(homeScene()); void showFrontBoard(api, syncNotes); }, F.also.front),
       act('skate', strings.ui.skate.title, () => void showSkate(api, scene.outside().season === 'winter', syncNotes), F.also.skate),
       act('stones', strings.ui.stones.title, () => void openStones(), F.also.stones),
+      act('undo', strings.ui.undo.title, () => void finderThings().then(({ acts }) => showSteps(api, (id) => acts.find((a) => a.id === id)?.name ?? '', (id) => acts.find((a) => a.id === id)?.go())), F.also.undo),
       act('wires', strings.ui.wires.title, () => void HANDIWORK.workshop!(), F.also.wires),
       act('sorting', strings.ui.sorting.title, () => void HANDIWORK.post!(), F.also.sorting),
       act('bake', strings.ui.bake.title, () => void HANDIWORK.bakery!(), F.also.bake),
@@ -3444,9 +3527,90 @@ async function openShop() {
       act('camera', strings.ui.camera.button, () => void takeOwn(), F.also.camera),
       act('map', strings.ui.map.button, openMap, F.also.map),
       act('today', strings.ui.today.button, () => void openToday(), F.also.today),
+      act('street', outside ? T.back : T.street, () => goOut(!outside), F.also.street),
+      act('captions', strings.ui.access.captionsButton, showCaptionLog, F.also.captions),
+      act('keys', strings.ui.shortcuts.title, openShortcuts, F.also.keys),
+      act('sound', view.muted ? T.unmute : T.mute, () => void api.saveSettings({ muted: !view.muted }).then(applySettings), F.also.sound),
+    ];
+    const works: FinderThing[] = shop.works.map((w, i) => ({
+      id: w.id, kind: 'work', name: w.title, note: w.date, also: [w.want ?? '', ...w.tags, w.note ?? '', strings.ui.shelf.kinds[w.icon]].join(' '), icon: w.icon,
+      fresh: (w.star ? 0.5 : 0) + 0.5 * (1 - i / shop.works.length),
+      // A work whose folder has gone is dealt with on the shelf, which can be told where it is now.
+      go: () => void api.openWork(w.id).then((found) => { if (!found) scene.onWorksClick(); }),
+    }));
+    const board: FinderThing[] = projects.map((p) => ({ id: p.id, kind: 'project', name: p.title, note: p.touched, go: () => void showTimeline(api, p.id) }));
+    const slips: FinderThing[] = slipsInOrder(desk.slips).map((s) => ({ id: s.id, kind: 'slip', name: s.name, also: s.want, go: () => {
+      void api.changeDesk({ do: 'useSlip', id: s.id });
+      void newCommission([], true, s);
+    } }));
+    const words = strings.ui.templates as Record<string, string>;
+    const kinds: FinderThing[] = TEMPLATES.map((t) => ({ id: t.id, kind: 'kind', name: words[t.id], note: strings.ui.shelf.shops[shopOf(t.id)], also: words[`${t.id}Fill`], icon: t.id, go: () => void newCommission([], true, { want: words[`${t.id}Fill`], template: t.id }) }));
+    const places: FinderThing[] = ROOMS.filter((r) => isKeptRoom(r) || r === homeScene()).map((r) => ({ id: r, kind: 'place', name: strings.ui.town.shops[r], go: () => void enterRoom(r, true) }));
+    const setting = (tab: SettingsTab, name: string, also = ''): FinderThing => ({ id: `${tab}-${name}`, kind: 'setting', name, note: S.settingsTabs[tab], also, go: () => void showSettings(api, applySettings, tab, name) });
+    const settingsOf = SETTING_WORDS.map(([tab, name, also]) => setting(tab, name, also));
+    knowTools(acts);
+    return { acts, slips, all: [...acts, ...slips, ...works, ...board, ...kinds, ...places, ...settingsOf], tools: desk.tools, first: [...inFront(desk.tools).flatMap((id) => acts.find((a) => a.id === id) ?? []), ...acts.filter((a) => !inFront(desk.tools).includes(a.id)), ...slips.slice(0, 4), ...works.slice(0, 6)],
+      inside: async (typed: string): Promise<FinderThing[]> => [
+        // One's own words first (plan-2.1.md K93): they are what one remembers writing.
+        ...minesFound(minesOf(desk), typed).map((m): FinderThing => ({ id: `${m.where}-${m.id}`, kind: 'mine', name: m.shown, note: `${strings.ui.finder.mine[m.where]}${m.where === 'lists' ? ` ${projects.find((p) => p.id === m.at)?.title ?? ''}` : m.at ? ` ${m.at}` : ''}`, go: () => openMine(m, typed) })),
+        ...((await api.searchInside(typed)) ?? []).slice(0, 12).flatMap((h) => works.filter((w) => w.id === h.id).map((w) => ({ ...w, note: h.line })))] };
+  };
+  /** Where something found in one's own words is (K93). */
+  const openMine = (m: Mine, typed: string) => {
+    const today = localDay(new Date());
+    const by = KEPT_BY[m.where];
+    // Its tool, with the same words in the tool's own search box when it has one (plan-2.1.md K398).
+    if (by) return void finderThings().then(async ({ acts }) => {
+      const act = acts.find((a) => a.id === by)!;
+      act.go();
+      for (let i = 0; i < 40; i++) {
+        await new Promise((r) => requestAnimationFrame(r));
+        const card = Array.from(document.querySelectorAll('.card')).find((c) => c.querySelector('.card-title')?.textContent === act.name);
+        const box = card?.querySelector<HTMLInputElement>("input[type='search']");
+        if (box) { box.value = typed; box.dispatchEvent(new Event('input', { bubbles: true })); }
+        if (card) return;
+      }
+    });
+    const go: Partial<Record<Mine['where'], () => unknown>> = {
+      notes: openNotes, clips: () => showClips(api, (want) => void newCommission([], true, { want })), days: () => showMonth(api, today, m.at.slice(0, 7), m.at), weeks: () => showWeek(api, today, m.at),
+      lists: () => showTimeline(api, m.at), cards: () => showCards(api), counts: () => showCounts(api, today, syncNotes), habits: () => showHabits(api, today, syncNotes), decks: () => showDecks(api, today, syncNotes),
+      plan: () => showDayPlan(api, today, m.at),
+    };
+    void go[m.where]?.();
+  };
+  setBench({ own: openMine, names: (box) => nameBar(api, box), load: finderThings, hand: (files) => void (async () => {
+    let r: HandOver = { items: [], refused: [] };
+    for (const f of files) r = await api.pasteMaterial(f.type === 'text/plain' ? await wordsIn(f) : new Uint8Array(await f.arrayBuffer()), r.items);
+    if (r.items.length) void newCommission(r.items.map((m) => m.path), true);
+  })() });
+  const openAll = () => void finderThings().then(({ acts, tools }) => showAll(acts, tools, async (id) => (await api.changeDesk({ do: 'pinTool', id }))?.tools ?? null, async (on) => (await api.changeDesk({ do: 'quietTools', on }))?.tools ?? null, localDay(new Date())));
+  const openNews = () => void finderThings().then(({ acts }) => { void api.changeDesk({ do: 'readNews', of: NEWS }); showNews(acts, openAll); });
+  const openShortcuts = () => void showShortcuts({ desk: () => api.desk(), things: finderThings, change: async (c) => { const next = await api.changeDesk(c); if (next) syncNotes(next); return next; } });
+  onShortcuts(openShortcuts);
+  // What was put back shows at once in the card it came from, if that one is still open (plan-2.1.md K77).
+  // The card of that tool, if it is the one open, is drawn again as things now stand.
+  const drawnAgain = (tool: string) => void finderThings().then(({ acts }) => { const a = acts.find((x) => x.id === tool); if (a && document.querySelector('#ui > .card .card-title')?.textContent === a.name) a.go(); });
+  watchGone(api, drawnAgain);
   api.onOpenThing((id) => void finderThings().then(({ acts }) => { if (!answerFirst() && !commissionFormOpen()) acts.find((a) => a.id === id)?.go(); }));
+  // Ctrl and Z outside a box of words takes back the last thing changed (plan-2.1.md K407); a card with an undo of its own has it first.
   window.addEventListener('keydown', (e) => {
-    if ((e.key !== 'm' && e.key !== 'M') || riding || inTower) return;
+    if (e.key.toLowerCase() !== 'z' || !(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || e.defaultPrevented || (e.target as HTMLElement).closest?.('input, textarea, select, [contenteditable]') || document.querySelector('.drawings-card, .nono-card, .sudoku-card, .draw-card')) return;
+    e.preventDefault();
+    void Promise.all([api.takeBack(), finderThings()]).then(([s, { acts }]) => { greet(s ? fill(strings.ui.undo.done, { what: `${acts.find((a) => a.id === s.tool)?.name ?? ''} ${stepWords(s)}`.trim() }) : strings.ui.undo.none); if (s) drawnAgain(s.tool); });
+  });
+  window.addEventListener('keydown', (e) => {
+    if (e.key.toLowerCase() !== 'k' || !(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey) return;
+    e.preventDefault();
+    void openFinder();
+  });
+  // Alt and a number opens one of those put in front; Alt and 0 the last one again (plan-2.1.md K182).
+  window.addEventListener('keydown', (e) => {
+    const n = /^Digit(\d)$/.exec(e.code)?.[1];
+    if (!n || !e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || riding || inTower || answerFirst() || commissionFormOpen()) return;
+    e.preventDefault();
+    void finderThings().then(({ acts, tools }) => { const id = n === '0' ? tools.last[0] : tools.pins[Number(n) - 1]; const t = acts.find((a) => a.id === id); if (!t) return openAll(); closePanel(); t.go(); });
+  });
+  window.addEventListener('keydown', (e) => {
     const key = e.key.toLowerCase();
     if ((key !== '?' && !ownKeys[key] && !LETTERS.includes(key as Letter)) || riding || inTower || answerFirst() || commissionFormOpen() || document.querySelector('.backdrop')) return;
     if (e.ctrlKey || e.metaKey || e.altKey || (e.target as HTMLElement).closest?.('input, textarea, select, [contenteditable]')) return;

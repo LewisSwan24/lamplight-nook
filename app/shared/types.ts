@@ -7,6 +7,7 @@ import type { Cat, Food } from './cat';
 import type { Plant, Pots } from './pots';
 import type { Puzzles, Size } from './puzzle';
 import type { Bake, Handiwork } from './handiwork';
+import type { StepSaid } from './undo';
 import type { Skipping } from './stones';
 import type { Pairs, PairSize } from './pairs';
 import type { Asked } from './asked';
@@ -212,6 +213,11 @@ export type LookedOver = { good: string; changes: string[] } | { end: 'cap' | 't
 /** One of the files in a work, by its place in the folder (plan-2.1.md K201). */
 export type WorkFile = { name: string; size: number };
 export type WorkPeek = { file: string; picture?: string; words: string[]; more: boolean };
+/** The room each part of the shop takes, in bytes (K26); `oldBackups` is what clearing the backups would free. */
+export type Room = { works: number; versions: number; pictures: number; backups: number; oldBackups: number; recordings: number; previews: number; logs: number };
+/** A shop packed as one file (K16): whose it is, the day it was packed, its finished works, and whether their files are in it. */
+export type MovingFile = { file: string; day: string; name: string; works: number; files: boolean };
+
 /** Whitelisted API exposed to the renderer by the preload script. */
 export type DataDamage = { notebook: 'restored' | 'lost' | 'missing' | null; settings: boolean; ledger: boolean };
 
@@ -238,6 +244,16 @@ export interface LamplightApi {
   providerKey(provider: Provider): Promise<string | null>;
   /** Save a diagnostics zip where the user chooses; resolves with its path, or null if cancelled. */
   exportDiagnostics(): Promise<string | null>;
+  /** How much room the shop takes on this computer, in bytes, and clearing one of the parts it can do without (plan-2.1.md K26). */
+  roomTaken(): Promise<Room>;
+  clearRoom(what: 'recordings' | 'previews' | 'logs' | 'backups'): Promise<Room>;
+  /** The whole shop as one file (plan-2.1.md K16): how big it would be, in bytes; saved where the user picks. */
+  movingSize(): Promise<{ shop: number; works: number; tooBig: boolean }>;
+  saveMoving(works: boolean): Promise<'saved' | 'cancelled' | 'busy' | 'failed'>;
+  /** Pick such a file and look into it; null if cancelled. */
+  pickMoving(): Promise<MovingFile | { why: 'notShop' | 'newer' } | null>;
+  /** The shop in the file picked takes this one's place, and the app starts afresh; answers only if it could not. */
+  moveShopIn(): Promise<'busy' | 'failed'>;
   /**
    * Open the user's mail program with a letter to us. `diagnostics` exports the zip first; `about: 'content'`
    * reports something the staff (the AI) made, naming the commission.
@@ -331,7 +347,8 @@ export interface LamplightApi {
   /** The answer to that. Yes copies it over (the original stays where it is); false when the copy failed. */
   moveIn(yes: boolean): Promise<boolean>;
   /** False, with nothing changed, while a commission runs. */
-  clearMemory(): Promise<boolean>;
+  /** `everything`: with the notes, the accounts and the rest the user wrote for themselves. */
+  clearMemory(everything: boolean): Promise<boolean>;
   /** Forget how the rounds went (the ledger page), keeping every work. */
   clearStats(): Promise<void>;
   /** Open the folder of a commission in the notebook; false if it is gone. */
@@ -445,6 +462,15 @@ export interface LamplightApi {
   /** A picture, as a data URL, onto the clipboard (plan-2.1.md K360). */
   copyPicture(png: string): Promise<boolean>;
   saveText(text: string, name: string, kind?: 'md' | 'json' | 'csv' | 'vcf'): Promise<boolean>;
+  /** Copies of the shop made by itself (plan-2.1.md K64): how it is set up, how often (in days, 0 for never), where to, and one now. */
+  /** A second copy of every finished work (plan-2.1.md K112): the folder, and whether it is on. */
+  extraCopyView(): Promise<ExtraCopyView>;
+  setExtraCopy(on: boolean): Promise<ExtraCopyView>;
+  chooseExtraFolder(): Promise<ExtraCopyView | null>;
+  backupView(): Promise<BackupView>;
+  setBackupEvery(every: number): Promise<BackupView>;
+  chooseBackupFolder(): Promise<BackupView | null>;
+  backupNow(): Promise<{ how: 'saved' | 'busy' | 'failed'; view: BackupView }>;
   /** Notes, days counted down to and scheduled commissions as a calendar file (plan-2.1.md K58): how many, null if put off. */
   saveCalendar(): Promise<number | null>;
   /** A picture (a data: address) saved where the user picks; false if they cancel. */
@@ -715,6 +741,10 @@ export interface LamplightApi {
   cover(on?: boolean): Promise<boolean>;
   onCovered(cb: (on: boolean) => void): () => void;
   onDesk(cb: (desk: Desk) => void): () => void;
+  /** Something was taken off the desk (plan-2.1.md K77), and putting the last such thing back. */
+  onDeskGone(cb: (step: StepSaid) => void): () => void;
+  steps(): Promise<StepSaid[]>;
+  takeBack(id?: number): Promise<StepSaid | null>;
   showShop(): Promise<void>;
   /** Move the shop to another scene: saves it and reloads the page; false while a commission runs. */
   moveScene(scene: SceneId): Promise<boolean>;
@@ -976,6 +1006,9 @@ export const IPC = {
   deskPush: 'desk:changed',
   cover: 'app:cover',
   coveredPush: 'app:covered',
+  deskGone: 'desk:gone',
+  steps: 'desk:steps',
+  takeBack: 'desk:take-back',
   showShop: 'mini:show-shop',
   envStatus: 'env:status',
   getSettings: 'settings:get',
@@ -1011,6 +1044,12 @@ export const IPC = {
   copyInstallCommand: 'setup:copy-install',
   installClaude: 'setup:install-claude',
   exportDiagnostics: 'app:export-diagnostics',
+  movingSize: 'data:moving-size',
+  roomTaken: 'data:room',
+  clearRoom: 'data:clear-room',
+  saveMoving: 'data:save-moving',
+  pickMoving: 'data:pick-moving',
+  moveShopIn: 'data:move-shop-in',
   writeToUs: 'app:write-to-us',
   runDebugTask: 'debug:run-task',
   runs: 'commission:runs',
@@ -1105,6 +1144,13 @@ export const IPC = {
   copyText: 'app:copy-text',
   copyPicture: 'app:copy-picture',
   saveText: 'app:save-text',
+  backupView: 'app:backup',
+  setBackupEvery: 'app:backup-every',
+  extraCopyView: 'app:extra-copy',
+  setExtraCopy: 'app:set-extra-copy',
+  chooseExtraFolder: 'app:extra-copy-folder',
+  chooseBackupFolder: 'app:backup-folder',
+  backupNow: 'app:backup-now',
   saveCalendar: 'app:save-calendar',
   readPhoto: 'shop:read-photo',
   yearReview: 'shop:year-review',
@@ -1542,6 +1588,10 @@ export type Schedule = {
 export type ScheduleChange = { want: string; every: ScheduleEvery } | { enabled: boolean } | { skip: true } | { now: true };
 /** A commission waiting for its time (plan-2.1.md K196). `skipped`: a cap turned it away when the time came. */
 export type LaterWork = { id: string; title: string; at: string; skipped?: true };
+
+/** The copies the shop makes of itself (plan-2.1.md K64). */
+export type ExtraCopyView = { dir: string; on: boolean; failed?: true };
+export type BackupView = { dir: string; every: 0 | 1 | 7; last: string; made: string[]; failed?: boolean };
 
 /** One round on a project's timeline, with whether its version can still be had. */
 /** A file in one round or the other (plan-2.1.md K12), and how it is compared. */

@@ -38,6 +38,7 @@ import type { WorkMarks } from '../shared/shelfmarks';
 import { wordingNotes } from '../shared/wording';
 import { voiceNotes } from '../shared/voice';
 import type { OwnHow } from '../shared/types';
+import { changeDesk, emptyDesk, frame, readDesk, type Desk, type DeskChange, ownDesk } from '../shared/desk';
 import { canGoBack, joined, saidOf, stepOf, STEPS_KEPT, takeBack, type Step, type StepSaid } from '../shared/undo';
 import { emptyTown, type Gathered, TOWN_MOVE } from '../shared/town';
 import { nextChapter, told } from '../shared/stories';
@@ -85,6 +86,37 @@ export class MemoryStore {
     this.data = this.open();
     // An older version that saved the notebook since the data step lost its projects (road-to-1.2.md B1).
     if (addProjects(this.data).length) this.save();
+    this.deskBack();
+  }
+
+  /** What is on the desk once more, in a file 2.0 does not know (plan-2.1.md K439): 2.0 leaves the desk out when it saves the notebook. */
+  private get deskFile() {
+    return join(dirname(this.file), 'desk.json');
+  }
+  /** True when the desk was gone from the notebook and was taken from its own file. */
+  deskFound = false;
+  private deskBack() {
+    if (this.data.desk || !existsSync(this.deskFile)) return;
+    try {
+      const { of, desk } = JSON.parse(readFileSync(this.deskFile, 'utf8')) as { of?: unknown; desk?: unknown };
+      // Of this shop, not of one that was here before it: they have a commission in common, or neither had any.
+      const known = new Set(this.data.commissions.map((c) => c.id));
+      if (!desk || !Array.isArray(of) || !(of.some((id) => known.has(id)) || (!of.length && !known.size))) return;
+      this.data.desk = readDesk(desk);
+      this.deskFound = true;
+      this.save();
+    } catch { /* not readable: the shop opens with an empty desk, as before */ }
+  }
+  private deskSoon: ReturnType<typeof setTimeout> | undefined;
+  /** The desk's own file, a little after the last change and when the shop closes. Only a spare: failing is no reason to stop. */
+  keepDesk() {
+    clearTimeout(this.deskSoon);
+    if (!this.deskSoon || !this.data.desk) return;
+    this.deskSoon = undefined;
+    try {
+      writeFileSync(`${this.deskFile}.tmp`, JSON.stringify({ of: this.data.commissions.slice(-20).map((c) => c.id), desk: this.data.desk }));
+      renameSync(`${this.deskFile}.tmp`, this.deskFile);
+    } catch { /* the next change tries again */ }
   }
 
   private get lastGood() {
@@ -970,14 +1002,37 @@ export class MemoryStore {
     return structuredClone(this.data.desk ?? emptyDesk());
   }
 
+  /** What the user changed since the app was opened, the latest last (plan-2.1.md K407). */
+  private stepList: Step[] = [];
+  steps(): StepSaid[] {
+    const desk = this.data.desk ?? emptyDesk();
+    return this.stepList.map((s) => saidOf(desk, s)).reverse();
+  }
+  /** One of them taken back, the last that can be when none is named. */
+  takeBack(id?: number): StepSaid | null {
+    const desk = this.data.desk ?? emptyDesk();
     const step = id === undefined ? [...this.stepList].reverse().find((s) => canGoBack(desk, s)) : this.stepList.find((s) => s.id === id);
-  changeDesk(change: DeskChange, now = new Date()): Desk | null {
+    const next = step && takeBack(desk, step);
     if (!next) return null;
+    const said = saidOf(desk, step);
+    this.data.desk = next;
+    this.stepList = this.stepList.filter((s) => s !== step);
+    this.save();
+    return said;
+  }
+  changeDesk(change: DeskChange, now = new Date()): Desk | null {
+    const before = this.data.desk ?? emptyDesk();
+    const next = changeDesk(before, change, localDay(now), now.getTime());
+    if (!next) return null;
+    const step = stepOf(before, next, change, now.getTime());
     const last = this.stepList.at(-1);
     const one = step && last && joined(last, step);
     if (step) this.stepList = one ? [...this.stepList.slice(0, -1), one] : [...this.stepList, { ...step, id: (last?.id ?? 0) + 1 }].slice(-STEPS_KEPT);
     this.data.desk = next;
     this.save();
+    clearTimeout(this.deskSoon);
+    this.deskSoon = setTimeout(() => this.keepDesk(), 20_000);
+    this.deskSoon.unref();
     // A picture taken down takes its file with it (plan-2.1.md K15).
     if (change.do === 'dropFramed') rmSync(this.framedFile(change.id), { force: true });
     return this.desk();
@@ -1144,12 +1199,22 @@ export class MemoryStore {
     this.save();
   }
 
-  clear() {
+  /** `everything`: what the user wrote for themselves goes too (plan-2.1.md K448). */
+  clear(everything = true) {
+    const own = !everything && this.data.desk ? ownDesk(this.data.desk) : undefined;
+    for (const f of this.data.desk?.framed ?? []) if (!own?.framed.includes(f)) rmSync(this.framedFile(f.id), { force: true });
+    // Nothing of it comes back by "take back" either.
+    this.stepList = [];
     this.data = empty();
+    clearTimeout(this.deskSoon);
+    this.deskSoon = undefined;
+    rmSync(this.deskFile, { force: true });
+    rmSync(`${this.deskFile}.tmp`, { force: true });
     rmSync(this.file, { force: true });
     rmSync(`${this.file}.tmp`, { force: true });
     rmSync(this.lastGood, { force: true });
     forgetAside(this.file);
+    if (own) { this.data.desk = own; this.save(); }
     const backups = join(dirname(this.file), 'backup');
     if (!existsSync(backups)) return;
     // A copy of an unfinished commission says what it was about as well, and so does what was put aside when a shop moved in (plan-2.1.md K505).
@@ -1240,6 +1305,8 @@ export class MemoryStore {
       const m = JSON.parse(readFileSync(file, 'utf8')) as Partial<Memory>;
       if (!Array.isArray(m.commissions)) return null;
       return {
+        // What a later version wrote beside these stays as it is.
+        ...(m as Memory),
         commissions: m.commissions.filter(readable),
         // Kept whole, so what a later version wrote in them survives this one saving the notebook.
         projects: Array.isArray(m.projects) ? m.projects.filter((p) => p && typeof p.id === 'string' && Array.isArray(p.commissions) && Array.isArray(p.rounds)) : [],
