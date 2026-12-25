@@ -4,6 +4,7 @@ import { feed, pat, readCat, type Cat } from '../shared/cat';
 import { readPots, tend, type Pots } from '../shared/pots';
 import { handiworkDone, readHandiwork, type Handiwork } from '../shared/handiwork';
 import { readSkipping, thrown, type Skipping } from '../shared/stones';
+import { pairsDone, readPairs, type Pairs } from '../shared/pairs';
 import { ask, readAsked, type Asked } from '../shared/asked';
 import { given, readBirthdays } from '../shared/birthdays';
 import { putOut, readFed, type Fed } from '../shared/birds';
@@ -39,6 +40,7 @@ import { RECALL_WORKS, recallOf } from '../shared/memories';
 import { nextStaffChapter, toldStaff, type StaffTeller } from '../shared/staffstories';
 import { LAMP_TELLERS, nextBandChapter, nextCinemaChapter, nextFerryChapter, nextLampChapter, nextYearChapter, toldBand, toldCinema, toldFerry, toldLamps, toldYear } from '../shared/mainstory';
 import { hearConcert, readConcerts } from '../shared/bandstand';
+import { readTable, setTable, type Table } from '../shared/gomoku';
 import { letterWaiting, readAnswers, REPLIES, type Answer } from '../shared/letters';
 import { pour, readBar, type Drinker, type Poured } from '../shared/drinks';
 import { BIRD_IDS, readBirds, recordBird, type BirdId } from '../shared/birds';
@@ -495,6 +497,17 @@ export class MemoryStore {
     return next;
   }
 
+  /** A game of pairs finished (plan-2.1.md K87), in so many turns. */
+  pairsDone(size: unknown, turns: unknown): Pairs | null {
+    const shop = this.shop();
+    const next = pairsDone(readPairs(shop.town?.pairs), size, turns);
+    if (!next || !shop.town) return null;
+    shop.town.pairs = next;
+    this.data.shop = shop;
+    this.save();
+    return next;
+  }
+
   /** A stone thrown on the river (plan-2.1.md K75), and how many times it touched the water. */
   throwStone(skips: unknown): Skipping | null {
     const shop = this.shop();
@@ -560,6 +573,17 @@ export class MemoryStore {
   }
   answerLantern(day: string, answer: unknown, now = new Date()) {
     return this.keepLanterns((list) => answerLantern(list, day, answer, localDay(now)));
+  }
+
+  /** The five in a row board after a move, or cleared with null (plan-2.1.md K23). */
+  setGomoku(match: unknown, now = new Date()): Table | null {
+    const shop = this.shop();
+    if (!shop.town) return null;
+    const table = setTable(readTable(shop.town.gomoku), match, localDay(now));
+    shop.town.gomoku = table;
+    this.data.shop = shop;
+    this.save();
+    return table;
   }
 
   /** A drink mixed at the counter and handed to one of the staff (plan-2.1.md K21). */

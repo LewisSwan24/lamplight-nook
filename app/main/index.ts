@@ -581,6 +581,13 @@ ipcMain.handle(IPC.consultFinish, async (): Promise<ConsultBrief> => {
   const brief = briefFrom(turn.output, turn.text);
   return brief ? { ...brief, consult: t.id } : chatBrief(t, turn.budget ? 'cap' : undefined);
 });
+ipcMain.handle(IPC.saveSound, async (_e, sound: unknown, name: unknown): Promise<boolean> => {
+  const to = sound instanceof Uint8Array && await saveAs(`${folderName(String(name))}.wav`, 'WAV', 'wav');
+  if (!to) return false;
+  writeFileSync(to, sound);
+  saved(to);
+  return true;
+});
 ipcMain.handle(IPC.consultsThisMonth, () => spend.consultsThisMonth(now()));
 
 ipcMain.handle(IPC.getSettings, (): Settings => settings.get());
@@ -1375,6 +1382,7 @@ ipcMain.handle(IPC.throwStone, (_e, skips: unknown) => memory.throwStone(skips))
 ipcMain.handle(IPC.giveBirthday, (_e, who: unknown, gave: unknown) => memory.giveBirthday(String(who), gave, localDay(now())));
 ipcMain.handle(IPC.feedBirds, (_e, seed: unknown) => memory.feedBirds(seed, localDay(now())));
 ipcMain.handle(IPC.askNeighbour, (_e, who: unknown) => memory.askNeighbour(String(who), localDay(now())));
+ipcMain.handle(IPC.pairsDone, (_e, size: unknown, turns: unknown) => memory.pairsDone(size, turns));
 ipcMain.handle(IPC.handiwork, (_e, what: unknown, value: unknown) => memory.handiwork(what, value, now()));
 ipcMain.handle(IPC.tendPot, (_e, what: unknown, at: unknown, plant: unknown) => memory.tendPot(what, at, plant, now()));
 ipcMain.handle(IPC.patCat, () => memory.patCat(now()));
@@ -1382,6 +1390,7 @@ ipcMain.handle(IPC.feedCat, (_e, food: unknown) => memory.feedCat(food, now()));
 ipcMain.handle(IPC.floatLantern, (_e, kind: unknown, wish: unknown) => memory.floatLantern(kind, wish, now()));
 ipcMain.handle(IPC.answerLantern, (_e, day: unknown, answer: unknown) => memory.answerLantern(String(day), answer, now()));
 ipcMain.handle(IPC.answerLetter, (_e, reply: unknown) => memory.answerLetter(Number(reply), now()));
+ipcMain.handle(IPC.setGomoku, (_e, match: unknown) => memory.setGomoku(match, now()));
 ipcMain.handle(IPC.pourDrink, (_e, mix: unknown, who: unknown) => memory.pourDrink(mix, String(who), now()));
 ipcMain.handle(IPC.seeBird, (_e, id: unknown) => memory.seeBird(String(id), now()));
 ipcMain.handle(IPC.hearConcert, (_e, tune: unknown): boolean => typeof tune === 'string' && memory.hearConcert(tune, now()));

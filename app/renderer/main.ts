@@ -86,6 +86,7 @@ import { showShelf } from './ui/shelf';
 import { onProjectMeet, renderPins, showProjects, showTimeline } from './ui/projects';
 import { showFerry } from './ui/ferry';
 import { showSkate } from './ui/skate';
+import { showOwnFilm } from './ui/ownfilm';
 import { showCinema } from './ui/cinema';
 import { onTonight } from '../shared/films';
 import { nearWaiting } from './ui/neartales';
@@ -93,6 +94,9 @@ import { showSwapShelf } from './ui/swapshelf';
 import { swapReady } from '../shared/swapshelf';
 import { showGroupPhoto } from './ui/groupphoto';
 import { latestIssue, showGazette } from './ui/gazette';
+import { showTuneMaker } from './ui/tunemaker';
+import { score } from './audio/tunes';
+import { asTune, type MyTune } from '../shared/mytunes';
 import { showFarCards } from './ui/farcards';
 import { cardHere } from '../shared/farcards';
 import { onNeighbourOrder } from './ui/folk';
@@ -145,6 +149,7 @@ import { showPots } from './ui/pots';
 import { showBake } from './ui/bake';
 import { showLookback } from './ui/lookback';
 import { showLightUp } from './ui/lightup';
+import { showScores } from './ui/scores';
 import { showCrewBook } from './ui/crewbook';
 import { showBoats, showTheirBoat } from './ui/boats';
 import { showSights, showWish } from './ui/sights';
@@ -152,11 +157,16 @@ import { phaseOf } from '../shared/moon';
 import { showFrontBoard } from './ui/front';
 import { readFront, type Front } from '../shared/front';
 import { showClouds } from './ui/clouds';
+import { showRiddles } from './ui/riddles';
+import { showNono } from './ui/nono';
 import { showSeeds } from './ui/seeds';
 import { showBirthday } from './ui/birthday';
 import { neighbourBirthday, readBirthdays } from '../shared/birthdays';
 import { showDrawings } from './ui/drawings';
+import { showSudoku } from './ui/sudoku';
 import { showTank } from './ui/tank';
+import { showPairs } from './ui/pairs';
+import { readPairs } from '../shared/pairs';
 import { showStones } from './ui/stones';
 import { readSkipping } from '../shared/stones';
 import { showSorting } from './ui/sorting';
@@ -165,13 +175,19 @@ import { readHandiwork } from '../shared/handiwork';
 import { inBloom, readPots, thirsty } from '../shared/pots';
 import { showFavour } from './ui/favours';
 import { showFolk } from './ui/folk';
+import { showRecords } from './ui/records';
 import { favourDone, favourToday, readFavours } from '../shared/favours';
 import { showStamps } from './ui/stamps';
 import { showFloat, showLanterns } from './ui/lanterns';
 import { floatedOn, lanternBack, readLanterns, type Lantern } from '../shared/lanterns';
 import { showLetters } from './ui/letters';
 import { letterWaiting, readAnswers } from '../shared/letters';
+import { showTable } from './ui/gomoku';
+import { readTable } from '../shared/gomoku';
 import { showBar } from './ui/drinks';
+import { showSounds } from './ui/sounds';
+import { playShelf } from './audio/shelf';
+import { fading, playsNow, soundsOver, type Sounds } from '../shared/sounds';
 import { DRINKERS, readBar } from '../shared/drinks';
 import { showFramed } from './ui/framed';
 import { hangingOn } from '../shared/framed';
@@ -1420,6 +1436,11 @@ function syncCinema(told: number) {
 }
 /** What the band is playing on a Saturday evening, by the shop's clock; null when it is not out. */
 const TUNE_MS = Object.fromEntries(TUNE_IDS.map((t) => [t, tuneMs(t)])) as Record<TuneId, number>;
+/** One's own tune, when the band has been asked to play it (plan-2.1.md K328): every fifth in the evening. */
+let bandOwn: MyTune | null = null;
+  const own = bandOwn && at.turn % 5 === 4 ? bandOwn : null;
+  return { ...at, own, playing: own ? at.ms < score(asTune({ ...own, by: 'band' })).seconds * 1000 : at.ms < TUNE_MS[at.tune] };
+  if (c?.playing && level > 0) hearBand(c.own ? `own:${c.own.id}` : c.tune, c.ms, level, c.own ? asTune({ ...c.own, by: 'band' }) : undefined);
 function hearStaffStory(who: StaffTeller) {
   const chapter = staffChapter(who);
   if (chapter === null) return;
@@ -1635,6 +1656,8 @@ function clickShopThing(id: ObjectId, thing: ShopThingId) {
   else if (move === 'wiggle') scene.wiggle(id);
   // The reading table holds the old map while it is being put together (plan-2.0.md J29).
   if (thing === 'readingtable' && oldMapOpen()) return openOldMap();
+  // Otherwise the board is out on it (plan-2.1.md K23), under Uncle Page's first word about the table.
+  if (thing === 'readingtable' && turn > 0) return void openGomoku();
   if (thing === 'corner' && turn > 0 && HANDIWORK[room]) return void HANDIWORK[room]!();
   // On an eve, Fern's worktable has the festival orders on it (plan-2.0.md J38).
   if (thing === 'worktable' && ordersOpen()) return openOrders();
@@ -1708,6 +1731,8 @@ const openLanterns = () => showLanterns(lanterns, lanternDay(), async (day, how)
   if (next) lanterns = next;
   return next;
 });
+/** Five in a row with the neighbours (plan-2.1.md K23), from the bookshop's reading table or the finder. */
+const openGomoku = async () => showTable(window.lamplight, readTable((await window.lamplight.shopState()).town?.gomoku));
 /** Out on the street, and not in any of the shops. */
 let onStreet = false;
 /** Mixing a drink and handing it to whoever is in (plan-2.1.md K21). They say how it is; Wick writes a new one down. */
@@ -2011,6 +2036,19 @@ let feasted = 0;
   feasted = desk.nearTales.feast ? 1 : 0;
   onShelf = desk.swapShelf;
   front = desk.front;
+  shelfSounds = desk.sounds;
+  bandOwn = desk.myTunes.list.find((t) => t.id === desk.myTunes.band) ?? null;
+/** The sound shelf (plan-2.1.md K22): what is on it, looked at with the focus clock. */
+let shelfSounds: Sounds | undefined;
+const softer = (s: Sounds) => { const by = fading(s, Date.now()); return by === 1 ? s.levels : Object.fromEntries(Object.entries(s.levels).map(([k, v]) => [k, Math.round(v * by)])); };
+const openSounds = () => void showSounds(window.lamplight, syncNotes);
+  playShelf(shelfSounds && playsNow(shelfSounds, focusClock !== undefined && !focusClock.resting) ? softer(shelfSounds) : {});
+  // Its time is up (plan-2.1.md K103).
+  if (shelfSounds && soundsOver(shelfSounds, Date.now())) {
+    const { focus, levels } = shelfSounds;
+    shelfSounds = { ...shelfSounds, on: false };
+    void window.lamplight.changeDesk({ do: 'setSounds', on: false, focus, levels }).then((d) => { if (d) syncNotes(d); });
+  }
 // A cap's card leads to where the cap is changed.
 onCapGo({ settings: () => void showSettings(window.lamplight, applySettings, 'work'), notebook: () => void showNotebook(window.lamplight) });
 
@@ -2781,9 +2819,14 @@ async function openShop() {
     if (anglerOut(scene.period, out.sky)) waits.push({ kind: 'angler', go: () => walkTo(RIVER.x + DOCK_AT.x + 16) });
     if (canEnter(towerAt) && lookFor(scene.period, out.sky) === null) waits.push({ kind: 'stars', go: () => walkTo(RIVER.tower.x) });
       act('gazette', strings.ui.gazette.title, () => void showGazette(api, localDay(new Date()), syncNotes), F.also.gazette),
+      act('sounds', strings.ui.sounds.title, openSounds, F.also.sounds),
+      act('scores', strings.ui.scores.title, () => void showScores(api), F.also.scores),
       act('lookback', strings.ui.lookback.title, () => void lookBack(), F.also.lookback),
       act('stroll', strings.ui.stroll.title, stroll, F.also.stroll),
+      act('ownfilm', strings.ui.ownFilm.title, () => void showOwnFilm(api), F.also.ownfilm),
       act('farcards', strings.ui.farCards.title, openFarCards, F.also.farcards),
+      act('records', strings.ui.records.title, () => void showRecords(api, syncNotes), F.also.records),
+      act('tunemaker', strings.ui.tuneMaker.title, () => showTuneMaker(api, null, () => void showRecords(api, syncNotes), syncNotes), F.also.tunemaker),
       act('crewBook', strings.ui.crewBook.title, () => void showCrewBook(api), F.also.crewBook),
       act('folk', strings.ui.folk.title, () => void showFolk(api), F.also.folk),
       act('favour', strings.ui.favours.title, () => void openFavour(), F.also.favour),
@@ -2797,13 +2840,18 @@ async function openShop() {
       act('wires', strings.ui.wires.title, () => void HANDIWORK.workshop!(), F.also.wires),
       act('sorting', strings.ui.sorting.title, () => void HANDIWORK.post!(), F.also.sorting),
       act('bake', strings.ui.bake.title, () => void HANDIWORK.bakery!(), F.also.bake),
+      act('pairs', strings.ui.pairs.title, () => void api.shopState().then((s) => showPairs(api, readPairs(s.town?.pairs))), F.also.pairs),
       act('tank', strings.ui.tank.title, () => void api.shopState().then((s) => showTank(s.town?.fish ?? [])), F.also.tank),
+      act('riddles', strings.ui.riddles.title, () => void showRiddles(api, localDay(new Date())), F.also.riddles),
+      act('nono', strings.ui.nono.title, () => void showNono(api), F.also.nono),
+      act('sudoku', strings.ui.sudoku.title, () => void showSudoku(api), F.also.sudoku),
       act('drawings', strings.ui.drawings.title, () => void showDrawings(api, () => void hangPicture()), F.also.drawings),
       act('pots', strings.ui.pots.title, () => void openPots(), F.also.pots),
       act('cat', strings.actors.cat, () => void openCat(), F.also.cat),
       act('stamps', strings.ui.stamps.title, () => void showStamps(api), F.also.stamps),
       act('lanterns', strings.ui.lanterns.title, openLanterns, F.also.lanterns),
       act('letters', strings.ui.letters.title, () => void openLetters(), F.also.letters),
+      act('gomoku', strings.ui.gomoku.title, () => void openGomoku(), F.also.gomoku),
       act('bar', strings.ui.drinks.title, () => void openBar(), F.also.bar),
       act('swapshelf', strings.ui.swapShelf.title, () => void showSwapShelf(api, localDay(new Date()), syncNotes), F.also.swapshelf),
       act('groupphoto', strings.ui.groupPhoto.title, async () => showGroupPhoto(api, (await api.getSettings()).avatar, (png) => { sfx('click'); keepOrPrint(png); }), F.also.groupphoto),

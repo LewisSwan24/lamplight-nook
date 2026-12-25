@@ -3847,24 +3847,35 @@
       "also": {
         "notes": "todo reminder sticky",
         "portfolio": "portfolio collection book export",
+        "bar": "drink coffee tea counter",
+        "sounds": "white noise rain ambience background",
         "gomoku": "game board chess play",
         "voice": "speech voice read out tts",
         "lanterns": "wish river float",
         "carry": "share export import templates",
         "warm": "night light eyes colour temperature",
         "favour": "help neighbours task errand",
+        "folk": "neighbours people who guests",
         "quick": "shortcut hotkey quick note anywhere",
         "bake": "bread bakery olive oven",
         "sorting": "post office pip letters mail game",
         "decks": "flashcards study learn revise memorise exam",
+        "reckon": "calculator sum percent math",
+        "pairs": "memory match game play",
         "dayPrint": "print planner day pdf today",
         "tally": "word count characters length reading time",
         "eyes": "eyes rest break reminder",
+        "later": "future letter time capsule self",
+        "aims": "goal progress target saving",
+        "recipes": "cooking food dish ingredients",
         "riddles": "riddle puzzle guess game",
+        "weigh": "choose decide compare score",
         "front": "blackboard sign chalk door fairy lights",
         "sights": "falling star meteor shower rainbow fireflies wish moon phase full constellation stars",
         "boats": "paper boat river fold",
+        "twoTexts": "diff difference changes contract",
         "renamefiles": "batch bulk rename number date filename",
+        "labels": "label sticker address badge place card avery print",
         "tablefix": "dedupe sort split clean excel csv columns dates",
         "fromvideo": "video frame still screenshot gif",
         "groupphoto": "group photo everyone together picture"
@@ -4172,7 +4183,9 @@
       "letters": {
         "f": "The focus clock",
         "l": "The week in short",
-        "k": "The month"
+        "d": "Mix a drink",
+        "k": "The month",
+        "z": "The stamp book"
       }
     },
     "camera": {
@@ -4299,6 +4312,98 @@
           "not": "So sour I nearly dropped my book in it.",
           "good": "My book makes a fine coaster, right?",
           "odd": "Not in any of my books. I will add a page."
+        }
+      }
+    },
+    "sounds": {
+      "title": "The sound shelf",
+      "about": "Each sound at its own loudness, whatever the weather, wherever you are in town. The overall volume and mute are still in the settings.",
+      "on": "Play them",
+      "focusOnly": "Only while the focus clock runs",
+      "sets": "Sets to start from",
+      "starters": {
+        "rainy": "A rainy day",
+        "riverside": "The river at night",
+        "morning": "The street in the morning",
+        "catnap": "A cat napping",
+        "quiet": "Quiet"
+      },
+      "names": {
+        "rain": "Rain",
+        "water": "River",
+        "wind": "Wind",
+        "fire": "Fire",
+        "insects": "Crickets",
+        "birds": "Birds",
+        "street": "Street",
+        "clock": "Clock",
+        "purr": "Purring",
+        "hush": "Soft hush"
+      },
+      "nameHint": "A name for the set as it is now",
+      "keep": "Keep it",
+      "dropSet": "Drop the set \"{name}\"",
+      "full": "There are 12 sets already. Drop one first.",
+      "stop": "Stop by itself",
+      "stopNever": "No",
+      "stopIn": "In {n} minutes",
+      "stopAt": "It stops at {at}, dying away over the last minute."
+    },
+    "gomoku": {
+      "title": "Five in a row",
+      "rules": "Take turns to put down a stone. The first to get five in a line wins, across, down or slanting.",
+      "first": "I go first, with the dark stones",
+      "play": "Play",
+      "never": "Not played yet",
+      "score": "{all} played, {won} won by you",
+      "with": "A game with {who}",
+      "dark": "dark",
+      "light": "light",
+      "free": "free",
+      "point": "Row {row}, column {col}, {what}",
+      "yourTurn": "Your turn. You have the {stone} stones.",
+      "theirTurn": "{who} is thinking.",
+      "youWon": "Five in a row. You win.",
+      "theyWon": "{who} has five. This one is lost.",
+      "drawn": "The board is full. A draw.",
+      "back": "Take back ({n} left)",
+      "leave": "Someone else",
+      "another": "Another game",
+      "about": {
+        "student": "Learned not long ago. Builds their own lines and often misses yours.",
+        "jianbo": "In no hurry. Stops whatever needs stopping.",
+        "granny": "Knits as she plays, and thinks the furthest ahead."
+      },
+      "lines": {
+        "student": {
+          "start": "I read up on openings last night. Ready!",
+          "again": "The board is just as we left it.",
+          "press": "Look, I am nearly there!",
+          "pressed": "Wait, when did you line those up?",
+          "win": "Five! I counted three times.",
+          "lose": "Missed a side again. Another one?",
+          "draw": "A full board. That is a first.",
+          "back": "Go ahead, I do it all the time."
+        },
+        "jianbo": {
+          "start": "The reading table is free. Sit down.",
+          "again": "I kept our game under a book. Untouched.",
+          "press": "You may want to look at this one.",
+          "pressed": "Hm. That needs stopping.",
+          "win": "Five. And the tea is still warm.",
+          "lose": "Yours. I will note it on a bookmark.",
+          "draw": "Full. This one is worth keeping.",
+          "back": "Books have corrections too."
+        },
+        "granny": {
+          "start": "I knit while I play. Have a seat.",
+          "again": "On with the last one. I remember it.",
+          "press": "Have you seen this end, dear?",
+          "pressed": "Now, who taught you that one?",
+          "win": "Five. And a row of knitting done.",
+          "lose": "My eyes are going. That one is yours.",
+          "draw": "Full. And half a sleeve knitted.",
+          "back": "Take it back, and think it over."
         }
       }
     },
@@ -5266,6 +5371,47 @@
       "birthday": "Birthday: {day}.",
       "birthdays": "Birthdays you kept together: {n}."
     },
+    "records": {
+      "title": "The record player",
+      "now": "Playing: {name}",
+      "quiet": "The player is still. Pick a record to put on.",
+      "stop": "Stop",
+      "onward": "Go on to the next record",
+      "locked": "Not here yet",
+      "bandHow": "Sit down and hear it by the river on a Saturday evening.",
+      "list": {
+        "kettle": {
+          "name": "First Kettle",
+          "about": "The street is still shut, but the water is hot.",
+          "how": ""
+        },
+        "rainyday": {
+          "name": "Staying In",
+          "about": "Rain on the glass, and an afternoon with nothing pressing.",
+          "how": ""
+        },
+        "latework": {
+          "name": "One More Page",
+          "about": "A single lamp, and this page to finish.",
+          "how": ""
+        },
+        "chestnut": {
+          "name": "Here Comes Chestnut",
+          "about": "A few steps, a stop, a look around.",
+          "how": "Get to know Chestnut a little better."
+        },
+        "snowfall": {
+          "name": "Snow After Closing",
+          "about": "Seen from inside, it is not cold at all.",
+          "how": "Finish ten slips."
+        },
+        "stargazing": {
+          "name": "Counting Stars",
+          "about": "Join them one by one, and they have a name.",
+          "how": "Find a constellation from the clock tower."
+        }
+      }
+    },
     "pots": {
       "title": "Pots on the windowsill",
       "hint": "Water them once a day. If you forget, they will wait for you.",
@@ -5520,6 +5666,39 @@
         "{n} skips. A duck turned to look."
       ]
     },
+    "pairs": {
+      "title": "Find the pairs",
+      "start": "There are two of each. Turn two at a time, and remember where they lie.",
+      "how": "How many",
+      "size": "{n} pairs",
+      "turns": "Turns: {n}",
+      "best": "Fewest: {n}",
+      "yes": "A pair: {name}.",
+      "no": "Not a pair.",
+      "done": "All found, in {n} turns.",
+      "record": "All found in {n} turns, your fewest yet.",
+      "again": "Another game",
+      "downAt": "Card {n}, face down",
+      "upAt": "Card {n}, {name}",
+      "foundAt": "Card {n}, {name}, found"
+    },
+    "lots": {
+      "title": "Draw one",
+      "jar": "Lots",
+      "choices": "The choices",
+      "hint": "One to a line, such as\nNoodles\nDumplings\nWhatever is in the fridge",
+      "draw": "Shake it",
+      "again": "Draw again",
+      "drawn": "It is: {one}",
+      "few": "It takes at least two to draw from.",
+      "empty": "That was all of them. They are back in.",
+      "keepOut": "Leave out what was drawn",
+      "name": "A name for this jar",
+      "keep": "Keep it for next time",
+      "notKept": "Not kept. It needs a name and at least two choices.",
+      "drop": "Empty this jar",
+      "join": ", "
+    },
     "stroll": {
       "title": "Just looking",
       "note": "Press anything to stop"
@@ -5528,14 +5707,20 @@
       "about": {
         "sound": "The shop's sound, off or on",
         "convert": "One unit into another, and days apart",
+        "later": "Seal a letter for a day to come",
+        "aims": "Add a little at a time to a total",
+        "recipes": "Your dishes, for as many as there are",
         "riddles": "Twenty-four, about things close by",
+        "weigh": "Marks for each choice, and which leads",
         "front": "A board on the pavement, lights along the front",
         "sights": "The moon, the stars, and fireflies in summer",
         "boats": "Send one off, or read somebody else’s",
         "renamefiles": "Numbers, dates, a few words swapped",
+        "labels": "Addresses, name tags and place cards out of one list",
         "tablefix": "Sort, split, fill in and drop doubles in a click",
         "fromvideo": "Save the moment you stop at, or make a piece a GIF",
-        "groupphoto": "Staff, neighbours and Chestnut in one picture"
+        "groupphoto": "Staff, neighbours and Chestnut in one picture",
+        "gauges": "Weight or sleep, one a day, drawn as a line"
       }
     },
     "tank": {
@@ -5548,6 +5733,30 @@
       "about": "{name}. {about} Caught so far: {n}.",
       "who": "Who is in it",
       "feed": "Feed them"
+    },
+    "sudoku": {
+      "title": "Sudoku",
+      "about": "One to nine, once in every row, column and box. Each grid has one answer, and one half done waits for you.",
+      "levels": [
+        "Easy",
+        "Ordinary",
+        "Tricky",
+        "Hard"
+      ],
+      "record": "{n} done, fastest {best}",
+      "never": "Not tried yet",
+      "cell": "Row {row}, column {col}, {what}",
+      "marked": "noted {n}",
+      "blank": "empty",
+      "clash": "twice",
+      "small": "Small numbers",
+      "rub": "Rub out",
+      "undo": "Take back",
+      "help": "Fill one for me",
+      "helped": "One filled in, for half a minute.",
+      "leave": "Leave this one",
+      "done": "Finished, at \"{level}\", in {time}.",
+      "keys": "Arrows to move, digits to fill in, space for small numbers, Backspace to rub out."
     },
     "drawings": {
       "title": "Pixel sketchbook",
@@ -5666,6 +5875,239 @@
         "apple": "Blackbirds and bulbuls, and rare guests in winter"
       }
     },
+    "nono": {
+      "title": "Fill the squares",
+      "about": "The numbers say how many squares in a row are filled, across and down. Each picture is the same left and right, and none needs a guess.",
+      "sizes": [
+        "Small",
+        "Middle",
+        "Large"
+      ],
+      "size": "{name} {n}×{n}",
+      "record": "{n} done, best {best}",
+      "never": "Not tried yet",
+      "done": "Finished in {time}.",
+      "cell": "Row {row}, column {col}, {what}. Across {across}, down {down}",
+      "states": [
+        "blank",
+        "filled",
+        "crossed out"
+      ],
+      "tools": [
+        "Fill",
+        "Cross out"
+      ],
+      "undo": "Step back",
+      "help": "Do a row for me",
+      "helped": "Row {n} is filled in, for one more minute on the clock.",
+      "leave": "Another one",
+      "how": "Hold and drag to fill several. Right-click crosses out. By keyboard: arrows to move, Space to fill, X to cross out."
+    },
+    "riddles": {
+      "title": "Riddles",
+      "guess": "What is it",
+      "say": "That is it",
+      "hint": "A hint",
+      "hintIs": "Hint: {text}",
+      "giveUp": "Show the answer",
+      "answerIs": "It is {text}. This one stays in the box for another day.",
+      "other": "Another one",
+      "wrong": "Not that. Think again.",
+      "right": "Right, it is {text}.",
+      "next": "One more",
+      "count": "{n} of {all} guessed",
+      "solved": "The ones guessed",
+      "all": "All of them guessed.",
+      "list": [
+        {
+          "q": "I sleep all day and open my eye at night. I never say a word, yet the whole room can see each other.",
+          "hint": "The shop is full of them",
+          "a": [
+            "lamp",
+            "light",
+            "lantern",
+            "lamps"
+          ]
+        },
+        {
+          "q": "I stand on both banks and have never once crossed the river.",
+          "hint": "Walk on me and you are over",
+          "a": [
+            "bridge"
+          ]
+        },
+        {
+          "q": "I come with the sun and follow you closer than anyone. Turn round and there is nothing to hold.",
+          "hint": "Shortest at noon",
+          "a": [
+            "shadow"
+          ]
+        },
+        {
+          "q": "Thin on a fine day, wide in the rain. I get wet so that you do not.",
+          "hint": "It waits in the stand by the door",
+          "a": [
+            "umbrella"
+          ]
+        },
+        {
+          "q": "I have no feet and I travel far. I have no mouth and I talk for a page.",
+          "hint": "Pip carries them",
+          "a": [
+            "letter",
+            "letters"
+          ]
+        },
+        {
+          "q": "Two hands and one face, busy all day, and I never go anywhere.",
+          "hint": "There is a big one across the bridge",
+          "a": [
+            "clock"
+          ]
+        },
+        {
+          "q": "You smile and I smile. You lift your right hand and I lift my left.",
+          "hint": "You met in the morning, washing",
+          "a": [
+            "mirror"
+          ]
+        },
+        {
+          "q": "Always on the way, and never once out of bed.",
+          "hint": "The old angler sits beside it",
+          "a": [
+            "river",
+            "stream"
+          ]
+        },
+        {
+          "q": "I go into the oven small and come out stout, in a crisp new coat.",
+          "hint": "Auntie Olive knows",
+          "a": [
+            "bread",
+            "loaf",
+            "loaf of bread"
+          ]
+        },
+        {
+          "q": "I run about the sky, and you hold the string. With no wind I lie in the grass.",
+          "hint": "Most of them come out in spring",
+          "a": [
+            "kite"
+          ]
+        },
+        {
+          "q": "Always a pair. We carry you all day and wait by the door all night.",
+          "hint": "Some have laces",
+          "a": [
+            "shoes",
+            "shoe",
+            "pair of shoes",
+            "boots"
+          ]
+        },
+        {
+          "q": "Quiet on my feet and serious about sleep. Call me, and I may come, or not.",
+          "hint": "The shop has one",
+          "a": [
+            "cat"
+          ]
+        },
+        {
+          "q": "I come without a sound and lie white on everything. When the sun is out, I slip away.",
+          "hint": "You can build a man of it",
+          "a": [
+            "snow"
+          ]
+        },
+        {
+          "q": "A spine and no bones. Turn me over and over, I never tire.",
+          "hint": "Uncle Page sells them",
+          "a": [
+            "book",
+            "books"
+          ]
+        },
+        {
+          "q": "The more I write, the shorter I grow. My heart is dark, and my words are on the page.",
+          "hint": "It wears a wooden coat",
+          "a": [
+            "pencil"
+          ]
+        },
+        {
+          "q": "Small, with teeth that never bite, and doors do as I ask.",
+          "hint": "Feel your pocket before you leave",
+          "a": [
+            "key",
+            "keys"
+          ]
+        },
+        {
+          "q": "A hot belly and a bent nose. I bow, and there is a cup for you.",
+          "hint": "It steams on the counter",
+          "a": [
+            "teapot",
+            "kettle",
+            "pot"
+          ]
+        },
+        {
+          "q": "Sometimes whole, sometimes half, and nobody ever took a bite.",
+          "hint": "Look up at night",
+          "a": [
+            "moon"
+          ]
+        },
+        {
+          "q": "You call and I call the same. Come and look, and there is no one.",
+          "hint": "Often met between mountains",
+          "a": [
+            "echo"
+          ]
+        },
+        {
+          "q": "Put in the ground and in no hurry. A few days of water, and I hold up a green hand.",
+          "hint": "You had some for the window pots",
+          "a": [
+            "seed",
+            "seeds"
+          ]
+        },
+        {
+          "q": "I stand and shine, and the longer I stand the shorter I am.",
+          "hint": "Wanted when the power is out",
+          "a": [
+            "candle"
+          ]
+        },
+        {
+          "q": "I never move, and I take people up and bring them down.",
+          "hint": "One step after another",
+          "a": [
+            "stairs",
+            "staircase",
+            "ladder",
+            "steps",
+            "stair"
+          ]
+        },
+        {
+          "q": "I am under you every night and know none of your dreams.",
+          "hint": "It is soft",
+          "a": [
+            "pillow"
+          ]
+        },
+        {
+          "q": "No one has seen me, but the trees nod and the door shuts by itself.",
+          "hint": "The kites are waiting for it",
+          "a": [
+            "wind"
+          ]
+        }
+      ]
+    },
     "clouds": {
       "title": "Look at the clouds",
       "one": "A cloud",
@@ -5678,6 +6120,21 @@
       "kept": "{n} clouds seen",
       "drop": "Forget",
       "dropOne": "Forget “{name}”"
+    },
+    "dice": {
+      "title": "Dice and a coin",
+      "howMany": "How many",
+      "many": "{n}",
+      "start": "Choose how many, and throw.",
+      "roll": "Throw",
+      "flip": "Toss a coin",
+      "one": "{n}",
+      "sum": "{n} in all ({each})",
+      "heads": "Heads",
+      "tails": "Tails",
+      "isHeads": "Heads",
+      "isTails": "Tails",
+      "before": "Before that: {list}"
     },
     "front": {
       "title": "Outside the shop",
@@ -6067,6 +6524,42 @@
           ]
         }
       }
+    },
+    "teams": {
+      "title": "Split into groups",
+      "hint": "One name to a line, or with commas between.",
+      "names": "Names",
+      "number": "How many",
+      "ways": {
+        "groups": "How many groups",
+        "size": "How many to a group"
+      },
+      "people": "{n} in all.",
+      "few": "Write at least two names.",
+      "group": "Group {n}",
+      "between": ", ",
+      "split": "Split",
+      "copy": "Copy",
+      "copied": "Copied."
+    },
+    "scores": {
+      "title": "Score board",
+      "about": "Up to {n} players, names of {chars} letters at most. Close it halfway and nothing is lost.",
+      "hint": "Who is playing? One to a line, or with commas.",
+      "players": "Who is playing",
+      "low": "Fewest points win",
+      "few": "At least two players.",
+      "start": "Start",
+      "round": "Round",
+      "now": "This round",
+      "total": "Total",
+      "ahead": "ahead",
+      "pointsOf": "Points for {who} this round",
+      "add": "Write it up",
+      "undo": "Drop the last round",
+      "again": "Same players, new game",
+      "over": "Other players",
+      "sure": "This wipes the board. Click again to go on"
     },
     "lookback": {
       "title": "How the street grew",
@@ -6554,6 +7047,45 @@
       "first": "There, in {s} seconds. No blisters, says the ferryman, means you can row.",
       "again": "There, in {s} seconds. Your quickest was {best}.",
       "best": "There, in {s} seconds, quicker than ever. The ferryman pushes back his straw hat."
+    },
+    "tuneMaker": {
+      "title": "Write a tune",
+      "how": "Click a square to put a note there, and drag to the right to hold it. Whatever you pick will go together.",
+      "line": "Line {n}",
+      "cell": "Bar {bar}, square {n}, {note}",
+      "cellOn": "Bar {bar}, square {n}, {note}, a note is here",
+      "name": "What the tune is called",
+      "by": "Played by",
+      "players": {
+        "piano": "Piano",
+        "box": "Musical box",
+        "plucked": "Plucked strings",
+        "band": "The whole band"
+      },
+      "tempo": "Speed",
+      "tempos": [
+        "Slow",
+        "In between",
+        "Fast"
+      ],
+      "some": "Give me something to begin with",
+      "clear": "Wipe it clean",
+      "listen": "Listen",
+      "wav": "Keep it as a sound file",
+      "making": "Recording…",
+      "save": "Put it by the record player",
+      "back": "Back to the record player",
+      "untitled": "A tune with no name",
+      "full": "There is no more room by the record player. It holds 12.",
+      "own": "Your own",
+      "edit": "Change",
+      "editOf": "Change “{name}”",
+      "drop": "Take away",
+      "dropOf": "Take “{name}” away",
+      "bandYes": "Ask the band to play it on Saturday",
+      "bandNo": "The band can leave it out",
+      "bandOn": "The band plays it on Saturday evening",
+      "atConcert": "You wrote this one. Fern says it sits well on the accordion."
     },
     "gazette": {
       "title": "The Street Weekly",
@@ -7326,7 +7858,108 @@
             }
           ]
         }
-      }
+      },
+      "clap": "Someone on the benches claps."
+    },
+    "ownFilm": {
+      "title": "A silent film of your own",
+      "mine": "Your own",
+      "about": "One piece after another: a card with words, then a picture. Up to twenty-four.",
+      "name": "What it is called",
+      "untitled": "Untitled",
+      "fresh": "A new one",
+      "first": [
+        {
+          "text": "There was once a cat."
+        },
+        {
+          "back": "street",
+          "acts": [
+            {
+              "who": "cat",
+              "move": "over"
+            }
+          ]
+        },
+        {
+          "text": "The cat saw the moon."
+        },
+        {
+          "back": "roof",
+          "night": true,
+          "acts": [
+            {
+              "who": "cat",
+              "move": "near"
+            },
+            {
+              "who": "moon",
+              "move": "still"
+            }
+          ]
+        }
+      ],
+      "words": "What the card says",
+      "wordsOf": "The words of piece {n}",
+      "back": "Where",
+      "backs": {
+        "river": "By the river",
+        "street": "In the street",
+        "hill": "On a hill",
+        "roof": "On the roofs",
+        "rail": "At the station",
+        "tower": "The clock tower"
+      },
+      "sky": "Day or night",
+      "skies": {
+        "day": "By day",
+        "night": "At night"
+      },
+      "falls": "The weather",
+      "fallsOf": {
+        "rain": "Rain",
+        "snow": "Snow"
+      },
+      "dry": "Dry",
+      "who": "Who",
+      "players": {
+        "man": "A man",
+        "girl": "A girl",
+        "cat": "A cat",
+        "bird": "A bird",
+        "boat": "A boat",
+        "train": "A train",
+        "umbrella": "An umbrella",
+        "kite": "A kite",
+        "loaf": "A loaf",
+        "snowman": "A snowman",
+        "moon": "The moon",
+        "bucket": "A bucket"
+      },
+      "does": "What they do",
+      "moves": {
+        "still": "stays",
+        "over": "goes from left to right",
+        "back": "goes from right to left",
+        "near": "comes and stops",
+        "away": "goes away",
+        "up": "goes up",
+        "down": "comes down"
+      },
+      "dropWho": "Take away: {who}",
+      "more": "Someone else",
+      "earlier": "Piece {n} earlier",
+      "later": "Piece {n} later",
+      "drop": "Take away piece {n}",
+      "addWords": "Add a card",
+      "addShot": "Add a picture",
+      "play": "Show it",
+      "keep": "Keep it",
+      "gif": "Save as a moving picture",
+      "making": "Making the moving picture. A few seconds.",
+      "kept": "Kept. It can be shown on the river bank after dark too.",
+      "full": "There is room for thirty.",
+      "away": "Throw this one away"
     },
     "skate": {
       "title": "Round the pond on skates",

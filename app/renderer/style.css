@@ -293,6 +293,17 @@ body.debug #debug { display: block; }
 .find-body { display: flex; gap: 16px; align-items: center; }
 .find-body p { margin: 0 0 6px; line-height: 1.6; }
 .find-said { margin: 12px 0 0; font-size: 15px; }
+/* The record player (plan-2.1.md K47). */
+.record-top { display: flex; gap: 18px; align-items: center; margin-bottom: 10px; }
+.record-disc { flex: none; width: 92px; height: 92px; border-radius: 50%; background: conic-gradient(from 20deg, #2a2233, #453a52, #2a2233 30%, #2a2233 50%, #453a52 55%, #2a2233 80%); border: 2px solid #17121d; position: relative; }
+.record-disc::after { content: ''; position: absolute; inset: 31px; border-radius: 50%; background: radial-gradient(circle, #faf6ec 0 3px, #c8483c 4px); }
+.record-disc.on { animation: record-turn 2.2s linear infinite; }
+.reduce-motion .record-disc.on { animation: none; }
+@keyframes record-turn { to { transform: rotate(360deg); } }
+.record-shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
+.record { display: flex; gap: 10px; align-items: center; padding: 8px; text-align: left; }
+.record > span:last-child { display: flex; flex-direction: column; }
+.record-label { flex: none; width: 34px; height: 34px; border-radius: 50%; border: 8px solid #2a2233; }
 /* The neighbours (plan-2.1.md K49). */
 .folk-card { --card-w: 620px; }
 .folk-page { display: flex; gap: 20px; align-items: flex-start; min-height: 210px; }
@@ -307,6 +318,18 @@ body.debug #debug { display: block; }
 /* Small favours (plan-2.1.md K46). */
 .guest-figure { image-rendering: pixelated; flex: none; }
 .favour-card { text-align: center; }
+/* Names split into groups (plan-2.1.md K172). */
+.teams-card { --card-w: 560px; }
+.teams-card textarea { width: 100%; margin-bottom: 8px; }
+.teams-card input[type='number'] { width: 5em; }
+.teams { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+.teams section { padding: 8px 10px; border: 1px solid rgba(122, 82, 54, 0.35); }
+.teams h4 { margin: 0 0 4px; }
+.teams ul { padding-left: 18px; margin: 0; overflow-wrap: anywhere; }
+.scores-card { --card-w: 620px; }
+.scores-card textarea { width: 100%; }
+.scores-card td input { width: 4.6em; text-align: center; }
+/* The day's maze (plan-2.1.md K181). */
 .front-replies { width: 100%; padding: 8px 0 0; margin: 0; font-family: var(--hand); font-size: 16px; list-style: none; border-top: 1px dashed rgba(243, 239, 224, 0.4); }
 .front-replies li { margin: 3px 0; color: #cfe3d2; }
 .front-replies li:nth-child(even) { color: #f0d6b0; text-align: right; }
@@ -333,6 +356,20 @@ body.debug #debug { display: block; }
 .far-bank .kind-chips { margin: 6px 0; }
 /* The oars in one's own hands (plan-2.1.md K322). */
 .rowing:focus-visible { outline: 2px solid #2f6f9a; outline-offset: 4px; }
+/* A tune written by hand (plan-2.1.md K328). */
+.tune-card { --card-w: 620px; }
+.tune-grid { display: inline-block; margin: 0 0 12px; border: 1px solid rgba(59, 42, 30, 0.35); touch-action: none; user-select: none; }
+.tune-row { display: flex; }
+.tune-cell { width: 15px; height: 14px; border-right: 1px solid rgba(59, 42, 30, 0.12); border-bottom: 1px solid rgba(59, 42, 30, 0.12); cursor: pointer; }
+.tune-cell.beat { border-left: 1px solid rgba(59, 42, 30, 0.2); }
+.tune-cell.bar { border-left: 2px solid rgba(59, 42, 30, 0.45); }
+.tune-cell.now { background: rgba(224, 168, 72, 0.25); }
+.tune-cell.on { background: #d99a3a; }
+.tune-cell.start { background: #a8562a; }
+.tune-cell:focus { outline: 2px solid #2f6f9a; outline-offset: -1px; }
+.tune-how { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
+.own-tune { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; margin: 0 0 6px; }
+.own-tune .record { flex: 1 1 230px; }
 /* The street's weekly paper (plan-2.1.md K334). */
 .gazette-card { --card-w: 760px; }
 .gazette-page { display: block; width: 100%; height: 60vh; border: 1px solid rgba(59, 42, 30, 0.4); background: #f6efdd; }
@@ -358,6 +395,13 @@ body.debug #debug { display: block; }
 .film-bill { padding: 14px 18px; border: 2px solid #b9503f; background: #f3e8d2; color: #2b221a; }
 .film-bill b { display: block; margin: 4px 0; font-size: 1.4em; }
 .film-bill .hint { color: #6a5648; }
+/* A film of one's own (plan-2.1.md K378). */
+.own-shots { margin: 8px 0; padding-left: 1.8em; }
+.own-shots li > div { flex: 1; min-width: 0; }
+.own-shots li { padding: 6px 0; border-bottom: 1px solid rgba(59, 42, 30, 0.2); }
+.own-shots li::marker { color: #8a7a68; }
+.own-shots input { width: 100%; }
+.own-shot-line { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
 /* The pond in winter (plan-2.1.md K387). */
 .pond { display: block; width: 576px; max-width: 100%; margin: 0 auto 8px; aspect-ratio: 240 / 132; image-rendering: pixelated; touch-action: none; cursor: crosshair; }
 /* The staff, a page each (plan-2.1.md K164). */
@@ -377,10 +421,39 @@ body.debug #debug { display: block; }
 .front-pick .front-mark { width: 24px; }
 .front-card textarea { width: 100%; margin-top: 8px; }
 .front-lights { align-items: center; margin-top: 10px; }
+/* Dice and a coin (plan-2.1.md K155). */
+.dice-table { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: center; min-height: 104px; padding: 16px; margin: 10px 0; background: #4d6b4a; border: 4px solid #6b4526; }
+.die { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; width: 62px; height: 62px; padding: 8px; background: #fffaf0; border: 2px solid #3a2a1e; box-shadow: inset 0 -5px 0 #e3d6ba; }
+.die .dot { background: #3a2a1e; }
+.coin { display: grid; place-items: center; width: 76px; height: 76px; color: #6b4526; font-family: var(--hand); font-size: 22px; background: #d8d2c4; border: 4px solid #a39a86; border-radius: 50%; }
+.coin.heads { background: #f0c25c; border-color: #c08a2e; }
+.dice-said { min-height: 1.6em; font-size: 20px; text-align: center; }
 /* Clouds to look at (plan-2.1.md K149). */
 .cloud-picture { display: block; margin: 6px auto 10px; image-rendering: pixelated; }
 .cloud-wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; padding: 0; margin: 0; list-style: none; }
 .cloud-wall li { display: flex; flex-direction: column; align-items: center; text-align: center; overflow-wrap: anywhere; }
+/* Riddles (plan-2.1.md K148). */
+.riddle-words { margin: 14px 0; font-family: var(--hand); font-size: 24px; line-height: 1.6; text-align: center; }
+.riddle-form { display: flex; gap: 8px; }
+.riddle-form input { flex: 1; min-width: 0; }
+/* Squares to fill by the numbers (plan-2.1.md K133). */
+.nono-card { --card-w: 560px; }
+.nono-board { --clue: calc(28px + var(--n) * 2px); display: grid; grid-template-columns: var(--clue) repeat(var(--n), minmax(0, 1fr)); width: min(100%, calc(var(--n) * 26px + 160px)); margin: 0 auto 10px; touch-action: none; user-select: none; }
+.nono-clue { display: flex; gap: 4px; padding: 2px 5px; font-size: 13px; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.nono-clue.row { align-items: center; justify-content: flex-end; }
+.nono-clue.col { flex-direction: column; gap: 0; align-items: center; justify-content: flex-end; padding: 2px 0 4px; }
+.nono-clue.near { font-weight: 700; }
+.nono-clue.right { opacity: 0.45; text-decoration: line-through; }
+.nono-cell { aspect-ratio: 1; min-width: 0; padding: 0; background: #fffdf6; border: 1px solid #cbb697; border-width: 0 1px 1px 0; border-radius: 0; box-shadow: none; }
+.nono-cell::before { content: none; }
+.nono-cell.edge-x { border-right: 2px solid #7a5236; }
+.nono-cell.edge-y { border-bottom: 2px solid #7a5236; }
+.nono-cell.on { background: #4a3426; }
+.nono-cell.no { background: linear-gradient(45deg, transparent 44%, #a5764c 44% 56%, transparent 56%), linear-gradient(-45deg, transparent 44%, #a5764c 44% 56%, transparent 56%), #fffdf6; }
+.nono-cell.at { outline: 2px solid #c98a2b; outline-offset: -2px; }
+.nono-made { display: grid; grid-template-columns: repeat(var(--n), 1fr); width: 150px; margin: 6px auto 12px; }
+.nono-made i { aspect-ratio: 1; }
+.nono-made i.on { background: var(--ink); }
 /* A neighbour's birthday (plan-2.1.md K125). */
 .birthday-presents { display: grid; gap: 8px; }
 .birthday-presents button { display: flex; flex-direction: column; align-items: flex-start; padding: 8px 12px; }
@@ -397,6 +470,26 @@ body.debug #debug { display: block; }
 .paint { aspect-ratio: 1; min-width: 0; padding: 0; border: 1px solid rgba(59, 42, 30, 0.5); cursor: pointer; }
 .paint[aria-pressed='true'] { outline: 2px solid #3b2a1e; outline-offset: 1px; }
 .dark-cards .paint[aria-pressed='true'] { outline-color: #ffe9c4; }
+/* Sudoku (plan-2.1.md K111). */
+.sudoku-card { --card-w: 480px; }
+.sudoku-levels { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+.sudoku-levels button { display: flex; flex-direction: column; gap: 3px; padding: 12px; }
+.sudoku-head { display: flex; justify-content: space-between; margin-bottom: 6px; font-variant-numeric: tabular-nums; }
+.sudoku-board { display: grid; grid-template-columns: repeat(9, 1fr); width: min(100%, 400px); margin: 0 auto; border: 2px solid #5a3d28; }
+.sudoku-cell { aspect-ratio: 1; min-width: 0; padding: 0; font: inherit; font-size: 20px; line-height: 1; color: #2c5c88; background: #fffdf6; border: 0; border-right: 1px solid #cbb697; border-bottom: 1px solid #cbb697; cursor: pointer; }
+.sudoku-cell:nth-child(3n):not(:nth-child(9n)) { border-right: 2px solid #5a3d28; }
+.sudoku-cell:nth-child(9n) { border-right: 0; }
+.sudoku-cell:nth-child(n + 19):nth-child(-n + 27), .sudoku-cell:nth-child(n + 46):nth-child(-n + 54) { border-bottom: 2px solid #5a3d28; }
+.sudoku-cell:nth-child(n + 73) { border-bottom: 0; }
+.sudoku-cell.given { font-weight: 700; color: #3b2a1e; }
+.sudoku-cell.near { background: #f6ead2; }
+.sudoku-cell.same { background: #eed49a; }
+.sudoku-cell.at { background: #e6bb63; outline: 2px solid #7a5236; outline-offset: -2px; }
+.sudoku-cell.wrong { color: #b3261e; text-decoration: underline; }
+.sudoku-marks { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; height: 100%; font-size: 10px; color: #6f5a45; }
+.sudoku-marks i { display: grid; place-items: center; font-style: normal; }
+.sudoku-keys { display: grid; grid-template-columns: repeat(9, 1fr); gap: 4px; margin: 10px 0; }
+.sudoku-keys button { min-width: 0; padding: 7px 0; font-size: 17px; }
 /* The tank at home (plan-2.1.md K94). */
 .tank-card { --card-w: 620px; }
 .tank { display: block; width: 100%; height: auto; image-rendering: pixelated; border: 6px solid #7a5236; border-radius: 4px; cursor: pointer; }
@@ -404,6 +497,26 @@ body.debug #debug { display: block; }
 body.strolling { cursor: none; }
 .stroll-note { position: absolute; left: 50%; bottom: 18px; padding: 6px 16px; color: #faf6ec; pointer-events: none; background: rgba(27, 23, 18, 0.75); border-radius: 6px; opacity: 1; transform: translateX(-50%); transition: opacity 1.5s; }
 .stroll-note.gone { opacity: 0; }
+/* Drawing one from the jar (plan-2.1.md K88). */
+.lots-card { --card-w: 560px; }
+.lots-both { display: grid; grid-template-columns: 1fr 150px; gap: 18px; align-items: end; margin-top: 8px; }
+.lots-both textarea { width: 100%; }
+.lot-side { position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: 200px; }
+.lot-jar { position: relative; height: 130px; }
+.lot-jar i { position: absolute; bottom: 60%; width: 8px; background: #d9a65c; border: 1px solid #7a5236; transform-origin: bottom; }
+.lot-jar b { position: absolute; inset: 40% 6% 0; display: grid; place-items: center; font-family: var(--hand); font-size: 26px; color: #ffe9c4; background: #8d4a26; border: 2px solid #5f2f16; border-radius: 4px 4px 10px 10px; }
+.lot-jar.shaking { animation: lot-shake 180ms ease-in-out infinite alternate; }
+@keyframes lot-shake { from { transform: rotate(-5deg) translateY(0); } to { transform: rotate(5deg) translateY(-5px); } }
+.reduce-motion .lot-jar.shaking { animation: none; }
+.lot-stick { z-index: 1; padding: 8px; margin-bottom: 8px; color: #3b2a1e; text-align: center; overflow-wrap: anywhere; background: #f0c987; border: 2px solid #7a5236; }
+.lot-stick[hidden] { display: none; }
+.lot-said { min-height: 1.5em; }
+/* Finding pairs (plan-2.1.md K87). */
+.pairs-card { --card-w: 480px; }
+.pairs { display: grid; gap: 8px; margin: 10px 0; }
+.pair-card { display: grid; aspect-ratio: 1; place-items: center; background: repeating-linear-gradient(45deg, #b7793e 0 6px, #a96c34 6px 12px); border: 2px solid #7a5236; border-radius: 6px; cursor: pointer; }
+.pair-card.up { background: var(--white); }
+.pair-card.found { cursor: default; border-color: #7f9a4f; }
 /* Skipping stones (plan-2.1.md K75). */
 .stone-river { display: block; width: 100%; height: auto; image-rendering: pixelated; border: 1px solid rgba(59, 42, 30, 0.4); }
 .stone-gauge { position: relative; height: 16px; margin: 8px 0; background: linear-gradient(90deg, rgba(91, 139, 160, 0.15), rgba(91, 139, 160, 0.6)); border: 1px solid rgba(122, 82, 54, 0.5); }
@@ -476,6 +589,31 @@ body.strolling { cursor: none; }
 .letter-replies h4 { margin: 4px 0 0; }
 .letter-replies button { text-align: left; }
 .letter-old { margin: 6px 0; }
+/* Five in a row on the reading table (plan-2.1.md K23). */
+.gomoku-card { --card-w: 520px; }
+.gomoku-said { min-height: 2.8em; }
+.gomoku-board { width: max-content; margin: 8px auto; padding: 6px; background: #d9ab6a; border: 3px solid #7a5236; border-radius: 3px; }
+.gomoku-row { display: flex; }
+.gomoku-point { position: relative; width: 32px; height: 32px; min-width: 0; margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; cursor: pointer;
+  background: linear-gradient(#7a5236, #7a5236) center / 1px 100% no-repeat, linear-gradient(#7a5236, #7a5236) center / 100% 1px no-repeat; }
+.gomoku-point:hover, .gomoku-point:active { transform: none; }
+.gomoku-point:not(.dark):not(.light):hover::after { content: ''; position: absolute; inset: 9px; border-radius: 50%; background: rgba(59, 42, 30, 0.3); }
+.gomoku-point.dark::after, .gomoku-point.light::after { content: ''; position: absolute; inset: 3px; border-radius: 50%; border: 1px solid #2b1d14; box-sizing: border-box; }
+.gomoku-point.dark::after { background: radial-gradient(circle at 35% 30%, #6b5a50, #241812 60%); }
+.gomoku-point.light::after { background: radial-gradient(circle at 35% 30%, #ffffff, #e6dcc8 70%); }
+.gomoku-point.last::before { content: ''; position: absolute; inset: 13px; z-index: 1; border-radius: 50%; background: #d8452e; }
+.gomoku-point.five::after { outline: 2px solid #d8452e; }
+.gomoku-point:focus-visible { outline: 2px solid #1f5fa8; outline-offset: -2px; z-index: 2; }
+.rivals { margin: 8px 0 0; padding: 0; list-style: none; }
+.rivals li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px dashed rgba(122, 82, 54, 0.4); }
+/* The sound shelf (plan-2.1.md K22). */
+.sounds-card { --card-w: 560px; }
+.sound-rows { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 22px; margin: 12px 0; }
+.sound-rows label { display: flex; align-items: center; gap: 10px; }
+.sound-rows span { flex: none; width: 6.5em; }
+.sound-rows input { flex: 1; min-width: 0; }
+.sound-set { display: inline-flex; align-items: center; gap: 2px; }
+.sound-save { display: flex; gap: 8px; }
 /* Mixing a drink at the counter (plan-2.1.md K21). */
 .bar-card { --card-w: 640px; }
 .bar-top { display: grid; grid-template-columns: 170px 1fr; gap: 16px; }

@@ -42,6 +42,9 @@ export function sfxVolume(name: Sfx, s: MixState, now: number, lastAt?: number):
 /** The band on the stage at `level`, 0-1 (plan-2.1.md K6). */
 export const bandVolume = (level: number, s: MixState): number => (s.muted || s.serious ? 0 : (s.volume / 100) * 0.55 * level);
 
+/** A sound off the sound shelf at `level`, 0-1 (plan-2.1.md K22): as loud as the user set it, quiet with the rest. */
+export const shelfVolume = (level: number, s: MixState): number => (s.muted || s.serious ? 0 : (s.volume / 100) * 0.7 * level ** 1.5);
+
 /** The streets' loops sit under the effects (plan-2.0.md J20). */
 const LOOP_LEVEL = 0.5;
 

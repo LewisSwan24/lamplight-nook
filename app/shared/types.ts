@@ -6,6 +6,7 @@ import type { Cat, Food } from './cat';
 import type { Plant, Pots } from './pots';
 import type { Bake, Handiwork } from './handiwork';
 import type { Skipping } from './stones';
+import type { Pairs, PairSize } from './pairs';
 import type { Asked } from './asked';
 import type { Present } from './birthdays';
 import type { Fed, Seed } from './birds';
@@ -18,6 +19,7 @@ import type { TemplateId, TemplateLayout } from './templates';
 import type { Shop } from './dispatch';
 import type { Photo } from './album';
 import type { Drinker, Mix, Poured } from './drinks';
+import type { Match, Table } from './gomoku';
 import type { Answer } from './letters';
 import type { Bond, Staffer } from './crew';
 import type { Recalled } from './memories';
@@ -301,6 +303,8 @@ export interface LamplightApi {
   giveBirthday(who: GuestId, gave: Present): Promise<boolean>;
   /** A handful for the birds (plan-2.1.md K126); null when today's is out already. */
   feedBirds(seed: Seed): Promise<Fed | null>;
+  /** A game of pairs finished (plan-2.1.md K87). */
+  pairsDone(size: PairSize, turns: number): Promise<Pairs | null>;
   handiwork(...done: ['bake', Bake] | ['sort', number] | ['radio']): Promise<Handiwork | null>;
   /** The pots on the windowsill (plan-2.1.md K51): how they stand after it, null when it cannot be done. */
   tendPot(what: 'sow' | 'water' | 'pick' | 'dig', at: number, plant?: Plant): Promise<Pots | null>;
@@ -310,6 +314,8 @@ export interface LamplightApi {
   /** A lantern on the river with a wish, one a night, and what became of one that is back (plan-2.1.md K36); all of them after it. */
   floatLantern(kind: LanternKind, wish: string): Promise<Lantern[] | null>;
   answerLantern(day: string, answer: LanternAnswer): Promise<Lantern[] | null>;
+  /** The five in a row board after a move, or cleared with null (plan-2.1.md K23). */
+  setGomoku(match: Match | null): Promise<Table | null>;
   /** A drink mixed at the counter, handed to one of the staff (plan-2.1.md K21); null if they had one today. */
   pourDrink(mix: Mix, who: Drinker): Promise<Poured | null>;
   /** A neighbour bought the flowers in this vase of the flower shop's stand (plan-2.0.md J12). */
@@ -418,6 +424,8 @@ export interface LamplightApi {
   /** "Do it regularly" on a project (B6): the schedule kept, or null when a one-off's time has gone by. */
   saveSchedule(project: string, want: string, every: ScheduleEvery): Promise<Schedule | null>;
   removeSchedule(id: string): Promise<boolean>;
+  /** A tune written in the shop, kept as a WAV file (plan-2.1.md K328). */
+  saveSound(sound: Uint8Array, name: string): Promise<boolean>;
   /** How a scheduled round ended (B6): the page shows its card as for a round the user started. */
   onScheduled(cb: (r: RunResult & { title: string }) => void): () => void;
   /** A notice about a finished round was clicked: its result card, again if it was put away. */
@@ -737,12 +745,14 @@ export const IPC = {
   giveFindBack: 'shop:give-find-back',
   seeBird: 'shop:see-bird',
   pourDrink: 'shop:pour-drink',
+  setGomoku: 'shop:gomoku',
   answerLetter: 'shop:answer-letter',
   favour: 'shop:favour',
   throwStone: 'shop:throw-stone',
   askNeighbour: 'shop:ask-neighbour',
   giveBirthday: 'shop:give-birthday',
   feedBirds: 'shop:feed-birds',
+  pairsDone: 'shop:pairs-done',
   handiwork: 'shop:handiwork',
   tendPot: 'shop:tend-pot',
   patCat: 'shop:pat-cat',
@@ -803,6 +813,7 @@ export const IPC = {
   forgetProject: 'project:forget',
   saveSchedule: 'schedule:save',
   removeSchedule: 'schedule:remove',
+  saveSound: 'app:save-sound',
   scheduled: 'schedule:result',
   openResult: 'commission:open-result',
   updateOffer: 'update:offer',

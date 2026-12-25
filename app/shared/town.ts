@@ -2,6 +2,7 @@ import type { Cat } from './cat';
 import type { Pots } from './pots';
 import type { Handiwork } from './handiwork';
 import type { Skipping } from './stones';
+import type { Pairs } from './pairs';
 import type { Asked } from './asked';
 import type { Birthday } from './birthdays';
 import type { Fed } from './birds';
@@ -27,6 +28,7 @@ import type { ConcertHeard } from './bandstand';
 import type { BankDay, Found } from './finds';
 import type { Seen } from './birds';
 import type { Bar } from './drinks';
+import type { Table } from './gomoku';
 import type { Answer } from './letters';
 import type { StaffStories } from './staffstories';
 import type { GuestId } from './types';
@@ -91,6 +93,8 @@ export type TownDays = {
   birds?: Seen[];
   /** The drinks mixed at home's counter, who had one today and whose favourite is known (plan-2.1.md K21, shared/drinks.ts). Absent before 2.1. */
   bar?: Bar;
+  /** The board on the bookshop's reading table: the game left there and the games played (plan-2.1.md K23, shared/gomoku.ts). Absent before 2.1. */
+  gomoku?: Table;
   /** Miss Willow's letters answered: the day and which reply (plan-2.1.md K24, shared/letters.ts). Absent before 2.1. */
   letters?: Answer[];
   /** The small favours done for the neighbours, and the one agreed to (plan-2.1.md K46, shared/favours.ts). Absent before 2.1. */
@@ -99,6 +103,8 @@ export type TownDays = {
   handiwork?: Handiwork;
   /** Stones skipped on the river: the most touches so far, and how many were thrown (plan-2.1.md K75, shared/stones.ts). Absent before 2.1. */
   skipping?: Skipping;
+  /** Finding pairs: the fewest turns for each size, and the games finished (plan-2.1.md K87, shared/pairs.ts). Absent before 2.1. */
+  pairs?: Pairs;
   /** The questions asked of the neighbours, and on which days (plan-2.1.md K105, shared/asked.ts). Absent before 2.1. */
   asked?: Asked;
   /** What was given on the neighbours' birthdays (plan-2.1.md K125, shared/birthdays.ts). Absent before 2.1. */

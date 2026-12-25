@@ -35,6 +35,9 @@ for (const name of LOOPS) {
   if (url) void fetch(url).then((r) => r.arrayBuffer()).then((data) => ctx.decodeAudioData(data)).then((b) => { loopBuffers.set(name, b); applyLoops(); }).catch(() => {});
 }
 
+/** One of the town's loops, for the sound shelf (audio/shelf.ts); undefined until it is loaded. */
+export const loopBuffer = (name: Loop) => loopBuffers.get(name);
+
 /** Bring each loop to its level: start it from silence, fade it, or let it die away and stop. */
 function applyLoops() {
   const now = ctx.currentTime;
