@@ -186,7 +186,10 @@
     "runCommand": "Run {command}",
     "writeFile": "Write {name}",
     "useTool": "Use {tool}",
-    "askAgentTitle": "{who} has a question"
+    "askAgentTitle": "{who} has a question",
+    "own": "In your own words",
+    "ownHint": "None of these? Say it your way",
+    "ownGo": "Say this"
   },
   "ui": {
     "startFail": { "title": "The shop couldn't open", "text": "The disk may be full, or the data folder may not be writable. Free up some space and try again.\n\n{reason}" },
@@ -713,15 +716,66 @@
     "materials": {
       "label": "Handed over",
       "add": "Hand over files…",
-      "hint": "Screenshots, spreadsheets, drafts: anything helps. You can also drag files onto this slip or the counter. The staff work from copies; your files stay as they are.",
+      "hint": "Screenshots, tables, drafts: drop them on this slip or the counter, or just paste them. The staff work on copies, and your files stay as they are.",
       "remove": "Take back {name}",
-      "folder": "“{name}” is a folder. To sort out a folder, use “Tidy a folder” above.",
+      "folder": "“{name}” has more folders in it, or too many files to hand over at once. Pick out the ones to use. To tidy a folder, use “Tidy a folder” above.",
       "tooBig": "“{name}” is too big (20 MB each, 50 MB in all).",
       "tooMany": "Ten files at most; “{name}” will have to wait.",
       "missing": "“{name}” can't be found.",
       "picture": "“{name}” is a kind of picture the shop can't open (HEIC or TIFF). Save it as JPG or PNG and hand that over.",
       "busy": "The shop is busy with this one. Hand it over when it's done.",
-      "drop": "Let go to hand it to Wick"
+      "drop": "Let go to hand it to Wick",
+      "pile": "One slip for each of these, {n} in all, made one after another",
+      "pileCost": "One slip for each of these, {n} in all, made one after another, for {usd} at most",
+      "pileWant": "{want} ({name})",
+      "pastedPicture": "pasted-picture-{n}",
+      "pastedText": "pasted-text-{n}",
+      "longText": "That is {n} characters. How should it go over?",
+      "asMaterial": "As a file",
+      "asWords": "In the slip itself",
+      "lately": "Used lately",
+      "forget": "Clear these",
+      "say": "Say what",
+      "said": "Said",
+      "sayHint": "What it is and how to use it: “old version, layout only”",
+      "sayOf": "What {name} is",
+      "stand": "Goes with every slip",
+      "standing": "Goes with every slip",
+      "standingDrop": "Stop taking {name} every time",
+      "privacy": {
+        "has": "{name} contains {list}, and the staff will see them.",
+        "kinds": {
+          "id": "{n} ID card numbers",
+          "card": "{n} bank card numbers",
+          "phone": "{n} phone numbers",
+          "email": "{n} email addresses",
+          "key": "{n} secret keys",
+          "place": "the place it was taken"
+        },
+        "mask": "Mask them first",
+        "masked": "A copy of {name} with the numbers masked goes in instead. Your own file is untouched.",
+        "cannot": "Not all of it could be masked. Please change the file yourself first.",
+        "byHand": "The shop cannot mask this kind of file. Change it yourself first if you need to.",
+        "dropPlace": "Hand it in without the place",
+        "placeGone": "A copy of {name} without the place goes in instead. Your own photo has not changed."
+      },
+      "like": {
+        "open": "Make it look like an old one…",
+        "go": "Like this one",
+        "none": "There are no works on the shelf yet.",
+        "says": "Take only the colours, type and layout from this one, and none of its content."
+      },
+      "pageAsk": "That is a web address.",
+      "pageGo": "Bring what it says along as a material",
+      "pageComing": "Getting it…",
+      "pageCame": "Here it is, among the materials.",
+      "pageEmpty": "That page needs a login or a browser to show its words. You can copy them and paste them here.",
+      "pageNot": "That did not come. Check the address and the connection.",
+      "own": {
+        "open": "From what you keep here…",
+        "hint": "Click one and the staff get a copy:",
+        "none": "Nothing is kept here yet. Once you have notes, a diary or accounts, they can be handed over from here."
+      }
     },
     "lent": {
       "pick": "Work in a folder I already have…",
@@ -1256,7 +1310,13 @@
       "goneTitle": "Can't find that commission's folder",
       "goneText": "It may have been moved or deleted. If you still want it, hand in a new commission.",
       "tooBigTitle": "That folder has grown",
-      "tooBigText": "It now holds over 100 MB, more than the shop can keep a copy of, so an undo couldn't be promised and the work hasn't started. Move some big files out, then hand it in again."
+      "tooBigText": "It now holds over 100 MB, more than the shop can keep a copy of, so an undo couldn't be promised and the work hasn't started. Move some big files out, then hand it in again.",
+      "half": "See how it is coming along",
+      "halfClose": "Enough looking",
+      "halfLooking": "Going over for a look…",
+      "halfNone": "Nothing on the bench yet. They are still thinking.",
+      "halfAlt": "{file}, not finished yet",
+      "halfNote": "Not finished yet: {file}. It is looked at again while this is open."
     },
     "toolbar": {
       "label": "Shop switches",
@@ -1305,7 +1365,8 @@
         "send": "Hand it in",
         "sent": "Handed in. It waits its turn in the shop, and the owner sees the result on the computer.",
         "cap": "Your limit for this month is reached, so the shop cannot take it.",
-        "form": "Say what you would like made."
+        "form": "Say what you would like made.",
+        "own": "None of these? Say it your way"
       }
     },
     "stories": {
@@ -3650,7 +3711,9 @@
       "placeholder": "e.g. add a total for the month too",
       "send": "That's it",
       "never": "Never mind",
-      "projectText": "Anything to add or change on “{title}”? This crew is listening."
+      "projectText": "Anything to add or change on “{title}”? This crew is listening.",
+      "files": "Hand over a file…",
+      "onlyFiles": "Have a look at the files I just handed over, and use them where they help."
     },
     "files": {
       "summary": "summary.md",
@@ -3827,7 +3890,12 @@
       "keep": "We'll keep a copy of this version first, so you can go back to it.",
       "send": "Hand it to Wick",
       "never": "Leave it as is",
-      "oldFolder": "\"{title}\""
+      "oldFolder": "\"{title}\"",
+      "often": "Often asked",
+      "common": ["Make it shorter", "Make the text bigger", "Try other colours", "More formal, please", "More relaxed, please", "Add one more example"],
+      "remember": "Remember this one for next time",
+      "forget": "Forget \"{text}\"",
+      "join": ". "
     },
     "resultRevise": "Change it a bit",
     "resultReport": "Something not right in this? Tell us",
@@ -3921,7 +3989,24 @@
         "skipped": "{at}: skipped, not enough budget",
         "missed": "Missed the one at {at}, not made up",
         "closedNote": "Scheduled commissions don't run while the shop is closed.",
-        "paused": "Scheduled commissions are paused. Switch them back on from the tray menu."
+        "paused": "Scheduled commissions are paused. Switch them back on from the tray menu.",
+        "workdays": "Weekdays",
+        "monthly": "Every month",
+        "monthDay": "Day of the month",
+        "monthEnd": "The last day",
+        "lineWorkdays": "Monday to Friday at {time}",
+        "lineMonthly": "On day {day} of the month at {time}",
+        "lineMonthEnd": "On the last day of the month at {time}",
+        "change": "Change",
+        "saveChange": "Save the change",
+        "now": "Do it now",
+        "skipNext": "Skip the next one",
+        "skippedNext": "The next one is skipped, and it goes on after that.",
+        "rest": "Rest it",
+        "rested": "Resting. Press “Take it up again” when you want it back.",
+        "resume": "Take it up again",
+        "resumed": "Taken up again, from the next time on.",
+        "restLine": "{every}, resting"
       },
       "calledOff": "Called off. Nothing was spent.",
       "archived": "{n} put away",
@@ -4094,7 +4179,14 @@
         "full": "There are 24 framed already. Take a few down first.",
         "gone": "The files of this work are not where they were.",
         "blank": "This kind of file has no picture to hang."
-      }
+      },
+      "viewFull": "No room, twelve at most",
+      "scoreLabel": "How it turned out",
+      "scores": ["Not quite", "Fine", "Just right"],
+      "lesson": "What to mind next time",
+      "lessonPlaceholder": "What to mind next time for this kind of work, such as “no purple”",
+      "shelveNone": "None went up. Try again",
+      "same": "Same look, new content"
     },
     "mini": {
       "toggle": "Keep a small window in the corner while the shop is out of sight",
@@ -4106,7 +4198,8 @@
       "serious": "⚠ A step needs your OK. Click to go back in.",
       "done": "All done. Click to have a look.",
       "failed": "Didn't work out. Click to go back in.",
-      "open": "Back to the shop"
+      "open": "Back to the shop",
+      "drop": "Let go to start a slip with these"
     },
     "moveIn": {
       "title": "Bring your shop over?",
@@ -4167,6 +4260,31 @@
       "moving": "Everyone's moving house. Just a moment…",
       "busy": "A commission is under way. Move once it's done."
     },
+    "desk": {
+      "slips": "Saved slips",
+      "saveSlip": "Save as a slip to use again",
+      "slipName": "A name for this slip",
+      "saveYes": "Save",
+      "saved": "Saved. It is at the top of the slip next time.",
+      "notSaved": "Not saved. Write what you want made, then give it a name. Forty slips at most.",
+      "dropSlip": "Throw away the saved slip \"{name}\"",
+      "dropSure": "Throw away \"{name}\"?",
+      "dropYes": "Throw away",
+      "dropNo": "Never mind",
+      "blankHint": "Write what changes each time like [who for], and you will be asked for it on its own.",
+      "list": "Work from a list, a slip a line...",
+      "listOff": "No list after all",
+      "listHint": "One slip for each line. You can paste rows from a spreadsheet. In order: {names}",
+      "listJoin": ", ",
+      "listCount": "{n} slips, made one after another.",
+      "listCost": "{n} slips, made one after another, for {usd} at most.",
+      "listShort": "{n} lines are not complete and are left out.",
+      "draft": "Left half written: \"{text}\"",
+      "draftGo": "Go on with it",
+      "draftDrop": "Let it go",
+      "lessons": "To mind this time",
+      "lessonLine": "Said about this kind of work before, to mind now: {text}"
+    },
     "finder": {
       "also": {
         "notes": "todo reminder sticky",
@@ -4174,6 +4292,7 @@
         "bar": "drink coffee tea counter",
         "sounds": "white noise rain ambience background",
         "gomoku": "game board chess play",
+        "room": "disk space storage clean size",
         "voice": "speech voice read out tts",
         "lanterns": "wish river float",
         "carry": "share export import templates",
@@ -4198,6 +4317,9 @@
         "sights": "falling star meteor shower rainbow fireflies wish moon phase full constellation stars",
         "boats": "paper boat river fold",
         "twoTexts": "diff difference changes contract",
+        "queue": "queue order waiting progress",
+        "lookback": "replay before growth history",
+        "regular": "schedule weekly daily monthly automatic recurring",
         "renamefiles": "batch bulk rename number date filename",
         "labels": "label sticker address badge place card avery print",
         "tablefix": "dedupe sort split clean excel csv columns dates",
@@ -4508,6 +4630,7 @@
         "f": "The focus clock",
         "l": "The week in short",
         "d": "Mix a drink",
+        "s": "The sound shelf",
         "k": "The month",
         "z": "The stamp book"
       }
@@ -4920,6 +5043,33 @@
           ]
         }
       ]
+    },
+    "before": {
+      "both": "The last {n} like this usually cost {usd}, with a first round of about {m} min.",
+      "usd": "The last {n} like this usually cost {usd}.",
+      "minutes": "The last {n} like this usually took about {m} min for the first round."
+    },
+    "cards": {
+      "title": "What you often tell us",
+      "about": "Things you would write every time, kept on cards: who you are, the address of your shop, the colours of your brand. Tick them on a slip and they go in with it.",
+      "name": "Name",
+      "nameHint": "A name, such as: My shop",
+      "text": "Words",
+      "textHint": "Such as: the shop is called Small Garden, in dark green and cream, with rounded letters.",
+      "add": "Keep it",
+      "save": "Save",
+      "cancel": "Leave it",
+      "newOne": "A new card",
+      "edit": "Edit",
+      "editThis": "Edit \"{name}\"",
+      "drop": "Drop",
+      "dropSure": "Click again to drop it",
+      "full": "Not kept. A card needs a name and some words, and there is room for 30.",
+      "onSlip": "Take along",
+      "line": "{name}: {text}",
+      "always": "On every slip",
+      "shops": "Only on slips for",
+      "everyShop": "On every shop’s slips, or pick a few"
     },
     "lanterns": {
       "title": "River lanterns",
@@ -5806,6 +5956,27 @@
         }
       }
     },
+    "spendPage": {
+      "total": "About {usd} in all, on {n} pieces of work.",
+      "nothing": "Nothing has been spent yet.",
+      "byMonth": "The last twelve months: click one to look",
+      "month": "{month}: about {usd}",
+      "estimated": "Of that, {usd} is worked out from the price list.",
+      "each": "{n}, about {usd} each",
+      "others": "Other kinds, {usd} in all",
+      "quiet": "Nothing new went on the shelf this month.",
+      "dearest": "The dearest this month",
+      "note": "The kinds count the works on the shelf, with every round of changes. Talks with Wick are only in the months.",
+      "ahead": "At this month’s pace it comes to about {usd} by the end.",
+      "underCap": "The monthly cap is {cap}, so there is room.",
+      "overCap": "The monthly cap is {cap}, reached around day {day}.",
+      "setAhead": "Still set to run this month: {n}. Going by the past, about {usd}.",
+      "setAheadN": "Still set to run this month: {n}."
+    },
+    "two": {
+      "ask": "Make two, and pick one",
+      "cost": "Make two, and pick one, {usd} for both at most"
+    },
     "bake": {
       "title": "Baking with Auntie Olive",
       "start": "Auntie Olive hands you an apron. \"Choose. If it burns, blame me.\"",
@@ -5955,6 +6126,182 @@
         "That is the end of our programme. We leave the light on for you. Good night."
       ]
     },
+    "helper": {
+      "open": "Help me say what I want",
+      "close": "Put this away",
+      "stop": ".",
+      "space": " ",
+      "topics": {
+        "reader": {
+          "ask": "Who reads it",
+          "answers": [
+            {
+              "name": "A teacher",
+              "say": "It is for my teacher."
+            },
+            {
+              "name": "Colleagues",
+              "say": "It is for people I work with."
+            },
+            {
+              "name": "A client",
+              "say": "It is for a client who does not know the background."
+            },
+            {
+              "name": "Family",
+              "say": "It is for my family, so keep it homely."
+            },
+            {
+              "name": "Children",
+              "say": "It is for children: few words, and simple ones."
+            },
+            {
+              "name": "Me",
+              "say": "It is only for me, so no formalities."
+            }
+          ]
+        },
+        "length": {
+          "ask": "How long",
+          "answers": [
+            {
+              "name": "Within a page",
+              "say": "Keep it within a page."
+            },
+            {
+              "name": "Two or three pages",
+              "say": "Two or three pages will do."
+            },
+            {
+              "name": "As full as it needs",
+              "say": "Go into detail. It can be long."
+            },
+            {
+              "name": "Just the points",
+              "say": "Just the points, no paragraphs."
+            }
+          ]
+        },
+        "pages": {
+          "ask": "How many",
+          "answers": [
+            {
+              "name": "About five",
+              "say": "About five slides."
+            },
+            {
+              "name": "About ten",
+              "say": "About ten slides."
+            },
+            {
+              "name": "About twenty",
+              "say": "About twenty slides."
+            }
+          ]
+        },
+        "minutes": {
+          "ask": "How long a talk",
+          "answers": [
+            {
+              "name": "Three minutes",
+              "say": "It should take three minutes to say."
+            },
+            {
+              "name": "Five minutes",
+              "say": "It should take five minutes to say."
+            },
+            {
+              "name": "Ten minutes",
+              "say": "It should take ten minutes to say."
+            },
+            {
+              "name": "Twenty minutes",
+              "say": "It should take twenty minutes to say."
+            }
+          ]
+        },
+        "tone": {
+          "ask": "What tone",
+          "answers": [
+            {
+              "name": "Formal",
+              "say": "Keep the tone formal."
+            },
+            {
+              "name": "Easy",
+              "say": "Keep the tone easy, as if we were talking."
+            },
+            {
+              "name": "Warm",
+              "say": "Make the tone warm."
+            },
+            {
+              "name": "Brief",
+              "say": "Say it in few words, straight to the point."
+            }
+          ]
+        },
+        "look": {
+          "ask": "What look",
+          "answers": [
+            {
+              "name": "Clean",
+              "say": "A clean look with plenty of space."
+            },
+            {
+              "name": "Lively",
+              "say": "A lively look with many colours."
+            },
+            {
+              "name": "Old",
+              "say": "An old look, like a poster from years ago."
+            },
+            {
+              "name": "Sweet",
+              "say": "A sweet look."
+            },
+            {
+              "name": "Quiet",
+              "say": "A quiet look with few colours."
+            }
+          ]
+        },
+        "words": {
+          "ask": "How many words",
+          "answers": [
+            {
+              "name": "As few as can be",
+              "say": "As few words as possible, clear at a glance."
+            },
+            {
+              "name": "More is fine",
+              "say": "More words are fine, so that it is all there."
+            }
+          ]
+        },
+        "must": {
+          "ask": "And please",
+          "answers": [
+            {
+              "name": "Make nothing up",
+              "say": "Do not make up what the material does not say. Tell me what is missing."
+            },
+            {
+              "name": "Leave gaps",
+              "say": "Leave blank what I have not decided, and mark it for me to fill in."
+            },
+            {
+              "name": "The gist first",
+              "say": "Begin with the gist in a sentence or two."
+            },
+            {
+              "name": "Two languages",
+              "say": "Make one in Chinese and one in English."
+            }
+          ]
+        }
+      }
+    },
     "stones": {
       "title": "Skip a stone",
       "start": "Pick a stone and send it over the river.",
@@ -5989,6 +6336,24 @@
         "{n} skips, nearly to the middle.",
         "{n} skips. A duck turned to look."
       ]
+    },
+    "sets": {
+      "title": "Slips done together",
+      "none": "None yet. Saved slips you often want at once can be made into a set.",
+      "add": "A new set",
+      "pick": "Pick two to eight saved slips, in the order they should go in.",
+      "few": "Save two slips on the commission form first. One that needs its own folder or photos cannot be in a set.",
+      "name": "Its name, such as \"Opening day\"",
+      "make": "Make the set",
+      "full": "It was not made. There is room for twenty, so remove one first.",
+      "use": "Do this set",
+      "drop": "Remove",
+      "gone": "Its slips are all gone",
+      "join": ", ",
+      "fillOnce": "Fill each blank in once. Every slip that has it gets it.",
+      "count": "{n} in all, made two at a time.",
+      "cost": "{n} in all, made two at a time, for {usd} at most.",
+      "start": "Start them all"
     },
     "pairs": {
       "title": "Find the pairs",
@@ -6039,6 +6404,9 @@
         "front": "A board on the pavement, lights along the front",
         "sights": "The moon, the stars, and fireflies in summer",
         "boats": "Send one off, or read somebody else’s",
+        "queue": "What is under way and what waits, in the order you like",
+        "lookback": "From the first work to today, the street growing",
+        "regular": "Work that starts by itself, on one card",
         "renamefiles": "Numbers, dates, a few words swapped",
         "labels": "Addresses, name tags and place cards out of one list",
         "tablefix": "Sort, split, fill in and drop doubles in a click",
@@ -6452,6 +6820,29 @@
       "kept": "{n} clouds seen",
       "drop": "Forget",
       "dropOne": "Forget “{name}”"
+    },
+    "palette": {
+      "title": "Colours that go together",
+      "base": "Starting from",
+      "ways": {
+        "near": "Close by",
+        "across": "Opposite",
+        "three": "Three ways",
+        "shades": "Light to dark"
+      },
+      "fromPicture": "Or out of a picture",
+      "change": "Change colour {n}",
+      "copy": "Click to copy",
+      "copied": "{colour} copied.",
+      "sample": "Words by lamplight",
+      "good": "easy to read",
+      "large": "large words only",
+      "poor": "too faint for words",
+      "name": "Name of the info card",
+      "cardName": "My colours",
+      "cardText": "Use these five colours: {list}. {paper} for the background, {ink} for the text.",
+      "keep": "Keep as an info card",
+      "kept": "Kept. Tick it on a slip to send it along."
     },
     "dice": {
       "title": "Dice and a coin",
@@ -6893,6 +7284,96 @@
       "over": "Other players",
       "sure": "This wipes the board. Click again to go on"
     },
+    "slipWrites": "The language the work is written in",
+    "musts": {
+      "label": "What must be in it",
+      "hint": "One to a line, such as “say when we meet”. The staff check each before they finish.",
+      "check": "What had to be in it: tick what you find",
+      "left": "{n} not ticked.",
+      "all": "All there.",
+      "go": "Ask Wick for the rest",
+      "ask": "These are still missing. Please put them in and leave the rest as it is:"
+    },
+    "sketch": "Let me hear the plan before you start",
+    "queue": {
+      "title": "The line of work",
+      "open": "See the line, or change the order",
+      "none": "Nothing is under way.",
+      "waitSlot": "Waiting for the ones ahead",
+      "first": "Do this first",
+      "firstOf": "Do {title} first",
+      "dropOf": "Call off {title}",
+      "later": "For later (the shop must be open, in the tray will do)",
+      "skipped": "Did not start at its time",
+      "now": "Do it now",
+      "nowOf": "Do {title} now"
+    },
+    "startAt": {
+      "label": "When to do it",
+      "now": "Now",
+      "tonight": "Tonight at ten",
+      "morning": "Tomorrow at seven",
+      "own": "Pick a time",
+      "put": "Noted. We start {when}.",
+      "past": "That time has passed, so nothing was noted."
+    },
+    "markKept": "Noted for the next one of its kind.",
+    "wording": {
+      "title": "Choice of words",
+      "about": "The staff are told these with every commission, and the shop looks for them in what comes back.",
+      "shun": "Words you don’t want to see",
+      "shunHint": "One to a line, such as “leverage”",
+      "terms": "Always written this way",
+      "termsHint": "One to a line with an equals sign, such as “email = e-mail”",
+      "save": "Keep these",
+      "kept": "{n} kept.",
+      "found": "Words you did not want are still in it: {words}.",
+      "times": "“{word}” ({n})",
+      "go": "Ask Wick to change them",
+      "ask": "Please say these another way and leave the rest as it is: {words}"
+    },
+    "slipCap": "The most this one may spend a round",
+    "slipCapDefault": "As in settings ({usd})",
+    "slipCapNone": "As in settings (no limit)",
+    "after": {
+      "label": "And then",
+      "hint": "Goes on by itself with what comes back, such as “turn it into ten slides”. It costs as another commission.",
+      "kind": "What kind comes next",
+      "anyKind": "No kind in particular"
+    },
+    "resultChanges": "See what changed",
+    "hunch": {
+      "say": {
+        "born": "{name}’s birthday is {n} days away. Shall we make a card?",
+        "count": "{n} days until {name}. Shall we plan it?",
+        "resume": "{title} is {n} months old now. Bring it up to date?",
+        "purse": "{n} entries in the accounts for month {month}. Shall we draw where it went?",
+        "book": "You finished {title}. Shall we write notes while it’s fresh?",
+        "recipes": "{n} recipes written down. Shall we make them a small cookbook?"
+      },
+      "want": {
+        "born": "Make a birthday card for {name}",
+        "count": "Plan for {name} on {day}, from today up to that day",
+        "purse": "Draw a chart of what was spent in month {month}, showing which kinds it went on",
+        "book": "Write reading notes on {title}",
+        "recipes": "Put our {n} recipes together as a small cookbook, a page for each"
+      },
+      "go": "Good idea",
+      "no": "Not this one",
+      "stop": "No more ideas",
+      "stopped": "All right, no more.",
+      "again": "Do keep them coming"
+    },
+    "remembered": {
+      "title": "What the staff remember",
+      "about": "What they asked and you answered. Those from the last twenty commissions go along each time.",
+      "none": "Nothing yet. When the staff ask you something at work, your answer is kept here.",
+      "older": "These are old, and the staff are no longer told.",
+      "from": "on {date}, for {title}",
+      "change": "Change",
+      "forget": "Forget",
+      "keep": "Keep"
+    },
     "lookback": {
       "title": "How the street grew",
       "first": "Before the first work",
@@ -6901,6 +7382,76 @@
       "pause": "Pause",
       "close": "Back to today",
       "none": "The street starts to grow with the first work."
+    },
+    "goes": {
+      "open": "What the staff will be sent",
+      "about": "This is all the staff get with the slip, with the shop’s own rules, your earlier answers and your wording in it.",
+      "files": "Files that go along:",
+      "noFiles": "none",
+      "copy": "Copy it",
+      "copied": "Copied"
+    },
+    "looks": {
+      "label": "Pick a look",
+      "picked": "Look: {name}",
+      "names": {
+        "clean": "Clean",
+        "press": "Old newspaper",
+        "notes": "Notes on a wall",
+        "night": "Lamp at night",
+        "loud": "Out loud",
+        "soft": "Soft",
+        "plan": "Drawing board",
+        "garden": "Garden notebook"
+      },
+      "about": {
+        "clean": "White, roomy, thin rules, one accent colour",
+        "press": "Off-white paper, serif type, narrow columns, a little deep red",
+        "notes": "Pale yellow notes, slightly tilted, orange underlines",
+        "night": "Deep blue-grey, cream text, amber for what matters",
+        "loud": "Very large bold headings, blocks of orange-red and yellow",
+        "soft": "Pale pink and lilac, round corners, wide spacing",
+        "plan": "Pale blue grid, thin dark blue lines, small labels",
+        "garden": "Cream paper, moss and leaf greens, a few drawn leaves"
+      }
+    },
+    "pathLamps": [
+      "An old desk lamp from under the counter. Wick hung it here.",
+      "It was a post box. The light comes out of the slot.",
+      "Old Zhou’s old bicycle lamp, polished bright.",
+      "The shade was a curtain. Granny Chen sewed it.",
+      "This one is shorter, so that Bean can reach.",
+      "Made the way it is drawn in the old town book.",
+      "Clem sat under this one for three nights.",
+      "A glass jar with dried flowers pressed inside.",
+      "There is a fisherman’s knot in the cord.",
+      "Someone is painted on the glass, seen from behind.",
+      "A small boat is carved into the frame.",
+      "The lamp on the dock, with a box of matches under it."
+    ],
+    "alsoAs": {
+      "label": "The same thing, in other forms too",
+      "hint": "A birthday party, say: the poster, the invitation and the programme in one go.",
+      "pick": "And as…",
+      "drop": "Leave out: {kind}",
+      "cost": "Each is made and paid for on its own: up to {usd} more for these.",
+      "each": "Each is made and paid for on its own.",
+      "want": "The same thing is being made in several forms. This one is only the {kind}, leave the others:\n{want}"
+    },
+    "myVoice": {
+      "title": "Write the way I do",
+      "about": "Paste one to three pieces you wrote yourself. The staff will go by them for letters, messages and speeches. While this is on, they are sent along with every commission.",
+      "sample": "Piece {n}",
+      "hints": [
+        "For example: a letter to a friend",
+        "For example: something you posted",
+        "For example: a mail to a colleague"
+      ],
+      "use": "On",
+      "short": "Too short to tell how you write. Paste a little more.",
+      "save": "Keep it",
+      "kept": "Kept. It starts with your next slip.",
+      "keptOff": "Kept, and switched off for now."
     },
     "lightUp": {
       "title": "A box of matches",
@@ -6922,6 +7473,15 @@
         "15": "The old angler says boats used to come in by these lights.",
         "30": "The old angler shows you a brass plate off an oar, with twelve lines cut in it."
       }
+    },
+    "splitUp": {
+      "open": "A lot for one slip? Have Wick take it apart (costs very little)",
+      "working": "Wick is taking it apart…",
+      "one": "This is one piece of work. No need to split it.",
+      "done": "Steps: {n}. Each begins by itself when the one before is done, and each costs as a commission.",
+      "step": "Step {n}",
+      "dropStep": "Take out step {n}",
+      "drop": "Take out"
     },
     "neighbourOrders": {
       "title": "Would like the shop to make",
@@ -7005,6 +7565,49 @@
           "thanks": "The corners are flat again. Some of the bookmarks have walked off."
         }
       }
+    },
+    "sample": {
+      "label": "Make a small piece first, and the rest once I like it",
+      "said": "This is a small piece. If it looks and reads right, have the rest made the same way. If not, change this one first.",
+      "go": "Make the rest like this",
+      "want": "This piece is right. Make all the rest in the same look and the same voice, and leave what is there already as it is."
+    },
+    "regular": {
+      "title": "Regular work",
+      "of": "Project: {title}",
+      "none": "Nothing is done regularly yet. Pick “Do it regularly” on a project, and it shows up here.",
+      "rest": "Rest",
+      "resume": "Take up again",
+      "restAll": "Rest them all",
+      "allRested": "All resting. Take them up again one by one.",
+      "later": "Slips waiting for their time: {n}. They are with the slips in line.",
+      "add": "Add one from the projects"
+    },
+    "anotherWay": {
+      "open": "Do it another way",
+      "want": "The last one went like this: {summary}\nThis time do it in an entirely different way: think the structure, the look and the angle through afresh, and do not work from the last one.",
+      "wantBare": "The last one was not right. This time do it in an entirely different way: think the structure, the look and the angle through afresh."
+    },
+    "inbox": {
+      "title": "In-tray",
+      "about": "Point to a folder and pick a saved slip. From then on, every new file put in it is made into something by that slip. The shop has to be open, in the tray will do. Each one costs as a commission.",
+      "folder": "Folder",
+      "noFolder": "None yet",
+      "choose": "Pick one",
+      "other": "Another one",
+      "gone": "This folder cannot be found now.",
+      "clash": "Finished works, or their second copies, land here too, so it is paused. Pick another folder, or every work would begin the next.",
+      "slip": "By which saved slip",
+      "pickSlip": "Pick one",
+      "noSlips": "No saved slip that would do. Save one first, without blanks in it.",
+      "most": "At most, in a day",
+      "mostN": "{n}",
+      "on": "Switched on",
+      "running": "Keeping an eye on it. Still to be done today, at most: {left}.",
+      "ready": "Tick it to begin. Files that are there already are left alone.",
+      "notReady": "Pick the folder and the slip first.",
+      "done": "Lately received",
+      "want": "{want}\nThe file this time: {file}"
     },
     "ferry": [
       "An old hull in the reeds, green with moss.",
@@ -7679,6 +8282,16 @@
         }
       ]
     },
+    "fixedLines": {
+      "open": "Leave these lines alone",
+      "openN": "Leave these lines alone ({n})",
+      "about": "Tick the lines that are settled. The staff keep them as they are in every round, and the shop checks afterwards.",
+      "kept": "Noted. {n} will stay as they are.",
+      "most": "No more than {n} can be settled.",
+      "changed": "Settled lines that came back different: {n}",
+      "go": "Ask for them back",
+      "ask": "These lines were meant to stay as they were. Please put them back word for word:"
+    },
     "nearTales": {
       "title": "Their own story ({n}/{all})",
       "next": "Go on",
@@ -8293,6 +8906,13 @@
       "full": "There is room for thirty.",
       "away": "Throw this one away"
     },
+    "kindRules": {
+      "keep": "Put these on every slip for “{kind}”",
+      "drop": "Stop putting these on “{kind}”",
+      "kept": "Kept. Next time you choose “{kind}”, they are there.",
+      "gone": "Not from now on. They stay on this slip.",
+      "here": "These go with every “{kind}”. Take out what you do not want this time."
+    },
     "skate": {
       "title": "Round the pond on skates",
       "look": "The frozen pond behind the bookshop, with a few people skating",
@@ -8331,6 +8951,45 @@
           "Pica: It looks like a word. Not one I know."
         ]
       }
+    },
+    "bench": {
+      "names": {
+        "music": "Things to hear",
+        "runs": "Arranging the work"
+      }
+    },
+    "knows": {
+      "title": "What the staff know about you",
+      "about": "All that goes to the staff with your slips is on this card. Going on with a project takes that project’s own background along too. They know nothing else.",
+      "every": "With every slip",
+      "some": "Only with letters, messages and speeches",
+      "rules": "Only with that kind of work",
+      "change": "Look",
+      "more": " and {n} more",
+      "cardsAlways": "{n} cards. Always along: {list}",
+      "cardsTick": "{n} cards, along only when ticked on a slip.",
+      "cardsNone": "None yet. Say who you are, where the shop is, the colours you use.",
+      "wordsNone": "None yet. List the words you never want to see.",
+      "answersNone": "None yet. What you answer the staff is kept here.",
+      "voiceOn": "On.",
+      "voiceOff": "Written, and off for now.",
+      "voiceNone": "None yet. Paste some of your own writing and they follow your voice.",
+      "noRules": "None yet. On a slip, what must be in the work can be kept for every one of its kind.",
+      "kept": "Noted, from the next slip on.",
+      "dropFile": "Leave it out",
+      "filesNone": "None yet. A file put on a slip can be set to go with every slip."
+    },
+    "weekAhead": {
+      "month": "A month",
+      "shop": "{at} the shop makes {title}"
+    },
+    "rest": {
+      "label": "Anything else to settle",
+      "none": "none of it is needed",
+      "musts": "{n} musts",
+      "sketch": "the plan first",
+      "sample": "a small piece first",
+      "cap": "at most {usd} a round"
     },
     "notDone": "That last thing did not work. Try once more. If it still fails, save the diagnostics in the settings.",
     "kindLike": {

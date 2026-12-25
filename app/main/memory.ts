@@ -33,6 +33,8 @@ import { HOLIDAYS, holidayOn, type Holiday } from '../shared/holidays';
 import { localDay } from '../shared/localday';
 import { MAIN_FILES, shopOf } from '../shared/templates';
 import type { Shop } from '../shared/dispatch';
+import { wordingNotes } from '../shared/wording';
+import { voiceNotes } from '../shared/voice';
 import { emptyTown, type Gathered, TOWN_MOVE } from '../shared/town';
 import { nextChapter, told } from '../shared/stories';
 import { bonds, worksBy } from '../shared/crew';
@@ -943,6 +945,11 @@ export class MemoryStore {
     this.save();
   }
 
+  /** Slips saved to use again, and what else is on the counter (plan-2.1.md K2). */
+  desk(): Desk {
+    return structuredClone(this.data.desk ?? emptyDesk());
+  }
+
   private framedFile(id: string) {
     return join(dirname(this.file), 'framed', `${id}.png`);
   }
@@ -1121,6 +1128,28 @@ export class MemoryStore {
   }
 
   /**
+   * The questions the staff asked and what the user said (plan-2.1.md K214), the latest first, each question once. `told`: still
+   * recent enough to go along with the next commission.
+   */
+  remembered(): { q: string; a: string; title: string; date: string; told: boolean }[] {
+    const seen = new Map<string, { q: string; a: string; title: string; date: string; told: boolean }>();
+    const recent = new Set(this.data.commissions.slice(-RECENT_FOR_NOTES).map((c) => c.id));
+    for (const c of [...this.data.commissions].reverse()) for (const [q, a] of Object.entries(c.choices)) if (!seen.has(q)) seen.set(q, { q, a, title: c.title, date: c.date, told: recent.has(c.id) });
+    return [...seen.values()];
+  }
+
+  /** One of them put another way, or (null) forgotten, wherever it is written down: in the works and in what their projects prefer. */
+  rememberAs(q: string, a: string | null) {
+    const latest = [...this.data.commissions].reverse().find((c) => q in c.choices);
+    if (!latest) return;
+    const was = new Set<string>();
+    for (const c of this.data.commissions) if (q in c.choices) { was.add(c.choices[q]); if (a === null || c !== latest) delete c.choices[q]; else c.choices[q] = a; }
+    // A project keeps it as one line, with the question and the answer in it.
+    for (const p of this.data.projects) if (p.brief) p.brief.prefs = p.brief.prefs.filter((line) => !(line.includes(q) && [...was].some((w) => line.includes(w))));
+    this.save();
+  }
+
+  /**
    * Notes for the agent's prompt (English, like the rest of the prompt; user text quoted as is). A round inside a project
    * has the project's own preferences in its background (B3), so the questions answered on other work stay out.
    */
@@ -1130,6 +1159,7 @@ export class MemoryStore {
     for (const c of inProject ? [] : this.data.commissions.slice(-RECENT_FOR_NOTES)) for (const [q, a] of Object.entries(c.choices)) choices.set(q, a);
     for (const [q, a] of choices) lines.push(`- Asked "${q}" before, the user chose "${a}".`);
     for (const n of this.data.stuckNotes.filter((s) => s.commission === title)) lines.push(`- On this commission before, "${n.note}" failed at first.`);
+    if (this.data.desk) lines.push(...wordingNotes(this.data.desk.wording), ...voiceNotes(this.data.desk.voice));
     return lines.length ? `Notes from earlier commissions with this user (summaries only):\n${lines.join('\n')}` : '';
   }
 
@@ -1144,6 +1174,7 @@ export class MemoryStore {
         stuckNotes: Array.isArray(m.stuckNotes) ? m.stuckNotes.filter((n) => n && typeof n.note === 'string' && typeof n.commission === 'string') : [],
         greeted: typeof m.greeted === 'string' ? m.greeted : undefined,
         budgetSaid: Array.isArray(m.budgetSaid) ? m.budgetSaid.filter((k) => typeof k === 'string') : undefined,
+        desk: m.desk ? readDesk(m.desk) : undefined,
         shop: m.shop && typeof m.shop.done === 'number'
           ? { done: m.shop.done, grown: Array.isArray(m.shop.grown) ? m.shop.grown : [], told: Array.isArray(m.shop.told) ? m.shop.told : [], met: Array.isArray(m.shop.met) ? m.shop.met : undefined, town: m.shop.town }
           : undefined,

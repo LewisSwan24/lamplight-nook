@@ -1,6 +1,8 @@
 import { fill, strings } from '../../shared/i18n';
 import { DEFAULT_AVATAR } from '../../shared/avatars';
 import { el } from './dom';
+import type { LamplightApi, Material } from '../../shared/types';
+import { moreFiles } from './morefiles';
 import { closeButton, closePanel, replaceOpen } from './panels';
 import { withPortrait, youPortraitEl } from './portraits';
 
@@ -14,12 +16,30 @@ export function showRevise(look = DEFAULT_AVATAR, title?: string): Promise<strin
   return new Promise((resolve) => {
     const ask = el('textarea', { rows: 3, maxlength: 2000, placeholder: V.placeholder, 'aria-label': V.text }) as HTMLTextAreaElement;
     const done = (text: string | null) => { resolve(text); closePanel(); };
+    // Said often (plan-2.1.md K28): a click puts the words in, after what is there already. The user's own first, then a few of the shop's.
+    const put = (text: string) => {
+      const had = ask.value.trim();
+      ask.value = had ? `${had}${/[。.!！?？]$/.test(had) ? V.after : V.join}${text}` : text;
+      ask.focus();
+    };
+    const more = files ? moreFiles(files.api, files.items, V.files) : null;
+    const keep = el('input', { type: 'checkbox' }) as HTMLInputElement;
+    const often = asks ? el('div.kind-chips.revise-often', { role: 'group', 'aria-label': V.often },
+      ...asks.mine.map((text) => {
+        const row = el('span.sound-set', {}, el('button.kind-chip', { type: 'button', title: text, onclick: () => put(text) }, [...text].length > 24 ? `${[...text].slice(0, 23).join('')}\u2026` : text),
+          el('button.link', { type: 'button', 'aria-label': fill(V.forget, { text }), onclick: () => { asks.drop(text); row.remove(); } }, '\u00D7'));
+        return row;
+      }),
+      ...V.common.map((text) => el('button.kind-chip', { type: 'button', onclick: () => put(text) }, text))) : null;
     const card = el('form.card.paper.meeting.revise', {},
       closeButton(),
       withPortrait('adeng', 'calm',
         el('div.card-title', {}, title ? `${V.title} · ${fill(V.oldFolder, { title })}` : V.title),
         el('div', {}, V.text)),
       el('div.speaker.you-says', {}, youPortraitEl(look), ask),
+      often,
+      asks ? el('label.toggle', {}, keep, V.remember) : null,
+      more?.row,
       el('div.hint.revise-keep', {}, V.keep),
       el('div.actions', {},
         el('button', { type: 'button', onclick: () => done(null) }, V.never),
@@ -29,8 +49,11 @@ export function showRevise(look = DEFAULT_AVATAR, title?: string): Promise<strin
     card.addEventListener('submit', (e) => {
       e.preventDefault();
       const text = ask.value.trim();
-      if (text) done(text);
+      if (!text) return;
+      if (keep.checked) asks?.keep(text);
+      done(text);
     });
+    more?.listen(card);
     replaceOpen(card);
     ask.focus();
   });

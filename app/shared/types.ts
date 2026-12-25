@@ -17,6 +17,7 @@ import type { MiniState } from './mini';
 import type { GrowthId, WorkIcon } from './growth';
 import type { TemplateId, TemplateLayout } from './templates';
 import type { Shop } from './dispatch';
+import type { Desk, DeskChange } from './desk';
 import type { Photo } from './album';
 import type { Drinker, Mix, Poured } from './drinks';
 import type { Match, Table } from './gomoku';
@@ -25,6 +26,9 @@ import type { Bond, Staffer } from './crew';
 import type { Recalled } from './memories';
 import type { StaffTeller } from './staffstories';
 import type { ModelTier } from './models';
+import type { WriteIn } from './writein';
+import type { LookId } from './looks';
+import type { PrivateKind } from './private';
 import type { Provider } from './providers';
 
 /** Scene anchors: characters only move between these points. */
@@ -104,6 +108,8 @@ export type LanguageChoice = 'system' | 'zh-CN' | 'en';
 
 /** The per-run caps offered in settings, in US dollars; 0 means no cap. */
 export const BUDGET_CHOICES = [1, 3, 5, 10, 0] as const;
+/** A slip's own cap (plan-2.1.md K203): one of the choices with a limit. */
+export const slipCap = (v: unknown): number | undefined => BUDGET_CHOICES.find((c) => c > 0 && c === v);
 /** The monthly caps offered in settings, smallest first; 0 means no cap. */
 export const MONTH_CAP_CHOICES = [10, 20, 50, 100, 0] as const;
 /** The caps a project may have, in US dollars; 0 means no cap, which is where every project starts. */
@@ -135,6 +141,15 @@ export type RunResult = { /** The round's run id (B5), for trying it again. */ r
 /** Where a month's or a project's cap stands (road-to-1.2.md B8), with the project's title for a project cap. */
 export type BudgetNote = { cap: 'month' | 'project' | 'person'; capUsd: number; spentUsd: number; leftUsd: number; project?: string; /** A person's own cap (E5): the device's name. */ person?: string };
 
+/** `told`: goes along with the next commission still. */
+export type RememberedAnswer = { q: string; a: string; title: string; date: string; told: boolean };
+export type HalfDone = { file: string; at: number; picture?: string; words?: string[] };
+/** One of a row of commissions: what is wanted, and the kind when it is known. */
+export type AfterStep = { want: string; template?: TemplateId };
+/** How many can follow the first. */
+export const THEN_MOST = 5;
+/** `left`: how many more may begin today; `gone`: the folder is not there. */
+export type InboxState = { dir: string; slip: string; on: boolean; most: number; left: number; gone: boolean; /** The folder just picked is where the works land. */ clash?: true; done: { name: string; day: string }[] };
 /** Whitelisted API exposed to the renderer by the preload script. */
 export type DataDamage = { notebook: 'restored' | 'lost' | 'missing' | null; settings: boolean; ledger: boolean };
 
@@ -244,7 +259,7 @@ export interface LamplightApi {
    * Add a note from a meeting to a round under way (B9: the one the meeting was called for), or to the first under way;
    * false if none is running or it has wrapped up.
    */
-  addNote(text: string, run?: string): Promise<boolean>;
+  addNote(text: string, run?: string, files?: string[]): Promise<boolean>;
   /** Everything in Adeng's notebook, for the user to read. */
   getMemory(): Promise<Memory>;
   /** What could not be read when the shop opened. Asking takes it: it is said once. */
@@ -263,6 +278,9 @@ export interface LamplightApi {
   shopState(): Promise<ShopState>;
   /** Open the main thing a finished commission made (or its folder); false if it is gone. */
   openWork(id: string): Promise<boolean>;
+  desk(): Promise<Desk>;
+  /** Change it; null when the change made no sense, and nothing was written. */
+  changeDesk(change: DeskChange): Promise<Desk | null>;
   /** A one-off story has been told; it won't come up again. */
   markTold(id: string): Promise<void>;
   markMet(id: GuestId): Promise<void>;
@@ -346,6 +364,9 @@ export interface LamplightApi {
   savePhoto(photo: Photo, png: string): Promise<Photo[] | null>;
   /** One of the user's own pictures torn out (plan-2.1.md K14). */
   dropPhoto(id: string): Promise<boolean>;
+  /** A picture (its PNG) or a text pasted on the slip, made into a file to hand over (plan-2.1.md K41). */
+  /** `name`: what to call the file, for words that have a name of their own (plan-2.1.md K417). */
+  pasteMaterial(data: Uint8Array | string, already: Material[], name?: string): Promise<HandOver>;
   /** A picture (a data: address) saved where the user picks; false if they cancel. */
   exportPicture(png: string, name: string): Promise<boolean>;
   /** A picture from the album as a data URL, or null. */
@@ -424,8 +445,40 @@ export interface LamplightApi {
   /** "Do it regularly" on a project (B6): the schedule kept, or null when a one-off's time has gone by. */
   saveSchedule(project: string, want: string, every: ScheduleEvery): Promise<Schedule | null>;
   removeSchedule(id: string): Promise<boolean>;
+  /** A schedule changed, rested or taken up again, its next time left out, or done now as well (plan-2.1.md K223). */
+  changeSchedule(id: string, change: ScheduleChange): Promise<boolean>;
+  /** A commission put down for later (plan-2.1.md K196), at a local time; false when that has passed. */
+  laterCommission(form: CommissionForm, at: string): Promise<boolean>;
+  laterList(): Promise<LaterWork[]>;
+  /** Started now instead of at its time. */
+  laterNow(id: string): Promise<void>;
+  /** What the user has answered the staff before (plan-2.1.md K214), and one of those changed or, with null, forgotten. */
+  remembered(): Promise<RememberedAnswer[]>;
+  rememberAs(q: string, a: string | null): Promise<RememberedAnswer[]>;
+  /** Numbers in files handed over that their owner may not mean to hand on (plan-2.1.md K222), and a copy of one with them starred. */
+  privateBits(paths: string[]): Promise<PrivateBits[]>;
+  maskMaterial(path: string): Promise<Material | null>;
+  /** What the staff would be sent for a slip as it stands (plan-2.1.md K226); nothing is started. */
+  previewSlip(form: CommissionForm): Promise<string>;
+  /** What a round under way has made so far (plan-2.1.md K251): its picture or first lines, or null when there is nothing to see yet. */
+  halfDone(run: string): Promise<HalfDone | null>;
+  /** What is set to be done by itself before the month is out (plan-2.1.md K260), and about what it comes to. */
+  setAhead(): Promise<{ n: number; usd: number }>;
+  /** A big commission taken apart into steps that follow each other (plan-2.1.md K263). */
+  splitWant(want: string, details: string): Promise<{ steps: AfterStep[] } | SideEnd>;
+  /** What a work was made from: the files handed over with its slip, as the shop kept them (plan-2.1.md K273). */
+  handedOver(id: string): Promise<string[]>;
+  /** The folder whose new files are made into something by themselves (plan-2.1.md K278). */
+  inbox(): Promise<InboxState>;
+  setInbox(change: { slip?: string; on?: boolean; most?: number }): Promise<InboxState>;
+  /** Asks which folder; as it was when the dialog is put away. */
+  chooseInbox(): Promise<InboxState>;
+  /** What is at an address, kept as a material (plan-2.1.md K326); 'empty' for a page that says nothing by itself. */
+  pageMaterial(address: string, already: Material[]): Promise<HandOver | 'empty' | null>;
   /** A tune written in the shop, kept as a WAV file (plan-2.1.md K328). */
   saveSound(sound: Uint8Array, name: string): Promise<boolean>;
+  /** A waiting round put at the front of the line (plan-2.1.md K195). */
+  firstInLine(run: string): Promise<boolean>;
   /** How a scheduled round ended (B6): the page shows its card as for a round the user started. */
   onScheduled(cb: (r: RunResult & { title: string }) => void): () => void;
   /** A notice about a finished round was clicked: its result card, again if it was put away. */
@@ -441,6 +494,9 @@ export interface LamplightApi {
   /** The corner window (plan.md R3): its current state, updates to it, and bringing the shop back. */
   miniState(): Promise<MiniState>;
   onMiniState(cb: (s: MiniState) => void): () => void;
+  /** Files let go over the corner window (plan-2.1.md K71), and the shop told of them. */
+  dropOnMini(paths: string[]): Promise<void>;
+  onDroppedOnMini(cb: (paths: string[]) => void): () => void;
   showShop(): Promise<void>;
   /** Move the shop to another scene: saves it and reloads the page; false while a commission runs. */
   moveScene(scene: SceneId): Promise<boolean>;
@@ -468,8 +524,24 @@ export type CommissionForm = { want: string; details?: string; audience?: string
   layout?: TemplateLayout; source?: string; materials?: string[]; inPlace?: string; consult?: string; connections?: string[];
   /** The model this one commission runs on, changed on the slip (plan-1.6.md F6); absent: the one in settings. */
   model?: ModelTier;
+  /** The language its files are written in, picked on the slip (plan-2.1.md K187); absent: the shop's own. */
+  writeIn?: WriteIn;
+  /** How it should look, picked on the slip (plan-2.1.md K235). */
+  look?: LookId;
+  /** What must be in it, a line each (plan-2.1.md K190). */
+  musts?: string[];
+  /** Only a small piece of it, to see how it will turn out (plan-2.1.md K267). */
+  sample?: boolean;
+  /** Another to begin by itself once this one is done, with this one's main file as its material (plan-2.1.md K207). */
   /** Whose wish it was, when a neighbour asked for it (plan-2.1.md K265). */
   neighbour?: GuestId;
+  after?: AfterStep & { /** And the ones after that, in order (plan-2.1.md K263). */ then?: AfterStep[] };
+  /** The most this commission may spend a round, in place of the setting (plan-2.1.md K203). */
+  capUsd?: number;
+  /** Hear what they mean to do before they start (plan-2.1.md K194). */
+  sketch?: boolean;
+  /** What each of the materials is, by its place in the list (plan-2.1.md K192). */
+  materialNotes?: string[];
   /** Handed in from a paired device on the home network (docs/plan-1.5.md E5): which one. Absent: the owner, at the desk. */
   by?: { id: string; name: string } };
 
@@ -539,6 +611,8 @@ export type ConsultReply = { id: string; reply: string } | { id: string; brief: 
 
 /** A file handed over with a commission. */
 export type Material = { path: string; name: string; size: number };
+/** What a file has in it that its owner may not mean to hand on (plan-2.1.md K222), a few of each with their middle starred. `canMask`: a copy can be made without. */
+export type PrivateBits = { path: string; canMask: boolean; found: { kind: PrivateKind; n: number; some: string[] }[] };
 /** What could be handed over, and what not and why. */
 export type HandOver = { items: Material[]; refused: { name: string; why: 'folder' | 'too-big' | 'too-many' | 'missing' | 'picture' }[] };
 
@@ -569,8 +643,16 @@ export type CommissionResult = {
   ok: boolean; workDir: string; files: string[]; main?: string; costUsd?: number;
   /** What the staff say they made, in their own words. */
   summary?: string;
+  /** Words the user does not want, found in it all the same (plan-2.1.md K200). */
+  shunned?: { word: string; n: number }[];
+  /** Lines that were to stay as they are and no longer do (plan-2.1.md K356). */
+  unfixed?: string[];
+  /** Only a small piece was asked for (K267): the rest is a click away. */
+  sample?: true;
   /** The neighbour it was made for (K265), who has a word to say. */
   neighbour?: GuestId;
+  /** What the slip said must be in it, for the user to tick off (plan-2.1.md K190). */
+  musts?: string[];
   /** The commission's entry in Adeng's notebook, for asking for changes afterwards. */
   id?: string;
   /** What the shop gathered with this commission (a new commission done together), if anything. */
@@ -657,6 +739,8 @@ export type DecisionAnswer = { id: string; choice: string };
 export const IPC = {
   miniState: 'mini:get',
   miniPush: 'mini:state',
+  dropOnMini: 'mini:drop',
+  droppedOnMini: 'mini:dropped',
   showShop: 'mini:show-shop',
   envStatus: 'env:status',
   getSettings: 'settings:get',
@@ -729,6 +813,8 @@ export const IPC = {
   reviseCommission: 'commission:revise',
   shopState: 'shop:state',
   openWork: 'shop:open-work',
+  desk: 'shop:desk',
+  changeDesk: 'shop:change-desk',
   relinkWork: 'shop:relink-work',
   markTold: 'shop:mark-told',
   markMet: 'shop:mark-met',
@@ -775,6 +861,7 @@ export const IPC = {
   savePhoto: 'shop:save-photo',
   dropPhoto: 'shop:drop-photo',
   exportPicture: 'shop:export-picture',
+  pasteMaterial: 'commission:paste',
   readPhoto: 'shop:read-photo',
   yearReview: 'shop:year-review',
   signGuestbook: 'shop:sign-guestbook',
@@ -813,7 +900,25 @@ export const IPC = {
   forgetProject: 'project:forget',
   saveSchedule: 'schedule:save',
   removeSchedule: 'schedule:remove',
+  changeSchedule: 'schedule:change',
+  firstInLine: 'commission:first',
   saveSound: 'app:save-sound',
+  pageMaterial: 'commission:page-material',
+  inbox: 'inbox:state',
+  setInbox: 'inbox:set',
+  chooseInbox: 'inbox:choose',
+  handedOver: 'works:handed-over',
+  splitWant: 'commission:split',
+  setAhead: 'spend:set-ahead',
+  halfDone: 'commission:half-done',
+  previewSlip: 'commission:preview',
+  privateBits: 'materials:private',
+  maskMaterial: 'materials:mask',
+  remembered: 'memory:remembered',
+  rememberAs: 'memory:remember-as',
+  laterCommission: 'commission:later',
+  laterList: 'commission:later-list',
+  laterNow: 'commission:later-now',
   scheduled: 'schedule:result',
   openResult: 'commission:open-result',
   updateOffer: 'update:offer',
@@ -868,7 +973,7 @@ export type AiEvent = {
  * same as on the project board (ProjectRow.color): the flags over its crew and its column on the blackboard (B9). `shop`:
  * where it is played (road-to-1.4.md D3), from its commission's kind; absent for the home shop.
  */
-export type RunInfo = { run: string; project: RunProject; state: 'running' | 'waiting' | 'queued'; color: number; waits?: 'slot' | 'project' | 'money'; behind?: string[]; shop?: Shop; repair?: boolean };
+export type RunInfo = { run: string; project: RunProject; state: 'running' | 'waiting' | 'queued'; color: number; waits?: 'slot' | 'project' | 'money'; behind?: string[]; shop?: Shop; repair?: boolean; /** Its own cap, when the slip had one (K203). */ capUsd?: number };
 
 /** The project a round works on, as the shop names it: its id once it has one (a new commission gets it as it ends), and its title. */
 export type RunProject = { id?: string; title: string };
@@ -945,6 +1050,9 @@ export type CommissionMemo = {
   repair?: RepairRecord;
   /** The project it belongs to (1.2). Every commission has one once the notebook is open (projects.ts). */
   project?: string;
+  /** How well it turned out, 1 to 3, and what to mind next time (plan-2.1.md K147). */
+  score?: number;
+  lesson?: string;
 };
 
 /**
@@ -1050,6 +1158,9 @@ export type Work = {
   template?: string;
   /** The neighbour who asked for it (plan-2.1.md K265). */
   neighbour?: GuestId;
+  /** How well it turned out, 1 to 3, and what to mind next time (plan-2.1.md K147). */
+  score?: number;
+  lesson?: string;
 };
 
 /** Where a project stands, on the project board (B2). Queued comes with B5. */
@@ -1077,7 +1188,8 @@ export type ProjectRow = {
 };
 
 /** How often a scheduled commission comes round (road-to-1.2.md B6). `time` is a local HH:MM, `at` a local YYYY-MM-DDTHH:MM. */
-export type ScheduleEvery = { kind: 'weekly'; weekday: number; time: string } | { kind: 'daily'; time: string } | { kind: 'once'; at: string };
+/** `monthly`: a day from 1 to 28, or 31 for the last one, whichever that is (plan-2.1.md K223). */
+export type ScheduleEvery = { kind: 'weekly'; weekday: number; time: string } | { kind: 'workdays'; time: string } | { kind: 'monthly'; day: number; time: string } | { kind: 'daily'; time: string } | { kind: 'once'; at: string };
 
 /**
  * A scheduled commission, kept in schedules.json (B6). `project`: carried on in that project each time, or a new project
@@ -1094,6 +1206,10 @@ export type Schedule = {
   missed?: string;
   enabled: boolean;
 };
+
+export type ScheduleChange = { want: string; every: ScheduleEvery } | { enabled: boolean } | { skip: true } | { now: true };
+/** A commission waiting for its time (plan-2.1.md K196). `skipped`: a cap turned it away when the time came. */
+export type LaterWork = { id: string; title: string; at: string; skipped?: true };
 
 /** One round on a project's timeline, with whether its version can still be had. */
 export type TimelineRow = ProjectRound & {
@@ -1142,6 +1258,8 @@ export type Memory = {
   greeted?: string;
   /** Months (YYYY-MM) and projects whose cap Adeng has said is nearly reached (B8): each is said once. */
   budgetSaid?: string[];
+  /** Slips saved to use again, and what else the user keeps for themselves (plan-2.1.md K2; shared/desk.ts). */
+  desk?: Desk;
 };
 /** What may be brought up in a line: `when` flags that hold, and values for the line's placeholders. */
 export type Recall = { flags: string[]; vars: Record<string, string> };

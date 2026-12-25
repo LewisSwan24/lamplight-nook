@@ -8,7 +8,7 @@ export type Wait = 'slot' | 'project' | 'money';
  * A round waiting for its turn. `folder` is where it will work (absent for a new commission, whose folder is made when it
  * starts, so it is never the same work as anything); `by` says who asked for it, the user or a schedule (B6).
  */
-export type Ticket = { id: string; folder?: string; project?: string; by: 'user' | 'schedule'; waits?: Wait; /** The paired device it was handed in from (plan-1.5.md E5). */ person?: string };
+export type Ticket = { id: string; folder?: string; project?: string; by: 'user' | 'schedule'; waits?: Wait; /** The paired device it was handed in from (plan-1.5.md E5). */ person?: string; /** The slip's own cap (plan-2.1.md K203). */ capUsd?: number };
 
 /** A round under way. One stopped by its budget or the network holds no place (rule 4); one waiting for an answer does. */
 export type Active = { id: string; folder: string; project?: string; stopped?: boolean };
@@ -37,6 +37,13 @@ export class RunQueue<T extends Ticket = Ticket> {
     const at = t.by === 'user' ? this.line.findIndex((x) => x.by === 'schedule') : -1;
     if (at < 0) this.line.push(t);
     else this.line.splice(at, 0, t);
+  }
+
+  /** Moved to the front of the line by the user (plan-2.1.md K195); a scheduled one goes ahead of theirs then too. */
+  first(id: string): boolean {
+    const t = this.cancel(id);
+    if (t) this.line.unshift(t);
+    return Boolean(t);
   }
 
   /** Called off while waiting: nothing was held or spent for it yet (rule 3). */

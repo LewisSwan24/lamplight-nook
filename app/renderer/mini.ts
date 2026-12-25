@@ -76,6 +76,16 @@ async function start() {
   tick();
 }
 
+// Files let go over it (plan-2.1.md K71): the shop comes up with a slip and the files already handed over.
+document.addEventListener('dragover', (e) => { if (e.dataTransfer?.types.includes('Files')) { e.preventDefault(); document.body.classList.add('dropping'); } });
+document.addEventListener('dragleave', (e) => { if (!e.relatedTarget) document.body.classList.remove('dropping'); });
+document.addEventListener('drop', (e) => {
+  e.preventDefault();
+  document.body.classList.remove('dropping');
+  const paths = window.lamplight.pathsOf(Array.from(e.dataTransfer?.files ?? []));
+  if (paths.length) void window.lamplight.dropOnMini(paths);
+});
+document.body.dataset.drop = M.drop;
 const back = () => void window.lamplight.showShop();
 document.querySelector('#stage')!.addEventListener('click', back);
 status.addEventListener('click', back);

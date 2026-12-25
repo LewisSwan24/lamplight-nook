@@ -1,25 +1,37 @@
-import { fill, sentences, strings } from '../../shared/i18n';
+import { isKind, type KindRules } from '../../shared/kindrules';
+import { changedBlock } from './fixedlines';
+import { slipHelper } from './helper';
+import { fill, locale, sentences, strings } from '../../shared/i18n';
+import { ownParts, partText } from '../../shared/takeaway';
 import { formatUsd } from '../../shared/money';
 import { type BoardStep, boardPair, boardWindow } from '../../shared/board';
 import { withoutColourCodes, withoutPathFolders } from '../../shared/text';
 import { testsLine } from '../../shared/repair';
-import { CONSULT_CAP_USD, CONSULT_MESSAGES, type RepairSheet, type ActorId, type BudgetNote, type Citations, type CommissionForm, type CommissionResult, type CommissionTemplate, type ConsultBrief, type HandOver, type LamplightApi, type Material, type NotOpened } from '../../shared/types';
-import { TEMPLATES, template as templateOf, type TemplateId, type TemplateLayout, type TemplateSpec } from '../../shared/templates';
+import { BUDGET_CHOICES, slipCap, type AfterStep, type Checked, CONSULT_CAP_USD, CONSULT_MESSAGES, type RepairSheet, type ActorId, type BudgetNote, type Citations, type CommissionForm, type CommissionResult, type CommissionTemplate, type ConsultBrief, type HandOver, type LamplightApi, type Material, type NotOpened } from '../../shared/types';
 import type { Shop } from '../../shared/dispatch';
 import { kindLike } from '../../shared/kindlike';
 import { kindRow } from './kinds';
+import { FROM_AFAR, TEMPLATES, template as templateOf, type TemplateId, type TemplateLayout, type TemplateSpec } from '../../shared/templates';
 import { ASKS, AUDIENCES, HANDIN_KINDS, handInForm, slipForm, type HandInPicks } from '../../shared/handin';
 import { workIconEl } from './shelf';
+import { estimate } from '../../shared/estimate';
+import type { CommissionMemo } from '../../shared/types';
+import { blanksOf, fillBlanks, slipsInOrder, SLIP_NAME_CHARS, type Desk, type InfoCard, type SlipStart } from '../../shared/desk';
 import { isPicture } from '../../shared/pictures';
 import { sfx } from '../audio/sound';
 import { el, layer } from './dom';
 import { expressionFor } from './expression';
 import { withPortrait } from './portraits';
 import { WARN_SHARE } from '../../main/budget';
+import { cleanMusts, MUST_CHARS, MUSTS } from '../../shared/musts';
+import { cleanWriteIn, WRITE_INS } from '../../shared/writein';
+import { LOOK_IDS, LOOKS, type LookId } from '../../shared/looks';
 import { DEFAULT_TIER, MODEL_TIERS, cleanTier, type ModelTier } from '../../shared/models';
 import { suggestions } from './hints';
 
 const U = strings.ui;
+/** A slip this long may be more than one piece of work (plan-2.1.md K263). */
+const SPLIT_FROM = locale().startsWith('zh') ? 60 : 160;
 
 /** A cap a round took past eight tenths (B8), as Adeng puts it on the card that follows. */
 export const budgetLine = (n: BudgetNote) => fill(n.cap === 'month' ? U.resultBudgetMonth : U.resultBudgetProject, { spent: formatUsd(n.spentUsd), cap: formatUsd(n.capUsd), left: formatUsd(n.leftUsd), project: n.project ?? '' });
@@ -164,7 +176,9 @@ const BLANK = /\u2026\u2026|\.\.\./;
  * editing a document or tidying a folder also asks which file or folder, through the main process's dialog.
  */
 /** What the commission form needs from the main process. */
-export type FormApi = Pick<LamplightApi, 'chooseSource' | 'chooseLent' | 'handOver' | 'pathsOf' | 'consult' | 'consultFinish' | 'connections'>;
+/** As many of the latest works as the slip offers to take a look from. */
+const LIKE_MOST = 60;
+export type FormApi = Pick<LamplightApi, 'chooseSource' | 'chooseLent' | 'handOver' | 'pathsOf' | 'consult' | 'consultFinish' | 'connections' | 'desk' | 'changeDesk' | 'getMemory' | 'pasteMaterial' | 'pageMaterial' | 'privateBits' | 'maskMaterial' | 'previewSlip' | 'copyText' | 'shopState' | 'workFiles' | 'splitWant'>;
 const L = U.lent;
 const C = U.consult;
 /** How long Adeng's last word in a talk stays up before the slip comes back filled in. */
@@ -185,19 +199,151 @@ export const commissionFormOpen = () => openForm;
 /**
  * `month`: this month's cap and what went under it; once past eight tenths, the slip says what is left. `tier`: the model
  * in settings, which "More" can change for this one commission (plan-1.6.md F6). `handInFirst`: open on the hand-in
- * card rather than the slip (plan-1.8.md H8, Q-F11).
+ * card rather than the slip (plan-1.8.md H8, Q-F11). `start`: what the slip says to begin with (plan-2.1.md K2).
  */
-export function showCommissionForm(api: FormApi, budgetUsd = 0, handed: HandOver = { items: [], refused: [] }, month = { capUsd: 0, spentUsd: 0 }, tier: ModelTier = DEFAULT_TIER, handInFirst = false): Promise<CommissionForm | null> {
+/** Text pasted into the slip from this long on may be better handed over as a file (plan-2.1.md K41). */
+const LONG_PASTE = 600;
+/** What the slip came to; `pile`: one commission for each of the materials (plan-2.1.md K25). */
+export type PlacedForm = CommissionForm & { pile?: boolean; /** One commission for each of these, in place of the want (plan-2.1.md K50). */ wants?: string[]; /** Files that go with each of them (plan-2.1.md K204). */ withEach?: string[]; /** Not now but at this local time (K196). */ later?: string; /** The same thing made as these kinds of work too, each a commission of its own (plan-2.1.md K245). */ alsoAs?: TemplateId[] };
+/** As many more as one slip can ask for. */
+const ALSO_MOST = 3;
+/** As many slips as one list may fill in. */
+const MAX_LIST = 30;
+
+/** So many days on at an hour, as a datetime-local box writes it. */
+const localTime = (days: number, hour: number): string => {
+  const d = new Date();
+  d.setDate(d.getDate() + days);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}T${String(hour).padStart(2, '0')}:00`;
+};
+const withLater = (form: PlacedForm, at: string): PlacedForm => (at && !form.demo ? { ...form, later: at } : form);
+
+export function showCommissionForm(api: FormApi, budgetUsd = 0, handed: HandOver = { items: [], refused: [] }, month = { capUsd: 0, spentUsd: 0 }, tier: ModelTier = DEFAULT_TIER, handInFirst = false, start?: SlipStart): Promise<PlacedForm | null> {
   return new Promise((resolve) => {
     const want = el('textarea', { rows: 2, required: true }) as HTMLTextAreaElement;
     // The empty-box reminder in the shop's own words (and language), not the browser's.
     want.addEventListener('invalid', () => want.setCustomValidity(U.wantMissing));
     want.addEventListener('input', () => want.setCustomValidity(''));
     const details = el('input', { type: 'text', placeholder: U.detailsPlaceholder }) as HTMLInputElement;
-    const audience = el('input', { type: 'text', placeholder: U.audiencePlaceholder }) as HTMLInputElement;
+    const audience = el('input', { type: 'text', placeholder: U.audiencePlaceholder, list: 'slip-readers' }) as HTMLInputElement;
+    // Who it was for before (plan-2.1.md K205), the ones named most first.
+    const readers = el('datalist', { id: 'slip-readers' });
+    const readerChips = el('div.kind-chips.slip-readers', { role: 'group', 'aria-label': U.readers });
+    void api.getMemory().then(({ commissions }) => {
+      const by = new Map<string, number>();
+      for (const c of commissions) if (c.form?.audience) by.set(c.form.audience, (by.get(c.form.audience) ?? 0) + 1);
+      const names = [...by].reverse().sort((a, b) => b[1] - a[1]).map(([name]) => name).slice(0, 20);
+      readers.replaceChildren(...names.map((name) => el('option', { value: name })));
+      readerChips.replaceChildren(...names.slice(0, 5).map((name) => el('button.kind-chip', { type: 'button', title: name, onclick: () => { audience.value = name; } }, [...name].length > 14 ? `${[...name].slice(0, 13).join('')}\u2026` : name)));
+    });
     const tiers = strings.ui.setup.modelTiers;
     const model = el('select.slip-model', {}, el('option', { value: '' }, fill(U.slipModelDefault, { tier: tiers[tier] })),
       ...MODEL_TIERS.map((t) => el('option', { value: t }, tiers[t]))) as HTMLSelectElement;
+    // Each language named in itself, so that whoever is to read it can find it too (plan-2.1.md K187).
+    const writes = el('select.slip-model', {}, el('option', { value: '' }, fill(U.slipWritesDefault, { language: strings.app.languageName })),
+      ...WRITE_INS.map((w) => el('option', { value: w, lang: w }, new Intl.DisplayNames(w, { type: 'language' }).of(w) ?? w))) as HTMLSelectElement;
+    // Not now but tonight, or tomorrow morning (plan-2.1.md K196).
+    const laterAt = el('input', { type: 'datetime-local', hidden: true, 'aria-label': U.startAt.own }) as HTMLInputElement;
+    const laterPick = el('select', { onchange: () => { laterAt.hidden = laterPick.value !== 'own'; if (!laterAt.hidden) { laterAt.value ||= localTime(1, 9); laterAt.focus(); } } },
+      ...(['now', 'tonight', 'morning', 'own'] as const).map((k) => el('option', { value: k }, U.startAt[k]))) as HTMLSelectElement;
+    const later = () => (laterPick.value === 'tonight' ? localTime(new Date().getHours() >= 22 ? 1 : 0, 22) : laterPick.value === 'morning' ? localTime(new Date().getHours() < 7 ? 0 : 1, 7) : laterPick.value === 'own' ? laterAt.value : '');
+    // What this one may cost at most (plan-2.1.md K203).
+    const cap = el('select', {}, el('option', { value: '' }, budgetUsd ? fill(U.slipCapDefault, { usd: formatUsd(budgetUsd) }) : U.slipCapNone), ...BUDGET_CHOICES.filter((c) => c > 0).map((c) => el('option', { value: c }, formatUsd(c)))) as HTMLSelectElement;
+    // And then (plan-2.1.md K207): the next one, begun by itself with what comes back from this one.
+    const afterWant = el('textarea', { rows: 2, maxlength: 2000, placeholder: U.after.hint, 'aria-label': U.after.label }) as HTMLTextAreaElement;
+    const afterKind = el('select', { 'aria-label': U.after.kind }, el('option', { value: '' }, U.after.anyKind), ...STICKERS.filter((s) => s.spec && !s.spec.source).map((s) => el('option', { value: s.id }, s.label))) as HTMLSelectElement;
+    // And the ones after that (plan-2.1.md K263): each can be read, changed and taken out.
+    let afterThen: AfterStep[] = [];
+    const thenList = el('ol.after-then', { hidden: true });
+    const paintThen = () => {
+      thenList.hidden = !afterThen.length;
+      thenList.replaceChildren(...afterThen.map((s, i) => {
+        const box = el('textarea', { rows: 2, maxlength: 2000, 'aria-label': fill(U.splitUp.step, { n: String(i + 3) }), oninput: () => { afterThen[i] = { ...afterThen[i], want: box.value }; } }) as HTMLTextAreaElement;
+        box.value = s.want;
+        return el('li', {}, box, el('span.hint', {}, s.template ? STICKERS.find((x) => x.id === s.template)?.label ?? '' : ''), el('button.link', { type: 'button', 'aria-label': fill(U.splitUp.dropStep, { n: String(i + 3) }), onclick: () => { afterThen.splice(i, 1); paintThen(); } }, U.splitUp.drop));
+      }));
+    };
+    const afterRow = el('details.slip-more', {}, el('summary', {}, U.after.label), afterWant, afterKind, thenList) as HTMLDetailsElement;
+    // A lot for one commission: Adeng takes it apart into steps, and the slip is filled in with them.
+    const splitSaid = el('span.hint', { role: 'status' });
+    const splitGo = el('button.link', { type: 'button', onclick: async () => {
+      splitGo.disabled = true;
+      splitSaid.textContent = U.splitUp.working;
+      const r = await api.splitWant(want.value, details.value).catch(() => ({ end: 'trouble' as const }));
+      splitGo.disabled = false;
+      if ('end' in r) return void (splitSaid.textContent = strings.ui.askWork.end[r.end === 'noWords' ? 'trouble' : r.end]);
+      if (r.steps.length < 2) return void (splitSaid.textContent = U.splitUp.one);
+      const [first, second, ...then] = r.steps;
+      const kind = STICKERS.find((x) => x.id === first.template);
+      if (kind && chosen?.id !== kind.id) choose(kind);
+      want.value = first.want;
+      want.dispatchEvent(new Event('input'));
+      afterWant.value = second.want;
+      afterKind.value = second.template ?? '';
+      afterThen = then;
+      paintThen();
+      afterRow.open = true;
+      splitSaid.textContent = fill(U.splitUp.done, { n: String(r.steps.length) });
+    } }, U.splitUp.open) as HTMLButtonElement;
+    const splitRow = el('div.split-row', { hidden: true }, splitGo, ' ', splitSaid);
+    const showSplit = () => { splitRow.hidden = needsSource() || chosen?.id === 'demo' || ([...want.value.trim()].length < SPLIT_FROM && !splitSaid.textContent); };
+    want.addEventListener('input', showSplit);
+    const afterOf = () => {
+      if (!afterWant.value.trim()) return undefined;
+      const then = afterThen.flatMap((s) => (s.want.trim() ? [{ ...s, want: s.want.trim() }] : []));
+      return { want: afterWant.value.trim(), ...(afterKind.value ? { template: afterKind.value as CommissionTemplate } : {}), ...(then.length ? { then } : {}) };
+    };
+    // What must be in it, a line each (plan-2.1.md K190).
+    const musts = el('textarea', { rows: 3, maxlength: MUSTS * (MUST_CHARS + 1), placeholder: U.musts.hint, 'aria-label': U.musts.label }) as HTMLTextAreaElement;
+    const mustList = () => cleanMusts(musts.value.split('\n'));
+    // What they mean to do, heard before they start (plan-2.1.md K194).
+    const sketch = el('input', { type: 'checkbox' }) as HTMLInputElement;
+    // A small piece of it first (plan-2.1.md K267).
+    const sample = el('input', { type: 'checkbox' }) as HTMLInputElement;
+    // The same thing made as other kinds of work too (plan-2.1.md K245).
+    let alsoAs: TemplateId[] = [];
+    const alsoName = (id: TemplateId) => (U.templates as Record<string, string>)[id];
+    const alsoPick = el('select', { 'aria-label': U.alsoAs.pick, onchange: () => { const id = alsoPick.value as TemplateId; if (id && alsoAs.length < ALSO_MOST) alsoAs.push(id); paintAlso(true); } }) as HTMLSelectElement;
+    const alsoChosen = el('span.kind-chips');
+    const alsoCost = el('div.hint');
+    const alsoRow = el('details.slip-more', {}, el('summary', {}, U.alsoAs.label), alsoChosen, alsoPick, alsoCost) as HTMLDetailsElement;
+    const paintAlso = (moved = false) => {
+      alsoAs = alsoAs.filter((id) => id !== chosen?.id);
+      alsoRow.hidden = needsSource() || !!chosen?.spec?.photos || chosen?.id === 'demo';
+      alsoPick.replaceChildren(el('option', { value: '' }, U.alsoAs.pick), ...FROM_AFAR.filter((id) => id !== chosen?.id && !alsoAs.includes(id)).map((id) => el('option', { value: id }, alsoName(id))));
+      alsoPick.hidden = alsoAs.length >= ALSO_MOST;
+      alsoChosen.replaceChildren(...alsoAs.map((id) => el('button.kind-chip', { type: 'button', 'aria-label': fill(U.alsoAs.drop, { kind: alsoName(id) }), onclick: () => { alsoAs = alsoAs.filter((x) => x !== id); paintAlso(true); } }, `${alsoName(id)} \u00D7`)));
+      alsoCost.textContent = alsoAs.length ? (budgetUsd ? fill(U.alsoAs.cost, { usd: formatUsd(budgetUsd * alsoAs.length) }) : U.alsoAs.each) : U.alsoAs.hint;
+      if (moved) (alsoPick.hidden ? alsoChosen.querySelector('button') : alsoPick)?.focus();
+    };
+    // What this kind of work always must have (plan-2.1.md K384): there as soon as the kind is chosen, unless something else is written already.
+    let kindRules: KindRules = {};
+    let ruled = '';
+    const ruleSaid = el('span.hint', { role: 'status' });
+    const ruleKeep = el('button.link', { type: 'button', onclick: async () => {
+      if (!chosen || !isKind(chosen.id)) return;
+      const same = musts.value.trim() !== '' && mustList().join('\n') === (kindRules[chosen.id] ?? []).join('\n');
+      const desk = await api.changeDesk({ do: 'kindRules', kind: chosen.id, rules: same ? [] : mustList() });
+      if (!desk) return;
+      kindRules = desk.kindRules;
+      ruled = (kindRules[chosen.id] ?? []).join('\n');
+      ruleSaid.textContent = same ? U.kindRules.gone : fill(U.kindRules.kept, { kind: chosen.label });
+      paintRules();
+    } }) as HTMLButtonElement;
+    const paintRules = () => {
+      const kind = chosen && isKind(chosen.id) ? chosen.id : null;
+      const list = mustList();
+      ruleKeep.hidden = !kind || !list.length;
+      if (kind) ruleKeep.textContent = fill(list.join('\n') === (kindRules[kind] ?? []).join('\n') ? U.kindRules.drop : U.kindRules.keep, { kind: chosen!.label });
+    };
+    const putRules = () => {
+      if (musts.value.trim() && musts.value !== ruled) return paintRules();
+      const rules = chosen && isKind(chosen.id) ? kindRules[chosen.id] ?? [] : [];
+      if (musts.value !== rules.join('\n')) { musts.value = ruled = rules.join('\n'); mustRow.open = !!rules.length; ruleSaid.textContent = rules.length ? fill(U.kindRules.here, { kind: chosen!.label }) : ''; }
+      paintRules();
+    };
+    musts.addEventListener('input', () => { ruleSaid.textContent = ''; paintRules(); });
+    const mustRow = el('details.slip-more', {}, el('summary', {}, U.musts.label), musts, el('div', {}, ruleKeep, ' ', ruleSaid)) as HTMLDetailsElement;
     let chosen: Sticker | null = STICKERS[0];
     let source: { path: string; name: string } | null = null;
     const sourceName = el('span.source-name');
@@ -206,25 +352,88 @@ export function showCommissionForm(api: FormApi, budgetUsd = 0, handed: HandOver
     const sourceRow = el('div.source-row', {}, el('div.source-line', {}, pickButton, sourceName), sourceHint);
     const chips = STICKERS.map((t) => el('button.template-chip', { type: 'button', onclick: () => choose(t) }, t.label) as HTMLButtonElement);
     const kinds = kindRow(STICKERS.map((s) => ({ id: s.id, label: s.label, fill: s.fill, shop: shopOfSticker(s) })), chips, async (kind, on) => (await api.changeDesk({ do: 'starKind', kind, on }))?.kinds ?? null);
+    let handedIn = false;
+    // The files that go in with every slip (plan-2.1.md K204), each to be left out this once.
+    let standing: Material[] = [];
+    const leftOut = new Set<string>();
+    const standRow = el('div.material-standing', { hidden: true });
+    const paintStanding = async (always?: string[]) => {
+      const paths = always ?? (await api.desk()).always;
+      const got = paths.length ? await api.handOver(paths, []) : { items: [], refused: [] };
+      standing = got.items;
+      standRow.hidden = !paths.length;
+      standRow.replaceChildren(el('span.material-label', {}, U.materials.standing), ...standing.map((m) => {
+        const box = el('input', { type: 'checkbox', checked: !leftOut.has(m.path), onchange: () => { if (box.checked) leftOut.delete(m.path); else leftOut.add(m.path); } }) as HTMLInputElement;
+        return el('span', {}, el('label.toggle', {}, box, m.name), el('button.material-remove', { type: 'button', 'aria-label': fill(U.materials.standingDrop, { name: m.name }), onclick: () => void standFile(m.path, false) }, '\u00D7'));
+      }), ...got.refused.map((r) => el('span.hint', {}, refusalText(r))));
+      // One that has been moved away would be asked for again each time: it goes.
+      for (const p of got.refused.length ? paths.filter((x) => !standing.some((m) => m.path === x)) : []) void api.changeDesk({ do: 'alwaysFile', path: p, on: false });
+    };
+    const standFile = async (path: string, on: boolean) => { const next = await api.changeDesk({ do: 'alwaysFile', path, on }); if (next) void paintStanding(next.always); };
+    void paintStanding();
+    const withStanding = (form: PlacedForm): PlacedForm => {
+      const paths = standing.filter((m) => !leftOut.has(m.path) && !form.materials?.includes(m.path)).map((m) => m.path);
+      return form.demo || form.inPlace || !paths.length ? form : { ...form, withEach: paths };
+    };
+    const done = (placed: PlacedForm | null) => { const form = placed && withStanding(placed); handedIn = form !== null; openForm = null; resolve(form); closePanel(); };
 
     const materialHint = el('div.hint', {}, U.materials.hint);
     // Files handed over with the commission: a row of name tags, each can be taken back.
     let materials: Material[] = [];
     const tags = el('div.material-tags');
+    /** What each one is, by its path (plan-2.1.md K192). */
+    const materialSays = new Map<string, string>();
+    let sayingOf: string | null = null;
     const materialNote = el('div.hint.material-note', { role: 'status' });
     const showMaterials = (refused: HandOver['refused'] = []) => {
+      if (!materials.some((m) => m.path === sayingOf)) sayingOf = null;
       tags.replaceChildren(...materials.map((m) => el('span.material-tag', {}, m.name,
+        el('button.link.material-say', { type: 'button', 'aria-expanded': String(sayingOf === m.path), title: materialSays.get(m.path) ?? U.materials.sayHint, onclick: () => { sayingOf = sayingOf === m.path ? null : m.path; showMaterials(); tags.querySelector<HTMLInputElement>('.material-words')?.focus(); } }, materialSays.get(m.path) ? U.materials.said : U.materials.say),
         el('button.material-remove', { type: 'button', 'aria-label': fill(U.materials.remove, { name: m.name }), onclick: () => {
           materials = materials.filter((x) => x !== m);
           showMaterials();
         } }, '\u00D7'))));
+      const of = materials.find((m) => m.path === sayingOf);
+      if (of) {
+        const words = el('input.material-words', { type: 'text', maxlength: 200, value: materialSays.get(of.path) ?? '', placeholder: U.materials.sayHint, 'aria-label': fill(U.materials.sayOf, { name: of.name }), oninput: () => { if (words.value.trim()) materialSays.set(of.path, words.value.trim()); else materialSays.delete(of.path); }, onkeydown: (e: KeyboardEvent) => { if (e.key !== 'Enter' || e.isComposing) return; e.preventDefault(); sayingOf = null; showMaterials(); } }) as HTMLInputElement;
+        tags.append(words);
+        // Something pasted has no place of its own to be fetched from next time.
+        if (!/[\\/]pasted[\\/]/.test(of.path)) {
+          const stay = el('input', { type: 'checkbox', checked: standing.some((m) => m.path === of.path), onchange: () => void standFile(of.path, stay.checked) }) as HTMLInputElement;
+          tags.append(el('label.toggle', {}, stay, U.materials.stand));
+        }
+      }
       materialNote.textContent = sentences(...refused.map(refusalText));
       materialNote.classList.toggle('warn', refused.length > 0);
+      tags.append(privacy);
+      void lookThrough();
+      paintPile();
       // On the hand-in card too, while it is open there.
       if (!handView.hidden) drawHand();
     };
-    const add = async (paths: string[] | null) => {
-      const r = await api.handOver(paths, materials);
+    const add = async (paths: string[] | null) => took(await api.handOver(paths, materials));
+    // Numbers in them that may not be meant for anyone else (plan-2.1.md K222): said, with a way to hand in a copy without.
+    const privacy = el('div.material-private', { role: 'status' });
+    const lookThrough = async () => {
+      const paths = materials.map((m) => m.path);
+      const bits = paths.length ? await api.privateBits(paths) : [];
+      if (paths.join() !== materials.map((m) => m.path).join()) return;
+      const V = U.materials.privacy;
+      privacy.replaceChildren(...bits.map((b) => {
+        const name = materials.find((m) => m.path === b.path)?.name ?? '';
+        const said = el('span.hint.warn', {}, fill(V.has, { name, list: b.found.map((f) => fill(V.kinds[f.kind], { n: String(f.n) })).join(strings.app.listSeparator) }));
+        return el('div', {}, said, ' ', b.canMask ? el('button.link', { type: 'button', title: b.found.flatMap((f) => f.some).join(strings.app.listSeparator), onclick: async () => {
+          const copy = await api.maskMaterial(b.path);
+          if (!copy) { said.textContent = V.cannot; return; }
+          const words = materialSays.get(b.path);
+          if (words) materialSays.set(copy.path, words);
+          materials = materials.map((m) => (m.path === b.path ? copy : m));
+          showMaterials();
+          materialNote.textContent = fill(b.found[0].kind === 'place' ? V.placeGone : V.masked, { name });
+        } }, b.found[0].kind === 'place' ? V.dropPlace : V.mask) : el('span.hint', {}, V.byHand));
+      }));
+    };
+    const took = (r: HandOver) => {
       materials = [...materials, ...r.items];
       showMaterials(r.refused);
       if (!r.items.length) return;
@@ -233,10 +442,75 @@ export function showCommissionForm(api: FormApi, budgetUsd = 0, handed: HandOver
       materialHint.textContent = materialsHint();
       materialHint.classList.remove('warn');
     };
+    // The same work for each of them, one slip apiece (plan-2.1.md K25). Not in a lent folder, where there is one round at a time.
+    const pile = el('input', { type: 'checkbox', onchange: () => paintPile() }) as HTMLInputElement;
+    const pileWords = el('span', {});
+    const pileRow = el('label.toggle.material-pile', { hidden: true }, pile, pileWords);
+    const paintPile = () => {
+      pileRow.hidden = materials.length < 2;
+      pileWords.textContent = fill(pile.checked && budgetUsd ? U.materials.pileCost : U.materials.pile, { n: String(materials.length), usd: formatUsd(budgetUsd * materials.length) });
+    };
+    // Two goes at the same thing (plan-2.1.md K61): the second is asked for another idea of it. One will do in the user's own folder.
+    const twice = el('input', { type: 'checkbox', onchange: () => paintTwice() }) as HTMLInputElement;
+    const twiceWords = el('span', {});
+    const paintTwice = () => { twiceWords.textContent = twice.checked && budgetUsd ? fill(U.two.cost, { usd: formatUsd(budgetUsd * 2) }) : U.two.ask; };
+    const twiceRow = el('label.toggle.slip-twice', {}, twice, twiceWords);
+    paintTwice();
+    // What was handed in lately (plan-2.1.md K81), one click each; what is on the slip already is not offered.
+    const latelyRow = el('div.lately-files', { hidden: true, role: 'group', 'aria-label': U.materials.lately });
+    const lately = el('button.link', { type: 'button', hidden: true, 'aria-expanded': 'false', onclick: () => { latelyRow.hidden = !latelyRow.hidden; lately.setAttribute('aria-expanded', String(!latelyRow.hidden)); void paintLately(); } }, U.materials.lately);
+    const nameOfPath = (p: string) => p.split(/[\\/]/).pop() ?? p;
+    const paintLately = async (from?: Desk) => {
+      const { files } = from ?? await api.desk();
+      lately.hidden = !files.length;
+      const left = files.filter((f) => !materials.some((m) => m.path === f.path));
+      latelyRow.replaceChildren(...left.map((f) => el('button.kind-chip', { type: 'button', title: f.path, onclick: async () => { await add([f.path]); void paintLately(); } }, nameOfPath(f.path))),
+        el('button.link', { type: 'button', onclick: async () => { const next = await api.changeDesk({ do: 'forgetFiles' }); latelyRow.hidden = true; if (next) void paintLately(next); } }, U.materials.forget));
+    };
+    void paintLately();
+    // One of the user's own works, handed over for how it looks (plan-2.1.md K236): its file goes in as a material that says so.
+    const likeRow = el('div.material-like', { hidden: true });
+    const likeOpen = el('button.link', { type: 'button', 'aria-expanded': 'false', onclick: async () => {
+      likeRow.hidden = !likeRow.hidden;
+      likeOpen.setAttribute('aria-expanded', String(!likeRow.hidden));
+      if (likeRow.hidden) return;
+      const works = (await api.shopState()).works.filter((w) => w.hasMain && !w.away);
+      const L = U.materials.like;
+      if (!works.length) return likeRow.replaceChildren(el('span.hint', {}, L.none));
+      const pick = el('select', { 'aria-label': L.open }, ...works.slice(0, LIKE_MOST).map((w) => el('option', { value: w.id }, `${w.star ? '\u2605 ' : ''}${w.title} \u00B7 ${w.date}`))) as HTMLSelectElement;
+      likeRow.replaceChildren(pick, ' ', el('button', { type: 'button', onclick: async () => {
+        const w = works.find((x) => x.id === pick.value)!;
+        const [file] = await api.workFiles([w.id]);
+        const got = file ? await api.handOver([file], materials) : { items: [], refused: [] };
+        if (!file) { likeRow.replaceChildren(el('span.hint.warn', {}, strings.ui.shelf.gone)); return; }
+        for (const m of got.items) materialSays.set(m.path, L.says);
+        took(got);
+        likeRow.hidden = true;
+        likeOpen.setAttribute('aria-expanded', 'false');
+      } }, L.go));
+      pick.focus();
+    } }, U.materials.like.open);
+    // What is kept in the shop itself, a copy of one part of it for the staff (plan-2.1.md K417): the accounts, the days, the recipes.
+    const ownRow = el('div.lately-files', { hidden: true, role: 'group', 'aria-label': U.materials.own.open });
+    const ownOpen = el('button.link', { type: 'button', 'aria-expanded': 'false', onclick: async () => {
+      ownRow.hidden = !ownRow.hidden;
+      ownOpen.setAttribute('aria-expanded', String(!ownRow.hidden));
+      if (ownRow.hidden) return;
+      const [desk, memory] = await Promise.all([api.desk(), api.getMemory()]);
+      const parts = ownParts(desk, new Map(memory.projects.map((p) => [p.id, p.title])));
+      ownRow.replaceChildren(el('span.hint', {}, parts.length ? U.materials.own.hint : U.materials.own.none), ...parts.map((p) => el('button.kind-chip', { type: 'button', onclick: async (e: Event) => {
+        const chip = e.currentTarget as HTMLButtonElement;
+        took(await api.pasteMaterial(partText(p), materials, p.title));
+        chip.remove();
+      } }, p.title)));
+    } }, U.materials.own.open);
     const materialRow = el('div.material-row', {},
       el('div.material-head', {}, el('span.material-label', {}, U.materials.label),
-        el('button.link.material-add', { type: 'button', onclick: () => void add(null) }, U.materials.add)),
-      tags, materialNote, materialHint);
+        el('button.link.material-add', { type: 'button', onclick: () => void add(null) }, U.materials.add), lately, likeOpen, ownOpen),
+      likeRow,
+      ownRow,
+      latelyRow,
+      tags, standRow, pileRow, materialNote, materialHint, twiceRow);
 
     // "This one may use:" (road-to-1.3.md C4): the connections not paused, none ticked until the user ticks one.
     const ticked = new Set<string>();
@@ -284,6 +558,20 @@ export function showCommissionForm(api: FormApi, budgetUsd = 0, handed: HandOver
 
     // A kind that comes in more than one layout (plan-1.8.md H6): its plain one, or one of its own, picked here.
     let layout: TemplateLayout | undefined;
+    // How it should look (plan-2.1.md K235): a small drawing of each, and none until one is picked.
+    let look: LookId | undefined;
+    const lookChips = el('div.look-chips', { role: 'group', 'aria-label': U.looks.label });
+    const paintLooks = () => {
+      lookChips.replaceChildren(...LOOK_IDS.map((id) => {
+        const { paper, ink, accent, soft } = LOOKS[id];
+        const bar = (width: number, color: string, tall = 3) => el('i', { style: `width:${width}%;height:${tall}px;background:${color}` });
+        return el('button.look-chip', { type: 'button', 'aria-pressed': String(look === id), title: U.looks.about[id], onclick: () => { look = look === id ? undefined : id; paintLooks(); lookChips.querySelectorAll<HTMLElement>('button')[LOOK_IDS.indexOf(id)].focus(); } },
+          el('span.look-paper', { 'aria-hidden': 'true', style: `background:${paper}` }, bar(62, ink, 5), bar(30, accent), bar(88, soft, 9), bar(74, ink, 2), bar(50, ink, 2)), el('span', {}, U.looks.names[id]));
+      }));
+      lookRow.querySelector('summary')!.textContent = look ? fill(U.looks.picked, { name: U.looks.names[look] }) : U.looks.label;
+    };
+    const lookRow = el('details.slip-more', {}, el('summary', {}, U.looks.label), lookChips) as HTMLDetailsElement;
+    paintLooks();
     const layoutChips = el('span.layout-chips');
     const layoutHint = el('div.hint.layout-hint');
     const layoutRow = el('div.layout-row', { hidden: true }, el('div.layout-line', {}, el('span.material-label', {}, U.layout.label), layoutChips), layoutHint);
@@ -300,8 +588,33 @@ export function showCommissionForm(api: FormApi, budgetUsd = 0, handed: HandOver
     };
 
     const needsSource = () => Boolean(chosen?.spec?.source);
+    /** The info cards that go in by themselves follow the shop (plan-2.1.md K138); set once the cards are read. */
+    let cardsFor: () => void = () => {};
+    // What was said about work of this kind before (plan-2.1.md K147): goes along unless it is clicked off.
+    const lessonRow = el('div.info-row', { hidden: true });
+    let lessons: string[] = [];
+    const showLessons = () => {
+      const all = chosen?.id === 'demo' ? [] : lessonsFor(past, chosen?.id);
+      lessons = [...all];
+      lessonRow.hidden = !all.length;
+      lessonRow.replaceChildren(el('span.material-label', {}, D.lessons), ...all.map((words) => {
+        const chip = el('button.kind-chip', { type: 'button', 'aria-pressed': 'true', onclick: () => { lessons = lessons.includes(words) ? lessons.filter((x) => x !== words) : [...lessons, words]; chip.setAttribute('aria-pressed', String(lessons.includes(words))); } }, words);
+        return chip;
+      }));
+    };
     // What to hand over: a template that needs no file or folder may say what helps (photos for the album, an old résumé).
     const materialsHint = () => (chosen && !needsSource() && hintOf(chosen.id)) || U.materials.hint;
+    // What this kind came to before (plan-2.1.md K30), under the cap at the foot of the slip.
+    const before = el('div.hint.slip-before', {});
+    let past: CommissionMemo[] = [];
+    const showBefore = () => {
+      const e = chosen?.id === 'demo' ? null : estimate(past, chosen?.id);
+      before.textContent = !e ? '' : e.usd !== null && e.minutes !== null ? fill(U.before.both, { n: String(e.n), usd: formatUsd(e.usd), m: String(e.minutes) })
+        : e.usd !== null ? fill(U.before.usd, { n: String(e.n), usd: formatUsd(e.usd) }) : fill(U.before.minutes, { n: String(e.n), m: String(e.minutes) });
+    };
+    void Promise.all([api.getMemory(), api.desk()]).then(([m, desk]) => { past = m.commissions; showBefore(); showLessons(); kinds.know(past, desk.kinds); kindRules = desk.kindRules; putRules(); });
+    let lessonsOf: Sticker | null = chosen;
+    const helper = slipHelper(want, () => chosen?.id);
     // Written down with no kind picked: the kind it sounds like is offered, and what was written stays (plan-2.1.md K531).
     const soundsRow = el('div.try-row', { role: 'status', hidden: true });
     const turnedDown = new Set<string>();
@@ -315,8 +628,13 @@ export function showCommissionForm(api: FormApi, budgetUsd = 0, handed: HandOver
     };
     const refresh = () => {
       showLike();
+      helper.draw();
+      showSplit();
+      showBefore();
       chips.forEach((c, i) => c.classList.toggle('on', STICKERS[i] === chosen));
       kinds.pick(chosen?.id ?? null);
+      cardsFor();
+      if (chosen !== lessonsOf) { lessonsOf = chosen; showLessons(); }
       sourceRow.hidden = !needsSource();
       const kind = chosen?.spec?.source?.kind;
       pickButton.textContent = kind === 'folder' ? T.chooseFolder : kind === 'repo' ? T.chooseRepo : T.chooseFile;
@@ -327,6 +645,7 @@ export function showCommissionForm(api: FormApi, budgetUsd = 0, handed: HandOver
       materialHint.classList.remove('warn');
       showLent();
       showLayouts();
+      paintAlso();
     };
     // Picking a sticker again puts it back; text the user already wrote is only replaced if it was a template's.
     const choose = (t: Sticker) => {
@@ -336,6 +655,7 @@ export function showCommissionForm(api: FormApi, budgetUsd = 0, handed: HandOver
       source = null;
       if (untouched) want.value = chosen?.fill ?? '';
       refresh();
+      putRules();
       want.focus();
       const blank = BLANK.exec(want.value);
       if (untouched && blank) want.setSelectionRange(blank.index, blank.index + blank[0].length);
@@ -546,19 +866,218 @@ export function showCommissionForm(api: FormApi, budgetUsd = 0, handed: HandOver
       handView.querySelector<HTMLButtonElement>('button.handin-answer, button.handin-sample, button.handin-sign')?.focus();
     };
 
+    // Slips saved to use again (plan-2.1.md K2): one click fills this one in, and a blank left in it, 【like this】, gets a
+    // box of its own. What is on the slip now can be saved as another.
+    const D = U.desk;
+    let words = '';
+    let blanks: Record<string, string> = {};
+    const blankRow = el('div.slip-blanks', { hidden: true });
+    const savedRow = el('div.saved-slips', { hidden: true });
+    const saveNote = el('span.hint.save-said', { role: 'status' });
+    /**
+     * A list for the blanks (plan-2.1.md K50): a line for each slip, its parts in the order of the blanks, parted by a tab
+     * (as copied out of a spreadsheet) or a comma. The want itself shows the first line filled in.
+     */
+    const listBox = el('textarea', { rows: 4, 'aria-label': D.list }) as HTMLTextAreaElement;
+    const listNote = el('div.hint', { role: 'status' });
+    const listArea = el('div.slip-list', { hidden: true }, listBox, listNote);
+    const listed = (): { ok: string[]; short: number } => {
+      const names = blanksOf(words);
+      const rows = listArea.hidden || blankRow.hidden ? [] : listBox.value.split(/\r?\n/).map((r) => r.trim()).filter(Boolean);
+      const cells = rows.map((r) => (names.length === 1 ? [r] : r.split(r.includes('\t') ? /\t/ : /[,\uFF0C]/)).map((c) => c.trim()));
+      const ok = cells.filter((c) => c.length >= names.length && c.slice(0, names.length).every(Boolean)).map((c) => fillBlanks(words, Object.fromEntries(names.map((n, i) => [n, c[i]]))));
+      return { ok: [...new Set(ok)].slice(0, MAX_LIST), short: cells.length - ok.length };
+    };
+    listBox.addEventListener('input', () => {
+      const { ok, short } = listed();
+      if (ok[0]) want.value = ok[0];
+      listNote.textContent = sentences(ok.length ? fill(budgetUsd ? D.listCost : D.listCount, { n: String(ok.length), usd: formatUsd(budgetUsd * ok.length) }) : '', short ? fill(D.listShort, { n: String(short) }) : '');
+    });
+    const listLink = el('button.link', { type: 'button', onclick: () => {
+      listArea.hidden = !listArea.hidden;
+      listLink.textContent = listArea.hidden ? D.list : D.listOff;
+      if (listArea.hidden) want.value = fillBlanks(words, blanks);
+      else { listBox.placeholder = fill(D.listHint, { names: blanksOf(words).join(D.listJoin) }); listBox.focus(); }
+    } }, D.list);
+    const useWords = (from: SlipStart) => {
+      listArea.hidden = true;
+      listBox.value = '';
+      listNote.textContent = '';
+      listLink.textContent = D.list;
+      chosen = STICKERS.find((s) => s.id === from.template) ?? null;
+      source = null;
+      layout = from.layout;
+      details.value = from.details ?? '';
+      audience.value = from.audience ?? '';
+      model.value = from.model ?? '';
+      writes.value = from.writeIn ?? '';
+      look = from.look;
+      lookRow.open = !!look;
+      paintLooks();
+      musts.value = (from.musts ?? []).join('\n');
+      mustRow.open = !!from.musts?.length;
+      sketch.checked = from.sketch === true;
+      sample.checked = from.sample === true;
+      cap.value = String(from.capUsd ?? '');
+      afterWant.value = from.after?.want ?? '';
+      afterKind.value = from.after?.template ?? '';
+      afterThen = [...(from.after?.then ?? [])];
+      paintThen();
+      afterRow.open = !!from.after;
+      words = from.want;
+      blanks = {};
+      want.value = words;
+      refresh();
+      const names = blanksOf(words);
+      blankRow.hidden = !names.length;
+      blankRow.replaceChildren(...names.map((name) => {
+        const box = el('input', { type: 'text', 'aria-label': name }) as HTMLInputElement;
+        box.addEventListener('input', () => { blanks[name] = box.value; want.value = fillBlanks(words, blanks); want.setCustomValidity(''); });
+        box.addEventListener('keydown', (e) => {
+          if (e.key !== 'Enter' || e.isComposing) return;
+          e.preventDefault();
+          const boxes = Array.from(blankRow.querySelectorAll('input'));
+          (boxes[boxes.indexOf(box) + 1] ?? details).focus();
+        });
+        return el('label.slip-blank', {}, el('span', {}, name), box);
+      }), listLink, listArea);
+      (blankRow.querySelector('input') ?? want).focus();
+    };
+    // Written over by hand: the boxes would undo it.
+    want.addEventListener('input', () => { blankRow.hidden = true; });
     want.addEventListener('input', showLike);
+    // The slip closed half written the last time (plan-2.1.md K83): one line, to go on with or be rid of.
+    const draftRow = el('div.slip-draft', { hidden: true });
+    let fromDraft = false;
+    /** The words of the saved slips and of the ones offered: closing one of those unchanged leaves nothing to keep. */
+    const knownWords = new Set<string>(Object.values(U.tries).flatMap((group) => Object.values(group) as string[][]).flat());
+    if (!start) void api.desk().then(({ draft }) => {
+      if (!draft || want.value.trim() !== U.demoFill) return;
+      const short = [...draft.want].length > 24 ? `${[...draft.want].slice(0, 24).join('')}\u2026` : draft.want;
+      draftRow.replaceChildren(el('span', { title: draft.want }, fill(D.draft, { text: short })),
+        el('button.link', { type: 'button', onclick: () => { fromDraft = true; draftRow.hidden = true; useWords(draft); } }, D.draftGo),
+        el('button.link', { type: 'button', onclick: () => { draftRow.hidden = true; void api.changeDesk({ do: 'keepDraft', slip: null }); } }, D.draftDrop));
+      draftRow.hidden = false;
+    });
+    const showSaved = (desk: Desk | null) => {
+      if (!desk) return;
+      for (const s of desk.slips) knownWords.add(s.want.trim());
+      savedRow.hidden = !desk.slips.length;
+      savedRow.replaceChildren(el('span.material-label', {}, D.slips), ...slipsInOrder(desk.slips).map((s) => {
+        const tag = el('span.saved-slip', {},
+          el('button.saved-use', { type: 'button', title: s.want, onclick: () => { useWords(s); void api.changeDesk({ do: 'useSlip', id: s.id }); } }, s.name),
+          el('button.material-remove', { type: 'button', 'aria-label': fill(D.dropSlip, { name: s.name }), onclick: () => {
+            // Asked once: a slip dropped cannot be brought back.
+            tag.replaceChildren(el('span', {}, fill(D.dropSure, { name: s.name })),
+              el('button.link', { type: 'button', onclick: async () => showSaved(await api.changeDesk({ do: 'dropSlip', id: s.id })) }, D.dropYes),
+              el('button.link', { type: 'button', onclick: () => showSaved(desk) }, D.dropNo));
+            tag.querySelector<HTMLButtonElement>('button:last-child')?.focus();
+          } }, '\u00D7'));
+        return tag;
+      }));
+    };
+    void api.desk().then(showSaved);
+    // What the user keeps to say on many slips (plan-2.1.md K31): the ticked ones go in under the details.
+    const carried = new Set<InfoCard>();
+    const byHand = new Set<InfoCard>();
+    const cardChips = new Map<InfoCard, HTMLElement>();
+    const cardRow = el('div.info-row', { hidden: true });
+    void api.desk().then(({ cards }) => {
+      cardRow.hidden = !cards.length;
+      cardRow.replaceChildren(el('span.material-label', {}, strings.ui.cards.onSlip), ...cards.map((c) => {
+        const chip = el('button.kind-chip', { type: 'button', title: c.text, onclick: () => {
+          byHand.add(c);
+          if (!carried.delete(c)) carried.add(c);
+          chip.setAttribute('aria-pressed', String(carried.has(c)));
+        } }, c.name);
+        cardChips.set(c, chip);
+        return chip;
+      }));
+      // One ticked or unticked by hand stays so, whatever kind is picked after it.
+      cardsFor = () => {
+        const shop = chosen ? shopOfSticker(chosen) : null;
+        for (const [c, chip] of cardChips) {
+          if (c.always && !byHand.has(c)) { if (!c.shops?.length || (shop && c.shops.includes(shop))) carried.add(c); else carried.delete(c); }
+          chip.setAttribute('aria-pressed', String(carried.has(c)));
+        }
+      };
+      cardsFor();
+    });
+    const detailsAll = () => [details.value.trim(), ...(lessons.length ? [fill(D.lessonLine, { text: lessons.join(strings.app.listSeparator) })] : []), ...[...carried].map((c) => fill(strings.ui.cards.line, { name: c.name, text: c.text }))].filter(Boolean).join('\n');
+    const saveRow = el('div.save-slip', {});
+    // Everything that goes to the staff with it, word for word (plan-2.1.md K226): what the shop adds by itself is easy to forget.
+    const goes = el('div.slip-goes', { hidden: true });
+    const goesOpen = el('button.link', { type: 'button', 'aria-expanded': 'false', onclick: async () => {
+      goes.hidden = !goes.hidden;
+      goesOpen.setAttribute('aria-expanded', String(!goes.hidden));
+      if (goes.hidden) return;
+      const filled = slipOf(want.value.trim() || want.placeholder, lending());
+      const text = await api.previewSlip(filled);
+      const files = [...materials.map((m) => m.name), ...standing.filter((m) => !leftOut.has(m.path)).map((m) => m.name)];
+      goes.replaceChildren(el('p.hint', {}, U.goes.about),
+        el('div', {}, el('b', {}, U.goes.files), ' ', files.length ? files.join(strings.app.listSeparator) : U.goes.noFiles),
+        el('pre', { tabindex: 0 }, text),
+        el('button.link', { type: 'button', onclick: async (e: Event) => { await api.copyText(text); (e.target as HTMLElement).textContent = U.goes.copied; } }, U.goes.copy));
+    } }, U.goes.open);
+    const goesRow = el('div', {}, goesOpen, goes);
+    const offerSave = () => saveRow.replaceChildren(el('button.link.save-slip-open', { type: 'button', onclick: askName }, D.saveSlip), saveNote);
+    const askName = () => {
+      saveNote.textContent = '';
+      const name = el('input', { type: 'text', maxlength: SLIP_NAME_CHARS, placeholder: D.slipName, 'aria-label': D.slipName }) as HTMLInputElement;
+      name.value = chosen && chosen.id !== 'demo' ? chosen.label : '';
+      const keep = async () => {
+        const asWritten = blankRow.hidden ? want.value : words;
+        const kept = name.value.trim() && asWritten.trim() ? await api.changeDesk({ do: 'saveSlip', name: name.value, slip: {
+          want: asWritten, sample: sample.checked || undefined, look, details: details.value, audience: audience.value, template: chosen && chosen.id !== 'demo' ? chosen.id : undefined, layout, model: cleanTier(model.value), writeIn: cleanWriteIn(writes.value), musts: mustList(), sketch: sketch.checked || undefined, capUsd: slipCap(Number(cap.value)), after: afterOf(),
+        } }) : null;
+        offerSave();
+        saveNote.textContent = kept ? D.saved : D.notSaved;
+        showSaved(kept);
+      };
+      name.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter' || e.isComposing) return;
+        e.preventDefault();
+        void keep();
+      });
+      saveRow.replaceChildren(name, el('button.link', { type: 'button', onclick: () => void keep() }, D.saveYes), el('button.link', { type: 'button', onclick: offerSave }, D.dropNo), el('div.hint', {}, D.blankHint));
+      name.focus();
+      name.select();
+    };
+    offerSave();
+
+    // What few orders need goes in one row at the foot, which says what of it is set (plan-2.1.md K432).
+    const restSaid = el('span.hint');
+    const paintRest = () => {
+      const n = mustList().length;
+      const set = [n ? fill(U.rest.musts, { n: String(n) }) : '', afterWant.value.trim() ? U.after.label : '', sketch.checked ? U.rest.sketch : '', sample.checked ? U.rest.sample : '',
+        writes.value ? writes.selectedOptions[0].text : '', model.value ? model.selectedOptions[0].text : '', cap.value ? fill(U.rest.cap, { usd: cap.selectedOptions[0].text }) : '', laterPick.selectedIndex > 0 ? laterPick.selectedOptions[0].text : ''].filter(Boolean);
+      restSaid.textContent = set.length ? ` ${set.join(strings.app.listSeparator)}` : ` ${U.rest.none}`;
+    };
+    const restRow = el('details.slip-more.slip-rest', {}, el('summary', {}, U.rest.label, restSaid), mustRow, afterRow,
+      el('label.toggle.slip-sketch', {}, sketch, U.sketch),
+      el('label.toggle.slip-sketch', {}, sample, U.sample.label),
+      el('label', {}, U.slipWrites, writes), el('label', {}, U.slipModel, model), el('label', {}, U.slipCap, cap), el('label', {}, U.startAt.label, laterPick, laterAt)) as HTMLDetailsElement;
+    // A part of it opened from elsewhere is to be seen.
+    restRow.addEventListener('toggle', (e) => { if (e.target !== restRow && (e.target as HTMLDetailsElement).open) restRow.open = true; }, true);
     const slip = [
       el('div.card-title', {}, U.commissionTitle),
       el('div.slip-body', {},
         el('div.slip-links', {},
           el('button.link.consult-open', { type: 'button', onclick: openTalk }, C.open),
           el('button.link.handin-open', { type: 'button', onclick: () => showHand(true) }, H.open)),
+        draftRow,
+        savedRow,
         el('div.hint', {}, T.label),
         kinds.row,
         layoutRow,
+        lookRow,
+        alsoRow,
         consultNote,
         el('label', {}, U.want, want),
         soundsRow,
+        blankRow,
+        helper.row,
+        lessonRow,
         // Something that fits the time of year, filled in with a click (plan-1.7.md G5).
         el('div.try-row', {}, el('span.hint', {}, U.tryLabel), ...suggestions(new Date(), U.tries).map((t) =>
           el('button.try-chip', { type: 'button', onclick: () => { want.value = t; want.dispatchEvent(new Event('input')); want.focus(); } }, t))),
@@ -567,8 +1086,12 @@ export function showCommissionForm(api: FormApi, budgetUsd = 0, handed: HandOver
         materialRow,
         linkRow,
         el('label', {}, U.details, details),
-        el('label', {}, U.audience, audience),
-        el('details.slip-more', {}, el('summary', {}, U.slipMore), el('label', {}, U.slipModel, model)),
+        cardRow,
+        el('label', {}, U.audience, audience), readers, readerChips,
+        restRow,
+        saveRow,
+        goesRow,
+        before,
         el('div.hint.budget-note', {}, budgetText),
       ),
       el('div.actions', {}, el('button.default', { type: 'submit' }, U.submit)),
@@ -576,6 +1099,10 @@ export function showCommissionForm(api: FormApi, budgetUsd = 0, handed: HandOver
     // Working in the user's own folder is agreed to once, on the slip itself, so going back keeps what was written.
     const agree = el('div.lent-confirm', { hidden: true });
     const form = el('form.card.paper.commission', {}, closeButton(), ...slip, agree, talkView, handView);
+    // Whatever filled it in, a saved slip, a draft or a click, the row says how it stands.
+    for (const on of ['input', 'change', 'click'] as const) form.addEventListener(on, () => requestAnimationFrame(paintRest));
+    paintRest();
+    requestAnimationFrame(paintRest);
     const askToLend = (filled: CommissionForm, name: string) => {
       const showing = (on: boolean) => {
         for (const part of slip) part.hidden = on;
@@ -607,7 +1134,15 @@ export function showCommissionForm(api: FormApi, budgetUsd = 0, handed: HandOver
       if (chosen?.id === 'demo' && want.value !== U.demoFill) { chosen = null; refresh(); }
     });
     // Closed some other way (Esc): same as the close button.
-    form.addEventListener('panel-closed', () => { openForm = null; resolve(null); });
+    form.addEventListener('panel-closed', () => {
+      openForm = null;
+      resolve(null);
+      // Half written (plan-2.1.md K83): kept for the next time, unless it only says what it came with. Handed in: the draft it was is done with.
+      const now = blankRow.hidden ? want.value.trim() : words.trim();
+      if (handedIn) { if (fromDraft) void api.changeDesk({ do: 'keepDraft', slip: null }); return; }
+      if (!now || now === U.demoFill || now === start?.want.trim() || knownWords.has(now)) return;
+      void api.changeDesk({ do: 'keepDraft', slip: { want: now, sample: sample.checked || undefined, look, details: details.value, audience: audience.value, template: chosen && chosen.id !== 'demo' ? chosen.id : undefined, layout, model: cleanTier(model.value), writeIn: cleanWriteIn(writes.value), musts: mustList(), sketch: sketch.checked || undefined, capUsd: slipCap(Number(cap.value)), after: afterOf() } });
+    });
     // Files dragged over the slip: it lights up; let go and they are handed over.
     form.addEventListener('dragover', (e) => { e.preventDefault(); form.classList.add('dropping'); });
     form.addEventListener('dragleave', (e) => { if (!form.contains((e as DragEvent).relatedTarget as Node)) form.classList.remove('dropping'); });
@@ -618,11 +1153,80 @@ export function showCommissionForm(api: FormApi, budgetUsd = 0, handed: HandOver
       void add(api.pathsOf(Array.from((e as DragEvent).dataTransfer?.files ?? [])));
     });
     form.dataset.drop = U.materials.drop;
+    // Pasted on the slip (plan-2.1.md K41): files copied elsewhere and pictures are handed over; a long text is asked about.
+    form.addEventListener('paste', (e) => {
+      const clip = (e as ClipboardEvent).clipboardData;
+      if (!clip || !handView.hidden) return;
+      const files = Array.from(clip.files);
+      const paths = api.pathsOf(files);
+      if (paths.length) { e.preventDefault(); return void add(paths); }
+      const picture = files.find((f) => f.type.startsWith('image/'));
+      if (picture) {
+        e.preventDefault();
+        // Whatever kind it came as, it goes over as a PNG.
+        return void createImageBitmap(picture).then(async (bitmap) => {
+          const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+          canvas.getContext('2d')!.drawImage(bitmap, 0, 0);
+          const png = await canvas.convertToBlob({ type: 'image/png' });
+          took(await api.pasteMaterial(new Uint8Array(await png.arrayBuffer()), materials));
+        });
+      }
+      const text = clip.getData('text/plain');
+      const box = e.target as HTMLElement;
+      // An address (plan-2.1.md K326): it goes in as it is, and what is there can come along as a material.
+      const address = /^\s*(https?:\/\/\S+)\s*$/i.exec(text)?.[1];
+      if ((box === want || box === details) && address) {
+        materialNote.classList.remove('warn');
+        const fetchIt = el('button.link', { type: 'button', onclick: async () => {
+          materialNote.replaceChildren(U.materials.pageComing);
+          const r = await api.pageMaterial(address, materials).catch(() => null);
+          if (r && r !== 'empty') { took(r); if (r.items.length && !materialNote.textContent) materialNote.textContent = U.materials.pageCame; return; }
+          materialNote.classList.add('warn');
+          materialNote.textContent = r === 'empty' ? U.materials.pageEmpty : U.materials.pageNot;
+        } }, U.materials.pageGo);
+        return void materialNote.replaceChildren(U.materials.pageAsk, ' ', fetchIt);
+      }
+      if ((box !== want && box !== details) || text.length < LONG_PASTE) return;
+      e.preventDefault();
+      const field = box as HTMLTextAreaElement;
+      const asWords = () => { field.setRangeText(text, field.selectionStart, field.selectionEnd, 'end'); field.dispatchEvent(new Event('input')); field.focus(); };
+      materialNote.classList.remove('warn');
+      materialNote.replaceChildren(fill(U.materials.longText, { n: String([...text].length) }), ' ',
+        el('button.link', { type: 'button', onclick: async () => took(await api.pasteMaterial(text, materials)) }, U.materials.asMaterial), ' ',
+        el('button.link', { type: 'button', onclick: () => { materialNote.textContent = ''; asWords(); } }, U.materials.asWords));
+      materialNote.querySelector('button')!.focus();
+    });
     openForm = { add };
+    const slipOf = (text: string, inPlace: ReturnType<typeof lending>) => slipForm({
+      want: text,
+      details: detailsAll(),
+      audience: audience.value,
+      template: chosen?.id as CommissionTemplate | 'demo' | undefined,
+      layout,
+      source: needsSource() ? source?.path : undefined,
+      materials: materials.map((m) => m.path),
+      inPlace: inPlace?.path,
+      consult: talkId ?? undefined,
+      connections: [...ticked],
+      model: cleanTier(model.value),
+      writeIn: cleanWriteIn(writes.value),
+      look,
+      musts: mustList(),
+      sketch: sketch.checked,
+      sample: sample.checked,
+      capUsd: slipCap(Number(cap.value)),
+      after: afterOf(),
+      materialNotes: materials.map((m) => materialSays.get(m.path) ?? ''),
+      demoFill: U.demoFill,
+    });
     form.addEventListener('submit', (e) => {
       e.preventDefault();
       const text = want.value.trim();
       if (!text) return;
+      // A blank not filled in yet would go to the staff as it stands.
+      const wants = listed().ok;
+      const empty = blankRow.hidden || wants.length ? undefined : Array.from(blankRow.querySelectorAll('input')).find((b) => !b.value.trim());
+      if (empty) return listArea.hidden ? empty.focus() : listBox.focus();
       if (needsSource() && !source) {
         sourceHint.textContent = T.needSource;
         sourceHint.classList.add('warn');
@@ -635,22 +1239,10 @@ export function showCommissionForm(api: FormApi, budgetUsd = 0, handed: HandOver
         return;
       }
       const inPlace = lending();
-      const filled = slipForm({
-        want: text,
-        details: details.value,
-        audience: audience.value,
-        template: chosen?.id as CommissionTemplate | 'demo' | undefined,
-        layout,
-        source: needsSource() ? source?.path : undefined,
-        materials: materials.map((m) => m.path),
-        inPlace: inPlace?.path,
-        consult: talkId ?? undefined,
-        connections: [...ticked],
-        model: cleanTier(model.value),
-        demoFill: U.demoFill,
-      });
+      const filled = slipOf(text, inPlace);
+      const at = later();
       if (inPlace) askToLend(filled, inPlace.name);
-      else done(filled);
+      else done(withLater(wants.length > 1 ? { ...filled, wants } : twice.checked && !needsSource() && !filled.inPlace && !(pile.checked && materials.length > 1) ? { ...filled, wants: [filled.want, `${filled.want}\n\n${U.two.other}`] } : pile.checked && materials.length > 1 ? { ...filled, pile: true } : alsoAs.length && !alsoRow.hidden ? { ...filled, alsoAs } : filled, at));
     });
     // Files dropped on the counter come in with the form; the demo has its own fixed material, so start blank.
     materials = [...handed.items];
@@ -658,7 +1250,8 @@ export function showCommissionForm(api: FormApi, budgetUsd = 0, handed: HandOver
     if (materials.length) { chosen = null; want.value = ''; } else want.value = U.demoFill;
     refresh();
     replaceOpen(form);
-    if (handInFirst) showHand(true);
+    if (start) useWords(start);
+    else if (handInFirst) showHand(true);
     else want.focus();
   });
 }
@@ -670,6 +1263,8 @@ export type ResultActions = {
   /** Opens source n of a research write-up in the browser (road-to-1.3.md C7). */
   openSource?: (n: number) => void;
   revise?: (id: string) => void;
+  /** The things that must be in it and are not yet, asked for as a round of changes (plan-2.1.md K190). */
+  missing?: (id: string, words: string) => void;
   restore?: (id: string) => Promise<boolean>;
   /** Undo a commission done in the user's own folder. */
   undo?: (id: string) => Promise<string[] | null>;
@@ -750,7 +1345,13 @@ export function showResult(result: CommissionResult, actions: ResultActions) {
     result.project ? el('div.hint.result-project', {}, fill(U.resultProject, { title: result.project.title })) : null,
     result.summary ? el('div.result-summary', {}, plainText(result.summary)) : null,
     // An edit that came back as another kind of file says so (C3), before the file is named.
+    result.sample && id && actions.missing ? el('div.result-sample', {}, el('div', {}, U.sample.said), el('button', { type: 'button', onclick: () => actions.missing!(id, U.sample.want) }, U.sample.go)) : null,
     result.neighbour ? el('blockquote.result-neighbour', {}, fill(U.stories.line, { who: strings.guests[result.neighbour], text: U.neighbourOrders.list[result.neighbour].thanks })) : null,
+    result.shunned?.length ? el('div.hint.result-shunned', { role: 'note' },
+      fill(strings.ui.wording.found, { words: result.shunned.map((s) => fill(strings.ui.wording.times, { word: s.word, n: String(s.n) })).join(strings.app.listSeparator) }),
+      id && actions.missing ? el('button.link', { type: 'button', onclick: () => actions.missing!(id, fill(strings.ui.wording.ask, { words: result.shunned!.map((s) => s.word).join(strings.app.listSeparator) })) }, strings.ui.wording.go) : null) : null,
+    result.unfixed?.length ? changedBlock(result.unfixed, id, actions.missing) : null,
+    result.ok && result.musts?.length ? mustsBlock(result.musts, id, actions.missing) : null,
     result.converted ? el('div.hint.result-converted', { role: 'note' }, U.resultConverted[result.converted]) : null,
     result.citations ? citationBlock(result.citations, actions.openSource) : null,
     result.repair ? repairBlock(result.repair, id, actions.decideRepair) : null,
@@ -820,6 +1421,7 @@ function repairBlock(s: RepairSheet, id: string | undefined, decide?: ResultActi
   );
 }
 
+/** What had to be in it, to tick off while looking at the work (plan-2.1.md K190); what is left can be asked for at once. */
 /** How many sources the result card lists before it only counts them. */
 const LISTED_SOURCES = 8;
 

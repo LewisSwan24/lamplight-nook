@@ -32,6 +32,19 @@ export function nextTime(every: ScheduleEvery, after: Date): Date | null {
     const today = onDay(after, every.time);
     return today > after ? today : addDays(after, 1, every.time);
   }
+  if (every.kind === 'workdays') {
+    for (let day = 0; ; day++) {
+      const at = addDays(after, day, every.time);
+      if (at > after && at.getDay() % 6) return at;
+    }
+  }
+  if (every.kind === 'monthly') {
+    for (let month = 0; ; month++) {
+      const last = new Date(after.getFullYear(), after.getMonth() + month + 1, 0).getDate();
+      const at = onDay(new Date(after.getFullYear(), after.getMonth() + month, Math.min(every.day, last)), every.time);
+      if (at > after) return at;
+    }
+  }
   const ahead = (every.weekday - after.getDay() + 7) % 7;
   const that = addDays(after, ahead, every.time);
   return that > after ? that : addDays(after, ahead + 7, every.time);
@@ -54,13 +67,14 @@ export function due(s: Schedule, now: Date, held = false): { run: boolean; misse
   return { run, missed, next: nextTime(s.every, now)?.toISOString() ?? null };
 }
 
+
 /** How long until the timer should look again: the next due time, an hour at most. */
 export function wakeIn(list: Schedule[], now: Date): number {
   const soonest = Math.min(...list.filter((s) => s.enabled).map((s) => new Date(s.next).getTime() - now.getTime()));
   return Math.max(0, Math.min(TICK_MS, soonest));
 }
 
-const EVERY = new Set(['weekly', 'daily', 'once']);
+const EVERY = new Set(['weekly', 'workdays', 'monthly', 'daily', 'once']);
 const isSchedule = (s: Schedule | null) => Boolean(s && typeof s.id === 'string' && s.form && typeof s.form.want === 'string' && EVERY.has(s.every?.kind) && typeof s.next === 'string');
 
 /** The scheduled commissions, kept in schedules.json in the data folder. A broken file reads as none and is left as it is. */

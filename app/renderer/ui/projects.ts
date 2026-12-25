@@ -6,13 +6,14 @@ import { BRIEF_LAST_ROUND_CHARS, BRIEF_PREF_CHARS, BRIEF_PREFS_MAX } from '../..
 import { el, layer } from './dom';
 import { duration } from './notebook';
 import { closeButton, replaceOpen } from './panels';
+import { closeButton, closePanel, replaceOpen } from './panels';
 import { withPortrait } from './portraits';
 
 const P = strings.ui.projects;
 /** Project cards pinned on the blackboard at most; the rest are on the board card. */
 const PINS = 6;
 
-const plain = (s: string) => s.replace(/[*#`]+/g, '').replace(/\s+/g, ' ').trim();
+export const plain = (s: string) => s.replace(/[*#`]+/g, '').replace(/\s+/g, ' ').trim();
 const roundCount = (n: number) => (n === 1 ? P.roundsOne : fill(P.rounds, { n: String(n) }));
 const swatch = (color: number) => el('span.project-swatch', { 'aria-hidden': 'true', style: `background:${projectColor(color)}` });
 
@@ -35,6 +36,7 @@ function boardRow(api: LamplightApi, p: ProjectRow): HTMLElement {
     el('div.project-text', {},
       name,
       el('div.hint', {}, p.fresh ? fill(P.touched, { date: p.touched }) : [fill(P.touched, { date: p.touched }), roundCount(p.rounds), fill(P.spent, { usd: formatUsd(p.usd) })].join(' · ')),
+      todo,
       ...(p.schedules ?? []).map((sc) => el('div.hint.project-schedule', {}, ...scheduleLines(sc).map((line) => el('div', {}, line)))),
       why, el('div.project-actions', {}, callOff, meeting, regular)),
     el(`span.project-status.${p.status}`, {}, P.status[p.status]));
@@ -42,7 +44,7 @@ function boardRow(api: LamplightApi, p: ProjectRow): HTMLElement {
 
 /** The project board (road-to-1.2.md B2): one row per project, latest touched first, the ones put away folded up. */
 export async function showProjects(api: LamplightApi, said = '') {
-  const [rows, settings] = await Promise.all([api.projectBoard(), api.getSettings()]);
+  const [rows, settings, { dues, rounds: marked, lists }] = await Promise.all([api.projectBoard(), api.getSettings(), api.desk()]);
   const out = rows.filter((p) => !p.archived);
   const away = rows.filter((p) => p.archived);
   renderPins(rows);
@@ -55,7 +57,7 @@ export async function showProjects(api: LamplightApi, said = '') {
     said ? el('div.hint.projects-note', { role: 'status' }, said) : null,
     ...warn.map((w) => el('div.hint.projects-schedule-note', { role: 'note' }, w)),
     rows.length ? el('div.project-list', { tabindex: 0 },
-      el('ul.projects', {}, ...out.map((p) => boardRow(api, p))),
+      el('ul.projects', {}, ...out.map((p) => boardRow(api, p, dues[p.id], marked[p.id]?.final, lists[p.id]))),
       away.length ? el('details.projects-away', {}, el('summary', {}, fill(P.archived, { n: String(away.length) })),
         el('ul.projects', {}, ...away.map((p) => boardRow(api, p)))) : null) : null,
   ));
@@ -67,12 +69,13 @@ const S = P.schedule;
 /** A due time as the user reads it: the local date and time, without the year. */
 const stamp = (iso: string) => new Intl.DateTimeFormat(locale(), { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(iso));
 const everyText = (e: ScheduleEvery) => (e.kind === 'weekly' ? fill(S.lineWeekly, { weekday: S.weekdays[e.weekday], time: e.time })
+  : e.kind === 'workdays' ? fill(S.lineWorkdays, { time: e.time }) : e.kind === 'monthly' ? fill(e.day === 31 ? S.lineMonthEnd : S.lineMonthly, { day: String(e.day), time: e.time })
   : e.kind === 'daily' ? fill(S.lineDaily, { time: e.time }) : fill(S.lineOnce, { at: stamp(e.at) }));
 /** A schedule on the board: when it comes round and is next due, how the last time went, and a time it missed. */
-function scheduleLines(sc: Schedule): string[] {
+export function scheduleLines(sc: Schedule): string[] {
   const last = sc.last && fill(sc.last.result === 'done' ? S.done : sc.last.result === 'failed' ? S.failed : S.skipped, { at: stamp(sc.last.at) });
   return [
-    sc.enabled ? fill(S.line, { every: everyText(sc.every), next: stamp(sc.next) }) : everyText(sc.every),
+    sc.enabled ? fill(S.line, { every: everyText(sc.every), next: stamp(sc.next) }) : sc.every.kind === 'once' ? everyText(sc.every) : fill(S.restLine, { every: everyText(sc.every) }),
     ...(last ? [last] : []),
     ...(sc.missed ? [fill(S.missed, { at: stamp(sc.missed) })] : []),
   ];
@@ -91,7 +94,7 @@ const localInput = (d: Date) => {
 export async function showSchedule(api: LamplightApi, p: ProjectRow, said = '') {
   const want = el('textarea.schedule-want', { rows: 2, maxlength: 2000, placeholder: S.wantPlaceholder, 'aria-label': S.want }) as HTMLTextAreaElement;
   const kind = el('select.schedule-kind', { 'aria-label': S.every },
-    ...(['weekly', 'daily', 'once'] as const).map((k) => el('option', { value: k }, S[k]))) as HTMLSelectElement;
+    ...(['weekly', 'workdays', 'daily', 'monthly', 'once'] as const).map((k) => el('option', { value: k }, S[k]))) as HTMLSelectElement;
   const weekday = el('select.schedule-weekday', { 'aria-label': S.weekday },
     ...S.weekdays.map((d, i) => el('option', { value: i, selected: i === 1 }, d))) as HTMLSelectElement;
   const time = el('input.schedule-time', { type: 'time', value: '09:00', 'aria-label': S.time }) as HTMLInputElement;
@@ -100,10 +103,13 @@ export async function showSchedule(api: LamplightApi, p: ProjectRow, said = '') 
   const at = el('input.schedule-at', { type: 'datetime-local', value: localInput(tomorrow), 'aria-label': S.at }) as HTMLInputElement;
   const field = (label: string, input: HTMLElement) => el('label.schedule-field', {}, el('span.schedule-label', {}, label), input);
   const dayField = field(S.weekday, weekday);
+  const monthDay = el('select.schedule-month-day', { 'aria-label': S.monthDay }, ...Array.from({ length: 28 }, (_, i) => el('option', { value: i + 1 }, String(i + 1))), el('option', { value: 31 }, S.monthEnd)) as HTMLSelectElement;
+  const monthField = field(S.monthDay, monthDay);
   const timeField = field(S.time, time);
   const atField = field(S.at, at);
   const shape = () => {
     dayField.hidden = kind.value !== 'weekly';
+    monthField.hidden = kind.value !== 'monthly';
     timeField.hidden = kind.value === 'once';
     atField.hidden = kind.value !== 'once';
   };
@@ -114,14 +120,36 @@ export async function showSchedule(api: LamplightApi, p: ProjectRow, said = '') 
     e.preventDefault();
     if (!want.value.trim()) return void (note.textContent = S.empty);
     const every: ScheduleEvery = kind.value === 'weekly' ? { kind: 'weekly', weekday: Number(weekday.value), time: time.value }
+      : kind.value === 'workdays' ? { kind: 'workdays', time: time.value } : kind.value === 'monthly' ? { kind: 'monthly', day: Number(monthDay.value), time: time.value }
       : kind.value === 'daily' ? { kind: 'daily', time: time.value } : { kind: 'once', at: at.value };
-    const made = await api.saveSchedule(p.id, want.value, every);
+    const made = changing ? await api.changeSchedule(changing, { want: want.value, every }) : await api.saveSchedule(p.id, want.value, every);
     if (!made) return void (note.textContent = S.past);
     void showProjects(api, S.saved);
+  };
+  /** The one being changed, in the fields a new one is written in (plan-2.1.md K223). */
+  let changing: string | null = null;
+  const again = async (words: string) => {
+    const row = (await api.projectBoard()).find((r) => r.id === p.id);
+    if (row) void showSchedule(api, row, words);
+  };
+  const change = (sc: Schedule) => {
+    changing = sc.id;
+    want.value = sc.form.want;
+    kind.value = sc.every.kind;
+    if (sc.every.kind === 'weekly') weekday.value = String(sc.every.weekday);
+    if (sc.every.kind === 'monthly') monthDay.value = String(sc.every.day);
+    if (sc.every.kind === 'once') at.value = sc.every.at; else time.value = sc.every.time;
+    shape();
+    document.querySelector('.schedule-save')!.textContent = S.saveChange;
+    want.focus();
   };
   const list = (p.schedules ?? []).map((sc) => el('li.schedule-item', {},
     el('div.schedule-what', {}, plain(sc.form.want)),
     el('div.hint', {}, ...scheduleLines(sc).map((line) => el('div', {}, line))),
+    el('button.link', { type: 'button', onclick: () => change(sc) }, S.change), ' ',
+    el('button.link', { type: 'button', onclick: async () => { await api.changeSchedule(sc.id, { now: true }); closePanel(); } }, S.now), ' ',
+    ...(sc.enabled && sc.every.kind !== 'once' ? [el('button.link', { type: 'button', onclick: async () => { await api.changeSchedule(sc.id, { skip: true }); void again(S.skippedNext); } }, S.skipNext), ' '] : []),
+    ...(sc.enabled || sc.every.kind !== 'once' ? [el('button.link', { type: 'button', onclick: async () => { await api.changeSchedule(sc.id, { enabled: !sc.enabled }); void again(sc.enabled ? S.rested : S.resumed); } }, sc.enabled ? S.rest : S.resume), ' '] : []),
     el('button.link.schedule-remove', { type: 'button', onclick: async () => {
       await api.removeSchedule(sc.id);
       const row = (await api.projectBoard()).find((r) => r.id === p.id);
@@ -134,7 +162,7 @@ export async function showSchedule(api: LamplightApi, p: ProjectRow, said = '') 
     el('div.schedule-body', {},
       list.length ? el('section.schedule-list', {}, el('b', {}, S.list), el('ul.schedules', {}, ...list)) : null,
       field(S.want, want),
-      el('div.schedule-when', {}, field(S.every, kind), dayField, timeField, atField)),
+      el('div.schedule-when', {}, field(S.every, kind), dayField, monthField, timeField, atField)),
     note,
     el('div.actions', {},
       el('button.schedule-back', { type: 'button', onclick: () => void showProjects(api) }, S.back),

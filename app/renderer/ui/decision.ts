@@ -1,5 +1,5 @@
 import { strings } from '../../shared/i18n';
-import { escapeChoice } from '../../shared/decision';
+import { escapeChoice, OWN_CHARS, ownAnswer } from '../../shared/decision';
 import type { ActorId, DecisionRequest } from '../../shared/types';
 import { setSerious, sfx } from '../audio/sound';
 import { el, layer } from './dom';
@@ -50,7 +50,7 @@ export function showDecision(req: DecisionRequest, named = false, asker?: ActorI
         e.preventDefault();
         e.stopPropagation();
         close(escapeChoice(req));
-      } else if (req.kind !== 'serious' && /^[1-4]$/.test(e.key) && req.options[Number(e.key) - 1]) {
+      } else if (!(e.target instanceof HTMLTextAreaElement) && req.kind !== 'serious' && /^[1-4]$/.test(e.key) && req.options[Number(e.key) - 1]) {
         // Number keys pick an option in the dialog (never on the serious card).
         e.stopPropagation();
         close(req.options[Number(e.key) - 1].id);
@@ -71,6 +71,10 @@ export function showDecision(req: DecisionRequest, named = false, asker?: ActorI
 
 function dialog(req: DecisionRequest, close: (id: string) => void, asker?: ActorId) {
   const actor = askerOf(req, asker);
+  // None of them fits: an answer in one's own words (plan-2.1.md K193).
+  const send = () => { if (words.value.trim()) close(ownAnswer(words.value)); };
+  const words = el('textarea', { rows: 2, maxlength: OWN_CHARS, placeholder: D.ownHint, 'aria-label': D.own, oninput: () => { go.disabled = !words.value.trim(); }, onkeydown: (e: KeyboardEvent) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); } } }) as HTMLTextAreaElement;
+  const go = el('button', { type: 'button', disabled: true, onclick: send }, D.ownGo) as HTMLButtonElement;
   return el('div.dialog.paper', { role: 'dialog', 'aria-modal': 'true', 'aria-label': req.title },
     withPortrait(actor, 'unsure',
       el('div.who', {}, strings.actors[actor]),
@@ -82,6 +86,7 @@ function dialog(req: DecisionRequest, close: (id: string) => void, asker?: Actor
         o.hint ? el('span.hint', {}, o.hint) : null,
       )),
     ),
+    req.kind === 'question' ? el('div.own-answer', {}, words, go) : null,
   );
 }
 

@@ -26,6 +26,12 @@ export function workIconEl(icon: WorkIcon): HTMLElement {
 
 /** The works shelf: everything finished together, latest first, to find, open again or change a bit. */
 export async function showShelf(api: LamplightApi, revise: (id: string, title: string) => void, project: (id: string) => void) {
+/** The same look with something new in it (plan-2.1.md K252), set by the shop. */
+let same: (id: string, title: string) => void = () => {};
+export const onSameLook = (f: typeof same) => { same = f; };
+/** The same slip done another way (plan-2.1.md K273). */
+let otherWay: (id: string, title: string) => void = () => {};
+export const onAnotherWay = (f: typeof otherWay) => { otherWay = f; };
   const { works } = await api.shopState();
   const row = (w: Work) => {
     const note = el('div.hint.work-note');
@@ -64,6 +70,8 @@ export async function showShelf(api: LamplightApi, revise: (id: string, title: s
       note.querySelector('button')!.focus();
     };
     return el('li.work', {},
+      ...(w.score ? [el('span.work-score', {}, W.scores[w.score - 1])] : []),
+      ...(w.lesson ? [el('span.work-memo', {}, fill(W.lessonLine, { text: w.lesson }))] : []),
       workIconEl(w.icon),
       el('div.work-text', {},
         el('div', {}, el('b', {}, w.title)),

@@ -1,3 +1,4 @@
+import { ownWords } from '../shared/decision';
 import type { DecisionAnswer, DecisionRequest, RunProject } from '../shared/types';
 
 /** What may ask the user: the broker itself, or one round's view of it. */
@@ -53,7 +54,7 @@ export class DecisionBroker implements Asker {
    */
   answer({ id, choice }: DecisionAnswer, by: AnsweredOn = 'desk'): boolean {
     const p = this.pending.get(id);
-    if (!p || !p.req.options.some((o) => o.id === choice)) return false;
+    if (!p || !(p.req.options.some((o) => o.id === choice) || (p.req.kind === 'question' && ownWords(choice)))) return false;
     if (by === 'phone' && p.req.kind === 'serious') return false;
     this.pending.delete(id);
     this.settled?.(p.req, choice, by);

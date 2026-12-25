@@ -1,3 +1,4 @@
+import { fixedStep } from '../shared/fixedlines';
 import { localDay } from '../shared/localday';
 import { copyFileSync, existsSync, lstatSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { basename, extname, join } from 'node:path';
@@ -5,6 +6,8 @@ import { strings } from '../shared/i18n';
 import { MAIN_FILES, shopOf, template, type TemplateId } from '../shared/templates';
 import type { CommissionForm, ScriptCheck, ScriptRisk } from '../shared/types';
 import { now } from './clock';
+import { lookStep } from '../shared/looks';
+import { cleanWriteIn, WRITE_IN } from '../shared/writein';
 import { materialsSteps } from './materials';
 import { officeSafe } from './office/safe';
 
@@ -17,6 +20,14 @@ const LIST_MAX = 500;
 // Agents reply in the app's language because the user reads their results.
 const LANGUAGE = strings.app.agentLanguage;
 export const REPLY_LANGUAGE = `Always reply in ${LANGUAGE}.`;
+const PAGE_LANGUAGE = `Write the user-facing page text in ${LANGUAGE}.`;
+/** The language picked on the slip when it is another than the shop's (plan-2.1.md K187). */
+const otherLanguage = (form: CommissionForm): string | null => { const to = cleanWriteIn(form.writeIn); return to && WRITE_IN[to] !== LANGUAGE ? WRITE_IN[to] : null; };
+/** The files in that language; what is said to the user stays in the shop's. */
+const rulesFor = (rules: string, form: CommissionForm): string => {
+  const to = otherLanguage(form);
+  return to ? rules.replace(PAGE_LANGUAGE, `Write everything that goes into the files in ${to}, the way someone who grew up with it would write it and not as a translation; names, addresses and quotations stay as given. The names of the files, your to-do list, your questions and everything you say to the user stay in ${LANGUAGE}.`) : rules;
+};
 
 /** The last reply is shown on the result card, to someone who doesn't write code. */
 export const SUMMARY_RULE = 'End with two or three plain sentences for the user, with no file names, code or colour codes: what you made, '
@@ -40,10 +51,16 @@ const HOUSE_RULES = [
   'Before building a page or anything else people will look at, send the designer subagent for the colours and layout, then follow its proposal.',
   'When a design choice is genuinely up to the user, ask with the AskUserQuestion tool instead of guessing.',
   'Before finishing, send the reviewer subagent to check the result.',
-  `Write the user-facing page text in ${LANGUAGE}.`,
+  PAGE_LANGUAGE,
   SUMMARY_RULE,
   REPLY_LANGUAGE,
 ].join('\n');
+
+/** Asked for on the slip (plan-2.1.md K194): nothing is made until the user has heard what it will be. */
+const SKETCH_FIRST = `Before you make or write any file, look at the material and then tell the user what you mean to make, with the AskUserQuestion tool: one question whose text is the outline itself, three to seven short lines in ${LANGUAGE}, each on its own line (the parts in order and what goes into each, the length, the look), and then whether to go on. Give two options: go on as it stands, and one real alternative with a different shape. If the user answers in their own words, change the outline to fit and ask once more; after that, begin. Keep to what was agreed.`;
+
+/** A small piece before the whole (plan-2.1.md K267): it costs little, and what is wrong with it is wrong only once. */
+const SAMPLE_ONLY = 'The user wants to see a small piece before the whole is made, so this round stops early, whatever the steps above say about length and number. Make one finished piece of it in the file or files it will have in the end: the first page or slide and one from the middle, one card of the set, the first section, one drawing, ten rows of the table. Choose the piece that shows best how all of it will look and read, and finish it as if it were the last word: no placeholders in it, and no empty pages after it. Do not begin the rest, and make no PDF or picture of parts that are not there. Say in your final reply, in one sentence, which piece this is and what the rest would hold.';
 
 /** Short name of a commission: what the works shelf shows and how Adeng's notebook refers to it. */
 export const commissionTitle = (form: CommissionForm) => (form.demo ? strings.demo.brief : shortTitle(form.want));
@@ -154,7 +171,11 @@ function templateSteps(form: CommissionForm): string[] {
   const source = form.source ?? '';
   const spec = template(form.template);
   const layout = form.layout && spec.layouts?.includes(form.layout) ? form.layout : undefined;
-  return spec.steps({ language: LANGUAGE, files: F, sourceName: basename(source), original: originalName(source), revised: revisedName(source), layout, today: localDay(now()) });
+  const steps = (language: string) => spec.steps({ language, files: F, sourceName: basename(source), original: originalName(source), revised: revisedName(source), layout, today: localDay(now()) });
+  const own = steps(LANGUAGE);
+  const other = otherLanguage(form);
+  // What is said at the end is for the user, whatever the files are written in.
+  return other ? steps(other).map((s, i) => (/final reply/i.test(s) ? own[i] : s)) : own;
 }
 
 /**
@@ -170,9 +191,9 @@ export function commissionPrompt(form: CommissionForm, notes?: string): string {
   const lines = [`The user's request: ${form.want}`];
   if (form.details) lines.push(`Particulars: ${form.details}`);
   if (form.audience) lines.push(`Who it is for: ${form.audience}`);
-  const steps = [...lentSteps(form), ...templateSteps(form), ...materialsSteps(form.materials)];
+  const steps = [...(form.sketch === true ? [SKETCH_FIRST] : []), ...lentSteps(form), ...templateSteps(form), ...lookStep(form.look), ...materialsSteps(form.materials, form.materialNotes), ...mustsStep(cleanMusts(form.musts)), ...(form.sample === true ? [SAMPLE_ONLY] : [])];
   const body = steps.length ? `${lines.join('\n')}\n\n${steps.join('\n')}` : lines.join('\n');
-  return withNotes(`${body}\n\n${HOUSE_RULES}`, notes);
+  return withNotes(`${body}\n\n${rulesFor(HOUSE_RULES, form)}`, notes);
 }
 
 /** How a round of changes ends: what changed, in plain words. */
@@ -190,7 +211,7 @@ const REVISE_RULES = [
   'If the change reshapes how it looks (a new layout or colour scheme, not a small tweak), send the designer subagent first and follow its proposal.',
   'When a choice is genuinely up to the user, ask with the AskUserQuestion tool instead of guessing.',
   'If the change is more than a small tweak, send the reviewer subagent to check the result before finishing.',
-  `Write the user-facing page text in ${LANGUAGE}.`,
+  PAGE_LANGUAGE,
   REVISE_SUMMARY_RULE,
   REPLY_LANGUAGE,
 ].join('\n');
@@ -199,7 +220,7 @@ const REVISE_RULES = [
  * A round of changes: the user's words, what the work was, and whether the folder was rolled back since. Inside a project
  * it starts with the project's background (B3, project-brief.ts).
  */
-export type Revision = { ask: string; form: CommissionForm; summary?: string; restored?: boolean; background?: string };
+export type Revision = { ask: string; /** Lines that are to stay as they are (plan-2.1.md K356). */ fixed?: string[]; form: CommissionForm; summary?: string; restored?: boolean; background?: string; /** The picture with the user's marks, from the folder (plan-2.1.md K188). */ marked?: string; /** Files handed over with this round, from the folder (plan-2.1.md K197). */ added?: string[]; /** The user changed words in the files themselves since (plan-2.1.md K208). */ ownWords?: boolean };
 
 /** The project background goes before everything else in the prompt. */
 const withBackground = (prompt: string, background = '') => (background ? `${background}\n\n${prompt}` : prompt);
@@ -212,20 +233,22 @@ export function revisePrompt(r: Revision, resumed: boolean, notes?: string): str
   const ask = `The user has looked at the finished work and asks for a change: "${r.ask}"`;
   const restored = r.restored ? ['Since your last round the user went back to the previous version of the files: work from the folder as it is now.'] : [];
   if (resumed) return withBackground([ask, ...restored, ...lentSteps(r.form), '', REVISE_RULES].join('\n'), r.background);
+  marked.push(...fixedStep(r.fixed));
   const before = [`Earlier the shop made this for the user. Their original request: ${r.form.demo ? strings.demo.brief : r.form.want}`];
   if (r.form.details) before.push(`Particulars: ${r.form.details}`);
   if (r.form.audience) before.push(`Who it is for: ${r.form.audience}`);
   if (r.summary) before.push(`What the shop said it made: ${r.summary}`);
   before.push('The files are in this folder: look at them first.', ...lentSteps(r.form));
   const steps = r.form.template && template(r.form.template).revise ? templateSteps(r.form) : [];
-  return withBackground(withNotes([...before, ...steps, '', ask, '', REVISE_RULES].join('\n'), notes), r.background);
+  return withBackground(withNotes([...before, ...steps, '', ask, '', rulesFor(REVISE_RULES, r.form)].join('\n'), notes), r.background);
 }
 
 /** What the user said in a meeting, sent to the running commission. */
-export function meetingNote(text: string): string {
+export function meetingNote(text: string, added: readonly string[] = []): string {
   return [
     'The user called the staff together for a quick word and adds this to the commission:',
     `"${text}"`,
+    ...(added.length ? [`With this they handed over: ${added.map((f) => `"${f}"`).join(', ')}. Look at them first (images too); do not change or move them.`] : []),
     'Take it into account from now on. If it changes something you already made, update that too.',
     REPLY_LANGUAGE,
   ].join('\n');

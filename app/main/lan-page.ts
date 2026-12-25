@@ -47,6 +47,9 @@ h1{font-size:24px;margin:0 0 8px}h2{font-size:17px;margin:16px 0 8px}
 #asks li{background:#fbf5e8;border:2px solid #8a6a4a;border-radius:6px;padding:12px;margin:0 0 10px}
 #asks .why{font-size:14px;color:#6a5440;margin:4px 0 0}#asks .here{font-size:14px;font-weight:600;color:#8a3a2a;margin:8px 0 0}
 #asks .buttons{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#asks .own{display:flex;gap:8px;margin-top:8px}
+#asks .own input{flex:1;min-width:0;font:inherit;padding:8px}
+#asks .what{white-space:pre-line}
 #asks button{font:inherit;min-height:44px;padding:6px 14px;border:2px solid #8a6a4a;border-radius:6px;background:#f6ecd8;color:#3b2a1e;display:inline-flex;align-items:center;gap:6px}
 #asks button.allow{background:#e3ecd2}#asks button.deny{background:#f1dcd2}#asks button:disabled{opacity:.5}
 #asks svg{width:16px;height:16px;stroke:currentColor;stroke-width:2.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
@@ -108,6 +111,7 @@ export function lanPage(words: LanWords = ENGLISH): string {
   // What waits for an answer. A new one changes the tab's title and, where the phone can, buzzes once:
   // a page on the home network may not show notifications, which need HTTPS.
   var seen = {};
+  var typed = {};
   function showAsks(all) {
     var fresh = false;
     asks.textContent = '';
@@ -136,6 +140,24 @@ export function lanPage(words: LanWords = ENGLISH): string {
         row.appendChild(b);
       });
       li.appendChild(row);
+      // In one's own words from the phone too (plan-2.1.md K193); what is half typed stays when the list is drawn again.
+      if (a.kind === 'question') {
+        var own = document.createElement('form');
+        var words = document.createElement('input');
+        words.type = 'text'; words.maxLength = 500; words.placeholder = W.own; words.setAttribute('aria-label', W.own); words.value = typed[a.id] || '';
+        words.oninput = function () { typed[a.id] = words.value; };
+        var go = document.createElement('button');
+        go.textContent = W.ownGo;
+        own.className = 'own';
+        own.appendChild(words); own.appendChild(go);
+        own.onsubmit = function (e) {
+          e.preventDefault();
+          if (!words.value.trim()) return;
+          go.disabled = true;
+          post('/answer', { id: a.id, choice: 'own:' + words.value.trim() }).then(function () { delete typed[a.id]; li.remove(); if (!asks.children.length) asking.hidden = true; }, function () { go.disabled = false; });
+        };
+        li.appendChild(own);
+      }
       asks.appendChild(li);
     });
     asking.hidden = all.length === 0;

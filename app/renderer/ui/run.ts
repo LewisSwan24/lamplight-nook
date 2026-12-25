@@ -38,15 +38,36 @@ const stateName = (state: string) => (strings.states as Record<string, string>)[
  * The one card for work under way, from the counter and the blackboard alike: how long it has taken, what the
  * limit is, what is happening now, the plan, who is doing what, a word in the middle, and a way to stop (asked twice).
  */
-export function showRunning(api: LamplightApi, view: () => ProgressView, act: { meet: () => void; actor: (actor: ActorId) => void; another: () => void }) {
+export function showRunning(api: LamplightApi, view: () => ProgressView, act: { meet: () => void; actor: (actor: ActorId) => void; another: () => void; line: () => void }) {
   const meta = el('div.hint');
   const others = el('div.hint.progress-others');
+  const line = el('button.link.progress-line', { type: 'button', hidden: true, onclick: act.line }, strings.ui.queue.open);
   const now = el('div.progress-now');
   const tally = el('div.hint.progress-tally');
   const heading = el('div.hint.progress-heading');
   const list = el('ol.plan-list');
   const actions = el('div.actions');
   const first = view();
+  // What is on the bench so far (plan-2.1.md K251), looked at again every little while as long as it is open.
+  const half = el('div.half-done', { hidden: true, 'aria-live': 'polite' });
+  let halfAt = 0;
+  const lookHalf = async () => {
+    const got = await api.halfDone(view().run).catch(() => null);
+    if (half.hidden || !card.isConnected) return;
+    if (!got) { if (!halfAt) half.replaceChildren(el('div.hint', {}, R.halfNone)); return; }
+    if (got.at === halfAt) return;
+    halfAt = got.at;
+    half.replaceChildren(got.picture ? el('img', { src: got.picture, alt: fill(R.halfAlt, { file: got.file }) }) : el('div.half-words', {}, ...(got.words ?? []).map((w) => el('p', {}, w))), el('div.hint', {}, fill(R.halfNote, { file: got.file })));
+  };
+  const halfOpen = el('button.link.half-open', { type: 'button', 'aria-expanded': 'false', onclick: () => {
+    half.hidden = !half.hidden;
+    halfOpen.setAttribute('aria-expanded', String(!half.hidden));
+    halfOpen.textContent = half.hidden ? R.half : R.halfClose;
+    if (half.hidden) return;
+    halfAt = 0;
+    half.replaceChildren(el('div.hint', {}, R.halfLooking));
+    void lookHalf();
+  } }, R.half);
   const staff = first.staff.map(({ actor }) => {
     const state = el('span.progress-state');
     const button = el('button.progress-person', { onclick: () => act.actor(actor) }, portraitEl(actor, 'calm'), el('span', {}, strings.actors[actor]), state);
@@ -76,6 +97,7 @@ export function showRunning(api: LamplightApi, view: () => ProgressView, act: { 
     const waiting = v.others.filter((o) => o.queued).map((o) => o.title);
     others.textContent = [under.length ? fill(R.alsoRunning, { list: under.join(strings.app.listSeparator) }) : '', waiting.length ? fill(R.inQueue, { list: waiting.join(strings.app.listSeparator) }) : ''].filter(Boolean).join(' \u00B7 ');
     others.hidden = !others.textContent;
+    line.hidden = !waiting.length;
     if (!confirming) now.textContent = v.now || v.steps.find((s) => s.status === 'doing')?.label || R.progressThinking;
     tally.textContent = v.tally ?? '';
     tally.hidden = !v.tally;
@@ -90,7 +112,9 @@ export function showRunning(api: LamplightApi, view: () => ProgressView, act: { 
   };
   const card = el('div.card.paper.running-card.plan-card', {},
     closeButton(),
-    withPortrait('adeng', 'calm', el('div.card-title.progress-title', { title: first.want }, fill(R.runningTitle, { want: first.want })), meta, others, el('div.waiting', {}, el('span.teacup', { 'aria-hidden': 'true' }), now), tally),
+    withPortrait('adeng', 'calm', el('div.card-title.progress-title', { title: first.want }, fill(R.runningTitle, { want: first.want })), meta, others, line, el('div.waiting', {}, el('span.teacup', { 'aria-hidden': 'true' }), now), tally),
+    halfOpen,
+    half,
     heading,
     list,
     el('div.progress-staff', {}, ...staff.map((s) => s.button)),
@@ -102,7 +126,7 @@ export function showRunning(api: LamplightApi, view: () => ProgressView, act: { 
   list.querySelector('li.doing')?.scrollIntoView({ block: 'nearest' });
   redraw = () => { if (card.isConnected) draw(); };
   closeCard = () => { if (card.isConnected) closePanel(); };
-  const ticking = setInterval(() => { if (card.isConnected) draw(); else clearInterval(ticking); }, 15_000);
+  const ticking = setInterval(() => { if (!card.isConnected) return clearInterval(ticking); draw(); if (!half.hidden) void lookHalf(); }, 15_000);
 }
 
 type Failure = { title: string; text: string; link?: [ExternalLink, string]; retry: boolean; plain: boolean; retryLabel?: string; /** Where the cap that stopped it is changed. */ go?: 'settings' | 'notebook' };

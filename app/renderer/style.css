@@ -112,6 +112,17 @@ body.debug #debug { display: block; }
 .concert-list, .concert-players { margin: 0; padding-left: 1.5em; line-height: 1.6; }
 .concert-players { list-style: none; padding-left: 0; }
 .concert-list li[aria-current="true"] { font-weight: bold; color: var(--accent); }
+/* Slips saved to use again (plan-2.1.md K2), and the boxes for the blanks left in one. */
+.saved-slips { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 2px 0 6px; }
+.saved-slip { display: inline-flex; align-items: baseline; gap: 4px; max-width: 100%; }
+.commission button.saved-use { font-size: 14px; padding: 2px 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 16em; }
+.slip-blanks { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 4px 12px; margin: 2px 0 6px; }
+.slip-blanks[hidden], .saved-slips[hidden] { display: none; }
+.commission label.slip-blank { margin: 2px 0; font-size: 15px; }
+.save-slip { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-top: 8px; }
+.commission .save-slip input { width: 14em; max-width: 100%; }
+.save-slip .hint { flex: 1 1 100%; }
+.save-slip .save-said { flex: 0 1 auto; }
 /* A kind's layouts (plan-1.8.md H6): a row under the stickers, lit like them. */
 .layout-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin: 2px 0; }
 .layout-chips { display: inline-flex; gap: 6px; }
@@ -293,6 +304,8 @@ body.debug #debug { display: block; }
 .find-body { display: flex; gap: 16px; align-items: center; }
 .find-body p { margin: 0 0 6px; line-height: 1.6; }
 .find-said { margin: 12px 0 0; font-size: 15px; }
+.slip-list { flex-basis: 100%; }
+.slip-list textarea { width: 100%; }
 /* The record player (plan-2.1.md K47). */
 .record-top { display: flex; gap: 18px; align-items: center; margin-bottom: 10px; }
 .record-disc { flex: none; width: 92px; height: 92px; border-radius: 50%; background: conic-gradient(from 20deg, #2a2233, #453a52, #2a2233 30%, #2a2233 50%, #453a52 55%, #2a2233 80%); border: 2px solid #17121d; position: relative; }
@@ -334,10 +347,71 @@ body.debug #debug { display: block; }
 .front-replies li { margin: 3px 0; color: #cfe3d2; }
 .front-replies li:nth-child(even) { color: #f0d6b0; text-align: right; }
 .front-replies span { font-size: 0.8em; opacity: 0.75; }
+/* What must be in a work (plan-2.1.md K190). */
+.slip-more textarea { width: 100%; margin-top: 4px; }
+.result-musts { max-height: 12em; flex-shrink: 1; padding: 8px 10px; margin: 0 0 8px; overflow-y: auto; border: 1px solid rgba(122, 82, 54, 0.35); }
+.result-musts .toggle { display: flex; margin: 3px 0; }
+/* What a handed-over file is (plan-2.1.md K192). */
+.material-say { margin: 0 4px; font-size: 12px; }
+.material-words { flex: 1 1 100%; }
+/* An answer in one's own words (plan-2.1.md K193). */
+.own-answer { display: flex; gap: 8px; align-items: flex-end; margin-top: 10px; }
+.own-answer textarea { flex: 1; resize: none; }
+.dialog .question { white-space: pre-line; }
+/* The commissions in line (plan-2.1.md K195). */
+.queue-list { margin: 0 0 8px; padding: 0 0 0 1.4em; }
+.queue-list li { margin: 6px 0; }
+.queue-list li > * { margin-right: 10px; }
+ul.queue-list { list-style: none; padding: 0; }
+/* Words wanted and not (plan-2.1.md K200). */
+.wording-card label { display: block; margin: 8px 0; }
+.wording-card textarea { display: block; width: 100%; margin-top: 4px; }
+/* Files that go in with every slip (plan-2.1.md K204). */
+.material-standing { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; margin: 4px 0; }
+.material-standing[hidden] { display: none; }
+/* Who it was for before (plan-2.1.md K205). */
+.slip-readers { margin: 2px 0 6px; }
+.slip-readers:empty { display: none; }
+/* What one of the staff would make next (plan-2.1.md K213). */
+.hunch { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 10px; padding: 8px 10px; border: 1px dashed rgba(122, 82, 54, 0.5); }
+.hunch-acts { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 6px; }
+/* What the staff remember (plan-2.1.md K214). */
+.remembered { max-height: 46vh; margin: 8px 0; padding: 0; overflow-y: auto; list-style: none; }
+.remembered li { padding: 6px 0; border-bottom: 1px solid rgba(122, 82, 54, 0.2); }
 /* How the street came to be (plan-2.1.md K217). */
 .lookback { position: absolute; left: 50%; bottom: 16px; z-index: 3; display: flex; gap: 10px; align-items: center; width: min(760px, calc(100% - 32px)); padding: 8px 14px; transform: translateX(-50%); }
 .lookback input { flex: 1 1 220px; min-width: 120px; }
 .lookback-words { flex: 1 1 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* What a material has in it that is nobody else's business (plan-2.1.md K222). */
+.material-private { flex-basis: 100%; }
+/* What goes to the staff with a slip (plan-2.1.md K226). */
+.slip-goes { margin: 6px 0; padding: 8px 10px; border: 1px solid rgba(122, 82, 54, 0.35); }
+.slip-goes pre { max-height: 240px; margin: 8px 0; overflow: auto; font: inherit; font-size: 0.9em; white-space: pre-wrap; overflow-wrap: anywhere; }
+/* How a work should look (plan-2.1.md K235). */
+.look-chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; margin: 6px 0; }
+.look-chip { display: grid; gap: 4px; justify-items: center; padding: 5px; }
+.look-chip[aria-pressed='true'] { outline: 3px solid #8d4a26; outline-offset: 1px; }
+.look-paper { display: flex; flex-direction: column; gap: 4px; justify-content: center; box-sizing: border-box; width: 100%; height: 52px; padding: 6px 8px; border: 1px solid rgba(59, 42, 30, 0.35); }
+.look-paper i { display: block; }
+/* Taking the look of an older work (plan-2.1.md K236). */
+.material-like { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0; }
+.material-like[hidden] { display: none; }
+.material-like select { max-width: 100%; }
+/* How the user writes (plan-2.1.md K248). */
+.voice-card textarea { width: 100%; box-sizing: border-box; }
+/* What is on the bench so far (plan-2.1.md K251). */
+.half-done { margin: 6px 0; }
+.half-done[hidden] { display: none; }
+.half-done img { display: block; max-width: 100%; max-height: 260px; object-fit: contain; object-position: left top; border: 1px solid rgba(59, 42, 30, 0.35); }
+.half-words { max-height: 200px; overflow: auto; }
+.half-words p { margin: 2px 0; }
+/* A big commission in steps (plan-2.1.md K263). */
+.after-then { margin: 6px 0 0; padding-left: 22px; }
+.after-then[hidden], .split-row[hidden] { display: none; }
+.after-then textarea { width: 100%; box-sizing: border-box; }
+/* A small piece first (plan-2.1.md K267). */
+.result-sample { margin: 8px 0; padding: 8px; border: 1px dashed rgba(59, 42, 30, 0.5); }
+.result-sample button { margin-top: 6px; }
 /* Over the river on the ferry (plan-2.1.md K285). */
 .ferry-card { --card-w: 540px; }
 .ferry-view { display: block; width: 480px; max-width: 100%; aspect-ratio: 240 / 100; image-rendering: pixelated; margin: 0 auto 8px; }
@@ -382,6 +456,9 @@ body.debug #debug { display: block; }
 .swap-now { display: flex; align-items: center; gap: 12px; margin: 8px 0; }
 .swap-got { margin: 8px 0; padding: 10px 14px; border: 1px solid rgba(59, 42, 30, 0.4); }
 .swap-got p { margin: 4px 0 0; }
+/* Lines to leave alone (plan-2.1.md K356). */
+.fixed-lines { max-height: 260px; overflow-y: auto; }
+.fixed-lines .toggle { display: flex; align-items: baseline; }
 /* A neighbour's short story (plan-2.1.md K359). */
 .near-card { --card-w: 560px; }
 .near-figures { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
@@ -404,6 +481,11 @@ body.debug #debug { display: block; }
 .own-shot-line { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
 /* The pond in winter (plan-2.1.md K387). */
 .pond { display: block; width: 576px; max-width: 100%; margin: 0 auto 8px; aspect-ratio: 240 / 132; image-rendering: pixelated; touch-action: none; cursor: crosshair; }
+.slip-rest > :not(summary) { margin-left: 12px; }
+.slip-rest > summary > .hint { font-weight: 400; }
+/* What the staff know (plan-2.1.md K404). */
+.knows-rule { display: block; margin: 8px 0; }
+.knows-rule textarea { width: 100%; }
 /* The staff, a page each (plan-2.1.md K164). */
 .crew-tabs { display: flex; gap: 6px; padding-bottom: 8px; margin-bottom: 8px; overflow-x: auto; border-bottom: 1px solid rgba(122, 82, 54, 0.35); }
 .crew-tab { display: flex; flex: none; flex-direction: column; align-items: center; min-width: 62px; padding: 4px; font-size: 13px; background: none; border: 2px solid transparent; box-shadow: none; }
@@ -428,6 +510,18 @@ body.debug #debug { display: block; }
 .coin { display: grid; place-items: center; width: 76px; height: 76px; color: #6b4526; font-family: var(--hand); font-size: 22px; background: #d8d2c4; border: 4px solid #a39a86; border-radius: 50%; }
 .coin.heads { background: #f0c25c; border-color: #c08a2e; }
 .dice-said { min-height: 1.6em; font-size: 20px; text-align: center; }
+/* Colours that go together (plan-2.1.md K151). */
+.palette-from { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.palette-from label { display: flex; gap: 6px; align-items: center; }
+.palette-file { display: flex; gap: 8px; align-items: center; margin: 8px 0; }
+.palette { display: flex; height: 110px; margin: 8px 0; }
+.palette-one { display: flex; flex: 1; flex-direction: column; justify-content: flex-end; min-width: 0; padding: 6px; }
+.palette-one button { padding: 2px; color: inherit; font-size: 13px; background: none; border: 0; box-shadow: none; }
+.palette-one button::before { content: none; }
+.palette-one input { width: 100%; height: 18px; padding: 0; opacity: 0.7; }
+.palette-pairs { padding: 0; margin: 0; list-style: none; }
+.palette-pairs li { display: flex; gap: 12px; align-items: center; margin-bottom: 4px; }
+.palette-sample { flex: 0 0 190px; padding: 4px 10px; }
 /* Clouds to look at (plan-2.1.md K149). */
 .cloud-picture { display: block; margin: 6px auto 10px; image-rendering: pixelated; }
 .cloud-wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; padding: 0; margin: 0; list-style: none; }
@@ -436,6 +530,12 @@ body.debug #debug { display: block; }
 .riddle-words { margin: 14px 0; font-family: var(--hand); font-size: 24px; line-height: 1.6; text-align: center; }
 .riddle-form { display: flex; gap: 8px; }
 .riddle-form input { flex: 1; min-width: 0; }
+/* How a work turned out (plan-2.1.md K147). */
+.work-score { padding: 1px 7px; font-size: 13px; border: 1px solid rgba(122, 82, 54, 0.45); }
+.work-mark-form > input[type='text'] { width: 100%; }
+/* The shops an info card goes with (plan-2.1.md K138). */
+.card-shops { align-items: center; margin-top: 4px; }
+.card-shops .kind-chip { padding: 2px 8px; font-size: 13px; }
 /* Squares to fill by the numbers (plan-2.1.md K133). */
 .nono-card { --card-w: 560px; }
 .nono-board { --clue: calc(28px + var(--n) * 2px); display: grid; grid-template-columns: var(--clue) repeat(var(--n), minmax(0, 1fr)); width: min(100%, calc(var(--n) * 26px + 160px)); margin: 0 auto 10px; touch-action: none; user-select: none; }
@@ -524,9 +624,25 @@ body.strolling { cursor: none; }
 .pair-card { display: grid; aspect-ratio: 1; place-items: center; background: repeating-linear-gradient(45deg, #b7793e 0 6px, #a96c34 6px 12px); border: 2px solid #7a5236; border-radius: 6px; cursor: pointer; }
 .pair-card.up { background: var(--white); }
 .pair-card.found { cursor: default; border-color: #7f9a4f; }
+/* The slip left half written (plan-2.1.md K83). */
+.slip-draft { display: flex; flex-wrap: wrap; gap: 10px; align-items: baseline; padding: 5px 10px; margin: 4px 0 8px; background: var(--chosen); }
+.slip-draft[hidden] { display: none; }
+/* Slips handed in together (plan-2.1.md K82). */
+.set-form, .set-fill { display: flex; flex-direction: column; gap: 8px; }
+.set-wants { margin: 0; padding-left: 1.4em; overflow-wrap: anywhere; }
+.set-wants li { margin: 4px 0; }
+/* Materials handed in lately (plan-2.1.md K81). */
+.lately-files { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; margin: 4px 0; }
+.lately-files[hidden] { display: none; }
+.lately-files .kind-chip { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.material-head { flex-wrap: wrap; }
 /* Skipping stones (plan-2.1.md K75). */
 .stone-river { display: block; width: 100%; height: auto; image-rendering: pixelated; border: 1px solid rgba(59, 42, 30, 0.4); }
 .stone-gauge { position: relative; height: 16px; margin: 8px 0; background: linear-gradient(90deg, rgba(91, 139, 160, 0.15), rgba(91, 139, 160, 0.6)); border: 1px solid rgba(122, 82, 54, 0.5); }
+/* Help with a slip's words (plan-2.1.md K72). */
+.slip-helper { display: flex; flex-direction: column; gap: 6px; margin: 4px 0 8px; }
+.helper-row { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+.helper-row > .hint { flex: 0 0 6.5em; }
 /* A radio's wires (plan-2.1.md K67). */
 .radio-board { display: grid; grid-template-columns: 34px repeat(var(--n), minmax(0, 62px)) 34px; justify-content: center; gap: 3px; margin: 8px 0; padding: 12px 6px; background: #59443a; border: 4px solid #3b2a1e; border-radius: 8px; }
 .radio-tile { aspect-ratio: 1; min-width: 0; padding: 0; border: 0; border-radius: 0; background: #e7dcc6; box-shadow: none; }
@@ -557,6 +673,19 @@ body.strolling { cursor: none; }
 .bread-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
 .bread-list li { display: flex; flex-direction: column; align-items: center; text-align: center; }
 .bread-list .not-yet { opacity: 0.6; }
+/* Where the money went (plan-2.1.md K53). */
+.spend-card { --card-w: 600px; }
+.spend-months-bars { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; align-items: end; height: 112px; margin: 6px 0 10px; }
+.spend-month { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; height: 100%; padding: 2px 0; border: 0; border-radius: 3px; background: none; box-shadow: none; color: var(--ink); font-size: 0.72em; }
+.spend-month i { display: block; width: 60%; background: #c9a27a; }
+.spend-month[aria-pressed='true'] i { background: #9a5a2c; }
+.spend-kinds { margin: 0; padding: 0; list-style: none; }
+.spend-kinds li { display: grid; grid-template-columns: 24px minmax(80px, 1.2fr) 2fr auto auto; gap: 8px; align-items: center; padding: 4px 0; }
+.spend-kinds li.hint { display: block; }
+.spend-line { height: 10px; background: rgba(122, 82, 54, 0.14); }
+.spend-line i { display: block; height: 100%; background: #9a5a2c; }
+.spend-usd { font-variant-numeric: tabular-nums; }
+.spend-dearest { margin: 0; padding-left: 1.4em; }
 /* The pots on the windowsill (plan-2.1.md K51). */
 .pots-card { --card-w: 600px; }
 .pots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 0; padding: 0 0 10px; list-style: none; border-bottom: 8px solid #b08050; }
@@ -587,6 +716,20 @@ body.strolling { cursor: none; }
 .lantern-list { margin: 8px 0 0; padding: 0; list-style: none; }
 .lantern-list li { display: flex; gap: 12px; align-items: center; padding: 8px 0; border-top: 1px dashed rgba(122, 82, 54, 0.35); }
 .lantern-list li div { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
+/* Cards of what goes on many slips (plan-2.1.md K31). */
+.info-cards { --card-w: 560px; }
+.info-list { margin: 0; padding: 0; list-style: none; }
+.info-list li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px dashed rgba(122, 82, 54, 0.35); }
+.info-list p { margin: 2px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.info-acts { display: flex; flex: none; gap: 10px; align-items: flex-start; }
+.info-form { display: flex; flex-direction: column; gap: 6px; }
+.info-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0; }
+.info-row[hidden] { display: none; }
+/* Changes asked for often (plan-2.1.md K28). */
+.revise-often { margin: 8px 0; }
+/* One slip for each material (plan-2.1.md K25). */
+.material-pile { margin: 4px 0; }
+.material-pile[hidden] { display: none; }
 /* Letters from the sea (plan-2.1.md K24). */
 .letters-card { --card-w: 560px; }
 .letter-sheet { margin: 8px 0; padding: 18px 22px; background: repeating-linear-gradient(#fffdf5 0 1.75em, #d9e2e8 1.75em calc(1.75em + 1px)); border: 1px solid rgba(59, 42, 30, 0.3); line-height: 1.8; }

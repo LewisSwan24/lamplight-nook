@@ -1,4 +1,5 @@
 import type { CanUseTool } from '@anthropic-ai/claude-agent-sdk';
+import { ownWords } from '../shared/decision';
 import { fill, strings } from '../shared/i18n';
 import type { AiEvent, Choice, Risk } from '../shared/types';
 import { CONNECTIONS_PAUSED } from './action-log';
@@ -79,7 +80,7 @@ export function makePermissionPolicy(ctx: RiskContext, broker: Asker, events: Po
           delegated = true;
           answers[q.question] = DELEGATE_ANSWER;
         } else {
-          lastLabel = q.options[Number(choice)]?.label;
+          lastLabel = ownWords(choice) ?? q.options[Number(choice)]?.label;
           answers[q.question] = lastLabel ?? DELEGATE_ANSWER;
         }
       }

@@ -82,9 +82,11 @@ import { nextBuyer, shelfOn, soldOn, type FlowerSale } from '../shared/flowers';
 import { showLegal, showNotReady, showSettings, showTrialEnd, showWelcome } from './ui/setup';
 import { onNotebookForget, showDataTrouble, onNotebookRevise, showMonthCapNews, showNotebook } from './ui/notebook';
 import { showGrant } from './ui/connections';
-import { showShelf } from './ui/shelf';
-import { onProjectMeet, renderPins, showProjects, showTimeline } from './ui/projects';
+import { onAnotherWay, onChangeAll, onSameLook, showShelf } from './ui/shelf';
 import { showFerry } from './ui/ferry';
+import { showRegular } from './ui/regular';
+import { showInbox } from './ui/inbox';
+import { showKnows } from './ui/knows';
 import { showSkate } from './ui/skate';
 import { showOwnFilm } from './ui/ownfilm';
 import { showCinema } from './ui/cinema';
@@ -143,12 +145,17 @@ import { BANDSTAND } from './game/BandstandView';
 import { PATH_LAMPS } from './game/PathLamps';
 import { showConcert } from './ui/concert';
 import { showPhoto } from './ui/camera';
+import { showCards } from './ui/cards';
 import { showCat } from './ui/cat';
 import { readCat } from '../shared/cat';
 import { showPots } from './ui/pots';
+import { showSpending } from './ui/spend';
 import { showBake } from './ui/bake';
 import { showLookback } from './ui/lookback';
+import { hunchCard } from './ui/hunch';
+import { hunchesFor, hunchOf } from '../shared/hunches';
 import { showLightUp } from './ui/lightup';
+import { refreshQueue, showQueue } from './ui/queue';
 import { showScores } from './ui/scores';
 import { showCrewBook } from './ui/crewbook';
 import { showBoats, showTheirBoat } from './ui/boats';
@@ -156,6 +163,7 @@ import { showSights, showWish } from './ui/sights';
 import { phaseOf } from '../shared/moon';
 import { showFrontBoard } from './ui/front';
 import { readFront, type Front } from '../shared/front';
+import { showPalette } from './ui/palette';
 import { showClouds } from './ui/clouds';
 import { showRiddles } from './ui/riddles';
 import { showNono } from './ui/nono';
@@ -167,6 +175,8 @@ import { showSudoku } from './ui/sudoku';
 import { showTank } from './ui/tank';
 import { showPairs } from './ui/pairs';
 import { readPairs } from '../shared/pairs';
+import { showSets } from './ui/sets';
+import type { SavedSlip } from '../shared/desk';
 import { showStones } from './ui/stones';
 import { readSkipping } from '../shared/stones';
 import { showSorting } from './ui/sorting';
@@ -1178,9 +1188,10 @@ async function meeting(run = live()[0]?.run, place: AnchorId = 'table') {
   void sayFrom('meeting_call', meetingCount, here, lead);
   // The card opens straight away; the crew gathers meanwhile.
   const gathered = Promise.all(here.map((a) => scene.walkTo(a, place)));
-  const note = await showMeeting(current?.avatar, stage.together || place === 'board' ? about.project.title : undefined, lead);
+  const files: Material[] = [];
+  const note = await showMeeting(current?.avatar, stage.together || place === 'board' ? about.project.title : undefined, lead, { api: window.lamplight, items: files });
   await gathered;
-  const heard = note ? await window.lamplight.addNote(note, about.run) : false;
+  const heard = note ? await window.lamplight.addNote(note, about.run, files.map((m) => m.path)) : false;
   if (note) void sayFrom(heard ? 'meeting_heard' : 'meeting_late', meetingCount, here, lead);
   meetingCount++;
   stage.carryOn();
@@ -1438,9 +1449,40 @@ function syncCinema(told: number) {
 const TUNE_MS = Object.fromEntries(TUNE_IDS.map((t) => [t, tuneMs(t)])) as Record<TuneId, number>;
 /** One's own tune, when the band has been asked to play it (plan-2.1.md K328): every fifth in the evening. */
 let bandOwn: MyTune | null = null;
+const concertNow = () => {
+  const now = towerClock.now();
+  if (!concertOn(bandAt, now, scene.outside().sky === 'storm')) return null;
+  const at = playingAt(now);
   const own = bandOwn && at.turn % 5 === 4 ? bandOwn : null;
   return { ...at, own, playing: own ? at.ms < score(asTune({ ...own, by: 'band' })).seconds * 1000 : at.ms < TUNE_MS[at.tune] };
+};
+street.concert = concertNow;
+let concertSaidOn = '';
+/** The band is heard out on the street, nearer on the river side, and faintly in the river shops. */
+setInterval(() => {
+  const c = concertNow();
+  const where = hearingFrom();
+  const level = 'street' in where ? (where.street === 'river' ? 1 : 0.35) : where.room === 'flowershop' || where.room === 'bookshop' ? 0.25 : 0;
   if (c?.playing && level > 0) hearBand(c.own ? `own:${c.own.id}` : c.tune, c.ms, level, c.own ? asTune({ ...c.own, by: 'band' }) : undefined);
+  else leaveBand();
+  const day = localDay(towerClock.now());
+  if (c && 'room' in where && where.room === home.room && concertSaidOn !== day) {
+    concertSaidOn = day;
+    sayOnce('band_concert', CHIME_LINE_DELAY_MS);
+  }
+}, 500);
+/** Sit down on the bench and listen: the view goes to the stage, and the evening is written down once. */
+function openConcert(say: (text: string) => void) {
+  const c = concertNow();
+  if (!c) return;
+  const day = localDay(towerClock.now());
+  showConcert({ tune: c.tune, own: c.own?.name, turn: c.turn, list: program(towerClock.now()), heard: tales.concerts.some((h) => h.day === day) }, () => {
+    street.travelToX(RIVER.x + BANDSTAND.x + BANDSTAND.w / 2);
+    const said = strings.ui.concert.said;
+    say(said[c.turn % said.length]);
+    void window.lamplight.hearConcert(c.tune).then(async (first) => { if (first) tellAbout(await window.lamplight.shopState()); });
+  });
+}
 function hearStaffStory(who: StaffTeller) {
   const chapter = staffChapter(who);
   if (chapter === null) return;
@@ -1680,6 +1722,8 @@ async function openLetters() {
   const state = await window.lamplight.shopState();
   showLetters(readAnswers(state.town?.letters), letterNow(state), (reply) => window.lamplight.answerLetter(reply));
 }
+/** Files let go over the corner window (plan-2.1.md K71). */
+window.lamplight.onDroppedOnMini((paths) => { if (commissionFormOpen()) greet(strings.ui.mini.dropBusy); else void newCommission(paths, true); });
 /** Small favours for the neighbours (plan-2.1.md K46). Once one is taken on, the shop looks now and then whether it is done and says so. */
 let favourSaid = false;
 const openFavour = () => showFavour(window.lamplight, localDay(towerClock.now()), () => { favourSaid = false; });
@@ -1810,6 +1854,7 @@ function resultCard(result: CommissionResult) {
       openSource: (n) => void window.lamplight.openSource(result.run ?? '', n),
       // A repair is changed by another repair: its branch, once kept or dropped, is no longer the shop's to work on (H9).
       revise: result.repair ? undefined : (id) => void revise(id),
+      missing: result.repair ? undefined : (id, words) => void revise(id, undefined, words),
       restore: (id) => window.lamplight.restorePrevious(id),
       undo: (id) => window.lamplight.undoWork(id),
       decideRepair: (id, keep) => window.lamplight.decideRepair(id, keep),
@@ -1866,6 +1911,7 @@ window.lamplight.onRuns((list) => {
   // A round that has to wait is said so once, with why.
   for (const r of fresh) greet(fill(r.waits === 'money' ? strings.ui.run.queuedMoney : strings.ui.run.queued, { title: r.project.title }));
   refreshRunning();
+  refreshQueue();
 });
 /** When the user last placed an order, and when they last went into a room or out on the street themselves (D3). */
 let placedAt: number | undefined;
@@ -1968,20 +2014,33 @@ function openProgress() {
     others: runList.slice(1).map((r) => ({ title: r.project.title, queued: r.state === 'queued' })),
     want: running ?? '',
     startedAt: runStartedAt,
-    budgetUsd: runBudget,
+    budgetUsd: live()[0]?.capUsd ?? runBudget,
     steps: boardSteps(),
     realPlan: leadStage().planIsReal,
     now: leadStage().latestDoing,
     tally: repairLine(live()[0]?.run ?? ''),
     staff: crewOnCard().map((actor) => ({ actor, state: leadStage().actorInfo(actor).state, doing: leadStage().actorInfo(actor).doing ?? '' })),
-  }), { meet: () => void meeting(), actor: (actor) => showActorCard(actor, leadStage().actorInfo(actor), view.detailed), another: () => void newCommission([], true) });
+  }), { meet: () => void meeting(), actor: (actor) => showActorCard(actor, leadStage().actorInfo(actor), view.detailed), another: () => void newCommission([], true), line: openQueue });
 }
+const openQueue = () => showQueue(window.lamplight, () => runList, () => void newCommission([], true));
 
 /** The user chose to go ahead with an old Claude Code; not asked again until the app restarts. */
 let oldClaudeOk = false;
 /** What the shop needs before a commission: Claude Code, a key, and (unless waved through) a recent enough Claude Code. */
 const notReady = (env: EnvStatus) => !env.hasClaude || !env.hasApiKey || (env.claudeCompat === 'old' && !oldClaudeOk);
 
+const fileName = (path: string) => path.split(/[\\/]/).pop()!;
+/** Between one slip of a pile and the next, so that they go into the line in order. */
+const PILE_GAP_MS = 300;
+/** The slip for one of a pile's materials (K25), named after it. */
+const pileSlip = (one: CommissionForm, file: string, i: number, withEach: string[]): CommissionForm =>
+  ({ ...one, consult: undefined, want: fill(strings.ui.materials.pileWant, { want: one.want, name: fileName(file).replace(/\.[^.]+$/, '') }), materials: [file, ...withEach], materialNotes: one.materialNotes?.[i] ? [one.materialNotes[i]] : undefined });
+/** Put down for later (plan-2.1.md K196), and said so. */
+async function putDown(at: string, slips: CommissionForm[]) {
+  const kept: boolean[] = [];
+  for (const slip of slips) kept.push(await window.lamplight.laterCommission(slip, at));
+  greet(kept.every(Boolean) ? fill(strings.ui.startAt.put, { when: new Date(at).toLocaleString(locale(), { weekday: 'short', hour: 'numeric', minute: '2-digit' }) }) : strings.ui.startAt.past);
+}
 /** `another`: asked for from the running card, so a second commission is taken while the first is under way (B5). */
 async function newCommission(dropped: string[] = [], another = false) {
   if (answerFirst()) return;
@@ -1997,15 +2056,49 @@ async function newCommission(dropped: string[] = [], another = false) {
   // The bouquet list starts from the next day for flowers, the book club guide from the book at home (plan-2.0.md J14).
   await syncBooks();
   setSlipFills(slipFills(strings, { day: nextFlowerDay(new Date(`${bookShop.day}T12:00`)), book: onLoan(bookShop.loans)?.book }));
-  const form = await showCommissionForm(window.lamplight, settings.budgetUsd, handed, await window.lamplight.monthBudget(), settings.modelTier, settings.handInFirst);
+  const form = await showCommissionForm(window.lamplight, settings.budgetUsd, handed, await window.lamplight.monthBudget(), settings.modelTier, settings.handInFirst, start);
   if (!form) return;
   append(`commission: ${form.want}${form.demo ? ' (demo)' : ''}`);
   placedAt = Date.now();
   await prepare(form);
-  runMaterials = (form.materials ?? []).map((m) => m.split(/[\\/]/).pop()!);
-  await run(form.want, () => window.lamplight.startCommission(form));
+  runMaterials = (form.materials ?? []).map(fileName);
+  const { pile, wants, later, withEach = [], alsoAs = [], ...one } = form;
   // Asked for by a neighbour (plan-2.1.md K265), as long as it is still that kind of work.
   if (start?.neighbour && one.template === start.template) one.neighbour = start.neighbour;
+  // A pile has them with each of its slips, not as slips of their own.
+  if (withEach.length && !pile) one.materials = [...(one.materials ?? []), ...withEach];
+  // The same thing as other kinds too (plan-2.1.md K245): a slip each, told that it is one of several.
+  const also = alsoAs.map((id): CommissionForm => ({ ...one, consult: undefined, template: id, layout: undefined, after: undefined, want: fill(strings.ui.alsoAs.want, { kind: strings.ui.templates[id], want: one.want }) }));
+  if (also.length && later) return void putDown(later, [one, ...also]);
+  if (also.length) return void (await Promise.all([one, ...also].map(async (slip, i) => {
+    await wait(i * PILE_GAP_MS);
+    await run(slip.want, () => window.lamplight.startCommission(slip));
+  })));
+  if (later) return void putDown(later, wants ? wants.map((want) => ({ ...one, consult: undefined, want })) : pile && one.materials ? one.materials.map((file, i) => pileSlip(one, file, i, withEach)) : [one]);
+  if (wants) return void (await Promise.all(wants.map(async (want, i) => {
+    await wait(i * PILE_GAP_MS);
+    await run(want, () => window.lamplight.startCommission({ ...one, consult: undefined, want }));
+  })));
+  if (!pile || !one.materials) return run(one.want, () => window.lamplight.startCommission(one));
+  // A pile (plan-2.1.md K25): a slip for each of the materials, named after it; two are made at once and the rest wait in line.
+  await Promise.all(one.materials.map(async (file, i) => {
+    await wait(i * PILE_GAP_MS);
+    const slip = pileSlip(one, file, i, withEach);
+    await run(slip.want, () => window.lamplight.startCommission(slip));
+  }));
+}
+
+/** A set of saved slips handed in together (plan-2.1.md K82): two are made at once, and the rest wait in line. */
+async function orderSet(slips: SavedSlip[]) {
+  if (answerFirst()) return;
+  const env = await window.lamplight.envStatus();
+  if (notReady(env)) return showNotReady(window.lamplight, env, startTrial, () => void orderSet(slips), () => { oldClaudeOk = true; void orderSet(slips); });
+  placedAt = Date.now();
+  await Promise.all(slips.map(async ({ want, details, audience, template, layout, model, writeIn, look, musts, sketch, sample, capUsd, after }, i) => {
+    await wait(i * PILE_GAP_MS);
+    append(`commission: ${want}`);
+    await run(want, () => window.lamplight.startCommission({ want, details, audience, template, layout, model, writeIn, look, musts, sketch, sample, capUsd, after }));
+  }));
 }
 
 /**
@@ -2025,7 +2118,10 @@ async function revise(id: string, title?: string) {
   await run(ask, () => window.lamplight.reviseCommission({ id, ask }));
 }
 onNotebookRevise((id, title) => void revise(id, title));
+onSameLook((id, title) => void sameLook(id, title));
+onAnotherWay((id, title) => void anotherWay(id, title));
 onNeighbourOrder((who) => void newCommission([], true, { neighbour: who, template: NEIGHBOUR_ORDERS[who], want: strings.ui.neighbourOrders.list[who].want }));
+
 /** What stands outside the shop at home (plan-2.1.md K159). */
 let front: Front = readFront(null);
 /** What of yours lies on the shelf under the lamp (plan-2.1.md K358), and since which day. */
@@ -2049,6 +2145,27 @@ const openSounds = () => void showSounds(window.lamplight, syncNotes);
     shelfSounds = { ...shelfSounds, on: false };
     void window.lamplight.changeDesk({ do: 'setSounds', on: false, focus, levels }).then((d) => { if (d) syncNotes(d); });
   }
+/** Another one like an old work (plan-2.1.md K2): a new slip with the same words, to change before it goes in. */
+async function orderAgain(id: string, title: string) {
+  const { commissions } = await window.lamplight.getMemory();
+  await newCommission(await window.lamplight.handedOver(id), true, againFrom(commissions.find((c) => c.id === id)?.form, title));
+}
+/** The same slip, done in a way as unlike the first as can be (plan-2.1.md K273). */
+async function anotherWay(id: string, title: string) {
+  const { commissions } = await window.lamplight.getMemory();
+  const memo = commissions.find((c) => c.id === id);
+  const from = againFrom(memo?.form, title);
+  const O = strings.ui.anotherWay;
+  await newCommission(await window.lamplight.handedOver(id), true, { ...from, look: undefined, after: undefined, want: `${from.want}\n\n${memo?.summary ? fill(O.want, { summary: memo.summary.slice(0, 600) }) : O.wantBare}` });
+}
+/** The same kind of work in the same look with something new in it (plan-2.1.md K252): the old one goes along to be looked at, not copied from. */
+async function sameLook(id: string, title: string) {
+  const { commissions } = await window.lamplight.getMemory();
+  const form = commissions.find((c) => c.id === id)?.form;
+  const files = await window.lamplight.workFiles([id]);
+  const { details: _d, musts: _m, after: _a, ...kept } = againFrom(form, title);
+  await newCommission(files, true, { ...kept, want: fill(strings.ui.shelf.sameWant, { title }) });
+}
 // A cap's card leads to where the cap is changed.
 onCapGo({ settings: () => void showSettings(window.lamplight, applySettings, 'work'), notebook: () => void showNotebook(window.lamplight) });
 
@@ -2818,11 +2935,19 @@ async function openShop() {
     // Something else on the little shelf (plan-2.1.md K350).
     if (anglerOut(scene.period, out.sky)) waits.push({ kind: 'angler', go: () => walkTo(RIVER.x + DOCK_AT.x + 16) });
     if (canEnter(towerAt) && lookFor(scene.period, out.sky) === null) waits.push({ kind: 'stars', go: () => walkTo(RIVER.tower.x) });
+    const idea = hunchOf(hunchesFor(desk, (await api.getMemory()).commissions, localDay(now), (k) => strings.ui.purse.kinds[k]), localDay(now));
+    const hunch = idea && hunchCard(api, idea, { slip: (start) => void newCommission([], true, start), revise: (w) => void revise(w.id, w.title) });
+      act('regular', strings.ui.regular.title, () => void showRegular(api), F.also.regular),
+      act('inbox', strings.ui.inbox.title, () => void showInbox(api), F.also.inbox),
+      act('queue', strings.ui.queue.title, openQueue, F.also.queue),
       act('gazette', strings.ui.gazette.title, () => void showGazette(api, localDay(new Date()), syncNotes), F.also.gazette),
       act('sounds', strings.ui.sounds.title, openSounds, F.also.sounds),
+      act('sets', strings.ui.sets.title, () => void showSets(api, (slips) => void orderSet(slips)), F.also.sets),
       act('scores', strings.ui.scores.title, () => void showScores(api), F.also.scores),
       act('lookback', strings.ui.lookback.title, () => void lookBack(), F.also.lookback),
       act('stroll', strings.ui.stroll.title, stroll, F.also.stroll),
+      act('knows', strings.ui.knows.title, () => void showKnows(api), F.also.knows),
+      act('palette', strings.ui.palette.title, () => showPalette(api), F.also.palette),
       act('ownfilm', strings.ui.ownFilm.title, () => void showOwnFilm(api), F.also.ownfilm),
       act('farcards', strings.ui.farCards.title, openFarCards, F.also.farcards),
       act('records', strings.ui.records.title, () => void showRecords(api, syncNotes), F.also.records),
@@ -2830,6 +2955,7 @@ async function openShop() {
       act('crewBook', strings.ui.crewBook.title, () => void showCrewBook(api), F.also.crewBook),
       act('folk', strings.ui.folk.title, () => void showFolk(api), F.also.folk),
       act('favour', strings.ui.favours.title, () => void openFavour(), F.also.favour),
+      act('spend', strings.ui.spendPage.title, () => void showSpending(api, localDay(new Date())), F.also.spend),
       act('seeds', strings.ui.seeds.title, () => void showSeeds(api, localDay(towerClock.now()), (fed) => { fedBirds = fed; greet(strings.ui.seeds.done); }), F.also.seeds),
       act('clouds', strings.ui.clouds.title, () => { const { sky } = scene.outside(); void showClouds(api, localDay(new Date()), scene.period === 'night' ? 'dark' : sky === 'rain' || sky === 'storm' || sky === 'snow' || sky === 'fog' ? 'covered' : 'fine'); }, F.also.clouds),
       act('boats', strings.ui.boats.title, () => void showBoats(api, (colour) => { walkTo(RIVER.x + 260); street.paperBoats?.launch(colour, Date.now()); }), F.also.boats),

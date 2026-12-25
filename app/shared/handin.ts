@@ -1,5 +1,7 @@
 import type { CommissionForm, CommissionTemplate } from './types';
 import type { ModelTier } from './models';
+import type { WriteIn } from './writein';
+import type { LookId } from './looks';
 import { TEMPLATES, type TemplateId, type TemplateLayout } from './templates';
 
 /**
@@ -23,7 +25,7 @@ export type SlipFields = {
   /** The sticker picked, the demo among them. */
   template?: CommissionTemplate | 'demo';
   layout?: TemplateLayout; source?: string; materials: string[]; inPlace?: string; consult?: string; connections?: string[];
-  model?: ModelTier;
+  model?: ModelTier; writeIn?: WriteIn; look?: LookId; musts?: string[]; materialNotes?: string[]; sketch?: boolean; sample?: boolean; capUsd?: number; after?: CommissionForm['after'];
   /** The demo's exact wording: it only runs on that. */
   demoFill: string;
 };
@@ -45,6 +47,14 @@ export function slipForm(f: SlipFields): CommissionForm {
     consult: f.consult,
     connections: f.connections?.length ? f.connections : undefined,
     model: f.model,
+    writeIn: f.writeIn,
+    look: f.template !== 'demo' ? f.look : undefined,
+    musts: f.musts?.length ? f.musts : undefined,
+    sketch: (f.template !== 'demo' && f.sketch) || undefined,
+    sample: (f.template !== 'demo' && f.sample) || undefined,
+    capUsd: f.capUsd,
+    after: f.template !== 'demo' && f.after?.want.trim() ? { ...f.after, want: f.after.want.trim() } : undefined,
+    materialNotes: f.template !== 'demo' && !f.inPlace && f.materialNotes?.some((n) => n.trim()) ? f.materialNotes : undefined,
   };
 }
 

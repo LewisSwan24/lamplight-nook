@@ -1,3 +1,4 @@
+import { changedLines } from '../shared/fixedlines';
 import type { Photo } from '../shared/album';
 import { isStaffTeller } from '../shared/staffstories';
 import { oldInstallerData } from './store-home';
@@ -11,6 +12,7 @@ import electronUpdater, { type BaseUpdater } from 'electron-updater';
 import { fill, locale, shorten, strings } from '../shared/i18n';
 import { FROM_AFAR, finishOf, movesOn, template, workShop } from '../shared/templates';
 import { IPC, type GuestId, type AiEvent, type CommissionForm, type CommissionMemo, type ExportResult, type ShareFormat, type ShareOptions, type ShareResult, type DataDamage, type DecisionAnswer, type EnvStatus, type ExternalLink, type KeySaveResult, type Memory, type Project, type BudgetNote, type Recall, type ReviseRequest, type RunResult, type ShopState, type Settings, type SourcePick, type RepairSheet, type CommissionTemplate, type HandOver, type Material, type WriteResult, type Letter, type MoveOffer, type ConsultBrief, type ConsultLine, type ConsultReply, type ProjectRow, type ProjectStatus, type ProjectTimeline, type RunInfo, type RunProject, type Schedule, type ScheduleEvery, type PendingRound, type Connection, type NotOpened, type SetupError } from '../shared/types';
+import type { Desk, DeskChange } from '../shared/desk';
 import { DEBUG_PROMPTS, commissionDir, runAgent } from './agent-runner';
 import { KeyStore, agentEnv, keyHint, pickCredentials, saveKey } from './api-key';
 import { CONSULT_CAP_USD, CONSULT_MESSAGES, FINISH_PROMPT, briefFrom, briefFromChat, consultFolder, consultOptions, consultTurn, userMessage } from './consult';
@@ -59,7 +61,13 @@ import { MiniWindow } from './mini';
 import { VisitWindow } from './visit';
 import { PostcardWall, readPostcardFile } from './postcard';
 import { makePostcard, postcardText, wallCards } from '../shared/postcard';
-import { copyMaterials, sortHandOver } from './materials';
+import { OWN_CHARS, ownWords } from '../shared/decision';
+import { shunnedIn } from '../shared/wording';
+import { maskedCopy, privateBits } from './private';
+import { webPage } from './page-in';
+import { Inbox } from './inbox';
+import { DRAWN, FEEDBACK_CHARS, FEEDBACK_SCHEMA, feedbackPrompt, fixesFrom, PROOF_SCHEMA, proofPrompt, READING_SCHEMA, readingFrom, readingPrompt, sortedFrom, SPLIT_SCHEMA, splitPrompt, stepsFrom } from './readers';
+import { halfDone } from './half-done';
 import { stepCount } from '../shared/board';
 import { boardRow, projectFolders, projectSettled, timelineRows } from './projects';
 import { newSession, projectBackground } from './project-brief';
@@ -115,7 +123,7 @@ const tray = new ShopTray(iconDir(), () => win, () => { leaving = true; win?.clo
  * The rounds under way (road-to-1.2.md B5), by run id, two at most: each with its own way to stop it, its clock, where it got
  * stuck and what the user answered, and the meeting note it takes.
  */
-type Run = { id: string; job: Job; project: RunProject; abort: AbortController; started: number; stuck: StuckTracker; choices: Record<string, string>; note?: (text: string) => boolean;
+type Run = { id: string; job: Job; project: RunProject; abort: AbortController; started: number; stuck: StuckTracker; choices: Record<string, string>; note?: (text: string, added?: readonly string[]) => boolean;
   /** What the stretch since Claude Code last reported would cost (B7), and whether that is in the ledger already. */
   unreported?: () => number; counted?: boolean;
   /** Carried on to the shop that finishes this kind of work (plan-1.8.md H4): a picture book, once it is laid out. */
@@ -479,6 +487,32 @@ async function cardThumb(main: string, workDir: string, run: string, wide?: numb
   if (!src) return undefined;
   if ('image' in src) return imageThumb(src.image);
   return 'preview' in src ? pageThumb(src.folder, src.page, PREVIEW_SCREEN, true) : pageThumb(src.folder, src.page, PAGE_SCREEN);
+ipcMain.handle(IPC.handedOver, (_e, id: unknown): string[] => {
+  const memo = memory.find(String(id));
+  const dir = memo?.folder && !memo.form?.inPlace && memo.form?.materials?.length ? join(memo.folder, materialsDir()) : '';
+  return dir && existsSync(dir) ? readdirSync(dir, { withFileTypes: true }).filter((e) => e.isFile()).map((e) => join(dir, e.name)) : [];
+});
+ipcMain.handle(IPC.remembered, () => memory.remembered());
+ipcMain.handle(IPC.rememberAs, (_e, q: unknown, a: unknown) => {
+  if (typeof q === 'string' && (a === null || typeof a === 'string')) memory.rememberAs(q, a === null ? null : a.trim().slice(0, OWN_CHARS) || null);
+  return memory.remembered();
+});
+ipcMain.handle(IPC.privateBits, (_e, paths: unknown): PrivateBits[] => (Array.isArray(paths) ? paths : []).flatMap((p) => {
+  if (typeof p !== 'string' || !picked.has(p)) return [];
+  try { return privateBits(p) ?? []; } catch (err) { log?.warn('a material could not be looked through', String(err)); return []; }
+}));
+ipcMain.handle(IPC.maskMaterial, (_e, path: unknown): Material | null => {
+  if (typeof path !== 'string' || !picked.has(path)) return null;
+  const to = maskedCopy(path, join(app.getPath('userData'), 'pasted'));
+  // Only when nothing of it is left does the copy go in its place.
+  if (privateBits(to)) return null;
+  picked.add(to);
+  return { path: to, name: basename(to), size: statSync(to).size };
+});
+ipcMain.handle(IPC.previewSlip, (_e, form: CommissionForm): string => {
+  const notes = memory.promptNotes(commissionTitle(form));
+  return form.demo ? demoPrompt(form, notes) : commissionPrompt(form, notes);
+});
 }
 ipcMain.handle(IPC.connections, () => ({
   list: connections.list().flatMap((c) => { const def = kindOf(c.kind); return def ? [{ ...c, grant: def.grant }] : []; }),
@@ -581,6 +615,47 @@ ipcMain.handle(IPC.consultFinish, async (): Promise<ConsultBrief> => {
   const brief = briefFrom(turn.output, turn.text);
   return brief ? { ...brief, consult: t.id } : chatBrief(t, turn.budget ? 'cap' : undefined);
 });
+ipcMain.handle(IPC.halfDone, async (_e, run: unknown): Promise<HalfDone | null> => {
+  const r = runs.get(String(run));
+  if (!r) return null;
+  // Read while it is being written: a file caught half way is one to try again in a moment.
+  try {
+    const file = halfDone(r.job.workDir, r.started);
+    if (!file) return null;
+    const at = statSync(file).mtimeMs;
+    if (['.md', '.txt', '.csv'].includes(extname(file).toLowerCase())) return { file: basename(file), at, words: wordsOfFile(file).slice(0, 12) };
+    const picture = await workPicture(file, r.job.workDir, FRAMED_WIDTH);
+    return { file: basename(file), at, ...(picture ? { picture } : {}) };
+  } catch (err) {
+    log?.info('nothing to show half way', { why: String(err).slice(0, 120) });
+    return null;
+  }
+});
+  const turn = await consultTurn(ask, consultOptions({ cwd, maxBudgetUsd: grant.usd!, env: agentEnv(keys, process.env), finish: false, schema, claude: locateClaude() ?? undefined, model: talkModel(), system }));
+ipcMain.handle(IPC.setAhead, (): { n: number; usd: number } => {
+  const day = now();
+  const end = new Date(day.getFullYear(), day.getMonth() + 1, 1);
+  const paid = memory.finishedWorks().filter((c) => c.costUsd);
+  const mean = (list: CommissionMemo[]) => list.reduce((sum, c) => sum + c.costUsd!, 0) / list.length;
+  let [n, usd] = [0, 0];
+  for (const s of schedules.list()) {
+    const times = timesBefore(s, end);
+    if (!times) continue;
+    // By what works of its kind have cost here, or any work while there is none of the kind.
+    const same = paid.filter((c) => c.form?.template === s.form.template);
+    n += times;
+    usd += times * (same.length ? mean(same) : paid.length ? mean(paid) : 0);
+  }
+  return { n, usd };
+});
+ipcMain.handle(IPC.splitWant, async (_e, want: unknown, details: unknown): Promise<{ steps: AfterStep[] } | SideEnd> => {
+  const slip = [want, details].map((t) => (typeof t === 'string' ? t.trim().slice(0, 6000) : '')).filter(Boolean).join('\n\n');
+  if (!slip) return { end: 'trouble' };
+  const r = await askOnce('split', slip, splitPrompt(), SPLIT_SCHEMA);
+  if ('end' in r) return r;
+  const steps = stepsFrom(r.output);
+  return steps.length ? { steps } : { end: 'trouble' };
+});
 ipcMain.handle(IPC.saveSound, async (_e, sound: unknown, name: unknown): Promise<boolean> => {
   const to = sound instanceof Uint8Array && await saveAs(`${folderName(String(name))}.wav`, 'WAV', 'wav');
   if (!to) return false;
@@ -668,7 +743,7 @@ function projectOf(job: Job, again: boolean): Project | undefined {
 /** A paired device's person, for their own cap (docs/plan-1.5.md E5); a removed device has none. */
 const personOf = (id?: string) => (id ? lan?.devices().find((d) => d.id === id) : undefined);
 // A device removed since it handed something in: that is not spent on (E5, E7).
-const capsFor = (project?: Project, person?: string): Caps => ({ roundUsd: settings.get().budgetUsd, monthUsd: settings.get().monthCapUsd, projectUsd: project?.capUsd, personUsd: person ? personCapUsd(personOf(person)) : undefined });
+const capsFor = (project?: Project, person?: string, own?: number): Caps => ({ roundUsd: slipCap(own) ?? settings.get().budgetUsd, monthUsd: settings.get().monthCapUsd, projectUsd: project?.capUsd, personUsd: person ? personCapUsd(personOf(person)) : undefined });
 /** What the ledger has this month, on the project (every folder its commissions worked in, all sessions) and by the person. */
 function spentOn(project?: Project, person?: string, commissions?: CommissionMemo[]): Spent {
   const folders = project ? projectFolders(project, commissions ?? memory.get().commissions) : [];
@@ -701,10 +776,10 @@ function refused(project: Project | undefined, workDir: string, person?: string)
  * it may spend already held; once it ends that is let go and the queue moves on. Called off while it waits, its caller
  * hears so and nothing was spent.
  */
-function queued(folder: string | undefined, project: Project | undefined, title: string, start: (run: string, grant: Grant) => Promise<RunResult>, by: Ticket['by'] = 'user', id = runId(Date.now()), person?: string): Promise<RunResult> {
+function queued(folder: string | undefined, project: Project | undefined, title: string, start: (run: string, grant: Grant) => Promise<RunResult>, by: Ticket['by'] = 'user', id = runId(Date.now()), person?: string, capUsd?: number): Promise<RunResult> {
   return new Promise((resolve) => {
     queue.add({
-      id, folder, project: project?.id, by, title, ...(person ? { person } : {}),
+      id, folder, project: project?.id, by, title, ...(person ? { person } : {}), ...(slipCap(capUsd) ? { capUsd } : {}),
       go: (grant) => void start(id, grant).then((r) => {
         reservations.settle(id);
         // One that failed for the network around a sleep holds no place while it waits to be carried on (B5 rule 4).
@@ -727,7 +802,7 @@ function pump() {
   const projects = memory.get().projects;
   const starting = queue.take(active, overlaps, (t) => {
     const p = projects.find((x) => x.id === t.project);
-    const grant = reservations.reserve(t.id, p?.id, capsFor(p, t.person), spentOn(p, t.person), t.person);
+    const grant = reservations.reserve(t.id, p?.id, capsFor(p, t.person, t.capUsd), spentOn(p, t.person), t.person);
     if ('refused' in grant) return false;
     t.grant = grant;
     return true;
@@ -747,7 +822,7 @@ function runInfos(): RunInfo[] {
       // Where it is played (D3): the shop its kind of work belongs to, or the one it has moved on to (H4); the home
       // shop's rounds say nothing.
       const shop = workShop(r.job.form.template, Boolean(r.moved));
-      return { run: r.id, project: r.project, state: broker.waitingOn(r.id) ? 'waiting' : 'running', color: color(r.id, r.project.id), ...(shop === 'home' ? {} : { shop }), ...(r.job.repair ? { repair: true } : {}) };
+      return { run: r.id, project: r.project, state: broker.waitingOn(r.id) ? 'waiting' : 'running', color: color(r.id, r.project.id), ...(shop === 'home' ? {} : { shop }), ...(r.job.repair ? { repair: true } : {}), ...(slipCap(r.job.form.capUsd) ? { capUsd: r.job.form.capUsd } : {}) };
     }),
     ...queue.queued.map((t): RunInfo => {
       const waits = t.waits ?? 'slot';
@@ -776,7 +851,7 @@ function carryOn(job: Job): Promise<RunResult> {
     return Promise.resolve({ ...stop, run: id, carryOn: true });
   }
   pending.save({ ...job, run: id, state: 'queued', at: Date.now() });
-  const done = queued(job.workDir, project, project?.title ?? commissionTitle(job.form), (run, grant) => runJob(run, grant, job, true, project), 'user', id, job.form.by?.id);
+  const done = queued(job.workDir, project, project?.title ?? commissionTitle(job.form), (run, grant) => runJob(run, grant, job, true, project), 'user', id, job.form.by?.id, job.form.capUsd);
   // A scheduled round carried on is that schedule's round, not a missed one (B7).
   return job.schedule ? done.then((r) => { scheduleRan(job.schedule!, r); return r; }) : done;
 }
@@ -870,11 +945,13 @@ async function runJob(run: string, grant: Grant, job: Job, again: boolean, proje
   const notes = memory.promptNotes(title, Boolean(r));
   broker.listen(run, (req, choice) => {
     const picked = req.kind === 'question' ? req.options.find((o) => o.id === choice && o.id !== 'delegate') : undefined;
-    if (picked) choices[req.title] = picked.label;
+    const words = picked?.label ?? (req.kind === 'question' ? ownWords(choice) : null);
+    if (words) choices[req.title] = words;
   });
   const out = emittersFor(run, who);
   const background = r && project ? projectBackground(memory.projectBrief(project.id)!, project.rounds) : undefined;
-  const revision: Revision | undefined = r && { ask: r.ask, form: job.form, summary: r.summary, restored: r.restored, background };
+  const fixed = r ? memory.desk().fixedLines[r.id] ?? [] : [];
+  const revision: Revision | undefined = r && { ask: r.ask, fixed, form: job.form, summary: r.summary, restored: r.restored, background, marked: r.marked, added: r.added, ownWords: r.ownWords };
   // A round of changes picks up the earlier session when Claude Code still has it; otherwise it starts afresh from the folder.
   const pickUp = !again && r?.fromSession && sessionExists(r.fromSession) ? r.fromSession : undefined;
   let finished = false;
@@ -973,11 +1050,23 @@ async function runJob(run: string, grant: Grant, job: Job, again: boolean, proje
       const F = strings.ui.files;
       const citations = job.form.template === 'research' ? citationsIn(job.workDir, { summary: F.summary, sources: F.sources }, result.seenUrls ?? []) : undefined;
       if (citations) cited.set(run, job.workDir);
+      let shunned: { word: string; n: number }[] = [];
+      const { shun } = memory.desk().wording;
+      if (result.ok && outputs.main && shun.length) {
+        try { shunned = shunnedIn(wordsOfFile(outputs.main).join('\n'), shun); } catch (err) { log?.warn('no words out of a work', String(err)); }
+      }
+      // The lines that were to stay as they are, looked for in what came back (plan-2.1.md K356).
+      let unfixed: string[] = [];
+      if (result.ok && outputs.main && fixed.length) {
+        try { unfixed = changedLines(fixed, canChangeWords(outputs.main) ? linesIn(outputs.main, Infinity) : wordsOfFile(outputs.main)); } catch (err) { log?.warn('no lines out of a work', String(err)); }
+      }
       send(IPC.result, {
-        citations, run, project: { ...who, id: entry?.project ?? who.id }, ok: result.ok, error, workDir: job.workDir, costUsd, summary: result.summary, ...outputs,
-        converted: convertedNote(job.form, outputs.main), id: entry?.id, round: entry?.asks?.length ?? 0, canRestore: Boolean(r && !lent && entry && previousRound(entry)), canUndo: lent && versions.canUndo(job.workDir), grew, budget,
+        ...(checked.length ? { checked } : {}), ...(unfixed.length ? { unfixed } : {}), ...(shunned.length ? { shunned } : {}), ...(result.ok && !r && job.form.sample ? { sample: true as const } : {}), ...(result.ok && !r && job.form.neighbour ? { neighbour: job.form.neighbour } : {}), citations, run, project: { ...who, id: entry?.project ?? who.id }, ok: result.ok, error, workDir: job.workDir, costUsd, summary: result.summary, ...outputs,
         ...(repair ? { repair } : {}),
       });
+      // The one to go on with (plan-2.1.md K207): a commission of its own, shown like one nobody pressed a button for.
+      const next = result.ok && !r && outputs.main ? nextOf(job.form, outputs.main) : null;
+      if (next) void startNew(next).then((done) => { if (done.error !== 'cancelled') send(IPC.scheduled, { ...done, title: commissionTitle(next) }); });
       // The card first, its thumbnail when it is ready (C1): loading a page takes a moment, which the card need not wait for.
       if (outputs.main) {
         const shown = Date.now();
@@ -1086,6 +1175,31 @@ ipcMain.handle(IPC.chooseLent, async (): Promise<SourcePick | null> => {
   return { path, name: basename(path) };
 });
 
+/**
+ * Something pasted on the slip that is not a file yet (plan-2.1.md K41): a screenshot, or a long piece of text. Kept in the
+ * app's own folder until it is copied in with the slip; what is a month old is gone.
+ */
+const PASTED_DAYS = 30;
+ipcMain.handle(IPC.pageMaterial, async (_e, address: unknown, already: Material[]): Promise<HandOver | 'empty' | null> => {
+  const got = await webPage(String(address));
+  return !got || got === 'empty' ? got : keepPasted(got.data, already, `${folderName(got.name).slice(0, 60)}.${got.ext}`);
+});
+ipcMain.handle(IPC.pasteMaterial, (_e, data: unknown, already: Material[], name?: unknown): HandOver => (typeof data === 'string' || data instanceof Uint8Array ? keepPasted(data, already, typeof data === 'string' && typeof name === 'string' && name.trim() ? `${folderName(name).slice(0, 60)}.md` : undefined) : { items: [], refused: [] }));
+function keepPasted(data: string | Uint8Array, already: Material[], name?: string): HandOver {
+  const text = typeof data === 'string';
+  const dir = join(app.getPath('userData'), 'pasted');
+  mkdirSync(dir, { recursive: true });
+  for (const f of readdirSync(dir)) if (Date.now() - statSync(join(dir, f)).mtimeMs > PASTED_DAYS * 86_400_000) rmSync(join(dir, f), { force: true, recursive: true });
+  // Each in a folder of its own, so the name the staff see is a plain one.
+  const at = mkdtempSync(join(dir, 'p-'));
+  const n = Array.isArray(already) ? already.length + 1 : 1;
+  const file = join(at, name ?? `${fill(text ? strings.ui.materials.pastedText : strings.ui.materials.pastedPicture, { n: String(n) })}.${text ? 'txt' : 'png'}`);
+  writeFileSync(file, data);
+  const sorted = sortHandOver([file], Array.isArray(already) ? already.filter((m) => picked.has(m.path)) : []);
+  for (const m of sorted.items) picked.add(m.path);
+  return sorted;
+}
+
 // Files handed over (dropped on the shop or picked): checked here, and only these may be copied in.
 ipcMain.handle(IPC.handOver, async (_e, paths: string[] | null, already: Material[]): Promise<HandOver> => {
   let list = Array.isArray(paths) ? paths.filter((p) => typeof p === 'string' && isAbsolute(p)) : null;
@@ -1102,10 +1216,22 @@ ipcMain.handle(IPC.handOver, async (_e, paths: string[] | null, already: Materia
 ipcMain.handle(IPC.startCommission, async (_e, form: CommissionForm): Promise<RunResult> => {
   if (form.source && !picked.has(form.source)) return { ok: false, recordingPath: '', workDir: '', error: 'source' };
   if (form.materials?.some((m) => !picked.has(m))) return { ok: false, recordingPath: '', workDir: '', error: 'source' };
+  // Kept to be handed in again with a click (plan-2.1.md K81); what was pasted has no place of its own.
+  const own = (form.materials ?? []).filter((m) => !m.startsWith(join(app.getPath('userData'), 'pasted')));
+  if (own.length) memory.changeDesk({ do: 'usedFiles', paths: own }, now());
   if (form.inPlace) return refused(undefined, '') ?? startLent(form, form.inPlace);
   return startNew(form);
 });
 
+/** The slip a finished commission goes on with (plan-2.1.md K207), its main file handed over; null when it has none. */
+function nextOf(form: CommissionForm, main: string): CommissionForm | null {
+  const want = typeof form.after?.want === 'string' ? form.after.want.trim().slice(0, 2000) : '';
+  if (!want) return null;
+  const kind = form.after!.template && template(form.after!.template) ? form.after!.template : undefined;
+  // The ones after that go on with it (plan-2.1.md K263).
+  const [following, ...rest] = Array.isArray(form.after!.then) ? form.after!.then : [];
+  return { want, materials: [main], ...(following ? { after: { ...following, ...(rest.length ? { then: rest } : {}) } } : {}), ...(kind ? { template: kind } : {}), ...(form.audience ? { audience: form.audience } : {}), ...(form.model ? { model: form.model } : {}), ...(form.writeIn ? { writeIn: form.writeIn } : {}), ...(form.look ? { look: form.look } : {}), ...(form.capUsd ? { capUsd: form.capUsd } : {}) };
+}
 /** A new commission in a new folder, asked of the caps first, then queued; `by` a schedule goes after the user's own (B5 rule 2). */
 function startNew(form: CommissionForm, by: Ticket['by'] = 'user', schedule?: string): Promise<RunResult> {
   const stop = refused(undefined, '', form.by?.id);
@@ -1126,7 +1252,7 @@ function startNew(form: CommissionForm, by: Ticket['by'] = 'user', schedule?: st
       try { repair = borrowRepo(f.source, workDir); } catch (e) { return { run, ok: false, recordingPath: '', workDir, error: 'source', detail: String(e) }; }
     }
     return runJob(run, grant, { form: f, workDir, preexisting, startedAt: Date.now(), ...(schedule ? { schedule } : {}), ...(repair ? { repair } : {}) }, false);
-  }, by, runId(Date.now()), f.by?.id);
+  }, by, runId(Date.now()), f.by?.id, f.capUsd);
 }
 
 /**
@@ -1140,7 +1266,7 @@ function startLent(form: CommissionForm, folder: string): Promise<RunResult> {
     // An earlier work here can't be undone any more: putting its originals back would undo this one as well.
     for (const c of memory.get().commissions) if (c.form?.inPlace && c.result === 'done' && overlaps(c.folder!, folder)) versions.dropLent(c.folder!);
     return runJob(run, grant, { form: { ...form, materials: undefined, source: undefined, demo: false }, workDir: folder, preexisting: versions.usersFiles(folder), startedAt: Date.now() }, false);
-  });
+  }, 'user', runId(Date.now()), undefined, form.capUsd);
 }
 
 /**
@@ -1232,7 +1358,9 @@ function runScheduled(s: Schedule) {
       notice('skipped', title);
       return;
     }
-    scheduleRan(s.id, r);
+    // A commission for one time only has had it (plan-2.1.md K196).
+    if (!project && s.every.kind === 'once') schedules.remove(s.id);
+    else scheduleRan(s.id, r);
     // The page shows its card as for a round the user started.
     send(IPC.scheduled, { ...r, title });
   });
@@ -1249,6 +1377,44 @@ function fromAfar(who: { id: string; name: string }, form: { want: string; templ
   return Promise.resolve({ ok: true });
 }
 
+/** The folder kept an eye on (plan-2.1.md K278). */
+let inbox: Inbox;
+/** A folder the finished works, or their second copies, land in: every one of them would begin another (plan-2.1.md K453). Either may be moved after the in-tray was set. */
+const worksLandIn = (dir: string) => overlaps(dir, settings.get().workRoot) || (!!extraCopies().get().dir && overlaps(dir, extraCopies().get().dir));
+const inboxNow = (): InboxState => { const s = inbox.state(localDay(now())); return { ...s, ...(s.dir && worksLandIn(s.dir) ? { clash: true as const } : {}) }; };
+/** The new files in it, each handed in with the slip that was picked; a pause of the regular work holds them too. */
+function lookInInbox() {
+  if (settings.get().schedulesPaused || !credentials() || inboxNow().clash) return;
+  const slip = memory.desk().slips.find((s) => s.id === inbox.slip);
+  if (!slip) return;
+  let files: string[] = [];
+  // A drive pulled out, a folder that may not be read: looked at again in a minute.
+  try { files = inbox.fresh(localDay(now())); } catch (err) { log?.warn('inbox not read', String(err)); }
+  const { id: _id, name: _name, ...form } = slip;
+  for (const file of files) {
+    // A kind that starts from a file of the user's own starts from this one; for the rest it is the material.
+    const asSource = form.template && template(form.template).source?.kind === 'file';
+    if (asSource ? sourceProblem(file, (template(form.template!).source as { maxBytes?: number }).maxBytes!) : !sortHandOver([file]).items.length) { log?.info('inbox file refused'); continue; }
+    const f: CommissionForm = { ...form, want: fill(strings.ui.inbox.want, { want: form.want, file: basename(file) }), ...(asSource ? { source: file } : { materials: [file] }) };
+    void startNew(f, 'schedule').then((r) => { if (r.error !== 'cancelled') send(IPC.scheduled, { ...r, title: commissionTitle(f) }); });
+  }
+  if (files.length) log?.info('inbox', { n: files.length });
+}
+ipcMain.handle(IPC.inbox, inboxNow);
+ipcMain.handle(IPC.setInbox, (_e, change: unknown): InboxState => {
+  const c = (change && typeof change === 'object' ? change : {}) as { slip?: unknown; on?: unknown; most?: unknown };
+  inbox.set({ ...(typeof c.slip === 'string' ? { slip: c.slip } : {}), ...(typeof c.on === 'boolean' ? { on: c.on } : {}), ...(typeof c.most === 'number' ? { most: c.most } : {}) });
+  return inboxNow();
+});
+ipcMain.handle(IPC.chooseInbox, async (): Promise<InboxState> => {
+  const r = await dialog.showOpenDialog(win!, { properties: ['openDirectory', 'createDirectory'] });
+  const dir = r.canceled ? undefined : r.filePaths[0];
+  // Not where the works themselves land, or every one of them would begin another.
+  const clash = Boolean(dir && worksLandIn(dir));
+  if (dir && !clash) inbox.set({ dir });
+  return { ...inboxNow(), ...(clash ? { clash: true as const } : {}) };
+});
+
 /** How a schedule's round went, for the project board; called off (the shop closing, the computer shutting down) is no outcome. */
 function scheduleRan(id: string, r: RunResult) {
   if (r.error === 'cancelled' || !schedules.list().some((s) => s.id === id)) return;
@@ -1259,6 +1425,8 @@ function cleanEvery(every: unknown): ScheduleEvery | null {
   const e = every as ScheduleEvery;
   const clock = (t: unknown): t is string => typeof t === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(t);
   if (e?.kind === 'daily' && clock(e.time)) return { kind: 'daily', time: e.time };
+  if (e?.kind === 'workdays' && clock(e.time)) return { kind: 'workdays', time: e.time };
+  if (e?.kind === 'monthly' && Number.isInteger(e.day) && ((e.day >= 1 && e.day <= 28) || e.day === 31) && clock(e.time)) return { kind: 'monthly', day: e.day, time: e.time };
   if (e?.kind === 'weekly' && Number.isInteger(e.weekday) && e.weekday >= 0 && e.weekday <= 6 && clock(e.time)) return { kind: 'weekly', weekday: e.weekday, time: e.time };
   if (e?.kind === 'once' && typeof e.at === 'string' && /^\d{4}-\d\d-\d\dT([01]\d|2[0-3]):[0-5]\d$/.test(e.at)) return { kind: 'once', at: e.at };
   return null;
@@ -1274,6 +1442,44 @@ ipcMain.handle(IPC.saveSchedule, (_e, project: unknown, want: unknown, every: un
   log?.info('schedule saved', { every: when.kind });
   lookAtSchedules();
   return s;
+});
+ipcMain.handle(IPC.changeSchedule, (_e, id: unknown, change: Partial<Record<string, unknown>> | null): boolean => {
+  const s = schedules.list().find((x) => x.id === id);
+  if (!s || !change) return false;
+  if (change.now === true) { runScheduled(s); return true; }
+  const patch = ((): Partial<Schedule> | null => {
+    if (change.enabled === false) return { enabled: false };
+    // Taken up again from its next time on: what went by while it rested is not made up for.
+    if (change.enabled === true) { const next = nextTime(s.every, now()); return next && { enabled: true, next: next.toISOString(), missed: undefined }; }
+    if (change.skip === true) { const next = nextTime(s.every, new Date(s.next)); return next && { next: next.toISOString() }; }
+    const every = cleanEvery(change.every);
+    const next = every && nextTime(every, now());
+    const want = typeof change.want === 'string' ? change.want.trim().slice(0, 2000) : '';
+    return every && next && want ? { every, form: { ...s.form, want }, next: next.toISOString(), enabled: true } : null;
+  })();
+  if (!patch) return false;
+  schedules.update(s.id, patch);
+  lookAtSchedules();
+  return true;
+});
+// A commission for later (plan-2.1.md K196): a schedule of its own, once, with no project yet.
+ipcMain.handle(IPC.laterCommission, (_e, form: CommissionForm, at: unknown): boolean => {
+  const when = cleanEvery({ kind: 'once', at });
+  const next = when && nextTime(when, now());
+  if (!next || form?.demo || form?.inPlace || typeof form?.want !== 'string' || !form.want.trim()) return false;
+  if ((form.source && !picked.has(form.source)) || form.materials?.some((m) => !picked.has(m))) return false;
+  schedules.add({ id: `s${Date.now()}-${schedules.list().length}`, form: withModel({ ...form, consult: undefined }, settings.get().modelTier), every: when, next: next.toISOString(), enabled: true });
+  log?.info('commission for later');
+  lookAtSchedules();
+  return true;
+});
+const laters = () => schedules.list().filter((s) => !s.project && s.every.kind === 'once' && (s.enabled || s.last?.result === 'skipped' || s.missed));
+ipcMain.handle(IPC.laterList, (): LaterWork[] => laters().map((s) => ({ id: s.id, title: commissionTitle(s.form), at: s.next, ...(s.enabled ? {} : { skipped: true as const }) })));
+ipcMain.handle(IPC.laterNow, (_e, id: unknown) => {
+  const s = laters().find((x) => x.id === id);
+  if (!s) return;
+  schedules.update(s.id, { enabled: false, last: undefined, missed: undefined });
+  runScheduled(s);
 });
 ipcMain.handle(IPC.removeSchedule, (_e, id: unknown): boolean => {
   if (typeof id !== 'string' || !schedules.list().some((s) => s.id === id)) return false;
@@ -1438,6 +1644,7 @@ ipcMain.handle(IPC.debugClock, (_e, at: string) => { if (!app.isPackaged) setClo
 ipcMain.handle(IPC.markMet, (_e, id: GuestId) => memory.markMet(id));
 ipcMain.handle(IPC.markTold, (_e, id: string) => { if (typeof id === 'string' && /^[\w-]{1,64}$/.test(id)) memory.markTold(id); });
 // From the works shelf: the main thing a commission made, or its folder; only what the notebook recorded.
+ipcMain.handle(IPC.desk, (): Desk => memory.desk());
 ipcMain.handle(IPC.openWork, async (_e, id: string): Promise<boolean> => {
   const memo = typeof id === 'string' ? memory.find(id) : undefined;
   if (!memo?.folder || !existsSync(memo.folder)) return false;
@@ -1763,6 +1970,11 @@ ipcMain.handle(IPC.cancelCommission, (_e, run: unknown) => {
   waiting.drop();
   pump();
 });
+ipcMain.handle(IPC.firstInLine, (_e, run: unknown): boolean => {
+  if (typeof run !== 'string' || !queue.first(run)) return false;
+  pump();
+  return true;
+});
 // Rounds left over from before (a crash, "stop and close", a failure, a shutdown): offered when the shop opens (B7).
 ipcMain.handle(IPC.pendingRounds, (): PendingRound[] => pending.left().map((j) => ({ run: j.run!, state: j.state ?? 'running', form: j.form, title: commissionTitle(j.form) })));
 // Each carries on as a new round with a run id of its own, once.
@@ -1805,6 +2017,7 @@ function openData() {
   settings = new SettingsStore(join(dir, 'settings.json'), app.getPath('documents'), () => startingMonthCap(spend.months(), now()));
   pending = new PendingStore(join(dir, 'pending'), join(dir, 'pending.json'));
   schedules = new ScheduleStore(join(dir, 'schedules.json'));
+  inbox = new Inbox(join(dir, 'inbox.json'));
   memory = new MemoryStore(join(dir, 'memory.json'));
   postcards = new PostcardWall(dir);
   versions = new VersionStore(join(dir, 'versions'));
@@ -1833,10 +2046,13 @@ ipcMain.handle(IPC.moveIn, (_e, yes: boolean): boolean => {
 });
 // A meeting: the user's note goes to the round it was called for (B9), or the first under way when none is named; false
 // if that round has wrapped up.
-ipcMain.handle(IPC.addNote, (_e, text: string, run?: string): boolean => {
+ipcMain.handle(IPC.addNote, async (_e, text: string, run?: string, files?: string[]): Promise<boolean> => {
   const clean = typeof text === 'string' ? text.trim().slice(0, 500) : '';
   const to = typeof run === 'string' ? runs.get(run) : lead();
-  return Boolean(clean && to?.note?.(clean));
+  if (!clean || !to?.note) return false;
+  // Files with it (plan-2.1.md K230) are copied in beside the first ones; never into a folder the user lent.
+  const more = (Array.isArray(files) ? files : []).filter((f) => picked.has(f));
+  return to.note(clean, added);
 });
 ipcMain.handle(IPC.clearMemory, (): boolean => {
   // What it is doing would go straight back in the notebook, and the ledger would count the round twice.
@@ -1922,6 +2138,7 @@ app.whenReady().then(() => {
   createWindow();
   startUpdates();
   tray.create();
+  setInterval(lookInInbox, 30_000);
   tray.onPause = (on) => {
     settings.update({ schedulesPaused: on });
     log?.info('schedules paused', { on });
@@ -1960,6 +2177,13 @@ app.whenReady().then(() => {
 // The corner window: what to show now, and a click on it brings the shop back.
 ipcMain.handle(IPC.miniState, () => mini.state);
 ipcMain.handle(IPC.showShop, () => tray.show());
+// Files let go over the corner window (plan-2.1.md K71): only their paths go on; the slip hands them over as it does any.
+ipcMain.handle(IPC.dropOnMini, (_e, paths: unknown) => {
+  const list = (Array.isArray(paths) ? paths : []).filter((p): p is string => typeof p === 'string');
+  if (!list.length) return;
+  tray.show();
+  win?.webContents.send(IPC.droppedOnMini, list);
+});
 app.on('before-quit', () => {
   leaving = true;
 });

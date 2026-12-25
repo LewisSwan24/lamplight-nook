@@ -1,4 +1,4 @@
-import { copyFileSync, mkdirSync, statSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readdirSync, statSync } from 'node:fs';
 import { basename, extname, join } from 'node:path';
 import { strings } from '../shared/i18n';
 import { cannotOpen, needsPng } from '../shared/pictures';
@@ -12,6 +12,18 @@ export const MAX_MATERIALS_TOTAL = 50 * 1024 * 1024;
 /** The folder inside the commission folder where copies of what was handed over go. */
 export const materialsDir = () => strings.ui.files.materials;
 
+/** A folder with a handful of files straight in it, and no more folders, stands for those files (plan-2.1.md K233); anything else is itself. */
+function filesOf(path: string, room: number): string[] {
+  try {
+    if (!statSync(path).isDirectory()) return [path];
+    // Windows and macOS leave files of their own in a folder.
+    const inside = readdirSync(path, { withFileTypes: true }).filter((e) => !e.name.startsWith('.') && !/^(desktop\.ini|thumbs\.db)$/i.test(e.name));
+    return inside.length && inside.length <= room && inside.every((e) => e.isFile()) ? inside.map((e) => join(path, e.name)) : [path];
+  } catch {
+    return [path];
+  }
+}
+
 /**
  * Sort what the user dropped or picked into what can be handed over and what can't, and why.
  * `already` is what the form holds so far, so the limits count the whole pile.
@@ -22,7 +34,7 @@ export function sortHandOver(paths: string[], already: Material[] = []): HandOve
   let count = already.length;
   let total = already.reduce((n, m) => n + m.size, 0);
   const seen = new Set(already.map((m) => m.path));
-  for (const path of paths) {
+  for (const path of paths.flatMap((p) => filesOf(p, MAX_MATERIALS - already.length))) {
     const name = basename(path);
     if (seen.has(path)) continue;
     let st;
@@ -95,15 +107,21 @@ export async function copyMaterials(workDir: string, paths: string[], toPng?: To
   return names;
 }
 
+/** The most said about one of them. */
+const NOTE_CHARS = 200;
+
 /** What the prompt says about the materials. */
-export function materialsSteps(paths: string[] | undefined): string[] {
+export function materialsSteps(paths: string[] | undefined, notes?: string[]): string[] {
   if (!paths?.length) return [];
   const all = materialNames(paths);
   const names = all.map((n) => `"${n}"`).join(', ');
   const copies = pngCopies(all).map(([from, to]) => `"${from}" is in "${to}"`).join(', ');
+  const said = all.flatMap((n, i) => (typeof notes?.[i] === 'string' && notes[i].trim() ? [`- "${n}": ${[...notes[i].replace(/\s+/g, ' ').trim()].slice(0, NOTE_CHARS).join('')}`] : []));
   return [
     `The user handed over some material for this. Copies are in the folder "${materialsDir()}": ${names}.`,
     'Look at them before you start (images too) and use them for what the user asked.',
+    // What each one is, in the user's words (plan-2.1.md K192).
+    ...(said.length ? ['What the user says about them:', ...said] : []),
     ...(copies ? [`Some pictures are in a format you can't look at, so each has a PNG copy beside it; look at that instead: ${copies}. If one of those copies is missing, that picture could not be opened: say so in your reply.`] : []),
     `Do not change, move or delete anything in "${materialsDir()}"; put what you make next to that folder, not inside it.`,
   ];

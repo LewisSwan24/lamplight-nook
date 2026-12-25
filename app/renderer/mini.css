@@ -9,6 +9,7 @@ body:hover #grip { opacity: 1; }
 #stage:focus-visible { outline: 2px solid #f0b85a; outline-offset: -2px; }
 #view { display: block; width: 288px; height: 180px; image-rendering: pixelated; }
 #status { height: 20px; padding: 0 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: #2a2219; border-top: 1px solid #4a3a28; line-height: 20px; cursor: pointer; }
+body.dropping::after { content: attr(data-drop); position: fixed; inset: 0; z-index: 9; display: grid; place-items: center; padding: 12px; background: rgba(27, 23, 18, 0.88); border: 3px dashed #f0b85a; color: #faf6ec; font-size: 14px; text-align: center; pointer-events: none; }
 body[data-status='waiting'] #status { background: #6b4a1c; }
 body[data-status='serious'] #status { background: #7a2a1e; font-weight: 600; }
 body[data-status='done'] #status { background: #3d5a2e; }
