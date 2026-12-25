@@ -12,8 +12,8 @@ const KINDS = ['bouquets', 'decor', 'bookclub', 'homelibrary'] as const;
 const parts = (files: (typeof LOCALES)['en']['ui']['files'], extra = {}) => ({ language: 'L', files, sourceName: '', original: '', revised: '', ...extra });
 
 describe('the four new kinds', () => {
-  it('come last, two at each river shop, each with its own shelf icon', () => {
-    expect(TEMPLATES.map((t) => t.id).slice(-4)).toEqual([...KINDS]);
+  it('come after the kinds of 2.0 before them, two at each river shop, each with its own shelf icon', () => {
+    expect(TEMPLATES.map((t) => t.id).slice(28, 32)).toEqual([...KINDS]);
     expect(KINDS.map((k) => [shopOf(k), finishOf(k)])).toEqual([['flowershop', 'flowershop'], ['flowershop', 'flowershop'], ['bookshop', 'bookshop'], ['bookshop', 'bookshop']]);
     expect(KINDS.map((k) => template(k).icon)).toEqual([29, 30, 31, 32]);
     for (const k of KINDS) expect([template(k).main, template(k).revise], k).toEqual(['office', true]);

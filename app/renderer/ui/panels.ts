@@ -5,6 +5,9 @@ import { withoutColourCodes, withoutPathFolders } from '../../shared/text';
 import { testsLine } from '../../shared/repair';
 import { CONSULT_CAP_USD, CONSULT_MESSAGES, type RepairSheet, type ActorId, type BudgetNote, type Citations, type CommissionForm, type CommissionResult, type CommissionTemplate, type ConsultBrief, type HandOver, type LamplightApi, type Material, type NotOpened } from '../../shared/types';
 import { TEMPLATES, template as templateOf, type TemplateId, type TemplateLayout, type TemplateSpec } from '../../shared/templates';
+import type { Shop } from '../../shared/dispatch';
+import { kindLike } from '../../shared/kindlike';
+import { kindRow } from './kinds';
 import { ASKS, AUDIENCES, HANDIN_KINDS, handInForm, slipForm, type HandInPicks } from '../../shared/handin';
 import { workIconEl } from './shelf';
 import { isPicture } from '../../shared/pictures';
@@ -133,6 +136,7 @@ const T = U.templates;
  * The stickers on the form: the demo, then every template (shared/templates.ts), named and filled in
  * from the locale files by id.
  */
+const shopOfSticker = (s: Sticker): Shop => s.spec?.shop ?? 'home';
 type Sticker = { id: CommissionTemplate | 'demo'; label: string; fill: string; spec?: TemplateSpec };
 const STICKERS: Sticker[] = [
   { id: 'demo', label: T.demo, fill: U.demoFill },
@@ -201,7 +205,7 @@ export function showCommissionForm(api: FormApi, budgetUsd = 0, handed: HandOver
     const pickButton = el('button', { type: 'button', onclick: () => void pick() }) as HTMLButtonElement;
     const sourceRow = el('div.source-row', {}, el('div.source-line', {}, pickButton, sourceName), sourceHint);
     const chips = STICKERS.map((t) => el('button.template-chip', { type: 'button', onclick: () => choose(t) }, t.label) as HTMLButtonElement);
-    const done = (form: CommissionForm | null) => { openForm = null; resolve(form); closePanel(); };
+    const kinds = kindRow(STICKERS.map((s) => ({ id: s.id, label: s.label, fill: s.fill, shop: shopOfSticker(s) })), chips, async (kind, on) => (await api.changeDesk({ do: 'starKind', kind, on }))?.kinds ?? null);
 
     const materialHint = el('div.hint', {}, U.materials.hint);
     // Files handed over with the commission: a row of name tags, each can be taken back.
@@ -298,8 +302,21 @@ export function showCommissionForm(api: FormApi, budgetUsd = 0, handed: HandOver
     const needsSource = () => Boolean(chosen?.spec?.source);
     // What to hand over: a template that needs no file or folder may say what helps (photos for the album, an old résumé).
     const materialsHint = () => (chosen && !needsSource() && hintOf(chosen.id)) || U.materials.hint;
+    // Written down with no kind picked: the kind it sounds like is offered, and what was written stays (plan-2.1.md K531).
+    const soundsRow = el('div.try-row', { role: 'status', hidden: true });
+    const turnedDown = new Set<string>();
+    const showLike = () => {
+      const said = want.value.trim();
+      const id = chosen || !said || STICKERS.some((s) => s.fill === said) ? null : kindLike(said);
+      const s = id && !turnedDown.has(id) ? STICKERS.find((x) => x.id === id) : undefined;
+      soundsRow.hidden = !s;
+      if (s && soundsRow.dataset.kind !== s.id) soundsRow.replaceChildren(el('span.hint', {}, U.kindLike.sounds), el('button.try-chip', { type: 'button', onclick: () => choose(s) }, fill(U.kindLike.pick, { kind: s.label })), el('button.link', { type: 'button', onclick: () => { turnedDown.add(s.id); showLike(); want.focus(); } }, U.kindLike.no));
+      soundsRow.dataset.kind = s?.id ?? '';
+    };
     const refresh = () => {
+      showLike();
       chips.forEach((c, i) => c.classList.toggle('on', STICKERS[i] === chosen));
+      kinds.pick(chosen?.id ?? null);
       sourceRow.hidden = !needsSource();
       const kind = chosen?.spec?.source?.kind;
       pickButton.textContent = kind === 'folder' ? T.chooseFolder : kind === 'repo' ? T.chooseRepo : T.chooseFile;
@@ -314,6 +331,7 @@ export function showCommissionForm(api: FormApi, budgetUsd = 0, handed: HandOver
     // Picking a sticker again puts it back; text the user already wrote is only replaced if it was a template's.
     const choose = (t: Sticker) => {
       const untouched = !want.value.trim() || STICKERS.some((x) => x.fill === want.value);
+      if (chosen === t) turnedDown.add(t.id);
       chosen = chosen === t ? null : t;
       source = null;
       if (untouched) want.value = chosen?.fill ?? '';
@@ -528,6 +546,7 @@ export function showCommissionForm(api: FormApi, budgetUsd = 0, handed: HandOver
       handView.querySelector<HTMLButtonElement>('button.handin-answer, button.handin-sample, button.handin-sign')?.focus();
     };
 
+    want.addEventListener('input', showLike);
     const slip = [
       el('div.card-title', {}, U.commissionTitle),
       el('div.slip-body', {},
@@ -535,10 +554,11 @@ export function showCommissionForm(api: FormApi, budgetUsd = 0, handed: HandOver
           el('button.link.consult-open', { type: 'button', onclick: openTalk }, C.open),
           el('button.link.handin-open', { type: 'button', onclick: () => showHand(true) }, H.open)),
         el('div.hint', {}, T.label),
-        el('div.template-row', {}, ...chips),
+        kinds.row,
         layoutRow,
         consultNote,
         el('label', {}, U.want, want),
+        soundsRow,
         // Something that fits the time of year, filled in with a click (plan-1.7.md G5).
         el('div.try-row', {}, el('span.hint', {}, U.tryLabel), ...suggestions(new Date(), U.tries).map((t) =>
           el('button.try-chip', { type: 'button', onclick: () => { want.value = t; want.dispatchEvent(new Event('input')); want.focus(); } }, t))),

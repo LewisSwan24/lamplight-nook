@@ -214,7 +214,68 @@ def pieces_by_id():
 # flowercard (a cream card with a red flower on a green stem, plan-2.0.md J4), booklist (a white list beside a blue book),
 # bouquets (red, gold and pink heads in a cream wrap), decor (a room from above: tables, flowers, a door at the foot),
 # bookclub (a speech bubble over three books), homelibrary (two shelves of coloured spines), all plan-2.0.md J14.
+# The second year's eight (plan-2.1.md K5): minutes (a clipboard with ticks), quote (a sheet with a total in gold),
+# infographic (a tall picture in blocks), quizgame (a question mark on blue), mealplan (a plate between fork and knife),
+# invitation (an open envelope, a card coming out), planting (a sprout in a pot), timeline (a line with dots).
+# Another eight (plan-2.1.md K40): speech (a microphone), form (boxes to tick), logo (a mark in a ring), labels (a jar with a label), phrases (two speech bubbles), plantcare (a leaf on a card), bookmarks (three strips).
+# The third eight (plan-2.1.md K96): certificate (a sheet with a ribbon), wallpaper (a phone with hills), partyplan (a cake with a candle), notice (a sheet pinned up).
+# The fourth eight (plan-2.1.md K174): howto (steps with numbers), timetable (a grid in colours), familytree (heads on a
+# tree), costing (a cake and coins), moving (a box with tape), naturelog (a leaf on a page), interview
+# (two people talking).
+# The fifth eight (plan-2.1.md K242): yearbook (twelve little squares), programme (a folded sheet), colouring (a flower
+# half coloured in), explainer (a knob on a curve), allergycard (a nut crossed out), messagebook (a heart on a book), glossary (letters down a page).
+# The sixth eight (plan-2.1.md K266): essentials (a house with a cross), zine (a sheet in eight with its cut), dashboard (bars and a line), stocktake (jars on two shelves), replies (three letters), remembrance
+# (one flower lying down), studyplan (days ticked off).
+# The seventh eight (plan-2.1.md K373): errand (a paper with a stamp), pricelist (names and prices), floorplan (a room with a
+# door), complaint (a letter with a mark), flowerplan (stems in a vase
+# and a list), bedtime (a book under the moon).
 ICONS = {
+    'errand': ['kkkkkk..', 'kwwwwk..', 'kwuuwk..', 'kwwwwk..', 'kwuurrr.', 'kwwrrwrr', 'kkkrwwrr', '....rrr.'],
+    'pricelist': ['kkkkkkkk', 'kwrrrrwk', 'kwwwwwwk', 'kuuwwwyk', 'kwwwwwwk', 'kuuuwwyk', 'kwwwwwwk', 'kkkkkkkk'],
+    'floorplan': ['kkkkuukk', 'krrwwwwk', 'krrwwwwk', 'kwwwwyyk', 'kwwwwyyk', 'kwwwwwwk', 'kw..wwwk', 'kk..kkkk'],
+    'complaint': ['kkkkkkk.', 'kwwwwwk.', 'kwuuwwk.', 'kwwwwrrr', 'kwuuwrrr', 'kwwwwwrw', 'kkkkkkwr', '......r.'],
+    'flowerplan': ['.r..y...', 'rrryyy..', '.gg.g.kk', '..ggg.kw', '.uuuu.ku', '.uuuu.kw', '.uuuu.ku', '..uu..kk'],
+    'bedtime': ['....yy..', '...yy...', '...yy..y', '....yy..', 'kkkkkkkk', 'kwwkkwwk', 'kwwwwwwk', '.kkkkkk.'],
+    'essentials': ['...kk...', '..krrk..', '.krrrrk.', 'krrrrrrk', 'kwwrrwwk', 'kwrrrrwk', 'kwwrrwwk', 'kkkkkkkk'],
+    'zine': ['kkkkkkkk', 'kwkwkwkk', 'kwkwkwkk', 'kkrrrrkk', 'kwkwkukk', 'kwkwkukk', 'kwkwkukk', 'kkkkkkkk'],
+    'dashboard': ['kkkkkkkk', 'kwwwwrrk', 'kwwwrwwk', 'kwrrwwuk', 'krwwuwuk', 'kwwuuwuk', 'kwuuuwuk', 'kkkkkkkk'],
+    'stocktake': ['.rr.yy..', 'krrkyyk.', 'krrkyykk', 'nnnnnnnn', '.gg.ww..', 'kggkwwk.', 'kggkwwkk', 'nnnnnnnn'],
+    'replies': ['kkkkkk..', 'kwwwwkk.', 'krwwrkwk', 'kwrrwkwk', 'kwwwwkrk', 'kkkkkkwk', '.kwwwwwk', '..kkkkkk'],
+    'remembrance': ['........', '.ww.....', 'wwyw....', 'wyywg...', '.wwggg..', '....ggg.', '..g...gg', '.gg....g'],
+    'studyplan': ['kkkkkkkk', 'kuuuuuuk', 'kwgwgwwk', 'kwwwwwwk', 'kwgwgwgk', 'kwwwwwwk', 'kwgwwwrk', 'kkkkkkkk'],
+    'yearbook': ['kkkkkkkk', 'krrwuugk', 'krrwuugk', 'kwwwwwwk', 'kyywnnrk', 'kyywnnrk', 'kwwwwwwk', 'kkkkkkkk'],
+    'programme': ['kkkk....', 'kwwwkkkk', 'kwrwkwwk', 'kwwwkllk', 'kwlwkwwk', 'kwlwkllk', 'kwwwkwwk', 'kkkkkkkk'],
+    'colouring': ['..kk....', '.krrkk..', 'krrkwwk.', '.kkyykk.', 'kwwkkwwk', '.kkggkk.', '...gk...', '..ggkk..'],
+    'explainer': ['k.......', 'k.....uu', 'k....u..', 'k...rr..', 'k...rr..', 'k.uu....', 'ku......', 'kkkkkkkk'],
+    'allergycard': ['rrrrrrrr', 'rwwwwwrr', 'rwnnnrwr', 'rwnnrnwr', 'rwnrnnwr', 'rwrnnnwr', 'rrwwwwwr', 'rrrrrrrr'],
+    'messagebook': ['kuuuuuuu', 'kurruurr', 'kurrrrrr', 'kuurrrru', 'kuuurruu', 'kuuuuuuu', 'kwwwwwww', '.kkkkkkk'],
+    'glossary': ['kwwwwwww', 'krrwllll', 'kwwwwwww', 'kuuwllww', 'kwwwwwww', 'kggwllll', 'kwwwwwww', 'kkkkkkkk'],
+    'howto': ['wwwwwwww', 'wrwlllww', 'wwwwwwww', 'wuwllllw', 'wwwwwwww', 'wgwlllww', 'wwwwwwww', 'dddddddd'],
+    'timetable': ['kkkkkkkk', 'kwwwwwwk', 'krrwuuwk', 'kwwggwwk', 'kuuwrrwk', 'kwggwwwk', 'kwwwwuuk', 'kkkkkkkk'],
+    'familytree': ['...rr...', '...rr...', '...nn...', '.nnnnnn.', '.n.nn.n.', 'uu.gg.yy', 'uu.gg.yy', '........'],
+    'costing': ['..r.....', '.wwww...', 'wccccw..', 'nnnnnn.y', 'cccccc.y', 'nnnnnnyy', 'lllllyyy', '.....yyy'],
+    'moving': ['........', 'nnnyynnn', 'ncccyccn', 'nccyyccn', 'nccyyccn', 'nccccccn', 'ncckkccn', 'nnnnnnnn'],
+    'naturelog': ['kwwwwwww', 'kwwwwggw', 'kwwwgGgw', 'kwwgGggw', 'kwgGggww', 'kwwnwwww', 'kwnwlllw', 'kkkkkkkk'],
+    'interview': ['www.....', 'wkw.....', 'www.uuuu', '.w..ukku', '....uuuu', '.rr...u.', 'rrrr..yy', 'rrrr.yyy'],
+    'certificate': ['yyyyyyyy', 'ywwwwwwy', 'ywlllwwy', 'ywwwwwwy', 'ywllwrwy', 'ywwwrrry', 'yyyyyryy', '....r.r.'],
+    'wallpaper': ['.kkkkkk.', '.kuuuyk.', '.kuuuuk.', '.kuuuuk.', '.kuguuk.', '.kgggGk.', '.kggGGk.', '.kkkkkk.'],
+    'partyplan': ['...y....', '...r....', '..wrww..', '.wwwwww.', '.ccrccr.', '.nnnnnn.', '.cccccc.', 'llllllll'],
+    'notice': ['...rr...', 'wwwrrwww', 'wwwwwwww', 'wddddddw', 'wwwwwwww', 'wllllllw', 'wllllwww', 'wwwwwwww'],
+    'speech': ['...xx...', '..xllx..', '..xllx..', '..xllx..', '.x.xx.x.', '..xxxx..', '...xx...', '..xxxx..'],
+    'form': ['.dddddd.', '.dgwlld.', '.dwwwwd.', '.dgwlld.', '.dwwwwd.', '.drwlld.', '.dwwwwd.', '.dddddd.'],
+    'logo': ['..uuuu..', '.uwwwwu.', 'uwwffwwu', 'uwffffwu', 'uwwffwwu', 'uwwffwwu', '.uwwwwu.', '..uuuu..'],
+    'labels': ['..kkkk..', '.cccccc.', '.cnnnnc.', '.cwwwwc.', '.cwllwc.', '.cwwwwc.', '.cnnnnc.', '.cccccc.'],
+    'phrases': ['uuuuu...', 'uwwwu...', 'uuuuu...', '.u.ggggg', '...gwwwg', '...gwwwg', '...ggggg', '......g.'],
+    'plantcare': ['wwwwwwww', 'wwwwggww', 'wwgggGgw', 'wggGgggw', 'wgGggggw', 'wwgggwww', 'wgwwwwww', 'wwwwwwww'],
+    'bookmarks': ['rr.uu.gg', 'rw.uw.gw', 'rr.uu.gg', 'ry.uy.gy', 'rr.uu.gg', 'rr.uu.gg', 'rr.uu.gg', 'r..u..g.'],
+    'minutes': ['..xxxx..', 'kkxGGxkk', 'kwwwwwwk', 'kgwllllk', 'kwwwwwwk', 'kgwllllk', 'kwwwwwwk', 'kkkkkkkk'],
+    'quote': ['.dddddd.', '.dwwwwd.', '.dllwld.', '.dwwwwd.', '.dllwld.', '.dxxxxd.', '.dwwGGd.', '.dddddd.'],
+    'infographic': ['.uuuuuu.', '.uwwwwu.', '.wwwwww.', '.wrrwlw.', '.wwwwww.', '.wlwggw.', '.wwwwww.', '.ffffff.'],
+    'quizgame': ['uuuuuuuu', 'uuwwwuuu', 'uwuuuwuu', 'uuuuwuuu', 'uuuwuuuu', 'uuuuuuuu', 'uuuwuuuu', 'uuuuuuuu'],
+    'mealplan': ['l.dddd.l', 'ldwwwwdl', 'ldwggwdl', '.dwrgwdl', 'ldwwwwdl', 'l.dddd.l', 'l......l', '........'],
+    'invitation': ['..wwww..', '..wrrw..', 'p.wwww.p', 'ppwllwpp', 'pwppppwp', 'pwwppwwp', 'pwwwwwwp', 'pppppppp'],
+    'planting': ['..g..g..', '.ggggg..', '..gg.gg.', '...gg...', '.kkkkkk.', '.oooooo.', '..oooo..', '..oooo..'],
+    'timeline': ['...k....', '..rrr.ll', '...k....', '...k....', 'l.uuu...', '...k....', '..ggg.ll', '...k....'],
     'flowercard': ['yyyyyyyy', 'yyypyyyy', 'yyprpyyy', 'yyypgyyy', 'yyyggyyy', 'yyygyxxy', 'yyygyyyy', 'yyyyyyyy'],
     'booklist': ['wwwwwwww', 'wxxxxwuw', 'wwwwwwuw', 'wxxxwwuw', 'wwwwwwuw', 'wxxxxwww', 'wwwwwwww', 'wxxwwwww'],
     'bouquets': ['.rr..pp.', '.rrGGpp.', '..gGGg..', '...gg...', '..yggy..', '..yyyy..', '...yy...', '...yy...'],
@@ -257,7 +318,7 @@ COLORS = {
     'c': (196, 226, 236, 255), 'a': (112, 172, 204, 255), 'f': (236, 116, 44, 255), 'h': (168, 120, 48, 255),
     'm': (150, 70, 96, 255), 'n': (138, 44, 36, 255), 'v': (54, 66, 58, 255),
 }
-ORDER = ['page', 'research', 'edit', 'tidy', 'demo', 'letter', 'sheet', 'plan', 'album', 'resume', 'notes', 'travel', 'tool', 'document', 'slides', 'chart', 'poster', 'menu', 'recipe', 'card', 'newsletter', 'flashcards', 'ledgerbook', 'minigame', 'comic', 'picturebook', 'repair', 'flowercard', 'booklist', 'bouquets', 'decor', 'bookclub', 'homelibrary']
+ORDER = ['page', 'research', 'edit', 'tidy', 'demo', 'letter', 'sheet', 'plan', 'album', 'resume', 'notes', 'travel', 'tool', 'document', 'slides', 'chart', 'poster', 'menu', 'recipe', 'card', 'newsletter', 'flashcards', 'ledgerbook', 'minigame', 'comic', 'picturebook', 'repair', 'flowercard', 'booklist', 'bouquets', 'decor', 'bookclub', 'homelibrary', 'minutes', 'quote', 'infographic', 'quizgame', 'mealplan', 'invitation', 'planting', 'timeline', 'speech', 'form', 'logo', 'labels', 'phrases', 'plantcare', 'bookmarks', 'certificate', 'wallpaper', 'partyplan', 'notice', 'howto', 'timetable', 'familytree', 'costing', 'moving', 'naturelog', 'interview', 'yearbook', 'programme', 'colouring', 'explainer', 'allergycard', 'messagebook', 'glossary', 'essentials', 'zine', 'dashboard', 'stocktake', 'replies', 'remembrance', 'studyplan', 'errand', 'pricelist', 'floorplan', 'complaint', 'flowerplan', 'bedtime']
 
 
 # What the three shops along the street gather, each counting its own work (road-to-1.4.md D5). All drawn by hand, all

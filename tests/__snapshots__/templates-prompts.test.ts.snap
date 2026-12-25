@@ -5235,6 +5235,52 @@ exports[`what each kind of work brings to the shop > growth pieces, shelf icons 
     "decor",
     "bookclub",
     "homelibrary",
+    "minutes",
+    "quote",
+    "infographic",
+    "quizgame",
+    "mealplan",
+    "invitation",
+    "planting",
+    "timeline",
+    "speech",
+    "form",
+    "logo",
+    "labels",
+    "phrases",
+    "plantcare",
+    "bookmarks",
+    "certificate",
+    "wallpaper",
+    "partyplan",
+    "notice",
+    "howto",
+    "timetable",
+    "familytree",
+    "costing",
+    "moving",
+    "naturelog",
+    "interview",
+    "yearbook",
+    "programme",
+    "colouring",
+    "explainer",
+    "allergycard",
+    "messagebook",
+    "glossary",
+    "essentials",
+    "zine",
+    "dashboard",
+    "stocktake",
+    "replies",
+    "remembrance",
+    "studyplan",
+    "errand",
+    "pricelist",
+    "floorplan",
+    "complaint",
+    "flowerplan",
+    "bedtime",
   ],
   "one": {
     "album": [
@@ -5245,6 +5291,20 @@ exports[`what each kind of work brings to the shop > growth pieces, shelf icons 
         "baker",
         "postman",
         "granny",
+      ],
+    ],
+    "allergycard": [
+      [],
+      [
+        "baker",
+        "postman",
+      ],
+    ],
+    "bedtime": [
+      [],
+      [
+        "baker",
+        "postman",
       ],
     ],
     "bookclub": [
@@ -5260,6 +5320,13 @@ exports[`what each kind of work brings to the shop > growth pieces, shelf icons 
         "baker",
         "postman",
         "bookseller",
+      ],
+    ],
+    "bookmarks": [
+      [],
+      [
+        "baker",
+        "postman",
       ],
     ],
     "bouquets": [
@@ -5279,7 +5346,21 @@ exports[`what each kind of work brings to the shop > growth pieces, shelf icons 
         "florist",
       ],
     ],
+    "certificate": [
+      [],
+      [
+        "baker",
+        "postman",
+      ],
+    ],
     "chart": [
+      [],
+      [
+        "baker",
+        "postman",
+      ],
+    ],
+    "colouring": [
       [],
       [
         "baker",
@@ -5292,6 +5373,27 @@ exports[`what each kind of work brings to the shop > growth pieces, shelf icons 
         "baker",
         "postman",
         "editor",
+      ],
+    ],
+    "complaint": [
+      [],
+      [
+        "baker",
+        "postman",
+      ],
+    ],
+    "costing": [
+      [],
+      [
+        "baker",
+        "postman",
+      ],
+    ],
+    "dashboard": [
+      [],
+      [
+        "baker",
+        "postman",
       ],
     ],
     "decor": [
@@ -5322,6 +5424,34 @@ exports[`what each kind of work brings to the shop > growth pieces, shelf icons 
         "postman",
       ],
     ],
+    "errand": [
+      [],
+      [
+        "baker",
+        "postman",
+      ],
+    ],
+    "essentials": [
+      [],
+      [
+        "baker",
+        "postman",
+      ],
+    ],
+    "explainer": [
+      [],
+      [
+        "baker",
+        "postman",
+      ],
+    ],
+    "familytree": [
+      [],
+      [
+        "baker",
+        "postman",
+      ],
+    ],
     "flashcards": [
       [
         "cardstack",
@@ -5332,6 +5462,13 @@ exports[`what each kind of work brings to the shop > growth pieces, shelf icons 
         "pupil",
       ],
     ],
+    "floorplan": [
+      [],
+      [
+        "baker",
+        "postman",
+      ],
+    ],
     "flowercard": [
       [],
       [
@@ -5339,7 +5476,63 @@ exports[`what each kind of work brings to the shop > growth pieces, shelf icons 
         "postman",
       ],
     ],
+    "flowerplan": [
+      [],
+      [
+        "baker",
+        "postman",
+      ],
+    ],
+    "form": [
+      [],
+      [
+        "baker",
+        "postman",
+      ],
+    ],
+    "glossary": [
+      [],
+      [
+        "baker",
+        "postman",
+      ],
+    ],
     "homelibrary": [
+      [],
+      [
+        "baker",
+        "postman",
+      ],
+    ],
+    "howto": [
+      [],
+      [
+        "baker",
+        "postman",
+      ],
+    ],
+    "infographic": [
+      [],
+      [
+        "baker",
+        "postman",
+      ],
+    ],
+    "interview": [
+      [],
+      [
+        "baker",
+        "postman",
+      ],
+    ],
+    "invitation": [
+      [],
+      [
+        "baker",
+        "postman",
+      ],
+    ],
+    "labels": [
       [],
       [
         "baker",
@@ -5363,6 +5556,20 @@ exports[`what each kind of work brings to the shop > growth pieces, shelf icons 
         "postman",
       ],
     ],
+    "logo": [
+      [],
+      [
+        "baker",
+        "postman",
+      ],
+    ],
+    "mealplan": [
+      [],
+      [
+        "baker",
+        "postman",
+      ],
+    ],
     "menu": [
       [
         "chalkboard",
@@ -5373,12 +5580,40 @@ exports[`what each kind of work brings to the shop > growth pieces, shelf icons 
         "cook",
       ],
     ],
+    "messagebook": [
+      [],
+      [
+        "baker",
+        "postman",
+      ],
+    ],
     "minigame": [
       [],
       [
         "baker",
         "postman",
         "dad",
+      ],
+    ],
+    "minutes": [
+      [],
+      [
+        "baker",
+        "postman",
+      ],
+    ],
+    "moving": [
+      [],
+      [
+        "baker",
+        "postman",
+      ],
+    ],
+    "naturelog": [
+      [],
+      [
+        "baker",
+        "postman",
       ],
     ],
     "newsletter": [
@@ -5400,6 +5635,13 @@ exports[`what each kind of work brings to the shop > growth pieces, shelf icons 
         "postman",
       ],
     ],
+    "notice": [
+      [],
+      [
+        "baker",
+        "postman",
+      ],
+    ],
     "page": [
       [
         "monitor",
@@ -5408,6 +5650,20 @@ exports[`what each kind of work brings to the shop > growth pieces, shelf icons 
         "baker",
         "postman",
         "mechanic",
+      ],
+    ],
+    "partyplan": [
+      [],
+      [
+        "baker",
+        "postman",
+      ],
+    ],
+    "phrases": [
+      [],
+      [
+        "baker",
+        "postman",
       ],
     ],
     "picturebook": [
@@ -5427,7 +5683,49 @@ exports[`what each kind of work brings to the shop > growth pieces, shelf icons 
         "postman",
       ],
     ],
+    "plantcare": [
+      [],
+      [
+        "baker",
+        "postman",
+      ],
+    ],
+    "planting": [
+      [],
+      [
+        "baker",
+        "postman",
+      ],
+    ],
     "poster": [
+      [],
+      [
+        "baker",
+        "postman",
+      ],
+    ],
+    "pricelist": [
+      [],
+      [
+        "baker",
+        "postman",
+      ],
+    ],
+    "programme": [
+      [],
+      [
+        "baker",
+        "postman",
+      ],
+    ],
+    "quizgame": [
+      [],
+      [
+        "baker",
+        "postman",
+      ],
+    ],
+    "quote": [
       [],
       [
         "baker",
@@ -5444,7 +5742,21 @@ exports[`what each kind of work brings to the shop > growth pieces, shelf icons 
         "lodger",
       ],
     ],
+    "remembrance": [
+      [],
+      [
+        "baker",
+        "postman",
+      ],
+    ],
     "repair": [
+      [],
+      [
+        "baker",
+        "postman",
+      ],
+    ],
+    "replies": [
       [],
       [
         "baker",
@@ -5486,7 +5798,42 @@ exports[`what each kind of work brings to the shop > growth pieces, shelf icons 
         "postman",
       ],
     ],
+    "speech": [
+      [],
+      [
+        "baker",
+        "postman",
+      ],
+    ],
+    "stocktake": [
+      [],
+      [
+        "baker",
+        "postman",
+      ],
+    ],
+    "studyplan": [
+      [],
+      [
+        "baker",
+        "postman",
+      ],
+    ],
     "tidy": [
+      [],
+      [
+        "baker",
+        "postman",
+      ],
+    ],
+    "timeline": [
+      [],
+      [
+        "baker",
+        "postman",
+      ],
+    ],
+    "timetable": [
       [],
       [
         "baker",
@@ -5506,6 +5853,27 @@ exports[`what each kind of work brings to the shop > growth pieces, shelf icons 
       [
         "postcards",
       ],
+      [
+        "baker",
+        "postman",
+      ],
+    ],
+    "wallpaper": [
+      [],
+      [
+        "baker",
+        "postman",
+      ],
+    ],
+    "yearbook": [
+      [],
+      [
+        "baker",
+        "postman",
+      ],
+    ],
+    "zine": [
+      [],
       [
         "baker",
         "postman",

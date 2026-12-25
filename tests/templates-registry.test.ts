@@ -30,7 +30,10 @@ describe('the template table', () => {
   });
 
   it('gives every template its own shelf icon, with the demo fifth', () => {
-    expect(WORK_ICONS).toEqual(['page', 'research', 'edit', 'tidy', 'demo', 'letter', 'sheet', 'plan', 'album', 'resume', 'notes', 'travel', 'tool', 'document', 'slides', 'chart', 'poster', 'menu', 'recipe', 'card', 'newsletter', 'flashcards', 'ledgerbook', 'minigame', 'comic', 'picturebook', 'repair', 'flowercard', 'booklist', 'bouquets', 'decor', 'bookclub', 'homelibrary']);
+    // Those of 2.0 keep their places, since a work on the shelf goes by its kind; the kinds of 2.1 come after them.
+    expect(WORK_ICONS.slice(0, 33)).toEqual(['page', 'research', 'edit', 'tidy', 'demo', 'letter', 'sheet', 'plan', 'album', 'resume', 'notes', 'travel', 'tool', 'document', 'slides', 'chart', 'poster', 'menu', 'recipe', 'card', 'newsletter', 'flashcards', 'ledgerbook', 'minigame', 'comic', 'picturebook', 'repair', 'flowercard', 'booklist', 'bouquets', 'decor', 'bookclub', 'homelibrary']);
+    expect(WORK_ICONS).toHaveLength(TEMPLATES.length + 1);
+    expect(new Set(WORK_ICONS).size).toBe(WORK_ICONS.length);
   });
 
   it('adds a chart and a poster last, whose result is the picture they draw (road-to-1.3.md C2)', () => {
@@ -152,7 +155,7 @@ describe('the template table', () => {
   });
 
   it('adds a four-panel comic after the small game, drawn in the studio, whose piece hangs in the studio (plan-1.8.md H3)', () => {
-    expect(TEMPLATES.map((t) => t.id).slice(-9, -8)).toEqual(['comic']);
+    expect(TEMPLATES.map((t) => t.id).slice(23, 24)).toEqual(['comic']);
     const t = template('comic');
     expect([t.shop, t.icon, t.main, t.roomGrowth, t.guest, t.revise, 'growth' in t, 'source' in t, 'photos' in t]).toEqual(['studio', 24, 'picture', { id: 'strip', at: 1 }, 'editor', true, false, false, false]);
     for (const [lang, S] of Object.entries(LOCALES)) {
@@ -173,7 +176,7 @@ describe('the template table', () => {
   });
 
   it('adds a picture book, drawn in the studio and laid out in the print shop (plan-1.8.md H4)', () => {
-    expect(TEMPLATES.map((t) => t.id).slice(-8, -7)).toEqual(['picturebook']);
+    expect(TEMPLATES.map((t) => t.id).slice(24, 25)).toEqual(['picturebook']);
     const t = template('picturebook');
     expect([t.shop, t.then, t.icon, t.main, t.roomGrowth, t.guest, t.revise, 'growth' in t, 'source' in t, 'photos' in t]).toEqual(['studio', 'print', 25, 'book', { id: 'book', at: 1 }, 'mum', true, false, false, false]);
     for (const [lang, S] of Object.entries(LOCALES)) {
@@ -197,7 +200,7 @@ describe('the template table', () => {
   });
 
   it('adds a flower card and a book list last, made on the river street (plan-2.0.md J4)', () => {
-    expect(TEMPLATES.map((t) => t.id).slice(-6, -4)).toEqual(['flowercard', 'booklist']);
+    expect(TEMPLATES.map((t) => t.id).slice(26, 28)).toEqual(['flowercard', 'booklist']);
     const card = template('flowercard');
     const list = template('booklist');
     expect([card.shop, card.icon, card.main, card.revise, card.roomGrowth, 'guest' in card]).toEqual(['flowershop', 27, 'picture', true, { id: 'cardrack', at: 1 }, false]);
@@ -223,7 +226,7 @@ describe('the template table', () => {
   });
 
   it('adds a repair after the picture book, done in the workshop on a branch of a repository the user lends (plan-1.8.md H9)', () => {
-    expect(TEMPLATES.map((t) => t.id).slice(-7, -6)).toEqual(['repair']);
+    expect(TEMPLATES.map((t) => t.id).slice(25, 26)).toEqual(['repair']);
     const t = template('repair');
     expect([t.shop, t.icon, t.main, t.revise, t.source, 'growth' in t, 'roomGrowth' in t, 'photos' in t]).toEqual(['workshop', 26, 'writeup', false, { kind: 'repo' }, false, false, false]);
     for (const [lang, S] of Object.entries(LOCALES)) {
@@ -314,14 +317,14 @@ describe('the template table', () => {
 
   it('sends every kind of work to a shop (road-to-1.4.md D3)', () => {
     const at = (shop: string) => TEMPLATES.filter((t) => t.shop === shop).map((t) => t.id).sort();
-    expect(at('print')).toEqual(['document', 'ledgerbook', 'resume', 'sheet', 'slides']);
-    expect(at('studio')).toEqual(['album', 'chart', 'comic', 'picturebook', 'poster']);
-    expect(at('workshop')).toEqual(['minigame', 'page', 'repair', 'tool']);
-    expect(at('bakery')).toEqual(['menu', 'recipe']);
-    expect(at('post')).toEqual(['card', 'newsletter']);
-    expect(at('flowershop')).toEqual(['bouquets', 'decor', 'flowercard']);
-    expect(at('bookshop')).toEqual(['bookclub', 'booklist', 'homelibrary']);
-    expect(at('home')).toEqual(['edit', 'flashcards', 'letter', 'notes', 'plan', 'research', 'tidy', 'travel']);
+    expect(at('print')).toEqual(['certificate', 'document', 'form', 'ledgerbook', 'pricelist', 'programme', 'quote', 'resume', 'sheet', 'slides', 'timetable', 'zine']);
+    expect(at('studio')).toEqual(['album', 'chart', 'colouring', 'comic', 'familytree', 'floorplan', 'infographic', 'logo', 'picturebook', 'poster', 'wallpaper']);
+    expect(at('workshop')).toEqual(['dashboard', 'explainer', 'minigame', 'page', 'quizgame', 'repair', 'tool']);
+    expect(at('bakery')).toEqual(['allergycard', 'costing', 'labels', 'mealplan', 'menu', 'partyplan', 'recipe', 'stocktake']);
+    expect(at('post')).toEqual(['card', 'complaint', 'invitation', 'messagebook', 'moving', 'newsletter', 'notice', 'phrases', 'replies']);
+    expect(at('flowershop')).toEqual(['bouquets', 'decor', 'flowercard', 'flowerplan', 'naturelog', 'plantcare', 'planting', 'remembrance']);
+    expect(at('bookshop')).toEqual(['bedtime', 'bookclub', 'booklist', 'bookmarks', 'glossary', 'homelibrary', 'interview', 'studyplan', 'timeline']);
+    expect(at('home')).toEqual(['edit', 'errand', 'essentials', 'flashcards', 'howto', 'letter', 'minutes', 'notes', 'plan', 'research', 'speech', 'tidy', 'travel', 'yearbook']);
     for (const t of TEMPLATES) expect(SHOPS, t.id).toContain(t.shop);
     // A commission without a kind (written in the user's own words), or the demo, stays in the home shop.
     expect(shopOf(undefined)).toBe('home');
