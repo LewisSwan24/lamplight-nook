@@ -23,6 +23,17 @@ describe('the log', () => {
     expect(text).not.toContain(KEY);
   });
 
+  it('does not say where a file was, since the folder of a work is named after its title', () => {
+    const d = dir();
+    const log = new Log(d, () => new Date('2026-10-29T08:00:00Z'));
+    log.error('failed to open', Object.assign(new Error("ENOENT: no such file or directory, open 'C:\\Users\\Mei\\Lamplight\\A letter to Sam\\letter.docx'"), { stack: undefined }));
+    log.warn('could not copy', { detail: "EPERM: copyfile '/home/mei/Works/Our budget/a.xlsx' -> 'D:\\Kept\\Our budget\\a.xlsx'" });
+    const text = readFileSync(join(d, 'main-2026-10-29.log'), 'utf8');
+    expect(text).toContain("ENOENT: no such file or directory, open '~.docx'");
+    expect(text).toContain("EPERM: copyfile '~.xlsx' -> '~.xlsx'");
+    expect(text).not.toMatch(/letter to Sam|Our budget/);
+  });
+
   it('keeps a week', () => {
     const d = dir();
     for (const day of ['2026-10-20', '2026-10-22', '2026-10-23', '2026-10-29']) writeFileSync(join(d, `main-${day}.log`), 'x\n');

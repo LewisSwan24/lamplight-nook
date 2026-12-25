@@ -9,6 +9,12 @@ const MAX_LINE = 4000;
 const day = (d: Date) => d.toISOString().slice(0, 10);
 
 /**
+ * Where a file was, as the system's own errors quote it, down to what kind it is: a work's folder is named
+ * after its title, and the log never says what a commission was about. The app's own places in a stack are not quoted, and stay.
+ */
+export const withoutPaths = (line: string): string => line.replace(/'(?:[A-Za-z]:[\\/]|\\\\|\/)[^\n]*?'(?=$|[\s,;:)"\\])/gm, (path) => `'~${/\.[A-Za-z0-9]{1,8}(?='$)/.exec(path)?.[0] ?? ''}'`);
+
+/**
  * A plain daily log in the app's data folder, kept for a week. It records what the app did (started, a run
  * began or ended and how, something crashed), never what a commission was about, and masks anything shaped
  * like a key. Nothing is uploaded; people can export it themselves from settings.
@@ -22,7 +28,7 @@ export class Log {
     const at = this.now();
     let line = `${at.toISOString()} ${level.toUpperCase()} ${message}`;
     if (detail !== undefined) line += ` ${detail instanceof Error ? detail.stack ?? detail.message : safeJson(detail)}`;
-    line = redactSecrets(line).replace(/\r?\n/g, '\n    ').slice(0, MAX_LINE);
+    line = withoutPaths(redactSecrets(line)).replace(/\r?\n/g, '\n    ').slice(0, MAX_LINE);
     try {
       appendFileSync(join(this.dir, `main-${day(at)}.log`), `${line}\n`, 'utf8');
     } catch {
