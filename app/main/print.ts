@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, extname } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { BrowserWindow, session, type WebContents } from 'electron';
 import { printMayLoad } from './export';
 import { uprightFile } from './upright';
@@ -22,10 +23,14 @@ async function inIsolatedWindow<T>(folder: string, file: string, size: { width: 
   own.setPermissionCheckHandler(() => false);
   own.webRequest.onBeforeRequest((details, done) => done({ cancel: !printMayLoad(folder, details.url) }));
   await own.setProxy({ proxyRules: 'http://0.0.0.0:0' });
-  const win = new BrowserWindow({ show: false, useContentSize: true, ...size, webPreferences: { session: own, nodeIntegration: false, contextIsolation: true, sandbox: true, offscreen } });
+  // A page that greets with alert() would wait for an answer in a window nobody sees.
+  const win = new BrowserWindow({ show: false, useContentSize: true, ...size, webPreferences: { session: own, nodeIntegration: false, contextIsolation: true, sandbox: true, disableDialogs: true, offscreen } });
   win.webContents.setWebRTCIPHandlingPolicy('disable_non_proxied_udp');
+  // Nor is it heard: a page may begin its music by itself.
+  win.webContents.setAudioMuted(true);
   try {
-    await win.loadFile(file);
+    // As an address, not a path: loadFile reads a "%25" in a folder's name as "%" and finds nothing.
+    await win.loadURL(pathToFileURL(file).href);
     // A page that draws in a web font would otherwise come out in the fallback one.
     await win.webContents.executeJavaScript('document.fonts.ready.then(() => true)');
     return await use(win.webContents);

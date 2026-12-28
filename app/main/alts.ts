@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, extname, relative, resolve } from 'node:path';
 import type { BarePicture } from '../shared/types';
 import { overwrite } from './own-write';
-import { asPath } from './paths';
+import { asPath, isInside, reallyInside } from './paths';
 import { upright, uprightFile } from './upright';
 
 /** Pictures on a page with nothing said about them (plan-2.1.md K304), and what the user writes put there: read out to those who cannot see them. */
@@ -17,7 +17,7 @@ function lookOf(folder: string, file: string, tag: string): string | undefined {
   const at = (src?.[1] ?? src?.[2] ?? '').replace(/&amp;/g, '&');
   const kept = /^data:image\/[a-z+]+;base64,(.+)$/i.exec(at)?.[1];
   const path = !at || /^[a-z]+:|^\/\//i.test(at) ? null : resolve(dirname(file), asPath(at));
-  const image = kept ? upright(Buffer.from(kept, 'base64')) : path && !relative(folder, path).startsWith('..') && existsSync(path) ? uprightFile(path) : null;
+  const image = kept ? upright(Buffer.from(kept, 'base64')) : path && isInside(folder, path) && existsSync(path) && reallyInside(folder, path) ? uprightFile(path) : null;
   if (!image || image.isEmpty()) return undefined;
   return image.resize({ width: Math.min(LOOK, image.getSize().width) }).toDataURL();
 }

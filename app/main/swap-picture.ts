@@ -5,7 +5,7 @@ import type { WorkPicture } from '../shared/types';
 import { repack } from './office/edit';
 import { readZip } from './office/unzip';
 import { overwrite } from './own-write';
-import { asPath } from './paths';
+import { asPath, isInside, reallyInside } from './paths';
 import { upright, uprightFile } from './upright';
 
 /**
@@ -49,7 +49,7 @@ function slots(folder: string, file: string): Slot[] {
     if (/^[a-z]+:|^\/\//i.test(href)) continue;
     const path = besideAt(file, href);
     // Only what belongs to the work, never a file elsewhere that a page points at.
-    if (relative(folder, path).startsWith('..') || !existsSync(path)) continue;
+    if (!isInside(folder, path) || !existsSync(path) || !reallyInside(folder, path)) continue;
     beside.set(path, { key: `file:${relative(folder, path)}`, name: basename(path), data: readFileSync(path) });
   }
   return [...[...text.matchAll(DATA)].map((m, i) => ({ key: `data:${i}`, name: `${i + 1}.${/png/i.test(m[1]) ? 'png' : 'jpg'}`, data: Buffer.from(m[2], 'base64') })), ...beside.values()];

@@ -26,10 +26,13 @@ export function workEntries(folder: string, touched?: string[]): ZipEntry[] {
  * which would reach out to that computer.
  */
 export function printMayLoad(folder: string, url: string): boolean {
-  const u = new URL(url);
+  // "50% off.png" is written so in many pages: a percent sign that begins no code stands for itself.
+  const u = new URL(url.startsWith('data:') ? 'data:,' : url.replace(/%(?![0-9a-f]{2})/gi, '%25'));
   if (u.protocol === 'data:') return true;
   if (u.protocol !== 'file:' || u.host) return false;
-  const path = fileURLToPath(u);
+  // An address that names no file is not in the folder; without an answer the page would wait for ever.
+  let path: string;
+  try { path = fileURLToPath(u); } catch { return false; }
   return isInside(folder, path) && reallyInside(folder, path);
 }
 

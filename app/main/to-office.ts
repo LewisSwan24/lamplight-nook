@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { basename, dirname, extname, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { decoded } from '../shared/decoded';
-import { asPath } from './paths';
+import { asPath, isInside, reallyInside } from './paths';
 import { makeDocx } from './office/docx';
 import { picture } from './office/picture';
 import { readDocument } from './office/read';
@@ -145,8 +145,8 @@ export async function contentOf(folder: string, file: string): Promise<{ blocks:
   const got = new Map<string, Buffer>();
   const read = (src: string): Buffer | null => {
     const kept = /^data:image\/[\w.+-]+;base64,(.+)$/.exec(src);
-    const path = kept ? null : src.startsWith('file:') ? fileURLToPath(src.split(/[?#]/)[0]) : /^[a-z]+:|^\/\//i.test(src) ? null : resolve(dirname(file), asPath(src));
-    if (!kept && (!path || relative(folder, path).startsWith('..') || !existsSync(path))) return null;
+    const path = kept ? null : src.startsWith('file:') ? fileURLToPath(src.split(/[?#]/)[0].replace(/%(?![0-9a-f]{2})/gi, '%25')) : /^[a-z]+:|^\/\//i.test(src) ? null : resolve(dirname(file), asPath(src));
+    if (!kept && (!path || !isInside(folder, path) || !existsSync(path) || !reallyInside(folder, path))) return null;
     const data = kept ? Buffer.from(kept[1], 'base64') : readFileSync(path!);
     try { picture(data); return data; } catch { const image = nativeImage.createFromBuffer(data); return image.isEmpty() ? null : image.toPNG(); }
   };

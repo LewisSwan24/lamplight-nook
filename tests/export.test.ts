@@ -81,6 +81,9 @@ describe('taking a work away (road-to-1.1.md A8)', () => {
     writeFileSync(join(base, 'beside.txt'), 'not the work either');
     symlinkSync(join(base, 'elsewhere'), join(folder, 'out'), 'junction');
     const may = (url: string) => printMayLoad(folder, url);
+    // Titles and pictures have percent signs in them, written as they are or as they should be.
+    expect(may(`${pathToFileURL(folder).href}/50% off.png`)).toBe(true);
+    expect(may(`${pathToFileURL(folder).href}/50%25 off.png`)).toBe(true);
     expect(may(pathToFileURL(join(folder, 'index.html')).href)).toBe(true);
     expect(may(pathToFileURL(join(folder, 'img', 'logo.png')).href)).toBe(true);
     expect(may(`${pathToFileURL(join(folder, 'css', 'style.css')).href}?v=2`)).toBe(true);
@@ -90,6 +93,7 @@ describe('taking a work away (road-to-1.1.md A8)', () => {
     expect(may(pathToFileURL(join(folder, 'out', 'private.txt')).href)).toBe(false);
     expect(may('file://some-server/share/private.txt')).toBe(false);
     expect(may('file:///C:/Windows/win.ini')).toBe(false);
+    for (const odd of ['file:///etc/x', `${pathToFileURL(folder).href}/%FF.png`, `${pathToFileURL(folder).href}/a%2Fb.png`]) expect(may(odd)).toBe(false);
     expect(may('https://example.com/pixel.png')).toBe(false);
     expect(may('http://127.0.0.1:8080/')).toBe(false);
     expect(may('ftp://example.com/x')).toBe(false);
