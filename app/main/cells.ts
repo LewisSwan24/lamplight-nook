@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { basename, extname } from 'node:path';
 import { decoded } from '../shared/decoded';
+import { numberIn } from '../shared/tablechart';
 import type { CellChange, WorkSheet } from '../shared/types';
 import { cellsFixed, editXlsx, type XlsxEdit } from './office/edit';
 import { computeBook, formulaProblem } from './office/formula';
@@ -38,12 +39,27 @@ export function sheetsOf(file: string): WorkSheet[] {
 }
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
+const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+/** A day written any plain way, "2026/12/30", "12月30日", "30 Dec", as 2026-12-30; the year is that of the day it stands in for. */
+function dayTyped(typed: string, was: string): string | null {
+  const s = typed.normalize('NFKC').trim();
+  const en = /^(?:(\d{1,2})(?:st|nd|rd|th)?\s+([a-z]{3,9})|([a-z]{3,9})\.?\s+(\d{1,2})(?:st|nd|rd|th)?)(?:,?\s+(\d{4}))?$/i.exec(s);
+  const m = en ? [, en[5], String(MONTHS.indexOf((en[2] ?? en[3]).slice(0, 3).toLowerCase()) + 1), en[1] ?? en[4]] : /^(?:(\d{4})\s*[-/.年]\s*)(\d{1,2})\s*[-/.月]\s*(\d{1,2})\s*[日号]?$/.exec(s) ?? /^()(\d{1,2})\s*月\s*(\d{1,2})\s*[日号]?$/.exec(s);
+  if (!m) return null;
+  const day = `${m[1] || was.slice(0, 4)}-${m[2]!.padStart(2, '0')}-${m[3]!.padStart(2, '0')}`;
+  const at = new Date(`${day}T00:00:00Z`);
+  return !Number.isNaN(at.getTime()) && at.toISOString().slice(0, 10) === day ? day : null;
+}
 /** What is typed, as a cell holds it: a formula, a number, a day where a day was, or words. What was kept as words stays words. */
 function valueOf(now: string, was: string, before: unknown): XlsxEdit['value'] {
   if (now.startsWith('=') && now.length > 1) return { f: now };
-  if (typeof before === 'number' && DAY.test(was) && DAY.test(now)) return Math.round(Date.parse(now) / 86_400_000) + 25_569;
+  const day = typeof before === 'number' && DAY.test(was) ? dayTyped(now, was) : null;
+  if (day) return Math.round(Date.parse(day) / 86_400_000) + 25_569;
   if (/^-?(0|[1-9]\d{0,14})(\.\d+)?$/.test(now) && !(typeof before === 'string' && /^-?[\d.]+$/.test(before))) return Number(now);
-  return now;
+  // Over a number, or where nothing stood, "1,280" and "￥1280" are sums: kept as words, no total would count them.
+  const nothing = before === undefined || before === null || before === '';
+  const n = typeof before === 'number' || (nothing && /^[^%]*\d$|元$/.test(now.trim())) ? numberIn(now.replace(/(\d)\s*k\s*$/i, '$1')) : null;
+  return n === null ? now : /%\s*$/.test(now) ? n / 100 : /\dk\s*$/i.test(now) ? n * 1000 : n;
 }
 
 /** True when a formula among them may not go in: one that reaches out of the workbook. */
