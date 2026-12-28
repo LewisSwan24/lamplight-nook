@@ -3,6 +3,7 @@ import { basename, extname, join } from 'node:path';
 import { strings } from '../shared/i18n';
 import { cannotOpen, needsPng } from '../shared/pictures';
 import type { HandOver, Material } from '../shared/types';
+import { oldOffice } from './office/old';
 import { inUtf8 } from './own-write';
 
 /** How much can be handed over with one commission (plan.md S2). */
@@ -43,6 +44,9 @@ export function sortHandOver(paths: string[], already: Material[] = []): HandOve
     if (st.isDirectory()) { refused.push({ name, why: 'folder' }); continue; }
     if (!st.isFile()) { refused.push({ name, why: 'missing' }); continue; }
     if (cannotOpen(name)) { refused.push({ name, why: 'picture' }); continue; }
+    // A chat's file that was never fetched, or one still on its way from a cloud drive: the round would be paid for to find it empty.
+    if (!st.size) { refused.push({ name, why: 'empty' }); continue; }
+    if (oldOffice(path)) { refused.push({ name, why: 'old' }); continue; }
     if (st.size > MAX_MATERIAL_BYTES) { refused.push({ name, why: 'too-big' }); continue; }
     if (count >= MAX_MATERIALS) { refused.push({ name, why: 'too-many' }); continue; }
     if (total + st.size > MAX_MATERIALS_TOTAL) { refused.push({ name, why: 'too-big' }); continue; }

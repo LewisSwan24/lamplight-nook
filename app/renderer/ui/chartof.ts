@@ -3,6 +3,7 @@ import type { LamplightApi, WorkTable } from '../../shared/types';
 import { el } from './dom';
 import { closeButton, replaceOpen } from './panels';
 import { tableChart } from './tablechart';
+import { noTableIn } from './notable';
 
 const T = strings.ui.chartOf;
 /** What was last put in, while the app is open. */
@@ -31,7 +32,7 @@ export function showChartOf(api: LamplightApi) {
   const from = el('button', { type: 'button', onclick: async () => {
     const r = await api.tablesFrom();
     if (!r) return;
-    if (!r.tables.length) return void (said.textContent = fill(strings.ui.twoTables.noTable, { name: r.name }));
+    if (!r.tables.length) return void (said.textContent = noTableIn(r));
     title.value ||= r.name.replace(/\.[^.]+$/, '');
     was = text.value = r.tables[0].rows.map((x) => x.join('\t')).join('\n');
     read();

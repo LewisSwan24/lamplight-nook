@@ -4,6 +4,7 @@ import type { LamplightApi } from '../../shared/types';
 import { sfx } from '../audio/sound';
 import { el } from './dom';
 import { closeButton, replaceOpen } from './panels';
+import { noTableIn } from './notable';
 
 const L = strings.ui.labels;
 /** As it was last set, while the app is open. */
@@ -51,7 +52,7 @@ export function showLabels(api: LamplightApi) {
   const from = el('button', { type: 'button', onclick: async () => {
     const r = await api.tablesFrom();
     if (!r) return;
-    if (!r.tables.length) return void (said.textContent = fill(strings.ui.twoTables.noTable, { name: r.name }));
+    if (!r.tables.length) return void (said.textContent = noTableIn(r));
     said.textContent = r.name;
     pasted.value = '';
     use(r.tables[0].rows.map((x) => [...x]));

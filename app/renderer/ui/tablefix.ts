@@ -5,6 +5,7 @@ import { sfx } from '../audio/sound';
 import { offer } from './bench';
 import { el } from './dom';
 import { closeButton, replaceOpen } from './panels';
+import { noTableIn } from './notable';
 
 const T = strings.ui.tableFix;
 const SHOWN = 60;
@@ -36,7 +37,7 @@ export function showTableFix(api: LamplightApi, hand: (csv: string) => void) {
     const r = await api.tablesFrom();
     if (!r) return;
     tables = r.tables;
-    if (!tables.length) return void (said.textContent = fill(strings.ui.twoTables.noTable, { name: r.name }));
+    if (!tables.length) return void (said.textContent = noTableIn(r));
     which.replaceChildren(...tables.map((t, i) => el('option', { value: i }, t.name)));
     which.hidden = tables.length < 2;
     paste.value = '';

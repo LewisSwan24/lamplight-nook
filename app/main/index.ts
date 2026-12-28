@@ -65,6 +65,7 @@ import { zip, zipTo } from './zip';
 import { saveBytes } from './folder-link';
 import { shareBytes, shareFormats } from './share';
 import { FRAMED_WIDTH, imageThumb, pageThumb, pageOver, pageToLong, pageToPdf, pageToPrinter, pageToPng, pictureToPng } from './print';
+import { oldOffice } from './office/old';
 import { officeServer, prunePreviews, thumbSource } from './office/tools';
 import { howToOpen } from './open-rule';
 import { DraftRecord } from './drafts';
@@ -1267,10 +1268,11 @@ ipcMain.handle(IPC.picturesInto, async (): Promise<boolean> => {
 });
 ipcMain.handle(IPC.pictureInto, (_e, data: unknown, name: unknown): boolean => !!picturesOut.keep(String(data), folderName(String(name))));
 ipcMain.handle(IPC.picturesDone, () => { if (picturesOut.dir) void shell.openPath(picturesOut.dir); });
-ipcMain.handle(IPC.tablesFrom, async (): Promise<{ name: string; tables: WorkTable[] } | null> => {
-  const r = await dialog.showOpenDialog(win!, { properties: ['openFile'], filters: [{ name: strings.ui.twoTables.kinds, extensions: ['xlsx', 'csv', 'docx', 'md', 'html', 'htm'] }] });
+ipcMain.handle(IPC.tablesFrom, async (): Promise<{ name: string; tables: WorkTable[]; old?: true } | null> => {
+  const r = await dialog.showOpenDialog(win!, { properties: ['openFile'], filters: [{ name: strings.ui.twoTables.kinds, extensions: ['xlsx', 'xls', 'csv', 'tsv', 'txt', 'docx', 'md', 'html', 'htm'] }] });
   const file = r.canceled ? null : r.filePaths[0];
   if (!file) return null;
+  if (oldOffice(file)) return { name: basename(file), tables: [], old: true };
   try { return { name: basename(file), tables: tablesIn(file) }; } catch (err) { log?.warn('no tables out of a file', String(err)); return { name: basename(file), tables: [] }; }
 });
 ipcMain.handle(IPC.bringBook, async () => {

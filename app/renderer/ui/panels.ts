@@ -690,7 +690,7 @@ export function showCommissionForm(api: FormApi, budgetUsd = 0, handed: HandOver
       const r = await api.chooseSource(chosen!.id as CommissionTemplate);
       if (!r) return;
       if ('error' in r) {
-        sourceHint.textContent = r.error === 'macros' ? T.macros : r.error === 'noGit' ? T.noGit : r.error === 'notRepo' ? T.notRepo : T.tooBig;
+        sourceHint.textContent = r.error === 'macros' ? T.macros : r.error === 'empty' ? T.empty : r.error === 'old' ? T.old : r.error === 'noGit' ? T.noGit : r.error === 'notRepo' ? T.notRepo : T.tooBig;
         sourceHint.classList.add('warn');
         return;
       }

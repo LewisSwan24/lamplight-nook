@@ -80,15 +80,18 @@ export function tablesIn(file: string): WorkTable[] {
   const ext = extname(file).toLowerCase();
   const own = basename(file, extname(file));
   const all = ((): WorkTable[] => {
-    if (ext === '.xlsx') return readDocument(file).split(/^## /m).slice(1).map((s) => {
+    const bytes = ext === '.xls' || ext === '.xlsx' ? readFileSync(file) : null;
+    // What a bank or a school calls .xls may be today's Excel, a page or plain text.
+    if (ext === '.xlsx' || bytes?.subarray(0, 2).toString() === 'PK') return readDocument(file, { as: '.xlsx' }).split(/^## /m).slice(1).map((s) => {
       const cut = s.indexOf('\n');
       const text = cut < 0 ? '' : s.slice(cut + 1);
       // The notes under a sheet (drop-down lists, charts, how much was left out) are for the staff.
       return { name: cut < 0 ? s : s.slice(0, cut), rows: csvRows(text).filter((r) => !/^\((Showing the first|Drop-down list|Chart)/.test(r[0])) };
     });
     if (ext === '.docx') return barTables(readDocument(file).split('\n'));
-    const text = ext === '.csv' || ext === '.md' || ext === '.html' || ext === '.htm' ? decoded(readFileSync(file)) : '';
-    return ext === '.csv' ? [{ name: own, rows: csvRows(text, false, parting(text)) }] : ext === '.md' ? barTables(text.split(/\r?\n/)) : pageTables(text);
+    const text = ['.csv', '.tsv', '.txt', '.xls', '.md', '.html', '.htm'].includes(ext) ? decoded(bytes ?? readFileSync(file)) : '';
+    const plain = ['.csv', '.tsv', '.txt'].includes(ext) || (ext === '.xls' && !/<table\b/i.test(text));
+    return plain ? [{ name: own, rows: csvRows(text, false, parting(text)) }] : ext === '.md' ? barTables(text.split(/\r?\n/)) : pageTables(text);
   })();
   return all.map((t) => ({ name: t.name || own, rows: t.rows.filter((r) => r.some(Boolean)).slice(0, ROWS_MOST) })).filter((t) => t.rows.length > 1).slice(0, TABLES_MOST);
 }

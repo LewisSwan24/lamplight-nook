@@ -666,7 +666,8 @@ export interface LamplightApi {
   pictureInto(data: string, name: string): Promise<boolean>;
   picturesDone(): Promise<void>;
   /** The tables in a file that is picked (plan-2.1.md K299); null when none was. */
-  tablesFrom(): Promise<{ name: string; tables: WorkTable[] } | null>;
+  /** `old`: an office file nothing here can open. */
+  tablesFrom(): Promise<{ name: string; tables: WorkTable[]; old?: true } | null>;
   /** Files to be given new names (plan-2.1.md K300), the new names in the same order, and the old ones back. */
   pickToRename(): Promise<NamedFile[] | null>;
   renameFiles(names: string[]): Promise<'done' | 'taken' | 'trouble'>;
@@ -863,10 +864,10 @@ export type Material = { path: string; name: string; size: number };
 /** What a file has in it that its owner may not mean to hand on (plan-2.1.md K222), a few of each with their middle starred. `canMask`: a copy can be made without. */
 export type PrivateBits = { path: string; canMask: boolean; found: { kind: PrivateKind; n: number; some: string[] }[] };
 /** What could be handed over, and what not and why. */
-export type HandOver = { items: Material[]; refused: { name: string; why: 'folder' | 'too-big' | 'too-many' | 'missing' | 'picture' }[] };
+export type HandOver = { items: Material[]; refused: { name: string; why: 'folder' | 'empty' | 'old' | 'too-big' | 'too-many' | 'missing' | 'picture' }[] };
 
 /** A file or folder the user picked for a commission; error when it can't be used. */
-export type SourcePick = { path: string; name: string } | { error: 'too-big' | 'broad' | 'macros' | 'noGit' | 'notRepo' };
+export type SourcePick = { path: string; name: string } | { error: 'too-big' | 'empty' | 'old' | 'broad' | 'macros' | 'noGit' | 'notRepo' };
 
 /** Files produced by a finished commission. */
 /** costUsd: what this commission cost in all, as estimated (absent when unknown). */

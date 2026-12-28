@@ -19,8 +19,8 @@ export const SHEET_MAX_COLUMNS = 50;
  * `numbered` (C3) puts the numbers the edit tools go by in front: [12] for Word's twelfth paragraph, [2.3] for the third
  * text box of slide 2, and a sheet's column letters and row numbers, with each formula next to its value.
  */
-export function readDocument(file: string, { numbered = false } = {}): string {
-  const ext = extname(file).toLowerCase();
+export function readDocument(file: string, { numbered = false, as }: { numbered?: boolean; as?: string } = {}): string {
+  const ext = as ?? extname(file).toLowerCase();
   if (ext === '.pdf') return PDF_HINT;
   if (ext !== '.docx' && ext !== '.xlsx' && ext !== '.pptx') throw new Error(`read_document reads .docx, .xlsx and .pptx files (and points to Read for .pdf), not ${ext || 'this file'}.`);
   const zip = readZip(readFileSync(file));

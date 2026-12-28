@@ -10,6 +10,7 @@ import { cleanMusts, mustsStep, pointsIn } from '../shared/musts';
 import { lookStep } from '../shared/looks';
 import { cleanWriteIn, WRITE_IN } from '../shared/writein';
 import { materialsSteps } from './materials';
+import { oldOffice } from './office/old';
 import { officeSafe } from './office/safe';
 
 const F = strings.ui.files;
@@ -145,12 +146,15 @@ export const originalName = (source: string) => `${F.originalPrefix}${basename(s
 export const revisedName = (source: string) => `${F.revisedPrefix}${basename(source).replace(/\.pdf$/i, '.docx')}`;
 
 /**
- * Why a file picked for the edit template is not taken: past the size limit, or a Word, Excel or PowerPoint file with
+ * Why a file picked for the edit template is not taken: with nothing in it, past the size limit, or a Word, Excel or PowerPoint file with
  * macros, which would run once the changed copy is opened (road-to-1.3.md C3). Anything else Office's look inside finds
  * is said on the card when the copy is opened, as for any Office file.
  */
-export function sourceProblem(path: string, maxBytes: number): 'too-big' | 'macros' | undefined {
-  if (statSync(path).size > maxBytes) return 'too-big';
+export function sourceProblem(path: string, maxBytes: number): 'too-big' | 'empty' | 'old' | 'macros' | undefined {
+  const { size } = statSync(path);
+  if (!size) return 'empty';
+  if (size > maxBytes) return 'too-big';
+  if (oldOffice(path)) return 'old';
   if (/\.(docx|xlsx|pptx)$/i.test(path)) {
     const look = officeSafe(path);
     if (!look.ok && look.reason === 'macros') return 'macros';

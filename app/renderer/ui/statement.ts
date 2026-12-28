@@ -6,6 +6,7 @@ import { sfx } from '../audio/sound';
 import { el } from './dom';
 import { closeButton, replaceOpen } from './panels';
 import { money } from './purse';
+import { noTableIn } from './notable';
 
 const T = strings.ui.statement;
 
@@ -18,7 +19,7 @@ export async function showStatement(api: LamplightApi, back: () => void): Promis
   const told = got.tables.map((t) => statementIn(t.rows, purse, bills)).sort((a, b) => b.length - a.length)[0] ?? [];
   const said = el('p.hint', { role: 'status' });
   if (!told.length) {
-    return replaceOpen(el('div.card.paper.purse-card', { role: 'dialog' }, closeButton(), el('div.card-title', {}, T.title), el('p', {}, fill(T.none, { name: got.name })), el('p.hint', {}, T.about),
+    return replaceOpen(el('div.card.paper.purse-card', { role: 'dialog' }, closeButton(), el('div.card-title', {}, T.title), el('p', {}, got.old ? noTableIn(got) : fill(T.none, { name: got.name })), el('p.hint', {}, T.about),
       el('div.actions', {}, el('button', { type: 'button', onclick: back }, strings.ui.peek.back), el('button.default', { type: 'button', onclick: () => void showStatement(api, back) }, T.other))));
   }
   const lines = told.map((l) => ({ l, on: !l.had && !l.own }));

@@ -2,7 +2,7 @@ import { mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSyn
 import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
-import { commissionPrompt } from '../app/main/commission';
+import { commissionPrompt, sourceProblem } from '../app/main/commission';
 import { MAX_MATERIALS, MAX_MATERIAL_BYTES, copyMaterials, materialNames, materialsDir, materialsSteps, sortHandOver } from '../app/main/materials';
 
 const made: string[] = [];
@@ -28,6 +28,15 @@ describe('handing over files', () => {
       { name: 'gone.txt', why: 'missing' },
       { name: 'huge.bin', why: 'too-big' },
     ]);
+  });
+
+  it('says so when a file has nothing in it, as one a chat has not finished fetching', () => {
+    const d = home();
+    writeFileSync(join(d, 'marks.xlsx'), '');
+    writeFileSync(join(d, 'note.txt'), 'x');
+    expect(sortHandOver([join(d, 'marks.xlsx'), join(d, 'note.txt')])).toMatchObject({ items: [{ name: 'note.txt' }], refused: [{ name: 'marks.xlsx', why: 'empty' }] });
+    expect(sourceProblem(join(d, 'marks.xlsx'), 100)).toBe('empty');
+    for (const l of ['zh-CN', 'en']) expect(JSON.parse(readFileSync(`locales/${l}.json`, 'utf8')).ui.materials.empty).toContain('{name}');
   });
 
   it('counts what the form already holds against the limit, and skips what is already there', () => {

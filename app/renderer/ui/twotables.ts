@@ -5,6 +5,7 @@ import { sfx } from '../audio/sound';
 import { el } from './dom';
 import { closeButton, replaceOpen } from './panels';
 import { showTwoTexts, twoWays } from './twotexts';
+import { noTableIn } from './notable';
 
 const T = strings.ui.twoTables;
 const SHOWN = 100;
@@ -25,7 +26,7 @@ export function showTwoTables(api: LamplightApi) {
       const r = await api.tablesFrom();
       if (!r) return;
       tables = r.tables;
-      said.textContent = tables.length ? r.name : fill(T.noTable, { name: r.name });
+      said.textContent = tables.length ? r.name : noTableIn(r);
       which.replaceChildren(...tables.map((t, i) => el('option', { value: i }, t.name)));
       which.hidden = tables.length < 2;
       use(0);
