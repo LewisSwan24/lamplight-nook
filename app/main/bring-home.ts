@@ -1,5 +1,6 @@
 import { mkdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { CSS_URL, cssUrls, urlOf } from './css-urls';
 import { outside, plainSession } from './links-out';
 import { overwrite } from './own-write';
 
@@ -14,14 +15,13 @@ const HOME = 'from-the-web';
 const KINDS: Record<string, string> = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/gif': 'gif', 'image/webp': 'webp', 'image/svg+xml': 'svg', 'image/avif': 'avif', 'image/x-icon': 'ico', 'image/vnd.microsoft.icon': 'ico', 'text/css': 'css', 'font/woff2': 'woff2', 'font/woff': 'woff', 'font/ttf': 'ttf', 'font/otf': 'otf', 'application/font-woff2': 'woff2', 'application/font-woff': 'woff', 'application/octet-stream': '' };
 const TAGS = /<img\b[^>]*>|<source\b[^>]*>|<link\b[^>]*>/gi;
 const full = (u: string) => (u.startsWith('//') ? `https:${u}` : u);
-const inCss = (css: string) => [...css.matchAll(/url\(\s*["']?([^"')]+?)["']?\s*\)/gi)].map((m) => m[1]);
 
 /** The addresses as they are written in the page. */
 export function fromTheWeb(file: string): string[] {
   const page = readFileSync(file, 'utf8').replace(/<!--[\s\S]*?-->/g, '').replace(/<script\b[\s\S]*?<\/script\s*>/gi, '');
   const tags = [...page.matchAll(TAGS)].map((m) => m[0]).filter((t) => !/^<link/i.test(t) || /rel\s*=\s*["']?[^"'>]*(?:stylesheet|icon)/i.test(t));
   const at = tags.flatMap((t) => [...t.matchAll(/\s(?:src|href)\s*=\s*(?:"([^"]*)"|'([^']*)')/gi)].map((m) => m[1] ?? m[2]));
-  return [...new Set([...at, ...inCss(page)])].filter((u) => /^(?:https?:)?\/\//i.test(u) && outside(full(u.replace(/&amp;/g, '&')))).slice(0, MOST);
+  return [...new Set([...at, ...cssUrls(page)])].filter((u) => /^(?:https?:)?\/\//i.test(u) && outside(full(u.replace(/&amp;/g, '&')))).slice(0, MOST);
 }
 
 type Got = { url: string; name: string; data: Buffer };
@@ -53,7 +53,7 @@ export async function bringHome(file: string): Promise<{ got: number; missed: st
       // What the styles ask for in their turn, one step down: mostly the letters.
       let css = data.toString('utf8');
       const put = new Map<string, string>();
-      for (const inner of [...new Set(inCss(css))].filter((u) => !/^data:|^#/i.test(u)).slice(0, MOST)) {
+      for (const inner of cssUrls(css).filter((u) => !/^data:|^#/i.test(u)).slice(0, MOST)) {
         let at: string;
         try { at = new URL(inner, url).href; } catch { continue; }
         const deep = outside(at) ? await fetched(at) : null;
@@ -62,7 +62,7 @@ export async function bringHome(file: string): Promise<{ got: number; missed: st
         put.set(inner, name ?? at);
       }
       // Each in its own brackets: font.woff is also how font.woff2 begins (plan-2.1.md K472).
-      css = css.replace(/(url\(\s*["']?)([^"')]+?)(["']?\s*\))/gi, (whole, a: string, u: string, z: string) => (put.has(u) ? `${a}${put.get(u)}${z}` : whole));
+      css = css.replace(CSS_URL, (whole: string, ...m: (string | undefined)[]) => { const to = put.get(urlOf(m)); return to ? `url("${to}")` : whole; });
       data = Buffer.from(css, 'utf8');
     }
     const name = `${++n}.${r.ext}`;

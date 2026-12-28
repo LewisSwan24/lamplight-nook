@@ -1,5 +1,6 @@
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { dirname, extname, join } from 'node:path';
+import { cssUrls } from './css-urls';
 import { blanksIn } from '../shared/blanks';
 import type { Checked } from '../shared/types';
 import { wordsOfFile } from './compare';
@@ -23,7 +24,7 @@ function loads(html: string): string[] {
   const seen = html.replace(/<!--[\s\S]*?-->/g, '');
   const tags = [...seen.matchAll(/<(?:img|script|source|video|audio|iframe|embed|link)\b[^>]*>/gi)].map((m) => m[0]).filter((t) => !/^<link/i.test(t) || /rel\s*=\s*["']?[^"'>]*(?:stylesheet|icon|preload)/i.test(t));
   const at = tags.flatMap((t) => [...t.matchAll(/\s(?:src|href|poster)\s*=\s*(?:"([^"]*)"|'([^']*)')/gi)].map((m) => m[1] ?? m[2]));
-  const css = [...seen.matchAll(/url\(\s*["']?([^"')]+)["']?\s*\)/gi)].map((m) => m[1]);
+  const css = cssUrls(seen);
   return [...new Set([...at, ...css].map((u) => u.replace(/&amp;/g, '&').trim()).filter((u) => u && !/^(data|blob|about|javascript|mailto|tel):|^#|\$\{/i.test(u)))];
 }
 

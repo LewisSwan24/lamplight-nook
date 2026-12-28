@@ -20,6 +20,8 @@ const MAX_FILE = 30 * 1024 * 1024;
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 const paragraphs = (s: string) => s.split(/\n+/).filter((l) => l.trim()).map((l) => `<p>${esc(l)}</p>`).join('');
 
+/** A work stands in the book sealed off, where what it would remember has no place and asking for one stops its script: it gets one for as long as the book is open. */
+export const KEEPS_HERE = "<script>try{window.localStorage.length}catch{for(const k of['localStorage','sessionStorage']){const m=new Map();Object.defineProperty(window,k,{configurable:true,value:{getItem:(n)=>m.get(String(n))??null,setItem:(n,v)=>{m.set(String(n),String(v))},removeItem:(n)=>{m.delete(String(n))},clear:()=>m.clear(),key:(i)=>[...m.keys()][i]??null,get length(){return m.size}}})}}</script>";
 /** What a chapter shows of its work. */
 function inside(w: BookWork, n: number): string {
   const P = strings.ui.portfolio.page;
@@ -28,8 +30,8 @@ function inside(w: BookWork, n: number): string {
   if (statSync(file).size > MAX_FILE) return `<p class="aside">${esc(fill(P.tooBig, { file: basename(file) }))}</p>`;
   const ext = extname(file).toLowerCase();
   if (ext === '.html' || ext === '.htm') {
-    const page = scrub(Buffer.from(singlePage(w.folder!, w.main!)), w.main!, w.folder!).toString('utf8');
-    return `<div class="stage"><iframe id="w${n}" title="${esc(w.title)}" sandbox="allow-scripts allow-popups" loading="lazy" srcdoc="${page.replaceAll('&', '&amp;').replaceAll('"', '&quot;')}"></iframe></div><p class="tools"><button type="button" data-full="w${n}">${esc(P.full)}</button></p>`;
+    const page = scrub(Buffer.from(singlePage(w.folder!, w.main!)), w.main!, w.folder!).toString('utf8').replace(/^\s*(?:<!doctype[^>]*>)?/i, (top) => `${top.trim()}${KEEPS_HERE}`);
+    return `<div class="stage"><iframe id="w${n}" title="${esc(w.title)}" sandbox="allow-scripts allow-popups allow-forms allow-modals allow-downloads" loading="lazy" srcdoc="${page.replaceAll('&', '&amp;').replaceAll('"', '&quot;')}"></iframe></div><p class="tools"><button type="button" data-full="w${n}">${esc(P.full)}</button></p>`;
   }
   const data = scrub(readFileSync(file), w.main!, w.folder!);
   if (PICTURES[ext]) return `<figure><img alt="${esc(w.title)}" src="data:${PICTURES[ext]};base64,${data.toString('base64')}"></figure>`;

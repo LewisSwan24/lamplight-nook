@@ -16,7 +16,7 @@ const KEPT = /\.(png|jpe?g)$/i;
 const LOOK = 160;
 const BIGGEST = 2400;
 const DATA = /data:image\/(png|jpe?g);base64,([A-Za-z0-9+/=]+)/gi;
-const BESIDE = /(?:src=|url\()\s*["']?([^"')>\s]+\.(?:png|jpe?g))/gi;
+const BESIDE = /(?:src=|url\()\s*(?:"([^"]+?\.(?:png|jpe?g))|'([^']+?\.(?:png|jpe?g))|&quot;([^"&]+?\.(?:png|jpe?g))|([^"')>\s]+\.(?:png|jpe?g)))/gi;
 export const canSwapPictures = (file: string) => /\.(html?|docx|pptx)$/i.test(file);
 
 type Slot = { key: string; name: string; data: Buffer };
@@ -37,7 +37,7 @@ function put(folder: string, file: string, now: ReadonlyMap<string, Buffer>, the
     let name = '';
     for (let n = 2; !name || existsSync(join(dirname(file), name)); n++) name = `${basename(path, ext)}-${n}${ext}`;
     overwrite(join(dirname(file), name), data);
-    page = page.replace(BESIDE, (all, href: string) => (!/^[a-z]+:|^\/\//i.test(href) && besideAt(file, href) === path ? all.replace(href, () => encodeURIComponent(name)) : all));
+    page = page.replace(BESIDE, (all: string, ...m: (string | undefined)[]) => ((href) => !/^[a-z]+:|^\/\//i.test(href) && besideAt(file, href) === path ? all.replace(href, () => encodeURIComponent(name).replace(/['()]/g, (c) => `%${c.charCodeAt(0).toString(16)}`)) : all)(m[0] ?? m[1] ?? m[2] ?? m[3] ?? ''));
   }
   if (page !== was) overwrite(file, page);
 }
@@ -45,7 +45,8 @@ function slots(folder: string, file: string): Slot[] {
   if (!/\.html?$/i.test(file)) return [...readZip(readFileSync(file))].filter(([n]) => /\/media\//.test(n) && KEPT.test(n)).map(([n, read]) => ({ key: n, name: basename(n), data: read() }));
   const text = readFileSync(file, 'utf8');
   const beside = new Map<string, Slot>();
-  for (const [, href] of text.matchAll(BESIDE)) {
+  for (const m of text.matchAll(BESIDE)) {
+    const href = m[1] ?? m[2] ?? m[3] ?? m[4];
     if (/^[a-z]+:|^\/\//i.test(href)) continue;
     const path = besideAt(file, href);
     // Only what belongs to the work, never a file elsewhere that a page points at.

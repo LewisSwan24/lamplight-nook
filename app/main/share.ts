@@ -1,7 +1,8 @@
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { dirname, extname, join, resolve } from 'node:path';
+import { basename, dirname, extname, join, resolve } from 'node:path';
 import { folderName } from './commission';
+import { CSS_IMPORT, CSS_URL, urlOf } from './css-urls';
 import { workEntries } from './export';
 import { textIn } from './own-write';
 import { asPath, isInside, reallyInside } from './paths';
@@ -62,7 +63,9 @@ export function scrub(data: Buffer, name: string, folder: string, home = homedir
 const MIME: Record<string, string> = {
   '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.webp': 'image/webp', '.svg': 'image/svg+xml',
   '.ico': 'image/x-icon', '.css': 'text/css', '.js': 'text/javascript', '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf',
-  '.mp3': 'audio/mpeg', '.mp4': 'video/mp4', '.webm': 'video/webm',
+  '.avif': 'image/avif', '.bmp': 'image/bmp', '.otf': 'font/otf',
+  '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.ogg': 'audio/ogg', '.m4a': 'audio/mp4', '.mp4': 'video/mp4', '.webm': 'video/webm',
+  '.csv': 'text/csv', '.txt': 'text/plain', '.pdf': 'application/pdf',
 };
 
 /** A file the page asks for, if it is in the work's folder for real; null for the network, another computer or anywhere else. */
@@ -78,13 +81,22 @@ const dataUri = (folder: string, path: string) =>
   `data:${MIME[extname(path).toLowerCase()] ?? 'application/octet-stream'};base64,${scrub(readFileSync(path), path, folder).toString('base64')}`;
 
 /** A stylesheet with its own files written in and nothing it would fetch from elsewhere. */
-function css(folder: string, from: string, text: string): string {
+function css(folder: string, from: string, text: string, asked: readonly string[] = []): string {
   return text
-    .replace(/@import[^;]*;?/gi, '')
-    .replace(/url\(\s*(['"]?)([^'")]*)\1\s*\)/gi, (whole, _q, ref: string) => {
-      if (/^data:/i.test(ref.trim())) return whole;
-      const path = local(folder, from, ref.trim());
-      return path ? `url("${dataUri(folder, path)}")` : 'none';
+    .replace(CSS_IMPORT, (_whole, ...m: (string | undefined)[]) => {
+      const path = local(folder, from, urlOf(m));
+      if (!path || !/\.css$/i.test(path) || asked.includes(path)) return '';
+      const [its, when] = [css(folder, path, textIn(path), [...asked, path]), (m[5] ?? '').trim()];
+      return when && !/^(?:layer|supports)\b/i.test(when) ? `@media ${when} {${its}}` : its;
+    })
+    .replace(/@import\b[^;{}]*;?/gi, '')
+    .replace(CSS_URL, (whole: string, ...m: unknown[]) => {
+      const ref = urlOf(m.slice(0, 5) as (string | undefined)[]);
+      if (/^(?:data:|#)/i.test(ref)) return whole;
+      const path = local(folder, from, ref);
+      // One of several files of a font: the others still count.
+      const rest = String(m[6]).slice(Number(m[5]) + whole.length);
+      return path ? `url("${dataUri(folder, path)}")` : /^\s*format\(/i.test(rest) ? 'url("data:,")' : 'none';
     });
 }
 
@@ -128,21 +140,43 @@ export function singlePage(folder: string, file: string): string {
   if (last.length) html = end < 0 ? html + last.join('') : html.slice(0, end) + last.join('') + html.slice(end);
   html = html.replace(/<style\b([^>]*)>([\s\S]*?)<\/style\s*>/gi, (_w, open: string, body: string) => `<style${open}>${css(folder, from, body)}</style>`);
   // Every other tag: what it loads comes from the folder or is taken out; a style attribute is a little stylesheet.
-  html = html.replace(/<(?!a\b|\/)([a-z][a-z0-9-]*)\b[^>]*>/gi, (tag) => {
-    let out = tag;
-    for (const name of ['src', 'poster', 'data']) {
-      const ref = attr(out, name);
-      if (ref === undefined || /^data:/i.test(ref)) continue;
+  const used = new Set<string>();
+  const inline = (path: string) => { used.add(path); return dataUri(folder, path); };
+  const media = (ref: string) => (MEDIA.test(ref) ? local(folder, from, ref) : null);
+  html = html.replace(WHOLE, (whole, open: string | undefined, body: string, close: string, name: string | undefined) => {
+    if (open !== undefined) return `${open}${script(body, media, inline)}${close}`;
+    if (!name) return whole;
+    let out = whole;
+    for (const at of /^(?:image|feimage)$/i.test(name) ? ['href', 'xlink:href'] : ['src', 'poster', 'data']) {
+      const ref = attr(out, at);
+      if (ref === undefined || /^(?:data:|#)/i.test(ref)) continue;
       const path = local(folder, from, ref);
-      out = out.replace(ATTR(name), path ? ` ${name}="${dataUri(folder, path)}"` : '');
+      out = out.replace(ATTR(at), () => (path ? ` ${at}="${inline(path)}"` : ''));
     }
+    // Pictures that wait until one scrolls to them.
+    out = out.replace(/(\sdata-[\w-]+\s*=\s*)(?:"([^"]*)"|'([^']*)')/gi, (same, head: string, a?: string, b?: string) => { const path = media(a ?? b ?? ''); return path ? `${head}"${inline(path)}"` : same; });
     out = out.replace(ATTR('srcset'), '');
     const style = attr(out, 'style');
-    if (style !== undefined) out = out.replace(ATTR('style'), ` style="${css(folder, from, style).replaceAll('"', '&quot;')}"`);
+    if (style !== undefined) out = out.replace(ATTR('style'), () => ` style="${css(folder, from, style.replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'")).replaceAll('"', '&quot;')}"`);
     return out;
   });
-  return html;
+  // What there is to download, and a large picture behind a small one.
+  return html.replace(/(<(script|style)\b[^>]*>[\s\S]*?<\/\2\s*>)|<a\b(?:"[^"]*"|'[^']*'|[^'">])*>/gi, (tag, other?: string) => {
+    const path = other === undefined ? local(folder, from, attr(tag, 'href') ?? '') : null;
+    const get = path && /\sdownload\b/i.test(tag.replace(/"[^"]*"|'[^']*'/g, ''));
+    if (!path || PAGE.test(path) || (!get && (!MEDIA.test(path) || used.has(path)))) return tag;
+    const out = tag.replace(ATTR('href'), () => ` href="${dataUri(folder, path)}"`);
+    return get && attr(tag, 'download') === undefined ? out.replace(/\sdownload\b/i, () => ` download="${basename(path).replaceAll('"', '&quot;')}"`) : out;
+  });
 }
+const MEDIA = /\.(?:png|jpe?g|gif|webp|svg|avif|bmp|mp3|wav|ogg|m4a|mp4|webm)(?:[?#].*)?$/i;
+/** A comment, a script with what is in it, or any tag but a link; quoted, a ">" ends nothing. */
+const WHOLE = /<!--[\s\S]*?-->|(<script\b[^>]*>)([\s\S]*?)(<\/script\s*>)|<(?!a\b|\/)([a-z][a-z0-9-]*)\b(?:"[^"]*"|'[^']*'|[^'">])*>/gi;
+/** The pictures and sounds a script names, written into it; the tags it puts together as it runs are its own, but for what they would fetch from the web. */
+const script = (text: string, media: (ref: string) => string | null, inline: (path: string) => string): string => text
+  .replace(/\s(?:src|srcset|poster)=(\\?["'])(?:https?:)?\/\/[^"'\\]*\1/gi, '')
+  .replace(/(["'`])([^"'`\n\\$<>]{1,300})\1/g, (whole, q: string, ref: string) => { const path = media(ref); return path ? `${q}${inline(path)}${q}` : whole; })
+  .replace(/url\(\s*([^"'`)\s$\\]+)\s*\)/gi, (whole, ref: string) => { const path = media(ref); return path ? `url(${inline(path)})` : whole; });
 
 /** A work as the one file that is shared, named after it. `pdf` prints a page (Electron's, so it is handed in). */
 export async function shareBytes(o: {
