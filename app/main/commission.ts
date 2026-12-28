@@ -88,9 +88,11 @@ function clauseEnd(text: string, limit: number): number | null {
  * This is what people read; folderName makes it safe on disk.
  */
 export function shortTitle(want: string): string {
-  const core = want.trim().replace(/^(请|麻烦)?(帮我|给我|替我)/, '').replace(/^(please\s+|can you\s+|could you\s+)+/i, '');
+  // Cells copied out of a spreadsheet are parted by tabs: what is asked for is the line without any, if there is one.
+  const asked = want.split('\n').filter((l) => l.trim() && !l.includes('\t'));
+  const core = (want.includes('\t') && asked.length ? asked.join('\n') : want).replace(/[\t\v\f]+/g, ' ').trim().replace(/^(请|麻烦)?(帮我|给我|替我)/, '').replace(/^(please\s+|can you\s+|could you\s+)+/i, '');
   const sentence = (core.split(/[。！？!?\n]/)[0] || core).trim().replace(/[,.;:，。；：、\s]+$/, '');
-  if (!sentence) return [...want.trim()].slice(0, MAX_CHARS_TITLE).join('');
+  if (!sentence) return [...core].slice(0, MAX_CHARS_TITLE).join('');
   if (/\s/.test(sentence) && !/[　-鿿＀-￯]/.test(sentence)) {
     // "Make me a page" -> "Make a page": the "me" says nothing on a shelf label.
     const plain = sentence.replace(/^(\w+)\s+me\s+/i, '$1 ');
@@ -114,7 +116,7 @@ export function shortTitle(want: string): string {
 
 /** A commission's folder name, from its title: nothing Windows refuses, and no end it would trim. */
 export function folderName(title: string): string {
-  const name = title.replace(/[\\/:*?"<>|，,；;：。…]+/g, '-').replace(/^[-.\s]+|[-.\s]+$/g, '');
+  const name = title.replace(/[\x00-\x1f]+/g, ' ').replace(/[\\/:*?"<>|，,；;：。…]+/g, '-').replace(/^[-.\s]+|[-.\s]+$/g, '');
   return name || 'commission';
 }
 

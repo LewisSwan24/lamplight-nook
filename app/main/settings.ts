@@ -1,6 +1,7 @@
+import { intoPlace } from './into-place';
 import { DEFAULT_SCENE, cleanScene } from '../shared/scenes';
 import { cleanFurnishing, cleanFurnishings } from '../shared/furnish';
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { putAside } from './aside';
 import { dirname, join } from 'node:path';
 import { DEFAULT_AVATAR, cleanAvatar } from '../shared/avatars';
@@ -139,7 +140,7 @@ export class SettingsStore {
     mkdirSync(dirname(this.file), { recursive: true });
     // Write then rename so a crash never leaves a half-written file.
     writeFileSync(`${this.file}.tmp`, JSON.stringify(this.data, null, 2));
-    renameSync(`${this.file}.tmp`, this.file);
+    intoPlace(`${this.file}.tmp`, this.file);
   }
 
   private read(): Partial<Settings> {

@@ -1,5 +1,6 @@
-import { existsSync, readdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { intoPlace } from './into-place';
 import type { InboxState } from '../shared/types';
 
 /**
@@ -72,6 +73,6 @@ export class Inbox {
 
   private save() {
     writeFileSync(`${this.file}.tmp`, JSON.stringify(this.kept, null, 1));
-    renameSync(`${this.file}.tmp`, this.file);
+    intoPlace(`${this.file}.tmp`, this.file);
   }
 }

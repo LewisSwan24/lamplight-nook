@@ -1,7 +1,8 @@
+import { intoPlace } from './into-place';
 import { localMonth } from '../shared/localday';
 import { type ModelTier, tierOf } from '../shared/models';
 import { forgetAside, putAside } from './aside';
-import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 
 /** What a session cost in one month, as Claude Code estimated it. A session spanning months has one entry for each. */
@@ -98,7 +99,7 @@ export class SpendLedger {
   private save() {
     mkdirSync(dirname(this.file), { recursive: true });
     writeFileSync(`${this.file}.tmp`, JSON.stringify(this.entries));
-    renameSync(`${this.file}.tmp`, this.file);
+    intoPlace(`${this.file}.tmp`, this.file);
   }
 
   /** What one commission folder has cost across all its sessions. */

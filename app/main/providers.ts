@@ -1,5 +1,6 @@
-import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { intoPlace } from './into-place';
 import type { Prices, Provider } from '../shared/providers';
 import type { ProviderSaveResult } from '../shared/types';
 export type { ProviderSaveResult };
@@ -40,7 +41,7 @@ export class ProviderKeys {
     const file = this.file(slot);
     mkdirSync(join(file, '..'), { recursive: true });
     writeFileSync(`${file}.tmp`, this.crypto.encryptString(key));
-    renameSync(`${file}.tmp`, file);
+    intoPlace(`${file}.tmp`, file);
     return true;
   }
 

@@ -329,7 +329,8 @@ export const MAX_NOTES = 60;
 export const NOTE_CHARS = 200;
 /** The colours of the notes, as the card's styles have them. */
 export const NOTE_COLORS = 4;
-const WANT_CHARS = 4000;
+/** A request on a saved slip, which may have a whole essay pasted into it. */
+const WANT_CHARS = 40_000;
 
 export const MAX_ASKS = 20;
 export const ASK_CHARS = 200;

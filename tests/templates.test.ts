@@ -16,6 +16,9 @@ describe('commission titles', () => {
     expect(shortTitle('帮我做一个家庭聚会签到的小网页。')).toBe('做一个家庭聚会签到的小网页');
     expect(shortTitle('Please make me a sign-in page for the family party.')).toBe('Make a sign-in page for the family party');
     expect(shortTitle('？？')).toBe('？？');
+    // A table pasted out of a spreadsheet: its tabs would make a folder Windows refuses.
+    expect(shortTitle('姓名\t年龄\n小王\t20\n按年龄排好')).toBe('按年龄排好');
+    expect(folderName('姓名\t年龄\u0007')).toBe('姓名 年龄');
   });
 
   it('keeps the punctuation of a title that fits', () => {

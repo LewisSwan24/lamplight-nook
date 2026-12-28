@@ -1,8 +1,9 @@
 import { randomBytes } from 'node:crypto';
-import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import type { NetworkInterfaceInfo } from 'node:os';
 import nacl from 'tweetnacl';
+import { intoPlace } from './into-place';
 import { FROM_AFAR, type TemplateId } from '../shared/templates';
 import type { DecisionRequest, LanRole, LanSees } from '../shared/types';
 import { lanPage } from './lan-page';
@@ -261,7 +262,7 @@ export class LanServer {
 
   private save() {
     writeFileSync(`${this.file}.tmp`, JSON.stringify(this.kept, null, 1));
-    renameSync(`${this.file}.tmp`, this.file);
+    intoPlace(`${this.file}.tmp`, this.file);
   }
 
   private async handle(req: IncomingMessage, res: ServerResponse) {

@@ -1,7 +1,8 @@
 import { randomUUID } from 'node:crypto';
-import { appendFileSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { appendFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
+import { intoPlace } from './into-place';
 import type { ActionRecord } from '../shared/types';
 import type { NookServer, NookTool, ToolCtx } from './nook-tools';
 import type { NookEntry, RoundWatch } from './risk-classifier';
@@ -67,7 +68,7 @@ export class ActionLog {
     mkdirSync(dirname(this.file), { recursive: true });
     const tmp = `${this.file}.tmp`;
     writeFileSync(tmp, this.items.map((r) => `${JSON.stringify(r)}\n`).join(''));
-    renameSync(tmp, this.file);
+    intoPlace(tmp, this.file);
   }
 
   list(): ActionRecord[] {
@@ -200,7 +201,7 @@ export class ConnectionReads {
     this.marks[session] = label;
     mkdirSync(dirname(this.file), { recursive: true });
     writeFileSync(`${this.file}.tmp`, JSON.stringify(this.marks));
-    renameSync(`${this.file}.tmp`, this.file);
+    intoPlace(`${this.file}.tmp`, this.file);
   }
 
   clear() {

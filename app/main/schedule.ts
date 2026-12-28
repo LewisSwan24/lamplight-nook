@@ -1,5 +1,6 @@
-import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
+import { intoPlace } from './into-place';
 import type { Schedule, ScheduleEvery } from '../shared/types';
 
 /** The timer in the main process wakes this often at most, and at each due time in between (road-to-1.2.md B6). */
@@ -124,6 +125,6 @@ export class ScheduleStore {
   private write() {
     mkdirSync(dirname(this.file), { recursive: true });
     writeFileSync(`${this.file}.tmp`, JSON.stringify(this.items, null, 2));
-    renameSync(`${this.file}.tmp`, this.file);
+    intoPlace(`${this.file}.tmp`, this.file);
   }
 }

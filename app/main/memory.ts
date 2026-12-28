@@ -1,5 +1,6 @@
-import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
+import { intoPlace } from './into-place';
 import { feed, pat, readCat, type Cat } from '../shared/cat';
 import { readPots, tend, type Pots } from '../shared/pots';
 import { readPuzzles, solvedOne, type Puzzles } from '../shared/puzzle';
@@ -115,7 +116,7 @@ export class MemoryStore {
     this.deskSoon = undefined;
     try {
       writeFileSync(`${this.deskFile}.tmp`, JSON.stringify({ of: this.data.commissions.slice(-20).map((c) => c.id), desk: this.data.desk }));
-      renameSync(`${this.deskFile}.tmp`, this.deskFile);
+      intoPlace(`${this.deskFile}.tmp`, this.deskFile);
     } catch { /* the next change tries again */ }
   }
 
@@ -143,7 +144,7 @@ export class MemoryStore {
     const tmp = `${this.lastGood}.tmp`;
     try {
       copyFileSync(this.file, tmp);
-      renameSync(tmp, this.lastGood);
+      intoPlace(tmp, this.lastGood);
     } catch {
       // Left behind if it cannot go either; the next opening writes over it.
       try { rmSync(tmp, { force: true }); } catch { /* held by something else */ }
@@ -1326,7 +1327,7 @@ export class MemoryStore {
   private save() {
     mkdirSync(dirname(this.file), { recursive: true });
     writeFileSync(`${this.file}.tmp`, JSON.stringify(this.data, null, 2));
-    renameSync(`${this.file}.tmp`, this.file);
+    intoPlace(`${this.file}.tmp`, this.file);
   }
 }
 

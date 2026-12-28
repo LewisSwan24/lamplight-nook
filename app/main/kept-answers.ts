@@ -1,4 +1,5 @@
-import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { intoPlace } from './into-place';
 
 /**
  * What was said about each work when it was asked about (plan-2.1.md K276), kept on this computer so that it need not be paid for
@@ -37,6 +38,6 @@ export class KeptAnswers {
 
   private save() {
     writeFileSync(`${this.file}.tmp`, JSON.stringify(this.all));
-    renameSync(`${this.file}.tmp`, this.file);
+    intoPlace(`${this.file}.tmp`, this.file);
   }
 }

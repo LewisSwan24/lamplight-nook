@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
-import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
+import { intoPlace } from './into-place';
 
 /** The record keeps the fingerprints of this many drafts, the newest. */
 export const DRAFTS_MAX = 2000;
@@ -30,7 +31,7 @@ export class DraftRecord {
     this.marks = [...this.marks, fingerprint(text)].slice(-DRAFTS_MAX);
     mkdirSync(dirname(this.file), { recursive: true });
     writeFileSync(`${this.file}.tmp`, JSON.stringify(this.marks));
-    renameSync(`${this.file}.tmp`, this.file);
+    intoPlace(`${this.file}.tmp`, this.file);
   }
 
   /** Whether the file is a draft the tool wrote, unchanged; false when it cannot be read. */

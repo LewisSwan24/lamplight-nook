@@ -1,5 +1,6 @@
-import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
+import { intoPlace } from './into-place';
 import { grownBy } from '../shared/growth';
 import { shortTitle } from './commission';
 import { LOCALES } from '../shared/i18n';
@@ -219,5 +220,5 @@ function readJson<T>(file: string): T | null {
 
 function writeJson(file: string, value: unknown) {
   writeFileSync(`${file}.tmp`, JSON.stringify(value, null, 2));
-  renameSync(`${file}.tmp`, file);
+  intoPlace(`${file}.tmp`, file);
 }

@@ -1,5 +1,6 @@
-import { closeSync, existsSync, openSync, readFileSync, readSync, renameSync, statSync, writeFileSync } from 'node:fs';
+import { closeSync, existsSync, openSync, readFileSync, readSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { intoPlace } from './into-place';
 import { POSTCARD_MAX_BYTES, keepPostcard, postcardText, readPostcard } from '../shared/postcard';
 import type { Postcard } from '../shared/postcard';
 import { SCENES, type SceneId } from '../shared/scenes';
@@ -101,6 +102,6 @@ export class PostcardWall {
     if (!this.got.some((g) => g.key === key)) this.got.push({ name: card.name, home: card.home, date, key });
     const out = { version: 1, cards: this.wall.map((c) => JSON.parse(postcardText(c))), received: this.got };
     writeFileSync(`${this.file}.tmp`, `${JSON.stringify(out, null, 1)}\n`);
-    renameSync(`${this.file}.tmp`, this.file);
+    intoPlace(`${this.file}.tmp`, this.file);
   }
 }

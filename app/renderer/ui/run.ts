@@ -112,7 +112,7 @@ export function showRunning(api: LamplightApi, view: () => ProgressView, act: { 
   };
   const card = el('div.card.paper.running-card.plan-card', {},
     closeButton(),
-    withPortrait('adeng', 'calm', el('div.card-title.progress-title', { title: first.want }, fill(R.runningTitle, { want: first.want })), meta, others, line, el('div.waiting', {}, el('span.teacup', { 'aria-hidden': 'true' }), now), tally),
+    withPortrait('adeng', 'calm', el('div.card-title.progress-title', { title: gist(first.want) }, fill(R.runningTitle, { want: gist(first.want) })), meta, others, line, el('div.waiting', {}, el('span.teacup', { 'aria-hidden': 'true' }), now), tally),
     halfOpen,
     half,
     heading,
@@ -129,6 +129,10 @@ export function showRunning(api: LamplightApi, view: () => ProgressView, act: { 
   const ticking = setInterval(() => { if (!card.isConnected) return clearInterval(ticking); draw(); if (!half.hidden) void lookHalf(); }, 15_000);
 }
 
+/** What was asked for, as a card says it: a whole essay may have been pasted into the slip. */
+const GIST_CHARS = 160;
+const gist = (want: string) => { const all = [...want.trim()]; return all.length > GIST_CHARS ? `${all.slice(0, GIST_CHARS).join('').trimEnd()}\u2026` : want; };
+
 type Failure = { title: string; text: string; link?: [ExternalLink, string]; retry: boolean; plain: boolean; retryLabel?: string; /** Where the cap that stopped it is changed. */ go?: 'settings' | 'notebook' };
 
 /**
@@ -142,6 +146,8 @@ const FAILURES: Record<string, Failure> = {
   auth: { title: R.authTitle, text: R.authText, link: ['apiKeys', R.authHow], retry: false, plain: true },
   gone: { title: R.goneTitle, text: R.goneText, retry: false, plain: false },
   // The user's own folder grew past what can be kept since it was picked: nothing has started, nothing has changed.
+  source: { title: R.sourceTitle, text: R.sourceText, retry: true, plain: false, retryLabel: R.tryAgain },
+  place: { title: R.placeTitle, text: R.placeText, retry: true, plain: false, retryLabel: R.tryAgain, go: 'settings' },
   tooBig: { title: R.tooBigTitle, text: R.tooBigText, retry: false, plain: false },
   failed: { title: R.failedTitle, text: R.failedText, retry: true, plain: false },
   budget: { title: R.budgetTitle, text: R.budgetText, retry: true, plain: true, retryLabel: R.budgetRetry },
@@ -189,7 +195,7 @@ export function showFailure(api: LamplightApi, kind: string, retry: (() => void)
 /** At startup: a commission was left unfinished last time. `next`: what comes after it is answered either way (B7). */
 export function showPending(api: LamplightApi, round: Pick<PendingRound, 'run' | 'form'>, resume: () => void, next: () => void = () => {}) {
   replaceOpen(el('div.card.paper.pending-card.must-answer', {},
-    withPortrait('adeng', 'calm', el('div.card-title', {}, R.pendingTitle), el('div', {}, fill(R.pendingText, { want: round.form.want }))),
+    withPortrait('adeng', 'calm', el('div.card-title', {}, R.pendingTitle), el('div', {}, fill(R.pendingText, { want: gist(round.form.want) }))),
     el('div.actions', {},
       el('button', { onclick: () => { closePanel(); void api.dropPending(round.run).then(next); } }, R.drop),
       el('button.default', { onclick: () => { closePanel(); resume(); next(); } }, R.resume)),

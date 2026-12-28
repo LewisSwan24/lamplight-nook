@@ -1,5 +1,6 @@
-import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { intoPlace } from './into-place';
 import type { CommissionForm, RepairBranch } from '../shared/types';
 
 /**
@@ -88,7 +89,7 @@ export class PendingStore {
     mkdirSync(this.dir, { recursive: true });
     const file = join(this.dir, `${run}.json`);
     writeFileSync(`${file}.tmp`, JSON.stringify(job, null, 2));
-    renameSync(`${file}.tmp`, file);
+    intoPlace(`${file}.tmp`, file);
   }
 
   clear(run: string | undefined) {

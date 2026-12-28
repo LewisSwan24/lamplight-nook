@@ -1549,7 +1549,12 @@ function queued(folder: string | undefined, project: Project | undefined, title:
   return new Promise((resolve) => {
     queue.add({
       id, folder, project: project?.id, by, title, ...(person ? { person } : {}), ...(slipCap(capUsd) ? { capUsd } : {}),
-      go: (grant) => void start(id, grant).then((r) => {
+      // What stops it before it is under way still ends it: a works folder on a drive that is not there, a full disk.
+      go: (grant) => void start(id, grant).catch((err): RunResult => {
+        log?.error('round never started', err);
+        const place = /^(?:ENOENT|ENOSPC|EPERM|EACCES|EROFS|ENOTDIR|UNKNOWN)$/.test((err as NodeJS.ErrnoException)?.code ?? '');
+        return { run: id, ok: false, recordingPath: '', workDir: '', error: place ? 'place' : 'failed', detail: String(err) };
+      }).then((r) => {
         reservations.settle(id);
         // One that failed for the network around a sleep holds no place while it waits to be carried on (B5 rule 4).
         void afterWake(r).then(resolve);

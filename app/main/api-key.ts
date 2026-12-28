@@ -1,5 +1,6 @@
-import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
+import { intoPlace } from './into-place';
 import type { KeySaveResult, KeySource } from '../shared/types';
 import type { Provider } from '../shared/providers';
 import { providerEnv } from './providers';
@@ -61,7 +62,7 @@ export class KeyStore {
     mkdirSync(dirname(this.file), { recursive: true });
     const tmp = `${this.file}.tmp`;
     writeFileSync(tmp, this.crypto.encryptString(key));
-    renameSync(tmp, this.file);
+    intoPlace(tmp, this.file);
     return true;
   }
 

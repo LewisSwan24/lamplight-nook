@@ -1,5 +1,6 @@
-import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { intoPlace } from './into-place';
 import { localDay } from '../shared/localday';
 import type { Connection, ConnectionKind } from '../shared/types';
 import { knowSecret, type KeyCrypto } from './api-key';
@@ -15,7 +16,7 @@ const isConnection = (c: Partial<Connection> | null): c is Connection => Boolean
 function writeAtomic(file: string, data: string | Buffer) {
   const tmp = `${file}.tmp`;
   writeFileSync(tmp, data);
-  renameSync(tmp, file);
+  intoPlace(tmp, file);
 }
 
 /**
