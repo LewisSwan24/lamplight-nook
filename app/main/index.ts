@@ -2901,7 +2901,7 @@ ipcMain.handle(IPC.shareLocked, async (_e, id: unknown, password: unknown): Prom
   const memo = memory.find(String(id));
   const main = mainFile(memo);
   if (!memo || !main || !shareFormats(memo.main, memo.form?.template).includes('page') || typeof password !== 'string' || !password) return 'gone';
-  const out = await shareBytes({ folder: memo.folder, main: memo.main, title: memo.title, as: 'page' });
+  const out = await shareBytes({ folder: memo.folder, main: memo.main, title: memo.title, as: 'page', touched: memo.form?.inPlace ? memo.touched ?? [] : undefined });
   const { page } = strings.ui.locked;
   const data = await lockedPage(out.data, password, { ...page, lang: locale() });
   const to = await saveAs(out.name, 'HTML', 'html');
@@ -2940,7 +2940,7 @@ ipcMain.handle(IPC.savePortfolio, async (_e, raw: unknown): Promise<ExportResult
   if (!book || !memos.length) return 'empty';
   const to = await saveAs(`${folderName(book.title || strings.ui.portfolio.page.untitled)}.html`, 'HTML', 'html');
   if (!to) return 'cancelled';
-  writeFileSync(to, portfolioPage(book, memos.map(({ memo, words }) => ({ title: memo.title, date: memo.date, words, folder: memo.folder, main: memo.main })), localDay(now())));
+  writeFileSync(to, portfolioPage(book, memos.map(({ memo, words }) => ({ title: memo.title, date: memo.date, words, folder: memo.folder, main: memo.main, touched: memo.form?.inPlace ? memo.touched ?? [] : undefined })), localDay(now())));
   return saved(to);
 });
 /** Where the user wants the file (the desktop is offered first, as for the diagnostics); null if they cancel. */

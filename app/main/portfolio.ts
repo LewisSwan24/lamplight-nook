@@ -4,7 +4,8 @@ import { decoded } from '../shared/decoded';
 import { fill, locale, strings } from '../shared/i18n';
 import type { Portfolio } from '../shared/portfolio';
 import { reallyInside } from './paths';
-import { scrub, singlePage } from './share';
+import { TURNS } from './one-file';
+import { scrub, wholeWork } from './share';
 
 /**
  * A book of works as one web page (plan-2.1.md K13): a cover, a list, and a chapter for each. A page is shown inside its
@@ -12,7 +13,7 @@ import { scrub, singlePage } from './share';
  * whole, to be taken out again. Everything is written into the page, nothing is fetched, and it goes through the same
  * wiping as any work that leaves the shop (share.ts).
  */
-export type BookWork = { title: string; date: string; words: string; folder?: string; main?: string };
+export type BookWork = { title: string; date: string; words: string; folder?: string; main?: string; /** In a folder the user lent: what the work made there. */ touched?: string[] };
 const PICTURES: Record<string, string> = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.webp': 'image/webp', '.svg': 'image/svg+xml' };
 /** A single file bigger than this stays out of the page; its chapter says so. */
 const MAX_FILE = 30 * 1024 * 1024;
@@ -30,7 +31,7 @@ function inside(w: BookWork, n: number): string {
   if (statSync(file).size > MAX_FILE) return `<p class="aside">${esc(fill(P.tooBig, { file: basename(file) }))}</p>`;
   const ext = extname(file).toLowerCase();
   if (ext === '.html' || ext === '.htm') {
-    const page = scrub(Buffer.from(singlePage(w.folder!, w.main!)), w.main!, w.folder!).toString('utf8').replace(/^\s*(?:<!doctype[^>]*>)?/i, (top) => `${top.trim()}${KEEPS_HERE}`);
+    const page = wholeWork(w.folder!, w.main!, w.touched, true).replace(/^\s*(?:<!doctype[^>]*>)?/i, (top) => `${top.trim()}${KEEPS_HERE}`);
     return `<div class="stage"><iframe id="w${n}" title="${esc(w.title)}" sandbox="allow-scripts allow-popups allow-forms allow-modals allow-downloads" loading="lazy" srcdoc="${page.replaceAll('&', '&amp;').replaceAll('"', '&quot;')}"></iframe></div><p class="tools"><button type="button" data-full="w${n}">${esc(P.full)}</button></p>`;
   }
   const data = scrub(readFileSync(file), w.main!, w.folder!);
@@ -96,7 +97,7 @@ export function portfolioPage(book: Portfolio, works: BookWork[], today: string)
 ${works.map((w, i) => `<section id="c${i + 1}"><h2>${esc(w.title)}</h2><div class="date">${esc(w.date)}</div>${w.words ? `<div class="words">${paragraphs(w.words)}</div>` : ''}${inside(w, i + 1)}</section>`).join('\n')}
 </main>
 <footer class="wrap">${esc(fill(P.made, { n: String(works.length) }))}</footer>
-<script>${SCRIPT}</script>
+<script>${SCRIPT}${TURNS}</script>
 </body>
 </html>
 `;

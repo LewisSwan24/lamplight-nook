@@ -1,11 +1,13 @@
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { basename, dirname, extname, join, resolve } from 'node:path';
+import { basename, dirname, extname, join, relative, resolve } from 'node:path';
 import { folderName } from './commission';
 import { CSS_IMPORT, CSS_URL, urlOf } from './css-urls';
 import { workEntries } from './export';
+import { oneFile } from './one-file';
 import { textIn } from './own-write';
 import { asPath, isInside, reallyInside } from './paths';
+import { entriesIn } from './versions';
 import { LOCALES } from '../shared/i18n';
 import { zip } from './zip';
 
@@ -178,6 +180,21 @@ const script = (text: string, media: (ref: string) => string | null, inline: (pa
   .replace(/(["'`])([^"'`\n\\$<>]{1,300})\1/g, (whole, q: string, ref: string) => { const path = media(ref); return path ? `${q}${inline(path)}${q}` : whole; })
   .replace(/url\(\s*([^"'`)\s$\\]+)\s*\)/gi, (whole, ref: string) => { const path = media(ref); return path ? `url(${inline(path)})` : whole; });
 
+/** The page with the others it leads to, and the pictures its script finds by itself; from a folder the user lent only what the work made. */
+export function wholeWork(folder: string, main: string, touched?: string[], sealed?: boolean): string {
+  const rel = (path: string) => relative(folder, path).replaceAll('\\', '/');
+  const made = touched && new Set(touched.map((n) => n.replaceAll('\\', '/')));
+  const goes = (n: string) => !isInput(n) && (!made || made.has(n));
+  return oneFile({
+    sealed,
+    main: rel(join(folder, main)),
+    page: (page) => scrub(Buffer.from(singlePage(folder, page)), page, folder).toString('utf8'),
+    leads: (from, ref) => { const path = local(folder, join(folder, from), ref); return path && PAGE.test(path) && goes(rel(path)) ? rel(path) : null; },
+    media: [...(made ?? entriesIn(folder))].filter((n) => MEDIA.test(n) && goes(n) && local(folder, join(folder, main), `./${encodeURI(relative(dirname(main), n).replaceAll('\\', '/')).replace(/[?#]/g, encodeURIComponent)}`)),
+    uri: (n) => dataUri(folder, join(folder, n)),
+  });
+}
+
 /** A work as the one file that is shared, named after it. `pdf` prints a page (Electron's, so it is handed in). */
 export async function shareBytes(o: {
   folder: string; main?: string; title: string; as: ShareFormat; touched?: string[];
@@ -188,7 +205,7 @@ export async function shareBytes(o: {
   const main = o.main && existsSync(join(o.folder, o.main)) && reallyInside(o.folder, join(o.folder, o.main)) ? o.main : undefined;
   if (o.as === 'pdf' && main && o.pdf) return { name: `${name}.pdf`, data: await o.pdf(o.folder, main) };
   if (o.as === 'long' && main && o.long) return { name: `${name}.png`, data: await o.long(o.folder, main) };
-  if (o.as === 'page' && main) return { name: `${name}.html`, data: scrub(Buffer.from(singlePage(o.folder, main)), main, o.folder) };
+  if (o.as === 'page' && main) return { name: `${name}.html`, data: Buffer.from(wholeWork(o.folder, main, o.touched)) };
   if (o.as === 'file' && main) return { name: `${name}${extname(main)}`, data: scrub(readFileSync(join(o.folder, main)), main, o.folder) };
   const entries = workEntries(o.folder, o.touched).filter((e) => !isInput(e.name)).map((e) => ({ name: e.name, data: scrub(Buffer.from(e.data), e.name, o.folder) }));
   return { name: `${name}.zip`, data: entries.length ? zip(entries) : Buffer.alloc(0) };

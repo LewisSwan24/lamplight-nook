@@ -1,5 +1,6 @@
 import { createCipheriv, pbkdf2, randomBytes } from 'node:crypto';
 import { promisify } from 'node:util';
+import { MANY, TURNS } from './one-file';
 
 /** Rounds of the key made from the password: slow for someone guessing, about a second on a phone. */
 const ROUNDS = 600_000;
@@ -23,6 +24,8 @@ export async function lockedPage(html: Buffer, password: string, words: LockedWo
 <script>(function(){var W=${said},f=document.querySelector('form'),p=document.getElementById('p'),s=document.querySelector('p'),b=function(x){return Uint8Array.from(atob(x),function(c){return c.charCodeAt(0)})};
 if(!window.crypto||!crypto.subtle){s.textContent=W.cannot;return}
 f.onsubmit=function(e){e.preventDefault();if(!p.value)return;s.textContent=W.opening;
-crypto.subtle.importKey('raw',new TextEncoder().encode(p.value.normalize('NFC')),'PBKDF2',false,['deriveKey']).then(function(k){return crypto.subtle.deriveKey({name:'PBKDF2',salt:b('${salt.toString('base64')}'),iterations:${ROUNDS},hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['decrypt'])}).then(function(k){return crypto.subtle.decrypt({name:'AES-GCM',iv:b('${iv.toString('base64')}')},k,b(document.getElementById('d').textContent))}).then(function(d){var h=new TextDecoder().decode(d);document.open();document.write(h);document.close()},function(){s.textContent=W.wrong;p.select()})}})()</script></body></html>
+crypto.subtle.importKey('raw',new TextEncoder().encode(p.value.normalize('NFC')),'PBKDF2',false,['deriveKey']).then(function(k){return crypto.subtle.deriveKey({name:'PBKDF2',salt:b('${salt.toString('base64')}'),iterations:${ROUNDS},hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['decrypt'])}).then(function(k){return crypto.subtle.decrypt({name:'AES-GCM',iv:b('${iv.toString('base64')}')},k,b(document.getElementById('d').textContent))}).then(function(d){var h=new TextDecoder().decode(d);if(h.indexOf('${MANY.replace('"', '\\"')}')<0){document.open();document.write(h);document.close();return}
+// Several pages: read again for another one, this page would ask for the password each time.
+${TURNS}var i=document.createElement('iframe');i.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff';i.srcdoc=h;document.body.replaceChildren(i)},function(){s.textContent=W.wrong;p.select()})}})()</script></body></html>
 `);
 }
