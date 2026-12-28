@@ -19,24 +19,31 @@ const MOST = 2000;
 export const canBeOffice = (file: string) => /\.(html?|md|txt|docx)$/i.test(file);
 
 /** What a page has in it, in order, as it is drawn: what a script made is there too, and what is hidden is not. */
-const WALK = String.raw`(() => {
+export const WALK = String.raw`(() => {
   const out = [];
   const SKIP = /^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE|NAV|BUTTON|INPUT|SELECT|TEXTAREA|SVG|CANVAS|AUDIO|VIDEO|IFRAME|HEAD)$/i;
   const BLOCK = 'h1,h2,h3,h4,h5,h6,p,ul,ol,table,img,div,section,article,blockquote,figure,pre,dl,header,footer,main,aside';
+  // Where one line ends and the next begins, as it is drawn.
+  const END = '\u0001';
+  const row = (e) => { const s = getComputedStyle(e); return /flex$/.test(s.display) && !/^column/.test(s.flexDirection); };
   const seen = (e) => { const s = getComputedStyle(e); return s.display !== 'none' && s.visibility !== 'hidden'; };
   const flat = (s) => s.replace(/\s+/g, ' ');
   const inline = (n) => {
-    if (n.nodeType === 3) return flat(n.data).replace(/\*/g, '\u2217');
+    if (n.nodeType === 3) return flat(/^(pre|break)/.test(getComputedStyle(n.parentElement).whiteSpace) ? n.data.replace(/\r?\n/g, END) : n.data).replace(/\*/g, '\u2217');
     if (n.nodeType !== 1 || SKIP.test(n.tagName) || !seen(n)) return '';
-    if (n.tagName === 'BR') return ' ';
+    if (n.tagName === 'BR') return END;
     const t = Array.from(n.childNodes, inline).join('');
     const mark = /^(B|STRONG)$/.test(n.tagName) ? '**' : /^(I|EM)$/.test(n.tagName) ? '*' : '';
-    return mark && t.trim() && !t.includes('*') ? t.replace(/^(\s*)([\s\S]*?)(\s*)$/, (_, a, b, c) => a + mark + b + mark + c) : t;
+    const said = mark && t.trim() && !t.includes('*') ? t.split(END).map((l) => (l.trim() ? l.replace(/^(\s*)([\s\S]*?)(\s*)$/, (_, a, b, c) => a + mark + b + mark + c) : l)).join(END) : t;
+    if (getComputedStyle(n).display.startsWith('inline')) return said;
+    const end = row(n.parentElement) ? ' ' : END;
+    return end + said + end;
   };
-  const text = (e) => inline(e).replace(/\s+/g, ' ').trim();
+  const lines = (e) => Array.from(e.childNodes, inline).join('');
+  const text = (e) => lines(e).replace(/[\s\u0001]+/g, ' ').trim();
   const bare = (e) => text(e).replace(/\*/g, '');
   const add = (b) => { if (out.length < 2000) out.push(b); };
-  const say = (s) => { const t = s.replace(/\s+/g, ' ').trim(); if (t) add({ p: t.slice(0, 20000) }); };
+  const say = (s) => { for (const l of s.split(END)) { const t = l.replace(/\s+/g, ' ').trim(); if (t) add({ p: t.slice(0, 20000) }); } };
   const own = (li) => { const c = li.cloneNode(true); document.body.append(c); c.querySelectorAll('ul,ol').forEach((x) => x.remove()); const t = text(c); c.remove(); return t; };
   // A list within one of its things stands further in, and the numbers go on after it.
   const listed = (l, deep, within) => {
@@ -68,8 +75,9 @@ const WALK = String.raw`(() => {
       else if (tag === 'IMG') { if (n.naturalWidth > 40 && n.naturalHeight > 40) add({ image: n.currentSrc || n.src, ...(n.alt ? { caption: n.alt.slice(0, 300) } : {}) }); }
       else if ((tag === 'UL' || tag === 'OL') && !n.querySelector('table,img,h1,h2,h3,h4')) listed(n, 0, false);
       else if (tag === 'TABLE') { const rows = Array.from(n.rows, (r) => Array.from(r.cells, (c) => bare(c)).slice(0, 50)).filter((r) => r.some(Boolean)).slice(0, 2000); if (rows.length) add({ table: { head: rows[0], rows: rows.slice(1) } }); }
+      else if (row(n) && n.children.length < 5 && Array.from(n.children).every((c) => !c.children.length && !/^(H[1-6]|IMG|UL|OL|TABLE)$/.test(c.tagName))) say(lines(n));
       else if (n.querySelector(BLOCK)) walk(n);
-      else say(text(n));
+      else say(lines(n));
     }
     flush();
   };

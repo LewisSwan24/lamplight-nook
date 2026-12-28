@@ -21,7 +21,13 @@ const brief = (s: string) => ([...s].length > 40 ? `${[...s].slice(0, 39).join('
 
 /** What a page loads as it opens: pictures, films, scripts, styles and the addresses inside them. */
 function loads(html: string): string[] {
-  const seen = html.replace(/<!--[\s\S]*?-->/g, '');
+  const whole = html.replace(/<!--[\s\S]*?-->/g, '');
+  // What a script puts together as it runs, '<img src="' + name + '">', is no address yet.
+  let scripts = '';
+  const page = whole.replace(/(<script\b[^>]*>)([\s\S]*?)<\/script\s*>/gi, (_, open: string, body: string) => { scripts += `${body}\n`; return open; });
+  return [...new Set([...loadsIn(page), ...loadsIn(scripts).filter((u) => !/[+'"`{}<>$\s]/.test(u))])];
+}
+function loadsIn(seen: string): string[] {
   const tags = [...seen.matchAll(/<(?:img|script|source|video|audio|iframe|embed|link)\b[^>]*>/gi)].map((m) => m[0]).filter((t) => !/^<link/i.test(t) || /rel\s*=\s*["']?[^"'>]*(?:stylesheet|icon|preload)/i.test(t));
   const at = tags.flatMap((t) => [...t.matchAll(/\s(?:src|href|poster)\s*=\s*(?:"([^"]*)"|'([^']*)')/gi)].map((m) => m[1] ?? m[2]));
   const css = cssUrls(seen);

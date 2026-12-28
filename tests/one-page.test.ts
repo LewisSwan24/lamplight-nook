@@ -54,6 +54,11 @@ it('a file to download goes along with the button for it', () => {
   writeFileSync(join(dir, '名单.csv'), 'a,b');
   expect(page('<a href="名单.csv" download>名单</a><a href="#x">x</a><a href="https://example.com/">out</a>')).toBe(`<a href="data:text/csv;base64,${Buffer.from('a,b').toString('base64')}" download="名单.csv">名单</a><a href="#x">x</a><a href="https://example.com/">out</a>`);
 });
+it('an address a script puts together is no missing file', () => {
+  const at = join(dir, 'index.html');
+  writeFileSync(at, `<script>x.innerHTML = '<img src="' + u + '">' + "<img src='" + u + "'>"; y.style.background = 'url(' + u + ')'; z = '<img src="photos/lost.jpg">';</script><script src="gone.js"></script>`);
+  expect(checkWork(at).find((c) => c.kind === 'missing')).toMatchObject({ n: 2, some: ['gone.js', 'photos/lost.jpg'] });
+});
 it('the check of a work and the bringing home read the same addresses', () => {
   expect(cssUrls('a { background: url("x (1).png"), url( \'y.png\' ), url(z.png) } @import "w.css"; @import url(v.css);')).toEqual(['x (1).png', 'y.png', 'z.png', 'v.css', 'w.css']);
   writeFileSync(join(dir, 'index.html'), '<style>.h { background: url("photos/IMG (1).jpg") }</style><div style="background: url(&quot;photos/a.jpg&quot;)"></div><img src="photos/gone.jpg">');
