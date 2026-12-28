@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { emptyTown, TOWN_MOVE } from '../app/shared/town';
 import { MemoryStore } from '../app/main/memory';
-import { GROWTH, grownBy, madeOf, shortWork, workIcon } from '../app/shared/growth';
+import { GROWTH, grownBy, madeOf, shelfIcon, shortWork, workIcon } from '../app/shared/growth';
 import { Chatter, CHAT_GAP_MS } from '../app/renderer/stage/chatter';
 import { chatsForScene, parseChats, parseLines, pickLine } from '../app/renderer/translator/lines';
 
@@ -122,6 +122,13 @@ describe('the shop grows with the commissions done together', () => {
       const grow = parseLines(readFileSync(file, 'utf8')).grow;
       for (const g of GROWTH) expect(pickLine(grow, [`grow_${g.id}`], {})?.length, `${file} ${g.id}`).toBeGreaterThan(0);
     }
+  });
+});
+
+describe('the icon on the shelf', () => {
+  it('a file put there as it is shows what it is; what the shop made keeps its own kind', () => {
+    expect(['a.docx', 'b.pptx', 'c.xlsx', 'd.csv', 'e.md', 'f.png', 'g.html'].map((f) => shelfIcon({}, f))).toEqual(['document', 'slides', 'sheet', 'sheet', 'notes', 'album', 'page']);
+    expect([shelfIcon({ template: 'poster' }, 'x.png'), shelfIcon({ demo: true }, 'x.png')]).toEqual(['poster', 'demo']);
   });
 });
 

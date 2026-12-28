@@ -3,7 +3,7 @@ import { localDay } from '../shared/localday';
 import { copyFileSync, existsSync, lstatSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { basename, extname, join } from 'node:path';
 import { strings } from '../shared/i18n';
-import { MAIN_FILES, shopOf, template, type TemplateId } from '../shared/templates';
+import { MAIN_FILES, workKind, shopOf, type TemplateId } from '../shared/templates';
 import type { CommissionForm, ScriptCheck, ScriptRisk } from '../shared/types';
 import { now } from './clock';
 import { cleanMusts, mustsStep, pointsIn } from '../shared/musts';
@@ -176,7 +176,8 @@ export function convertedNote(form: CommissionForm, main: string | undefined): '
 function templateSteps(form: CommissionForm): string[] {
   if (!form.template) return [];
   const source = form.source ?? '';
-  const spec = template(form.template);
+  const spec = workKind(form.template);
+  if (!spec) return [];
   const layout = form.layout && spec.layouts?.includes(form.layout) ? form.layout : undefined;
   const steps = (language: string) => spec.steps({ language, files: F, sourceName: basename(source), original: originalName(source), revised: revisedName(source), layout, today: localDay(now()) });
   const own = steps(LANGUAGE);
@@ -251,7 +252,7 @@ export function revisePrompt(r: Revision, resumed: boolean, notes?: string): str
   if (r.form.audience) before.push(`Who it is for: ${r.form.audience}`);
   if (r.summary) before.push(`What the shop said it made: ${r.summary}`);
   before.push('The files are in this folder: look at them first.', ...marked, ...lentSteps(r.form));
-  const steps = r.form.template && template(r.form.template).revise ? templateSteps(r.form) : [];
+  const steps = workKind(r.form.template)?.revise ? templateSteps(r.form) : [];
   return withBackground(withNotes([...before, ...steps, '', ask, '', rulesFor(REVISE_RULES, r.form)].join('\n'), notes), r.background);
 }
 
@@ -310,8 +311,8 @@ export function prepareDemoFolder(workDir: string, checkScript: string) {
  * a copy of the file to edit, or a list of the folder to tidy. The user's own files are never touched.
  */
 export function prepareSource(workDir: string, form: CommissionForm) {
-  if (!form.source || !form.template) return;
-  const kind = template(form.template).source?.kind;
+  if (!form.source) return;
+  const kind = workKind(form.template)?.source?.kind;
   if (kind === 'file') copyFileSync(form.source, join(workDir, originalName(form.source)));
   if (kind === 'folder') writeFileSync(join(workDir, F.listing), listFolder(form.source), 'utf8');
 }
@@ -362,7 +363,8 @@ export function collectOutputs(workDir: string, before: Set<string>, kind?: Temp
   const scripts = scriptChecks(all);
   // Done in a street shop (road-to-1.4.md D3), its own kind of result comes first: a picture or a PDF another shop made
   // for it is part of the work, not the work. The home shop's kinds keep the usual order (a draft before its letter, C5).
-  const own = kind && shopOf(kind) !== 'home' ? files.find((f) => MAIN_FILES[template(kind).main](basename(f), F)) : undefined;
+  const spec = shopOf(kind) !== 'home' ? workKind(kind) : undefined;
+  const own = spec && files.find((f) => MAIN_FILES[spec.main](basename(f), F));
   const main = own ?? mainOf(files);
   return scripts.length ? { files, main, scripts } : { files, main };
 }

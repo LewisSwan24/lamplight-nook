@@ -1,4 +1,4 @@
-import { TEMPLATES, type BroughtId, type TemplateId } from './templates';
+import { TEMPLATES, workKind, type BroughtId, type TemplateId } from './templates';
 
 /**
  * What the shop gathers as commissions get done together (plan.md R2.2). Each piece appears once the shop
@@ -49,8 +49,12 @@ const DEMO_ICON = 4;
 /** Icons on the works shelf, in the order of assets/sprites/works.png (8x8 each). */
 export const WORK_ICONS: readonly WorkIcon[] = Array.from({ length: TEMPLATES.length + 1 },
   (_, i) => (i === DEMO_ICON ? 'demo' : TEMPLATES.find((t) => t.icon === i)!.id));
+/** A file that came without a kind is shown as what it is: a table as a table, slides as slides. */
+const ICON_OF_FILE: readonly [RegExp, WorkIcon][] = [[/\.docx?$/i, 'document'], [/\.pptx?$/i, 'slides'], [/\.(xlsx?|csv)$/i, 'sheet'], [/\.(md|txt|pdf)$/i, 'notes'], [/\.(png|jpe?g|webp|gif|svg)$/i, 'album']];
+export const shelfIcon = (form?: { demo?: boolean; template?: TemplateId }, main?: string): WorkIcon =>
+  (form?.demo || workKind(form?.template) ? undefined : ICON_OF_FILE.find(([kind]) => kind.test(main ?? ''))?.[1]) ?? workIcon(form);
 export const workIcon = (form?: { demo?: boolean; template?: TemplateId }): WorkIcon =>
-  form?.demo ? 'demo' : form?.template ?? 'page';
+  form?.demo ? 'demo' : workKind(form?.template)?.id as TemplateId | undefined ?? 'page';
 
 export function madeOf(works: { icon: WorkIcon }[]): Made {
   const made: Made = {};

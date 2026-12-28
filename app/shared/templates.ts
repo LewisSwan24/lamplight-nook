@@ -1150,19 +1150,21 @@ export type BroughtId = Extract<(typeof TEMPLATES)[number], { growth: object }>[
 export type BroughtRoomId = Extract<(typeof TEMPLATES)[number], { roomGrowth: object }>['roomGrowth']['id'];
 
 export const template = (id: TemplateId): TemplateSpec => TEMPLATES.find((t) => t.id === id)!;
+/** The kind of a work on the shelf. None for one this version does not make: taken out since, or added by a later version. */
+export const workKind = (id: TemplateId | undefined): TemplateSpec | undefined => TEMPLATES.find((t) => t.id === id);
 /**
  * The kinds of work a browser on the home network may hand in (docs/plan-1.5.md E5): none that starts from a file or a
  * folder or from photos picked on this computer, which a page elsewhere cannot reach.
  */
 export const FROM_AFAR: readonly TemplateId[] = TEMPLATES.filter((t) => !('source' in t) && !('photos' in t)).map((t) => t.id);
 /** Which shop does a kind of work (road-to-1.4.md D3); work of no kind, and the demo, stays in the home shop. */
-export const shopOf = (id: TemplateId | undefined): Shop => (id ? template(id).shop : 'home');
+export const shopOf = (id: TemplateId | undefined): Shop => workKind(id)?.shop ?? 'home';
 /** The shop that finishes a kind of work, where its piece grows (plan-1.8.md H4): the one it moves on to, if any. */
-export const finishOf = (id: TemplateId | undefined): Shop => (id ? template(id).then ?? template(id).shop : 'home');
+export const finishOf = (id: TemplateId | undefined): Shop => workKind(id)?.then ?? shopOf(id);
 /** Where a round of this kind is played now: where it starts, until it has moved on (movesOn). */
 export const workShop = (id: TemplateId | undefined, moved: boolean): Shop => (moved ? finishOf(id) : shopOf(id));
 /** Whether this tool call carries a round on to the shop that finishes it: laying it out as a PDF. */
-export const movesOn = (id: TemplateId | undefined, tool: string): boolean => Boolean(id && template(id).then) && tool.endsWith('__make_pdf');
+export const movesOn = (id: TemplateId | undefined, tool: string): boolean => Boolean(workKind(id)?.then) && tool.endsWith('__make_pdf');
 
 /**
  * What the slip says for a bouquet list and a book club guide when there is something to start from (plan-2.0.md J14):

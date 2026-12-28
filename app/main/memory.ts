@@ -12,7 +12,7 @@ import { given, readBirthdays } from '../shared/birthdays';
 import { putOut, readFed, type Fed } from '../shared/birds';
 import { countOf, favourDone, favourOf, readFavours } from '../shared/favours';
 import { answerLantern, floatLantern, readLanterns, type Lantern } from '../shared/lanterns';
-import { grownBy, workIcon, type GrowthId, madeOf } from '../shared/growth';
+import { grownBy, shelfIcon, workIcon, type GrowthId, madeOf } from '../shared/growth';
 import { type BookId, withLoan, withReturn } from '../shared/books';
 import { arrange, arrangedToday, readBouquet } from '../shared/bouquet';
 import { placePiece, readOldMap } from '../shared/oldmap';
@@ -961,7 +961,7 @@ export class MemoryStore {
   /** The shop's days and the works shelf: finished commissions, latest first. `today` by the shop's clock, for the stories. */
   shopState(now = new Date()): ShopState {
     const works = [...this.data.commissions].reverse().filter((c) => c.result === 'done').map((c) => ({
-      id: c.id, title: c.title, date: c.date, icon: workIcon(c.form), rounds: c.asks?.length ?? 0, hasMain: Boolean(c.main),
+      id: c.id, title: c.title, date: c.date, icon: shelfIcon(c.form, c.main), rounds: c.asks?.length ?? 0, hasMain: Boolean(c.main),
       page: Boolean(c.main && MAIN_FILES.page(c.main)), want: c.form?.want, project: c.project!,
       shop: shopOf(c.form?.demo ? undefined : c.form?.template), template: c.form?.demo ? undefined : c.form?.template,
       ...(c.form?.neighbour ? { neighbour: c.form.neighbour } : {}), ...(c.away ? { away: true } : {}), star: c.star === true, tags: Array.isArray(c.tags) ? c.tags : [], ...(c.note ? { note: c.note } : {}), ...(c.score ? { score: c.score } : {}), ...(c.lesson ? { lesson: c.lesson } : {}), ...(c.costUsd ? { costUsd: c.costUsd } : {}),

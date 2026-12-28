@@ -19,7 +19,7 @@ import { fileURLToPath } from 'node:url';
 import { app, BrowserWindow, clipboard, crashReporter, desktopCapturer, dialog, globalShortcut, ipcMain, Menu, nativeImage, net, powerMonitor, powerSaveBlocker, safeStorage, screen as screens, session, shell } from 'electron';
 import electronUpdater, { type BaseUpdater } from 'electron-updater';
 import { fill, locale, shorten, strings } from '../shared/i18n';
-import { FROM_AFAR, finishOf, movesOn, template, workShop } from '../shared/templates';
+import { FROM_AFAR, finishOf, workKind, movesOn, template, workShop } from '../shared/templates';
 import { cleanMarks } from '../shared/shelfmarks';
 import type { Desk, DeskChange } from '../shared/desk';
 import { IPC, READERS, slipCap, type GuestId, type AiEvent, type CommissionForm, type CommissionMemo, type ExportResult, type ShareFormat, type ShareOptions, type ShareResult, type DataDamage, type HalfDone, type AfterStep, type Drawn, type DrawnKind, type Fix, type ComingUp, type HandChange, type HardToRead, type InboxState, type KeptAnswer, type LinkSeen, type LookedOver, type OwnHow, type WorkLook, type WorkPicture, type WorkTable, type Reading, type SideEnd, type Sorted, type Swapped, type PrivateBits, type Checked, type WordChange, type WorkFile, type LaterWork, type DecisionAnswer, type EnvStatus, type ExternalLink, type KeySaveResult, type Memory, type Project, type BudgetNote, type Recall, type ReviseRequest, type RunResult, type ShopState, type Settings, type SourcePick, type RepairSheet, type CommissionTemplate, type HandOver, type Material, type WriteResult, type Letter, type MoveOffer, type ConsultBrief, type ConsultLine, type ConsultReply, type ProjectRow, type ProjectStatus, type ProjectTimeline, type RunInfo, type RunProject, type Schedule, type ScheduleEvery, type PendingRound, type Connection, type NotOpened, type SetupError } from '../shared/types';
@@ -1831,7 +1831,7 @@ async function runJob(run: string, grant: Grant, job: Job, again: boolean, proje
       // A new commission done together is one more for the shop; a round of changes is part of the same one.
       const grew = result.ok && !r ? memory.finished(new Date(), finishOf(job.form.template)) : [];
       // The neighbour this kind of work brings writes a line in the guestbook that day (plan-2.0.md J47).
-      const by = result.ok && !r && job.form.template ? template(job.form.template).guest : undefined;
+      const by = result.ok && !r ? workKind(job.form.template)?.guest : undefined;
       if (by) memory.signGuestbook(by, now());
       // A research write-up is checked against its sources and against what this round searched or fetched (C7).
       const F = strings.ui.files;

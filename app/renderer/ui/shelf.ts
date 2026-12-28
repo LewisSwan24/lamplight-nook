@@ -184,6 +184,15 @@ export async function showShelf(api: LamplightApi, revise: (id: string, title: s
       moreButton.setAttribute('aria-expanded', String(!rest.hidden));
       moreButton.textContent = rest.hidden ? W.actions : W.fewer;
     } }, W.actions);
+    // Taken in hand as material for the next one (plan-2.1.md K19); several can be, and the foot of the card says which.
+    const holdButton = el('button.link.work-hold', { type: 'button', onclick: () => {
+      const at = held.indexOf(w);
+      if (at >= 0) held.splice(at, 1);
+      else if (held.length < MAX_HELD) held.push(w);
+      paintHeld();
+    } });
+    holdButton.dataset.hold = w.id;
+    holdButton.textContent = held.includes(w) ? W.putBack : W.hold;
     return el('li.work', { 'data-id': w.id },
       star,
       workIconEl(w.icon),
@@ -201,15 +210,6 @@ export async function showShelf(api: LamplightApi, revise: (id: string, title: s
         moreButton,
         rest),
     );
-    // Taken in hand as material for the next one (plan-2.1.md K19); several can be, and the foot of the card says which.
-    const holdButton = el('button.link.work-hold', { type: 'button', onclick: () => {
-      const at = held.indexOf(w);
-      if (at >= 0) held.splice(at, 1);
-      else if (held.length < MAX_HELD) held.push(w);
-      paintHeld();
-    } });
-    holdButton.dataset.hold = w.id;
-    holdButton.textContent = held.includes(w) ? W.putBack : W.hold;
     function restOf() {
       return [
         el('button.link.work-again', { type: 'button', onclick: () => again(w.id, w.title) }, W.again),
@@ -515,7 +515,7 @@ export async function showShelf(api: LamplightApi, revise: (id: string, title: s
   replaceOpen(el('div.card.paper.shelf-card', { role: 'dialog', 'aria-label': W.title },
     closeButton(),
     withPortrait('adeng', 'happy', el('div.card-title', {}, W.title), el('div', {}, works.length ? W.text : W.empty)),
-    many ? el('div.shelf-tools', {}, search, el('div.shelf-order-row', {}, starred, wall, awayChip, sort, el('button.link', { type: 'button', onclick: () => { if (found.length) showSlides(api, found, back); } }, W.slides), el('button.link', { type: 'button', onclick: () => void api.saveText(workList(works), workListName(works.length), 'csv') }, W.list)), views, viewForm, chips, shopChips, tagRow, count) : null,
+    many ? el('div.shelf-tools', {}, search, el('div.shelf-order-row', {}, starred, wall, awayChip, sort, el('button.link', { type: 'button', onclick: () => { if (found.length) showSlides(api, found, back); } }, W.slides), el('button.link', { type: 'button', onclick: () => void api.saveText(workList(works), workListName(works.length), 'csv') }, W.list)), views, viewForm, chips, /* One shop alone leaves nothing to pick. */ shopsOf(works).length > 1 ? shopChips : null, tagRow, count) : null,
     known,
     lostLine,
     works.length ? list : null,

@@ -1,5 +1,5 @@
 import { APPRENTICE_AT, AGENT_ACTOR, ALL_STAFF, STAFF } from './staff';
-import { shopOf, template } from './templates';
+import { workKind, shopOf } from './templates';
 import type { Shop } from './dispatch';
 import type { ActorId, AiEvent, CommissionMemo } from './types';
 
@@ -27,7 +27,7 @@ export function crews(memos: CommissionMemo[]): { memo: CommissionMemo; crew: St
     const crew = new Set<Staffer>(['adeng']);
     if (shop !== 'home') {
       crew.add(KEEPER[shop]);
-      const then = id && template(id).then;
+      const then = workKind(id)?.then;
       if (then) crew.add(KEEPER[then]);
     } else if (memo.rounds) {
       for (const h of HELPERS) if (memo.rounds.some((r) => (r.helpers[h] ?? 0) > 0)) crew.add(AGENT_ACTOR[h] as Staffer);
