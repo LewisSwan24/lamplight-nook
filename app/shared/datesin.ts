@@ -44,9 +44,9 @@ export function dateIn(line: string, today: string, over = LAST_YEAR_AFTER): str
   const short = SHORT.exec(line);
   if (short) return dayOf(undefined, Number(short[1]), Number(short[2]), today, over);
   const month = (s: string) => MONTHS.indexOf(s.slice(0, 3).toLowerCase()) + 1;
-  const a = MONTH_FIRST.exec(line);
-  if (a) return dayOf(a[3] ? Number(a[3]) : undefined, month(a[1]), Number(a[2]), today, over);
-  const b = DAY_FIRST.exec(line);
+  const [a, b] = [MONTH_FIRST.exec(line), DAY_FIRST.exec(line)];
+  // "6th Jan 5.30pm": the month's day stands before it, and the five is an hour.
+  if (a && !(b && b.index < a.index)) return dayOf(a[3] ? Number(a[3]) : undefined, month(a[1]), Number(a[2]), today, over);
   return b ? dayOf(b[3] ? Number(b[3]) : undefined, month(b[2]), Number(b[1]), today, over) : null;
 }
 /** Only a time that is plainly one (plan-2.1.md K475): "下午3点", "3点半", "14:00", "3 p.m."; "以下3点" counts things. */

@@ -62,7 +62,7 @@ function spanOf(m: RegExpMatchArray): [number, number] | null {
 }
 const clock = (n: number) => `${String(Math.floor(n / 60)).padStart(2, '0')}:${String(n % 60).padStart(2, '0')}`;
 /** What is left when the days and the hours are taken out, without loose commas, or an "every" or "on" by itself. */
-export const bare = (s: string) => s.replace(/^(?:[\s,、:;|&+(/)-]|(?:and|on|every|each|from|at)(?=\s|$)|[和与及每](?=\s|$))+/i, '').replace(/(?:[\s,、:;|&+(/-]|\b(?:and|on|every|each|from|at)$|(?<=\s)[和与及每]$)+$/i, '').trim();
+export const bare = (s: string) => s.replace(/^(?:[\s,、:;|&+(/)-]|(?:and|on|every|each|from|at)(?=\s|$)|[和与及每](?=\s|$))+/i, '').replace(/(?:[\s,、:;|&+(/-]|\b(?:and|on|every|each|from|at)(?=\s|$)|(?<=\s)[和与及每](?=\s|$))+$/i, '').trim();
 /**
  * Written lines, one to a line: "周一、周三 9:00-10:30 高数", "Maths Mon-Fri 9-10:30am" (plan-2.1.md K481). A line with no day of
  * its own goes with the day above. What runs past midnight is two: to the end of the day, and from the beginning of the next.

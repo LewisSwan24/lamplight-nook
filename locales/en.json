@@ -7329,7 +7329,7 @@
     },
     "backup": {
       "title": "Automatic copies",
-      "about": "Pick a folder, and the shop puts a copy of itself there: settings, notebook, what you wrote on the desk, ledger and album, but no work files and no keys. The last five are kept, and older ones are cleared. To go back to one, choose it with the open button above.",
+      "about": "Pick a folder, and the shop puts a copy of itself there: settings, notebook, what you wrote on the desk, ledger and album, but no work files and no keys. The last five are kept, and older ones are cleared. To go back to one, choose \"Move in from a file\" above.",
       "choose": "Pick a folder",
       "other": "Another folder",
       "often": "How often",

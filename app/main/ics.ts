@@ -1,3 +1,5 @@
+import { zoneNamed } from '../shared/zones';
+
 /**
  * A calendar subscription (iCalendar, RFC 5545) read by the shop itself (road-to-1.3.md C5): the events between two days,
  * repeats unfolded. Read only: nothing here ever writes to a calendar. What it does not understand it leaves out rather
@@ -108,7 +110,7 @@ function when(value: string, params: Record<string, string>): When | undefined {
   const wall = { y: +m[1], mo: +m[2], d: +m[3], h: +(m[4] ?? 0), mi: +(m[5] ?? 0), s: +(m[6] ?? 0) };
   if (!m[4] || params.VALUE === 'DATE') return { allDay: true, wall };
   if (m[7]) return { allDay: false, wall, zone: 'UTC' };
-  const tz = params.TZID;
+  const tz = zoneNamed(params.TZID);
   return { allDay: false, wall, zone: tz && zoneKnown(tz) ? tz : 'local' };
 }
 

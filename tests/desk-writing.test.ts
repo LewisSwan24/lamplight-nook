@@ -43,6 +43,17 @@ describe('one line finds its place (K406)', () => {
     for (const line of ['小王喜欢第二个方案', '周五九点交', '坐 35 路', 'get some sleep', 'put the meeting on the calendar', '第 12 页有错', '房间 1203']) expect(say(emptyDesk(), line).map((m) => m.to), line).toEqual([]);
   });
 
+  it('a weight goes into its page in the unit the page is kept in, whatever it was said in (K514)', () => {
+    const kept = (unit: string) => put(emptyDesk(), { do: 'addGauge', name: '体重', unit, mark: { day: '2026-12-20', v: 60 } });
+    const now = (unit: string, line: string) => put(kept(unit), say(kept(unit), line).find((m) => m.to === 'gauge')!.change).gauges[0].list.at(-1)!.v;
+    expect([now('kg', '体重 130 斤'), now('斤', '体重 65 公斤'), now('斤', '体重 131'), now('kg', '体重 65.2')]).toEqual([65, 130, 131, 65.2]);
+  });
+
+  it('"every" before the day is no part of the name (K495)', () => {
+    const m = say(emptyDesk(), 'swimming every Tuesday 7pm to 8pm').find((x) => x.to === 'weekly')!;
+    expect(put(emptyDesk(), m.change).weekly.list.map((x) => x.text)).toEqual(['swimming']);
+  });
+
   it('a bill paid goes into the accounts once', () => {
     const due = put(emptyDesk(), say(emptyDesk(), '交电费 120 28号')[0].change);
     const paid = say(due, '交了电费').find((m) => m.to === 'paid');

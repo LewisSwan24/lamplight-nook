@@ -12,6 +12,7 @@ import { DIGIT, hanSum } from './hansum';
 import { fill, locale, strings } from './i18n';
 import { kindOf, lastLike, type PurseKind } from './purse';
 import { dateIn } from './datesin';
+import { slashDay } from './slashday';
 import { daysSaid, pastDay, writtenDay } from './saiddays';
 import { bare, fixedLines, spanIn, WEEKLY_MOST } from './weekly';
 import { momentOf, smallHours, timeIn } from './when';
@@ -34,17 +35,21 @@ const figures = (line: string) => line
   .replace(/(\d)\s*[块元]\s*(\d)\s*毛?$/, (_, a: string, b: string) => `${a}.${b}元`)
   .replace(/(\d)[块元]([一二三四五六七八九]|\d)毛?(?=$|[\s,，。])/g, (_, a: string, b: string) => `${a}.${DIGIT.includes(b) ? DIGIT.indexOf(b) : b}元`);
 /** Words with a number after them that is seldom a price: a bus, an amount of something, how long one read. */
-const NO_PRICE = /第|号|路|线|车位|车牌|车厢|房间|看书|读书|背书|吃药|[a-z]\d|\b(?:at|by|until|till|before|after|to|page|chapter|class|course|room|version|bus|no\.?|number)\s*\d/i;
+const NO_PRICE = /密码|口令|暗号|读数|尺[寸码]|[宽长高]度|宽(?!带)|身高|^鞋子?\s*(?:3[4-9]|4[0-7])$|^shoes? (?:3[4-9]|4[0-7])$|存档|蓝牙|\btickets? \d$|\b(?:account|bay|week|level|episode|season|part|volume|unit|vouchers?|platform|code|pin|password|reading|width|height|length|size|speed|team|seat|gate|floor|flat|number|extension)\b|第|号|路|线|车位|车牌|车厢|房间|看书|读书|背书|吃药|[a-z]\d|\bgym \d|\b(?:at|by|until|till|before|after|to|page|chapter|class|course|room|version|bus|no\.?|number)\s*\d/i;
+/** What is plainly paid for, though it is of no kind of its own. */
+const PAID_FOR = /理发|剪头发|剪发|美甲|快递费|寄快递|打印|淘宝|京东|拼多多|口红|护肤品|化妆品|猫粮|狗粮|宠物|捐款|保险|手续费|\b(?:haircut|barber|hairdresser|salon|laundry|amazon|ebay|cat food|dog food|vet|donation|insurance|postage)\b/i;
 /** "午饭 35": a kind of spending the shop knows, or words written before, and a bare number at the end. */
 function barePrice(line: string, desk: Desk): RegExpExecArray | null {
-  const m = /^([^\d:]{1,20}?)\s*(\d{1,6}(?:\.\d{1,2})?)$/.exec(line);
+  // "2杯奶茶 36" and "2 coffees 9" begin with how many there were.
+  const m = /^([^\d:]{1,20}?)\s*(\d{1,6}(?:\.\d{1,2})?)$/.exec(line.replace(/^\d{1,2}\s*(?:杯|份|碗|瓶|张|盒|个|斤|件|袋|串)(?=[\u4e00-\u9fff])|^\d{1,2} (?=[a-z ]+s \d)/i, ''));
   if (!m || Number(m[2]) < 2 || NO_PRICE.test(line)) return null;
   const note = clean(m[1]);
   const kind = lastLike(desk.purse, note) ? 'said' : kindOf(note);
-  if (kind === 'other' || (kind === 'food' && !/菜|超市|\b(?:grocer(?:y|ies|s)?|supermarket)\b/i.test(note)) || (/公交|地铁|\b(?:bus|metro|train|tram)\b|火车|高铁/i.test(note) && kind !== 'said' && Number(m[2]) > 60)) return null;
+  if ((kind === 'other' && !PAID_FOR.test(note)) || (kind === 'food' && !/菜|超市|便利店|山姆|盒马|\b(?:grocer(?:y|ies|s)?|supermarket|coles|woolworths|aldi|costco|lidl|tesco)\b/i.test(note)) || (/公交|地铁|\b(?:bus|metro|train|tram)\b|火车|高铁/i.test(note) && kind !== 'said' && Number(m[2]) > 60)) return null;
   return new RegExp(`${NUM}$`).exec(line);
 }
 
+const low = (s: string) => s.toLowerCase();
 function moneyIn(typed: string, desk: Desk, today: string): Meant | null {
   // Yesterday's is yesterday's (plan-2.1.md K454); what is still to be paid is no spending yet.
   const past = /^(?:(昨天|昨晚|yesterday,?)|(前天))\s*|\s*(yesterday|昨天)$/i.exec(typed);
@@ -57,21 +62,27 @@ function moneyIn(typed: string, desk: Desk, today: string): Meant | null {
   const over = dated ? pastDay(dated[0], today) : null;
   if (dated && over && over >= addDays(today, -62) && !/(?:要|记得|别忘)|交(?!了)|还(?!了)|付(?!了)|\b(?:pay|due)\b/i.test(typed)) return ((m) => (m && m.change.do === 'keepLine' ? { ...m, what: over === today ? m.what : `${m.what} (${over.slice(5)})`, change: { do: 'keepLine', line: { ...m.change.line, day: over } } } : null))(moneyIn(typed.slice(dated[0].length), desk, today));
   const day = past ? addDays(today, past[2] ? -2 : -1) : addDays(today, -ago);
-  const line = figures((past ?? week ? typed.replace((past ?? week)![0], '') : typed.replace(/^(?:今天|today,?)\s*/i, '')).trim()).replace(/\b(?:on )?(?:the )?\d{1,2}(?:st|nd|rd|th)\b/gi, ' ').trim();
+  const line = figures((past ?? week ? typed.replace((past ?? week)![0], '').replace(/^的/, '') : typed.replace(/^(?:今天|today,?)\s*/i, '')).trim()).replace(/\b(?:on )?(?:the )?\d{1,2}(?:st|nd|rd|th)\b/gi, ' ').trim()
+    // "花了 45+18+7": what it comes to.
+    .replace(/((?:花|付|用)了?|\b(?:spent|paid))(\s*[￥¥$€£]?\s*)(\d+(?:\.\d+)?(?:\s*[+\uFF0B]\s*[￥¥$€£]?\d+(?:\.\d+)?)+)/i, (_, how: string, gap: string, all: string) => `${how}${gap}${Math.round(all.split(/[+\uFF0B]/).reduce((n, x) => n + Number(x.replace(/[^\d.]/g, '')), 0) * 100) / 100}`);
   // What is paid every month is a bill, not something spent today (plan-2.1.md K495).
   if (/每(?:个)?(?:月|年|周|星期)|\b(?:every|each|per) (?:month|week|year|quarter)\b|\b(?:monthly|weekly|yearly) on\b/i.test(line)) return null;
+  // Meant to be spent, or paid by somebody one knows, is not one's own money gone.
+  if (/预算|\bbudget\b/i.test(line)) return null;
+  const other = desk.people.find((p) => low(line).startsWith(low(p.name)));
+  if (other && /^\s*(?:帮我|替我)?(?:付了?|买单|请客|花了|(?:has )?paid\b)/i.test(line.slice(other.name.length))) return null;
   // "周五前交" and "pay it by Friday" are still to do, whatever day it is.
   if (/前\s*(?:要|得|记得)?(?:交|付|还|缴)(?!了)|^(?:remember to )?pay\b.*\b(?:by|before)\b/i.test(line)) return null;
   const then = new Date(`${today}T00:00:00`);
   if (daysSaid(line, then).some((d) => d.day > today) || (writtenDay(typed, then) ?? today) > today) return null;
-  const cameIn = /^(?:收到|收入|进账|工资(?=\s*\d)|退款|got|received|earned|refund|(?:salary|wages)(?=\s*\d))|^.{0,6}(?:工资|奖金|退款|报销|稿费|押金|红包).{0,3}(?:到账|到了|发了|进账|退了)|^发(?:了)?(?:工资|奖金)/i.test(line);
-  const spent = /^(?:花了?|付了?|用了|交了|spent|paid|pay)|(?:花了|付了|用了|spent|paid)\s*[￥¥$€£]?\s*\d/i.test(line);
+  const cameIn = /^(?:收到|收入|进账|工资(?=\s*\d)|退款|got|received|earned|refund|(?:salary|wages)(?=\s*\d))|^.{0,6}(?:工资|奖金|退款|报销|稿费|押金|红包).{0,3}(?:到账|到了|发了|进账|退了)|^(?:.{0,8}退货)?退了\s*[￥¥]?\d+(?:\.\d{1,2})?\s*(?:元|块钱?)?$|(?:^(?:卖了|卖掉了?)(?!\s*\d).{1,12}?|^.{1,6}给了?我(?:转了)?|^兼职|^sold (?:the|my|an?|some) .{1,24}?|^.{1,16}? gave me)\s*[￥¥$€£]?\d+(?:\.\d{1,2})?\s*(?:元|块钱?)?$|^发(?:了)?(?:工资|奖金)/i.test(line);
+  const spent = /^(?:花了?|付了?|用了|交了|spent|paid|pay)|(?:花了|付了|用了|充值|充了|spent|paid)\s*[￥¥$€£]?\s*\d/i.test(line);
   const m = new RegExp(String.raw`(?:[￥¥$€£]\s*${NUM}|${NUM}\s*(?:元|块钱|块(?!牌|布|石|地|糕|蛋糕|肉|表|砖|板|玻璃)|圆|yuan|rmb|dollars?|bucks))`, 'i').exec(line) ?? (cameIn || spent ? new RegExp(NUM).exec(line) : /^(?:买了|买到了?|(?:I )?bought\s).{1,30}\s\d/i.test(line) ? new RegExp(`(?<=\\s)${NUM}$`).exec(line) : barePrice(line, desk));
   // "10-20 元" is what it may cost.
   if (!m || /\d\s*(?:[-~\u2013\uFF5E]|到|至)\s*$/.test(line.slice(0, m.index))) return null;
   const sum = cents(m[1] ?? m[2]);
-  const note = clean((line.slice(0, m.index).replace(/^发了?(工资|奖金)了?/, '$1') + ' ' + line.slice(m.index + m[0].length)).replace(/花了?|付了?|用了|交了|收到了?|收入|进账|到账了?|到了|发了|元|块钱|块|\b(?:spent|paid|pay|got|received|earned|on|for|from|back)\b/gi, ' ').replace(/\s+/g, ' '));
-  const kind: PurseKind = cameIn ? (/工资|薪|\b(?:salary|wages?|pay(?:day|che(?:ck|que)|slip)?)\b/i.test(line) ? 'pay' : /退款|refund|\bback$/i.test(line) ? 'refund' : /红包|\bgifts?\b/i.test(line) ? 'given' : 'income') : lastLike(desk.purse, note)?.kind ?? kindOf(note);
+  const note = clean((line.slice(0, m.index).replace(/^发了?(工资|奖金)了?/, '$1') + ' ' + line.slice(m.index + m[0].length)).replace(/花了?|付了?|用了|交了|退了|收到了?|收入|进账|到账了?|到了|发了|元|块钱|块|\b(?:spent|paid|pay|got|received|earned|on|for|from|back)\b/gi, ' ').replace(/\s+/g, ' '));
+  const kind: PurseKind = cameIn ? (/工资|薪|\b(?:salary|wages?|pay(?:day|che(?:ck|que)|slip)?)\b/i.test(line) ? 'pay' : /退款|退货|退了|refund|\bback$/i.test(line) ? 'refund' : /红包|\bgifts?\b/i.test(line) ? 'given' : 'income') : lastLike(desk.purse, note)?.kind ?? kindOf(note);
   return sum > 0 ? { to: 'purse', what: `${cameIn ? '+' : ''}${(sum / 100).toFixed(2)} ${note}${day === today ? '' : ` (${day.slice(5)})`}`.trim(), change: { do: 'keepLine', line: { day, sum, kind, note } } } : null;
 }
 
@@ -85,7 +96,7 @@ function several(sums: readonly Meant[]): Meant {
 
 /** "交了房租" is the bill that stands under that name, and what it comes to goes into the accounts once (plan-2.1.md K500). A sum of another size stays a line of its own. */
 function paidBill(line: string, desk: Desk): Meant | null {
-  const m = /^(?:已经)?(?:交|付|还|缴)(?:了|过了?|完了?|掉了?)\s*(.{1,40})$/.exec(line) ?? /^(.{1,40}?)\s*(?:已经)?(?:交|付|还|缴)(?:了|过了|完了|掉了|好了)$/.exec(line) ?? /^(?:I )?paid (?:the |my )?(.{1,40})$/i.exec(line);
+  const m = /^(?:已经)?(?:交|付|还|缴)(?:了|过了?|完了?|掉了?)\s*(.{1,40})$/.exec(line) ?? /^(.{1,40}?)\s*(?:已经)?(?:交|付|还|缴)(?:了|过了|完了|掉了|好了)$/.exec(line) ?? /^(?:I )?paid (?:the |my )?(.{1,40})$/i.exec(line) ?? /^(?:the |my )?(.{1,40}?) (?:is |was |has been )?paid(?: off)?$/i.exec(line);
   if (!m) return null;
   const sum = new RegExp(`[￥¥$€£]?\\s*${NUM}\\s*(?:元|块钱?)?$`).exec(m[1]);
   const name = clean(sum ? m[1].slice(0, sum.index) : m[1]).toLowerCase();
@@ -100,7 +111,7 @@ const MEAL_AT = (s: string) => (/早|breakfast/i.test(s) ? 0 : /午|中饭|lunch
 function toPay(typed: string, today: string): Meant | null {
   const line = typed.replace(/(?<=\d),(?=\d{3}(?!\d))/g, '');
   if (/每|\b(?:every|each|monthly|yearly)\b/i.test(line)) return null;
-  const m = /(?:交|付|还|缴)(?!通|了|过|完|给我|作业|报告|稿|表|书|班|接|代|流|换|差)/.exec(line) ?? /^(?:remember to )?pay (?!attention|a visit|back )/i.exec(line);
+  const m = /(?:交|付|还|缴)(?!通|了|过|完|给我|作业|报告|稿|表|书|班|接|代|流|换|差)/.exec(line) ?? /^(?:remember to )?pay (?!attention|a visit|back )/i.exec(line) ?? /(?<=\b(?:bill|rent|fees?|invoice|tax|insurance|rego)\b.{0,20})\bdue\b/i.exec(line);
   if (!m) return null;
   const now = new Date(`${today}T00:00:00`);
   const said = daysSaid(line, now)[0];
@@ -125,7 +136,7 @@ function settledIn(line: string, desk: Desk, today: string): Meant[] {
   const item = bought && desk.buying.list.find((t) => !t.got && (same(t.text, bought[1]) || ([...clean(bought[1])].length > 1 && t.text.toLowerCase().startsWith(clean(bought[1]).toLowerCase()))));
   if (item) return [{ to: 'got', what: item.text, change: { do: 'gotBuy', id: item.id, got: true } }];
   const meal = /^(今天|今晚|明天|明晚|后天)?\s*(早饭|早餐|午饭|中饭|午餐|晚饭|晚餐)?\s*(?:要)?(?:吃|做|煮|炒)(?!了|什么|啥|不|药|过|完|饭|得|作业|完)([^\d?？]{1,30})$/.exec(line);
-  const en = meal ? null : /^(?:(today|tonight|tomorrow)(?:'s)? )?(breakfast|lunch|dinner|supper)(?: (today|tonight|tomorrow))?(?: is|:| will be) ([^\d?]{1,30})$/i.exec(line) ?? /^()()()([^\d?]{1,30}? for (?:breakfast|lunch|dinner|supper)(?: today| tonight| tomorrow)?)$/i.exec(line);
+  const en = meal || /\b(?:don't|do not|not|wait|who|what|ideas?|maybe|free|meet|late|time)\b/i.test(line) ? null : /^(?:(today|tonight|tomorrow)(?:'s)? )?(breakfast|lunch|dinner|supper)(?: (today|tonight|tomorrow))?(?: is|:| will be) ([^\d?]{1,30})$/i.exec(line) ?? /^()()()([^\d?]{1,30}? for (?:breakfast|lunch|dinner|supper)(?: today| tonight| tomorrow)?)$/i.exec(line);
   const [when, which, food] = meal ? [meal[1] ?? '', meal[2] ?? (/晚/.test(meal[1] ?? '') ? meal[1] : ''), meal[3]] : en?.[2] ? [en[1] ?? en[3] ?? '', en[2], en[4]] : en ? [line, / for (\w+)/i.exec(line)![1], en[4].replace(/ for (?:breakfast|lunch|dinner|supper).*$/i, '')] : ['', '', ''];
   if (!which || !food || /\bwhat\b|\btable\b|\bbook\b/i.test(food)) return [];
   const day = addDays(today, /后天/.test(when) ? 2 : /明|tomorrow/i.test(when) ? 1 : 0);
@@ -156,7 +167,8 @@ function aboutPerson(line: string, desk: Desk): Meant | null {
 }
 const MONTHS_EN = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
 /** "想攒 5000 去旅行", "save 5000 for a trip by June": something to put money by for (plan-2.1.md K516). */
-function aimIn(line: string, desk: Desk, today: string): Meant | null {
+function aimIn(typed: string, desk: Desk, today: string): Meant | null {
+  const line = typed.replace(/^((?:I want to |want to )?save .{1,20}?) (by .{2,20}?) ((?:for|towards?) .+)$/i, '$1 $3 $2');
   const zh = /^(?:我)?(?:想要?|要|打算|准备|计划)?(?:在)?(?:(.{1,12}?)(?:前|之前|以前))?(?:存|攒)(?:够|到|下)?\s*(\d{1,8}(?:\.\d+)?)\s*(万|千)?\s*(?:元|块钱?)?\s*(?:用来|拿来|准备|去|来|买|做)\s*(.{1,30})$/.exec(line);
   const en = zh ? null : /^(?:I want to |want to |I'm )?sav(?:e|ing) (?:up )?[$€£]?(\d{1,8}(?:\.\d+)?)(k)? (?:for|towards?) (?:a |an |the |my )?(.{1,40}?)(?: by (.{2,20}))?$/i.exec(line);
   if (!zh && !en) return null;
@@ -189,6 +201,10 @@ function numberOfDay(line: string): { of: 0 | 1 | 2 | 3; v: number; w?: number; 
   if (steps) { const v = Math.round(parseFloat(steps[1]) * (/万$/.test(steps[1]) ? 10_000 : /k$/i.test(steps[1]) ? 1000 : 1)); return { of: 3, v, said: String(v) }; }
   return null;
 }
+/** How many kilos one of each is. */
+const KILOS: Readonly<Record<string, number>> = { 公斤: 1, 千克: 1, kg: 1, kilo: 1, kilos: 1, 斤: 0.5, lb: 0.45359237, lbs: 0.45359237, pound: 0.45359237, pounds: 0.45359237, 磅: 0.45359237 };
+/** A weight said in one unit, for a page kept in another; anything else stays the number it is. */
+const inUnit = (v: number, said: string, kept: string) => { const [a, b] = [KILOS[said.toLowerCase()], KILOS[kept.toLowerCase()]]; return a && b && a !== b ? Math.round((v * a * 10) / b) / 10 : v; };
 /** How the day was, only when that is all the line says. */
 function moodIn(line: string): number | null {
   const m = /^(?:今天|我)?(?:的)?(?:心情|感觉|过得)?(?:还是)?(很|挺|好|太|特别|非常|超|有点|不太|不)?(开心|高兴|好|棒|不错|还行|一般|平常|难过|糟糕|糟|差|低落)(?:了|啊|呀|的)?[!。.]?$/.exec(line);
@@ -205,8 +221,13 @@ function moodIn(line: string): number | null {
 
 /** "小王付了 300.00，晚饭" as it is told, with whose it was when it was not everybody's. */
 export const paidWords = (p: Paid, who: readonly string[]): string => fill(strings.ui.split.line, { who: who[p.by], sum: (p.sum / 100).toFixed(2), what: p.what || strings.ui.split.something }) + (p.for.length === who.length ? '' : ` (${p.for.map((i) => who[i]).join(strings.app.listSeparator)})`);
+/** "读书了吗", "房租交了没", "每周几游泳": asked, not told. */
+const ASKED = /(?:吗|了没(?:有)?)[?!。]*$|每(?:周|星期|月|隔)几(?![天周个月])/;
+/** "什么", "哪里了", "who": where the thing itself should be, so there is nothing to write down ("要买什么"). */
+const UNKNOWN = /^(?:(?:点|些)?(?:什么|啥)|谁|哪(?:儿|里|些|个)?)(?:好|了|呢|东西)?$|^(?:what|who|whom|where|which)$/i;
 export function meant(typed: string, desk: Desk, today: string): Meant[] {
   const line = typed.normalize('NFKC').replace(/\s+/g, ' ').trim();
+  if (ASKED.test(line)) return [];
   const low = line.toLowerCase();
   const out: Meant[] = [];
   const named = <T extends { name: string }>(list: readonly T[]) => [...list].filter((x) => low.startsWith(x.name.toLowerCase())).sort((a, b) => b.name.length - a.name.length)[0];
@@ -216,8 +237,10 @@ export function meant(typed: string, desk: Desk, today: string): Meant[] {
   if (bill) return [{ to: 'split', what: paidWords(bill, desk.split.who), change: { do: 'split', paid: [...desk.split.paid, bill] } }];
   const g = named(desk.gauges);
   if (g) {
-    const m = (g.two ? /^(-?\d+(?:\.\d+)?)\s*[\/\s]\s*(-?\d+(?:\.\d+)?)/ : /^(-?\d+(?:\.\d+)?)/).exec(rest(g.name).replace(/^(?:是|到|is|was|=)\s*/i, ''));
-    if (m) out.push({ to: 'gauge', what: `${g.name} ${m[0]} ${g.unit}`.trim(), change: { do: 'markGauge', id: g.id, mark: { ...g.list.find((x) => x.day === today), day: today, v: Number(m[1]), ...(g.two ? { w: Number(m[2]) } : {}) } } });
+    const after = rest(g.name).replace(/^(?:是|到|is|was|=)\s*/i, '');
+    const m = (g.two ? /^(-?\d+(?:\.\d+)?)\s*[\/\s]\s*(-?\d+(?:\.\d+)?)/ : /^(-?\d+(?:\.\d+)?)/).exec(after);
+    const v = m && (g.two ? Number(m[1]) : inUnit(Number(m[1]), after.slice(m[0].length).trim(), g.unit));
+    if (m && v !== null) out.push({ to: 'gauge', what: `${g.name} ${g.two ? m[0] : v} ${g.unit}`.trim(), change: { do: 'markGauge', id: g.id, mark: { ...g.list.find((x) => x.day === today), day: today, v, ...(g.two ? { w: Number(m[2]) } : {}) } } });
   }
   else {
     // "睡了 7 小时", "体重 65.2", with or without the page for it begun already (plan-2.1.md K514).
@@ -225,12 +248,12 @@ export function meant(typed: string, desk: Desk, today: string): Meant[] {
     const [name, unit] = day ? [strings.ui.gauges.usual[day.of].name, strings.ui.gauges.usual[day.of].unit] : ['', ''];
     const had = day && desk.gauges.find((x) => x.name === name);
     if (day && !had) out.push({ to: 'gauge', what: `${name} ${day.said} ${unit}`, change: { do: 'addGauge', name, unit, ...(day.w ? { two: true } : {}), mark: { day: today, v: day.v, ...(day.w ? { w: day.w } : {}) } } });
-    else if (had && !!had.two === !!day.w) out.push({ to: 'gauge', what: `${name} ${day.said} ${had.unit}`.trim(), change: { do: 'markGauge', id: had.id, mark: { ...had.list.find((x) => x.day === today), day: today, v: day.v, ...(day.w ? { w: day.w } : {}) } } });
+    else if (had && !!had.two === !!day.w) out.push({ to: 'gauge', what: `${name} ${day.of ? day.said : inUnit(day.v, 'kg', had.unit)} ${had.unit}`.trim(), change: { do: 'markGauge', id: had.id, mark: { ...had.list.find((x) => x.day === today), day: today, v: day.of ? day.v : inUnit(day.v, 'kg', had.unit), ...(day.w ? { w: day.w } : {}) } } });
   }
   const mood = moodIn(line);
   if (mood) out.push({ to: 'mood', what: strings.ui.month.moods[mood - 1], change: { do: 'setMood', day: today, mood } });
   // "存 500 旅行" as well as "旅行存了 500".
-  const saved = new RegExp(`^(?:又|再)?(?:存|攒)了?\\s*${NUM}\\s*(?:元|块钱?)?\\s*(?:到|进|给|去)?\\s*(.{1,30})$`).exec(line);
+  const saved = new RegExp(`^(?:又|再)?(?:存|攒)了?\\s*${NUM}\\s*(?:元|块钱?)?\\s*(?:到|进|给|去)?\\s*(.{1,30})$`).exec(line) ?? new RegExp(`^(?:put|add(?:ed)?|saved?) [$€£]?${NUM} (?:to|towards?|into|for) (?:the |my |a )?(.{1,30})$`, 'i').exec(line);
   const into = saved && desk.aims.find((x) => x.name.toLowerCase() === clean(saved[2]).toLowerCase());
   if (saved && into) out.push({ to: 'aim', what: `${into.name} +${saved[1]} ${into.unit}`.trim(), change: { do: 'addToAim', id: into.id, n: cents(saved[1]) } });
   const a = into ? undefined : named(desk.aims);
@@ -246,10 +269,17 @@ export function meant(typed: string, desk: Desk, today: string): Meant[] {
   const far = /^(?:今天)?(\S)了\s*\d+(?:\.\d+)?\s*(?:公里|千米|米|分钟|个?小时|圈|页|组)$/.exec(line);
   const h = (far && habitsOn(desk.habits, today).find((x) => !x.done.includes(today) && [...x.name].length === 2 && x.name.startsWith(far[1]))) ?? doing(habitsOn(desk.habits, today).filter((x) => !x.done.includes(today)));
   if (h && (did(h.name) || far)) out.push({ to: 'habit', what: h.name, change: { do: 'tickHabit', id: h.id, day: today, done: true } });
-  const c = doing(desk.chores.filter((x) => !x.done.includes(today)));
-  if (c && did(c.name)) out.push({ to: 'chore', what: c.name, change: { do: 'didChore', id: c.id, done: true } });
+  // "ran 5 km", "watered the plants": told as done, kept as to do.
+  const base = (w: string) => ({ ran: 'run', swam: 'swim', took: 'take', did: 'do', fed: 'feed', swept: 'sweep', went: 'go', made: 'make', read: 'read', cut: 'cut' } as Record<string, string>)[w];
+  const toldEn = /^(?:i )?([a-z]+)( .+)?$/.exec(now);
+  const bases = toldEn ? [base(toldEn[1]), ...(/[a-z]{2}ed$/.test(toldEn[1]) ? [toldEn[1].slice(0, -2), toldEn[1].slice(0, -1), toldEn[1].slice(0, -3), toldEn[1].replace(/ied$/, 'y')] : [])].filter(Boolean).map((w) => w + (toldEn[2] ?? '').replace(/ today$/, '')) : [];
+  const inPast = <T extends { name: string }>(list: readonly T[]) => list.find((x) => bases.some((b) => b === x.name.toLowerCase() || (b.startsWith(`${x.name.toLowerCase()} `) && /^\d+(?:\.\d+)? ?(?:km|k|m|miles?|min(?:ute)?s?|hours?|pages?|laps?)$/.test(b.slice(x.name.length + 1)))));
+  const c = inPast(desk.chores.filter((x) => !x.done.includes(today))) ?? doing(desk.chores.filter((x) => !x.done.includes(today)));
+  const hd = h ? undefined : inPast(habitsOn(desk.habits, today).filter((x) => !x.done.includes(today)));
+  if (hd) out.push({ to: 'habit', what: hd.name, change: { do: 'tickHabit', id: hd.id, day: today, done: true } });
+  if (c && (did(c.name) || inPast([c]))) out.push({ to: 'chore', what: c.name, change: { do: 'didChore', id: c.id, done: true } });
   if (/^(?:喝了?(?:一|1)?杯?水|a glass of water|drank water)$/i.test(line)) out.push({ to: 'water', what: `${(desk.water.days[today] ?? 0) + 1}/${desk.water.goal}`, change: { do: 'water', n: (desk.water.days[today] ?? 0) + 1 } });
-  const drunk = /^(?:喝了?|又喝了?)([两二三四五六\d])杯水$/.exec(line) ?? /^(?:drank|had) (?:(?:a|one|another|(\d)) (?:more )?)?(?:glass(?:es)?|cups?) of water$/i.exec(line);
+  const drunk = /^(?:又?喝了?)([一两二三四五六\d])杯水$/.exec(line) ?? /^(?:drank|had) (?:(?:a|one|another|(\d)) (?:more )?)?(?:glass(?:es)?|cups?) of water$/i.exec(line);
   if (drunk) { const n = (desk.water.days[today] ?? 0) + (drunk[1] ? num(drunk[1]) : 1); out.push({ to: 'water', what: `${n}/${desk.water.goal}`, change: { do: 'water', n } }); }
   // "午饭 35 晚饭 60" too: a sum, a space, and the next thing.
   const parts = figures(line).split(/[,，;；、。]|(?<=[\u4e00-\u9fffa-z]\s?[$￥¥]?\d{1,6}(?:\.\d{1,2})?(?:元|块)?)\s+(?=[\u4e00-\u9fff]{1,8}\s*\d)/i).map((p) => p.trim()).filter(Boolean);
@@ -262,7 +292,7 @@ export function meant(typed: string, desk: Desk, today: string): Meant[] {
   if (paid) out.push(paid);
   else if (money) out.push(money);
   out.push(...settled);
-  const none = /^(?:家里)?(?:没有?|缺|少)(.{1,12}?)了$/.exec(line) ?? /^(?:家里的?)?(.{1,12}?)(?:快)?(?:喝|用|吃)?(?:完|没|光)了$/.exec(line) ?? /^(?:we're |we are |I'm )?(?:running )?(?:low on|short of) (?!batter|time)(.{1,30})$/i.exec(line);
+  const none = /^(?:家里)?(?:没有?|缺|少)(.{1,12}?)了$/.exec(line) ?? /^(?:家里的?)?(.{1,12}?)(?:快)?(?:喝|用|吃)?(?:完|没|光)了$/.exec(line) ?? /^(?:the |our )?(.{2,30}?) (?:is|are|has|have) (?:all )?(?:finished|gone|run out)$/i.exec(line) ?? /^(?:we're |we are |I'm )?(?:running )?(?:low on|short of) (?!batter|time)(.{1,30})$/i.exec(line);
   const buy = /^(?:要买的?|还要买|需要买|记得买|顺便买|去买|(?:去)?超市买|买|(?:remember to |don't forget to )?buy\b(?! time\b)|need to buy\b)\s*(?:[:：]\s*)?(?!了|到|好|一送|单$|卖|房子?$|家$|手$|点$)(?:一?点(?!心)|一?些)?(.+)$/i.exec(line)
     // "pick up milk", not "pick up the kids".
     ?? ((m) => (m && m[1].split(/,| and /i).every((t) => aisleOf(clean(t)) !== 'other') ? m : null))(/^(?:grab|pick up|get|need to get|(?:we are |we're |we |I'm )?(?:ran |run |running |all )?out of|(?:we |I )?need(?= (?!to\b)))(?: some)? (.{1,60})$/i.exec(line))
@@ -272,11 +302,13 @@ export function meant(typed: string, desk: Desk, today: string): Meant[] {
   if (buy) buy[1] = buy[1].replace(/(^|,|\band )\s*(?:an?|some|the|my|our) (?=\S)/gi, '$1 ').replace(/\s+/g, ' ').trim();
   // Bought on a day to come, it waits for that day as a note.
   const for_ = new Date(`${today}T00:00:00`);
-  if (buy && !money && !settled.length && !((writtenDay(line, for_) ?? daysSaid(line, for_)[0]?.day ?? feastNamed(line, today) ?? today) > today)) out.push({ to: 'buying', what: clean(buy[1].replace(/^(?:菜|东西)\s*[:：]/, '')), change: { do: 'addBuy', texts: splitBuy(buy[1].replace(/^(?:菜|东西)\s*[:：]/, ''), true).map((t) => clean(t).replace(/^(?:some|(?:一)?点(?!心)|(?:一)?些)\s*(?=\S)/i, '')).filter(Boolean) } });
+  if (buy && !/.还是./.test(buy[1]) && !money && !settled.length && !((writtenDay(line, for_) ?? daysSaid(line, for_)[0]?.day ?? feastNamed(line, today) ?? today) > today)) out.push({ to: 'buying', what: clean(buy[1].replace(/^(?:菜|东西)\s*[:：]/, '')), change: { do: 'addBuy', texts: splitBuy(buy[1].replace(/^(?:菜|东西)\s*[:：]/, ''), true).map((t) => clean(t).replace(/^(?:some|(?:一)?点(?!心)|(?:一)?些)\s*(?=\S)/i, '')).filter(Boolean) } });
   const put = /^(.{1,40}?)(?:放在了?|放到了?|收在了?|搁在了?|藏在了?)(.{1,40})$/.exec(line) ?? /^(?:the |my )?(.{1,40}?) (?:is|are) (?=(?:in|on|under|behind|beside|at|inside) (?!\d|(?:me|us|you|him|her|them|time|sale|fire|holiday)\b|(?:next |this )?(?:(?:mon|tues|wednes|thurs|fri|satur|sun)day|week|month|year|january|february|march|april|may|june|july|august|september|october|november|december|noon|night|the (?:morning|afternoon|evening))\b))(.{1,40})$/i.exec(line)
     ?? /^(?:I )?put (?:the |my )?(.{1,40}?) (?=(?:in|on|under|behind|beside|inside) (?!(?:the |my |our )?(?:(?:shopping |grocery |to-?do )?list|calendar|agenda|schedule|phone|website|site|page|slides?|deck|report|email|doc|table of contents)$))(.{1,40})$/i.exec(line)
     ?? /^(?!我|你|他|她|人|谁|会|开会|上课|考试|面试|比赛|聚餐|问题|关键|重点|原因)([^\d在正现存还不都好所潜实内外]{1,20})在(?!路上|网上|手上|心里|群里|线上|楼上|楼下|班上|晚上|早上)(.{1,20}?(?:里|上|下|格|层|抽屉|柜子|盒子|旁边|后面))$/.exec(line);
-  if (put) { const [name, place] = [clean(put[1]), clean(put[2])]; const had = desk.things.find((t) => t.name.toLowerCase() === name.toLowerCase()); if (name && place) out.push({ to: 'things', what: `${name} \u2192 ${place}`, change: { do: 'keepThing', thing: { ...(had ? { id: had.id, ...(had.to ? { to: had.to, since: had.since } : {}) } : {}), name: had?.name ?? name, place } } }); }
+  // People, and what stands where it stands, are not lost things; neither is a heart that is put at rest.
+  const lost = put && !/^(?:s?he|they|we|I|it|this|that|there|here|who|what|(?:.* )?(?:shop|store|cafe|hotel|restaurant|office|school|house|station|party|meeting|game|film|exam|class|event|answer|time))$|^把?心$/i.test(put[1].trim()) && !desk.people.some((x) => x.name.toLowerCase() === put[1].trim().toLowerCase()) && !/^at (?:work|home|school)$/i.test(put[2].trim());
+  if (put && lost) { const [name, place] = [clean(put[1].replace(/^(?:我)?把(?=.)/, '')), clean(put[2])]; const had = desk.things.find((t) => t.name.toLowerCase() === name.toLowerCase()); if (name && place) out.push({ to: 'things', what: `${name} \u2192 ${place}`, change: { do: 'keepThing', thing: { ...(had ? { id: had.id, ...(had.to ? { to: had.to, since: had.since } : {}) } : {}), name: had?.name ?? name, place } } }); }
   // Lent out, and back again: the same page of things that says where they are.
   // "借给小王一把伞", and money lent, which waits on the same page (plan-2.1.md K496).
   const lentTo = /^(?:我)?(?:今天)?借给?了?\s*(?!我)(.{1,10}?)\s*(?:(?:[一两二三\d]|\s)\s*[把本件个台辆双支条张副盒套部只块](?!钱)\s*(.{1,30})|(\d{1,7})\s*(?:元|块钱?)?)$/.exec(/借给/.test(line) ? line : '') ?? /^(?:I )?lent (.{1,20}?) ()[$€£]?(\d{1,7})(?: dollars?| bucks)?$/i.exec(line);
@@ -322,12 +354,13 @@ export function meant(typed: string, desk: Desk, today: string): Meant[] {
   const known = aboutPerson(line, desk);
   if (known) out.push(known);
   const ended = /^(?:读完了?|看完了?|finished(?: reading)?)\s*(.{1,80})$/i.exec(line);
-  const over = ended && desk.reading.find((b) => b.state !== 'done' && b.title.toLowerCase() === clean(ended[1]).toLowerCase());
+  const ends = /^《?(.{1,80}?)》?(?:读|看)完了$/.exec(line);
+  const over = (ended ?? ends) && desk.reading.find((b) => b.state !== 'done' && b.title.toLowerCase() === clean((ended ?? ends)![1]).toLowerCase());
   if (over) out.push({ to: 'reading', what: over.title, change: { do: 'editBook', id: over.id, patch: { state: 'done' } } });
   const book = over ? null : /^(想看|想读|在看|在读|读完了?|看完了?)\s*《(.{1,80})》$/.exec(line) ?? /^(want to read|reading|finished reading) ["“]?(.{1,80}?)["”]?$/i.exec(line);
   if (book) { const state = /想|want/i.test(book[1]) ? 'want' : /完|finished/i.test(book[1]) ? 'done' : 'now'; const had = desk.reading.find((b) => b.title.toLowerCase() === book[2].toLowerCase()); out.push({ to: 'reading', what: book[2], change: had ? { do: 'editBook', id: had.id, patch: { state } } : { do: 'addBook', title: book[2], state } }); }
   const between = spanned(line, desk, today);
-  return [...(between.length ? between : again(line, desk, today)), ...out];
+  return [...(between.length ? between : again(line, desk, today)), ...out].filter((m) => !(['buying', 'lent', 'things', 'chores'] as string[]).includes(m.to) || !m.what.split(/ → |，|、|, /).some((part) => UNKNOWN.test(part.trim())));
 }
 
 const EVERY = /每|工作日|周末|(?:周|星期|礼拜)[一二三四五六日天]\s*(?:到|至|[-~])|\b(?:every|each|weekdays?|weekends?|daily|(?:mon|tues|wednes|thurs|fri|satur|sun)days)\b/i;
@@ -405,7 +438,10 @@ function again(line: string, desk: Desk, today: string): Meant[] {
   }
   const days = daysOver(line);
   if (days) {
-    const at = timeIn(days.said);
+    const hour = timeIn(days.said.replace(/\s+/g, ' ').replace(/(\bat \d{1,2}) (?:every )?(night|evening|morning)\b/i, '$2 $1').trim());
+    // "bed at 11 every night" is 23:00, and "stretch every morning at 6" is not 18:00.
+    const shift = !hour || /\b[ap]m\b/i.test(line) ? 0 : /\bevery (?:night|evening)\b/i.test(line) && hour >= '05:00' && hour < '12:00' ? 12 : /\b(?:every|each|in the) mornings?\b/i.test(line) && hour >= '13:00' ? -12 : 0;
+    const at = hour === '12:00' && /\b(?:every|each) night\b/i.test(line) ? '23:59' : hour && shift ? `${String(Number(hour.slice(0, 2)) + shift).padStart(2, '0')}${hour.slice(2)}` : hour;
     const name = clean(days.rest.replace(HOUR, ' ').replace(/^\s*(?:都?要|to |please )|\s+(?:at|on|in the)\s*$/i, '').replace(/\s+/g, ' '));
     if (name && [...name].length <= 40 && !desk.habits.some((h) => h.name === name)) return [{ to: 'habits', what: `${name}${at ? ` ${at}` : ''}`, change: { do: 'addHabit', name, on: days.on, ...(at ? { at } : {}) } }];
   }
@@ -422,6 +458,12 @@ function again(line: string, desk: Desk, today: string): Meant[] {
     if (text) return [{ to: 'billYear', what: `${text}${costs ? ` ${costs[1]}` : ''} ${yearDay.slice(5)}`, change: { do: 'keepDue', due: { text, day: yearDay, every: 'year', before: 7, ...(costs ? { sum: cents(costs[1]) } : {}) } } }];
   }
   if (yearDay && ofYear && !desk.counts.some((x) => x.name === ofYear)) return [{ to: 'counts', what: `${ofYear} ${moon ? moon.said : yearDay.slice(5)}`, change: { do: 'addCount', name: ofYear, day: yearDay, yearly: true, ...(moon ? { lunar: true } : {}) } }];
+  // "Netflix 15.99 every month", with no day: a bill from today on.
+  const each = /^(.{1,40}?)\s*[￥¥$€£]?(\d{1,6}(?:\.\d{1,2})?)\s*(?:元|块钱?)?[\s,，]*(?:每(?:个)?月|(?:every|each|a|per) month|monthly)$/i.exec(line) ?? /^每(?:个)?月\s*(\D{1,30}?)\s*[￥¥]?(\d{1,6}(?:\.\d{1,2})?)\s*(?:元|块钱?)?$/.exec(line);
+  if (each && !/存|攒|工资|薪|收入|^[跑读看写走游做]|\b(?:save|saving|salary|wages?|earn|get|run|read|walk|swim|write|do)\b/i.test(each[1])) {
+    const text = clean(each[1].replace(/^(?:要)?(?:交|付|还|缴)(?!通)|^pay (?:the |my )?/i, ''));
+    if (text && Number(each[2]) > 0) return [{ to: 'bills', what: `${text} ${each[2]} ${today.slice(5)}`, change: { do: 'keepDue', due: { text, day: today, every: 'month', on: Number(today.slice(8)), before: 3, sum: cents(each[2]) } } }];
+  }
   const often = timesOver(line);
   if (often) {
     const name = clean(often.name.replace(/一次/, '').replace(/\s+/g, ' '));
@@ -453,15 +495,18 @@ function daysOver(line: string): { on: number[]; rest: string; said: string } | 
   if (work) return hit(work, [0, 1, 2, 3, 4]);
   const end = /每(?:个)?(?:周末|星期末)|\b(?:every weekend|(?:on )?weekends)\b/i.exec(line);
   if (end) return hit(end, [5, 6]);
-  const all = /每天|每日|天天|每(?:天)?(晚|早)上?|\b(?:every day|daily$|every (morning|night|evening))\b/i.exec(line);
+  const all = /每天|每日|(?<![今明后昨前一])天天(?!气)|每(?:天)?(晚|早)上?|\b(?:every day|daily$|every (morning|night|evening))\b/i.exec(line);
   return all ? hit(all, [0, 1, 2, 3, 4, 5, 6], all[1] ? `${all[1]}上` : /night|evening/i.test(all[2] ?? '') ? 'evening ' : '') : null;
 }
 const N_OF = '(\\d{1,3}|[两二三四五六七八九十])';
 /** Every so many days (plan-2.1.md K499): "每两周换床单", "三天浇一次花", "every other week". */
-function timesOver(line: string): { every: number; name: string } | null {
+function timesOver(typed: string): { every: number; name: string } | null {
   const long = (of: string) => (/天|日|^d/i.test(of) ? 1 : /周|星期|^w/i.test(of) ? 7 : /季|^q/i.test(of) ? 91 : /半年/.test(of) ? 182 : /年|^y/i.test(of) ? 365 : 30);
   const n = (s: string | undefined) => (s === '十' ? 10 : s && '七八九'.includes(s) ? '七八九'.indexOf(s) + 7 : num(s));
   const ok = (every: number, name: string) => (every > 1 && every <= 730 && name.trim() && [...name.trim()].length <= 40 ? { every: Math.round(every), name } : null);
+  const line = typed.replace(/(?<=\bevery )(two|three|four|six|ten)(?= (?:day|week|month|year)s\b)/i, (w) => String({ two: 2, three: 3, four: 4, six: 6, ten: 10 }[w.toLowerCase()]));
+  const fortnight = /每?隔(?:一)?(?:周|个?星期)(?![一二三四五六日天])|\b(?:every fortnight|fortnightly)\b/i.exec(line);
+  if (fortnight) return ok(14, `${line.slice(0, fortnight.index)} ${line.slice(fortnight.index + fortnight[0].length)}`);
   const other = /(?:每)?隔(?:一)?天|\bevery other (day|week|month)\b/i.exec(line);
   if (other) return ok(other[1] ? 2 * long(other[1]) : 2, `${line.slice(0, other.index)} ${line.slice(other.index + other[0].length)}`);
   const m = new RegExp(`每(?:隔)?\\s*${N_OF}?\\s*个?(天|周|星期|月|季度?|半年|年)(?![一二三四五六日天末\\d])(?:要?做?一次)?|\\bevery (?:(\\d{1,3}) )?(days?|weeks?|months?|quarters?|years?)\\b`, 'i').exec(line);
@@ -472,6 +517,10 @@ function timesOver(line: string): { every: number; name: string } | null {
 
 /** The day and the hour a note speaks of, "tomorrow 3pm" or "周五交": an hour by itself is today's. `words`: how one says today, tomorrow and the day after. */
 export function whenSaid(line: string, now: Date, words: readonly (readonly string[])[]): { due?: string; at?: string } {
+  // When a shop shuts is worth knowing, and nothing to be reminded of.
+  if (/(?:关门|打烊|开门|营业)\s*$|\b(?:closes|opens|shuts|is open)\b/i.test(line)) return {};
+  // "7/1 at 14:20" may be in January or in July: without a day the hour would be today's.
+  if (!/[\u4e00-\u9fff]/.test(line) && slashDay(line, now) === 'either') return {};
   let at = timeIn(line);
   const said = words.flatMap((w, i) => (w.some((x) => line.toLowerCase().includes(x)) ? [i] : []));
   const after = (n: number) => { const d = new Date(now); d.setDate(d.getDate() + n); return localDay(d); };
@@ -483,7 +532,7 @@ export function whenSaid(line: string, now: Date, words: readonly (readonly stri
   if (due === today && at && momentOf(due, at) <= now.getTime() && !writtenDay(line, now) && !/今|刚|早上.*了|\b(?:today|tonight|this (?:morning|afternoon|evening))\b/i.test(line)) {
     const later = at < '12:00' ? `${Number(at.slice(0, 2)) + 12}${at.slice(2)}` : null;
     const weekday = /(?:周|星期|礼拜)[一二三四五六日天]|\b(?:mon|tue|wed|thu|fri|sat|sun)/i.test(line);
-    if (!weekday && later && /(?<![早上午晨晚]\s*)(?:\d|[七八九十])\s*点/.test(line) && !/起床|早饭|早餐|上班|上学|升旗/.test(line) && momentOf(due, later) > now.getTime()) at = later;
+    if (!weekday && later && /(?<![早上午晨晚夜]\s*)(?:\d|[七八九十])\s*点/.test(line) && !/起床|早饭|早餐|上班|上学|升旗/.test(line) && momentOf(due, later) > now.getTime()) at = later;
     else due = addDays(due, weekday ? 7 : 1);
   }
   return { ...(due ? { due } : {}), ...(at ? { at } : {}) };

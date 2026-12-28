@@ -37,8 +37,13 @@ describe('a calendar subscription read by the shop (road-to-1.3.md C5)', () => {
     ]);
   });
 
+  it('Outlook\'s own names for the zones are known', () => {
+    const text = cal(['UID:f', 'DTSTART;TZID=GMT Standard Time:20261120T090000', 'DTEND;TZID=GMT Standard Time:20261120T100000', 'SUMMARY:Outlook']);
+    expect(starts(text, '2026-11-20', '2026-11-20')).toEqual(['2026-11-20T09:00:00Z']);
+  });
+
   it('a zone this computer does not know counts as the computer\'s own', () => {
-    const text = cal(['UID:f', 'DTSTART;TZID=China Standard Time:20261120T090000', 'DTEND;TZID=China Standard Time:20261120T100000', 'SUMMARY:Outlook']);
+    const text = cal(['UID:f', 'DTSTART;TZID=Office time:20261120T090000', 'DTEND;TZID=Office time:20261120T100000', 'SUMMARY:Outlook']);
     expect(starts(text, '2026-11-20', '2026-11-20')).toEqual(['2026-11-20T01:00:00Z']);
   });
 
