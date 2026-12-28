@@ -2172,7 +2172,7 @@ async function run(want: string, start: () => Promise<RunResult | null>) {
   if (r.ok) return;
   // No card to put away (called off, no key, no Claude Code): with nothing else going on, the plan goes now.
   // Nothing had begun: the same slip goes in again.
-  const unbegun = r.error === 'source' || r.error === 'place';
+  const unbegun = r.error === 'source' || r.error === 'place' || r.error === 'held';
   // A cap's card offers to carry on only work that was under way; the vars say where the cap stands.
   const again = unbegun ? () => void run(want, start) : r.cap && !r.carryOn ? null : () => void run(want, () => window.lamplight.retryCommission(r.run));
   const cap: Record<string, string> = r.cap ? { spent: formatUsd(r.cap.spentUsd), cap: formatUsd(r.cap.capUsd), left: formatUsd(r.cap.leftUsd), project: r.cap.project ?? '', person: r.cap.person ?? '' } : {};

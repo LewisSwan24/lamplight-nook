@@ -1304,7 +1304,7 @@ export type ResultActions = {
   lookIn?: (id: string) => void;
   restore?: (id: string) => Promise<boolean>;
   /** Undo a commission done in the user's own folder. */
-  undo?: (id: string) => Promise<string[] | null>;
+  undo?: (id: string) => Promise<string[] | 'held' | null>;
   /** The first piece of work ever: say once that it will be kept on the shelf, which only appears now. */
   firstWork?: boolean;
   /** Something in it is not right (Store policy 11.16): a letter to us about what the staff made. */
@@ -1363,6 +1363,7 @@ export function showResult(result: CommissionResult, actions: ResultActions) {
     }
     undo.disabled = true;
     const skipped = await actions.undo!(id!);
+    if (skipped === 'held') { note.textContent = L.undoHeld; undo.disabled = false; return; }
     // A link in the folder that now leads out of it: those files are left for the user, and said by name.
     note.textContent = !skipped ? L.undoFailed : skipped.length ? fill(L.undoPartly, { files: fileList(skipped) }) : L.undone;
     undo.remove();

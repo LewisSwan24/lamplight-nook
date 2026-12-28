@@ -30,7 +30,7 @@ import { installCommand, locateClaude, runInstaller } from './claude-locator';
 import { citationsIn, sourceUrl } from './citations';
 import { type Revision, collectOutputs, commissionPrompt, convertedNote, sourceProblem, commissionTitle, continuePrompt, demoPrompt, lentOutputs, meetingNote, prepareDemoFolder, prepareSource, revisePrompt, snapshot, folderName, withConnections } from './commission';
 import { sessionExists } from './sessions';
-import { VersionStore, entriesIn, tooBigToLend } from './versions';
+import { VersionStore, entriesIn, ownerNote, tooBigToLend } from './versions';
 import { backUp, migrate } from './migrate';
 import { moveIn, moveInOffer } from './move-in';
 import { BACKUP_DAYS, BackupStore } from './backups';
@@ -140,6 +140,7 @@ import { randomUUID } from 'node:crypto';
 import { networkInterfaces } from 'node:os';
 import { changesBetween, compareFile, kindOf as fileKind, MAX_PICTURE, PICTURE, wordsOfFile } from './compare';
 import { CLEARED, clearRoom, roomTaken, type Cleared } from './storage';
+import { canSaveAt, heldElsewhere } from './held';
 import { mainFile, WordsInside, type FoundInside } from './look';
 import { previewOfText } from './office/preview';
 import { readDocument } from './office/read';
@@ -511,11 +512,11 @@ ipcMain.handle(IPC.envStatus, async (): Promise<EnvStatus> => {
 async function exportDiagnostics(): Promise<string | null> {
   if (!win || !log) return null;
   const stamp = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '');
-  const r = await dialog.showSaveDialog(win, { defaultPath: join(app.getPath('desktop'), `lamplight-diagnostics-${stamp}.zip`), filters: [{ name: 'Zip', extensions: ['zip'] }] });
-  if (r.canceled || !r.filePath) return null;
+  const to = await saveAs(`lamplight-diagnostics-${stamp}.zip`, 'Zip', 'zip');
+  if (!to) return null;
   const creds = credentials();
   const claude = locateClaude();
-  writeFileSync(r.filePath, zip(diagnosticsEntries({
+  writeFileSync(to, zip(diagnosticsEntries({
     app: { version: app.getVersion(), packaged: app.isPackaged, electron: process.versions.electron, chrome: process.versions.chrome, node: process.versions.node, locale: app.getLocale() },
     os: { platform: process.platform, release: release(), arch: arch() },
     hasClaude: claude !== null,
@@ -528,8 +529,8 @@ async function exportDiagnostics(): Promise<string | null> {
     home: homedir(),
   })));
   log.info('diagnostics exported');
-  shell.showItemInFolder(r.filePath);
-  return r.filePath;
+  shell.showItemInFolder(to);
+  return to;
 }
 ipcMain.handle(IPC.exportDiagnostics, (): Promise<string | null> => exportDiagnostics());
 /**
@@ -694,7 +695,7 @@ ipcMain.handle(IPC.packWorks, async (_e, ids: unknown): Promise<number | null> =
     used.add(name.toLowerCase());
     // In a folder the user lent only the work itself: the rest there was theirs before.
     const main = mainFile(c);
-    const files = c.form?.inPlace ? (main ? [main] : []) : entriesIn(c.folder).filter((p) => !p.endsWith('/')).map((p) => join(c.folder, p));
+    const files = c.form?.inPlace ? (main ? [main] : []) : entriesIn(c.folder).filter((p) => !p.endsWith('/') && !ownerNote(c.folder, p)).map((p) => join(c.folder, p));
     return files.map((f) => ({ name: `${name}/${c.form?.inPlace ? basename(f) : relative(c.folder, f).replaceAll('\\', '/')}`, read: () => readFileSync(f) }));
   });
   await zipTo(to, entries, now());
@@ -1243,14 +1244,14 @@ ipcMain.handle(IPC.recordWork, async (_e, id: unknown): Promise<'done' | 'noVoic
   const memo = memory.find(String(id));
   const main = mainFile(memo);
   if (!memo || !main) return 'trouble';
-  const r = await dialog.showSaveDialog(win!, { defaultPath: join(app.getPath('music'), `${memo.title.replace(/[\\/:*?"<>|]/g, ' ').trim().slice(0, 60) || 'work'}.wav`), filters: [{ name: 'WAV', extensions: ['wav'] }] });
-  if (r.canceled || !r.filePath) return null;
+  const to = await saveAs(`${memo.title.replace(/[\\/:*?"<>|]/g, ' ').trim().slice(0, 60) || 'work'}.wav`, 'WAV', 'wav', 'music');
+  if (!to) return null;
   try {
     const words = wordsOfFile(main).join('\n');
     // The language of the work, not of the shop.
     const lang = (words.match(/\p{Script=Han}/gu)?.length ?? 0) > words.length / 10 ? 'zh' : 'en';
-    const how = await recordAloud(words, r.filePath, lang, settings.get().voiceRate);
-    if (how === 'done') shell.showItemInFolder(r.filePath);
+    const how = await recordAloud(words, to, lang, settings.get().voiceRate);
+    if (how === 'done') shell.showItemInFolder(to);
     return how;
   } catch (err) {
     log?.warn('a work not read into a file', String(err).slice(0, 300));
@@ -2090,6 +2091,8 @@ async function reviseRound(memo: CommissionMemo, ask: string, by: Ticket['by'] =
   const project = memory.get().projects.find((p) => p.id === memo.project);
   const stop = refused(project, memo.folder, who?.id);
   if (stop) return stop;
+  // Still open in Word: the round would be paid for and could not be written. A schedule's goes on, with nobody there to close it.
+  if (by === 'user' && heldElsewhere([mainFile(memo)])) return { ok: false, recordingPath: '', workDir: '', error: 'held' };
   const folder = memo.folder;
   // What the round starts from is kept when its turn comes: a round of the same project before it may still change it.
   return queued(folder, project, project?.title ?? memo.title, async (run, grant) => {
@@ -2100,7 +2103,8 @@ async function reviseRound(memo: CommissionMemo, ask: string, by: Ticket['by'] =
     keepLatest(latest);
     // Not into a folder the user lent: there the words say where, by the ring's number and place.
     const marked = picture && !lent ? putMarked(folder, picture) : undefined;
-    const added = more.length && !lent ? await addMaterials(folder, more, pictureToPng, standUp) : [];
+    let added: string[] = [];
+    try { if (more.length && !lent) added = await addMaterials(folder, more, pictureToPng, standUp); } catch (e) { return { run, ok: false, recordingPath: '', workDir: folder, error: 'source', detail: String(e) }; }
     // Changes asked for at the desk are the owner's, whoever handed the work in (E5).
     // A tier changed on the first slip was for that round alone; a schedule's round runs on the tier the schedule keeps (F6).
     const form = { ...(latest.form ?? { want: latest.title }), by: who, model };
@@ -2424,9 +2428,9 @@ ipcMain.handle(IPC.sendPostcard, async (): Promise<boolean> => {
   const s = settings.get();
   const card = makePostcard(s.name.trim() || strings.ui.visit.someone, s, memory.shopState(now()));
   const name = fill(strings.ui.notebook.postcardFile, { name: card.name }).replace(/[\\/:*?"<>|\p{Cc}]/gu, '_').replace(/[. ]+$/, '');
-  const r = await dialog.showSaveDialog(win, { defaultPath: join(app.getPath('documents'), `${name}.nook`), filters: POSTCARD_FILTER() });
-  if (r.canceled || !r.filePath) return false;
-  writeFileSync(r.filePath, postcardText(card));
+  const to = await saveAs(`${name}.nook`, POSTCARD_FILTER()[0].name, 'nook', 'documents');
+  if (!to) return false;
+  writeFileSync(to, postcardText(card));
   return true;
 });
 // Someone else's postcard: read as data only, and looked at in a window that can change nothing here.
@@ -2559,9 +2563,9 @@ ipcMain.handle(IPC.signGuestbook, (_e, who: string) => memory.signGuestbook(Stri
 ipcMain.handle(IPC.exportReview, async (_e, html: string, name: string): Promise<boolean> => {
   if (!win) return false;
   const safe = String(name).replace(/[\\/:*?"<>|\p{Cc}]/gu, '_').replace(/[. ]+$/, '');
-  const r = await dialog.showSaveDialog(win, { defaultPath: join(app.getPath('documents'), `${safe}.html`), filters: [{ name: 'HTML', extensions: ['html'] }] });
-  if (r.canceled || !r.filePath) return false;
-  writeFileSync(r.filePath, String(html));
+  const to = await saveAs(`${safe}.html`, 'HTML', 'html', 'documents');
+  if (!to) return false;
+  writeFileSync(to, String(html));
   return true;
 });
 ipcMain.handle(IPC.makeOrder, (_e, who: string) => memory.makeOrder(String(who), now()));
@@ -2849,11 +2853,12 @@ ipcMain.handle(IPC.shelveFiles, async (): Promise<number | null> => {
 });
 ipcMain.handle(IPC.archiveProject, (_e, id: string, on: boolean): boolean => typeof id === 'string' && memory.archive(id, Boolean(on)));
 // Undo a commission done in a folder the user lent: their files back as they were, what the shop made gone.
-ipcMain.handle(IPC.undoWork, (_e, id: string): string[] | null => {
+ipcMain.handle(IPC.undoWork, (_e, id: string): string[] | 'held' | null => {
   if (typeof id !== 'string') return null;
   const memo = memory.find(id);
   if (!memo?.form?.inPlace || !memo.folder || [...runs.values()].some((r) => overlaps(r.job.workDir, memo.folder!))) return null;
   const skipped = versions.undo(memo.folder);
+  if (skipped === 'held') return skipped;
   if (skipped) memory.undone(id, skipped);
   log?.info('undo lent work', { done: skipped !== null, skipped: skipped?.length });
   return skipped;
@@ -2937,9 +2942,15 @@ ipcMain.handle(IPC.savePortfolio, async (_e, raw: unknown): Promise<ExportResult
   return saved(to);
 });
 /** Where the user wants the file (the desktop is offered first, as for the diagnostics); null if they cancel. */
-async function saveAs(name: string, kind: string, ext: string): Promise<string | null> {
-  const r = await dialog.showSaveDialog(win!, { defaultPath: join(app.getPath('desktop'), name), filters: [{ name: kind, extensions: [ext] }] });
-  return r.canceled || !r.filePath ? null : r.filePath;
+async function saveAs(name: string, kind: string, ext: string, place: 'desktop' | 'documents' | 'music' = 'desktop'): Promise<string | null> {
+  for (let at = join(app.getPath(place), name); ;) {
+    const { canceled, filePath } = await dialog.showSaveDialog(win!, { defaultPath: at, filters: [{ name: kind, extensions: [ext] }] });
+    if (canceled || !filePath) return null;
+    if (canSaveAt(filePath)) return filePath;
+    // The last one is still open in a reader, or nothing may be written there: said, and asked again.
+    await dialog.showMessageBox(win!, { type: 'info', message: strings.ui.saveAs.no, detail: strings.ui.saveAs.why });
+    at = filePath;
+  }
 }
 function saved(file: string): ExportResult {
   log?.info('work exported', { as: extname(file) });
@@ -3174,8 +3185,13 @@ ipcMain.handle(IPC.addNote, async (_e, text: string, run?: string, files?: strin
   if (!clean || !to?.note) return false;
   // Files with it (plan-2.1.md K230) are copied in beside the first ones; never into a folder the user lent.
   const more = (Array.isArray(files) ? files : []).filter((f) => picked.has(f));
-  const added = more.length && !to.job.form.inPlace ? await addMaterials(to.job.workDir, more, pictureToPng, standUp) : [];
-  return to.note(clean, added);
+  try {
+    return to.note(clean, more.length && !to.job.form.inPlace ? await addMaterials(to.job.workDir, more, pictureToPng, standUp) : []);
+  } catch (err) {
+    // Gone or held since it was picked: the note is heard all the same, and the staff say what is missing.
+    log?.warn('a file did not come with a note', String(err));
+    return to.note(`${clean}\n(The user wanted to hand over ${more.map((f) => basename(f)).join(', ')} with this, but it could not be read. Say so in your reply.)`, []);
+  }
 });
 ipcMain.handle(IPC.clearMemory, (_e, everything: unknown): boolean => {
   // What it is doing would go straight back in the notebook, and the ledger would count the round twice.

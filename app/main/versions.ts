@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { copyFileSync, cpSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, sep } from 'node:path';
+import { heldElsewhere } from './held';
 import { reallyInside } from './paths';
 
 /** A copy bigger than this is not kept; the result card then offers no way back. */
@@ -32,6 +33,16 @@ function sizeOf(path: string, limit: number): number {
 
 /** Whether a folder holds more than the shop can keep the originals of. */
 export const tooBigToLend = (folder: string, cap = MAX_LENT_BYTES) => sizeOf(folder, cap) > cap;
+
+/**
+ * Word's and Excel's own small note beside a file that is open ("~$letter.docx"): it goes when they close it, and is no
+ * part of a work. Only for what is passed on or kept as a version; what the staff made is listed whole (entriesIn).
+ */
+export function ownerNote(folder: string, rel: string): boolean {
+  if (!/(?:^|\/)~\$[^/]*\.(?:docx?|docm|xlsx?|xlsm|pptx?|pptm)$/i.test(rel)) return false;
+  const st = lstatSync(join(folder, rel), { throwIfNoEntry: false });
+  return !!st?.isFile() && st.size <= 1024;
+}
 
 /** Everything in a folder, all the way down: paths relative to it with "/", folders ending in "/", links left out. */
 export function entriesIn(dir: string): string[] {
@@ -193,11 +204,13 @@ export class VersionStore {
   /**
    * Undo the shop's work in a lent folder: the user's files go back byte for byte, what the shop made goes, and
    * anything else is left alone. Nothing is written or removed through a link that leads out of the folder; what was
-   * skipped for that is returned (empty when all went back), and kept for another try. Null when nothing was kept.
+   * skipped for that is returned (empty when all went back), and kept for another try. Null when nothing was kept; 'held',
+   * and nothing done, while another program has one of the files open.
    */
-  undo(folder: string): string[] | null {
+  undo(folder: string): string[] | 'held' | null {
     if (!this.canUndo(folder)) return null;
     const { kept, added } = this.lent(folder);
+    if (heldElsewhere([...kept, ...added.filter((rel) => !rel.endsWith('/'))].map((rel) => join(folder, rel)))) return 'held';
     const skipped: string[] = [];
     for (const rel of kept) {
       const path = join(folder, rel);

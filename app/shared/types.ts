@@ -522,7 +522,8 @@ export interface LamplightApi {
    * Undo a commission done in the user's own folder: their files back as they were, the new ones gone. Resolves with
    * what could not be put back because a link leads out of the folder (empty when all went back); null if nothing to undo.
    */
-  undoWork(id: string): Promise<string[] | null>;
+  /** 'held': one of the files is open in another program, and nothing was done. */
+  undoWork(id: string): Promise<string[] | 'held' | null>;
   /** Save a finished work as a file where the user picks: its files in a zip, or its page as a PDF. Nothing is sent anywhere. */
   /** How a work on the shelf can be shared (E2): its formats, the one that suits it first, and the cloud folders it can go into. */
   shareOptions(id: string): Promise<ShareOptions | null>;

@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { copyFileSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { reallyInside } from './paths';
-import { MAX_VERSION_BYTES, entriesIn } from './versions';
+import { MAX_VERSION_BYTES, entriesIn, ownerNote } from './versions';
 
 /** What a project's versions may take up in all; past it the oldest rounds go (road-to-1.2.md B2). */
 export const MAX_PROJECT_BYTES = 200 * 1024 * 1024;
@@ -39,8 +39,8 @@ export class ProjectVersions {
 
   /** The files a version is made of, as they are in the folder now: path inside it to absolute path. */
   private gather(workDir: string, scope: Scope): string[] {
-    if ('touched' in scope) return scope.touched.filter((rel) => existsSync(join(workDir, rel)) && lstatSync(join(workDir, rel)).isFile());
-    return entriesIn(workDir).filter((rel) => !rel.endsWith('/') && !scope.keep.has(join(workDir, rel.split('/')[0])));
+    if ('touched' in scope) return scope.touched.filter((rel) => existsSync(join(workDir, rel)) && lstatSync(join(workDir, rel)).isFile() && !ownerNote(workDir, rel));
+    return entriesIn(workDir).filter((rel) => !rel.endsWith('/') && !ownerNote(workDir, rel) && !scope.keep.has(join(workDir, rel.split('/')[0])));
   }
 
   /**

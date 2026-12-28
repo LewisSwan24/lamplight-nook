@@ -4,7 +4,7 @@ import { dirname } from 'node:path';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import { intoPlace } from './into-place';
 import type { ActionRecord } from '../shared/types';
-import type { NookServer, NookTool, ToolCtx } from './nook-tools';
+import { runPlainly, type NookServer, type NookTool, type ToolCtx } from './nook-tools';
 import type { NookEntry, RoundWatch } from './risk-classifier';
 
 /** The record keeps at most this many lines, and nothing older than a year (road-to-1.3.md C6). */
@@ -141,7 +141,7 @@ export class RoundActions implements RoundWatch {
   async call(s: NookServer, t: NookTool, input: unknown, ctx: ToolCtx): Promise<CallToolResult> {
     const c = s.connection;
     if (!c) {
-      const { made: _made, ...result } = await t.run(input, ctx);
+      const { made: _made, ...result } = await runPlainly(t, input, ctx);
       return result;
     }
     if (this.paused()) {

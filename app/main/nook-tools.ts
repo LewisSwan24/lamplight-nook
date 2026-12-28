@@ -1,9 +1,11 @@
 import { createSdkMcpServer, tool, type McpSdkServerConfigWithInstance, type McpServerToolPolicy } from '@anthropic-ai/claude-agent-sdk';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
+import { basename } from 'node:path';
 import type { ZodRawShape } from 'zod';
 import type { Connection, ToolKind } from '../shared/types';
 import type { RoundActions } from './action-log';
 import { CONNECTION_ID } from './connections';
+import { isHeld } from './held';
 
 /**
  * The shop's own tools and the user's connections (road-to-1.3.md C4): MCP servers the app runs in its own process
@@ -60,6 +62,17 @@ export function kindToolNames(servers: NookServer[]): (name: string) => string {
   };
 }
 
+/** Runs one of the shop's own tools. A file the user has open in Word is no fault of the call's: the staff hear that, and what to do. */
+export async function runPlainly(t: NookTool, input: unknown, ctx: ToolCtx): ReturnType<NookTool['run']> {
+  try {
+    return await t.run(input, ctx);
+  } catch (err) {
+    if (!isHeld(err)) throw err;
+    const file = basename((err as NodeJS.ErrnoException).path ?? '') || 'The file';
+    return { content: [{ type: 'text', text: `${file} is open in another program on the user's computer, so nothing can be written over it. Do not try to close that program. Write it once more under another name beside it, and tell the user in your reply that the old one was open and which file is the new one.` }], isError: true };
+  }
+}
+
 /**
  * The SDK's config for one server, its tools bound to this round. With `actions`, a connection's every call is written
  * down and refused while connections are paused (C6).
@@ -71,7 +84,7 @@ export function sdkServer(s: NookServer, ctx: ToolCtx, actions?: RoundActions): 
     tools: s.tools.map((t) => tool(t.name, t.description, t.schema, async (args) => {
       s.used?.(t);
       if (actions) return actions.call(s, t, args, ctx);
-      const { made: _made, ...result } = await t.run(args, ctx);
+      const { made: _made, ...result } = await runPlainly(t, args, ctx);
       return result;
     })),
   });

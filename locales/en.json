@@ -192,6 +192,10 @@
     "ownGo": "Say this"
   },
   "ui": {
+    "saveAs": {
+      "no": "It can't be saved there",
+      "why": "The file it would replace may be open in another program, or that folder can't be written to. Close it and try again, or pick another name or place."
+    },
     "startFail": { "title": "The shop couldn't open", "text": "The disk may be full, or the data folder may not be writable. Free up some space and try again.\n\n{reason}" },
     "commissionTitle": "Commission slip",
     "handin": {
@@ -797,7 +801,8 @@
       "undoAsk": "Undoing puts your changed files back as they were and takes away the new ones. What this commission made will be gone.",
       "undone": "Undone. The folder is as it was before the work started.",
       "undoPartly": "Undone, except for these: {files}. Their folder now leads somewhere outside, and the shop won't write there.",
-      "undoFailed": "Couldn't undo it; it may have been undone already."
+      "undoFailed": "Couldn't undo it; it may have been undone already.",
+      "undoHeld": "One of the files is open in another program, so nothing was touched. Close it and press again."
     },
     "want": "What would you like?",
     "wantMissing": "Write a line about what you'd like first.",
@@ -1312,6 +1317,8 @@
       "goneText": "It may have been moved or deleted. If you still want it, hand in a new commission.",
       "sourceTitle": "Can't find your file",
       "sourceText": "It may have been moved or renamed, or another program is holding it. The work hasn't started and nothing was spent. Put it back and try again, or hand in a new commission.",
+      "heldTitle": "That file is still open",
+      "heldText": "The one made last time is open in another program, so a change could not be saved. This round hasn't started and nothing was spent. Close the file and try again.",
       "placeTitle": "Can't reach the folder for works",
       "placeText": "The drive may not be plugged in, or the disk may be full. The work hasn't started and nothing was spent. Try again once that is sorted, or choose another place in settings.",
       "tryAgain": "Try again",

@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { folderName } from './commission';
 import { isInside, reallyInside } from './paths';
-import { entriesIn } from './versions';
+import { entriesIn, ownerNote } from './versions';
 import type { ZipEntry } from './zip';
 
 /**
@@ -14,8 +14,8 @@ import type { ZipEntry } from './zip';
 export function workEntries(folder: string, touched?: string[]): ZipEntry[] {
   const files = touched
     // A touched file may be gone since (the user let the staff delete it), or sit behind a link made later.
-    ? [...touched].sort().filter((rel) => lstatSync(join(folder, rel), { throwIfNoEntry: false })?.isFile() && reallyInside(folder, join(folder, rel)))
-    : entriesIn(folder).filter((rel) => !rel.endsWith('/'));
+    ? [...touched].sort().filter((rel) => lstatSync(join(folder, rel), { throwIfNoEntry: false })?.isFile() && reallyInside(folder, join(folder, rel)) && !ownerNote(folder, rel))
+    : entriesIn(folder).filter((rel) => !rel.endsWith('/') && !ownerNote(folder, rel));
   return files.map((rel) => ({ name: rel, data: readFileSync(join(folder, rel)) }));
 }
 

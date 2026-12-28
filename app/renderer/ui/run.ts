@@ -148,6 +148,8 @@ const FAILURES: Record<string, Failure> = {
   // The user's own folder grew past what can be kept since it was picked: nothing has started, nothing has changed.
   source: { title: R.sourceTitle, text: R.sourceText, retry: true, plain: false, retryLabel: R.tryAgain },
   place: { title: R.placeTitle, text: R.placeText, retry: true, plain: false, retryLabel: R.tryAgain, go: 'settings' },
+  // The work is still open in Word or Excel: nothing has started.
+  held: { title: R.heldTitle, text: R.heldText, retry: true, plain: false, retryLabel: R.tryAgain },
   tooBig: { title: R.tooBigTitle, text: R.tooBigText, retry: false, plain: false },
   failed: { title: R.failedTitle, text: R.failedText, retry: true, plain: false },
   budget: { title: R.budgetTitle, text: R.budgetText, retry: true, plain: true, retryLabel: R.budgetRetry },
