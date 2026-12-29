@@ -3405,8 +3405,11 @@ const SCENARIOS = {
       const unpacked = unzipped(join(takeTo, 'page.zip'));
       const want = filesIn(work);
       check(want.includes('look/look.css') && JSON.stringify(filesIn(unpacked)) === JSON.stringify(want), `the zip holds ${filesIn(unpacked).join(', ')}, the work ${want.join(', ')}`);
-      const differ = want.filter((f) => !readFileSync(join(unpacked, f)).equals(readFileSync(join(work, f))));
+      // The same bytes, but for the page: it names a file in the user's home, and no such path leaves with a work (share.ts).
+      const differ = want.filter((f) => f !== 'index.html' && !readFileSync(join(unpacked, f)).equals(readFileSync(join(work, f))));
       check(!differ.length, `not the same bytes: ${differ.join(', ')}`);
+      const inHome = pathToFileURL(home.home).href;
+      check(readFileSync(join(work, 'index.html'), 'utf8').replaceAll(inHome, '') === readFileSync(join(unpacked, 'index.html'), 'utf8'), 'the page in the zip is not the page without the path to the home folder');
       await shop.shot(join(out, 'export-saved.png'));
 
       const windows = await shop.app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().length);
