@@ -10,7 +10,7 @@ import { textIn } from './own-write';
 import { asPath, isInside, reallyInside } from './paths';
 import { entriesIn } from './versions';
 import { LOCALES } from '../shared/i18n';
-import { unmarked } from '../shared/photoplace';
+import { quietInside, quietMedia } from './quiet-media';
 import { zip } from './zip';
 
 /**
@@ -82,13 +82,13 @@ export function written(path: string, byBytes = false): string {
  */
 export function scrub(data: Buffer, name: string, folder: string, home = homedir()): Buffer {
   // A phone writes into each photo where it was taken, which is often someone's home.
-  if (data[0] === 0xff && data[1] === 0xd8) return unmarked(data);
-  if (!TEXT.test(name)) return data;
+  const quiet = quietMedia(data, name);
+  if (quiet !== data || !TEXT.test(name)) return quiet;
   // Older Windows programs write Chinese another way, and PowerShell two bytes a letter: what is not touched stays as it was.
   const as = data[0] === 0xff && data[1] === 0xfe ? 'utf16le' : isUtf8(data) ? 'utf8' : 'latin1';
   const text = data.toString(as);
   const stands = STANDS.find(([kind]) => kind.test(name));
-  let out = text.replace(KEYS, '');
+  let out = quietInside(text).replace(KEYS, '');
   for (const [path, here] of [[folder, stands?.[1] ?? ''], [home, stands?.[2] ?? '']]) {
     const it = written(path, as === 'latin1');
     // Nothing is filled in between single quotes: those become double ones.
