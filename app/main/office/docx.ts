@@ -1,4 +1,5 @@
 import { AlignmentType, Document, HeadingLevel, ImageRun, LevelFormat, Packer, PageBreak, Paragraph, Table, TableCell, TableRow, TextRun, WidthType } from 'docx';
+import { unmarked } from '../../shared/photoplace';
 import { fit, picture } from './picture';
 import type { DocSpec } from './specs';
 
@@ -41,7 +42,7 @@ export async function makeDocx(spec: DocSpec, images: (rel: string) => Buffer): 
       });
       children.push(new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, rows: [row(head, true), ...rows.map((r) => row(r, false))] }));
     } else if ('image' in b) {
-      const data = images(b.image);
+      const data = unmarked(images(b.image));
       const p = picture(data);
       children.push(new Paragraph({
         alignment: AlignmentType.CENTER,

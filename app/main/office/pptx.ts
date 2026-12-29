@@ -1,4 +1,5 @@
 import PptxGenJS from 'pptxgenjs';
+import { unmarked } from '../../shared/photoplace';
 import { fit, picture } from './picture';
 import type { SlideSpec } from './specs';
 
@@ -38,7 +39,7 @@ export async function makePptx(spec: SlideSpec, images: (rel: string) => Buffer)
       if (s.bullets?.length) slide.addText(s.bullets.join('\n'), { x: MARGIN, y: 3.55, w: W - 2 * MARGIN, h: 1, fontSize: 20, color: '4B5563', align: 'center' });
     } else if (s.layout === 'image') {
       if (s.image) {
-        const data = images(s.image);
+        const data = unmarked(images(s.image));
         const p = picture(data);
         // Fitted in inches at 96 pixels to the inch, then centred in the content box.
         const size = fit({ width: p.width / 96, height: p.height / 96 }, BODY.w, BODY.h, true);

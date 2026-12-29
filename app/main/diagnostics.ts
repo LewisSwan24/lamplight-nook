@@ -46,10 +46,20 @@ function listing(dir: string): { name: string; bytes: number }[] {
   return out;
 }
 
+/**
+ * The home folder in every form a log holds it: as it is, inside JSON (a Windows path's backslashes doubled), with
+ * slashes, and in a file URL. The doubled form goes first, so nothing of it is left behind.
+ */
+function homeForms(home: string): string[] {
+  const slashed = home.split('\\').join('/');
+  return [...new Set([JSON.stringify(home).slice(1, -1), home, slashed, encodeURI(slashed)])];
+}
+
 /** What goes into the diagnostics zip. Everything is text the user could read before sending it. */
 export function diagnosticsEntries(input: DiagnosticsInput): ZipEntry[] {
   const { settings } = input;
-  const clean = (text: string) => redactSecrets(input.home ? text.split(input.home).join('~') : text);
+  const forms = input.home ? homeForms(input.home) : [];
+  const clean = (text: string) => redactSecrets(forms.reduce((t, form) => t.split(form).join('~'), text));
   const system = {
     app: input.app,
     os: input.os,
