@@ -2,6 +2,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import type { KeySource, Settings } from '../shared/types';
 import { redactSecrets } from './api-key';
+import { withoutPaths } from './log';
 import type { ZipEntry } from './zip';
 
 export type DiagnosticsInput = {
@@ -77,6 +78,6 @@ export function diagnosticsEntries(input: DiagnosticsInput): ZipEntry[] {
   return [
     { name: 'README.txt', data: README },
     { name: 'system.json', data: clean(JSON.stringify(system, null, 2)) },
-    ...logs.map((n) => ({ name: `logs/${n}`, data: clean(readFileSync(join(input.logDir, n), 'utf8')) })),
+    ...logs.map((n) => ({ name: `logs/${n}`, data: clean(withoutPaths(readFileSync(join(input.logDir, n), 'utf8'))) })),
   ];
 }
