@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.9.1 (not released yet)
+## 1.9.1 (2026-12-29)
 
 - **Shared works no longer say where their photos were taken.** Photos (JPEG, PNG, WebP, HEIC) and videos lose that
   note when a work goes out as a page, a PDF, a zip or a file; so do photos inside Word files and slides. The
