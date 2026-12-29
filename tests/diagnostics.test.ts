@@ -23,6 +23,17 @@ describe('the log', () => {
     expect(text).not.toContain(KEY);
   });
 
+  it('does not say where a file was, since the folder of a work is named after its title', () => {
+    const d = dir();
+    const log = new Log(d, () => new Date('2026-10-29T08:00:00Z'));
+    log.error('failed to open', Object.assign(new Error("ENOENT: no such file or directory, open 'C:\\Users\\Mei\\Lamplight\\A letter to Sam\\letter.docx'"), { stack: undefined }));
+    log.warn('could not copy', { detail: "EPERM: copyfile '/home/mei/Works/Our budget/a.xlsx' -> 'D:\\Kept\\Our budget\\a.xlsx'" });
+    const text = readFileSync(join(d, 'main-2026-10-29.log'), 'utf8');
+    expect(text).toContain("ENOENT: no such file or directory, open '~.docx'");
+    expect(text).toContain("EPERM: copyfile '~.xlsx' -> '~.xlsx'");
+    expect(text).not.toMatch(/letter to Sam|Our budget/);
+  });
+
   it('keeps a week', () => {
     const d = dir();
     for (const day of ['2026-10-20', '2026-10-22', '2026-10-23', '2026-10-29']) writeFileSync(join(d, `main-${day}.log`), 'x\n');
@@ -41,6 +52,8 @@ describe('the diagnostics bundle', () => {
     writeFileSync(join(crashDir, 'completed', 'a.dmp'), 'MEMORY ' + KEY);
     const log = new Log(logDir);
     log.error('failed to open', `${home}/Documents/x with ${KEY}`);
+    // As a version before this one wrote it: such a line is in the bundle for up to a week after the update.
+    writeFileSync(join(logDir, 'main-2000-01-01.log'), "ERROR failed ENOENT: open 'C:\\Users\\lewis\\Lamplight\\A letter to Sam\\letter.docx'\n");
     return diagnosticsEntries({
       app: { version: '0.5.0', packaged: true, electron: '38', chrome: '140', node: '22', locale: 'zh-CN' },
       os: { platform: 'win32', release: '10.0.26100', arch: 'x64' },
@@ -56,12 +69,14 @@ describe('the diagnostics bundle', () => {
 
   it('holds logs and a summary, never the key, the name, the home folder or crash memory', () => {
     const entries = build();
-    expect(entries.map((e) => e.name)).toEqual(['README.txt', 'system.json', expect.stringMatching(/^logs\/main-.*\.log$/)]);
+    expect(entries.map((e) => e.name)).toEqual(['README.txt', 'system.json', 'logs/main-2000-01-01.log', expect.stringMatching(/^logs\/main-.*\.log$/)]);
     const all = entries.map((e) => String(e.data)).join('\n');
     expect(all).not.toContain(KEY);
     expect(all).not.toContain('Lewis');
     expect(all).not.toContain('/Users/lewis');
     expect(all).not.toContain('MEMORY');
+    expect(all).toContain("open '~.docx'");
+    expect(all).not.toContain('letter to Sam');
     const system = JSON.parse(String(entries[1].data));
     expect(system.apiKey).toBe('stored');
     expect(system.settings.workRoot).toBe('(custom)');
