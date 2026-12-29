@@ -1,9 +1,12 @@
 import { randomUUID } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
+import { homedir } from 'node:os';
 import { dirname, extname } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { BrowserWindow, nativeImage, session, type WebContents } from 'electron';
 import { printMayLoad } from './export';
+import { quietPdf } from './quiet-pdf';
+import { KEYS, written } from './share';
 import { uprightFile } from './upright';
 
 /**
@@ -67,12 +70,40 @@ async function readThrough(page: WebContents, whole = true): Promise<void> {
   try { await page.executeJavaScript(READ_THROUGH(whole)); } finally { clearInterval(draws); }
 }
 
+/** Run in the page before it goes to somebody else as paper or a picture: what it says about the folders of this computer is not drawn. */
+export const NO_FOLDERS = (folder: string, home = homedir()): string => `(() => {
+  const all = [...${JSON.stringify([folder, home].map((p) => written(p)))}.map((s) => new RegExp(s, 'gi')), ${KEYS}];
+  const without = (s) => all.reduce((t, r) => t.replace(r, ''), s);
+  const clean = (root) => {
+    const words = document.createTreeWalker(root, 4);
+    for (let n; (n = words.nextNode());) { const now = without(n.nodeValue); if (now !== n.nodeValue) n.nodeValue = now; }
+    for (const e of root.querySelectorAll('*')) {
+      // What a style may draw from an attribute, and what a PDF says for those who hear it read.
+      for (const a of [...e.attributes]) if (/^(alt|title|placeholder|label|value|aria-|data-)/.test(a.name) && without(a.value) !== a.value) e.setAttribute(a.name, without(a.value));
+      if (/^(input|textarea)$/i.test(e.tagName) && without(e.value) !== e.value) e.value = without(e.value);
+      if (e.shadowRoot) clean(e.shadowRoot);
+    }
+  };
+  clean(document);
+  return true;
+})()`;
+/** Out of reach of the page's own scripts, which could otherwise change what it works with; in each frame of the page too. */
+async function noFolders(page: WebContents, folder: string): Promise<void> {
+  const code = NO_FOLDERS(folder);
+  await page.executeJavaScriptInIsolatedWorld(ASK_WORLD, [{ code }]);
+  for (const frame of page.mainFrame.framesInSubtree) if (frame !== page.mainFrame) await frame.executeJavaScript(code);
+}
+
 /**
  * A work's web page as a PDF, as the browser's "Print to PDF" would make it: A4, unless the page sets its own size with
  * @page (a picture book's landscape sheets, plan-1.8.md H4).
  */
 export function pageToPdf(folder: string, file: string): Promise<Buffer> {
-  return inIsolatedWindow(folder, file, undefined, async (page) => { await readThrough(page); return page.printToPDF({ printBackground: true, pageSize: 'A4', preferCSSPageSize: true }); });
+  return inIsolatedWindow(folder, file, undefined, async (page) => {
+    await readThrough(page);
+    await noFolders(page, folder);
+    return quietPdf(await page.printToPDF({ printBackground: true, pageSize: 'A4', preferCSSPageSize: true }), dirname(file));
+  });
 }
 
 /** A world of its own beside the page's: the page's scripts cannot change what the asking script works with, nor what it answers (K381). */
@@ -133,6 +164,7 @@ export function pageToLong(folder: string, file: string, width: number, grow = f
   return pagePicture(folder, file, { width, height: Math.round(width * 1.9) }, async (page, resize) => {
     const measure = async () => sizeSaid(await page.executeJavaScriptInIsolatedWorld(ASK_WORLD, [{ code: '[document.documentElement.scrollWidth, document.documentElement.scrollHeight]' }]), width);
     await readThrough(page);
+    await noFolders(page, folder);
     let [w, h] = await measure();
     if (grow && w > width) { await resize({ width: Math.min(w, 1400), height: Math.round(width * 1.9) }); [w, h] = await measure(); }
     const wide = grow ? Math.min(Math.max(w, width), 1400) : width;

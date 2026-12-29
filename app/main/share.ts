@@ -1,3 +1,4 @@
+import { isUtf8 } from 'node:buffer';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { basename, dirname, extname, join, relative, resolve } from 'node:path';
@@ -9,6 +10,7 @@ import { textIn } from './own-write';
 import { asPath, isInside, reallyInside } from './paths';
 import { entriesIn } from './versions';
 import { LOCALES } from '../shared/i18n';
+import { unmarked } from '../shared/photoplace';
 import { zip } from './zip';
 
 /**
@@ -43,24 +45,60 @@ export function shareFormats(main?: string, template?: string): ShareFormat[] {
   return ['zip'];
 }
 
-const TEXT = /\.(html?|css|m?js|json|md|txt|csv|svg|xml|ya?ml|py|ts|tsx|jsx)$/i;
-const KEYS = /sk-ant-[A-Za-z0-9_-]+/g;
+const TEXT = /\.(html?|css|[cm]?js|json[lc]?|md|txt|csv|tsv|svg|xml|ya?ml|py|tsx?|jsx|vue|bat|cmd|ps1|sh|command|ini|cfg|conf|toml|env|log|vbs|ahk|srt|vtt|ics|vcf|tex|rtf|webmanifest)$/i;
+export const KEYS = /sk-ant-[A-Za-z0-9_-]+/g;
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/** The bytes older Windows programs write a sign with, in each of the ways of East Asia: found by reading every pair once. */
+let pairs: Map<string, Buffer[]> | undefined;
+function olderBytes(ch: string): Buffer[] {
+  if (!pairs) {
+    pairs = new Map();
+    for (const way of ['gbk', 'big5', 'shift_jis', 'euc-kr']) {
+      const read = new TextDecoder(way);
+      for (let a = 0x81; a < 0xff; a++) for (let b = 0x40; b < 0xff; b++) {
+        const two = Buffer.from([a, b]), said = read.decode(two);
+        if ([...said].length === 1 && said !== '\ufffd') pairs.set(said, [...(pairs.get(said) ?? []), two]);
+      }
+    }
+  }
+  return pairs.get(ch) ?? [];
+}
+/** A folder in every way a file may write it: either slash, a backslash twice as in a script, and any sign as a code (%7E, \u5f20, &amp;). */
+export function written(path: string, byBytes = false): string {
+  const sign = (ch: string): string => {
+    if (/[\\/]/.test(ch)) return '(?:/|\\\\{1,2}|%5C|%2F)';
+    if (/[A-Za-z0-9]/.test(ch)) return ch;
+    const units = [...Array(ch.length).keys()].map((i) => `\\\\u${ch.charCodeAt(i).toString(16).padStart(4, '0')}`).join('');
+    const bytes = [...Buffer.from(ch)].map((b) => `%${b.toString(16).padStart(2, '0')}`).join('');
+    // Read a byte at a time, a sign is the bytes it is written with.
+    const raw = byBytes && ch > '\x7f' ? [Buffer.from(ch), ...olderBytes(ch)].map((b) => `|${escapeRe(b.toString('latin1'))}`).join('') : '';
+    return `(?:${escapeRe(ch)}|${bytes}|${units}${raw}${ch === '&' ? '|&amp;' : ''})`;
+  };
+  return `(?:file:/{2,3})?${[...path].map(sign).join('')}`;
+}
 
 /**
- * A file as it may go out: in a text file, the work's folder, the user's home folder (with either slash, or as a file://
- * address) and anything shaped like a key are wiped. Any other file, and a text file with none of them, is the same buffer.
+ * A file as it may go out: in a text file, the work's folder, the user's home folder (however they are written) and anything shaped like a key are wiped. Any other file, and a text file with none of them, is the same buffer.
  */
 export function scrub(data: Buffer, name: string, folder: string, home = homedir()): Buffer {
+  // A phone writes into each photo where it was taken, which is often someone's home.
+  if (data[0] === 0xff && data[1] === 0xd8) return unmarked(data);
   if (!TEXT.test(name)) return data;
-  const text = data.toString('utf8');
+  // Older Windows programs write Chinese another way, and PowerShell two bytes a letter: what is not touched stays as it was.
+  const as = data[0] === 0xff && data[1] === 0xfe ? 'utf16le' : isUtf8(data) ? 'utf8' : 'latin1';
+  const text = data.toString(as);
+  const stands = STANDS.find(([kind]) => kind.test(name));
   let out = text.replace(KEYS, '');
-  for (const path of [folder, home]) {
-    const forward = path.replaceAll('\\', '/');
-    for (const form of new Set([path, forward, encodeURI(forward)])) out = out.replace(new RegExp(`(file:/{2,3})?${escapeRe(form)}`, 'gi'), '');
+  for (const [path, here] of [[folder, stands?.[1] ?? ''], [home, stands?.[2] ?? '']]) {
+    const it = written(path, as === 'latin1');
+    // Nothing is filled in between single quotes: those become double ones.
+    if (here.startsWith('$')) out = out.replace(new RegExp(`'${it}([^'"$\`\n]*)'`, 'gi'), (_, rest: string) => `"${here}${rest}"`);
+    out = out.replace(new RegExp(it, 'gi'), () => here);
   }
-  return out === text ? data : Buffer.from(out);
+  return out === text ? data : Buffer.from(out, as);
 }
+/** In a file that is started, the folders of whoever starts it: the work's own, and the home folder. */
+const STANDS: [RegExp, string, string][] = [[/\.(?:cmd|bat)$/i, '%~dp0.', '%USERPROFILE%'], [/\.ps1$/i, '$PSScriptRoot', '$HOME'], [/\.(?:sh|command)$/i, '.', '$HOME']];
 
 const MIME: Record<string, string> = {
   '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.webp': 'image/webp', '.svg': 'image/svg+xml',

@@ -382,7 +382,9 @@ export class Shop {
     if (template) {
       const label = template === 'demo' ? this.L.ui.templates.demo : this.L.ui.templates[template];
       const chip = this.page.locator('form.commission .template-chip', { hasText: label });
-      if (!(await chip.getAttribute('class')).includes('on')) await chip.click();
+      // A kind that is not among the first few is found by typing its name, as anyone would (plan-2.1.md K124).
+      if (!(await chip.first().isVisible())) await this.page.fill('form.commission .kind-find', label);
+      if (!(await chip.getAttribute('class')).split(' ').includes('on')) await chip.click();
     }
     if (files?.length) {
       await this.pickFiles(files);

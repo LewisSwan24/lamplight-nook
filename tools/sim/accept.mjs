@@ -3601,12 +3601,15 @@ const SCENARIOS = {
       await sleep(1500);
       const work = latestCommission(home);
       // The page names its own folder and loads a picture from the network: neither may go out.
-      writeFileSync(join(work, 'index.html'), readFileSync(join(work, 'index.html'), 'utf8').replace('<main>', `<main><p>${work}</p><img src="https://far.example/x.png" alt="">`));
+      writeFileSync(join(work, 'index.html'), readFileSync(join(work, 'index.html'), 'utf8').replace('<main>', `<main><p>${work}</p><img src="https://far.example/x.png" alt=""><a href="more.html">MORE</a>`));
+      // A second page it leads to, and a picture whose name a script puts together, go along in the one file.
+      writeFileSync(join(work, 'more.html'), `<!doctype html><title>SECONDPAGE</title><p>${work}</p><script>new Image().src = 'pic-' + 1 + '.png'</script>`);
+      cpSync(join(ROOT, 'assets', 'ui', 'icon.png'), join(work, 'pic-1.png'));
       let row = await h.row();
       await row.locator('.work-take').click();
       await row.locator('.work-note .take-pdf').waitFor();
       const offered = await row.locator('.work-note button').evaluateAll((bs) => bs.map((b) => b.className));
-      check(JSON.stringify(offered.map((c) => c.split(' ').find((x) => x.startsWith('take-')))) === '["take-pdf","take-page","take-zip"]', `a page offers ${offered}`);
+      check(JSON.stringify(offered.map((c) => c.split(' ').find((x) => x.startsWith('take-')))) === '["take-pdf","take-page","take-long","take-zip","take-locked"]', `a page offers ${offered}`);
       await shop.shot(join(out, 'share-formats.png'));
       await row.locator('.work-note .take-page').click();
       await row.locator('.work-note .share-cloud').waitFor();
@@ -3619,6 +3622,7 @@ const SCENARIOS = {
       check(!page.includes(work) && !page.includes(work.replaceAll('\\', '/')), 'the shared page names its folder');
       check(!/<(img|script|link)\b[^>]*(https?:|\/\/|file:)/i.test(page.replace(/data:[^"')\s]+/g, '')), 'the shared page still loads from outside');
       check(page.includes('<h1>'), 'the shared page lost its words');
+      check(page.includes('SECONDPAGE') && page.includes('"pic-1.png":"data:image/png'), 'the page it leads to, or its picture, did not go along');
 
       await row.locator('.work-take').click();
       await row.locator('.work-note .take-pdf').click();
@@ -3626,6 +3630,8 @@ const SCENARIOS = {
       await h.said(S.inCloud.replace('{name}', 'Cloud'));
       const inCloud = readdirSync(join(cloud, 'Lamplight'));
       check(inCloud.length === 1 && inCloud[0].endsWith('.pdf') && readFileSync(join(cloud, 'Lamplight', inCloud[0])).subarray(0, 5).toString() === '%PDF-', `the cloud folder holds ${inCloud}`);
+      const paper = readFileSync(join(cloud, 'Lamplight', inCloud[0]), 'latin1');
+      check(paper.includes('/URI (more.html)') && !paper.includes('file:'), 'the PDF says in which folder of the computer it was made');
       await shop.shot(join(out, 'share-cloud.png'));
       await shop.page.keyboard.press('Escape');
       await sleep(500);
