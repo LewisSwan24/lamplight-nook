@@ -111,7 +111,12 @@ next to this one:
 node scripts/pack-assets.mjs export ../lamplight-nook-assets
 ```
 
-Then commit and push in `../lamplight-nook-assets`. The export also deletes files there that are no longer built.
+Then commit and push in `../lamplight-nook-assets`, and put the new commit's number in `ref` in
+`.github/workflows/release.yml`: a release is built with that commit and no other. The export also deletes files there
+that are no longer built.
+
+The workflow makes a draft. Install it and look at it, then publish it on GitHub. A change to the workflow itself has to be
+on `main` before the tag is made.
 
 Character sheets keep the generator layout: 16x32 frames, 56 per row, directional animations in
 right/up/left/down order (see `app/renderer/game/sprites.ts`).

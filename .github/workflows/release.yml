@@ -1,5 +1,5 @@
-# Builds the Windows installer and attaches it to a GitHub release.
-# Publishes when a tag like v0.1.0 is pushed, or when run by hand from the Actions tab
+# Builds the Windows installer and attaches it to a draft of a GitHub release, which a person then publishes.
+# Runs when a tag like v0.1.0 is pushed, or when run by hand from the Actions tab
 # (the release is then tagged with the version in package.json).
 name: release
 
@@ -35,6 +35,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: LewisSwan24/lamplight-nook-assets
+          # The commit this code was made with. Sheets get rearranged, and newer ones would be cut in the wrong places.
+          ref: beed34a80f3719803be2e3a4a048cd0ed24b8737
           ssh-key: ${{ secrets.ASSETS_DEPLOY_KEY }}
           persist-credentials: false
           path: pack-assets
@@ -63,11 +65,12 @@ jobs:
             dist/*.exe.blockmap
             dist/latest.yml
             dist/*.msix
-      - name: Publish release
+      # A draft first: it is installed and looked at before anybody gets it.
+      - name: Draft release
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           if [[ "$GITHUB_REF" == refs/tags/* ]]; then tag="$GITHUB_REF_NAME"; else tag="v$(node -p "require('./package.json').version")"; fi
           if [[ -f "release-notes/$tag.md" ]]; then notes=(--notes-file "release-notes/$tag.md"); else notes=(--generate-notes); fi
-          gh release create "$tag" dist/*.exe dist/*.exe.blockmap dist/latest.yml dist/*.msix --target "$GITHUB_SHA" --title "Lamplight Nook $tag" "${notes[@]}"
+          gh release create "$tag" --draft dist/*.exe dist/*.exe.blockmap dist/latest.yml dist/*.msix --target "$GITHUB_SHA" --title "Lamplight Nook $tag" "${notes[@]}"
