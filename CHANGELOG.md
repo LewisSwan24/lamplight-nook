@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.9.1 (not released yet)
+
+- **Shared works no longer say where their photos were taken.** Photos (JPEG, PNG, WebP, HEIC) and videos lose that
+  note when a work goes out as a page, a PDF, a zip or a file; so do photos inside Word files and slides. The
+  originals stay as they are.
+- **Shared works no longer hold the Windows user name.** A PDF wrote a link to a page beside the work as its full path
+  on the computer; paths written with codes, doubled backslashes or older Chinese encodings are now found too.
+- **The diagnostics bundle hides the home folder in every form a log writes it.**
+
 ## 1.9.0 (2026-11-27)
 
 - **Who worked on what.** The shop now knows which of its people were on each finished work: Wick on every one,

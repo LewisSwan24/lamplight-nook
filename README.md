@@ -33,6 +33,7 @@ user-facing text lives in `locales/` (`zh-CN.json`, `en.json`) and `lines/` (Chi
 
 | Line | State | Where |
 |---|---|---|
+| 1.9.1 | Ready, not released: shared works and the diagnostics file no longer carry your Windows user name or the place a photo was taken | `release-notes/v1.9.1.md` |
 | 1.9.0 | Released 27 Nov 2026: the staff's own stories, friendships and memories, Bean growing up, three animals on the street | [Releases](https://github.com/LewisSwan24/lamplight-nook/releases), `main`; plan in `docs/plan-1.9.md` |
 | 1.8.0 | Released 27 Nov 2026, with everything from 1.1 to 1.8 | [Releases](https://github.com/LewisSwan24/lamplight-nook/releases); plans in `docs/plan-1.5.md` to `docs/plan-1.8.md` |
 | 1.0.0 | Released 5 Nov 2026 | [Releases](https://github.com/LewisSwan24/lamplight-nook/releases) |
