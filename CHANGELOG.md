@@ -7,7 +7,8 @@
   originals stay as they are.
 - **Shared works no longer hold the Windows user name.** A PDF wrote a link to a page beside the work as its full path
   on the computer; paths written with codes, doubled backslashes or older Chinese encodings are now found too.
-- **The diagnostics bundle hides the home folder in every form a log writes it.**
+- **The diagnostics bundle hides the home folder in every form a log writes it, and where a file was.** A work's folder
+  is named after its title.
 
 ## 1.9.0 (2026-11-27)
 
