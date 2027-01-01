@@ -903,8 +903,6 @@ html.covered :is(.caption-line, .progress-now, .today-leaf):not(:hover, :focus-w
 .cutout-most { display: flex; gap: 8px; align-items: center; }
 .cutout-most input { flex: 1; }
 /* A seal (plan-2.1.md K361). */
-.seal-look { display: block; width: 200px; height: 200px; margin: 8px auto; }
-.seal-look.empty { opacity: 0.35; }
 /* Paper to write on (plan-2.1.md K362). */
 .ruled-look { background: #fff; border: 1px solid rgba(59, 42, 30, 0.35); }
 .ruled-look svg { display: block; width: 100%; height: 100%; }
@@ -1068,6 +1066,11 @@ small.month-lunar.feast { color: #8f2f22; opacity: 1; }
 .all-family .kind-chip { padding: 3px 10px; font-size: 14px; }
 .all-family .all-new { margin-left: 5px; }
 .bench { margin: 0 0 8px; font-size: 13px; }
+/* The pages of one card (plan-2.1.md D45). */
+.page-tabs { display: flex; flex-wrap: wrap; gap: 0 2px; margin: 0 0 6px; border-bottom: 1px solid rgba(122, 82, 54, 0.45); }
+.page-tab { font: inherit; font-size: 14px; padding: 3px 10px; margin-bottom: -1px; color: inherit; background: transparent; border: 1px solid transparent; border-radius: 6px 6px 0 0; cursor: pointer; }
+.page-tab[aria-pressed="true"] { font-weight: bold; background: rgba(var(--film), 0.55); border-color: rgba(122, 82, 54, 0.45); border-bottom-color: transparent; cursor: default; }
+.page-tab:focus-visible { outline: 2px dashed var(--accent); outline-offset: -2px; }
 .bench summary { cursor: pointer; }
 .bench .kind-chips { margin: 5px 0; }
 .bench .kind-chip:disabled { color: var(--on-accent); background: var(--accent); opacity: 1; }
@@ -1124,7 +1127,6 @@ small.month-lunar.feast { color: #8f2f22; opacity: 1; }
 .knows-rule textarea { width: 100%; }
 /* The things put in front (plan-2.1.md K182). */
 .all-things li { position: relative; }
-.all-thing { padding-right: 34px; }
 .all-thing kbd { margin-right: 6px; font-size: 0.75em; font-weight: 400; }
 .all-pin { position: absolute; top: 4px; right: 4px; min-width: 0; padding: 2px 6px; font-size: 16px; color: var(--accent); background: none; border: 0; box-shadow: none; }
 .all-pin::before { content: none; }
@@ -1171,7 +1173,6 @@ small.month-lunar.feast { color: #8f2f22; opacity: 1; }
 .month-before { padding: 6px 10px; margin-top: 6px; border-left: 4px solid var(--accent); }
 .month-before p { margin: 2px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 /* Choices side by side (plan-2.1.md K152). */
-.weigh-card { --card-w: 640px; }
 .weigh-table { width: 100%; margin-bottom: 10px; border-collapse: collapse; }
 .weigh-table th, .weigh-table td { padding: 5px 6px; text-align: center; border-bottom: 1px solid rgba(122, 82, 54, 0.25); overflow-wrap: anywhere; }
 .weigh-table th[scope='row'], .weigh-table thead th:first-child { text-align: left; }
@@ -1201,7 +1202,6 @@ small.month-lunar.feast { color: #8f2f22; opacity: 1; }
 .cloud-wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; padding: 0; margin: 0; list-style: none; }
 .cloud-wall li { display: flex; flex-direction: column; align-items: center; text-align: center; overflow-wrap: anywhere; }
 /* Riddles (plan-2.1.md K148). */
-.riddle-words { margin: 14px 0; font-family: var(--hand); font-size: 24px; line-height: 1.6; text-align: center; }
 .riddle-form { display: flex; gap: 8px; }
 .riddle-form input { flex: 1; min-width: 0; }
 /* How a work turned out (plan-2.1.md K147). */
@@ -1320,14 +1320,6 @@ small.month-lunar.feast { color: #8f2f22; opacity: 1; }
 .habit-at { display: flex; gap: 6px; align-items: center; }
 .habit-at input { padding: 1px 4px; font: inherit; }
 /* The time where other people are (plan-2.1.md K130). */
-.zone-list { padding: 0; margin: 8px 0; list-style: none; }
-.zone-list li:not(.hint) { display: grid; grid-template-columns: 5em 1fr auto; gap: 10px; align-items: baseline; padding: 7px 10px; margin-bottom: 4px; background: #fdeecb; color: #3b2a1e; }
-.zone-list li.night { color: #e9edf6; background: #34415e; }
-.zone-list li.night .hint, .zone-list li.night .link { color: #c3cde2; }
-.zone-list li:not(.night) .hint, .zone-list li:not(.night) .link { color: #6a4a2e; }
-.zone-time { font-size: 20px; font-variant-numeric: tabular-nums; }
-.zone-slide { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; }
-.zone-slide input { flex: 1; }
 /* The paper the cards are on (plan-2.1.md K129); dark cards and high contrast have their own. */
 [data-paper='white']:not(.dark-cards) { --paper: #fffefb; --wash: rgba(120, 110, 95, 0.08); }
 [data-paper='blue']:not(.dark-cards) { --paper: #eaf1f7; --wash: rgba(70, 120, 165, 0.14); }
@@ -1485,11 +1477,15 @@ small.month-lunar.feast { color: #8f2f22; opacity: 1; }
 .all-things { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; padding: 0; margin: 10px 0; list-style: none; }
 .all-thing { display: flex; flex-direction: column; gap: 3px; width: 100%; height: 100%; padding: 9px 11px; font: inherit; color: var(--ink); text-align: left; background: var(--sheet); border: 1px solid rgba(122, 82, 54, 0.4); border-radius: 6px; cursor: pointer; }
 .all-thing:hover, .all-thing:focus-visible { background: var(--chosen); }
+/* The star stands over the end of the first line. */
+.all-thing > b { padding-right: 24px; }
 .all-new { padding: 0 6px; margin-left: 6px; font-size: 0.75em; font-style: normal; color: var(--accent); border: 1px solid currentColor; border-radius: 8px; }
 .finder-all { align-self: flex-start; margin-top: 8px; }
 /* Just looking (plan-2.1.md K89): nothing over the street. */
 body.strolling :is(.toolbar, .street-note, .crust-bag, .focus-pill, .undo-pill, .kite-strip, .ring-box) { visibility: hidden; }
 body.strolling { cursor: none; }
+.stroll-button { position: absolute; right: 12px; bottom: 12px; z-index: 40; display: none; font-size: 13px; padding: 4px 12px; }
+body.outside:not(.strolling, .riding, .in-tower) .stroll-button { display: block; }
 .stroll-note { position: absolute; left: 50%; bottom: 18px; padding: 6px 16px; color: #faf6ec; pointer-events: none; background: rgba(27, 23, 18, 0.75); border-radius: 6px; opacity: 1; transform: translateX(-50%); transition: opacity 1.5s; }
 .stroll-note.gone { opacity: 0; }
 /* Drawing one from the jar (plan-2.1.md K88). */
@@ -1507,7 +1503,6 @@ body.strolling { cursor: none; }
 .lot-stick[hidden] { display: none; }
 .lot-said { min-height: 1.5em; }
 /* Finding pairs (plan-2.1.md K87). */
-.pairs-card { --card-w: 480px; }
 .pairs { display: grid; gap: 8px; margin: 10px 0; }
 .pair-card { display: grid; aspect-ratio: 1; place-items: center; background: repeating-linear-gradient(45deg, #b7793e 0 6px, #a96c34 6px 12px); border: 2px solid #7a5236; border-radius: 6px; cursor: pointer; }
 .pair-card.up { background: var(--white); }

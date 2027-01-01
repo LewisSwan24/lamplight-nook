@@ -5,7 +5,7 @@ import { el } from './dom';
 import { closeButton, closePanel, replaceOpen } from './panels';
 import { workIconEl } from './shelf';
 
-export type FinderThing = Findable & { icon?: WorkIcon; go: () => void; /** One of several it may be: none of them is picked beforehand, so Enter alone writes nothing down (D34). */ ask?: boolean };
+export type FinderThing = Findable & { icon?: WorkIcon; go: () => void; /** Opened from the list of all things, where that is another page than its own (D45). */ front?: () => void; /** One of several it may be: none of them is picked beforehand, so Enter alone writes nothing down (D34). */ ask?: boolean };
 
 /**
  * Find anything by typing (plan-2.1.md K3): Ctrl+K, or the glass on the toolbar. The arrow keys go down the list and

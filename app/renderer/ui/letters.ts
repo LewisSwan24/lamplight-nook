@@ -22,7 +22,7 @@ export function showLetters(answers: readonly Answer[], waiting: number | null, 
   const old = answers.map((a, i) => el('details.letter-old', {}, el('summary', {}, fill(L.nth, { n: String(i + 1), title: L.list[i].title })),
     sheet(i, answers), el('p.hint', {}, fill(L.answered, { day: dayOf(a.day), text: L.list[i].replies[a.reply] })))).reverse();
   const note = answers.length >= LETTERS ? L.all : answers.length ? L.wait : L.none;
-  replaceOpen(el('div.card.paper.letters-card', { role: 'dialog' }, closeButton(),
+  replaceOpen(el('div.card.paper.letters-card', { role: 'dialog', 'data-tool': 'letters' }, closeButton(),
     el('div.card-title', {}, waiting === null ? L.title : fill(L.nth, { n: String(waiting + 1), title: L.list[waiting].title })),
     el('div.card-scroll', {},
       waiting === null ? el('p.hint', {}, note) : sheet(waiting, answers),

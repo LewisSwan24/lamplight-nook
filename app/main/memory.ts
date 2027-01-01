@@ -6,7 +6,6 @@ import { readPots, tend, type Pots } from '../shared/pots';
 import { readPuzzles, solvedOne, type Puzzles } from '../shared/puzzle';
 import { handiworkDone, readHandiwork, type Handiwork } from '../shared/handiwork';
 import { readSkipping, thrown, type Skipping } from '../shared/stones';
-import { pairsDone, readPairs, type Pairs } from '../shared/pairs';
 import { ask, readAsked, type Asked } from '../shared/asked';
 import { given, readBirthdays } from '../shared/birthdays';
 import { putOut, readFed, type Fed } from '../shared/birds';
@@ -531,17 +530,6 @@ export class MemoryStore {
     const next = shop.met?.some((m) => m.id === who) ? ask(readAsked(shop.town?.asked), who, today) : null;
     if (!next || !shop.town) return null;
     shop.town.asked = next;
-    this.data.shop = shop;
-    this.save();
-    return next;
-  }
-
-  /** A game of pairs finished (plan-2.1.md K87), in so many turns. */
-  pairsDone(size: unknown, turns: unknown): Pairs | null {
-    const shop = this.shop();
-    const next = pairsDone(readPairs(shop.town?.pairs), size, turns);
-    if (!next || !shop.town) return null;
-    shop.town.pairs = next;
     this.data.shop = shop;
     this.save();
     return next;

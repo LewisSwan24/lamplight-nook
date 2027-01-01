@@ -2,24 +2,26 @@ import { findThings } from '../../shared/find';
 import { byInitials } from '../../shared/initials';
 import { familyOf, toolsOf, type FamilyId } from '../../shared/families';
 import { fill, strings } from '../../shared/i18n';
+import { cardName, hostOf, within } from '../../shared/pages';
 import { frontPage, toTry, type Tools } from '../../shared/tools';
 import { el } from './dom';
 import type { FinderThing } from './finder';
 import { closeButton, closePanel, replaceOpen } from './panels';
 
 const A = strings.ui.allThings;
+const G = strings.ui.pages;
 type About = keyof typeof A.about;
 
 /** Everything there is to do in the shop, sorted by what it is for (plan-2.1.md K91); one not named here comes last. */
 type Group = keyof typeof A.groups;
 const GROUPS: Record<Group, readonly About[]> = {
   mine: [],
-  work: ['order', 'queue', 'regular', 'inbox', 'sets', 'packs', 'knows', 'palette', 'carry', 'projects', 'shelf', 'portfolio', 'clips', 'spend'],
-  desk: ['survey', 'receipts', 'worktime', 'applied', 'marks', 'homework', 'manuscript', 'roster', 'seats', 'notes', 'daylog', 'habits', 'pills', 'visits', 'gauges', 'chores', 'aims', 'timers', 'zones', 'meals', 'recipes', 'buying', 'reading', 'decks', 'dictation', 'counts', 'people', 'things', 'dues', 'bookings', 'stock', 'purse', 'claim', 'split', 'reckon', 'convert', 'lots', 'scores', 'weigh', 'calendar', 'undo'],
-  files: ['manyOwn', 'screenshot', 'copyout', 'flatten', 'drawon', 'cutout', 'seal', 'cutpic', 'joinPics', 'picture', 'movingpic', 'fromvideo', 'idphoto', 'signsheet', 'papergames', 'sums', 'ruled', 'foldbook', 'photosheet', 'wallcalendar', 'poster', 'linesdrawn', 'chartof', 'tablefix', 'labels', 'renamefiles', 'samefiles', 'sortfolder', 'tidy', 'twoTexts', 'practice', 'qr'],
-  days: ['today', 'dayPlan', 'weekly', 'backward', 'dayPrint', 'monthPrint', 'focus', 'week', 'month', 'later', 'farcards', 'record', 'notebook'],
-  home: ['records', 'tunemaker', 'ownfilm', 'crewBook', 'sounds', 'bar', 'pots', 'cat', 'tank', 'drawings', 'greeting', 'pairs', 'sudoku', 'nono', 'riddles', 'puzzle', 'bake', 'sorting', 'wires'],
-  town: ['gazette', 'street', 'map', 'front', 'stroll', 'lookback', 'skate', 'stones', 'clouds', 'sights', 'boats', 'seeds', 'lanterns', 'camera', 'groupphoto', 'swapshelf', 'gomoku', 'folk', 'favour', 'letters', 'stamps'],
+  work: ['order', 'queue', 'regular', 'sets', 'knows', 'projects', 'shelf', 'portfolio', 'spend'],
+  desk: ['survey', 'receipts', 'worktime', 'applied', 'marks', 'homework', 'manuscript', 'roster', 'seats', 'notes', 'daylog', 'habits', 'pills', 'visits', 'gauges', 'chores', 'timers', 'meals', 'recipes', 'buying', 'reading', 'decks', 'dictation', 'counts', 'people', 'things', 'dues', 'bookings', 'stock', 'purse', 'claim', 'split', 'reckon', 'lots', 'scores', 'undo'],
+  files: ['manyOwn', 'screenshot', 'copyout', 'flatten', 'drawon', 'cutout', 'cutpic', 'picture', 'fromvideo', 'idphoto', 'signsheet', 'sums', 'ruled', 'foldbook', 'photosheet', 'wallcalendar', 'poster', 'linesdrawn', 'chartof', 'tablefix', 'labels', 'renamefiles', 'samefiles', 'sortfolder', 'tidy', 'twoTexts', 'qr'],
+  days: ['today', 'dayPlan', 'backward', 'focus', 'week', 'month', 'later', 'record', 'notebook'],
+  home: ['records', 'tunemaker', 'ownfilm', 'bar', 'pots', 'cat', 'tank', 'drawings', 'sudoku', 'nono', 'puzzle'],
+  town: ['gazette', 'street', 'map', 'front', 'skate', 'stones', 'clouds', 'boats', 'seeds', 'lanterns', 'camera', 'swapshelf', 'gomoku', 'folk', 'favour', 'letters'],
   shop: ['news', 'cover', 'keys', 'captions', 'sound'],
 };
 /** What the shop had before 2.1; the rest is marked as new until 2.2. */
@@ -53,11 +55,21 @@ export function showAll(acts: readonly FinderThing[], tools: Tools, newcomer: bo
   };
   const foot = el('p.hint', { role: 'status' }, A.foot);
   const names = strings.ui.bench.names;
-  const newIn = (id: string) => (newcomer || !NEW.has(id) || tools.tried.includes(id) ? null : el('i.all-new', {}, A.fresh));
+  const nameOf = (id: string) => acts.find((a) => a.id === id)?.name ?? '';
+  /** What a tool does, with the pages of its card; of one that is a page itself, which card that is (plan-2.1.md D45). */
+  const lineOf = (id: string) => {
+    const about = (A.about as Record<string, string>)[id] ?? '';
+    const host = hostOf(id);
+    // Under a new name, its first page is told as well.
+    const names = [...(cardName(id, '') ? [id] : []), ...within(id)].map(nameOf);
+    return host ? fill(G.inIt, { name: cardName(host, nameOf(host)), about }) : names.length ? fill(G.with, { about, names: names.join(strings.app.listSeparator) }) : about;
+  };
+  const open = (act: FinderThing) => { closePanel(); (act.front ?? act.go)(); };
+  const newIn = (id: string) => (newcomer || ![id, ...within(id)].some((x) => NEW.has(x) && !tools.tried.includes(x)) ? null : el('i.all-new', {}, A.fresh));
   /** A family in one row, each of its tools a click away (plan-2.1.md K393). */
   const family = (f: FamilyId) => el('li.all-family', {}, el('b', {}, names[f]), el('div.kind-chips', { role: 'group', 'aria-label': names[f] }, ...toolsOf(f).flatMap((id) => {
     const act = acts.find((a) => a.id === id);
-    return act ? [el('button.kind-chip', { type: 'button', title: A.about[id as About] ?? '', onclick: () => { closePanel(); act.go(); } }, act.name, newIn(id))] : [];
+    return act ? [el('button.kind-chip', { type: 'button', title: lineOf(id), onclick: () => open(act) }, cardName(id, act.name), newIn(id))] : [];
   })));
   /** Nothing put in front yet: a handful to begin with, one click for all of them. */
   const begin = () => el('li.all-begin', {}, el('b', {}, A.start), ...(Object.keys(STARTS) as (keyof typeof STARTS)[]).map((k) => {
@@ -71,16 +83,16 @@ export function showAll(acts: readonly FinderThing[], tools: Tools, newcomer: bo
   }));
   const draw = () => {
     const word = find.value.trim().toLowerCase();
-    const fits = (a: FinderThing) => [a.name, a.also ?? '', (A.about as Record<string, string>)[a.id] ?? '', familyOf(a.id) ? names[familyOf(a.id)!] : ''].some((s) => s.toLowerCase().includes(word)) || byInitials(a.name, word) > 0;
+    const fits = (a: FinderThing) => [a.name, a.also ?? '', (A.about as Record<string, string>)[a.id] ?? '', cardName(a.id, ''), familyOf(a.id) ? names[familyOf(a.id)!] : ''].some((s) => s.toLowerCase().includes(word)) || byInitials(a.name, word) > 0;
     const whole = word ? acts.filter(fits) : [];
-    const ids: string[] = word ? (whole.length ? whole : findThings(acts, word)).map((a) => a.id) : at === 'mine' ? frontPage(tools) : [...GROUPS[at!], ...(at === 'shop' ? acts.filter((a) => !known.has(a.id)).map((a) => a.id) : [])];
+    const ids: string[] = word ? (whole.length ? whole : findThings(acts, word)).map((a) => a.id) : at === 'mine' ? frontPage(tools) : [...GROUPS[at!], ...(at === 'shop' ? acts.filter((a) => !known.has(a.id) && !hostOf(a.id)).map((a) => a.id) : [])];
     const shown = new Set<FamilyId>();
     body.replaceChildren(...ids.flatMap((id) => {
       // Typed for or put in front, each stands for itself; else the family comes where the first of it would.
       const f = word || at === 'mine' ? null : familyOf(id);
       if (f) { if (shown.has(f)) return []; shown.add(f); return [family(f)]; }
       const act = acts.find((a) => a.id === id);
-      return act ? [el('li', {}, el('button.all-thing', { type: 'button', onclick: () => { closePanel(); act.go(); } }, el('b', {}, tools.pins.includes(id) ? el('kbd', {}, `Alt+${tools.pins.indexOf(id) + 1}`) : null, act.name, newIn(id)), el('span.hint', {}, A.about[id as About] ?? '')), star(id, act.name))] : [];
+      return act ? [el('li', {}, el('button.all-thing', { type: 'button', onclick: () => open(act) }, el('b', {}, tools.pins.includes(id) ? el('kbd', {}, `Alt+${tools.pins.indexOf(id) + 1}`) : null, cardName(id, act.name), newIn(id)), el('span.hint', {}, lineOf(id))), star(id, cardName(id, act.name)))] : [];
     }));
     if (!ids.length) body.replaceChildren(el('li.hint', {}, A.nothing));
     if (!word && at === 'mine' && !tools.pins.length) body.append(el('li.hint.all-wide', {}, A.none));
@@ -93,7 +105,7 @@ export function showAll(acts: readonly FinderThing[], tools: Tools, newcomer: bo
   const drawTip = () => {
     const id = toTry(tools, Object.values(GROUPS).flat().filter((x) => !OLD.includes(x) && acts.some((a) => a.id === x)), day, skip);
     const act = acts.find((a) => a.id === id);
-    tip.replaceChildren(...(act ? [el('span', {}, A.tip, ' ', el('b', {}, act.name), ' ', (A.about as Record<string, string>)[act.id] ?? ''), ' ', el('button.link', { type: 'button', onclick: () => { closePanel(); act.go(); } }, A.tipGo), ' ',
+    tip.replaceChildren(...(act ? [el('span', {}, A.tip, ' ', el('b', {}, cardName(act.id, act.name)), ' ', lineOf(act.id)), ' ', el('button.link', { type: 'button', onclick: () => open(act) }, A.tipGo), ' ',
       el('button.link', { type: 'button', onclick: () => { skip++; drawTip(); } }, A.tipNext), ' ', el('button.link', { type: 'button', onclick: () => void hush(true) }, A.tipOff)]
       : tools.quiet ? [el('button.link', { type: 'button', onclick: () => void hush(false) }, A.tipOn)] : []));
   };

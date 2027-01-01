@@ -1,5 +1,6 @@
 import { FAMILIES, familyOf, toolsOf, type FamilyId } from '../../shared/families';
 import { fill, strings } from '../../shared/i18n';
+import { cardName, hostOf, tabsOf } from '../../shared/pages';
 import type { Mine } from '../../shared/mine';
 import { el, layer } from './dom';
 import { intoTool } from './intotool';
@@ -9,7 +10,7 @@ import { intoTool } from './intotool';
  * taken along, so that nothing has to be saved and picked again.
  */
 const B = strings.ui.bench;
-type Tool = { id: string; name: string; go: () => void };
+type Tool = { id: string; name: string; go: () => void; front?: () => void };
 export type Bench = { /** Opens one of the user's own things where it is kept (plan-2.1.md K416). */ own: (m: Mine, typed: string) => void; load: () => Promise<unknown>; hand: (what: File[]) => void; /** The lists of names, for a box that takes one (plan-2.1.md K403). */ names: (box: HTMLTextAreaElement) => HTMLElement };
 type InHand = { files: File[] } | { text: string };
 let bench: Bench | null = null;
@@ -19,7 +20,7 @@ export const setBench = (b: Bench) => { bench = b; };
 /** Opens a tool by its id among all things. */
 export const openTool = (id: string) => { leave(); void bench?.load().then((r) => (r as { acts: readonly Tool[] }).acts.find((a) => a.id === id)?.go()); };
 export const openOwn = (m: Mine, typed: string) => { leave(); bench?.own(m, typed); };
-export const knowTools = (list: readonly Tool[]) => { every = list; tools = list.filter((t) => familyOf(t.id)); };
+export const knowTools = (list: readonly Tool[]) => { every = list; tools = list.filter((t) => familyOf(hostOf(t.id) ?? t.id) || tabsOf(t.id).length); };
 
 /** The card a link was followed from (plan-2.1.md K431): the one it led to has a way back to it, for as long as that tool is open. */
 let came: { name: string; go: () => void; to: string | null } | null = null;
@@ -75,9 +76,9 @@ function inHand(card: HTMLElement, carries: 'picture' | 'text' | null): InHand |
 const titleOf = (card: Element) => card.querySelector('.card-title')?.textContent ?? '';
 const top = () => Array.from(layer().querySelectorAll<HTMLElement>(".card[role='dialog']")).at(-1) ?? null;
 
-async function moveTo(tool: Tool, from: HTMLElement, carries: 'picture' | 'text' | null) {
+async function moveTo(tool: Tool, from: HTMLElement, carries: 'picture' | 'text' | null, page = false) {
   const what = inHand(from, carries);
-  tool.go();
+  (page ? tool.go : tool.front ?? tool.go)();
   if (!what) return;
   // Some open only after asking for what they keep.
   for (let i = 0; i < 60 && titleOf(top() ?? from) !== tool.name; i++) await new Promise((r) => requestAnimationFrame(r));
@@ -98,13 +99,21 @@ const wasOpen = new Set<FamilyId>();
 export function besides(card: HTMLElement) {
   if (!card.querySelector('.came-back')) wayBack(card);
   if (!tools.length) return void bench?.load().then(() => { if (tools.length && card.isConnected) besides(card); });
-  const here = card.querySelector('.bench') ? null : tools.find((t) => (card.dataset.tool ? t.id === card.dataset.tool : t.name === titleOf(card)) && familyOf(t.id));
-  const id = here && familyOf(here.id);
-  if (!here || !id) return;
+  const here = card.querySelector('.bench') ? null : tools.find((t) => (card.dataset.tool ? t.id === card.dataset.tool : t.name === titleOf(card)));
+  if (!here) return;
+  const host = hostOf(here.id) ?? here.id;
+  const id = familyOf(host);
+  // The pages of one card, side by side under its title (plan-2.1.md D45).
+  const tabs = tabsOf(here.id).flatMap((x) => every.find((a) => a.id === x) ?? []);
+  if (tabs.length && !card.querySelector('.page-tabs')) {
+    const mine = cardName(host, every.find((a) => a.id === host)?.name ?? '');
+    card.querySelector('.card-title')!.after(el('div.page-tabs', { role: 'group', 'aria-label': mine }, ...tabs.map((x) => el('button.page-tab', { type: 'button', 'data-page': x.id, 'aria-pressed': String(x.id === here.id), onclick: () => { if (x.id !== here.id) void moveTo(x, card, id && FAMILIES[id].carries, true); } }, x.name))));
+  }
+  if (!id) return;
   const { carries, beside } = FAMILIES[id];
   const chips = (f: FamilyId) => el('div.kind-chips', { role: 'group', 'aria-label': B.names[f] }, ...toolsOf(f).flatMap((x) => {
     const t = tools.find((a) => a.id === x);
-    return t ? [el('button.kind-chip', { type: 'button', 'aria-current': x === here.id ? 'true' : false, disabled: x === here.id, onclick: () => void moveTo(t, card, carries) }, t.name)] : [];
+    return t ? [el('button.kind-chip', { type: 'button', 'aria-current': x === host ? 'true' : false, disabled: x === host, onclick: () => void moveTo(t, card, carries) }, cardName(x, t.name))] : [];
   }));
   const said = el('span.hint.bench-said', { role: 'status' });
   // The staff can have it as well.
@@ -115,7 +124,7 @@ export function besides(card: HTMLElement) {
   } }, B.hand) : null;
   const box = el('details.bench', { open: wasOpen.has(id) }, el('summary', {}, el('b', {}, B.names[id]), ' ', carries ? B.takeAlong : B.also), chips(id), beside ? el('div', {}, el('span.hint', {}, B.names[beside]), chips(beside)) : null, give) as HTMLDetailsElement;
   box.addEventListener('toggle', () => { if (box.open) wasOpen.add(id); else wasOpen.delete(id); });
-  card.querySelector('.card-title')!.after(box, said);
+  (card.querySelector('.page-tabs') ?? card.querySelector('.card-title'))!.after(box, said);
   const names = id === 'names' ? card.querySelector('textarea') : null;
   names?.before(bench!.names(names));
 }

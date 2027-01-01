@@ -131,13 +131,16 @@ export async function showMonth(api: LamplightApi, today: string, month = today.
     e.preventDefault();
     cells[i + by].focus();
   });
+  const told = el('span.hint', { role: 'status' });
   const card = el('div.card.paper.month-card', { role: 'dialog' }, closeButton(), el('div.card-title', {}, M.title), planTabs(api, today, () => picked, 'month'),
     el('div.peek-turn', {},
       el('button.peek-step', { type: 'button', 'aria-label': M.before, onclick: () => void go(-1) }, '\u2190'),
       el('b', {}, say(`${month}-01`, { year: 'numeric', month: 'long' })),
       el('button.peek-step', { type: 'button', 'aria-label': M.after, onclick: () => void go(1) }, '\u2192'),
       month === today.slice(0, 7) ? null : el('button.link', { type: 'button', onclick: async () => { await save(); await showMonth(api, today); } }, M.today)),
-    el('div.actions', {}, el('button.link', { type: 'button', onclick: async () => { await save(); await showMonthPrint(api, today, month); } }, strings.ui.monthPrint.title)),
+    el('div.actions.month-out', {}, told, el('button.link', { type: 'button', onclick: async () => { await save(); await showMonthPrint(api, today, month); } }, strings.ui.pages.print),
+      // A calendar from elsewhere in, and this one out (plan-2.1.md D45).
+      el('button.link', { type: 'button', onclick: async () => { await save(); openTool('calendar'); } }, strings.ui.icsIn.take), el('button.link', { type: 'button', onclick: async () => { await save(); const n = await api.saveCalendar(); if (n !== null) told.textContent = n ? fill(strings.ui.calendarFile.saved, { n: String(n) }) : strings.ui.calendarFile.none; } }, strings.ui.calendarFile.save)),
     el('div.card-scroll', {}, grid,
       el('p.month-key.hint', {}, el('i.dated'), M.dated, el('i.coming'), M.comingKey, el('i.due'), M.due, el('i.ticked'), M.ticked, el('i.focus'), M.focusKey, el('i.words'), M.words), below));
   card.addEventListener('panel-closed', () => void save());

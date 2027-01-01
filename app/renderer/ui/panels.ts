@@ -1,5 +1,5 @@
 import { isKind, type KindRules } from '../../shared/kindrules';
-import { besides } from './bench';
+import { besides, openTool } from './bench';
 import { siftLists } from './sift';
 import { tellInto } from './intotool';
 import { changedBlock } from './fixedlines';
@@ -438,6 +438,8 @@ export function showCommissionForm(api: FormApi, budgetUsd = 0, handed: HandOver
     const done = (placed: PlacedForm | null) => { const form = placed && withStanding(placed); handedIn = form !== null; openForm = null; resolve(form); closePanel(); };
 
     const materialHint = el('div.hint', {}, U.materials.hint);
+    // A card one writes oneself, at no cost (plan-2.1.md D45): asked for where the staff would make one.
+    const ownCard = el('button.link.own-card', { type: 'button', hidden: true, onclick: () => { done(null); openTool('greeting'); } }, strings.ui.pages.ownCard);
     // Files handed over with the commission: a row of name tags, each can be taken back.
     let materials: Material[] = [];
     const tags = el('div.material-tags');
@@ -700,6 +702,7 @@ export function showCommissionForm(api: FormApi, budgetUsd = 0, handed: HandOver
       kinds.pick(chosen?.id ?? null);
       cardsFor();
       if (chosen !== lessonsOf) { lessonsOf = chosen; showLessons(); }
+      ownCard.hidden = chosen?.id !== 'card';
       sourceRow.hidden = !needsSource();
       const kind = chosen?.spec?.source?.kind;
       pickButton.textContent = kind === 'folder' ? T.chooseFolder : kind === 'repo' ? T.chooseRepo : T.chooseFile;
@@ -1147,7 +1150,7 @@ export function showCommissionForm(api: FormApi, budgetUsd = 0, handed: HandOver
         // Something that fits the time of year, filled in with a click (plan-1.7.md G5).
         el('div.try-row', {}, el('span.hint', {}, U.tryLabel), ...suggestions(new Date(), U.tries).map((t) =>
           el('button.try-chip', { type: 'button', onclick: () => { want.value = t; want.dispatchEvent(new Event('input')); want.focus(); } }, t))),
-        sourceRow,
+        sourceRow, ownCard,
         lentRow,
         materialRow,
         linkRow,

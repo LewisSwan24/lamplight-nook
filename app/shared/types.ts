@@ -9,7 +9,6 @@ import type { Puzzles, Size } from './puzzle';
 import type { Bake, Handiwork } from './handiwork';
 import type { StepSaid } from './undo';
 import type { Skipping } from './stones';
-import type { Pairs, PairSize } from './pairs';
 import type { Asked } from './asked';
 import type { Present } from './birthdays';
 import type { Fed, Seed } from './birds';
@@ -414,8 +413,6 @@ export interface LamplightApi {
   giveBirthday(who: GuestId, gave: Present): Promise<boolean>;
   /** A handful for the birds (plan-2.1.md K126); null when today's is out already. */
   feedBirds(seed: Seed): Promise<Fed | null>;
-  /** A game of pairs finished (plan-2.1.md K87). */
-  pairsDone(size: PairSize, turns: number): Promise<Pairs | null>;
   handiwork(...done: ['bake', Bake] | ['sort', number] | ['radio']): Promise<Handiwork | null>;
   /** A sliding picture put back together in so many moves (plan-2.1.md K55). */
   solvedPuzzle(size: Size, moves: number): Promise<Puzzles | null>;
@@ -1144,7 +1141,6 @@ export const IPC = {
   askNeighbour: 'shop:ask-neighbour',
   giveBirthday: 'shop:give-birthday',
   feedBirds: 'shop:feed-birds',
-  pairsDone: 'shop:pairs-done',
   handiwork: 'shop:handiwork',
   solvedPuzzle: 'shop:solved-puzzle',
   tendPot: 'shop:tend-pot',

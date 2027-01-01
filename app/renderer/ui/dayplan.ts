@@ -102,6 +102,6 @@ export async function showDayPlan(api: LamplightApi, today: string, day = today)
   replaceOpen(el('div.card.paper.plan-card', { role: 'dialog' }, closeButton(), el('div.card-title', {}, D.title), planTabs(api, today, () => day, 'one'),
     el('div.peek-turn', {}, el('button.peek-step', { type: 'button', 'aria-label': D.before, onclick: () => go(-1) }, '\u2190'), el('b', {}, day === today ? fill(D.today, { day: dayName(day) }) : dayName(day)), el('button.peek-step', { type: 'button', 'aria-label': D.after, onclick: () => go(1) }, '\u2192')),
     el('div.card-scroll', {}, list, waiting, form, takeLines(api, text, 'plan', today, async (c) => { const got = await api.changeDesk(c); if (got) { desk = got; draw(); ready(); } return got; }, () => day)), said,
-    el('div.actions', {}, el('button.link', { type: 'button', onclick: async () => { if (await printDay(api, day)) said.textContent = strings.ui.picture.saved; } }, D.print))));
+    el('div.actions', {}, el('button.link', { type: 'button', onclick: async () => { if (await printDay(api, day)) said.textContent = strings.ui.picture.saved; } }, strings.ui.pages.print))));
   text.focus();
 }

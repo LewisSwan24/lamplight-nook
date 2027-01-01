@@ -2547,7 +2547,6 @@ ipcMain.handle(IPC.throwStone, (_e, skips: unknown) => memory.throwStone(skips))
 ipcMain.handle(IPC.giveBirthday, (_e, who: unknown, gave: unknown) => memory.giveBirthday(String(who), gave, localDay(now())));
 ipcMain.handle(IPC.feedBirds, (_e, seed: unknown) => memory.feedBirds(seed, localDay(now())));
 ipcMain.handle(IPC.askNeighbour, (_e, who: unknown) => memory.askNeighbour(String(who), localDay(now())));
-ipcMain.handle(IPC.pairsDone, (_e, size: unknown, turns: unknown) => memory.pairsDone(size, turns));
 ipcMain.handle(IPC.handiwork, (_e, what: unknown, value: unknown) => memory.handiwork(what, value, now()));
 ipcMain.handle(IPC.solvedPuzzle, (_e, size: unknown, moves: unknown) => memory.solvedPuzzle(size, moves));
 ipcMain.handle(IPC.tendPot, (_e, what: unknown, at: unknown, plant: unknown) => memory.tendPot(what, at, plant, now()));

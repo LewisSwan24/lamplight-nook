@@ -102,7 +102,6 @@ const api: LamplightApi = {
   giveBirthday: (who, gave) => ipcRenderer.invoke(IPC.giveBirthday, who, gave),
   feedBirds: (seed) => ipcRenderer.invoke(IPC.feedBirds, seed),
   askNeighbour: (who) => ipcRenderer.invoke(IPC.askNeighbour, who),
-  pairsDone: (size, turns) => ipcRenderer.invoke(IPC.pairsDone, size, turns),
   handiwork: (...done) => ipcRenderer.invoke(IPC.handiwork, ...done),
   solvedPuzzle: (size, moves) => ipcRenderer.invoke(IPC.solvedPuzzle, size, moves),
   tendPot: (what, at, plant) => ipcRenderer.invoke(IPC.tendPot, what, at, plant),

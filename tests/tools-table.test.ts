@@ -5,6 +5,7 @@ import zh from '../locales/zh-CN.json';
 import { FAMILIES } from '../app/shared/families';
 import { PAGE_OF } from '../app/shared/answers';
 import { KEPT_BY } from '../app/shared/mine';
+import { hostOf } from '../app/shared/pages';
 import { TOOL_OF } from '../app/shared/undo';
 
 /** The tools of the shop are named in the finder, among all things, in their family and in what else leads to them: the same ones everywhere. */
@@ -16,17 +17,17 @@ describe('the tools of the shop', () => {
   it('are each listed once among all things, and nothing else is', () => {
     expect(acts.length).toBeGreaterThan(100);
     expect(new Set(acts).size).toBe(acts.length);
-    expect([...listed].sort()).toEqual([...acts].sort());
+    expect([...listed].sort()).toEqual(acts.filter((id) => !hostOf(id)).sort());
   });
 
   it('are the only ones a family, an answer, a found line or a step taken back leads to', () => {
     const led = [...Object.values(FAMILIES).flatMap((f) => [...f.tools]), ...Object.values(PAGE_OF), ...Object.values(KEPT_BY), ...Object.values(TOOL_OF), ...zh.ui.news.items.map((x) => x.act).filter(Boolean)];
-    expect([...new Set(led)].filter((id) => !acts.includes(id!))).toEqual([]);
+    expect([...new Set(led)].filter((id) => ![...acts, 'kept'].includes(id!))).toEqual([]);
   });
 
   it('have their other names and a line about each in both languages', () => {
     for (const L of [zh, en]) {
-      expect(Object.keys(L.ui.allThings.about).sort()).toEqual([...acts].sort());
+      expect(Object.keys(L.ui.allThings.about).sort()).toEqual([...acts, 'kept'].sort());
       expect(acts.filter((k) => !(k in L.ui.finder.also))).toEqual([]);
       expect(Object.keys(L.ui.bench.names).sort()).toEqual(Object.keys(FAMILIES).sort());
     }

@@ -4,6 +4,9 @@
 
 Nothing here has been tested yet; the whole list is in `docs/plan-2.1.md`. A save from 2.0 opens as it is.
 
+- **Fewer cards, nothing lost.** "Everything in the shop" is down from 145 cards to 113. Tools that belong together are pages of one card now:
+  type the old name and it says where it went. Stars, Alt and a number, and your own keys open what they did before. The time elsewhere, side by
+  side, the little seal, finding pairs and riddles are gone, and whatever you kept with them is on the card "Kept from before".
 - **A second year by the river.** Twelve new chapters build a small bandstand on the bank, and once it stands there is a
   concert every Saturday evening. The river also gains finds on the shore, birds to name, lanterns with a wish, stones to
   skip, seeds to scatter, and clouds to look at.
@@ -375,7 +378,6 @@ Nothing here has been tested yet; the whole list is in `docs/plan-2.1.md`. A sav
   you give. A whole timetable can be pasted in, and printed.
 - **Paper to write on.** Lined, squared, dotted, for Chinese letters, for music, for notes, a week on a page, or for a letter. Choose how
   far apart the lines are and print as many as you like.
-- **A little seal.** Your name or a few words as a square red seal, new or a bit worn, to put on a picture or a letter.
 - **Take the background away.** A plain background goes with one tick, and any other patch with a click. For a signature or a sketch, keep
   only the ink. The picture is saved see-through.
 - **Eight more neighbours have a story.** Old Ma, Lin, Mrs Wu and five others tell theirs in three parts each, in the neighbours’ book.
@@ -478,7 +480,7 @@ Nothing here has been tested yet; the whole list is in `docs/plan-2.1.md`. A sav
 - **Small tools.** An abacus, a word count, units, QR codes, a picture resizer, colours that go together, a choice weighed
   up, greeting cards, and a pixel drawing pad. Text to tidy or compare, pictures to join, a bill to share, a teleprompter, and
   paper to print: a month, and lines to practise writing on. The ones you star open with Alt and a number.
-- **Games for a break.** Pairs, sudoku, squares to fill, windows to light, peg solitaire, riddles, typing, a sliding puzzle,
+- **Games for a break.** Sudoku, squares to fill, windows to light, peg solitaire, typing, a sliding puzzle,
   baking with Auntie Olive, sorting the post, wiring a radio, picking fruit, a maze a day, and turning stones with Pip.
 - **Easier on the eyes and ears.** Text size, contrast, a plainer font, bubbles that stay longer or are read out, a warmer
   screen, dark cards, coloured paper, a larger pointer, and quiet hours. Sounds can be

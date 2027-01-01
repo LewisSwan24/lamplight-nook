@@ -4830,7 +4830,6 @@
         "habits": "habit tracker daily streak routine",
         "timers": "timer countdown alarm egg tea",
         "reckon": "calculator sum percent math",
-        "pairs": "memory match game play",
         "lots": "random pick choose decide draw dice coin toss roll teams names list",
         "stroll": "relax idle walk look around screensaver",
         "dayPrint": "print planner day pdf today",
@@ -4849,7 +4848,7 @@
         "seeds": "feed birds seeds birdwatching",
         "takeaway": "export notes text diary markdown",
         "paper": "cards colour theme",
-        "zones": "time zone world clock abroad",
+        "kept": "The time elsewhere time zone world clock abroad Side by side choose decide compare score A little seal stamp chop name signature Find the pairs memory match game play Riddles riddle puzzle guess game",
         "later": "future letter time capsule self",
         "nono": "nonogram picture puzzle game",
         "monthsum": "month report summary review",
@@ -4859,11 +4858,9 @@
         "dayPlan": "schedule timetable planner hours week seven days",
         "qr": "code scan link wifi",
         "recipes": "cooking food dish ingredients",
-        "riddles": "riddle puzzle guess game",
         "clouds": "sky river daydream",
         "picture": "resize crop compress photo jpg png webp shrink convert image",
         "palette": "color scheme brand palette",
-        "weigh": "choose decide compare score",
         "chores": "chores cleaning housework repeat",
         "things": "find lost lent storage borrow",
         "front": "blackboard sign chalk door fairy lights",
@@ -4915,7 +4912,6 @@
         "seats": "seating plan classroom tables chart",
         "foldbook": "zine booklet mini book fold craft",
         "cutout": "remove background transparent signature png",
-        "seal": "stamp chop name signature",
         "ruled": "lined grid dot paper staff music notebook template",
         "weekly": "timetable weekly class meeting repeat",
         "buying": "shopping list groceries supermarket",
@@ -7929,22 +7925,6 @@
       "copy": "Copy the answer",
       "copied": "{n} copied."
     },
-    "pairs": {
-      "title": "Find the pairs",
-      "start": "There are two of each. Turn two at a time, and remember where they lie.",
-      "how": "How many",
-      "size": "{n} pairs",
-      "turns": "Turns: {n}",
-      "best": "Fewest: {n}",
-      "yes": "A pair: {name}.",
-      "no": "Not a pair.",
-      "done": "All found, in {n} turns.",
-      "record": "All found in {n} turns, your fewest yet.",
-      "again": "Another game",
-      "downAt": "Card {n}, face down",
-      "upAt": "Card {n}, {name}",
-      "foundAt": "Card {n}, {name}, found"
-    },
     "lots": {
       "title": "Draw one",
       "jar": "Lots",
@@ -7975,6 +7955,17 @@
       "bag": "In the school bag for tomorrow",
       "words": "A few words",
       "hours": "By the hour"
+    },
+    "pages": {
+      "names": {
+        "sums": "Practice sheets",
+        "cutpic": "Cut or join pictures",
+        "clouds": "Clouds and stars"
+      },
+      "with": "{about}. Also in it: {names}",
+      "inIt": "In “{name}”. {about}",
+      "ownCard": "Write a card yourself, without the staff",
+      "print": "Print it"
     },
     "allThings": {
       "title": "Everything in the shop",
@@ -8021,7 +8012,6 @@
         "bar": "Mix a drink for one of the staff",
         "pots": "Three pots, watered once a day",
         "cat": "A pat, and a bowl of something",
-        "pairs": "Cards face down, two of each",
         "puzzle": "Your own photo in pieces, to put right",
         "bake": "A loaf, with Auntie Olive",
         "sorting": "Letters into the right boxes for Pip",
@@ -8048,7 +8038,7 @@
         "reading": "Books to read, and e-books read here",
         "meals": "The week’s menu, and how each dish is made",
         "seeds": "A handful a day brings the birds",
-        "zones": "What time it is for people far away",
+        "kept": "What you kept with the small tools that were put away",
         "later": "Seal a letter for a day to come",
         "nono": "A picture out of numbers",
         "people": "Birthdays, and who to say hello to",
@@ -8057,11 +8047,9 @@
         "dayPlan": "What to do when, for a day or for seven",
         "qr": "A link, some words or the Wi-Fi, to scan",
         "recipes": "Your dishes, for as many as there are",
-        "riddles": "Twenty-four, about things close by",
         "clouds": "Lie by the river and say what they are",
         "picture": "Smaller, cut or another format, one or many",
         "palette": "Five colours, ready for a slip",
-        "weigh": "Marks for each choice, and which leads",
         "chores": "Counted from the last time you did it",
         "things": "What is where, and who has it",
         "front": "A board on the pavement, lights along the front",
@@ -8108,7 +8096,6 @@
         "seats": "At random, with some in front and some kept apart",
         "foldbook": "Eight pages on one A4, folded with one cut",
         "cutout": "A see-through picture, or only the ink",
-        "seal": "A name as a small red seal",
         "ruled": "Lined, squared, music or letter paper to print",
         "weekly": "Classes and meetings that find their own day",
         "buying": "A shopping list sorted by aisle",
@@ -8674,25 +8661,22 @@
         "films": "Own films"
       }
     },
-    "zones": {
-      "title": "The time elsewhere",
-      "line": "{name} {time} {day}",
+    "putAway": {
+      "title": "Kept from before",
+      "about": "The time elsewhere, side by side, the little seal, finding pairs and riddles have been put away. What you kept with them is here, and stays until you take it off.",
+      "none": "All of it has been taken off.",
+      "zone": "{name} {time} {day}",
       "tomorrow": "tomorrow",
       "yesterday": "yesterday",
-      "now": "It is {time} here.",
-      "then": "When it is {time} here:",
-      "slide": "A few hours on or back",
-      "ahead": "{n} h ahead",
-      "behind": "{n} h behind",
-      "same": "the same as here",
-      "asleep": "probably asleep",
-      "none": "Nobody yet. Write a name, then where they are.",
-      "name": "Who, like \"Mum\"",
-      "place": "Which city",
-      "add": "Add",
-      "drop": "Take {name} off",
-      "full": "That did not go in. Eight at most.",
-      "noPlace": "No such place here. Try a bigger city nearby."
+      "zones": "The time elsewhere",
+      "weighs": "Side by side",
+      "riddles": "Riddles guessed: {n}",
+      "pairs": "Find the pairs, games finished: {n}",
+      "best": "{size} pairs in {n} turns",
+      "sum": "Out of 100",
+      "leads": "{name} looks better.",
+      "copy": "Copy as text",
+      "drop": "Take off “{name}”"
     },
     "later": {
       "title": "Letters to later",
@@ -8978,20 +8962,6 @@
       "lacking": "{name} (needs {what})"
     },
     "riddles": {
-      "title": "Riddles",
-      "guess": "What is it",
-      "say": "That is it",
-      "hint": "A hint",
-      "hintIs": "Hint: {text}",
-      "giveUp": "Show the answer",
-      "answerIs": "It is {text}. This one stays in the box for another day.",
-      "other": "Another one",
-      "wrong": "Not that. Think again.",
-      "right": "Right, it is {text}.",
-      "next": "One more",
-      "count": "{n} of {all} guessed",
-      "solved": "The ones guessed",
-      "all": "All of them guessed.",
       "list": [
         {
           "q": "I sleep all day and open my eye at night. I never say a word, yet the whole room can see each other.",
@@ -9238,43 +9208,6 @@
       "cardText": "Use these five colours: {list}. {paper} for the background, {ink} for the text.",
       "keep": "Keep as an info card",
       "kept": "Kept. Tick it on a slip to send it along."
-    },
-    "weigh": {
-      "title": "Side by side",
-      "none": "When two things are both good, write them here and give them marks.",
-      "newOne": "Compare something",
-      "name": "What you are choosing, such as “which flat”",
-      "options": "The choices, a line each, five at most",
-      "begin": "Begin",
-      "two": "Two choices at least.",
-      "full": "That did not go in. Thirty at most.",
-      "or": " or ",
-      "leads": "{name} looks better.",
-      "open": "Open",
-      "openOne": "Open “{name}”",
-      "drop": "Remove",
-      "dropOne": "Remove “{name}”",
-      "points": [
-        "Price",
-        "Ease",
-        "How much I like it"
-      ],
-      "how": "A line for each thing that matters: how much it does, and nought to five for each choice.",
-      "matter": "What matters",
-      "weight": "How much",
-      "weightOf": "How much {name} matters",
-      "weights": [
-        "A little",
-        "Much",
-        "Most of all"
-      ],
-      "sum": "Out of 100",
-      "point": "Something else that matters",
-      "add": "Add",
-      "level": "Nothing between them yet.",
-      "hangs": "Leave out {names}, though, and it changes.",
-      "sure": "Leave out any one thing and it stays the same.",
-      "back": "All of them"
     },
     "dice": {
       "title": "Dice and a coin",
@@ -12897,27 +12830,6 @@
       "copy": "Copy the picture",
       "file": "{name} cut out"
     },
-    "seal": {
-      "title": "A little seal",
-      "about": "Your name or a few words as a small red seal, for a picture or a letter. It is no use on official papers.",
-      "look": "How it prints",
-      "hint": "Lamplight Nook",
-      "text": "What goes on it, a few letters",
-      "kind": "Cut",
-      "kinds": {
-        "red": "Red letters",
-        "white": "White letters"
-      },
-      "font": "Letters",
-      "fonts": {
-        "li": "Clerical",
-        "kai": "Regular",
-        "song": "Printed"
-      },
-      "worn": "More worn",
-      "again": "Stamp again",
-      "file": "seal {text}"
-    },
     "ruled": {
       "title": "Paper to write on",
       "about": "Pick a kind of paper and print as many sheets as you need.",
@@ -14225,7 +14137,6 @@
         "chance": "Can’t decide",
         "read": "Reading and learning",
         "puzzles": "Sit down and play",
-        "help": "A hand for the neighbours",
         "river": "By the river",
         "music": "Things to hear",
         "runs": "Arranging the work",

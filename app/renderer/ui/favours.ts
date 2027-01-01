@@ -13,7 +13,7 @@ export async function showFavour(api: LamplightApi, today: string, changed: () =
   const f = favourToday(state, today, other);
   const favours = readFavours(state.town?.favours);
   const head = (x: Favour, title: string) => [el('div.card-title', {}, fill(title, { who: strings.guests[x.who] })), guestFigure(x.who, 4)];
-  const card = (...body: (Node | null)[]) => replaceOpen(el('div.card.paper.favour-card', { role: 'dialog' }, closeButton(), ...body,
+  const card = (...body: (Node | null)[]) => replaceOpen(el('div.card.paper.favour-card', { role: 'dialog', 'data-tool': 'favour' }, closeButton(), ...body,
     favours.done.length ? el('p.hint', {}, fill(F.count, { n: String(favours.done.length) })) : null));
   if (!f) return card(el('div.card-title', {}, F.title), el('p', {}, favours.done.some((d) => d.day === today) ? F.tomorrow : F.nobody));
   const words = F.list[f.id];

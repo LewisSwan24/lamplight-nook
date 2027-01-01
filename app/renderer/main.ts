@@ -118,14 +118,16 @@ import { billWords, showDues } from './ui/dues';
 import { showChartOf } from './ui/chartof';
 import { showDictation } from './ui/dictation';
 import { showLinesDrawn } from './ui/linesdrawn';
-import { knowTools, setBench, watchPicked } from './ui/bench';
+import { knowTools, openTool, setBench, watchPicked } from './ui/bench';
+import { cardName, hostOf } from '../shared/pages';
+import { hasKept } from '../shared/kept';
+import { showKept, zoneWords } from './ui/putaway';
 import { intoTool, watchPaste } from './ui/intotool';
 import { showBackward } from './ui/backward';
 import { showBuying } from './ui/buying';
 import { showWeekly } from './ui/weekly';
 import { wordsIn } from '../shared/decoded';
 import { showRuled } from './ui/ruled';
-import { showSeal } from './ui/seal';
 import { showCutOut } from './ui/cutout';
 import { nearWaiting } from './ui/neartales';
 import { showFoldBook } from './ui/foldbook';
@@ -247,11 +249,9 @@ import { readFront, type Front } from '../shared/front';
 import { showThings } from './ui/things';
 import { LENT_LONG, lentFor } from '../shared/things';
 import { showChores } from './ui/chores';
-import { showWeighs } from './ui/weigh';
 import { showPalette } from './ui/palette';
 import { showPicture } from './ui/picture';
 import { showClouds } from './ui/clouds';
-import { showRiddles } from './ui/riddles';
 import { clipOf } from '../shared/clips';
 import { showRecipes } from './ui/recipes';
 import { showQr } from './ui/qr';
@@ -270,7 +270,6 @@ import { emptyMonth, monthSum } from '../shared/monthsum';
 import { showNono } from './ui/nono';
 import { showLater } from './ui/later';
 import { arrived as lettersHere } from '../shared/later';
-import { showZones, zoneWords } from './ui/zones';
 import { showSeeds } from './ui/seeds';
 import { showBirthday } from './ui/birthday';
 import { neighbourBirthday, readBirthdays } from '../shared/birthdays';
@@ -294,7 +293,6 @@ import { KEPT_BY, minesFound, minesOf, type Mine } from '../shared/mine';
 import { showAll } from './ui/allthings';
 import { printDay } from './ui/dayprint';
 import { openLuck } from './ui/luck';
-import { showPairs } from './ui/pairs';
 import { readPairs } from '../shared/pairs';
 import { showReckon } from './ui/reckon';
 import { showTimers, timerPill } from './ui/timers';
@@ -2418,6 +2416,7 @@ void window.lamplight.cover().then(setCovered);
 /** The sound shelf (plan-2.1.md K22): what is on it, looked at with the focus clock. */
 let shelfSounds: Sounds | undefined;
 const softer = (s: Sounds) => { const by = fading(s, Date.now()); return by === 1 ? s.levels : Object.fromEntries(Object.entries(s.levels).map(([k, v]) => [k, Math.round(v * by)])); };
+const openKept = () => void showKept(window.lamplight, syncNotes);
 const openSounds = () => void showSounds(window.lamplight, syncNotes);
 /** The focus clock (plan-2.1.md K11): its card, the time left in the corner, and what happens when it is over. */
 const openFocus = () => void showFocus(window.lamplight, localDay(new Date()), syncNotes);
@@ -2714,6 +2713,8 @@ async function openShop() {
   };
   const streetNote = el('div.street-note.paper', { role: 'status', hidden: true });
   layer().append(streetNote);
+  // Just looking is a button on the street itself (plan-2.1.md D45).
+  layer().append(el('button.stroll-button', { type: 'button', onclick: () => stroll() }, strings.ui.stroll.title));
   let noteTimer = 0;
   /**
    * The tower's scene (plan-2.0.md J22): who says what along the bottom, a click or a key cuts it short, the first stroke
@@ -2798,6 +2799,7 @@ async function openShop() {
     showPhoto(png, day, {
       keep: async (words) => (await api.savePhoto({ day, part: 'mine', id: `m${Date.now()}`, words }, png.replace(/^data:image\/png;base64,/, ''))) !== null,
       save: (print, name) => api.exportPicture(print, name),
+      together: () => openTool('groupphoto'),
     });
   };
   showCaption = () => (streetNote.hidden ? null : streetNote.firstChild?.textContent ?? null);
@@ -3411,7 +3413,7 @@ async function openShop() {
     const hunch = idea && hunchCard(api, idea, { slip: (start) => void newCommission([], true, start), revise: (w) => void revise(w.id, w.title) });
     const titles = new Map((await api.projectBoard()).map((p) => [p.id, p.title]));
     const own = { on: (day: string) => onDay(desk, day, localDay(now), titles).length + desk.notes.filter((n) => !n.done && n.due === day).length, go: (day: string) => void showWeekAhead(api, localDay(new Date()), day) };
-    showToday({ own, hunch, now, sky: out.sky, events: eventsOn(now, so), waiting: waits, week: weekAfter(now, so), print: () => void printDay(api, localDay(now)), zones: { text: desk.zones.map((z) => zoneWords(z, new Date())), go: () => void showZones(api) }, three: threeBox(desk, localDay(now), async (c) => { const next = await api.changeDesk(c); if (next) syncNotes(next); return next; }) }, (e) => {
+    showToday({ own, hunch, now, sky: out.sky, events: eventsOn(now, so), waiting: waits, week: weekAfter(now, so), print: () => void printDay(api, localDay(now)), zones: { text: desk.zones.map((z) => zoneWords(z, new Date())), go: openKept }, three: threeBox(desk, localDay(now), async (c) => { const next = await api.changeDesk(c); if (next) syncNotes(next); return next; }) }, (e) => {
       const at = placeOf(e, { bridge: RIVER.bridge.x + RIVER.bridge.w / 2, stage: RIVER.x + BANDSTAND.x + BANDSTAND.w / 2 });
       return at === null ? null : () => walkTo(at);
     });
@@ -3480,7 +3482,6 @@ async function openShop() {
       act('habits', strings.ui.habits.title, () => void showHabits(api, localDay(new Date()), syncNotes), F.also.habits),
       act('timers', strings.ui.timers.title, openTimers, F.also.timers),
       act('reckon', strings.ui.reckon.title, () => void showReckon(api), F.also.reckon),
-      act('weigh', strings.ui.weigh.title, () => void showWeighs(api), F.also.weigh),
       act('scores', strings.ui.scores.title, () => void showScores(api), F.also.scores),
       act('lots', strings.ui.luck.title, () => openLuck(api), F.also.lots),
       act('lookback', strings.ui.lookback.title, () => void lookBack(), F.also.lookback),
@@ -3504,7 +3505,6 @@ async function openShop() {
       act('renamefiles', strings.ui.renameFiles.title, () => showRenameFiles(api), F.also.renamefiles),
       act('copyout', strings.ui.copyOut.title, () => copyOut(), F.also.copyout),
       act('cutout', strings.ui.cutOut.title, () => showCutOut(api, handPicture), F.also.cutout),
-      act('seal', strings.ui.seal.title, () => showSeal(api), F.also.seal),
       act('flatten', strings.ui.flatten.title, () => showFlatten(api, handPicture, (png) => copyOut(png)), F.also.flatten),
       act('survey', strings.ui.survey.title, () => void showSurvey(api, syncNotes, (csv) => void api.pasteMaterial(csv, []).then((r) => { if (r.items.length) void newCommission(r.items.map((m) => m.path), true); })), F.also.survey),
       act('roster', strings.ui.roster.title, () => void showRoster(api, localDay(new Date()), syncNotes), F.also.roster),
@@ -3557,7 +3557,6 @@ async function openShop() {
       act('farcards', strings.ui.farCards.title, openFarCards, F.also.farcards),
       act('news', strings.ui.news.title, () => openNews(), F.also.news),
       act('later', strings.ui.later.title, () => void showLater(api, localDay(new Date())), F.also.later),
-      act('zones', strings.ui.zones.title, () => void showZones(api), F.also.zones),
       act('month', strings.ui.month.title, () => void showMonth(api, localDay(new Date())), F.also.month),
       act('carry', strings.ui.carry.title, () => void showCarry(api), F.also.carry),
       act('records', strings.ui.records.title, () => void showRecords(api, syncNotes), F.also.records),
@@ -3577,9 +3576,7 @@ async function openShop() {
       act('wires', strings.ui.wires.title, () => void HANDIWORK.workshop!(), F.also.wires),
       act('sorting', strings.ui.sorting.title, () => void HANDIWORK.post!(), F.also.sorting),
       act('bake', strings.ui.bake.title, () => void HANDIWORK.bakery!(), F.also.bake),
-      act('pairs', strings.ui.pairs.title, () => void api.shopState().then((s) => showPairs(api, readPairs(s.town?.pairs))), F.also.pairs),
       act('tank', strings.ui.tank.title, () => void api.shopState().then((s) => showTank(s.town?.fish ?? [])), F.also.tank),
-      act('riddles', strings.ui.riddles.title, () => void showRiddles(api, localDay(new Date())), F.also.riddles),
       act('nono', strings.ui.nono.title, () => void showNono(api), F.also.nono),
       act('sudoku', strings.ui.sudoku.title, () => void showSudoku(api), F.also.sudoku),
       act('drawings', strings.ui.drawings.title, () => void showDrawings(api, () => void hangPicture()), F.also.drawings),
@@ -3599,6 +3596,8 @@ async function openShop() {
       act('street', outside ? T.back : T.street, () => goOut(!outside), F.also.street),
       act('captions', strings.ui.access.captionsButton, showCaptionLog, F.also.captions),
       act('keys', strings.ui.shortcuts.title, openShortcuts, F.also.keys),
+      // Only where something was kept with the tools that were put away (plan-2.1.md D46).
+      ...(hasKept(desk, readPairs(shop.town?.pairs)) || desk.tools.pins.includes('kept') ? [act('kept', strings.ui.putAway.title, openKept, F.also.kept)] : []),
       act('sound', view.muted ? T.unmute : T.mute, () => void api.saveSettings({ muted: !view.muted }).then(applySettings), F.also.sound),
     ];
     const works: FinderThing[] = shop.works.map((w, i) => ({
@@ -3617,6 +3616,11 @@ async function openShop() {
     const places: FinderThing[] = ROOMS.filter((r) => isKeptRoom(r) || r === homeScene()).map((r) => ({ id: r, kind: 'place', name: strings.ui.town.shops[r], go: () => void enterRoom(r, true) }));
     const setting = (tab: SettingsTab, name: string, also = ''): FinderThing => ({ id: `${tab}-${name}`, kind: 'setting', name, note: S.settingsTabs[tab], also, go: () => void showSettings(api, applySettings, tab, name) });
     const settingsOf = SETTING_WORDS.map(([tab, name, also]) => setting(tab, name, also));
+    // By day the clouds, by night the stars.
+    const [clouds, sights] = ['clouds', 'sights'].map((id) => acts.find((a) => a.id === id)!);
+    clouds.front = () => (scene.period === 'night' ? sights : clouds).go();
+    // One that is a page of another card says which (plan-2.1.md D45).
+    for (const a of acts) { const host = hostOf(a.id); if (host) a.note = cardName(host, acts.find((x) => x.id === host)?.name ?? ''); }
     knowTools(acts);
     return { acts, slips, all: [...acts, ...slips, ...works, ...board, ...kinds, ...places, ...settingsOf], tools: desk.tools, newcomer: desk.since === NEWS, first: [...inFront(desk.tools).flatMap((id) => acts.find((a) => a.id === id) ?? []), ...acts.filter((a) => !inFront(desk.tools).includes(a.id)), ...slips.slice(0, 4), ...works.slice(0, 6)],
       inside: async (typed: string): Promise<FinderThing[]> => [

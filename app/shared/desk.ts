@@ -56,7 +56,7 @@ import { readFront, type Front } from './front';
 import { readWater, type Water } from './water';
 import { readThing, readThings, THINGS_MAX, type Thing } from './things';
 import { CHORES_MAX, readChore, readChores, type Chore } from './chores';
-import { readWeigh, readWeighs, WEIGHS_MAX, type Weigh } from './weigh';
+import { readWeighs, type Weigh } from './weigh';
 import { CLOUDS_MAX, readCloud, readClouds, type Cloud } from './clouds';
 import { readRiddles } from './riddles';
 import { readRecipe, readRecipes, RECIPES_MAX, type Recipe } from './recipes';
@@ -66,7 +66,8 @@ import { SHOPS, type Shop } from './dispatch';
 import { PEOPLE_MAX, readPeople, readPerson, type Person } from './people';
 import { keptNono, readNono, type Nono, type NonoGame } from './nono';
 import { LATER_CHARS, LATER_MAX, readLater, type Later } from './later';
-import { readZones, ZONES_MAX, zoneOk, type Zone } from './zones';
+import { readZones, type Zone } from './zones';
+import { keysLedOn, ledOn } from './kept';
 import { MEALS, readMeals, setMeal, type Meals } from './meals';
 import { readView, readViews, VIEWS_MAX, type ShelfView } from './shelf';
 import { placeIn, withFile, changedBook, readBook, READING_MAX, readReading, type Reading, type ReadingPatch, type ReadingState } from './reading';
@@ -279,11 +280,9 @@ export type DeskChange =
   | { do: 'addChore'; name: string; every: number }
   | { do: 'didChore'; id: string; done: boolean }
   | { do: 'dropChore'; id: string }
-  | { do: 'keepWeigh'; weigh: Omit<Weigh, 'id'> & { id?: string } }
   | { do: 'dropWeigh'; id: string }
   | { do: 'nameCloud'; seed: number; name: string }
   | { do: 'dropCloud'; id: string }
-  | { do: 'riddle'; at: number }
   | { do: 'keepRecipe'; recipe: Omit<Recipe, 'id'> & { id?: string } }
   | { do: 'dropRecipe'; id: string }
   | { do: 'planDay'; day: string; blocks: Block[] }
@@ -314,7 +313,6 @@ export type DeskChange =
   | { do: 'addLater'; text: string; open: string }
   | { do: 'readLater'; id: string }
   | { do: 'dropLater'; id: string }
-  | { do: 'addZone'; name: string; zone: string }
   | { do: 'dropZone'; id: string }
   | { do: 'keepSum'; q: string }
   | { do: 'tearTape' }
@@ -474,8 +472,10 @@ export function readDesk(v: unknown): Desk {
   const book = readPortfolio(d.book);
   const roster = readRoster(d.roster);
   const seats = readSeatPlan(d.seats);
+  // Written with tools the shop no longer has: kept as it was (plan-2.1.md D46).
+  const left = { zones: readZones(d.zones), weighs: readWeighs(d.weighs), riddles: readRiddles(d.riddles) };
   // What a later version put on it stays (plan-2.1.md K439).
-  return { ...(d as Partial<Desk>), slips, notes, bookings: readBookings(d.bookings), visits: readVisits(d.visits), applied: readApplieds(d.applied), worktime: readWorktime(d.worktime), receipts: readReceipts(d.receipts), manuscripts: readManuscripts(d.manuscripts), homework: readHomeworks(d.homework), schoolBag: readBag(d.schoolBag), pills: readPills(d.pills), marks: readMarkBooks(d.marks), stock: readStocks(d.stock), purseMost: readMost(d.purseMost), nameLists: readNameLists(d.nameLists), skated: readSkated(d.skated), claim: readClaim(d.claim), kindRules: readKindRules(d.kindRules), ownFilms: readOwnFilms(d.ownFilms), films: readFilms(d.films), gauges: readGauges(d.gauges), bills: readBills(d.bills), catDays: readCatDays(d.catDays), buying: readBuying(d.buying), weekly: readWeekly(d.weekly), nearTales: readNearTales(d.nearTales), fixedLines: readFixed(d.fixedLines), ...(roster ? { roster } : {}), ...(seats ? { seats } : {}), ...(d.survey ? { survey: readSurvey(d.survey) } : {}), swapShelf: readSwapShelf(d.swapShelf), ...(typeof d.gazette === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d.gazette) ? { gazette: d.gazette } : {}), myTunes: readMyTunes(d.myTunes), rows: readRows(d.rows), ...(typeof d.news === 'string' && /^[\d.]{1,10}$/.test(d.news) ? { news: d.news } : {}), ...(typeof d.since === 'string' && /^[\d.]{1,10}$/.test(d.since) ? { since: d.since } : {}), workTools: readWorkTools(d.workTools), farBank: Object.fromEntries(Object.entries((d.farBank ?? {}) as Record<string, unknown>).filter((e): e is [string, number] => /^[a-z]{2,20}$/.test(e[0]) && Number.isInteger(e[1]) && (e[1] as number) > 0).slice(0, 40)), farCards: readFarCards(d.farCards), places: readPlaces(d.places), fares: readFares(d.fares), voice: readVoice(d.voice), given: readGiven(d.given), focus: readFocus(d.focus), framed: readFramed(d.framed), weeks: readWeeks(d.weeks), sounds: readSounds(d.sounds), asks: readAsks(d.asks), cards: readCards(d.cards), lists: readLists(d.lists), days: readDays(d.days), counts: readCounts(d.counts), clips: readClips(d.clips), goal: cleanGoal(d.goal), keys: readKeys(d.keys), decks: readDecks(d.decks), three: readThree(d.three), files: readFiles(d.files), sets: readSets(d.sets), habits: readHabits(d.habits), timers: readTimers(d.timers), tape: readTape(d.tape), lots: readLots(d.lots), dues: readDues(d.dues), colors: readColors(d.colors), moods: readMoods(d.moods), did: readDid(d.did), sudoku: readSudoku(d.sudoku), drawings: readDrawings(d.drawings), purse: readPurse(d.purse), reading: readReading(d.reading), views: readViews(d.views), meals: readMeals(d.meals), watch: readWatch(d.watch), kinds: readKinds(d.kinds), mini: Array.isArray(d.mini) ? MINI_PARTS.filter((p) => (d.mini as unknown[]).includes(p)) : [...MINI_FIRST], zones: readZones(d.zones), later: readLater(d.later), nono: readNono(d.nono), people: readPeople(d.people), aims: readAims(d.aims), plan: readPlans(d.plan), recipes: readRecipes(d.recipes), riddles: readRiddles(d.riddles), clouds: readClouds(d.clouds), weighs: readWeighs(d.weighs), chores: readChores(d.chores), things: readThings(d.things), water: readWater(d.water), front: readFront(d.front), sights: readSights(d.sights), boats: readBoats(d.boats), scores: readScores(d.scores), split: readSplit(d.split), tools: readTools(d.tools), asked: readAsked(d.asked), wording: readWording(d.wording), rounds: readRounds(d.rounds), always: readAlways(d.always), hunches: readHunches(d.hunches), ...(slipOf(d.draft) ? { draft: slipOf(d.draft)! } : {}), ...(clock ? { clock } : {}), ...(book ? { book } : {}) };
+  return { ...(d as Partial<Desk>), ...left, slips, notes, bookings: readBookings(d.bookings), visits: readVisits(d.visits), applied: readApplieds(d.applied), worktime: readWorktime(d.worktime), receipts: readReceipts(d.receipts), manuscripts: readManuscripts(d.manuscripts), homework: readHomeworks(d.homework), schoolBag: readBag(d.schoolBag), pills: readPills(d.pills), marks: readMarkBooks(d.marks), stock: readStocks(d.stock), purseMost: readMost(d.purseMost), nameLists: readNameLists(d.nameLists), skated: readSkated(d.skated), claim: readClaim(d.claim), kindRules: readKindRules(d.kindRules), ownFilms: readOwnFilms(d.ownFilms), films: readFilms(d.films), gauges: readGauges(d.gauges), bills: readBills(d.bills), catDays: readCatDays(d.catDays), buying: readBuying(d.buying), weekly: readWeekly(d.weekly), nearTales: readNearTales(d.nearTales), fixedLines: readFixed(d.fixedLines), ...(roster ? { roster } : {}), ...(seats ? { seats } : {}), ...(d.survey ? { survey: readSurvey(d.survey) } : {}), swapShelf: readSwapShelf(d.swapShelf), ...(typeof d.gazette === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d.gazette) ? { gazette: d.gazette } : {}), myTunes: readMyTunes(d.myTunes), rows: readRows(d.rows), ...(typeof d.news === 'string' && /^[\d.]{1,10}$/.test(d.news) ? { news: d.news } : {}), ...(typeof d.since === 'string' && /^[\d.]{1,10}$/.test(d.since) ? { since: d.since } : {}), workTools: readWorkTools(d.workTools), farBank: Object.fromEntries(Object.entries((d.farBank ?? {}) as Record<string, unknown>).filter((e): e is [string, number] => /^[a-z]{2,20}$/.test(e[0]) && Number.isInteger(e[1]) && (e[1] as number) > 0).slice(0, 40)), farCards: readFarCards(d.farCards), places: readPlaces(d.places), fares: readFares(d.fares), voice: readVoice(d.voice), given: readGiven(d.given), focus: readFocus(d.focus), framed: readFramed(d.framed), weeks: readWeeks(d.weeks), sounds: readSounds(d.sounds), asks: readAsks(d.asks), cards: readCards(d.cards), lists: readLists(d.lists), days: readDays(d.days), counts: readCounts(d.counts), clips: readClips(d.clips), goal: cleanGoal(d.goal), keys: keysLedOn(readKeys(d.keys), left), decks: readDecks(d.decks), three: readThree(d.three), files: readFiles(d.files), sets: readSets(d.sets), habits: readHabits(d.habits), timers: readTimers(d.timers), tape: readTape(d.tape), lots: readLots(d.lots), dues: readDues(d.dues), colors: readColors(d.colors), moods: readMoods(d.moods), did: readDid(d.did), sudoku: readSudoku(d.sudoku), drawings: readDrawings(d.drawings), purse: readPurse(d.purse), reading: readReading(d.reading), views: readViews(d.views), meals: readMeals(d.meals), watch: readWatch(d.watch), kinds: readKinds(d.kinds), mini: Array.isArray(d.mini) ? MINI_PARTS.filter((p) => (d.mini as unknown[]).includes(p)) : [...MINI_FIRST], later: readLater(d.later), nono: readNono(d.nono), people: readPeople(d.people), aims: readAims(d.aims), plan: readPlans(d.plan), recipes: readRecipes(d.recipes), clouds: readClouds(d.clouds), chores: readChores(d.chores), things: readThings(d.things), water: readWater(d.water), front: readFront(d.front), sights: readSights(d.sights), boats: readBoats(d.boats), scores: readScores(d.scores), split: readSplit(d.split), tools: ledOn(readTools(d.tools), left), asked: readAsked(d.asked), wording: readWording(d.wording), rounds: readRounds(d.rounds), always: readAlways(d.always), hunches: readHunches(d.hunches), ...(slipOf(d.draft) ? { draft: slipOf(d.draft)! } : {}), ...(clock ? { clock } : {}), ...(book ? { book } : {}) };
 }
 
 const everyOk = (v: unknown): v is NoteEvery => NOTE_EVERY.includes(v as NoteEvery);
@@ -770,12 +770,6 @@ function changed(desk: Desk, change: DeskChange, day: string, now: number): Desk
       return { ...desk, chores: desk.chores.map((c) => (c.id === change.id ? { ...c, done: [...c.done.filter((d) => d !== day), ...(change.done ? [day] : [])] } : c)) };
     case 'dropChore':
       return { ...desk, chores: desk.chores.filter((c) => c.id !== change.id) };
-    case 'keepWeigh': {
-      const old = desk.weighs.find((w) => w.id === change.weigh.id);
-      const w = readWeigh({ ...change.weigh, id: old?.id ?? freeId('j', desk.weighs, now) });
-      if (!w || (!old && desk.weighs.length >= WEIGHS_MAX)) return null;
-      return { ...desk, weighs: old ? desk.weighs.map((x) => (x === old ? w : x)) : [...desk.weighs, w] };
-    }
     case 'dropWeigh':
       return { ...desk, weighs: desk.weighs.filter((w) => w.id !== change.id) };
     case 'nameCloud': {
@@ -784,8 +778,6 @@ function changed(desk: Desk, change: DeskChange, day: string, now: number): Desk
     }
     case 'dropCloud':
       return { ...desk, clouds: desk.clouds.filter((c) => c.id !== change.id) };
-    case 'riddle':
-      return { ...desk, riddles: readRiddles([...desk.riddles, change.at]) };
     case 'keepRecipe': {
       const old = desk.recipes.find((r) => r.id === change.recipe.id);
       const r = readRecipe({ ...change.recipe, id: old?.id ?? freeId('y', desk.recipes, now) });
@@ -1140,10 +1132,6 @@ function changed(desk: Desk, change: DeskChange, day: string, now: number): Desk
       return { ...desk, later: desk.later.map((l) => (l.id === change.id && l.open <= day ? { ...l, read: true as const } : l)) };
     case 'dropLater':
       return { ...desk, later: desk.later.filter((l) => l.id !== change.id) };
-    case 'addZone': {
-      const zones = readZones([...desk.zones, { id: freeId('z', desk.zones, now), name: change.name, zone: change.zone }]);
-      return zoneOk(change.zone) && desk.zones.length < ZONES_MAX && zones.length > desk.zones.length ? { ...desk, zones } : null;
-    }
     case 'dropZone':
       return { ...desk, zones: desk.zones.filter((z) => z.id !== change.id) };
     case 'watch': {

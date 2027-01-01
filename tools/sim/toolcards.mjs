@@ -7,6 +7,9 @@ import { freshHome, launch, onboarded, sleep, ROOT } from './shop.mjs';
 /** Tools that leave the cards: they walk, play or take a picture. */
 const NO_CARD = ['cover', 'stroll', 'street', 'lookback', 'screenshot', 'sound', 'dayPrint'];
 const toolIds = () => [...new Set([...readFileSync(join(ROOT, 'app/renderer/main.ts'), 'utf8').matchAll(/\bact\('([A-Za-z]+)'/g)].map((m) => m[1]))].filter((id) => !NO_CARD.includes(id));
+/** Those with a row of tabs, read off the table itself. */
+const tabbed = new Set([...(/PAGES[^=]*= \{([\s\S]*?)\n\};/.exec(readFileSync(join(ROOT, 'app/shared/pages.ts'), 'utf8'))?.[1] ?? '').matchAll(/(\w+): \[([^\]]*)\]/g)].flatMap((m) => [m[1], ...[...m[2].matchAll(/'(\w+)'/g)].map((x) => x[1])]));
+const hosts = new Set([...(/PAGES[^=]*= \{([\s\S]*?)\n\};/.exec(readFileSync(join(ROOT, 'app/shared/pages.ts'), 'utf8'))?.[1] ?? '').matchAll(/(\w+): \[/g)].map((m) => m[1]));
 const day = (n) => { const d = new Date(Date.now() + n * 864e5); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 
 /** What a few months leave on a desk. */
@@ -31,7 +34,6 @@ function used(lang) {
     { do: 'setWeekly', list: [{ days: [0, 2], at: '10:00', to: '11:30', text: t('英语课', 'French class') }] },
     { do: 'addAim', name: t('买相机', 'A camera'), unit: t('元', 'dollars'), goal: 300000, by: day(120) },
     { do: 'keepPerson', name: t('妈妈', 'Mum'), born: day(5).slice(5), every: 7, note: t('喜欢百合', 'Likes lilies') },
-    { do: 'addZone', name: t('小李', 'Lee'), zone: 'Asia/Tokyo' },
     { do: 'addHabit', name: t('读书', 'Read'), on: [0, 1, 2, 3, 4, 5, 6], at: '21:00' },
     { do: 'addCount', name: t('考试', 'Exam'), day: day(20) },
     { do: 'keepDue', due: { text: t('房租', 'Rent'), day: day(2), every: 'month', sum: 320000, before: 3 } },
@@ -103,7 +105,26 @@ export async function toolCards(lang, out) {
         if (!(await page.locator('.shelf-card .work-rest .work-hold').isVisible())) problems.push('shelf: nothing under "More"');
       }
       const bad = [...await faults(page), ...errors];
+      // A tool that is a page of a card (plan-2.1.md D45): every page has its tab here, and each tab opens its page.
+      const pages = await page.evaluate(() => [...document.querySelectorAll('.page-tabs .page-tab')].map((b) => b.dataset.page));
+      if (tabbed.has(id) !== pages.length > 0 || (pages.length && (await page.locator('.page-tabs [aria-pressed=true]').getAttribute('data-page')) !== id)) bad.push(`its tabs: ${pages.join(', ') || 'none'}`);
+      if (pages[0] === id) for (const to of pages.slice(1).filter((x) => !NO_CARD.includes(x))) {
+        await page.locator(`.page-tabs [data-page='${to}']`).click();
+        await page.waitForSelector(`.page-tabs [data-page='${to}'][aria-pressed=true]`, { timeout: 4000 }).catch(() => bad.push(`the tab ${to} does not open`));
+        await page.locator(`.page-tabs [data-page='${id}']`).click();
+        await page.waitForSelector(`.page-tabs [data-page='${id}'][aria-pressed=true]`, { timeout: 4000 }).catch(() => bad.push(`no way back from ${to}`));
+      }
       if (bad.length) { problems.push(`${id}: ${bad.join('; ')}`); await shop.shot(join(out, `tools-${id}.png`)); }
+    }
+    // The list itself: a page of a card is on none of its leaves, the last one included, which takes in what is named nowhere.
+    for (let k = 0; k < 6 && await page.evaluate(() => !!document.querySelector('.card, .backdrop')); k++) { await page.keyboard.press('Escape'); await sleep(120); }
+    await page.keyboard.press('h');
+    await page.waitForSelector('.all-card');
+    const inside = [...tabbed].filter((id) => !hosts.has(id));
+    for (const group of await page.locator('.all-card [data-group]:not([data-group=mine])').all()) {
+      await group.click();
+      const twice = await page.evaluate((ids) => ids.filter((id) => document.querySelector(`.all-things [data-pin='${id}']`)), inside);
+      if (twice.length) problems.push(`the list, ${await group.innerText()}: ${twice.join(', ')} stand there as well as in their cards`);
     }
   } finally {
     await shop.close();
