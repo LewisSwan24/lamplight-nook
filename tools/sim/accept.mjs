@@ -11495,15 +11495,25 @@ const SCENARIOS = {
               const D = window.lamplightDebug;
               const line = (by, text) => ({ id: text, speaker: 'guiyi', at: 'board', by, bubbles: [text] });
               const heard = new Set();
-              void D.sayThere(line('menuboard', 'one'));
-              for (let k = 0; k < 200 && !heard.has('two'); k++) {
-                if (k === 5) void D.sayThere(line('buylist', 'two'));
-                await new Promise((r) => setTimeout(r, 100));
-                for (const l of D.scene.labels()) if (l.text === 'one' || l.text === 'two') heard.add(l.text);
+              const s = D.scene;
+              const walkTo = s.walkTo;
+              const called = [];
+              s.walkTo = (...a) => { called.push(a.slice(1).join(' ')); return walkTo.apply(s, a); };
+              // A line of her own by chance may call her away from the second as well: then once more.
+              for (let go = 0; go < 4 && heard.size === 0; go++) {
+                void D.sayThere(line('menuboard', 'one'));
+                for (let k = 0; k < 100 && !heard.has('two'); k++) {
+                  if (k === 5) void D.sayThere(line('buylist', 'two'));
+                  await new Promise((r) => setTimeout(r, 100));
+                  for (const l of s.labels()) if (l.text === 'one' || l.text === 'two') heard.add(l.text);
+                }
+                if (!heard.size) called.push(`(nothing said, guest ${s.hasGuest()})`);
               }
-              return [...heard].join();
+              delete s.walkTo;
+              return { heard: [...heard].join(), called: called.join(', ') };
             });
-            check(said === 'two', `called away on the way, she says ${said}`);
+            if (said.called !== 'board menuboard, board buylist') console.log(`  she was called to: ${said.called}`);
+            check(said.heard === 'two', `called away on the way, she says ${said.heard}; called to ${said.called}`);
           }
           // Auntie Olive is just chalking something up as one leaves, and her shop is taken down behind one: no harm done.
           if (i === 1) await page.evaluate(() => void window.lamplightDebug.sayThere({ id: 'x', speaker: 'guiyi', at: 'board', bubbles: ['...'] }));
