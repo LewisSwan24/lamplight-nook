@@ -36,6 +36,16 @@ In a window under 720 by 480 the toolbar is drawn half as large (`tightBar` in `
 
 Whoever stands in these three is a stand-in in other colours: no name, no birthday, no story until one is written.
 
+## Shown round on a first visit
+
+The first time one goes into the clinic, the school or the counting house, a strip at the foot of the window offers to show one round
+(`app/shared/showround.ts`, `app/renderer/ui/showround.ts`). Whoever keeps the shop goes from thing to thing and says in one line how to begin
+with it; each can be opened on the spot, and the counter, where a slip is handed in, comes last. Nothing opens by itself and nothing is handed
+to Claude. The offer waits without taking the keyboard, is made again if one leaves without an answer, and never after an answer, yes or no.
+"Show me round" stands in that shop's row in the list of everything. With nobody in, the strip says the lines itself; with less motion asked
+for, nobody walks. The lines are in `ui.showRound.says`; `tests/showround.test.ts` wants one for every thing with a tool in it, so a new thing
+in these rooms cannot be left out. Another shop joins by getting its lines and a place in `SHOWN_IN`.
+
 ## The rounds
 
 The route board in the home shop strings two to twelve tools together under a name (`app/shared/route.ts`, `desk.routes`; card and strip in

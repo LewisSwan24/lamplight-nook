@@ -15,6 +15,15 @@ const EDGE = 4;
 const boxAt = (b: BubbleBox, y: number, x = b.x): Rect => ({ left: x - b.w / 2, right: x + b.w / 2, top: y - b.h, bottom: y });
 const touches = (a: Rect, b: Rect) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
 
+/** The tag over a thing one points at: never over what somebody is saying, above it or else under it, and whole. `words` are the bubbles as placed. */
+export function placeTag(tag: BubbleBox, words: Rect[], width: number): { x: number; y: number } {
+  const x = Math.max(EDGE + tag.w / 2, Math.min(width - EDGE - tag.w / 2, tag.x));
+  const over = words.filter((w) => touches(boxAt(tag, tag.y, x), w));
+  if (!over.length) return { x, y: tag.y };
+  const above = Math.min(...over.map((w) => w.top)) - GAP;
+  return { x, y: above >= tag.h ? above : Math.max(...over.map((w) => w.bottom)) + GAP + tag.h };
+}
+
 /**
  * Words come first, in the order given: a bubble that would land on another moves up above it. A bubble a card would
  * cut, or that runs out of the top of the window, is hidden and takes no room. One running off the side moves back in. Mood icons sit on someone's head, so

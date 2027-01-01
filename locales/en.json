@@ -9475,6 +9475,43 @@
       "isTails": "Tails",
       "before": "Before that: {list}"
     },
+    "showRound": {
+      "label": "Shown round the shop",
+      "offer": "First time at {shop}? You can be shown round.",
+      "take": "Show me round",
+      "leave": "I’ll look myself",
+      "at": "{n} of {all}. {name}.",
+      "open": "Open it",
+      "write": "Write a slip",
+      "next": "Next",
+      "end": "That’s all",
+      "rest": "That’s enough",
+      "done": "For another time: open “Everything in the shop”: this shop’s row has “Show me round”.",
+      "says": {
+        "clinic": {
+          "shelf": "Names and hours go here. I call you.",
+          "visitsbook": "Been to the doctor? Two lines, here.",
+          "workbench": "One number a day. Then you see it move.",
+          "counter": "Puzzled by something? A slip, and I look."
+        },
+        "school": {
+          "longboard": "School’s message goes here, a line each.",
+          "shelf": "Begin with five cards. A few a day.",
+          "rollbook": "Paste the marks. I work out the mean.",
+          "workbench": "Write the names. I do the seating.",
+          "scoreboard": "For the break: scores, and drawing lots.",
+          "counter": "A timetable, a study plan: write me a slip."
+        },
+        "countinghouse": {
+          "shelf": "The first thing you spent today goes here.",
+          "table": "Receipts are made here. I add them up.",
+          "workbench": "Write what is left. I say when it runs low.",
+          "orderbook": "Who ordered, and when they come: one line.",
+          "timecards": "Hours go here. I add them up by the month.",
+          "counter": "A quote, a stock list: a slip will do."
+        }
+      }
+    },
     "round": {
       "title": "The rounds",
       "none": "No rounds yet. String a few things together, and go from shop to shop, one stop after another.",

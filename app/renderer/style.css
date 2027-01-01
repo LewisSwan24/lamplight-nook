@@ -109,9 +109,9 @@ body.debug #debug { display: block; }
 .card.too-tall > .close { position: sticky; top: -8px; display: block; flex: none; align-self: flex-end; margin: -10px -12px -16px auto; }
 .dark-cards .card.too-tall, .high-contrast .card.too-tall { background: var(--paper); }
 /* Buttons and boxes that no rule of their own paints: paper too, not the grey ones of the system. */
-:where(.card button:not(.link)) { font: inherit; font-size: 14px; color: var(--ink); padding: 3px 12px; border: 1px solid rgba(122, 82, 54, 0.45); border-radius: 7px; background: var(--sheet); cursor: pointer; }
-:where(.card button:not(.link):hover:not(:disabled)) { border-color: var(--accent); }
-:where(.card button.default) { color: var(--sheet); background: var(--accent); border-color: transparent; }
+:where(:is(.card, .round-strip, .show-strip) button:not(.link)) { font: inherit; font-size: 14px; color: var(--ink); padding: 3px 12px; border: 1px solid rgba(122, 82, 54, 0.45); border-radius: 7px; background: var(--sheet); cursor: pointer; }
+:where(:is(.card, .round-strip, .show-strip) button:not(.link):hover:not(:disabled)) { border-color: var(--accent); }
+:where(:is(.card, .round-strip, .show-strip) button.default) { color: var(--sheet); background: var(--accent); border-color: transparent; }
 :where(.card button:disabled) { opacity: 0.5; cursor: default; }
 :where(.card textarea) { display: block; width: 100%; resize: vertical; }
 :where(.card :is(input, textarea, select):not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='color'])) { font: inherit; font-size: 14px; color: var(--ink); padding: 4px 7px; border: 1px solid rgba(122, 82, 54, 0.45); border-radius: 5px; background: var(--sheet); }
@@ -2560,9 +2560,13 @@ body.riding .crust-bag { visibility: hidden; }
 .kite-offer { display: flex; flex-direction: column; max-width: 22em; }
 .kite-strip { position: fixed; left: 50%; bottom: calc(14px * var(--ui)); transform: translateX(-50%); display: flex; align-items: center; gap: 8px; padding: 6px 12px; z-index: 30; }
 .kite-strip[hidden], body:not(.outside) .kite-strip, body.riding .kite-strip, body.in-tower .kite-strip { display: none; }
-/* Going the rounds (ui/round.ts): where one is and the way on, at the foot of the window, under any card. */
-.round-strip { position: absolute; left: 50%; bottom: 14px; z-index: 35; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 14px; width: max-content; max-width: calc(94vw / var(--ui, 1)); transform: translateX(-50%); zoom: var(--ui, 1); padding: 6px 14px; color: var(--ink); background: var(--sheet); border: 1.5px solid #8a6a4a; border-radius: 10px; font-family: var(--hand); font-size: 17px; }
+/* Going the rounds (ui/round.ts) and being shown round a shop (ui/showround.ts): where one is and the way on, at the foot of the window, under any card. */
+.round-strip, .show-strip { position: absolute; left: 50%; bottom: 14px; z-index: 35; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 14px; width: max-content; max-width: calc(94vw / var(--ui, 1)); transform: translateX(-50%); zoom: var(--ui, 1); padding: 6px 14px; color: var(--ink); background: var(--sheet); border: 1.5px solid #8a6a4a; border-radius: 10px; font-family: var(--hand); font-size: 17px; }
 .round-strip[hidden], .round-strip [hidden], body.riding .round-strip, body.in-tower .round-strip { display: none; }
+.show-strip[hidden], .show-strip [hidden] { display: none; }
+/* A card that is open has its buttons where the strip lies. */
+body:has(#ui > .card) .show-strip { visibility: hidden; }
+.place-ways { display: inline-flex; flex-wrap: wrap; gap: 4px 12px; }
 .round-form { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
 .round-stops { margin: 0; padding-left: 24px; } .round-stops li { padding: 2px 0; } .round-stops li.hint { list-style: none; margin-left: -24px; }
 .round-stops li > span { margin-right: 8px; } .round-stops .link { min-width: 24px; min-height: 24px; text-decoration: none; }

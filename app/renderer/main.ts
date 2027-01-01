@@ -3,6 +3,7 @@ import type { TemplateId } from '../shared/templates';
 import { avatarKey, DEFAULT_AVATAR } from '../shared/avatars';
 import { livesIn, placeOf as livesAt, thingAt, toolsAt } from '../shared/places';
 import { homeScene, isKeptRoom, isScene, ROOMS, type RoomId } from '../shared/scenes';
+import { isShownIn, shownKey } from '../shared/showround';
 import Phaser from 'phaser';
 import replayText from '../../demo/subagents.jsonl?raw';
 import zhTrial from '../../demo/trial.zh-CN.jsonl?raw';
@@ -13,7 +14,7 @@ import { NO_TALLY, tallyLine, tallyRepair, type RepairTally } from '../shared/re
 import type { ActorId, AnchorId, HandOver, CharacterCommand, CommissionForm, CommissionResult, EnvStatus, LamplightApi, Material, PendingRound, RawAgentEvent, RunInfo, RunResult, Settings, GuestId, ShopState, UpdateOffer, Work } from '../shared/types';
 import { chime, heard, setAmbience, setMix, setMono, setPeriod, sfx } from './audio/sound';
 import { ambience, RIVER_ROOMS } from './audio/ambience';
-import { CafeScene } from './game/CafeScene';
+import { CafeScene, type Target } from './game/CafeScene';
 import { StreetScene } from './game/StreetScene';
 import { GardenPlanner, GardenTalk, gardenOpen, outdoorsFor } from './game/garden';
 import { outsideFlags } from './game/weather';
@@ -181,7 +182,7 @@ import { showRevise } from './ui/revise';
 import { cameBack, handedIn } from '../shared/unsent';
 import { showUpdateLetter } from './ui/letter';
 import { askMoveIn } from './ui/move-in';
-import { type BubbleBox, placeBubbles } from './ui/bubble-layout';
+import { type BubbleBox, type Rect, placeBubbles, placeTag } from './ui/bubble-layout';
 import { emoteEl } from './ui/emotes';
 import { setNotes, mountToolbar, noteEvent, setCalling, setOutsideButton, setWorking, syncToolbar, view } from './ui/toolbar';
 import { el, layer } from './ui/dom';
@@ -256,6 +257,7 @@ import { showThings } from './ui/things';
 import { LENT_LONG, lentFor } from '../shared/things';
 import { showChores } from './ui/chores';
 import { Rounds, showRounds } from './ui/round';
+import { ShowRound } from './ui/showround';
 import { showPalette } from './ui/palette';
 import { showPicture } from './ui/picture';
 import { showClouds } from './ui/clouds';
@@ -439,6 +441,8 @@ function drawLabels() {
     overlay.style.setProperty('--emote-px-small', `${Math.max(1, Math.floor(s / 2))}px`);
     const seen = new Set<string>();
     const bubbles: BubbleBox[] = [];
+    const tags: BubbleBox[] = [];
+    const spoken: Rect[] = [];
     for (const l of scene.labels()) {
       seen.add(l.key);
       let el = labelEls.get(l.key);
@@ -456,9 +460,9 @@ function drawLabels() {
       }
       el.style.left = `${rect.left + l.x * s}px`;
       el.style.top = `${rect.top + l.y * s}px`;
-      if (l.kind === 'bubble') {
+      if (l.kind !== 'actor') {
         const size = el.getBoundingClientRect();
-        bubbles.push({ key: l.key, x: rect.left + l.x * s, y: rect.top + l.y * s, w: size.width, h: size.height, iconOnly: !!l.icon && !l.text });
+        (l.kind === 'bubble' ? bubbles : tags).push({ key: l.key, x: rect.left + l.x * s, y: rect.top + l.y * s, w: size.width, h: size.height, iconOnly: !!l.icon && !l.text });
       }
     }
     if (bubbles.length) {
@@ -472,7 +476,14 @@ function drawLabels() {
         el.style.left = `${place.x}px`;
         el.style.top = `${place.y}px`;
         el.style.visibility = place.visible ? '' : 'hidden';
+        if (place.visible) spoken.push(el.getBoundingClientRect());
       }
+    }
+    for (const tag of tags) {
+      const at = placeTag(tag, spoken, window.innerWidth);
+      const el = labelEls.get(tag.key)!;
+      el.style.left = `${at.x}px`;
+      el.style.top = `${at.y}px`;
     }
     for (const [key, el] of labelEls) {
       if (!seen.has(key)) { el.remove(); labelEls.delete(key); }
@@ -1213,7 +1224,7 @@ home.onFlowerCard = (i) => {
 };
 
 function talkInShop(quiet: boolean) {
-  if (atHome() || !isKeptRoom(scene.room)) return;
+  if (atHome() || !isKeptRoom(scene.room) || guide.showing) return;
   // Not over someone already talking, such as a keeper answering a click (J34): the line waits for a later turn.
   // Nor while a neighbour is in: said as they ask, it would take the place of the keeper's answer to them.
   if (scene.hasGuest() || ROOM_CREW[scene.room].some((a) => scene.busyTalking(a))) return;
@@ -1835,6 +1846,29 @@ const THING_SPOT: Partial<Record<ObjectId, AnchorId>> = { shelf: 'shelf', cookbo
 let allActs = async (): Promise<FinderThing[]> => [];
 /** Going the rounds from shop to shop (ui/round.ts); how one gets there is set once the street is up. */
 const rounds = new Rounds(window.lamplight);
+/** Being shown round a shop (ui/showround.ts): its keeper goes over to the thing, and what they say of it stays up until the next. */
+const guide = new ShowRound();
+guide.point = (stop, line) => {
+  const here = scene;
+  const keeper = ROOM_CREW[here.room][0];
+  here.highlight(stop as Target);
+  const gone = here.anchorOf(keeper) === null || !!running;
+  if (!gone) {
+    keeperOver(stop === 'counter' ? null : stop);
+    here.say(keeper, line);
+  }
+  const hush = () => {
+    here.highlight(null);
+    if (here.isSaying(keeper, line)) here.say(keeper, null);
+  };
+  return gone ? null : hush;
+};
+guide.open = (stop) => (stop === 'counter' ? void newCommission([], false, undefined, () => guide.leave()) : clickObject(stop as ObjectId));
+guide.answered = (room) => {
+  if (shopDays.told.has(shownKey(room))) return;
+  shopDays.told.add(shownKey(room));
+  void window.lamplight.markTold(shownKey(room));
+};
 /** To a thing: next to it against the wall, or to its place in the room. */
 const placeOfThing = (id: string | null): AnchorId => THING_SPOT[id as ObjectId] ?? (id && beside(scene.room, id) ? 'board' : 'counter');
 function keeperOver(id: string | null) {
@@ -2739,6 +2773,7 @@ async function openShop() {
     scene.setOutside(out);
     // The street button keeps focus otherwise, and the arrow keys and Enter would go to it.
     if (out) (document.activeElement as HTMLElement | null)?.blur();
+    if (out) guide.leave();
     // A new day may have brought a chapter since the shop last looked (D4).
     if (out) void window.lamplight.shopState().then(tellAbout);
     if (out) game.scene.run('street', { at: scene.room });
@@ -3259,6 +3294,7 @@ async function openShop() {
     const next = await roomOf(room);
     setCalling(null, room);
     if (next.scene !== scene) {
+      guide.leave();
       const left = rooms.get(scene.room);
       left?.scene.setOutside(true);
       if (left) left.stage.onScreen = false;
@@ -3275,6 +3311,8 @@ async function openShop() {
     // A bouquet you sent on their counter (plan-2.0.md J32): their thank-you comes first, the once.
     if (recipientIn(room)) applyGifts();
     if (!outside && isKeptRoom(room) && !running && !thankFor(room) && !giveCrustsIn(room) && !pressIn(room)) greetIn(room);
+    // A first visit: whoever is in offers to show one round, unless one is only calling on the rounds or work is under way.
+    if (byUser && isShownIn(room) && !shopDays.told.has(shownKey(room)) && !running && !rounds.walking && !rounds.state()) guide.offer(room);
     // The postcards opened since last time are on the board by the time anyone looks.
     if (room === 'post') void window.lamplight.keptPostcards().then((cards) => next.scene.setPostcards(cards));
     // The flower shop's stand as it is this morning, and its flower cards on the wall (plan-2.0.md J12).
@@ -3292,6 +3330,7 @@ async function openShop() {
   rounds.callAt = async (tool, still) => {
     const room = livesAt(tool) ?? homeScene();
     const calm = scene.reducedMotion;
+    guide.leave();
     if (outside || scene.room !== room) {
       const from = scene;
       if (!calm) {
@@ -3311,6 +3350,7 @@ async function openShop() {
   };
   rounds.over = () => void scene.youOff();
   rounds.busy = () => riding || inTower || answerFirst() || !!commissionFormOpen();
+  guide.busy = rounds.busy;
   const say = (text: string) => {
     streetNote.textContent = text;
     streetNote.hidden = false;
@@ -3764,7 +3804,7 @@ async function openShop() {
     for (const f of files) r = await api.pasteMaterial(f.type === 'text/plain' ? await wordsIn(f) : new Uint8Array(await f.arrayBuffer()), r.items);
     if (r.items.length) void newCommission(r.items.map((m) => m.path), true);
   })() });
-  const openAll = () => void finderThings().then(({ acts, tools, newcomer }) => showAll(acts, tools, newcomer, async (id) => (await api.changeDesk({ do: 'pinTool', id }))?.tools ?? null, async (on) => (await api.changeDesk({ do: 'quietTools', on }))?.tools ?? null, localDay(new Date()), (room) => void enterRoom(room, true)));
+  const openAll = () => void finderThings().then(({ acts, tools, newcomer }) => showAll(acts, tools, newcomer, async (id) => (await api.changeDesk({ do: 'pinTool', id }))?.tools ?? null, async (on) => (await api.changeDesk({ do: 'quietTools', on }))?.tools ?? null, localDay(new Date()), (room, shown) => void enterRoom(room, true).then(() => { if (shown && isShownIn(room)) guide.start(room); })));
   const openNews = () => void finderThings().then(({ acts }) => { void api.changeDesk({ do: 'readNews', of: NEWS }); showNews(acts, openAll); });
   const openShortcuts = () => void showShortcuts({ desk: () => api.desk(), things: finderThings, change: async (c) => { const next = await api.changeDesk(c); if (next) syncNotes(next); return next; } });
   onShortcuts(openShortcuts);

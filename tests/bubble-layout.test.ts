@@ -1,8 +1,25 @@
 import { describe, expect, it } from 'vitest';
-import { type BubbleBox, placeBubbles } from '../app/renderer/ui/bubble-layout';
+import { type BubbleBox, placeBubbles, placeTag } from '../app/renderer/ui/bubble-layout';
 
 const bubble = (key: string, x: number, y: number, w = 100, h = 20, iconOnly = false): BubbleBox => ({ key, x, y, w, h, iconOnly });
 const icon = (key: string, x: number, y: number) => bubble(key, x, y, 32, 32, true);
+
+describe('placing the tag over a thing', () => {
+  const words = { left: 50, top: 80, right: 150, bottom: 100 };
+  it('stays where it is when nobody speaks there', () => {
+    expect(placeTag(bubble('t', 300, 100, 80, 14), [words], 1000)).toEqual({ x: 300, y: 100 });
+  });
+  it('goes above the words it would cover', () => {
+    expect(placeTag(bubble('t', 160, 96, 80, 14), [words], 1000)).toEqual({ x: 160, y: 76 });
+  });
+  it('goes under them when there is no room above', () => {
+    expect(placeTag(bubble('t', 160, 24, 80, 14), [{ ...words, top: 10, bottom: 30 }], 1000)).toEqual({ x: 160, y: 48 });
+  });
+  it('is not cut off by the side of the window', () => {
+    expect(placeTag(bubble('t', 60, 300, 200, 14), [words], 1000).x).toBe(104);
+    expect(placeTag(bubble('t', 990, 300, 200, 14), [words], 1000).x).toBe(896);
+  });
+});
 
 describe('placing speech bubbles', () => {
   it('leaves bubbles that do not touch where they are', () => {

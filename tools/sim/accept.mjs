@@ -11529,6 +11529,93 @@ const SCENARIOS = {
   },
 
   /**
+   * Shown round on a first visit (docs/clinic.md): the offer waits without taking the keyboard, comes again after leaving
+   * without an answer and not after one. The keeper goes from thing to thing with a word on each, each opens on the spot,
+   * the counter comes last, and the list of everything shows one round again. With less motion asked for nobody walks.
+   */
+  async shown(lang, out) {
+    for (const calm of [false, true]) {
+      const shop = await launch({ lang, home: freshHome({ 'settings.json': onboarded(lang, calm ? { reducedMotion: true } : {}) }), speed: SPEED });
+      const { page, L } = shop;
+      const errors = [];
+      page.on('pageerror', (e) => errors.push(e.message));
+      const S = L.ui.showRound;
+      const KEEPER = { clinic: 'clinician', school: 'teacher', countinghouse: 'accountant' };
+      const until = async (f) => { for (let i = 0; i < 150; i++) { if (await f()) return true; await sleep(100); } return false; };
+      const room = () => page.evaluate(() => window.lamplightDebug.scene.room);
+      const words = () => page.evaluate(() => { const s = document.querySelector('.show-strip'); return s && !s.hidden ? s.querySelector('span').textContent : null; });
+      const press = (label) => page.locator('.show-strip button:not([hidden])').getByText(label, { exact: true }).click();
+      const saying = (who, line) => page.evaluate(([who, line]) => window.lamplightDebug.scene.isSaying(who, line), [who, line]);
+      const told = () => page.evaluate(async () => (await window.lamplight.shopState()).told.filter((t) => t.startsWith('shown_')));
+      const go = async (id) => {
+        await page.evaluate((id) => window.lamplightDebug.street.onFront(id, true), id);
+        check(await until(async () => await room().catch(() => null) === id), `did not go into the ${id}`);
+      };
+      const offer = (id) => S.offer.replace('{shop}', L.ui.town.shops[id]);
+      const tag = calm ? '-calm' : '';
+      try {
+        await sleep(1500);
+        await go('bakery');
+        await sleep(600);
+        check(await words() === null, `an old shop offers as well: ${await words()}`);
+        await go('clinic');
+        check(await until(async () => await words() === offer('clinic')), `no offer on the first visit: ${await words()}`);
+        check(await page.evaluate(() => document.activeElement?.closest('.show-strip') === null), 'the offer takes the keyboard');
+        await shop.shot(join(out, `shown-offer${tag}.png`));
+        await go('bakery');
+        check(await until(async () => await words() === null), 'the offer is still up in another shop');
+        check((await told()).length === 0, 'leaving counts as an answer');
+        for (const id of ['clinic', 'school', 'countinghouse']) {
+          await go(id);
+          check(await until(async () => await words() === offer(id)), `no offer at the ${id}: ${await words()}`);
+          await press(S.take);
+          const names = { ...L.ui.objects.names, ...L.sceneText[id].ui.objects.names };
+          const stops = Object.entries(S.says[id]);
+          for (const [i, [stop, line]] of stops.entries()) {
+            const name = stop === 'counter' ? L.sceneText[id].ui.access.hotspotCounter : names[stop];
+            check(await until(async () => (await words())?.includes(name)), `${id} ${i + 1}: the strip says ${await words()}`);
+            check(await saying(KEEPER[id], line), `${id} ${stop}: the keeper does not say it`);
+            await sleep(300);
+            check(await until(() => page.evaluate((who) => !window.lamplightDebug.scene.actors.get(who).tween?.isPlaying(), KEEPER[id])), `${id} ${stop}: the keeper never gets there`);
+            await sleep(300);
+            await shop.shot(join(out, `shown-${id}-${i + 1}${tag}.png`));
+            const over = await page.evaluate(() => {
+              const [t, b] = ['#labels .label.zone', '#labels .label.bubble'].map((q) => document.querySelector(q)?.getBoundingClientRect());
+              return !t ? 'no tag over it' : t.left < 0 || t.right > innerWidth ? 'the tag is cut off' : b && t.left < b.right && b.left < t.right && t.top < b.bottom && b.top < t.bottom ? 'the tag covers the line' : '';
+            });
+            check(!over, `${id} ${stop}: ${over}`);
+            check(await saying(KEEPER[id], line), `${id} ${stop}: the line is gone before one goes on`);
+            if (i === 0 || stop === 'counter') {
+              await press(stop === 'counter' ? S.write : S.open);
+              check(await shop.maybe(stop === 'counter' ? 'form.commission' : '#ui > .card .card-title', 5000), `${id} ${stop}: nothing opens`);
+              await page.keyboard.press('Escape');
+              check(await until(async () => page.evaluate(() => !document.querySelector('form.commission, #ui > .card .card-title'))), `${id} ${stop}: does not close`);
+            }
+            await press(i === stops.length - 1 ? S.end : S.next);
+            check(!(await saying(KEEPER[id], line)), `${id} ${stop}: the line stays up after going on`);
+          }
+          check(await words() === S.done, `${id}: at the end the strip says ${await words()}`);
+        }
+        check((await told()).length === 3, `answered: ${await told()}`);
+        await go('bakery');
+        await go('clinic');
+        await sleep(600);
+        check(await words() === null, 'asked again after an answer');
+        // Again, from the list of everything, and out in the middle of it.
+        await page.evaluate(() => document.activeElement?.blur());
+        await page.keyboard.press('h');
+        await page.locator('.all-card [data-group=places]').click();
+        await shop.shot(join(out, `shown-list${tag}.png`));
+        await page.locator(`.all-card button[aria-label="${L.ui.town.shops.school}: ${S.take}"]`).click();
+        check(await until(async () => await room() === 'school' && (await words())?.includes(L.sceneText.school.ui.objects.names.longboard)), `the list does not show one round: ${await words()}`);
+        await go('bakery');
+        check(await until(async () => await words() === null), 'still being shown round after leaving');
+        check(errors.length === 0, `errors: ${errors.slice(0, 3)}`);
+      } finally { await shop.close(); }
+    }
+  },
+
+  /**
    * Copied into the user's own books (docs/copied.md): asked for on the accounts' own card, two photos handed over, and
    * the lines looked over beside them. What could not be read waits for the user, nothing is in a book before it is
    * ticked, all of it comes back out in one step, and from the shelf the same lines are known to be there already.

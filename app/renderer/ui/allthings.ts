@@ -4,6 +4,7 @@ import { familyOf, toolsOf, type FamilyId } from '../../shared/families';
 import { fill, strings } from '../../shared/i18n';
 import { cardName, hostOf, within } from '../../shared/pages';
 import { livesIn, PLACE_IDS, placeOf } from '../../shared/places';
+import { isShownIn } from '../../shared/showround';
 import type { RoomId } from '../../shared/scenes';
 import { frontPage, toTry, type Tools } from '../../shared/tools';
 import { el } from './dom';
@@ -43,7 +44,7 @@ const STARTS: Record<keyof typeof A.starts, readonly About[]> = {
 let at: Group | null = null;
 
 /** `tools`: what is in front (plan-2.1.md K182); `pin` puts one there or takes it away again; to a `newcomer` nothing is marked as new. */
-export function showAll(acts: readonly FinderThing[], tools: Tools, newcomer: boolean, pin: (id: string) => Promise<Tools | null>, quiet: (on: boolean) => Promise<Tools | null>, day: string, visit: (room: RoomId) => void) {
+export function showAll(acts: readonly FinderThing[], tools: Tools, newcomer: boolean, pin: (id: string) => Promise<Tools | null>, quiet: (on: boolean) => Promise<Tools | null>, day: string, visit: (room: RoomId, shown?: boolean) => void) {
   at ??= 'mine';
   const known = new Set<string>(Object.values(GROUPS).flat());
   const body = el('ul.all-things');
@@ -79,8 +80,9 @@ export function showAll(acts: readonly FinderThing[], tools: Tools, newcomer: bo
     return act ? [el('button.kind-chip', { type: 'button', title: lineOf(id), onclick: () => open(act) }, cardName(id, act.name), newIn(id))] : [];
   }), more));
   const family = (f: FamilyId) => row(names[f], toolsOf(f).filter((id) => !placeOf(id)));
-  /** A place in town with what lives in it, and the way there. */
-  const placeRow = (room: RoomId) => row(strings.ui.town.shops[room], livesIn(room), el('button.link', { type: 'button', onclick: () => { closePanel(); visit(room); } }, P.go));
+  /** A place in town with what lives in it, and the way there; where somebody can show one round, that as well. */
+  const way = (room: RoomId, label: string, shown: boolean) => el('button.link', { type: 'button', 'aria-label': `${strings.ui.town.shops[room]}: ${label}`, onclick: () => { closePanel(); visit(room, shown); } }, label);
+  const placeRow = (room: RoomId) => row(strings.ui.town.shops[room], livesIn(room), el('span.place-ways', {}, way(room, P.go, false), isShownIn(room) ? way(room, strings.ui.showRound.take, true) : null));
   /** Nothing put in front yet: a handful to begin with, one click for all of them. */
   const begin = () => el('li.all-begin', {}, el('b', {}, A.start), ...(Object.keys(STARTS) as (keyof typeof STARTS)[]).map((k) => {
     const some = STARTS[k].filter((id) => acts.some((a) => a.id === id));
