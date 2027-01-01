@@ -3,6 +3,7 @@ import { DEFAULT_AVATAR } from '../../shared/avatars';
 import { el } from './dom';
 import type { LamplightApi, Material } from '../../shared/types';
 import { moreFiles } from './morefiles';
+import { swapOffer } from './quickchange';
 import { closeButton, closePanel, replaceOpen } from './panels';
 import { withPortrait, youPortraitEl } from './portraits';
 
@@ -12,7 +13,7 @@ const V = strings.ui.revise;
  * "Change it a bit": Adeng asks what isn't right, the user says it in their own words. Resolves with
  * what to change, or null if they leave it. `title` names an older commission picked from the notebook.
  */
-export function showRevise(look = DEFAULT_AVATAR, title?: string, asks?: { mine: string[]; keep: (text: string) => void; drop: (text: string) => void }, start = '', files?: { api: LamplightApi; items: Material[] }): Promise<string | null> {
+export function showRevise(look = DEFAULT_AVATAR, title?: string, asks?: { mine: string[]; keep: (text: string) => void; drop: (text: string) => void }, start = '', files?: { api: LamplightApi; items: Material[] }, swap?: { api: LamplightApi; id: string }): Promise<string | null> {
   return new Promise((resolve) => {
     const ask = el('textarea', { rows: 3, maxlength: 2000, placeholder: V.placeholder, 'aria-label': V.text }) as HTMLTextAreaElement;
     ask.value = start;
@@ -33,12 +34,15 @@ export function showRevise(look = DEFAULT_AVATAR, title?: string, asks?: { mine:
         return row;
       }),
       ...V.common.map((text) => el('button.kind-chip', { type: 'button', onclick: () => put(text) }, text))) : null;
+    const offered = el('div', { role: 'status' });
+    ask.addEventListener('input', () => offered.replaceChildren());
     const card = el('form.card.paper.meeting.revise', {},
       closeButton(),
       withPortrait('adeng', 'calm',
         el('div.card-title', {}, title ? `${V.title} · ${fill(V.oldFolder, { title })}` : V.title),
         el('div', {}, V.text)),
       el('div.speaker.you-says', {}, youPortraitEl(look), ask),
+      offered,
       often,
       asks ? el('label.toggle', {}, keep, V.remember) : null,
       more?.row,
@@ -48,12 +52,16 @@ export function showRevise(look = DEFAULT_AVATAR, title?: string, asks?: { mine:
         el('button.default', { type: 'submit' }, V.send)),
     );
     card.addEventListener('panel-closed', () => resolve(null));
-    card.addEventListener('submit', (e) => {
+    card.addEventListener('submit', async (e) => {
       e.preventDefault();
       const text = ask.value.trim();
       if (!text) return;
-      if (keep.checked) asks?.keep(text);
-      done(text);
+      const send = () => { if (keep.checked) asks?.keep(text); done(text); };
+      // Only one wording for another: the shop does that itself (D42), unless something was handed over with it.
+      const offer = swap && !files?.items.length ? await swapOffer(swap.api, swap.id, text, { hand: send, changed: () => { ask.value = ''; } }) : null;
+      if (!offer) return send();
+      offered.replaceChildren(offer);
+      offer.querySelector<HTMLElement>('.quick-swap')!.focus();
     });
     more?.listen(card);
     replaceOpen(card);

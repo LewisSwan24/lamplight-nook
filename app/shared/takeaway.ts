@@ -8,6 +8,7 @@ import { sumOf } from './receipts';
 import { hoursOf } from './worktime';
 import { markRows } from './marks';
 import { onShelf, READING_STATES } from './reading';
+import { partSaid } from './gaugeparts';
 
 /** Everything the user has written on the desk as one Markdown file (plan-2.1.md K127): readable anywhere, and nothing in it that only the shop understands. Pure. */
 export function takeaway(desk: Desk, today: string, projects: ReadonlyMap<string, string>): string {
@@ -51,7 +52,7 @@ function makers(desk: Desk, projects: ReadonlyMap<string, string>): (() => OwnPa
     () => part(T.parts.decks, desk.decks.flatMap((d) => [`### ${plain(d.name)}`, '', ...bullets(d.cards.map((c) => `${c.q} \u2192 ${c.a}`)), ''])),
     // The rest of what one keeps by the day and by the month (plan-2.1.md K400).
     () => part(T.parts.habits, desk.habits.flatMap((h) => [`### ${plain(h.name)}`, '', h.done.join(', '), ''])),
-    () => part(T.parts.gauges, desk.gauges.flatMap((g) => [`### ${plain(g.name)}${g.unit ? ` (${g.unit})` : ''}`, '', ...bullets(g.list.map((m) => [m.day, g.two ? `${m.v}/${m.w}` : String(m.v), m.note].filter(Boolean).join(' \u00B7 '))), ''])),
+    () => part(T.parts.gauges, desk.gauges.flatMap((g) => [`### ${plain(g.name)}${g.unit ? ` (${g.unit})` : ''}`, '', ...bullets(g.list.map((m) => [m.day, partSaid(m.part), g.two ? `${m.v}/${m.w}` : String(m.v), m.note].filter(Boolean).join(' \u00B7 '))), ''])),
     () => part(T.parts.chores, bullets(desk.chores.map((c) => `${c.name}, ${fill(strings.ui.chores.every, { n: String(c.every) })}${c.done.length ? `, ${c.done.at(-1)}` : ''}`))),
     () => part(T.parts.purse, desk.purse.length ? [`| ${strings.ui.purse.head.join(' | ')} |`, '|---|---|---|---:|', ...[...desk.purse].sort((a, b) => a.day.localeCompare(b.day)).map((l) => `| ${l.day} | ${strings.ui.purse.kinds[l.kind]} | ${cell(l.note ?? '')} | ${isIn(l.kind) ? '+' : '-'}${(l.sum / 100).toFixed(2)} |`)] : []),
     () => part(T.parts.bills, bullets(desk.bills.map((b) => [b.day, b.text, b.sum ? (b.sum / 100).toFixed(2) : '', b.every ? strings.ui.dues.everys[b.every] : ''].filter(Boolean).join(' \u00B7 ')))),

@@ -2,7 +2,7 @@ import { readBookFile } from './ebook';
 import { rightClicks } from './rightclick';
 import { byAisle } from '../shared/buying';
 import { changedLines } from '../shared/fixedlines';
-import { plansRinging } from '../shared/dayplan';
+import { clockOf, plansRinging } from '../shared/dayplan';
 import { habitsRinging } from '../shared/habits';
 import { decoded } from '../shared/decoded';
 import { lookAt, type Look } from '../shared/manuscript';
@@ -95,10 +95,16 @@ import { askedBy, sendTo, sendToNamed, taskbarTasks } from './from-windows';
 import { dayLog } from '../shared/daylog';
 import { morningWord } from '../shared/morning';
 import { answerSaid, answersTo, FOR_PHONES, isAsked, unitSaid } from '../shared/answers';
-import { meant, whenSaid } from '../shared/oneline';
+import { meant, whenSaid, surely } from '../shared/oneline';
 import type { StepSaid } from '../shared/undo';
-import { readMark } from '../shared/gauges';
-import { forAfar, onDay } from '../shared/onday';
+import { withPart } from '../shared/gaugeparts';
+import { markAt, partsOn, readMark } from '../shared/gauges';
+import { forAfar, forLines, onDay } from '../shared/onday';
+import { money as inMoney } from '../shared/echo';
+import { fileToClipboard, Outgoing } from './outgoing';
+import { pillOwners, pillsFor, pillTap } from '../shared/familypills';
+import { pickupsFor } from '../shared/pickups';
+import { schoolFor, schoolTick } from '../shared/schoolday';
 import { mealsOn } from '../shared/meals';
 import { doneWords } from '../shared/echo';
 import type { LanNote, LanTick, LanToday } from './lan';
@@ -448,7 +454,8 @@ function emittersFor(run: string, project: RunProject) {
         sendRuns();
       }
       send(IPC.aiEvent, { ...event, raw: undefined, run, project });
-      lan?.push({ t: event.t, kind: event.kind, agent: event.agent, plain: event.plain });
+      const step = event.agent === 'main' && event.todos ? stepCount(event.todos) : undefined;
+      lan?.push({ t: event.t, kind: event.kind, agent: event.agent, plain: event.plain, run, title: project.title, ...(event.tool ? { tool: event.tool } : {}), ...(step ? { step: { ...step, text: event.todos![step.n - 1].text } } : {}) });
       mini.feed({ type: 'ai', run, project: many() ? project.title : undefined, event: { kind: event.kind, agent: event.agent, plain: event.plain, todos: event.todos } });
       if (lead()?.id !== run) return;
       if (event.agent === 'main' && event.todos) tray.setStep(stepCount(event.todos));
@@ -802,7 +809,7 @@ ipcMain.handle(IPC.swapWords, (_e, ids: unknown, find: unknown, to: unknown): Sw
       const n = changes.reduce((sum, c) => sum + c.was.split(find).length - 1, 0);
       const line = changes[0]?.was.slice(Math.max(0, changes[0].was.indexOf(find) - 20)).slice(0, 60);
       if (to === null || !n) return { id, n, ...(line ? { line } : {}) };
-      const r = changeIn(id, changes);
+      const r = changeIn(id, changes, (title) => title.split(find).join(to));
       return { id, n, ...(r === 'done' ? {} : { why: r }) };
     } catch (err) {
       log?.warn('words not looked through', String(err));
@@ -838,12 +845,12 @@ ipcMain.handle(IPC.changeLook, (_e, id: unknown, to: unknown, zoom: unknown): Ha
   return byHand(memo, 1, () => recolour(memo.folder, main, workFiles(memo).map((f) => f.name), map, ZOOMS.find((z) => z === zoom)), 'look');
 });
 ipcMain.handle(IPC.changeWords, (_e, id: unknown, changes: unknown) => changeIn(String(id), changes));
-function changeIn(id: string, changes: unknown): 'done' | 'busy' | 'locked' | 'stale' | 'gone' {
+function changeIn(id: string, changes: unknown, titled?: (title: string) => string): 'done' | 'busy' | 'locked' | 'stale' | 'gone' {
   const memo = memory.find(id);
   const main = mainFile(memo);
   const list = (Array.isArray(changes) ? changes : []).filter((c): c is WordChange => Number.isInteger(c?.i) && typeof c.was === 'string' && typeof c.now === 'string' && c.now.length < 20_000);
   if (!memo || !main || !canChangeWords(main) || !list.length) return 'gone';
-  return byHand(memo, list.length, () => changeWords(main, list));
+  return byHand(memo, list.length, () => changeWords(main, list, titled));
 }
 /** The user's own files beside a work: what they handed over, or all they had in a folder they lent. */
 function theirsIn(memo: CommissionMemo): (path: string) => boolean {
@@ -864,6 +871,7 @@ function byHand(memo: CommissionMemo, n: number, write: () => boolean, how?: Own
     log?.warn('not changed by hand', String(err));
     return 'locked';
   }
+  outgoing().changed(memo.id);
   const round = memory.ownWords(p.id, memo.id, n, now(), how);
   projectVersions.save(p.id, round, memo.folder, scopeOf(memo));
   memory.versionKept(p.id, [round]);
@@ -948,6 +956,22 @@ async function lanLook(id: string): Promise<string | null> {
     return `data:image/jpeg;base64,${png.toJPEG(82).toString('base64')}`;
   } catch (err) {
     log?.warn('no picture for a phone', String(err));
+    return null;
+  }
+}
+/** What a work can be kept as on a phone (D43): a zip only when there is nothing a phone would rather open. */
+function lanForms(id: string): ShareFormat[] {
+  const memo = memory.find(id);
+  const all = memo?.folder ? shareFormats(memo.main, memo.form?.template) : [];
+  return all.length > 1 ? all.filter((as) => as !== 'zip') : all;
+}
+async function lanTake(id: string, as: ShareFormat): Promise<{ name: string; data: Buffer } | null> {
+  try {
+    const out = await packed(id, as);
+    log?.info('work kept on a phone', { as, ok: out !== 'gone' });
+    return out === 'gone' ? null : out;
+  } catch (err) {
+    log?.warn('nothing for a phone to keep', String(err));
     return null;
   }
 }
@@ -2362,7 +2386,7 @@ async function applyLan(s: Settings) {
     }
   }
 }
-const lanState = () => ({ on: !!lan?.listening, addresses: lan?.listeningOn() ?? [], devices: lan?.devices() ?? [] });
+const lanState = () => ({ on: !!lan?.listening, addresses: lan?.listeningOn() ?? [], devices: lan?.devices() ?? [], pillsOf: pillOwners(memory.desk().pills) });
 ipcMain.handle(IPC.lanState, () => lanState());
 ipcMain.handle(IPC.lanPair, () => {
   if (!lan?.listening) return null;
@@ -2374,6 +2398,30 @@ ipcMain.handle(IPC.lanPair, () => {
 });
 ipcMain.handle(IPC.lanSetRole, (_e, id: unknown, role: unknown) => {
   if (typeof id === 'string' && LAN_ROLES.includes(role as LanRole)) lan?.setRole(id, role as LanRole);
+  return lanState();
+});
+ipcMain.handle(IPC.lanSetSchool, (_e, id: unknown, on: unknown) => {
+  if (typeof id === 'string') lan?.setSchool(id, on === true);
+  return lanState();
+});
+ipcMain.handle(IPC.lanSetTake, (_e, id: unknown, on: unknown) => {
+  if (typeof id === 'string') lan?.setTake(id, on === true);
+  return lanState();
+});
+ipcMain.handle(IPC.lanSetBookings, (_e, id: unknown, on: unknown) => {
+  if (typeof id === 'string') lan?.setBookings(id, on === true);
+  return lanState();
+});
+ipcMain.handle(IPC.lanSetPills, (_e, id: unknown, who: unknown) => {
+  if (typeof id === 'string' && (who === null || (typeof who === 'string' && pillOwners(memory.desk().pills).includes(who)))) lan?.setPills(id, who);
+  return lanState();
+});
+ipcMain.handle(IPC.lanSetHome, (_e, id: unknown, on: unknown) => {
+  if (typeof id === 'string') lan?.setHome(id, on === true);
+  return lanState();
+});
+ipcMain.handle(IPC.lanSetName, (_e, id: unknown, name: unknown) => {
+  if (typeof id === 'string' && typeof name === 'string') lan?.setName(id, name);
   return lanState();
 });
 ipcMain.handle(IPC.lanSetNotes, (_e, id: unknown, on: unknown) => {
@@ -2402,25 +2450,27 @@ function fileFromAfar(who: { name: string }, name: string, data: Buffer): boolea
 /** What is told the phone about the line it just sent to where it belongs (plan-2.1.md K433). */
 let toldAfar: string | null = null;
 /** The board as a phone sees it (plan-2.1.md K312): what is still open, the earliest due first. */
-function notesFromAfar(change: { tick: string } | { add: string; there?: boolean } | null): LanNote[] {
-  const there = change && 'add' in change && change.there ? meant(change.add, forAfar(memory.desk()), localDay(now()))[0] : undefined;
+function notesFromAfar(change: { tick: string } | { add: string; there?: boolean } | null, school: boolean): LanNote[] {
+  const there = change && 'add' in change && change.there ? surely(meant(change.add, forLines(memory.desk(), school), localDay(now()))) : undefined;
   const desk = change && memory.changeDesk('tick' in change ? { do: 'editNote', id: change.tick, done: true } : there?.change ?? { do: 'addNote', text: change.add, ...whenSaid(change.add, now(), strings.ui.mini.dayWords) }, now());
   if (desk) for (const w of BrowserWindow.getAllWindows()) if (w === win || mini.is(w)) w.webContents.send(IPC.deskPush, desk);
   toldAfar = desk && there ? doneWords(desk, there, localDay(now())) : null;
   return notesInOrder(memory.desk().notes).filter((n) => !n.done).map(({ id, text, due, at }) => ({ id, text, ...(due ? { due } : {}), ...(at ? { at } : {}) }));
 }
 /** Where a line from the phone would rather go (plan-2.1.md K413). */
-const belongsFromAfar = (line: string): string | null => { const m = meant(line, forAfar(memory.desk()), localDay(now()))[0]; return m ? fill(strings.ui.oneLine[m.to], { what: m.what }) : null; };
+const belongsFromAfar = (line: string, school: boolean): string | null => { const m = surely(meant(line, forLines(memory.desk(), school), localDay(now()))); return m ? fill(strings.ui.oneLine[m.to], { what: m.what }) : null; };
 /** What a question from the phone comes to (plan-2.1.md K498), of what it may see. */
-const answerAfar = (line: string): string | null => { if (!isAsked(line)) return null; const a = answersTo(line, forAfar(memory.desk()), now(), localDay(now()), unitSaid)[0]; return a && FOR_PHONES.includes(a.of) ? answerSaid(a) : null; };
+const answerAfar = (line: string, school: boolean): string | null => { if (!isAsked(line)) return null; const a = answersTo(line, forAfar(memory.desk(), school), now(), localDay(now()), unitSaid)[0]; return a && FOR_PHONES.includes(a.of) ? answerSaid(a) : null; };
 /** Today as a phone sees it (plan-2.1.md K335): the day's plan and habits, both of which it may tick. */
-function todayFromAfar(tick: LanTick | null): LanToday {
+function todayFromAfar(tick: LanTick | null, pillsOf?: string): LanToday {
   const day = localDay(now());
   const plan = memory.desk().plan[day] ?? [];
   if (tick) {
     const gauge = 'gauge' in tick && memory.desk().gauges.find((g) => g.id === tick.gauge);
-    const mark = gauge && 'gauge' in tick && readMark({ ...gauge.list.find((m) => m.day === day), day, v: tick.v, w: tick.w }, !!gauge.two);
-    const desk = 'gauge' in tick ? mark && memory.changeDesk({ do: 'markGauge', id: tick.gauge, mark }, now()) : 'chore' in tick ? memory.changeDesk({ do: 'didChore', id: tick.chore, done: tick.done }, now()) : 'glasses' in tick ? memory.changeDesk({ do: 'water', n: tick.glasses }, now()) : memory.changeDesk('habit' in tick
+    const mark = gauge && 'gauge' in tick && readMark({ day, v: tick.v, w: tick.w, part: tick.part }, !!gauge.two);
+    const school = 'school' in tick ? schoolTick(memory.desk(), tick.school, tick.done, day) : null;
+    const pill = 'pill' in tick && pillsOf !== undefined ? pillTap(memory.desk().pills, pillsOf, tick, day, clockOf(now().getHours() * 60 + now().getMinutes())) : null;
+    const desk = 'pill' in tick ? pill && memory.changeDesk(pill, now()) : 'pickup' in tick ? memory.changeDesk({ do: 'cameBooking', id: tick.pickup, purse: true, stock: true }, now()) : 'school' in tick ? school && memory.changeDesk(school, now()) : 'gauge' in tick ? mark && memory.changeDesk({ do: 'markGauge', id: tick.gauge, mark, byHour: true }, now()) : 'chore' in tick ? memory.changeDesk({ do: 'didChore', id: tick.chore, done: tick.done }, now()) : 'glasses' in tick ? memory.changeDesk({ do: 'water', n: tick.glasses }, now()) : memory.changeDesk('habit' in tick
       ? { do: 'tickHabit', id: tick.habit, day, done: tick.done }
       : 'buy' in tick ? { do: 'gotBuy', id: tick.buy, got: tick.done }
       : { do: 'planDay', day, blocks: plan.map((b, i) => (i === tick.plan ? { ...b, done: tick.done || undefined } : b)) as typeof plan }, now());
@@ -2429,9 +2479,9 @@ function todayFromAfar(tick: LanTick | null): LanToday {
   const desk = memory.desk();
   const sheet = dayLog(desk, day);
   const titles = new Map(memory.get().projects.map((p) => [p.id, p.title]));
-  return { meals: mealsOn(desk.meals, day, strings.ui.meals.meals), dated: onDay(forAfar(desk), day, day, titles).flatMap((x) => (x.kind === 'plan' || x.kind === 'chore' ? [] : [fill(strings.ui.month.on[x.kind], { name: x.text })])), chores: sheet.chores.map((c) => ({ id: c.id, name: c.name, done: c.done.includes(day) })), water: sheet.water ? { n: desk.water.days[day] ?? 0, goal: desk.water.goal } : null,
-    gauges: desk.gauges.map((g) => { const m = g.list.find((x) => x.day === day); return { id: g.id, name: g.name, unit: g.unit, two: !!g.two, v: m?.v, w: m?.w }; }),
-    plan: (desk.plan[day] ?? []).map((b, n) => ({ n, at: b.at, to: b.to, text: b.text, done: !!b.done })), habits: habitsOn(desk.habits, day).map((h) => ({ id: h.id, name: h.name, done: h.done.includes(day) })), buy: byAisle(desk.buying).flatMap((a) => a.list.map((t) => ({ id: t.id, text: t.text, done: !!t.got }))) };
+  return { pills: pillsOf === undefined ? null : pillsFor(desk.pills, pillsOf, day), pickups: pickupsFor(desk.bookings, day, inMoney), meals: mealsOn(desk.meals, day, strings.ui.meals.meals), dated: onDay(forAfar(desk), day, day, titles).flatMap((x) => (x.kind === 'plan' || x.kind === 'chore' ? [] : [fill(strings.ui.month.on[x.kind], { name: x.text })])), chores: sheet.chores.map((c) => ({ id: c.id, name: c.name, done: c.done.includes(day) })), water: sheet.water ? { n: desk.water.days[day] ?? 0, goal: desk.water.goal } : null,
+    gauges: desk.gauges.flatMap((g) => partsOn(g, day).filter((p) => p || !g.two).map((part) => { const m = markAt(g, day, part); return { id: g.id, ...(part ? { part } : {}), name: withPart(g.name, part), unit: g.unit, two: !!g.two, v: m?.v, w: m?.w }; })),
+    plan: (desk.plan[day] ?? []).map((b, n) => ({ n, at: b.at, to: b.to, text: b.text, done: !!b.done })), habits: habitsOn(desk.habits, day).map((h) => ({ id: h.id, name: h.name, done: h.done.includes(day) })), buy: byAisle(desk.buying).flatMap((a) => a.list.map((t) => ({ id: t.id, text: t.text, done: !!t.got }))), school: schoolFor(desk, day) };
 }
 ipcMain.handle(IPC.lanSetCap, (_e, id: unknown, usd: unknown) => {
   if (typeof id === 'string' && typeof usd === 'number') lan?.setCap(id, usd);
@@ -2708,6 +2758,7 @@ ipcMain.handle(IPC.restorePrevious, (_e, id: string): boolean => {
   const memo = typeof id === 'string' ? memory.find(id) : undefined;
   const to = memo && previousRound(memo);
   const ok = Boolean(to && revert(memo.project!, to));
+  if (ok) outgoing().changed(id);
   log?.info('restore previous', { ok });
   return ok;
 });
@@ -2923,11 +2974,14 @@ const cloudFolders = () => connections.list().filter((c) => c.kind === 'folder' 
 ipcMain.handle(IPC.shareOptions, (_e, id: string): ShareOptions | null => {
   const memo = typeof id === 'string' ? memory.find(id) : undefined;
   if (!memo?.folder) return null;
-  return { formats: shareFormats(memo.main, memo.form?.template), clouds: cloudFolders().map((c) => ({ id: c.id, label: c.label })) };
+  const formats = shareFormats(memo.main, memo.form?.template);
+  const last = outgoing().last(formats);
+  return { formats, clouds: cloudFolders().map((c) => ({ id: c.id, label: c.label })), ...(last ? { last } : {}) };
 });
 /** How wide a page is laid out for a tall picture: a phone held up reads it without zooming. */
 const LONG_WIDTH = 540;
-ipcMain.handle(IPC.shareWork, async (_e, id: string, as: ShareFormat, cloud?: string): Promise<ShareResult> => {
+/** A work made into the one file it is shared as; 'gone' when there is no such work any more. */
+async function packed(id: unknown, as: ShareFormat): Promise<{ name: string; data: Buffer } | 'gone'> {
   const memo = typeof id === 'string' ? memory.find(id) : undefined;
   const folder = memo?.folder;
   if (!memo || !folder || !existsSync(folder) || !shareFormats(memo.main, memo.form?.template).includes(as)) return 'gone';
@@ -2935,6 +2989,35 @@ ipcMain.handle(IPC.shareWork, async (_e, id: string, as: ShareFormat, cloud?: st
   if (as !== 'zip' && (!main || !existsSync(main) || !insideForReal(folder, main))) return 'gone';
   // In a folder the user lent, only what this commission touched: the rest is theirs and stays where it is.
   const out = await shareBytes({ folder, main: memo.main, title: memo.title, as, touched: memo.form?.inPlace ? memo.touched ?? [] : undefined, pdf: (at, file) => pageToPdf(at, join(at, file)), long: (at, file) => pageToLong(at, join(at, file), LONG_WIDTH, true) });
+  return out;
+}
+/** Copied or dragged straight into a message (D41). */
+let outStore: Outgoing | undefined;
+const outgoing = () => (outStore ??= new Outgoing(join(app.getPath('userData'), 'outgoing'), async (id, as) => { const out = await packed(id, as); return out === 'gone' ? null : out; }));
+const sentAs = (id: string, as: ShareFormat) => { const memo = memory.find(id); outgoing().went(shareFormats(memo?.main, memo?.form?.template), as); };
+let dragIcon: Electron.NativeImage | undefined;
+ipcMain.handle(IPC.prepareWork, async (_e, id: unknown, as: ShareFormat): Promise<string | null> => {
+  if (typeof id !== 'string') return null;
+  const file = await outgoing().make(id, as);
+  if (file) dragIcon = await app.getFileIcon(file, { size: 'normal' });
+  return file && basename(file);
+});
+ipcMain.handle(IPC.copyWork, async (_e, id: unknown, as: ShareFormat): Promise<boolean> => {
+  const file = typeof id === 'string' && await outgoing().make(id, as);
+  const ok = !!file && await fileToClipboard(file);
+  if (ok) sentAs(id as string, as);
+  log?.info('work copied', { as, ok });
+  return ok;
+});
+ipcMain.on(IPC.dragWork, (e, id: unknown, as: ShareFormat) => {
+  const file = typeof id === 'string' && outgoing().at(id, as);
+  if (!file || !dragIcon) return;
+  e.sender.startDrag({ file, icon: dragIcon });
+  sentAs(id as string, as);
+});
+ipcMain.handle(IPC.shareWork, async (_e, id: string, as: ShareFormat, cloud?: string): Promise<ShareResult> => {
+  const out = await packed(id, as);
+  if (out === 'gone') return out;
   if (!out.data.length) return 'empty';
   if (typeof cloud === 'string') {
     const c = cloudFolders().find((x) => x.id === cloud);
@@ -3335,11 +3418,12 @@ app.whenReady().then(() => {
   keys = new KeyStore(join(app.getPath('userData'), 'api-key.bin'), safeStorage);
   providerKeys = new ProviderKeys(app.getPath('userData'), join(app.getPath('userData'), 'api-key.bin'), safeStorage);
   connections = new ConnectionStore(app.getPath('userData'), safeStorage);
-  lan = new LanServer({ file: join(app.getPath('userData'), 'devices.json'), addresses: () => homeAddresses(networkInterfaces()), page: () => lanPage({ ...strings.ui.lan.page, kinds: Object.fromEntries(FROM_AFAR.map((id) => [id, strings.ui.templates[id]])) }), asks: () => broker.open().map(toLanAsk), answer: (id, choice) => broker.answer({ id, choice }, 'phone'), commission: fromAfar, takeFile: fileFromAfar, notes: notesFromAfar, told: () => toldAfar, belongs: belongsFromAfar, question: answerAfar, today: todayFromAfar, works: lanWorks, look: lanLook, change: changeFromAfar,
-    running: () => [...runs.values()].filter((r) => r.note).map((r) => ({ run: r.id, title: r.project.title })), word: (run, text) => runs.get(run)?.note?.(text) ?? false });
+  lan = new LanServer({ file: join(app.getPath('userData'), 'devices.json'), addresses: () => homeAddresses(networkInterfaces()), page: () => lanPage({ ...strings.ui.lan.page, kinds: Object.fromEntries(FROM_AFAR.map((id) => [id, strings.ui.templates[id]])) }), asks: () => broker.open().map(toLanAsk), answer: (id, choice) => broker.answer({ id, choice }, 'phone'), commission: fromAfar, takeFile: fileFromAfar, notes: notesFromAfar, told: () => toldAfar, belongs: belongsFromAfar, question: answerAfar, today: todayFromAfar, works: lanWorks, look: lanLook, forms: lanForms, take: lanTake, change: changeFromAfar,
+    underWay: () => [...runs.values()].map((r) => ({ run: r.id, title: r.project.title })), running: () => [...runs.values()].filter((r) => r.note).map((r) => ({ run: r.id, title: r.project.title })), word: (run, text) => runs.get(run)?.note?.(text) ?? false });
   void applyLan(settings.get());
   pruneRecordings(join(app.getPath('userData'), 'recordings'));
   prunePreviews(previewsDir());
+  outgoing().tidy();
   createWindow();
   startUpdates();
   tray.create();

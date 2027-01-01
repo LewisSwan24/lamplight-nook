@@ -4,8 +4,8 @@ import { emptyClaim, readClaim, type Claim } from './claim';
 import { isKind, readKindRules, type KindRules } from './kindrules';
 import { OWN_FILMS_MOST, readOwnFilm, readOwnFilms, type OwnFilm } from './ownfilm';
 import { FILM_IDS, readFilms, type FilmId } from './films';
-import { GAUGES_MOST, readGauges, readMark, withMark, type Gauge, type Mark } from './gauges';
-import { BOOKINGS_MOST, owed, readBooking, readBookings, stillOpen, type Booking } from './bookings';
+import { GAUGES_MOST, markAt, partNow, readGauges, readMark, withMark, type Gauge, type Mark, type Part } from './gauges';
+import { nextWeek, BOOKINGS_MOST, owed, readBooking, readBookings, stillOpen, type Booking } from './bookings';
 import { goesWith, moved, readStock, readStocks, STOCK_MOST, toGet, type Stock } from './stock';
 import { MARK_BOOKS_MOST, readMarkBook, readMarkBooks, type MarkBook } from './marks';
 import { PILLS_MOST, readPill, readPills, take, untake, type Pill } from './pills';
@@ -295,7 +295,8 @@ export type DeskChange =
   | { do: 'sawPerson'; id: string }
   | { do: 'dropPerson'; id: string }
   /** Handing something over is being in touch, too. */
-  | { do: 'keepBooking'; booking: Omit<Booking, 'id'>; id?: string; /** What is paid goes into the accounts too. */ purse?: boolean } | { do: 'cameBooking'; id: string; purse?: boolean; /** What leaves comes off the stock. */ stock?: boolean } | { do: 'dropBooking'; id: string }
+  | { do: 'each'; /** Several told in one line: all of them, or none (D34). */ all: DeskChange[] }
+  | { do: 'keepBooking'; booking: Omit<Booking, 'id'>; id?: string; /** What is paid goes into the accounts too. */ purse?: boolean } | { do: 'skipBooking'; id: string } | { do: 'cameBooking'; id: string; purse?: boolean; /** What leaves comes off the stock. */ stock?: boolean } | { do: 'dropBooking'; id: string }
   | { do: 'keepStock'; stock: Omit<Stock, 'id'>; id?: string } | { do: 'moveStock'; id: string; by: number } | { do: 'dropStock'; id: string } | { do: 'buyStock'; ids: string[] }
   | { do: 'keepMarks'; book: Omit<MarkBook, 'id'>; id?: string } | { do: 'dropTest'; id: string; test: string } | { do: 'dropMarks'; id: string }
   | { do: 'keepPill'; pill: Omit<Pill, 'id'>; id?: string } | { do: 'takePill'; id: string; at: string; /** The hour it is by the clock. */ when: string } | { do: 'untakePill'; id: string; at: string } | { do: 'dropPill'; id: string }
@@ -304,10 +305,10 @@ export type DeskChange =
   /** Only the main process says this one: the window never names a file. */
   | { do: 'keepManuscript'; file: string; name: string; n: number } | { do: 'manuscriptGoal'; id: string; goal: number | null; /** Left out, the day stays as it is. */ due?: string | null } | { do: 'dropManuscript'; id: string }
   | { do: 'keepReceipt'; receipt: Omit<Receipt, 'id'>; id?: string } | { do: 'dropReceipt'; id: string } | { do: 'settleReceipt'; id: string; /** The rest of it into the accounts too. */ purse?: boolean } | { do: 'keepGiver'; giver: Giver }
-  | { do: 'beginWork'; who: string; what?: string } | { do: 'endWork'; keep: boolean } | { do: 'addWork'; work: Omit<Work, 'id'> } | { do: 'dropWork'; id: string } | { do: 'workRate'; who: string; rate: number | null }
+  | { do: 'beginWork'; who: string; what?: string } | { do: 'endWork'; keep: boolean } | { do: 'addWork'; work: Omit<Work, 'id'> } | { do: 'dropWork'; id: string } | { do: 'workRate'; who: string; rate: number | null } | { do: 'payHours'; who: string; /** Null: not kept count of any more. */ minutes: number | null }
   | { do: 'keepApplied'; applied: Partial<Omit<Applied, 'id'>>; id?: string } | { do: 'dropApplied'; id: string }
   | { do: 'keepVisit'; visit: Omit<Visit, 'id'>; id?: string } | { do: 'dropVisit'; id: string }
-  | { do: 'readGazette'; monday: string } | { do: 'keepNames'; name: string; names: string } | { do: 'dropNames'; id: string } | { do: 'purseMost'; key: MostKey; sum: number | null } | { do: 'putRight'; of: Fixable; id: string; patch: Record<string, unknown>; /** Whose list, for a project's. */ project?: string } | { do: 'skated'; what: (typeof DRAWN)[number] } | { do: 'bringBook'; path: string; title: string; by?: string } | { do: 'bookAt'; id: string; chapter: number; line: number; far: number } | { do: 'keepClaim'; claim: Claim } | /** None: that kind has no rules of its own any more. */ { do: 'kindRules'; kind: TemplateId; rules: string[] } | { do: 'keepFilm'; film: Omit<OwnFilm, 'id'>; id?: string } | { do: 'dropFilm'; id: string } | { do: 'sawFilm'; id: FilmId } | { do: 'addGauge'; name: string; unit: string; two?: boolean; mark?: Mark } | { do: 'markGauge'; id: string; mark: Mark } | { do: 'unmarkGauge'; id: string; day: string } | { do: 'dropGauge'; id: string } | { do: 'keepDue'; due: Omit<Due, 'id'>; id?: string } | { do: 'dropDue'; id: string } | /** `purse`: written in the small accounts too. */ { do: 'paidDue'; id: string; purse?: boolean } | { do: 'catDay'; sky: string; season: string } | { do: 'addBuy'; texts: string[] } | { do: 'gotBuy'; id: string; got: boolean } | { do: 'moveBuy'; id: string; aisle: Aisle } | { do: 'dropBuy'; id: string } | { do: 'putAway' } | { do: 'setWeekly'; list: Fixed[] } | { do: 'weekToday' } | { do: 'tellNear'; who: string } | { do: 'fixLines'; id: string; lines: string[] } | { do: 'keepSeats'; seats: SeatPlan } | { do: 'keepRoster'; roster: Roster } | { do: 'keepSurvey'; survey: Survey } | { do: 'leaveSwap'; id: string } | { do: 'swapBack' } | { do: 'takeSwap' } | { do: 'keepTune'; tune: MyTune } | { do: 'dropTune'; id: string } | { do: 'bandTune'; id: string | null } | { do: 'rowedOver'; seconds: number } | { do: 'useWorkTool'; name: string } | { do: 'walkFar'; spot: string } | { do: 'getFarCard'; id: number } | /** Something put in the ferry's basket (plan-2.1.md K285). */ { do: 'payFare'; what: string } | /** The line reached in a long work (plan-2.1.md K283); 0 forgets it. */ { do: 'keepPlace'; work: string; line: number } | { do: 'giveWork'; work: string; title: string; person: string }
+  | { do: 'readGazette'; monday: string } | { do: 'keepNames'; name: string; names: string } | { do: 'dropNames'; id: string } | { do: 'purseMost'; key: MostKey; sum: number | null } | { do: 'putRight'; of: Fixable; id: string; patch: Record<string, unknown>; /** Whose list, for a project's. */ project?: string } | { do: 'skated'; what: (typeof DRAWN)[number] } | { do: 'bringBook'; path: string; title: string; by?: string } | { do: 'bookAt'; id: string; chapter: number; line: number; far: number } | { do: 'keepClaim'; claim: Claim } | /** None: that kind has no rules of its own any more. */ { do: 'kindRules'; kind: TemplateId; rules: string[] } | { do: 'keepFilm'; film: Omit<OwnFilm, 'id'>; id?: string } | { do: 'dropFilm'; id: string } | { do: 'sawFilm'; id: FilmId } | { do: 'addGauge'; name: string; unit: string; two?: boolean; mark?: Mark } | { do: 'markGauge'; id: string; mark: Mark; /** Said for now, with no word of morning or evening: the clock decides (D44). */ byHour?: boolean } | { do: 'unmarkGauge'; id: string; day: string; part?: Part } | { do: 'dropGauge'; id: string } | { do: 'keepDue'; due: Omit<Due, 'id'>; id?: string } | { do: 'dropDue'; id: string } | /** `purse`: written in the small accounts too. */ { do: 'paidDue'; id: string; purse?: boolean } | { do: 'catDay'; sky: string; season: string } | { do: 'addBuy'; texts: string[] } | { do: 'gotBuy'; id: string; got: boolean } | { do: 'moveBuy'; id: string; aisle: Aisle } | { do: 'dropBuy'; id: string } | { do: 'putAway' } | { do: 'setWeekly'; list: Fixed[] } | { do: 'weekToday' } | { do: 'tellNear'; who: string } | { do: 'fixLines'; id: string; lines: string[] } | { do: 'keepSeats'; seats: SeatPlan } | { do: 'keepRoster'; roster: Roster } | { do: 'keepSurvey'; survey: Survey } | { do: 'leaveSwap'; id: string } | { do: 'swapBack' } | { do: 'takeSwap' } | { do: 'keepTune'; tune: MyTune } | { do: 'dropTune'; id: string } | { do: 'bandTune'; id: string | null } | { do: 'rowedOver'; seconds: number } | { do: 'useWorkTool'; name: string } | { do: 'walkFar'; spot: string } | { do: 'getFarCard'; id: number } | /** Something put in the ferry's basket (plan-2.1.md K285). */ { do: 'payFare'; what: string } | /** The line reached in a long work (plan-2.1.md K283); 0 forgets it. */ { do: 'keepPlace'; work: string; line: number } | { do: 'giveWork'; work: string; title: string; person: string }
   | { do: 'dropGiven'; work: string; person: string }
   | { do: 'nono'; game: NonoGame | null }
   | { do: 'addLater'; text: string; open: string }
@@ -533,6 +534,8 @@ function doneElsewhere(before: Desk, after: Desk, day: string, now: number): Des
   if (items.length === 1) go({ do: 'tickItem', ...items[0], done: true });
   return desk;
 }
+/** All that several told in one line can come to; whatever has a guard of its own in the main process stays out. */
+const IN_ONE_LINE: readonly DeskChange['do'][] = ['takePill', 'moveStock', 'cameBooking', 'keepBooking', 'settleReceipt', 'addHomework', 'tickHomework', 'beginWork', 'endWork', 'addBuy'];
 export function changeDesk(desk: Desk, change: DeskChange, day: string, now: number): Desk | null {
   const next = changed(desk, change, day, now);
   return next && TICKS.includes(change.do) ? doneElsewhere(desk, next, day, now) : next;
@@ -866,6 +869,8 @@ function changed(desk: Desk, change: DeskChange, day: string, now: number): Desk
       const one = catDayOf(desk.catDays, day, String(change.sky), String(change.season));
       return one && { ...desk, catDays: readCatDays([...desk.catDays, one]) };
     }
+    case 'each':
+      return Array.isArray(change.all) && change.all.length ? change.all.slice(0, 40).reduce<Desk | null>((d, c) => d && (IN_ONE_LINE.includes(c?.do) ? changeDesk(d, c, day, now) : null), desk) : null;
     case 'keepBooking': {
       const booking = readBooking(change.booking);
       const had = change.id ? desk.bookings.find((b) => b.id === change.id) : undefined;
@@ -874,11 +879,15 @@ function changed(desk: Desk, change: DeskChange, day: string, now: number): Desk
       const more = (booking.paid ?? 0) - (had?.paid ?? 0);
       return { ...desk, bookings: readBookings(had ? desk.bookings.map((b) => (b === had ? { id, ...booking } : b)) : [...desk.bookings, { id, ...booking }]), purse: change.purse && more > 0 ? takenFor(desk.purse, booking, more, day, now) : desk.purse };
     }
+    case 'skipBooking': {
+      const had = desk.bookings.find((b) => b.id === change.id && !b.came && b.weekly);
+      return had ? { ...desk, bookings: desk.bookings.map((b) => (b === had ? { ...b, day: nextWeek(b.day, day) } : b)) } : null;
+    }
     case 'cameBooking': {
       const had = desk.bookings.find((b) => b.id === change.id && !b.came);
       if (!had) return null;
       const left = owed(had);
-      return { ...desk, bookings: readBookings(desk.bookings.map((b) => (b === had ? { ...b, came: day, ...(b.sum ? { paid: Math.max(b.sum, b.paid ?? 0) } : {}) } : b))), purse: change.purse && left ? takenFor(desk.purse, had, left, day, now) : desk.purse, stock: change.stock ? takeOff(desk.stock, goesWith(desk.stock, had.what), day) : desk.stock };
+      return { ...desk, bookings: readBookings([...desk.bookings.map((b) => (b === had ? { ...b, weekly: undefined, came: day, ...(b.sum ? { paid: Math.max(b.sum, b.paid ?? 0) } : {}) } : b)), ...(had.weekly ? [{ ...had, id: freeId('b', desk.bookings, now), paid: undefined, day: nextWeek(had.day, day) }] : [])]), purse: change.purse && left ? takenFor(desk.purse, had, left, day, now) : desk.purse, stock: change.stock ? takeOff(desk.stock, goesWith(desk.stock, had.what), day) : desk.stock };
     }
     case 'keepStock': {
       const one = readStock(change.stock);
@@ -987,6 +996,13 @@ function changed(desk: Desk, change: DeskChange, day: string, now: number): Desk
     }
     case 'dropWork':
       return { ...desk, worktime: { ...desk.worktime, list: desk.worktime.list.filter((w) => w.id !== change.id) } };
+    case 'payHours': {
+      const who = typeof change.who === 'string' ? change.who.replace(/\s+/g, ' ').trim() : '';
+      const { [who]: had, ...others } = desk.worktime.paid ?? {};
+      const paid = change.minutes === null ? others : { ...others, [who]: [...(had ?? []), { day, minutes: change.minutes }] };
+      const next = readWorktime({ ...desk.worktime, paid });
+      return change.minutes === null || (next.paid?.[who]?.length ?? 0) > (had?.length ?? 0) ? { ...desk, worktime: next } : null;
+    }
     case 'workRate': {
       const { [change.who]: _, ...rates } = desk.worktime.rates;
       return { ...desk, worktime: readWorktime({ ...desk.worktime, rates: change.rate === null ? rates : { ...rates, [change.who]: change.rate } }) };
@@ -1025,16 +1041,18 @@ function changed(desk: Desk, change: DeskChange, day: string, now: number): Desk
     case 'addGauge': {
       const [one] = readGauges([{ id: freeId('g', desk.gauges, now), name: change.name, unit: change.unit, two: change.two, list: [] }]);
       // Begun with the first number already in hand (plan-2.1.md K514).
-      const first = one && change.mark ? readMark(change.mark, !!one.two) : null;
+      const first = one && change.mark ? readMark({ part: partNow(one, new Date(now)), ...change.mark }, !!one.two) : null;
       return one && (!change.mark || first) && desk.gauges.length < GAUGES_MOST && !desk.gauges.some((g) => g.name === one.name) ? { ...desk, gauges: [...desk.gauges, first ? withMark(one, first) : one] } : null;
     }
     case 'markGauge': {
       const g = desk.gauges.find((x) => x.id === change.id);
-      const mark = g && readMark(change.mark, !!g.two);
+      const part = change.mark.part ?? (g && change.byHour ? partNow(g, new Date(now)) : undefined);
+      // Written again without a word about it, what stood beside it stays.
+      const mark = g && readMark({ ...change.mark, part, note: change.mark.note ?? markAt(g, change.mark.day, g.two ? part : undefined)?.note }, !!g.two);
       return mark ? { ...desk, gauges: desk.gauges.map((x) => (x === g ? withMark(g, mark) : x)) } : null;
     }
     case 'unmarkGauge':
-      return { ...desk, gauges: desk.gauges.map((g) => (g.id === change.id ? { ...g, list: g.list.filter((m) => m.day !== change.day) } : g)) };
+      return { ...desk, gauges: desk.gauges.map((g) => (g.id === change.id ? { ...g, list: g.list.filter((m) => m.day !== change.day || m.part !== change.part) } : g)) };
     case 'dropGauge':
       return { ...desk, gauges: desk.gauges.filter((g) => g.id !== change.id) };
     case 'sawFilm':

@@ -506,6 +506,13 @@ export interface LamplightApi {
   lanSetSees(id: string, sees: LanSees): Promise<LanState>;
   lanSetCap(id: string, usd: number): Promise<LanState>;
   /** Whether a paired device may see and tick the notes (plan-2.1.md K312). */
+  lanSetSchool(id: string, on: boolean): Promise<LanState>;
+  /** Whether it may keep the works it sees, as files (D43). */
+  lanSetTake(id: string, on: boolean): Promise<LanState>;
+  lanSetBookings(id: string, on: boolean): Promise<LanState>;
+  lanSetPills(id: string, who: string | null): Promise<LanState>;
+  lanSetHome(id: string, on: boolean): Promise<LanState>;
+  lanSetName(id: string, name: string): Promise<LanState>;
   lanSetNotes(id: string, on: boolean): Promise<LanState>;
   /** A postcard of the shop (docs/plan-1.5.md E3), saved where the user picks: true once saved, false if cancelled. */
   sendPostcard(): Promise<boolean>;
@@ -532,6 +539,12 @@ export interface LamplightApi {
   /** Save a finished work as a file where the user picks: its files in a zip, or its page as a PDF. Nothing is sent anywhere. */
   /** How a work on the shelf can be shared (E2): its formats, the one that suits it first, and the cloud folders it can go into. */
   shareOptions(id: string): Promise<ShareOptions | null>;
+  /** Made ready to be dragged or copied (D41): the name of the file, null when there is nothing to send. */
+  prepareWork(id: string, as: ShareFormat): Promise<string | null>;
+  /** Put on the clipboard as a file, to be pasted into a message. */
+  copyWork(id: string, as: ShareFormat): Promise<boolean>;
+  /** Begins dragging it out of the window; only what was made ready. */
+  dragWork(id: string, as: ShareFormat): void;
   /** Share a work as one file: saved where the user picks, or into a connected cloud folder (`cloud`, its id). */
   shareWork(id: string, as: ShareFormat, cloud?: string): Promise<ShareResult>;
   /** A page saved so that it opens only with this password (plan-2.1.md K239). */
@@ -1071,6 +1084,9 @@ export const IPC = {
   undoWork: 'commission:undo',
   shareOptions: 'shop:share-options',
   shareWork: 'shop:share-work',
+  prepareWork: 'shop:prepare-work',
+  copyWork: 'shop:copy-work',
+  dragWork: 'shop:drag-work',
   handOver: 'commission:hand-over',
   startCommission: 'commission:start',
   retryCommission: 'commission:retry',
@@ -1180,6 +1196,12 @@ export const IPC = {
   lanSetRole: 'lan:set-role',
   lanSetCap: 'lan:set-cap',
   lanSetNotes: 'lan:set-notes',
+  lanSetSchool: 'lan:set-school',
+  lanSetPills: 'lan:set-pills',
+  lanSetName: 'lan:set-name',
+  lanSetHome: 'lan:set-home',
+  lanSetTake: 'lan:set-take',
+  lanSetBookings: 'lan:set-bookings',
   sendPostcard: 'postcard:send',
   openPostcard: 'postcard:open',
   keptPostcards: 'postcard:kept',
@@ -1637,7 +1659,7 @@ export type ExportResult = 'saved' | 'cancelled' | 'gone' | 'empty';
 /** How a work goes out (docs/plan-1.5.md E2): a page as a PDF or as one page file, a document or picture as it is, or a zip. */
 /** `long`: a page as one tall picture (plan-2.1.md K220). */
 export type ShareFormat = 'pdf' | 'page' | 'long' | 'file' | 'zip';
-export type ShareOptions = { formats: ShareFormat[]; clouds: { id: string; label: string }[] };
+export type ShareOptions = { formats: ShareFormat[]; clouds: { id: string; label: string }[]; /** How a work of this kind was sent the last time (D41). */ last?: ShareFormat };
 /** `cloud`: it went into a connected cloud folder, for the user to share from there. */
 export type ShareResult = ExportResult | 'cloud';
 
@@ -1647,7 +1669,7 @@ export type ShareResult = ExportResult | 'cloud';
 export type LanRole = 'watch' | 'approve' | 'commission';
 /** Which finished works a paired device may look at (plan-2.1.md K229): none until the owner says so, those it handed in itself, or all. */
 export type LanSees = 'none' | 'own' | 'all';
-export type LanState = { on: boolean; addresses: string[]; devices: { id: string; name: string; added: string; paired: boolean; lastSeen?: string; role: LanRole; sees: LanSees; capUsd: number; notes?: boolean }[] };
+export type LanState = { on: boolean; addresses: string[]; devices: { id: string; name: string; added: string; paired: boolean; lastSeen?: string; role: LanRole; sees: LanSees; capUsd: number; notes?: boolean; school?: boolean; bookings?: boolean; pills?: string; home?: boolean; take?: boolean }[]; /** Everybody with medicines written down, '' for the owner (D39). */ pillsOf: string[] };
 /** `today`: the day by the shop's clock (main/clock.ts), which the simulations can move on; the stories go by it (D4). */
 /** `crew`: how many finished works each member of staff was on (plan-1.9.md I0), for their stories (I1); `bonds`: how close each two at home are (I4). */
 export type ShopState = ShopDays & { works: Work[]; today: string; crew: Record<Staffer, number>; bonds: Record<string, Bond>; recall: Partial<Record<Staffer, Recalled[]>> };

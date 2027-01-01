@@ -1,4 +1,5 @@
 import { inDigits } from './datesin';
+import { dateFormat, fill, locale, strings } from './i18n';
 import { amountIn } from './recipes';
 import { daysSaid, writtenDay } from './saiddays';
 import { timeIn } from './when';
@@ -7,7 +8,7 @@ import { timeIn } from './when';
 export type Booking = {
   /** b<time> */ id: string; who: string; what: string; /** The day it is come for. */ day: string; at?: string;
   /** What it costs and what has been paid of it, in hundredths. */ sum?: number; paid?: number; /** A telephone number, or whatever else. */ note?: string;
-  /** The day it was handed over. */ came?: string;
+  /** The day it was handed over. */ came?: string; /** The same every week (D32): once handed over, the next one stands there. */ weekly?: true;
 };
 export const [BOOKINGS_MOST, WHO_CHARS, WHAT_CHARS, BOOK_NOTE_CHARS] = [500, 30, 120, 80];
 const words = (v: unknown, n: number) => (typeof v === 'string' ? [...v.replace(/\s+/g, ' ').trim()].slice(0, n).join('') : '');
@@ -20,7 +21,7 @@ export function readBooking(v: unknown): Omit<Booking, 'id'> | null {
   if (!who || !what || !dayOk(b.day)) return null;
   return {
     who, what, day: b.day, ...(typeof b.at === 'string' && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(b.at) ? { at: b.at } : {}),
-    ...(sumOk(b.sum) ? { sum: b.sum } : {}), ...(sumOk(b.paid) ? { paid: b.paid } : {}), ...(note ? { note } : {}), ...(dayOk(b.came) ? { came: b.came } : {}),
+    ...(sumOk(b.sum) ? { sum: b.sum } : {}), ...(sumOk(b.paid) ? { paid: b.paid } : {}), ...(note ? { note } : {}), ...(dayOk(b.came) ? { came: b.came } : {}), ...(b.weekly === true ? { weekly: true as const } : {}),
   };
 }
 const byDay = (a: Booking, b: Booking) => a.day.localeCompare(b.day) || (a.at ?? '99').localeCompare(b.at ?? '99');
@@ -31,6 +32,14 @@ export function readBookings(v: unknown): Booking[] {
   const over = new Set(all.filter((b) => b.came).sort((a, b) => b.came!.localeCompare(a.came!)).slice(0, BOOKINGS_MOST - open.length).map((b) => b.id));
   return all.filter((b) => open.includes(b) || over.has(b.id));
 }
+/** The same day of a later week, today at the earliest. */
+export function nextWeek(day: string, today: string): string {
+  let next = day;
+  do next = new Date(Date.parse(`${next}T00:00:00Z`) + 7 * 86_400_000).toISOString().slice(0, 10); while (next < today);
+  return next;
+}
+/** "每周六", "Every Saturday". */
+export const everyWeek = (day: string): string => fill(strings.ui.bookings.every, { day: dateFormat({ weekday: locale() === 'en' ? 'long' : 'short', timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`)) });
 export const stillOpen = (all: readonly Booking[]): Booking[] => all.filter((b) => !b.came).sort(byDay);
 /** Whether someone of this name has ordered before: how often, and the last of it. `but`: the one that is being changed. */
 export function hadBefore(all: readonly Booking[], who: string, but?: string): { times: number; last: Booking } | null {
@@ -75,6 +84,8 @@ const IN_FULL = /付清了?|付全款|全款|已付款|paid in full|all paid/i;
 const PRICE = new RegExp(`(?:一共|总共|总价|价钱|共|total)?\\s*[¥￥$£€]\\s*${SUM}|(?:一共|总共|总价|价钱|共|total)\\s*${SUM}\\s*(?:块钱?|元)?|${SUM}\\s*(?:块钱?|元)`, 'i');
 /** Only what is marked as one is the number of a country: "定金 100 138…" is money and then a telephone. */
 const PHONE = /(?<!\d)(?:(?:\+\d{1,3}|00\d{1,3}|86)[ -]?)?(?:1[3-9]\d{9}|0\d{2,3}[ -]?\d{7,8}|\d{3,4}[ -]\d{3,4}[ -]\d{3,4})(?!\d)/;
+/** The telephone number somebody left, ready to be dialled; null without one. */
+export const phoneOf = (note = ''): string | null => PHONE.exec(note.normalize('NFKC'))?.[0].replace(/[^\d+]/g, '') ?? null;
 const CLOCK = /(?:凌晨|早上|早晨|上午|中午|下午|傍晚|晚上|今晚)?\s*(?:\d{1,2}[:：]\d{2}(?:\s*[ap]m\b)?|(?:\d{1,2}|[一二两三四五六七八九十]{1,3})\s*点(?:半|一刻|三刻|钟|[一二三四五]?十[一二三四五六七八九]?分?|\d{1,2}分?)?|(?:at )?\d{1,2}\s*[ap]m\b)/i;
 const MONTHS = '(?:jan|feb|mar|apr|may|june?|july?|aug|sept?|oct|nov|dec)[a-z]*\\.?';
 /** A day of the calendar written out; the days people only say are for daysSaid. */
@@ -89,6 +100,9 @@ export function bookingIn(line: string, now: Date): Partial<Omit<Booking, 'id' |
   if (phone) out.note = phone[0].trim();
   const paid = take(PAID.exec(left)) ?? take(PAID_AFTER.exec(left));
   if (paid) out.paid = hundredths(paid[1]);
+  // "每周六", "every Saturday": the next one, and then again.
+  const weekly = /每个?(?=(?:周|星期|礼拜)[一二三四五六日天1-7])|\b(?:every|each) (?=(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*\b)/i;
+  if (weekly.test(left)) { left = left.replace(weekly, ''); out.weekly = true; }
   const day = daysSaid(left, now)[0];
   if (day) { out.day = day.day; left = `${left.slice(0, day.end - day.said.length)}\u0001${left.slice(day.end)}`; }
   const written = day ? null : WRITTEN.exec(left);
@@ -101,7 +115,7 @@ export function bookingIn(line: string, now: Date): Partial<Omit<Booking, 'id' |
   const price = take(PRICE.exec(left)) ?? take(/(?:^|(?<=[\s,，\u0001]))(\d{2,}(?:\.\d{1,2})?)(?=[\s,，\u0001]*$)/.exec(left));
   if (price) out.sum = hundredths(price[1] ?? price[2] ?? price[3]);
   if (full && out.sum) out.paid = out.sum;
-  const rest = left.replace(/(?:来|过来)?(?:取货?|拿)(?=[\s,，。\u0001]|$)|\b(?:to )?(?:pick(?:s|ing)? ?up|collects?)\b/gi, '\u0001').replace(/[\s,，。]*\u0001[\s,，。]*/g, '\u0001').replace(/^\u0001+|\u0001+$/g, '');
+  const rest = left.replace(/过?来[取拿]货?|(?:来|过来)?(?:取货?|拿)(?=[\s,，。\u0001]|$)|\b(?:to )?(?:pick(?:s|ing)? ?up|collects?)\b/gi, '\u0001').replace(/[\s,，。]*\u0001[\s,，。]*/g, '\u0001').replace(/^\u0001+|\u0001+$/g, '');
   const said = /^(.{1,14}?)\s*(?:订了?|想要|要了?|\bordered\b|\bwants?\b)\s*(\S.*)$/i.exec(rest) ?? /^([^\u0001,，]+?)\s*[\u0001,，]+\s*(.+)$/.exec(rest) ?? /^(\S+)\s+(.+)$/.exec(rest);
   const tidy = (s: string) => s.replace(/[\u0001,，]+/g, '、').replace(/^[、\s]+|[、\s]+$/g, '');
   if (said) { out.who = words(tidy(said[1]), WHO_CHARS); out.what = words(tidy(said[2]), WHAT_CHARS); } else if (rest) out.who = words(tidy(rest), WHO_CHARS);

@@ -1,5 +1,7 @@
 import { isOver } from './applied';
 import { stillOpen } from './bookings';
+import { emptyReceipts } from './receipts';
+import { emptyWorktime } from './worktime';
 import { toGo } from './visits';
 import { dueIn } from './chores';
 import { nextOf } from './counts';
@@ -18,8 +20,10 @@ function billOn(d: Due, day: string): boolean {
   for (let i = 0; i < 600 && at < day; i++) at = nextDay({ ...d, day: at });
   return at === day;
 }
-/** The desk as a phone may ask about it: what says it stays on this computer does. */
-export const forAfar = (desk: Desk): Desk => ({ ...desk, visits: [], applied: [], pills: [] });
+/** The desk as a phone may ask about it: what says it stays on this computer does, and the homework, with the children's names, unless that phone was let see it. */
+export const forAfar = (desk: Desk, school = false): Desk => ({ ...desk, visits: [], applied: [], pills: [], ...(school ? {} : { homework: [], schoolBag: [] }) });
+/** The desk by which a line from a phone is understood: whose order it was, what is owed and for whom one works is not told there. */
+export const forLines = (desk: Desk, school = false): Desk => ({ ...forAfar(desk, school), bookings: [], receipts: emptyReceipts(), worktime: emptyWorktime() });
 export function onDay(desk: Desk, day: string, today: string, titles: ReadonlyMap<string, string>): OnDay[] {
   const of = (kind: OnDay['kind'], texts: readonly string[]): OnDay[] => texts.map((text) => ({ kind, text }));
   return [
@@ -33,7 +37,7 @@ export function onDay(desk: Desk, day: string, today: string, titles: ReadonlyMa
     ...of('chore', day < today ? [] : desk.chores.filter((c) => { const left = dueIn(c, today); return day === today ? left <= 0 : dueIn(c, day) === 0; }).map((c) => c.name)),
     ...desk.applied.filter((a) => a.next?.day === day && !isOver(a)).map((a) => ({ kind: 'applied' as const, text: `${a.next!.at ? `${a.next!.at} ` : ''}${[a.where, a.post].filter(Boolean).join(' \u00B7 ')}` })),
     ...toGo(desk.visits, day).filter((v) => v.next!.day === day).map((v) => ({ kind: 'visit' as const, text: `${v.next!.at ? `${v.next!.at} ` : ''}${[v.who, v.where].filter(Boolean).join(' \u00B7 ')}` })),
-    ...stillOpen(desk.bookings).filter((b) => b.day === day).map((b) => ({ kind: 'booking' as const, text: `${b.at ? `${b.at} ` : ''}${b.who} \u00B7 ${b.what}` })),
+    ...stillOpen(desk.bookings).filter((b) => b.day === day || (b.weekly && day > b.day && (Date.parse(day) - Date.parse(b.day)) % (7 * 86_400_000) === 0)).map((b) => ({ kind: 'booking' as const, text: `${b.at ? `${b.at} ` : ''}${b.who} \u00B7 ${b.what}` })),
     // The hours every week are only in the plan of a day once it has come.
     ...(day > today ? withFixed(desk.plan[day] ?? [], desk.weekly.list, day) : desk.plan[day] ?? []).map((b) => ({ kind: 'plan' as const, text: b.text, time: `${b.at}\u2013${b.to}` })).sort((a, b) => a.time.localeCompare(b.time)),
   ];

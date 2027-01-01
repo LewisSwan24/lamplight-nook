@@ -9,6 +9,8 @@ import { habitsOn } from '../../shared/habits';
 import { dateFormat, fill, locale, strings } from '../../shared/i18n';
 import type { LamplightApi } from '../../shared/types';
 import { leftWords } from './counts';
+import { withPart } from '../../shared/gaugeparts';
+import { markAt, partsOn, type Part } from '../../shared/gauges';
 
 const P = strings.ui.dayPrint;
 export const safe = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
@@ -28,7 +30,7 @@ function sheet(desk: Desk, today: string, titles: ReadonlyMap<string, string>): 
   const chores = log.chores.filter((c) => !c.done.includes(today));
   const dated = onDay(desk, today, today, titles).filter((x) => x.kind !== 'plan' && x.kind !== 'chore' && x.kind !== 'count');
   const buy = byAisle(desk.buying).flatMap((a) => a.list.filter((t) => !t.got)).slice(0, 24);
-  const blank = (g: (typeof desk.gauges)[number]) => { const m = g.list.find((x) => x.day === today); return m ? `${m.v}${m.w === undefined ? '' : `/${m.w}`}` : g.two ? '<u></u>/<u></u>' : '<u></u>'; };
+  const blank = (g: (typeof desk.gauges)[number], p?: Part) => { const m = markAt(g, today, p); return m ? `${m.v}${m.w === undefined ? '' : `/${m.w}`}` : g.two ? '<u></u>/<u></u>' : '<u></u>'; };
   const plan = desk.plan[today] ?? [];
   const meals = mealsOn(desk.meals, today, strings.ui.meals.meals);
   const counts = counted(desk.counts, today).filter((c) => c.left >= 0).slice(0, 5);
@@ -64,7 +66,7 @@ ${section(P.hours, `<div class="hours">${hours.map((h, i) => `<div>${h}:00&nbsp;
 ${habits.length ? section(strings.ui.habits.title, boxed(habits.map((h) => safe(h.name)))) : ''}
 ${dated.length ? section(strings.ui.lan.page.todayDated, `<ul>${dated.map((x) => `<li>${safe(fill((strings.ui.month.on as Record<string, string>)[x.kind], { name: x.text }))}</li>`).join('')}</ul>`) : ''}
 ${meals.length ? section(strings.ui.lan.page.todayMeals, `<ul>${meals.map((m) => `<li>${safe(m)}</li>`).join('')}</ul>`) : ''}
-${log.gauges.length ? section(strings.ui.lan.page.todayNumbers, `<ul class="fill">${log.gauges.map((g) => `<li>${safe(g.name)} ${blank(g)} ${safe(g.unit)}</li>`).join('')}</ul>`) : ''}
+${log.gauges.length ? section(strings.ui.lan.page.todayNumbers, `<ul class="fill">${log.gauges.flatMap((g) => partsOn(g, today).map((p) => `<li>${safe(withPart(g.name, p))} ${blank(g, p)} ${safe(g.unit)}</li>`)).join('')}</ul>`) : ''}
 ${log.water ? section(strings.ui.water.title, `<div class="cups">${Array.from({ length: desk.water.goal }, (_, i) => `<i${i < (desk.water.days[today] ?? 0) ? ' class="had"' : ''}></i>`).join('')}</div>`) : ''}
 ${counts.length ? section(strings.ui.counts.title, `<ul>${counts.map((c) => `<li>${safe(fill(strings.ui.counts.line, { name: c.name, left: leftWords(c) }))}</li>`).join('')}</ul>`) : ''}
 </div></main></html>`;

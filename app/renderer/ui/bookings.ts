@@ -1,4 +1,4 @@
-import { BOOK_NOTE_CHARS, bookingIn, hadBefore, monthOf, owed, readBooking, stillOpen, toMake, WHAT_CHARS, WHO_CHARS, type Booking } from '../../shared/bookings';
+import { BOOK_NOTE_CHARS, bookingIn, everyWeek, hadBefore, monthOf, nextWeek, owed, readBooking, stillOpen, toMake, WHAT_CHARS, WHO_CHARS, type Booking } from '../../shared/bookings';
 import { notListed } from '../../shared/buying';
 import type { Desk, DeskChange } from '../../shared/desk';
 import { daysTo } from '../../shared/dues';
@@ -35,11 +35,12 @@ export async function showBookings(api: LamplightApi, today: string, synced: (de
   const line = (b: Booking) => [b.at, b.who, b.what, pay(b), b.note].filter(Boolean).join('  ');
   /** The same once more, with only the day left to say. */
   const again = (b: Booking) => { put({ who: b.who, what: b.what, sum: b.sum, note: b.note, day: day.value, at: at.value }); known(); said.textContent = B.againSaid; day.focus(); };
-  const row = (b: Booking) => el('li', { 'data-id': b.id }, el('div', {}, b.at ? el('span.booking-at', {}, b.at) : null, el('b', {}, b.who), ` ${b.what}`, el('div.hint', {}, [pay(b), b.note].filter(Boolean).join(' \u00B7 '))),
+  const row = (b: Booking) => el('li', { 'data-id': b.id }, el('div', {}, b.at ? el('span.booking-at', {}, b.at) : null, el('b', {}, b.who), ` ${b.what}`, el('div.hint', {}, [b.weekly ? everyWeek(b.day) : '', pay(b), b.note].filter(Boolean).join(' \u00B7 '))),
     el('div.booking-do', {}, b.came ? null : el('button', { type: 'button', 'aria-label': fill(B.cameOne, { who: b.who }), onclick: async () => {
       const left = owed(b);
-      if (await change({ do: 'cameBooking', id: b.id, purse: book.checked, stock: off.checked })) { sfx('success'); said.textContent = fill(left ? (book.checked ? B.gaveBooked : B.gaveOwed) : B.gave, { who: b.who, sum: money(left ?? 0) }); }
+      if (await change({ do: 'cameBooking', id: b.id, purse: book.checked, stock: off.checked })) { sfx('success'); said.textContent = fill(left ? (book.checked ? B.gaveBooked : B.gaveOwed) : B.gave, { who: b.who, sum: money(left ?? 0) }) + (b.weekly ? ` ${fill(B.next, { day: dayName(nextWeek(b.day, today)) })}` : ''); }
     } }, B.take),
+    b.weekly && !b.came ? el('button.link', { type: 'button', 'aria-label': fill(B.skipOne, { who: b.who }), onclick: async () => { if (await change({ do: 'skipBooking', id: b.id })) said.textContent = fill(B.skipped, { who: b.who, day: dayName(nextWeek(b.day, today)) }); } }, B.skip) : null,
     b.came ? null : el('button.link', { type: 'button', 'aria-label': fill(strings.ui.tell.toOne, { who: b.who }), onclick: async () => { const words = tellBooking(b, today); await api.copyText(words); said.textContent = fill(strings.ui.tell.copied, { words }); } }, strings.ui.tell.to),
     b.sum ? el('button.link', { type: 'button', 'aria-label': fill(strings.ui.receipts.fromBookingOne, { who: b.who }), onclick: () => { const r = fromBooking(b, today); if (r) void showReceipts(api, today, synced, r); } }, strings.ui.receipts.fromBooking) : null,
     b.came ? el('button.link', { type: 'button', 'aria-label': fill(B.againOne, { who: b.who }), onclick: () => { editing = null; quick.value = ''; add.textContent = strings.ui.things.add; put({}); again(b); } }, B.again) : null,
@@ -82,19 +83,20 @@ export async function showBookings(api: LamplightApi, today: string, synced: (de
   const sum = box('number', B.sum, { min: 0, step: '0.01' });
   const paid = box('number', B.paid, { min: 0, step: '0.01' });
   const note = box('text', B.note, { maxlength: BOOK_NOTE_CHARS });
+  const weekly = el('input', { type: 'checkbox' }) as HTMLInputElement;
   const add = el('button.default', { type: 'submit' }, strings.ui.things.add);
   const put = (b: Partial<Booking>) => {
     who.value = b.who ?? ''; what.value = b.what ?? ''; day.value = b.day ?? ''; at.value = b.at ?? '';
-    sum.value = b.sum ? String(b.sum / 100) : ''; paid.value = b.paid ? String(b.paid / 100) : ''; note.value = b.note ?? '';
+    sum.value = b.sum ? String(b.sum / 100) : ''; paid.value = b.paid ? String(b.paid / 100) : ''; note.value = b.note ?? ''; weekly.checked = !!b.weekly;
   };
   // Said in one line, it falls into its places below as it is written; what is not right is put right there.
   quick.addEventListener('input', () => { put({ ...(editing ?? {}), ...bookingIn(quick.value, new Date()) }); known(); });
   for (const b of [who, what]) b.addEventListener('input', known);
   const edit = (b: Booking) => { editing = b; quick.value = ''; put(b); add.textContent = strings.ui.things.keep; who.focus(); };
-  const form = el('form.plan-form.booking-form', {}, quick, who, what, el('label.booking-when', {}, B.day, day, at), sum, paid, note, add);
+  const form = el('form.plan-form.booking-form', {}, quick, who, what, el('label.booking-when', {}, B.day, day, at), sum, paid, note, add, el('label.toggle.booking-weekly', {}, weekly, B.weekly));
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const booking = readBooking({ who: who.value, what: what.value, day: day.value, at: at.value, sum: Math.round(sum.valueAsNumber * 100), paid: Math.round(paid.valueAsNumber * 100), note: note.value });
+    const booking = readBooking({ who: who.value, what: what.value, day: day.value, at: at.value, sum: Math.round(sum.valueAsNumber * 100), paid: Math.round(paid.valueAsNumber * 100), note: note.value, weekly: weekly.checked });
     if (!booking || !await change({ do: 'keepBooking', booking, purse: book.checked, ...(editing ? { id: editing.id } : {}) })) return void (said.textContent = B.full);
     said.textContent = fill(B.kept, { who: booking.who, when: [when(booking.day, today), booking.at].filter(Boolean).join(' ') });
     editing = null;

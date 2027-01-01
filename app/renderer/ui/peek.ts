@@ -45,15 +45,15 @@ const STAY_MS = 250;
  * A look at a finished work without opening it (plan-2.1.md K17): its picture, the words in it, and the arrow keys to go
  * through the shelf as it is listed now.
  */
-export async function showPeek(api: LamplightApi, works: { id: string; title: string; date: string }[], i: number, back: () => void) {
+export async function showPeek(api: LamplightApi, works: { id: string; title: string; date: string }[], i: number, back: () => void, backTo: string = P.back) {
   const w = works[i];
   await recallAnswers(api, w.id);
   const body = el('div.peek-body', { tabindex: 0, 'aria-live': 'polite' }, el('div.hint', {}, P.looking));
-  const go = (by: number) => { if (works[i + by]) void showPeek(api, works, i + by, back); };
+  const go = (by: number) => { if (works[i + by]) void showPeek(api, works, i + by, back, backTo); };
   const step = (by: number, label: string, arrow: string) => el('button.peek-step', { type: 'button', 'aria-label': label, disabled: !works[i + by], onclick: () => go(by) }, arrow);
   // The picture and all that can be done with it go up and down together; what leads away stays in view.
   const all = el('div.card-scroll.peek-all', {}, body);
-  const foot = el('div.actions', {}, el('button', { type: 'button', onclick: back }, P.back),
+  const foot = el('div.actions', {}, el('button', { type: 'button', onclick: back }, backTo),
     el('button.default', { type: 'button', onclick: async () => { if (!(await api.openWork(w.id))) body.replaceChildren(el('div.hint', {}, strings.ui.shelf.gone)); } }, P.open));
   const card = el('div.card.paper.peek-card', { role: 'dialog', 'aria-label': w.title, onkeydown: (e: KeyboardEvent) => {
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
@@ -77,16 +77,16 @@ export async function showPeek(api: LamplightApi, works: { id: string; title: st
   };
   const { put, find } = workTools(api, [asks, ready, hands, takes], (await api.desk()).workTools);
   all.append(find, asks, ready, hands, takes);
-  comesBack(card, () => void showPeek(api, works, i, back));
+  comesBack(card, () => void showPeek(api, works, i, back, backTo));
   replaceOpen(card);
   body.focus();
-  put(asks, askWork(api, w), feedback(api, w), neighbours(api, w), drawOut(api, w), lookOver(api, w), proof(api, w, () => void showPeek(api, works, i, back)));
+  put(asks, askWork(api, w), feedback(api, w), neighbours(api, w), drawOut(api, w), lookOver(api, w), proof(api, w, () => void showPeek(api, works, i, back, backTo)));
   // Its links, asked for one by one (plan-2.1.md K288).
   void soon(() => api.linksIn(w.id)).then((n) => { if (n && card.isConnected) put(ready, linksOut(api, w, n)); });
   // Heavy pictures, before it is sent (plan-2.1.md K302).
-  void soon(() => api.slimLook(w.id)).then((look) => { if (look && look.was - look.now > 500_000 && card.isConnected) put(ready, slimmed(api, w, look, () => void showPeek(api, works, i, back))); });
+  void soon(() => api.slimLook(w.id)).then((look) => { if (look && look.was - look.now > 500_000 && card.isConnected) put(ready, slimmed(api, w, look, () => void showPeek(api, works, i, back, backTo))); });
   // What a page may lack (plan-2.1.md K304).
-  const over = () => void showPeek(api, works, i, back);
+  const over = () => void showPeek(api, works, i, back, backTo);
   void soon(() => api.barePictures(w.id)).then((list) => { if (list.length && card.isConnected) put(ready, sayPictures(api, w, list, over)); });
   void soon(() => api.fromTheWeb(w.id)).then((n) => { if (n && card.isConnected) put(ready, bringHome(api, w, n, over)); });
   void soon(() => api.headings(w.id)).then((n) => { if (n && card.isConnected) put(hands, addContents(api, w, n, over)); });
@@ -98,19 +98,19 @@ export async function showPeek(api: LamplightApi, works: { id: string; title: st
     put(takes, manyOutOf(api, w, lines), takeOut(api, w, lines));
     put(hands, fixLines(api, w.id, lines));
     // Places left open in it (plan-2.1.md K297).
-    const open0 = fillIn(api, w.id, lines, () => void showPeek(api, works, i, back));
+    const open0 = fillIn(api, w.id, lines, () => void showPeek(api, works, i, back, backTo));
     if (open0) put(ready, open0);
     const open = el('button.own-words-open', { type: 'button', onclick: () => {
       const whole = Array.from(body.childNodes);
       open.disabled = true;
-      body.replaceChildren(ownWords(api, w.id, lines, () => { open.disabled = false; body.replaceChildren(...whole); }, () => void showPeek(api, works, i, back)));
+      body.replaceChildren(ownWords(api, w.id, lines, () => { open.disabled = false; body.replaceChildren(...whole); }, () => void showPeek(api, works, i, back, backTo)));
     } }, strings.ui.ownWords.open) as HTMLButtonElement;
     foot.firstElementChild!.after(open);
   });
   // Other colours, or all of it larger (plan-2.1.md K272).
-  void soon(() => api.workLook(w.id)).then((look) => { if (look && (look.colours.length || look.zoom) && card.isConnected) put(hands, recolourWork(api, w.id, look, () => void showPeek(api, works, i, back))); });
+  void soon(() => api.workLook(w.id)).then((look) => { if (look && (look.colours.length || look.zoom) && card.isConnected) put(hands, recolourWork(api, w.id, look, () => void showPeek(api, works, i, back, backTo))); });
   // Another picture in place of one of its own (plan-2.1.md K271).
-  void soon(() => api.swappablePictures(w.id)).then((list) => { if (list.length && card.isConnected) put(hands, swapPictures(api, w.id, list, () => void showPeek(api, works, i, back))); });
+  void soon(() => api.swappablePictures(w.id)).then((list) => { if (list.length && card.isConnected) put(hands, swapPictures(api, w.id, list, () => void showPeek(api, works, i, back, backTo))); });
   // Its cells, when it is a table itself (plan-2.1.md K323).
   void soon(() => api.workSheets(w.id)).then((sheets) => { if (sheets.length && card.isConnected) put(hands, ownCells(api, w.id, sheets, over)); });
   // Its tables, to take elsewhere (plan-2.1.md K259).
@@ -136,7 +136,7 @@ export async function showPeek(api: LamplightApi, works: { id: string; title: st
   // A word looked for in it, one place after the other (plan-2.1.md K274).
   const lookFor = seen.words.length > 8 ? findIn(() => Array.from(words?.querySelectorAll('p') ?? [])) : null;
   // A long one on a page of its own (plan-2.1.md K283).
-  const through = lookFor ? el('button.link.read-through', { type: 'button', onclick: () => void showReadThrough(api, w, () => void showPeek(api, works, i, back)) }, strings.ui.readThrough.open) : null;
+  const through = lookFor ? el('button.link.read-through', { type: 'button', onclick: () => void showReadThrough(api, w, () => void showPeek(api, works, i, back, backTo)) }, strings.ui.readThrough.open) : null;
   const words: HTMLElement | null = seen.words.length ? el('div.peek-words', {}, clipButton(api, () => words, w), readButton(() => seen.words.join('\n')), through, lookFor, ...seen.words.map((line) => el('p', {}, line)), seen.more ? el('p.hint', {}, P.more) : null) : null;
   if (seen.words.length) put(takes, recorded(api, w));
   // How long it is (plan-2.1.md K291); a table's cells are no text to read.

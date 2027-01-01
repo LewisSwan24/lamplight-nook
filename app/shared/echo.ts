@@ -32,7 +32,9 @@ export function echoOf(desk: Desk, m: Meant, today: string): string | null {
     }
     case 'markGauge': {
       const g = desk.gauges.find((x) => x.id === c.id);
-      const before = g?.list.filter((x) => x.day < today).sort((a, b) => a.day.localeCompare(b.day)).at(-1);
+      const earlier = g?.list.filter((x) => x.day < today) ?? [];
+      // A morning's beside the last morning's, where it is known (D44).
+      const before = earlier.filter((x) => c.mark.part && x.part === c.mark.part).at(-1) ?? earlier.at(-1);
       if (!g || !before || c.mark.v === undefined) return null;
       const by = c.mark.v - before.v;
       return by ? fill(by > 0 ? E.up : E.down, { n: round(Math.abs(by)), unit: g.unit }) : E.same;

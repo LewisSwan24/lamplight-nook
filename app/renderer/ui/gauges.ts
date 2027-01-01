@@ -1,5 +1,6 @@
 import type { Desk, DeskChange } from '../../shared/desk';
-import { gaugeCsv, GAUGE_CHARS, gaugeSvg, readMark, since, spread, weekOnWeek, type Gauge } from '../../shared/gauges';
+import { partSaid } from '../../shared/gaugeparts';
+import { gaugeCsv, GAUGE_CHARS, gaugeSvg, markAt, morningAndEvening, partNow, partsOn, readMark, since, spread, weekOnWeek, type Gauge, type Part } from '../../shared/gauges';
 import { dateFormat, fill, locale, strings } from '../../shared/i18n';
 import type { LamplightApi } from '../../shared/types';
 import { sfx } from '../audio/sound';
@@ -18,10 +19,11 @@ function sums(g: Gauge, today: string): string[] {
   const marks = since(g, today, span);
   const [a, b] = [spread(marks.map((m) => m.v)), g.two ? spread(marks.map((m) => m.w!)) : null];
   const week = weekOnWeek(g, today);
-  return a ? [fill(G.sums, { n: String(marks.length), mean: nums({ v: a.mean, w: b?.mean }), least: nums({ v: a.least, w: b?.least }), most: nums({ v: a.most, w: b?.most }) }), ...(week ? [fill(week.now === week.before ? G.weekSame : week.now > week.before ? G.weekMore : G.weekLess, { now: String(week.now), by: String(Math.round(Math.abs(week.now - week.before) * 10) / 10) })] : [])] : [];
+  const both = morningAndEvening(marks);
+  return a ? [fill(G.sums, { n: String(new Set(marks.map((m) => m.day)).size), mean: nums({ v: a.mean, w: b?.mean }), least: nums({ v: a.least, w: b?.least }), most: nums({ v: a.most, w: b?.most }) }), ...(both ? [fill(G.twice, { am: nums(both[0]), pm: nums(both[1]) })] : []), ...(week ? [fill(week.now === week.before ? G.weekSame : week.now > week.before ? G.weekMore : G.weekLess, { now: String(week.now), by: String(Math.round(Math.abs(week.now - week.before) * 10) / 10) })] : [])] : [];
 }
 /** For somebody else to read, such as a doctor. */
-const page = (g: Gauge, today: string) => `<!DOCTYPE html><html lang="${locale()}"><meta charset="utf-8"><title>${safe(g.name)}</title><style>@page { size: A4; margin: 15mm; } body { margin: 0; color: #2e2219; font: 10.5pt/1.5 "Microsoft YaHei", "Segoe UI", sans-serif; } h1 { margin: 0 0 3mm; font-size: 17pt; } svg { width: 100%; height: auto; margin: 4mm 0; } ul { margin: 0; padding: 0; columns: 3; column-gap: 8mm; list-style: none; } li { padding: .8mm 0; border-bottom: .2mm solid #ddd0bb; break-inside: avoid; }</style><h1>${safe(g.name)}${g.unit ? ` (${safe(g.unit)})` : ''}</h1>${sums(g, today).map((s) => `<div>${safe(s)}</div>`).join('')}${gaugeSvg(g, since(g, today, span))}<ul>${since(g, today, span).map((m) => `<li>${m.day}  <b>${nums(m)}</b>${m.note ? ` ${safe(m.note)}` : ''}</li>`).join('')}</ul></html>`;
+const page = (g: Gauge, today: string) => `<!DOCTYPE html><html lang="${locale()}"><meta charset="utf-8"><title>${safe(g.name)}</title><style>@page { size: A4; margin: 15mm; } body { margin: 0; color: #2e2219; font: 10.5pt/1.5 "Microsoft YaHei", "Segoe UI", sans-serif; } h1 { margin: 0 0 3mm; font-size: 17pt; } svg { width: 100%; height: auto; margin: 4mm 0; } ul { margin: 0; padding: 0; columns: 3; column-gap: 8mm; list-style: none; } li { padding: .8mm 0; border-bottom: .2mm solid #ddd0bb; break-inside: avoid; }</style><h1>${safe(g.name)}${g.unit ? ` (${safe(g.unit)})` : ''}</h1>${sums(g, today).map((s) => `<div>${safe(s)}</div>`).join('')}${gaugeSvg(g, since(g, today, span))}<ul>${since(g, today, span).map((m) => `<li>${m.day} ${partSaid(m.part)} <b>${nums(m)}</b>${m.note ? ` ${safe(m.note)}` : ''}</li>`).join('')}</ul></html>`;
 
 /** A number a day (plan-2.1.md K375): what it was today, and how it has gone. */
 export async function showGauges(api: LamplightApi, today: string, synced: (desk: Desk) => void, pick?: string) {
@@ -40,14 +42,25 @@ export async function showGauges(api: LamplightApi, today: string, synced: (desk
     const [v, w] = [num(g.two ? G.first : g.unit || G.value), g.two ? num(G.second) : null];
     const day = el('input', { type: 'date', max: today, value: today, required: true, 'aria-label': G.day }) as HTMLInputElement;
     const note = el('input', { type: 'text', maxlength: 60, placeholder: G.note, 'aria-label': G.note }) as HTMLInputElement;
-    const had = () => g.list.find((m) => m.day === day.value);
+    // The morning's or the evening's; one that says neither can be put right as such, on a day that has it (D44).
+    const part = g.two ? el('select', { 'aria-label': G.part }) as HTMLSelectElement : null;
+    const picked = () => (part?.value || undefined) as Part | undefined;
+    const offer = () => {
+      if (!part) return;
+      const of = partsOn(g, day.value);
+      part.replaceChildren(...of.map((p) => el('option', { value: p ?? '' }, p ? partSaid(p) : G.unsaid)));
+      part.value = (day.value === today ? partNow(g, new Date()) : of.find((p) => markAt(g, day.value, p)) ?? (markAt(g, day.value) ? '' : 'am')) ?? '';
+    };
+    offer();
+    const had = () => markAt(g, day.value, picked());
     const fillIn = () => { const m = had(); v.value = m ? String(m.v) : ''; if (w) w.value = m ? String(m.w) : ''; note.value = m?.note ?? ''; };
-    day.addEventListener('change', fillIn);
-    const form = el('form.plan-form', {}, day, v, w, g.unit ? el('span', {}, g.unit) : null, note, el('button.default', { type: 'submit' }, G.keep));
+    day.addEventListener('change', () => { offer(); fillIn(); });
+    part?.addEventListener('change', fillIn);
+    const form = el('form.plan-form', {}, day, part, v, w, g.unit ? el('span', {}, g.unit) : null, note, el('button.default', { type: 'submit' }, G.keep));
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const mark = readMark({ day: day.value, v: v.valueAsNumber, ...(w ? { w: w.valueAsNumber } : {}), note: note.value }, !!g.two);
-      if (mark && await change({ do: 'markGauge', id: g.id, mark })) { sfx('click'); said.textContent = G.kept; }
+      const mark = readMark({ day: day.value, v: v.valueAsNumber, ...(w ? { w: w.valueAsNumber } : {}), part: picked(), note: note.value }, !!g.two);
+      if (mark && await change({ do: 'markGauge', id: g.id, mark: { ...mark, note: note.value } })) { sfx('click'); said.textContent = G.kept; }
     });
     const marks = since(g, today, span);
     const chart = el('div.gauge-chart', { role: 'img', 'aria-label': sums(g, today).join(' ') });
@@ -55,10 +68,10 @@ export async function showGauges(api: LamplightApi, today: string, synced: (desk
     chart.innerHTML = gaugeSvg(g, marks);
     let sure = false;
     body.replaceChildren(form, el('div.kind-chips', { role: 'group', 'aria-label': G.span }, ...SPANS.map((s, i) => el('button.kind-chip', { type: 'button', 'aria-pressed': String(s === span), onclick: () => { span = s; draw(); } }, G.spans[i]))), ...sums(g, today).map((s) => el('p.hint', {}, s)), chart,
-      el('ul.week-list', {}, ...[...marks].reverse().slice(0, 60).map((m) => el('li', {}, el('span.hint', {}, `${dayName(m.day)} `), el('b', {}, nums(m)), m.note ? ` ${m.note}` : '', ' ', el('button.link', { type: 'button', 'aria-label': fill(G.dropOne, { day: dayName(m.day) }), onclick: () => void change({ do: 'unmarkGauge', id: g.id, day: m.day }) }, '\u00D7')))),
+      el('ul.week-list', {}, ...[...marks].reverse().slice(0, 60).map((m) => el('li', {}, el('span.hint', {}, `${dayName(m.day)} ${partSaid(m.part)} `), el('b', {}, nums(m)), m.note ? ` ${m.note}` : '', ' ', el('button.link', { type: 'button', 'aria-label': fill(G.dropOne, { day: `${dayName(m.day)} ${partSaid(m.part)}`.trim() }), onclick: () => void change({ do: 'unmarkGauge', id: g.id, day: m.day, ...(m.part ? { part: m.part } : {}) }) }, '\u00D7')))),
       el('ul.week-list', {}, el('li', {}, fixLink(g.name, () => [{ key: 'name', label: G.name, value: g.name, max: GAUGE_CHARS }, { key: 'unit', label: G.unit, value: g.unit, max: 12, must: false }], (patch) => change({ do: 'putRight', of: 'gauges', id: g.id, patch })))),
       el('div.actions', {}, el('button.link', { type: 'button', onclick: () => { if (!sure) { sure = true; return void (said.textContent = fill(G.sure, { name: g.name })); } at = undefined as unknown as Gauge; void change({ do: 'dropGauge', id: g.id }); } }, G.drop),
-        el('button', { type: 'button', disabled: !marks.length, onclick: async () => { if (await api.saveText('\uFEFF' + gaugeCsv(g, [G.day, g.two ? G.first : g.name, ...(g.two ? [G.second] : []), G.note]), g.name, 'csv')) said.textContent = strings.ui.picture.saved; } }, strings.ui.survey.csv),
+        el('button', { type: 'button', disabled: !marks.length, onclick: async () => { if (await api.saveText('\uFEFF' + gaugeCsv(g, [G.day, ...(g.list.some((m) => m.part) ? [G.part] : []), g.two ? G.first : g.name, ...(g.two ? [G.second] : []), G.note], g.list.some((m) => m.part) ? G.parts : undefined), g.name, 'csv')) said.textContent = strings.ui.picture.saved; } }, strings.ui.survey.csv),
         el('button', { type: 'button', disabled: !marks.length, onclick: async () => { if (await api.printPage(page(g, today), g.name)) said.textContent = strings.ui.picture.saved; } }, strings.ui.labels.save)));
     fillIn();
     if (!adding.open) v.focus();

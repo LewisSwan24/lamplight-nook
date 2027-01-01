@@ -13,7 +13,7 @@ describe('asked of the new books', () => {
   const ticked = changeDesk(pills, { do: 'takePill', id: pills.pills[0].id, at: '08:00', when: '08:12' }, D, 200)!;
   it('whether the medicine was taken, never more than the tick says', () => {
     expect(ask('妈妈吃药了吗？', pills)).toMatch(/^pillNot: .*妈妈 降压药.*08:00/);
-    expect(ask('降压药吃了没', ticked)).toMatch(/^pillTaken: .*08:12/);
+    expect(ask('降压药吃了没', ticked)).toMatch(/^pillTakenNext: .*08:12.*20:00/);
     expect(ask('降压药吃了没', ticked, 21)).toMatch(/^pillNot: .*20:00/);
     expect(ask('降压药吃了没', pills, 6)).toMatch(/^pillNext: .*08:00/);
     expect(ask('降压药还够几天', pills)).toMatch(/^pillLeft: .*4/);

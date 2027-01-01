@@ -17,12 +17,14 @@ import { slashDay } from './slashday';
 import { daysSaid, pastDay, writtenDay } from './saiddays';
 import { bare, fixedLines, spanIn, WEEKLY_MOST } from './weekly';
 import { momentOf, smallHours, timeIn } from './when';
+import { takenAt, withPart } from './gaugeparts';
+import type { Part } from './gauges';
 
 /**
  * One line of writing and where it belongs (plan-2.1.md K406): money into the accounts, a number under its name, something to buy, where a
  * thing is, a habit done, a glass of water, a birthday, a book. Only what is said plainly; everything else stays a note. Pure.
  */
-export type Meant = { to: 'purse' | 'gauge' | 'buying' | 'things' | 'habit' | 'chore' | 'aim' | 'water' | 'people' | 'reading' | 'timers' | 'bills' | 'chores' | 'habits' | 'lent' | 'back' | 'page' | 'weekly' | 'plan' | 'counts' | 'person' | 'meal' | 'paid' | 'got' | 'billYear' | 'billOnce' | 'mood' | 'about' | 'aims' | 'split' | 'pill' | 'stock' | 'came' | 'settled' | 'booking' | 'homework' | 'bag' | 'workOn' | 'workEnd'; /** What is told before it is done. */ what: string; change: DeskChange };
+export type Meant = { to: 'purse' | 'gauge' | 'buying' | 'things' | 'habit' | 'chore' | 'aim' | 'water' | 'people' | 'reading' | 'timers' | 'bills' | 'chores' | 'habits' | 'lent' | 'back' | 'page' | 'weekly' | 'plan' | 'counts' | 'person' | 'meal' | 'paid' | 'got' | 'billYear' | 'billOnce' | 'mood' | 'about' | 'aims' | 'split' | 'pill' | 'stock' | 'came' | 'settled' | 'booking' | 'homework' | 'bag' | 'workOn' | 'workEnd' | 'homeworkDone' | 'each'; /** It may be this one or another: only the person can say, so it is never done unasked (D34). */ ask?: true; /** What is told before it is done. */ what: string; change: DeskChange };
 const NUM = String.raw`(\d{1,9}(?:\.\d{1,2})?)`;
 const cents = (n: string) => Math.round(Number(n) * 100);
 const clean = (s: string) => s.replace(/^[\s,，、:：。.]+|[\s,，、:：。.]+$/g, '');
@@ -186,6 +188,7 @@ function aimIn(typed: string, desk: Desk, today: string): Meant | null {
   const unit = zh ? '元' : ({ $: 'dollars', '€': 'euros', '£': 'pounds' } as Record<string, string>)[/[$€£]/.exec(line)?.[0] ?? ''] ?? '';
   return { to: 'aims', what: `${name} ${n}${unit && ` ${unit}`}${by ? ` (${by.slice(5)})` : ''}`, change: { do: 'addAim', name, unit, goal: Math.round(n * 100), ...(by ? { by } : {}) } };
 }
+const takenWords = (g: { name: string; unit: string }, t: { part: Part; day: string }, n: string, today: string) => `${withPart(g.name, t.part)} ${n} ${g.unit}${t.day === today ? '' : ` (${t.day.slice(5)})`}`.trim();
 /** One of the numbers most people write down each day: which of `ui.gauges.usual`, and how much. */
 function numberOfDay(line: string): { of: 0 | 1 | 2 | 3; v: number; w?: number; said: string } | null {
   const N = '(\\d{1,3}(?:\\.\\d{1,2})?)';
@@ -226,11 +229,13 @@ export const paidWords = (p: Paid, who: readonly string[]): string => fill(strin
 const ASKED = /(?:吗|了没(?:有)?)[?!。]*$|每(?:周|星期|月|隔)几(?![天周个月])/;
 /** "什么", "哪里了", "who": where the thing itself should be, so there is nothing to write down ("要买什么"). */
 const UNKNOWN = /^(?:(?:点|些)?(?:什么|啥)|谁|哪(?:儿|里|些|个)?)(?:好|了|呢|东西)?$|^(?:what|who|whom|where|which)$/i;
+/** What a line goes to where there is room for one offer only: nothing, when there is a choice to make first. */
+export const surely = (all: readonly Meant[]): Meant | undefined => (all[0]?.ask ? undefined : all[0]);
 export function meant(typed: string, desk: Desk, today: string, clock = new Date()): Meant[] {
   const line = typed.normalize('NFKC').replace(/\s+/g, ' ').trim();
   if (ASKED.test(line)) return [];
   const books = meantBooks(line, desk, today, clock);
-  if (books.length) return books;
+  if (!books || books.length) return books ?? [];
   const low = line.toLowerCase();
   const out: Meant[] = [];
   const named = <T extends { name: string }>(list: readonly T[]) => [...list].filter((x) => low.startsWith(x.name.toLowerCase())).sort((a, b) => b.name.length - a.name.length)[0];
@@ -238,20 +243,25 @@ export function meant(typed: string, desk: Desk, today: string, clock = new Date
   // Somebody of the shared bill paid for something (plan-2.1.md K536).
   const bill = desk.split.who.length ? paidIn(line, desk.split.who, true) : null;
   if (bill) return [{ to: 'split', what: paidWords(bill, desk.split.who), change: { do: 'split', paid: [...desk.split.paid, bill] } }];
-  const g = named(desk.gauges);
+  // "早上血压 135/88", "昨晚血压 128/82" (D44): the word goes with the reading, wherever it stands.
+  const taken = takenAt(line, today);
+  const pair = taken && [...desk.gauges].filter((x) => x.two && taken.rest.toLowerCase().startsWith(x.name.toLowerCase())).sort((a, b) => b.name.length - a.name.length)[0];
+  const g = pair || named(desk.gauges);
   if (g) {
-    const after = rest(g.name).replace(/^(?:是|到|is|was|=)\s*/i, '');
+    const after = (pair ? clean(taken.rest.slice(g.name.length)) : rest(g.name)).replace(/^(?:是|到|is|was|=)\s*/i, '');
     const m = (g.two ? /^(-?\d+(?:\.\d+)?)\s*[\/\s]\s*(-?\d+(?:\.\d+)?)/ : /^(-?\d+(?:\.\d+)?)/).exec(after);
     const v = m && (g.two ? Number(m[1]) : inUnit(Number(m[1]), after.slice(m[0].length).trim(), g.unit));
-    if (m && v !== null) out.push({ to: 'gauge', what: `${g.name} ${g.two ? m[0] : v} ${g.unit}`.trim(), change: { do: 'markGauge', id: g.id, mark: { ...g.list.find((x) => x.day === today), day: today, v, ...(g.two ? { w: Number(m[2]) } : {}) } } });
+    if (m && v !== null) out.push({ to: 'gauge', what: pair ? takenWords(g, taken, m[0], today) : `${g.name} ${g.two ? m[0] : v} ${g.unit}`.trim(), change: { do: 'markGauge', id: g.id, ...(g.two && !pair ? { byHour: true } : {}), mark: { day: pair ? taken.day : today, v, ...(g.two ? { w: Number(m[2]) } : {}), ...(pair ? { part: taken.part } : {}) } } });
   }
   else {
     // "睡了 7 小时", "体重 65.2", with or without the page for it begun already (plan-2.1.md K514).
-    const day = numberOfDay(line);
+    const blood = taken && numberOfDay(taken.rest);
+    const said = blood?.w ? taken : null;
+    const day = said ? blood : numberOfDay(line);
     const [name, unit] = day ? [strings.ui.gauges.usual[day.of].name, strings.ui.gauges.usual[day.of].unit] : ['', ''];
     const had = day && desk.gauges.find((x) => x.name === name);
-    if (day && !had) out.push({ to: 'gauge', what: `${name} ${day.said} ${unit}`, change: { do: 'addGauge', name, unit, ...(day.w ? { two: true } : {}), mark: { day: today, v: day.v, ...(day.w ? { w: day.w } : {}) } } });
-    else if (had && !!had.two === !!day.w) out.push({ to: 'gauge', what: `${name} ${day.of ? day.said : inUnit(day.v, 'kg', had.unit)} ${had.unit}`.trim(), change: { do: 'markGauge', id: had.id, mark: { ...had.list.find((x) => x.day === today), day: today, v: day.of ? day.v : inUnit(day.v, 'kg', had.unit), ...(day.w ? { w: day.w } : {}) } } });
+    if (day && !had) out.push({ to: 'gauge', what: said ? takenWords({ name, unit }, said, day.said, today) : `${name} ${day.said} ${unit}`, change: { do: 'addGauge', name, unit, ...(day.w ? { two: true } : {}), mark: { day: said?.day ?? today, v: day.v, ...(day.w ? { w: day.w } : {}), ...(said ? { part: said.part } : {}) } } });
+    else if (had && !!had.two === !!day.w) out.push({ to: 'gauge', what: `${name} ${day.of ? day.said : inUnit(day.v, 'kg', had.unit)} ${had.unit}`.trim(), change: { do: 'markGauge', id: had.id, ...(had.two && !said ? { byHour: true } : {}), mark: { day: said?.day ?? today, v: day.of ? day.v : inUnit(day.v, 'kg', had.unit), ...(day.w ? { w: day.w } : {}), ...(said ? { part: said.part } : {}) } } });
   }
   const mood = moodIn(line);
   if (mood) out.push({ to: 'mood', what: strings.ui.month.moods[mood - 1], change: { do: 'setMood', day: today, mood } });

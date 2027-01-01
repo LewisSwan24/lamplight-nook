@@ -22,6 +22,7 @@ import { showPeek } from './peek';
 import { showOrigin } from './origin';
 import { showPortfolio } from './portfolio';
 import { withPortrait } from './portraits';
+import { sendRow } from './sendout';
 
 const W = strings.ui.shelf;
 const SCALE = 3;
@@ -116,9 +117,12 @@ export async function showShelf(api: LamplightApi, revise: (id: string, title: s
       note.replaceChildren(form);
       word.focus();
     };
+    const send = el('div.work-send');
     const take = async () => {
       const o = await api.shareOptions(w.id);
       if (!o) return showGone();
+      // Straight into a message, without a file saved first (D41).
+      send.replaceChildren(sendRow(api, w.id, o));
       if (o.formats.length === 1) return where(o.formats[0], o.clouds);
       const label = { pdf: W.takePdf, page: W.takePage, long: W.takeLong, file: W.takeFile, zip: W.takeZip };
       note.replaceChildren(W.takeAs, ...o.formats.flatMap((f) => [' ', el(`button.link.take-${f}`, { type: 'button', onclick: () => where(f, o.clouds) }, label[f])]),
@@ -201,6 +205,7 @@ export async function showShelf(api: LamplightApi, revise: (id: string, title: s
         inside.has(w.id) ? el('div.work-inside', {}, ...marked(inside.get(w.id)!, filter.query)) : null,
         el('div.hint', {}, w.date, w.rounds ? ` \u00B7 ${w.rounds === 1 ? W.roundsOne : fill(W.rounds, { n: String(w.rounds) })}` : ''),
         marks,
+        send,
         note),
       el('div.work-actions', {},
         el('button.link', { type: 'button', onclick: async () => { if (!(await api.openWork(w.id))) showGone(); } }, W.open),

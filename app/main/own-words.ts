@@ -117,8 +117,21 @@ function partsOf(file: string): { kind: Kind; zip?: ZipEntries; parts: { name: s
 export const fragmentWords = (html: string): string => pageLines(html).map(words).join(' ').trim();
 export const linesIn = (file: string, most = MOST_LINES): string[] => partsOf(file).parts.flatMap((p) => p.lines.map(words)).slice(0, most);
 
-/** Changes the lines named; false, and nothing written, when one no longer reads as it did. */
-export function changeWords(file: string, changes: readonly WordChange[]): boolean {
+/** Where a page's title stands: what the tab, a bookmark and a saved PDF are called. A drawing's own title is not it. */
+function titleOf(t: string): { from: number; to: number; words: string } | null {
+  const m = /<title\b[^>]*>([\s\S]*?)<\/title/i.exec(t);
+  if (!m || /<(svg|body)\b/i.test(t.slice(0, m.index))) return null;
+  const from = m.index + m[0].indexOf('>') + 1;
+  let read = '';
+  for (let i = from; i < from + m[1].length;) { const l = letter(t, i); read += l.c; i = l.to; }
+  return { from, to: from + m[1].length, words: read.trim() };
+}
+
+/**
+ * Changes the lines named; false, and nothing written, when one no longer reads as it did. A page's title goes with them (D42): as `titled`
+ * has it, or else as the line it repeats.
+ */
+export function changeWords(file: string, changes: readonly WordChange[], titled: (title: string) => string = (t) => changes.find((c) => c.was.trim() === t)?.now ?? t): boolean {
   const { kind, zip, parts } = partsOf(file);
   const all = parts.flatMap((part) => part.lines.map((line) => ({ part, line })));
   const cuts = new Map(parts.map((p) => [p, [] as { from: number; to: number; text: string }[]]));
@@ -144,6 +157,11 @@ export function changeWords(file: string, changes: readonly WordChange[]): boole
       else { run.gone.push(...at.line.slice(k, k + n)); k += n; }
     }
     put();
+  }
+  if (kind === 'page' && changes.length) {
+    const at = titleOf(parts[0].text);
+    const next = at && titled(at.words);
+    if (at && next !== at.words) cuts.get(parts[0])!.push({ from: at.from, to: at.to, text: safe(next!.replace(/\s+/g, ' ').trim(), kind) });
   }
   const done = new Map<string, string>();
   for (const [part, list] of cuts) {

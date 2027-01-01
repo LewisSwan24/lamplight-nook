@@ -1,6 +1,7 @@
 import { choresInOrder, dueIn, type Chore } from './chores';
 import type { Desk } from './desk';
-import type { Gauge } from './gauges';
+import { withPart } from './gaugeparts';
+import { markAt, type Gauge } from './gauges';
 import { habitsOn, type Habit } from './habits';
 
 /** What is noted day by day, all of it on one sheet (plan-2.1.md K396). Pure. */
@@ -18,7 +19,8 @@ export function leftToNote(desk: Desk, today: string, words: { water: string; mo
   const l = dayLog(desk, today);
   return [
     ...l.habits.filter((h) => !h.done.includes(today)).map((h) => h.name), ...l.chores.filter((c) => !c.done.includes(today)).map((c) => c.name),
-    ...l.gauges.filter((g) => lately(g.list.at(-1)?.day, today) && !g.list.some((m) => m.day === today)).map((g) => g.name),
+    // Nothing yet today, or the evening's still to come for somebody who writes that down (D44).
+    ...l.gauges.filter((g) => lately(g.list.at(-1)?.day, today)).flatMap((g) => (!g.list.some((m) => m.day === today) ? [g.name] : !markAt(g, today, 'pm') && lately(g.list.filter((m) => m.part === 'pm').at(-1)?.day, today) ? [withPart(g.name, 'pm')] : [])),
     ...(l.water && (desk.water.days[today] ?? 0) < desk.water.goal ? [words.water] : []), ...(l.mood && !desk.moods[today] ? [words.mood] : []),
   ];
 }

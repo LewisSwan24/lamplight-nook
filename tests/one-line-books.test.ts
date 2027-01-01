@@ -16,8 +16,8 @@ describe('a line for the new books', () => {
     expect(first('妈妈吃了降压药', two)).toMatchObject({ to: 'pill', change: { do: 'takePill', at: '20:00', when: '20:05' } });
     expect(first('吃了降压药', two, at(8, 30))).toMatchObject({ change: { at: '08:00' } });
     expect(after('吃过维生素了', two)!.pills[1].taken).toHaveLength(1);
-    // Two are open at eight and nobody said which.
-    expect(first('吃药了', two, at(8, 10))?.to).not.toBe('pill');
+    // Two are open at eight and nobody said which: it is asked.
+    expect(first('吃药了', two, at(8, 10))).toMatchObject({ to: 'pill', ask: true });
     expect(first('吃过药了', build(pill('维生素', ['08:00'])), at(8, 10))?.to).toBe('pill');
     expect(first('took vitamin D', build(pill('Vitamin D', ['08:00'])))?.to).toBe('pill');
     expect(first('吃了面条', two)?.to).not.toBe('pill');

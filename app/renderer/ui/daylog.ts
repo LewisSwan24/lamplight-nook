@@ -2,7 +2,8 @@ import { aimNow } from '../../shared/aims';
 import { dueIn } from '../../shared/chores';
 import { dayBefore, dayLog, leftToNote } from '../../shared/daylog';
 import { MOODS, type Desk, type DeskChange } from '../../shared/desk';
-import { readMark } from '../../shared/gauges';
+import { withPart } from '../../shared/gaugeparts';
+import { markAt, partsOn, readMark } from '../../shared/gauges';
 import { fill, strings } from '../../shared/i18n';
 import type { LamplightApi } from '../../shared/types';
 import { sfx } from '../audio/sound';
@@ -40,13 +41,15 @@ export async function showDayLog(api: LamplightApi, today: string, synced: (desk
     const parts = [
       l.habits.length ? section('habits', ...ticks(l.habits.map((h) => ({ name: h.name, note: h.at ?? '', done: h.done.includes(day), to: (done) => void change({ do: 'tickHabit', id: h.id, day, done }) })))) : null,
       now && l.chores.length ? section('chores', ...ticks(l.chores.map((c) => ({ name: c.name, note: c.done.includes(day) ? '' : choreWhen(dueIn(c, day)), done: c.done.includes(day), to: (done) => void change({ do: 'didChore', id: c.id, done }) })))) : null,
-      l.gauges.length ? section('gauges', ...l.gauges.map((g) => {
-        const had = g.list.find((m) => m.day === day);
-        const box = (v: number | undefined, label: string, n: number) => el('input.gauge-num', { type: 'number', step: 'any', value: v ?? '', 'aria-label': `${g.name} ${label}`, 'data-at': `${g.id}${n}`, onchange: () => keep() }) as HTMLInputElement;
+      // The morning's and the evening's a row each (D44); one written before, that says neither, keeps its own.
+      l.gauges.length ? section('gauges', ...l.gauges.flatMap((g) => partsOn(g, day).map((part) => {
+        const had = markAt(g, day, part);
+        const name = withPart(g.name, part);
+        const box = (v: number | undefined, label: string, n: number) => el('input.gauge-num', { type: 'number', step: 'any', value: v ?? '', 'aria-label': `${name} ${label}`, 'data-at': `${g.id}${part ?? ''}${n}`, onchange: () => keep() }) as HTMLInputElement;
         const [a, b] = [box(had?.v, g.two ? strings.ui.gauges.first : g.unit, 0), g.two ? box(had?.w, strings.ui.gauges.second, 1) : null];
-        const keep = () => { const mark = readMark({ ...had, day, v: a.valueAsNumber, ...(b ? { w: b.valueAsNumber } : {}) }, !!g.two); if (mark) void change({ do: 'markGauge', id: g.id, mark }).then(() => { said.textContent = strings.ui.gauges.kept; }); };
-        return el('label.day-log-row', {}, el('span', {}, g.name), a, b, el('span.hint', {}, g.unit));
-      })) : null,
+        const keep = () => { const mark = readMark({ ...had, part, day, v: a.valueAsNumber, ...(b ? { w: b.valueAsNumber } : {}) }, !!g.two); if (mark) void change({ do: 'markGauge', id: g.id, mark }).then(() => { said.textContent = strings.ui.gauges.kept; }); };
+        return el('label.day-log-row', {}, el('span', {}, name), a, b, el('span.hint', {}, g.unit));
+      }))) : null,
       water ? section('water', ...waterPart(desk.water, day, (of) => void change({ do: 'water', ...of }))) : null,
       now && desk.aims.some((a) => !aimNow(a, today).done) ? section('aims', ...desk.aims.filter((a) => !aimNow(a, today).done).map((a) => {
         const box = el('input.gauge-num', { type: 'number', step: 0.01, required: true, 'aria-label': fill(strings.ui.aims.addTo, { name: a.name }), 'data-at': a.id }) as HTMLInputElement;

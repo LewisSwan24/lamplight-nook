@@ -17,7 +17,7 @@ export const readHomeworks = (v: unknown): Homework[] => (Array.isArray(v) ? v :
 /** What was for long ago goes, done or not. */
 export const tidied = (all: readonly Homework[], today: string): Homework[] => all.filter((h) => Date.parse(today) - Date.parse(h.due) <= HOMEWORK_DAYS * 86_400_000);
 
-const SUBJECTS = '语文|数学|英语|科学|道德与法治|道法|思想品德|历史|地理|生物|物理|化学|政治|美术|音乐|体育|劳动|信息技术|信息|书法|阅读|英文|数奥|english|maths?|mathematics|science|history|geography|biology|physics|chemistry|art|music|p\\.?e\\.?|reading|spelling|chinese|french|spanish|ict|computing|literacy|numeracy';
+export const SUBJECTS = '语文|数学|英语|科学|道德与法治|道法|思想品德|历史|地理|生物|物理|化学|政治|美术|音乐|体育|劳动|信息技术|信息|书法|阅读|英文|数奥|english|maths?|mathematics|science|history|geography|biology|physics|chemistry|art|music|p\\.?e\\.?|reading|spelling|chinese|french|spanish|ict|computing|literacy|numeracy';
 const SUBJECT = new RegExp(`^[【\\[(（]?\\s*(${SUBJECTS})\\s*(?:作业|homework)?\\s*(?:[】\\])）]\\s*[:：]?|[:：]|(?=\\s*(?:\\d{1,2}[.、)）]|[①-⑩]))|(?:\\s+-\\s+)|$)\\s*`, 'i');
 /** "1." and "①" begin a new one; "P12-13" and "1.5" do not. */
 const NEXT = /(?:^|[\s;；。，,])(?:\d{1,2}\s*[.、)）](?!\d)|[①-⑩]|[-•·*](?=\s))\s*/;

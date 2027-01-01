@@ -42,6 +42,7 @@ function used(lang) {
     { do: 'keepReceipt', receipt: { quote: true, no: '20261229-01', day: day(0), to: t('王姐', 'Mrs Wang'), lines: [{ what: t('生日蛋糕', 'Birthday cake'), n: 1, unit: t('个', ''), each: 16800 }, { what: t('曲奇', 'Cookies'), n: 2, unit: t('盒', 'boxes'), each: 2800 }], paid: 5000 } },
     { do: 'addWork', work: { who: t('王总', 'Ann'), what: t('改海报', 'Poster'), day: day(0), minutes: 150 } },
     { do: 'workRate', who: t('王总', 'Ann'), rate: 12000 },
+    { do: 'payHours', who: t('小明妈妈', 'Sam’s mother'), minutes: 600 },
     { do: 'beginWork', who: t('李姐', 'Ben'), what: t('录音', 'Recording') },
     { do: 'keepApplied', applied: { where: t('河边书店', 'Riverside Books'), post: t('店员', 'Shop assistant'), day: day(-20), stage: 'sent' } },
     { do: 'keepApplied', applied: { where: t('钟楼印刷', 'Clocktower Press'), post: t('排版', 'Typesetter'), day: day(-6), stage: 'talk', next: { day: day(1), at: '14:00' } } },

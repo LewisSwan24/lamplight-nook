@@ -543,6 +543,20 @@ ul.queue-list { list-style: none; padding: 0; }
 .slip-readers { margin: 2px 0 6px; }
 .slip-readers:empty { display: none; }
 /* Words to send a work on with (plan-2.1.md K206). */
+/* However much the card has to say, opening the work stays in view. */
+.result-main { position: sticky; bottom: -14px; z-index: 1; margin: 6px -18px -14px; padding: 8px 18px 14px; background: linear-gradient(transparent, var(--paper) 12px); }
+.quick-change { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 8px 0 2px; }
+.quick-change > input { flex: 1 1 200px; width: auto; margin: 0; }
+.quick-change > [role='status'] { flex-basis: 100%; }
+.quick-change > [role='status']:empty { display: none; }
+.quick-offer { margin: 4px 0; padding: 8px 12px; border: 1px dashed var(--accent); border-radius: 8px; }
+.quick-offer .actions { margin-top: 6px; }
+.send-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 6px 0; }
+.send-row select { width: auto; margin: 0; }
+.send-row .hint { flex-basis: 100%; }
+.send-row .hint:empty { display: none; }
+.send-drag { padding: 5px 12px; border: 1px dashed var(--accent); border-radius: 8px; cursor: grab; user-select: none; }
+.send-drag[data-ready='no'] { cursor: progress; }
 .result-message { margin: 4px 0 8px; }
 .result-message textarea { width: 100%; margin: 6px 0; }
 .message-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
@@ -993,6 +1007,7 @@ html.covered :is(.caption-line, .progress-now, .today-leaf):not(:hover, :focus-w
 .booking-day.late { color: #8f2f22; }
 .booking-ready { margin: 0 0 2px; }
 .plan-form.booking-form > input:first-child { flex: 1 0 100%; }
+.booking-weekly { flex: 1 0 100%; }
 .booking-when { display: inline-flex; gap: 6px; align-items: center; }
 .dues-list { margin: 0 0 8px; padding: 0; list-style: none; }
 .dues-list li { display: flex; gap: 8px; align-items: center; padding: 5px 0; border-bottom: 1px solid rgba(59, 42, 30, 0.2); }
@@ -1062,7 +1077,7 @@ small.month-lunar.feast { color: #8f2f22; opacity: 1; }
 .day-log-part .toggle { display: flex; gap: 8px; align-items: baseline; padding: 3px 0; }
 .day-log-part .toggle[hidden] { display: none; }
 .day-log-row { display: flex; gap: 10px; align-items: center; padding: 3px 0; }
-.day-log-row > span:first-child { min-width: 8em; overflow-wrap: anywhere; }
+.day-log-row > span:first-child { flex: 0 0 8em; overflow-wrap: anywhere; }
 /* Out of the accounts into a claim (plan-2.1.md K401). */
 .claim-book { margin: 10px 0; }
 .claim-book .try-chip { margin: 4px 4px 0 0; }
@@ -2131,7 +2146,7 @@ button.progress-person:hover, button.progress-person:focus-visible { background:
 .result-card > .result-summary { flex-shrink: 1; min-height: 3.2em; }
 /* The smallest windows have no room left for the picture at all: the file name below says what it is. The summary goes down to a line. */
 @media (max-height: 460px) { button.result-thumb { display: none; } .result-card > .result-summary { min-height: 1.6em; } }
-button.result-thumb { flex-shrink: 1; min-height: 0; overflow: hidden; align-self: flex-start; margin: 2px 0 6px; padding: 0; border: 1px solid rgba(90, 60, 40, .35); background: var(--white); box-shadow: none; cursor: pointer; line-height: 0; }
+button.result-thumb { flex-shrink: 1; min-height: 56px; overflow: hidden; align-self: flex-start; margin: 2px 0 6px; padding: 0; border: 1px solid rgba(90, 60, 40, .35); background: var(--white); box-shadow: none; cursor: pointer; line-height: 0; }
 button.result-thumb[hidden] { display: none; }
 .result-thumb img { display: block; width: 280px; max-width: 100%; max-height: calc(30vh / var(--ui, 1)); object-fit: cover; object-position: top; }
 .result-thumb.whole img { width: auto; max-width: min(280px, 100%); object-fit: contain; }
@@ -2483,6 +2498,10 @@ body.riding .crust-bag { visibility: hidden; }
 .spend-book tr.spend-person { border-bottom: none; color: var(--soft); }
 .spend-book tr.spend-person th { padding-left: 12px; }
 .lan-choices { margin-right: 8px; }
+.lan-choices .toggle { margin: 6px 0; }
+.lan-choices .toggle input { flex: none; }
+.settings .lan-name { display: inline-block; width: 9em; margin: 0; padding: 4px 6px; }
+.lan-devices li { margin-bottom: 14px; }
 /* The album in the town's record (plan-2.0.md J23): small pictures of the street, two to a row, kept crisp. */
 .chronicle-photos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .chronicle-photo { margin: 0; }

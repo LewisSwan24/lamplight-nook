@@ -10,6 +10,7 @@ import { mealsOn } from './meals';
 import { onDay } from './onday';
 import { daysSaid, writtenDay } from './saiddays';
 import { lunarIn, lunarOf, nextLunar, dayName, monthName } from './lunar';
+import { partSaid, takenAt } from './gaugeparts';
 
 /** What the user wrote down, asked for again in a line (plan-2.1.md K497): "体重多少", "上次换床单是什么时候", "when is the dentist". Pure. */
 const DAY_MS = 86_400_000;
@@ -91,7 +92,9 @@ export function askDesk(line: string, desk: Desk, today: string): Answer | null 
   }
   // "小李电话" asks as well as "小李电话多少".
   const byKey = /(?:电话|手机|微信|邮箱|地址|住址|车牌|鞋码|尺码)(?:号码?)?$|['\u2019]s (?:phone(?: number)?|number|email|address|size)$/i.test(line);
-  if (!byKey && !WHEN.test(line) && !MUCH.test(line) && !/什么|啥|哪/.test(line)) return null;
+  // "血压", "morning blood pressure?": nothing but the name of a number asks for it (D44).
+  const bare = (takenAt(line, today)?.rest ?? line).toLowerCase();
+  if (!byKey && !desk.gauges.some((g) => g.name.toLowerCase() === bare) && !WHEN.test(line) && !MUCH.test(line) && !/什么|啥|哪/.test(line)) return null;
   // What is known about somebody (plan-2.1.md K515): the part of their note that was asked for.
   const who = named(desk.people, low);
   if (who?.note) {
@@ -110,8 +113,12 @@ export function askDesk(line: string, desk: Desk, today: string): Answer | null 
     if (c && day) return { of: day === today ? 'lastNow' : 'last', with: { name: c.name, day, n: String(between(day, today)) }, copy: day };
   }
   const g = named(desk.gauges, low.replace(/\bweigh\b/, 'weight').replace('多重', '体重'));
-  const mark = g?.list.filter((m) => m.day <= today).sort((a, b) => a.day.localeCompare(b.day)).at(-1);
-  if (g && mark) { const n = `${plain(mark.v)}${mark.w === undefined ? '' : `/${plain(mark.w)}`} ${g.unit}`.trim(); return { of: 'gauge', with: { name: g.name, n, day: mark.day }, copy: n }; }
+  // The last day's, the morning's beside the evening's; asked for one of them, the last of those (D44).
+  const so = g?.list.filter((m) => m.day <= today) ?? [];
+  const of = g?.two ? takenAt(line, today) : null;
+  const one = of && so.filter((m) => m.part === of.part && (of.day === today || m.day === of.day)).at(-1);
+  const mark = one || so.at(-1);
+  if (g && mark) { const n = `${(one ? [one] : so.filter((m) => m.day === mark.day)).map((m) => `${partSaid(m.part)} ${plain(m.v)}${m.w === undefined ? '' : `/${plain(m.w)}`}`.trim()).join(strings.app.listSeparator)} ${g.unit}`.trim(); return { of: 'gauge', with: { name: g.name, n, day: mark.day }, copy: n }; }
   const a = named(desk.aims, low);
   if (a) { const now = aimNow(a, today); const [n, left] = [now.sum, now.left].map((x) => `${plain(x / 100)} ${a.unit}`.trim()); return { of: now.done ? 'aimDone' : 'aim', with: { name: a.name, n, left }, copy: n }; }
   if (/吃什么|吃啥|\bfor (?:breakfast|lunch|dinner|supper)\b/i.test(line)) {

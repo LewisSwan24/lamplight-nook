@@ -6999,8 +6999,21 @@ const SCENARIOS = {
       await shop.order({ template: 'demo' });
       await shop.submit();
       await phone.waitForFunction(() => document.querySelectorAll('#events li').length > 0, null, { timeout: 30_000 });
+      // What is being made is told in plain words, and how it went stays folded away until it is asked for (D36).
+      await phone.locator('#now-list li').first().waitFor({ timeout: 10_000 });
       await phone.screenshot({ path: join(out, 'lan-phone-events.png') });
       check((await shop.workUntilDone()).ok, 'the commission did not finish');
+      await phone.locator('#now-done li[data-how="done"]').first().waitFor({ timeout: 10_000 });
+      check(await phone.locator('#now-list li').count() === 0 && await phone.locator('#now-none').isVisible(), 'the finished commission still stands as being made on the phone');
+      const top = await phone.locator('body').innerText();
+      check(!/\bcat\b|index\.html|\.css|npm /.test(top), `the phone shows a command or a file by itself: ${top.slice(0, 400)}`);
+      await phone.screenshot({ path: join(out, 'lan-phone-done.png'), fullPage: true });
+      await phone.locator('#events > summary').click();
+      const some = phone.locator('#events li details').first();
+      await some.locator('summary').click();
+      check((await some.locator('p').innerText()).length > 0, 'nothing stands behind a line on the phone');
+      await phone.screenshot({ path: join(out, 'lan-phone-how.png'), fullPage: true });
+      await phone.locator('#events > summary').click();
 
       // The result reaches over the toolbar: put it away first.
       await page.keyboard.press('Escape');
@@ -7021,6 +7034,49 @@ const SCENARIOS = {
       check((await phone.locator('#notes-ask').innerText()).includes(lang === 'en' ? 'Milk' : '牛奶'), `what to buy was not told on the phone: ${await phone.locator('#notes-ask').innerText()}`);
       check((await phone.locator('#notes-ask').boundingBox()).y > (await phone.locator('#notes-form').boundingBox()).y, 'the answer stands above the line it was typed in');
       await phone.screenshot({ path: join(out, 'lan-phone-notes.png'), fullPage: true });
+
+      // Homework and the school bag are ticked on the phone, and it is so in the shop (D33): what goes in the bag every week as well.
+      const [work, rope, cup] = lang === 'en' ? ['Maths page 12', 'skipping rope', 'water bottle'] : ['语文 背诵第3课', '跳绳', '水杯'];
+      await page.evaluate(async ([zh, bag]) => {
+        const t = new Date(Date.now() + 86_400_000); const due = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
+        await window.lamplight.changeDesk({ do: 'addHomework', items: zh ? [{ subject: '语文', text: '背诵第3课', due }, { text: '明天带跳绳', due, bring: true }] : [{ subject: 'Maths', text: 'page 12', due }, { text: 'bring skipping rope', due, bring: true }] });
+        await window.lamplight.changeDesk({ do: 'keepBag', text: bag, days: [0, 1, 2, 3, 4, 5, 6] });
+      }, [lang !== 'en', cup]);
+      // Not by the switch for the notes: the homework has one of its own (D35).
+      await phone.locator('#notes-open').click();
+      await phone.locator('#notes-open').click();
+      await phone.locator('#notes-today label').first().waitFor({ timeout: 5000 });
+      check(!(await phone.locator('#notes-body').innerText()).includes(work), 'the phone shows the homework without having been let see it');
+      await page.locator('.settings .lan-devices .lan-school input').check();
+      // What may be seen has changed, so the board on the phone is put away, to be opened anew.
+      await phone.waitForFunction(() => document.getElementById('notes-body').hidden, null, { timeout: 5000 });
+      await phone.locator('#notes-open').click();
+      await shop.shot(join(out, 'lan-settings-school.png'));
+      for (const name of [work, rope, cup]) {
+        const tick = phone.locator('#notes-today label', { hasText: name }).locator('input');
+        await tick.click({ timeout: 5000 });
+        await phone.waitForFunction((n) => [...document.querySelectorAll('#notes-today label')].some((l) => l.textContent.includes(n) && l.querySelector('input').checked && !l.querySelector('input').disabled), name, { timeout: 5000 });
+      }
+      const packed = (await page.evaluate(() => window.lamplight.desk())).homework;
+      check(packed.length === 3 && packed.every((h) => h.done), `ticked on the phone, the shop has ${JSON.stringify(packed)}`);
+      await phone.screenshot({ path: join(out, 'lan-phone-homework.png'), fullPage: true });
+
+      // Who comes for what is by itself as well (D37), and is asked about once more before it is written down.
+      const client = lang === 'en' ? 'Mrs Lee' : '王姐';
+      await page.evaluate((who) => { const t = new Date(); return window.lamplight.changeDesk({ do: 'keepBooking', booking: { who, what: 'x 1', day: `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`, sum: 5000, paid: 1000 } }); }, client);
+      await phone.locator('#notes-open').click();
+      await phone.locator('#notes-open').click();
+      await phone.locator('#notes-today label').first().waitFor({ timeout: 5000 });
+      check(!(await phone.locator('#notes-body').innerText()).includes('40.00'), 'the phone shows what a customer owes without having been let see it');
+      await page.locator('.settings .lan-devices .lan-bookings input').check();
+      await phone.waitForFunction(() => document.getElementById('notes-body').hidden, null, { timeout: 5000 });
+      await phone.locator('#notes-open').click();
+      const pickup = phone.locator('.pickup', { hasText: client }).locator('button');
+      await pickup.click({ timeout: 5000 });
+      check((await pickup.innerText()).includes('40.00') && !(await page.evaluate(() => window.lamplight.desk())).bookings[0].came, 'handed over without asking for the money first');
+      await pickup.click();
+      await phone.waitForFunction(() => !document.querySelector('.pickup'), null, { timeout: 5000 });
+      check(!!(await page.evaluate(() => window.lamplight.desk())).bookings[0].came, 'picked up on the phone, the shop does not have it');
 
       await page.locator('.settings .lan-devices li button.link').first().click();
       await phone.waitForFunction((w) => document.getElementById('state')?.textContent === w, L.ui.lan.page.refused, { timeout: 10_000 });

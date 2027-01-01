@@ -30,7 +30,7 @@ import { askerOf, dismissDecision, showDecision } from './ui/decision';
 import { showMeeting } from './ui/meeting';
 import { updateHotspots } from './ui/hotspots';
 import { formatUsd } from '../shared/money';
-import { answerFirst, boardSteps, closePanel, budgetLine, clearWorkSigns, commissionFormOpen, renderBoard, setReplayBadge, setSlipFills, showPlan, showActorCard, showCommissionForm, showResult, showResultPreview } from './ui/panels';
+import { answerFirst, boardSteps, closePanel, budgetLine, clearWorkSigns, commissionFormOpen, freshThumb, renderBoard, setReplayBadge, setSlipFills, showPlan, showActorCard, showCommissionForm, showResult, showResultPreview } from './ui/panels';
 import { ACTIVE_FPS, applyFps, framesPerSecond, type Loop } from './game/pacer';
 import { closeRunning, hasFailureCard, onCapGo, refreshRunning, showFailure, showInterrupted, showPending, showRunning } from './ui/run';
 import { type ObjectId, objectReaction } from './game/objects';
@@ -111,7 +111,7 @@ import { homeworkWords, showHomework } from './ui/homework';
 import { manuscriptWords, showManuscript } from './ui/manuscript';
 import { showManyOwn } from './ui/manyout';
 import { owedWords, showReceipts } from './ui/receipts';
-import { showWorktime, workGoing } from './ui/worktime';
+import { showWorktime, workGoing, workPaidLow } from './ui/worktime';
 import { appliedWords, showApplied } from './ui/applied';
 import { showVisits, visitWords } from './ui/visits';
 import { billWords, showDues } from './ui/dues';
@@ -2022,6 +2022,14 @@ async function draftsOf(id: string | undefined): Promise<[Work, Work] | null> {
   const other = mine.want.endsWith(second) ? works.find((w) => w.want === mine.want!.slice(0, -second.length)) : works.find((w) => w.want === mine.want + second);
   return other ? (mine.want.endsWith(second) ? [other, mine] : [mine, other]) : null;
 }
+/** The work up close from the card it was handed over on, and back to that card, with its picture as it is by then. */
+const lookAt = (id: string) => void (async () => {
+  const card = document.querySelector<HTMLElement>('#ui .result-card');
+  const work = (await window.lamplight.shopState()).works.find((w) => w.id === id);
+  if (!work) return;
+  if (!card) return void showPeek(window.lamplight, [work], 0, () => scene.onWorksClick());
+  void showPeek(window.lamplight, [work], 0, () => { replaceOpen(card); void freshThumb(window.lamplight, card, id); }, strings.ui.quickChange.back);
+})();
 function resultCard(result: CommissionResult) {
   // Asked now: by the time the card opens, this one is on the shelf too.
   const firstWork = worksKept === 0;
@@ -2044,14 +2052,12 @@ function resultCard(result: CommissionResult) {
         const card = document.querySelector<HTMLElement>('#ui .result-card');
         if (t && kept.length > 1) void showCompare(window.lamplight, t.project, t.rounds, kept.at(-2)!.n, kept.at(-1)!.n, () => (card ? replaceOpen(card) : void showTimeline(window.lamplight, t.project.id)));
       })() : undefined,
+      send: result.repair ? undefined : window.lamplight,
       copy: (text) => window.lamplight.copyText(text),
       mark: (id, marks) => void window.lamplight.markWork(id, marks),
       missing: result.repair ? undefined : (id, words) => void revise(id, undefined, words),
-      lookIn: result.repair ? undefined : (id) => void (async () => {
-        const card = document.querySelector<HTMLElement>('#ui .result-card');
-        const work = (await window.lamplight.shopState()).works.find((w) => w.id === id);
-        if (work) void showPeek(window.lamplight, [work], 0, () => (card ? replaceOpen(card) : scene.onWorksClick()));
-      })(),
+      lookIn: result.repair ? undefined : lookAt,
+      quick: result.repair ? undefined : { api: window.lamplight, hand: (id, text) => void changeNow(id, text), look: lookAt },
       restore: (id) => window.lamplight.restorePrevious(id),
       undo: (id) => window.lamplight.undoWork(id),
       decideRepair: (id, keep) => window.lamplight.decideRepair(id, keep),
@@ -2316,14 +2322,23 @@ async function revise(id: string, title?: string, words?: string, then?: () => v
   const files = book.commissions.find((c) => c.id === id)?.form?.inPlace ? undefined : { api: window.lamplight, items: [] as Material[] };
   const ask = await showRevise(current?.avatar, title, {
     mine: asks, keep: (text) => void window.lamplight.changeDesk({ do: 'keepAsk', text }), drop: (text) => void window.lamplight.changeDesk({ do: 'dropAsk', text }),
-  }, words, files);
+  }, words, files, { api: window.lamplight, id });
   if (!ask) return;
   then?.();
+  await sendBack(id, ask, picture, files?.items.map((m) => m.path));
+}
+/** Straight from the card the work was handed over on (D42); what stands in the way is said as for any other change. */
+async function changeNow(id: string, ask: string) {
+  if (notReady(await window.lamplight.envStatus())) return revise(id, undefined, ask);
+  closePanel();
+  await sendBack(id, ask);
+}
+async function sendBack(id: string, ask: string, picture?: string, materials?: string[]) {
   append(`revise ${id}: ${ask}`);
   placedAt = Date.now();
   const { flags, vars } = await window.lamplight.recallForRevision(id);
   nextContext({ brief: shorten(ask), flags, vars });
-  await run(ask, () => window.lamplight.reviseCommission({ id, ask, picture, materials: files?.items.map((m) => m.path) }));
+  await run(ask, () => window.lamplight.reviseCommission({ id, ask, picture, materials }));
 }
 onNotebookRevise((id, title) => void revise(id, title));
 /** One change asked of several works (plan-2.1.md K191): a round each, side by side or waiting their turn as any others do. */
@@ -3324,7 +3339,7 @@ async function openShop() {
     if (pill) waits.push({ kind: 'count', text: pill, go: () => void showPills(api, localDay(new Date()), syncNotes) });
     const school = homeworkWords(desk.homework, localDay(now), desk.schoolBag);
     if (school) waits.push({ kind: 'count', text: school, go: () => void showHomework(api, localDay(new Date()), syncNotes) });
-    const working = workGoing(desk.worktime);
+    const working = workGoing(desk.worktime) ?? workPaidLow(desk.worktime, localDay(now));
     if (working) waits.push({ kind: 'count', text: working, go: () => void showWorktime(api, localDay(new Date()), syncNotes) });
     const owes = owedWords(desk.receipts.list, localDay(now));
     if (owes) waits.push({ kind: 'count', text: owes, go: () => void showReceipts(api, localDay(new Date()), syncNotes) });
@@ -3415,7 +3430,7 @@ async function openShop() {
       // What can be worked out is told at once, and a click copies it (plan-2.1.md K412); what is written down opens where it stands (K521).
       ...answersTo(typed, known, new Date(), localDay(new Date()), unitSaid).map((a) => use(`mean-say-${a.of}`, answerSaid(a), PAGE_OF[a.of] === 'dayPlan' && a.with.day ? () => void showDayPlan(api, localDay(new Date()), a.with.day) : all.find((t) => t.kind === 'do' && t.id === PAGE_OF[a.of])?.go ?? (() => void api.copyText(a.copy).then(() => greet(fill(strings.ui.answers.copied, { what: a.copy })))))),
       // A line that has a place of its own goes there (plan-2.1.md K406).
-      ...meant(typed, known, localDay(new Date())).map((m) => use(`mean-${m.to}`, fill(strings.ui.oneLine[m.to], { what: m.what }), () => void api.changeDesk(m.change).then((desk) => { if (!desk) return greet(strings.ui.oneLine.full); syncNotes(desk); sfx('success'); void offerBack(api, doneWords(desk, m, localDay(new Date()))); }))),
+      ...meant(typed, known, localDay(new Date())).map((m) => ({ ask: m.ask, ...use(`mean-${m.to}`, fill(strings.ui.oneLine[m.to], { what: m.what }), () => void api.changeDesk(m.change).then((desk) => { if (!desk) return greet(strings.ui.oneLine.full); syncNotes(desk); sfx('success'); void offerBack(api, doneWords(desk, m, localDay(new Date()))); })) })),
       use('use-order', fill(U.order, { words: typed }), () => void newCommission([], true, { want: typed })),
       ...((said) => {
         const own = meant(typed, known, localDay(new Date())).some((m) => m.to === 'plan' || m.to === 'weekly');

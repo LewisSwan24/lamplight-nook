@@ -1,6 +1,7 @@
 import type { Desk, DeskChange } from '../../shared/desk';
 import { daysTo } from '../../shared/dues';
-import { since, type Gauge } from '../../shared/gauges';
+import { partSaid } from '../../shared/gaugeparts';
+import { morningAndEvening, since, type Gauge } from '../../shared/gauges';
 import { dateFormat, fill, locale, strings } from '../../shared/i18n';
 import { tellVisit } from '../../shared/tell';
 import type { LamplightApi } from '../../shared/types';
@@ -21,8 +22,8 @@ export function visitWords(all: readonly Visit[], today: string): string | null 
 function page(all: readonly Visit[], who: string, desk: Desk, gauges: readonly Gauge[], today: string): string {
   const part = (title: string, body: string) => (body ? `<h2>${safe(title)}</h2>${body}` : '');
   const pills = takenNow(desk.pills, who, today);
-  const nums = gauges.flatMap((g) => { const l = since(g, today, 30); return l.length ? [`<h3>${safe(g.name)}${g.unit ? ` (${safe(g.unit)})` : ''}</h3><p class="n">${l.map((m) => `<span>${Number(m.day.slice(5, 7))}/${Number(m.day.slice(8))} <b>${m.w === undefined ? m.v : `${m.v}/${m.w}`}</b></span>`).join('')}</p>`] : []; });
-  return `<!DOCTYPE html><html lang="${locale()}"><meta charset="utf-8"><title>${safe(V.title)}</title><style>@page { size: A4; margin: 15mm; } body { margin: 0; color: #1d1813; font: 10.5pt/1.55 "Microsoft YaHei", "Segoe UI", sans-serif; } h1 { margin: 0 0 1mm; font-size: 17pt; } h2 { margin: 6mm 0 1mm; font-size: 12.5pt; border-bottom: .3mm solid #8a7a66; } h3 { margin: 2mm 0 0; font-size: 10.5pt; } p, ul { margin: 1mm 0; } li { break-inside: avoid; } .n span { display: inline-block; min-width: 30mm; } .ask div { height: 9mm; border-bottom: .2mm solid #cbbfa9; }</style>
+  const nums = gauges.flatMap((g) => { const l = since(g, today, 30); const both = morningAndEvening(l); return l.length ? [`<h3>${safe(g.name)}${g.unit ? ` (${safe(g.unit)})` : ''}</h3>${both ? `<p>${safe(fill(strings.ui.gauges.twice, { am: `${both[0].v}/${both[0].w}`, pm: `${both[1].v}/${both[1].w}` }))}</p>` : ''}<p class="n">${l.map((m) => `<span>${Number(m.day.slice(5, 7))}/${Number(m.day.slice(8))} ${partSaid(m.part)} <b>${m.w === undefined ? m.v : `${m.v}/${m.w}`}</b></span>`).join('')}</p>`] : []; });
+  return `<!DOCTYPE html><html lang="${locale()}"><meta charset="utf-8"><title>${safe(V.title)}</title><style>@page { size: A4; margin: 15mm; } body { margin: 0; color: #1d1813; font: 10.5pt/1.55 "Microsoft YaHei", "Segoe UI", sans-serif; } h1 { margin: 0 0 1mm; font-size: 17pt; } h2 { margin: 6mm 0 1mm; font-size: 12.5pt; border-bottom: .3mm solid #8a7a66; } h3 { margin: 2mm 0 0; font-size: 10.5pt; } p, ul { margin: 1mm 0; } li { break-inside: avoid; } .n span { display: inline-block; min-width: 40mm; } .ask div { height: 9mm; border-bottom: .2mm solid #cbbfa9; }</style>
 <h1>${safe(who ? fill(V.pageOf, { who }) : V.page)}</h1><p>${safe(dayName(today))}</p>
 ${part(V.takes, pills.length ? `<ul>${pills.map((p) => `<li><b>${safe(p.name)}</b> ${safe(p.dose ?? '')} ${p.at.join('  ')}</li>`).join('')}</ul>` : '')}
 ${part(V.numbers, nums.join(''))}

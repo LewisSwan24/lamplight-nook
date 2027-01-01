@@ -1,19 +1,15 @@
 import type { Desk, DeskChange } from '../../shared/desk';
 import { daysTo } from '../../shared/dues';
-import { bagFor, bagIn, byDue, homeworkIn, newOnes, readHomework, toDo, type BagItem, type Homework } from '../../shared/homework';
+import { bagIn, byDue, homeworkIn, newOnes, readHomework, toDo, type BagItem, type Homework } from '../../shared/homework';
 import { dateFormat, fill, strings } from '../../shared/i18n';
 import { tellHomework } from '../../shared/tell';
 import type { LamplightApi } from '../../shared/types';
 import { sfx } from '../audio/sound';
 import { el } from './dom';
 import { closeButton, replaceOpen } from './panels';
+import { bagOn, dayName, forDay, withBag } from '../../shared/schoolday';
 
 const H = strings.ui.homework;
-const dayName = (day: string) => dateFormat({ weekday: 'long', month: 'short', day: 'numeric', timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
-const forDay = (day: string, today: string) => { const n = daysTo(day, today); return n < 0 ? fill(H.missed, { day: dayName(day) }) : n === 0 ? H.forToday : n === 1 ? H.forTomorrow : fill(H.forDay, { day: dayName(day) }); };
-const tomorrowOf = (day: string) => new Date(Date.parse(`${day}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
-/** What goes in the bag every week, for tomorrow, as long as it is not on the list itself: ticked, it is put there. */
-const withBag = (all: readonly Homework[], bag: readonly BagItem[], today: string): Homework[] => bagFor(bag, all, tomorrowOf(today)).map((h) => ({ id: '', ...h }));
 /** For the list of what waits: what is still to be done for tomorrow, or before. */
 export function homeworkWords(done: readonly Homework[], today: string, bag: readonly BagItem[] = []): string | null {
   const all = [...done, ...withBag(done, bag, today)];
@@ -45,7 +41,7 @@ export async function showHomework(api: LamplightApi, today: string, synced: (de
     weekly.replaceChildren(...bag.map((b) => el('li', {}, el('div', {}, el('b', {}, b.days.map((d) => dateFormat({ weekday: 'short', timeZone: 'UTC' }).format(new Date(Date.UTC(2026, 0, 4 + d)))).join(strings.app.listSeparator)), ` ${[b.who, b.text].filter(Boolean).join(' ')}`), el('button.link', { type: 'button', 'aria-label': fill(strings.ui.things.dropOne, { name: b.text }), onclick: () => void change({ do: 'dropBag', id: b.id }) }, strings.ui.things.drop))));
     kept.firstElementChild!.textContent = bag.length ? fill(H.bagKept, { n: String(bag.length) }) : H.bagAdd;
     lists.replaceChildren(...(days.length ? days.map(({ due, work, bring }) => el('section', {},
-      el(due < today ? 'h4.booking-day.late' : 'h4.booking-day', {}, work.length ? forDay(due, today) : fill(H.bagDay, { day: daysTo(due, today) === 1 ? H.tomorrow : dayName(due) }), work.length ? el('span.hint', {}, fill(H.count, { done: String(work.filter((h) => h.done).length), n: String(work.length) })) : null,
+      el(due < today ? 'h4.booking-day.late' : 'h4.booking-day', {}, work.length ? forDay(due, today) : bagOn(due, today), work.length ? el('span.hint', {}, fill(H.count, { done: String(work.filter((h) => h.done).length), n: String(work.length) })) : null,
         el('button.link', { type: 'button', 'aria-label': fill(H.tellOne, { day: dayName(due) }), onclick: async () => { await api.copyText(tellHomework(work.length ? forDay(due, today) : dayName(due), [...work, ...bring])); said.textContent = H.told; } }, H.tell)),
       work.length ? el('ul.homework-list', {}, ...work.map(row)) : null,
       bring.length ? el('div.homework-bag', {}, work.length ? el('b', {}, H.bag) : null, el('ul.homework-list', {}, ...bring.map(row))) : null)) : [el('p.hint', {}, H.none)]));

@@ -27,7 +27,7 @@ describe('visits to a doctor', () => {
     expect(said(forAfar(desk) as typeof desk)).not.toMatch(/市一院|河边书店/);
     const main = readFileSync('app/main/index.ts', 'utf8');
     expect(main).toContain('dated: onDay(forAfar(desk)');
-    expect(main).toContain('answersTo(line, forAfar(memory.desk())');
+    expect(main).toContain('answersTo(line, forAfar(memory.desk(), school)');
   });
   it('the medicines of the same one, those still taken', () => {
     const p = (id: string, more: object) => ({ id, name: id, at: ['08:00'], each: 1, taken: [], ...more });

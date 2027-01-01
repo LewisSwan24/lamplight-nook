@@ -1,5 +1,5 @@
 import { answerSaid, answersTo, unitSaid } from '../../shared/answers';
-import { meant, whenSaid } from '../../shared/oneline';
+import { meant, whenSaid, surely } from '../../shared/oneline';
 import { COLOR_CHARS, NOTE_CHARS, NOTE_COLORS, NOTE_EVERY, type NoteEvery, notesDue, notesInOrder, type Desk, type DeskChange, type DeskNote } from '../../shared/desk';
 import { dateFormat, fill, strings } from '../../shared/i18n';
 import type { LamplightApi } from '../../shared/types';
@@ -128,12 +128,12 @@ export async function showNotes(api: LamplightApi, today: string, order: (note: 
     if (`${due.value}|${at.value}` === (filled || '|')) { due.value = said2.due ?? ''; at.value = said2.at ?? ''; due.dispatchEvent(new Event('change')); filled = `${due.value}|${at.value}`; }
     // A question is answered on the spot (plan-2.1.md K498).
     const [answer] = answersTo(words.value, desk, new Date(), today, unitSaid);
-    belongs.replaceChildren(...(answer ? [el('span.hint', { role: 'status' }, answerSaid(answer))] : []), ...meant(words.value, desk, today).slice(0, 2).map((m) => el('button.try-chip', { type: 'button', onclick: async () => { if (await change(m.change, fill(strings.ui.oneLine.done, { what: m.what }))) { words.value = filled = ''; belongs.replaceChildren(); words.focus(); void offerBack(api, doneWords(desk, m, today)); } } }, fill(strings.ui.oneLine[m.to], { what: m.what }))));
+    belongs.replaceChildren(...(answer ? [el('span.hint', { role: 'status' }, answerSaid(answer))] : []), ...((all) => [...(all[0]?.ask ? [el('span.hint', { role: 'status' }, strings.ui.oneLine.which)] : []), ...all.slice(0, all[0]?.ask ? 8 : 2)])(meant(words.value, desk, today)).map((m) => m instanceof Node ? m : el('button.try-chip', { type: 'button', onclick: async () => { if (await change(m.change, fill(strings.ui.oneLine.done, { what: m.what }))) { words.value = filled = ''; belongs.replaceChildren(); words.focus(); void offerBack(api, doneWords(desk, m, today)); } } }, fill(strings.ui.oneLine[m.to], { what: m.what }))));
   });
   const ask = offerLines(words, (lines) => change({ do: 'addNotes', texts: lines }, N.added), async () => (await api.desk()).notes.length, {
-    of: (line) => { const m = meant(line, desk, today)[0]; return m ? fill(strings.ui.oneLine[m.to], { what: m.what }) : null; }, stays: N.add,
+    of: (line) => { const m = surely(meant(line, desk, today)); return m ? fill(strings.ui.oneLine[m.to], { what: m.what }) : null; }, stays: N.add,
     // Looked at again for each: the one before may have changed the count.
-    put: async (line) => { const now = await api.desk(); return change(meant(line, now, today)[0]?.change ?? { do: 'addNote', text: line, ...whenSaid(line, new Date(), strings.ui.mini.dayWords) }); },
+    put: async (line) => { const now = await api.desk(); return change(surely(meant(line, now, today))?.change ?? { do: 'addNote', text: line, ...whenSaid(line, new Date(), strings.ui.mini.dayWords) }); },
   });
   draw();
   replaceOpen(el('div.card.paper.notes-card', { role: 'dialog', 'aria-label': N.title },

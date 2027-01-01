@@ -5,7 +5,7 @@ import { el } from './dom';
 import { closeButton, closePanel, replaceOpen } from './panels';
 import { workIconEl } from './shelf';
 
-export type FinderThing = Findable & { icon?: WorkIcon; go: () => void };
+export type FinderThing = Findable & { icon?: WorkIcon; go: () => void; /** One of several it may be: none of them is picked beforehand, so Enter alone writes nothing down (D34). */ ask?: boolean };
 
 /**
  * Find anything by typing (plan-2.1.md K3): Ctrl+K, or the glass on the toolbar. The arrow keys go down the list and
@@ -42,7 +42,7 @@ export function showFinder(things: FinderThing[], first: FinderThing[], inside: 
         deeper = { typed, things: got };
         const kept = at;
         draw();
-        mark(kept);
+        if (kept >= 0) mark(kept);
       }, 250);
     }
     // The words themselves can be put to use (plan-2.1.md K123): a commission, a note, one of today's three. Last, so that Enter still goes to what was found.
@@ -57,6 +57,11 @@ export function showFinder(things: FinderThing[], first: FinderThing[], inside: 
     }, t.icon ? workIconEl(t.icon) : null, el('span.finder-name', {}, t.name), t.note ? el('span.finder-note', {}, t.note) : null, el('span.finder-kind', {}, F.kinds[t.kind]))));
     said.textContent = !typed ? F.hint : found.some((t) => t.kind !== 'use') ? fill(F.found, { n: String(found.filter((t) => t.kind !== 'use').length) }) : uses.some(plain) ? F.hint : F.none;
     mark(0);
+    if (!found[0]?.ask) return;
+    said.textContent = strings.ui.oneLine.which;
+    at = -1;
+    list.firstElementChild!.setAttribute('aria-selected', 'false');
+    box.removeAttribute('aria-activedescendant');
   };
   const box = el('input.finder-box', {
     type: 'search', placeholder: F.placeholder, 'aria-label': F.placeholder, spellcheck: 'false', autocomplete: 'off',
@@ -69,6 +74,7 @@ export function showFinder(things: FinderThing[], first: FinderThing[], inside: 
       if (step) {
         e.preventDefault();
         // Past either end, round to the other; a page stops there.
+        if (at < 0 && step < 0) at = 0;
         mark(Math.abs(step) > 1 || !found.length ? at + step : (at + step + found.length) % found.length);
       } else if (e.key === 'Enter' && found[at]) {
         e.preventDefault();

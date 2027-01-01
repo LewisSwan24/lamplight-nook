@@ -1,13 +1,13 @@
 import { request, type IncomingHttpHeaders } from 'node:http';
 import { connect } from 'node:net';
-import { mkdtempSync, readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import nacl from 'tweetnacl';
 import { afterEach, describe, expect, it } from 'vitest';
 import { DecisionBroker } from '../app/main/decision-broker';
 import { lanPage } from '../app/main/lan-page';
-import { homeAddresses, LanServer, toLanAsk } from '../app/main/lan';
+import { homeAddresses, LanServer, NO_DAY, toLanAsk } from '../app/main/lan';
 import type { DecisionRequest } from '../app/shared/types';
 
 // The connection on the home network (docs/plan-1.5.md E1): off until switched on, only on home-network addresses,
@@ -182,13 +182,17 @@ describe('the server', () => {
     const s = make();
     const port = await s.start(0);
     const { id, k } = await pairUp(s, port);
-    s.push({ t: 5, kind: 'tool', agent: 'adeng', plain: 'Reading the brief' });
+    s.push({ t: 5, kind: 'tool_start', tool: 'Read', agent: 'adeng', plain: 'Reading brief.md', run: 'r1', title: 'A card' });
     const got = await send(port, '/poll', sealed(id, k, { c: 2, after: 0 }));
     const said = open(k, got.text);
-    expect(said.events).toEqual([{ seq: 1, t: 5, kind: 'tool', agent: 'adeng', plain: 'Reading the brief' }]);
+    expect(said.view).toEqual({ now: [], done: [], log: [{ run: 'r1', title: 'A card', t: 5, lines: [{ word: 'make', n: 1, t: 5, since: 5, more: ['Reading brief.md'] }] }] });
     expect(said.next).toBe(1);
-    // Nothing new: the poll waits, then comes back empty.
-    expect(open(k, (await send(port, '/poll', sealed(id, k, { c: 3, after: 1 }))).text).events).toEqual([]);
+    // Nothing new: the poll waits, then says the same again.
+    expect(open(k, (await send(port, '/poll', sealed(id, k, { c: 3, after: 1 }))).text)).toMatchObject({ next: 1, view: said.view });
+    // One that only watches is not told what it is for, nor what is in it.
+    s.setRole(id, 'watch');
+    expect((await send(port, '/poll', sealed(id, k, { c: 4, after: 0 }))).status).toBe(200);
+    expect(JSON.stringify(open(k, (await send(port, '/poll', sealed(id, k, { c: 5, after: 0 }))).text))).not.toMatch(/A card|brief/);
   });
 
   it('stops taking pairing tries for a minute after five wrong ones', async () => {
@@ -301,5 +305,179 @@ describe('requests on the phone', () => {
     expect((await send(port, '/answer', once)).status).toBe(200);
     expect((await send(port, '/answer', { ...once })).status).toBe(403);
     expect(broker.waiting).toBe(1);
+  });
+});
+
+describe('homework has a switch of its own', () => {
+  const day = { ...NO_DAY, buy: [{ id: 'b1', text: '牛奶', done: false }], school: [{ title: '明天要交的', list: [{ id: 'h1', name: '小明 语文', done: false }] }] };
+  const shop = async (stored?: object[]) => {
+    const file = join(mkdtempSync(join(tmpdir(), 'lamplight-lan-')), 'devices.json');
+    if (stored) writeFileSync(file, JSON.stringify(stored));
+    const asked: unknown[] = [];
+    const s = new LanServer({ file, addresses: () => ['127.0.0.1'], now: () => clock, waitMs: 200,
+      notes: (change, school) => { asked.push(['notes', change, school]); return [{ id: 'n1', text: '交房租' }]; }, belongs: (line, school) => { asked.push(['belongs', line, school]); return null; }, question: (line, school) => { asked.push(['question', line, school]); return null; }, today: (tick) => { asked.push(['tick', tick]); return day; } });
+    servers.push(s);
+    return { s, port: await s.start(0), asked };
+  };
+  const ask = async (port: number, d: { id: string; k: Uint8Array }, c: number, msg: object) => { const r = await send(port, '/notes', sealed(d.id, d.k, { c, ...msg })); return r.status === 200 ? open(d.k, r.text) : r.status; };
+  it('is off for a new phone, and for one that was let see the notes before there was a switch', async () => {
+    const k = nacl.randomBytes(32);
+    const { s, port, asked } = await shop([{ id: 'old', name: 'phone', added: '2026-12-01', paired: true, role: 'approve', sees: 'none', capUsd: 0, notes: true, key: b64(k), counter: 0 }]);
+    expect(s.devices()[0]).toMatchObject({ notes: true, school: false });
+    const got = await ask(port, { id: 'old', k }, 1, {});
+    expect(got.notes).toHaveLength(1);
+    expect(got.today.buy).toHaveLength(1);
+    expect(JSON.stringify(got)).not.toMatch(/小明|明天要交的/);
+    // Neither a tick nor a line gets round it.
+    await ask(port, { id: 'old', k }, 2, { school: 'h1', done: true });
+    expect(asked).not.toContainEqual(['tick', { school: 'h1', done: true }]);
+    await ask(port, { id: 'old', k }, 3, { text: '数学作业做完了' });
+    expect(asked).toContainEqual(['belongs', '数学作业做完了', false]);
+    expect(asked).toContainEqual(['question', '数学作业做完了', false]);
+  });
+  it('on, the phone has it and may tick; with the notes off it has nothing else', async () => {
+    const { s, port, asked } = await shop();
+    const d = await pairUp(s, port);
+    expect(await ask(port, d, 2, {})).toBe(403);
+    s.setSchool(d.id, true);
+    expect(open(d.k, (await send(port, '/poll', sealed(d.id, d.k, { c: 3, after: 0 }))).text)).toMatchObject({ notes: false, school: true });
+    const got = await ask(port, d, 4, { school: 'h1', done: true });
+    expect(asked).toContainEqual(['tick', { school: 'h1', done: true }]);
+    expect(got).toEqual({ notes: null, today: { ...NO_DAY, school: day.school } });
+    await ask(port, d, 5, { text: '买牛奶' });
+    await ask(port, d, 6, { buy: 'b1', done: true });
+    await ask(port, d, 7, { id: 'n1' });
+    expect(asked.filter((x) => (x as unknown[])[0] !== 'tick' || JSON.stringify(x).includes('b1'))).toEqual([]);
+    s.setNotes(d.id, true);
+    expect((await ask(port, d, 8, {})).today).toEqual(day);
+    s.setSchool(d.id, false);
+    expect((await ask(port, d, 9, {})).today.school).toEqual([]);
+  });
+});
+
+describe('who comes for what has a switch of its own', () => {
+  const rows = [{ title: '今天', list: [{ id: 'b1', name: '15:00 王姐 蛋糕', small: '还差 188', take: '收了 188，取走了' }] }];
+  it('off until it is asked for, whatever else the phone may see; on, it is seen and ticked off, and nothing else', async () => {
+    const ticks: unknown[] = [];
+    const s = new LanServer({ file: join(mkdtempSync(join(tmpdir(), 'lamplight-lan-')), 'devices.json'), addresses: () => ['127.0.0.1'], now: () => clock, waitMs: 200,
+      notes: () => [], today: (tick) => { ticks.push(tick); return { ...NO_DAY, buy: [{ id: 'x', text: '牛奶', done: false }], school: [{ title: '作业', list: [] }], pickups: rows }; } });
+    servers.push(s);
+    const port = await s.start(0);
+    const d = await pairUp(s, port);
+    const ask = async (c: number, msg: object) => { const r = await send(port, '/notes', sealed(d.id, d.k, { c, ...msg })); return r.status === 200 ? open(d.k, r.text) : r.status; };
+    expect(s.devices()[0].bookings).toBe(false);
+    s.setNotes(d.id, true); s.setSchool(d.id, true);
+    expect(JSON.stringify(await ask(2, { pickup: 'b1' }))).not.toMatch(/王姐|188/);
+    expect(ticks).toEqual([null]);
+    s.setNotes(d.id, false); s.setSchool(d.id, false);
+    expect(await ask(3, {})).toBe(403);
+    s.setBookings(d.id, true);
+    expect(await ask(4, { pickup: 'b1' })).toEqual({ notes: null, today: { ...NO_DAY, pickups: rows } });
+    expect(ticks.at(-1)).toEqual({ pickup: 'b1' });
+    await ask(5, { buy: 'x', done: true });
+    expect(ticks.at(-1)).toBeNull();
+  });
+});
+
+describe('a page for the family', () => {
+  const start = async () => {
+    const asked: unknown[][] = [];
+    const s = new LanServer({ file: join(mkdtempSync(join(tmpdir(), 'lamplight-lan-')), 'devices.json'), addresses: () => ['127.0.0.1'], now: () => clock, waitMs: 200, asks: () => [{ id: 'd1', kind: 'question', agent: 'main', title: 'Which colour?', options: [] }],
+      underWay: () => [{ run: 'r1', title: 'A card' }], notes: () => [], today: (tick, whose) => { asked.push([tick, whose]); return { ...NO_DAY, buy: [{ id: 'x', text: '牛奶', done: false }], pills: { day: '2026-12-30', list: [{ id: 'q1', at: '08:00', name: '降压药' }] } }; } });
+    servers.push(s);
+    const port = await s.start(0);
+    const d = await pairUp(s, port);
+    let c = 1;
+    const ask = async (path: string, msg: object) => { const r = await send(port, path, sealed(d.id, d.k, { c: ++c, ...msg })); return r.status === 200 ? open(d.k, r.text) : r.status; };
+    return { s, d, ask, asked };
+  };
+  it('medicines only once somebody is picked, and then of that one', async () => {
+    const { s, d, ask, asked } = await start();
+    expect(s.devices()[0].pills).toBeUndefined();
+    s.setNotes(d.id, true);
+    expect(JSON.stringify(await ask('/notes', { pill: 'q1', at: '08:00', day: '2026-12-30', done: true }))).not.toContain('降压药');
+    expect(asked).toEqual([[null, undefined]]);
+    s.setNotes(d.id, false);
+    s.setPills(d.id, '奶奶');
+    expect((await ask('/notes', { pill: 'q1', at: '08:00', day: '2026-12-30', done: true })).today).toEqual({ ...NO_DAY, pills: { day: '2026-12-30', list: [{ id: 'q1', at: '08:00', name: '降压药' }] } });
+    expect(asked.at(-1)).toEqual([{ pill: 'q1', at: '08:00', day: '2026-12-30', done: true }, '奶奶']);
+    // The owner's own are '', which is somebody too.
+    s.setPills(d.id, '');
+    expect((await ask('/poll', { after: 0 })).pills).toBe(true);
+    s.setPills(d.id, null);
+    expect(await ask('/notes', {})).toBe(403);
+  });
+  it('goes by the name the owner gives it', async () => {
+    const { s, d } = await start();
+    s.setName(d.id, '  奶奶的 手机 ');
+    expect(s.devices()[0].name).toBe('奶奶的 手机');
+    s.setName(d.id, '  ');
+    expect(s.devices()[0].name).toBe('奶奶的 手机');
+  });
+  it('has nothing of the work in the shop; what it may answer it is still asked', async () => {
+    const { s, d, ask } = await start();
+    s.setHome(d.id, true);
+    expect(await ask('/poll', { after: 0 })).toMatchObject({ home: true, view: null, running: [], asks: [{ id: 'd1' }] });
+    s.setRole(d.id, 'watch');
+    expect(await ask('/poll', { after: 0 })).toMatchObject({ home: true, view: null, asks: [] });
+    s.setHome(d.id, false);
+    expect((await ask('/poll', { after: 0 })).view.now).toHaveLength(1);
+  });
+});
+
+describe('a finished work kept on the phone has a switch of its own', () => {
+  const start = async () => {
+    const made: string[] = [];
+    let during = () => {};
+    const file = join(mkdtempSync(join(tmpdir(), 'lamplight-lan-')), 'devices.json');
+    const s = new LanServer({ file, addresses: () => ['127.0.0.1'], now: () => clock, waitMs: 200, look: async () => 'data:image/png;base64,AA==',
+      works: (_d, sees) => (sees === 'all' ? [{ id: 'c1', title: '报告', date: '2026-12-30' }, { id: 'big', title: '相册', date: '2026-12-30' }] : []), forms: () => ['pdf', 'long'],
+      take: async (id, as) => { made.push(`${id} ${as}`); during(); return id === 'big' ? { name: '相册.pdf', data: Buffer.alloc(25 * 1024 * 1024) } : { name: '报告.pdf', data: Buffer.from('%PDF') }; } });
+    servers.push(s);
+    const port = await s.start(0);
+    const d = await pairUp(s, port);
+    let c = 1;
+    const ask = async (path: string, msg: object) => { const r = await send(port, path, sealed(d.id, d.k, { c: ++c, ...msg })); return r.status === 200 ? open(d.k, r.text) : r.status; };
+    return { s, d, ask, made, onMake: (f: () => void) => { during = f; } };
+  };
+  it('off until it is asked for, even for a device that sees every work', async () => {
+    const { s, d, ask, made } = await start();
+    s.setSees(d.id, 'all');
+    expect(s.devices()[0].take).toBe(false);
+    expect(await ask('/take', { id: 'c1', as: 'pdf' })).toBe(403);
+    expect(await ask('/look', { id: 'c1' })).toMatchObject({ forms: null });
+    s.setTake(d.id, true);
+    expect(await ask('/look', { id: 'c1' })).toMatchObject({ forms: ['pdf', 'long'] });
+    expect(await ask('/take', { id: 'c1', as: 'pdf' })).toEqual({ ok: true, name: '报告.pdf', data: Buffer.from('%PDF').toString('base64') });
+    s.setSees(d.id, 'none');
+    expect(await ask('/take', { id: 'c1', as: 'pdf' })).toBe(403);
+    expect(made).toEqual(['c1 pdf']);
+  });
+  it('only a work on its list, only as it is offered, and not too large to hold', async () => {
+    const { s, d, ask, made } = await start();
+    s.setSees(d.id, 'all'); s.setTake(d.id, true);
+    expect(await ask('/take', { id: 'other', as: 'pdf' })).toEqual({ ok: false, why: 'gone' });
+    expect(await ask('/take', { id: 'c1', as: 'zip' })).toEqual({ ok: false, why: 'gone' });
+    expect(made).toEqual([]);
+    expect(await ask('/take', { id: 'big', as: 'pdf' })).toEqual({ ok: false, why: 'size' });
+  });
+  it('nothing leaves once it was taken back, even while it is being made', async () => {
+    const { s, d, ask, onMake } = await start();
+    s.setSees(d.id, 'all'); s.setTake(d.id, true);
+    onMake(() => s.setTake(d.id, false));
+    expect(await ask('/take', { id: 'c1', as: 'pdf' })).toBe(403);
+  });
+});
+
+describe('blood pressure from a phone', () => {
+  it('goes on with the row it was typed in, and an old page left open sends none', async () => {
+    const ticks: unknown[] = [];
+    const s = new LanServer({ file: join(mkdtempSync(join(tmpdir(), 'lamplight-lan-')), 'devices.json'), addresses: () => ['127.0.0.1'], now: () => clock, waitMs: 200, notes: () => [], today: (tick) => { ticks.push(tick); return NO_DAY; } });
+    servers.push(s);
+    const port = await s.start(0);
+    const d = await pairUp(s, port);
+    s.setNotes(d.id, true);
+    for (const [i, part] of ['pm', undefined, 'noon'].entries()) await send(port, '/notes', sealed(d.id, d.k, { c: i + 2, gauge: 'g1', part, v: 128, w: 82 }));
+    expect(ticks).toEqual([{ gauge: 'g1', v: 128, w: 82, part: 'pm' }, { gauge: 'g1', v: 128, w: 82 }, { gauge: 'g1', v: 128, w: 82 }]);
   });
 });

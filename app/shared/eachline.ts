@@ -9,6 +9,7 @@ import { pastDay, writtenDay } from './saiddays';
 import { paidIn } from './split';
 import { bare, beforeDays, daysNamed, spanIn } from './weekly';
 import { timeIn } from './when';
+import { partSaid, takenAt } from './gaugeparts';
 
 /** A list pasted into a card that keeps one thing at a time (plan-2.1.md K525): what each line would be there. Pure. */
 export type ListedIn = 'reading' | 'counts' | 'chores' | 'things' | 'dues' | 'habits' | 'purse' | 'gauge' | 'plan' | 'split' | 'bookings' | 'stock';
@@ -32,7 +33,7 @@ export function eachLine(to: ListedIn, pasted: string, desk: Desk, today: string
   const line = short(dated(typed.normalize('NFKC')));
   const parts = cells(typed.normalize('NFKC'));
   if (!line || (parts.length > 1 && parts.every((p) => HEAD.test(p)))) return null;
-  const said = (kinds: readonly string[]) => { const m = meant(line, desk, today).find((x) => kinds.includes(x.to)); return m ? { what: m.what, change: m.change } : null; };
+  const said = (kinds: readonly string[]) => { const m = meant(line, desk, today).find((x) => !x.ask && kinds.includes(x.to)); return m ? { what: m.what, change: m.change } : null; };
   switch (to) {
     case 'bookings': {
       const b = readBooking(bookingIn(typed, new Date(`${today}T00:00:00`)));
@@ -82,10 +83,13 @@ export function eachLine(to: ListedIn, pasted: string, desk: Desk, today: string
       const all = inDigits(line);
       const m = /^(\d{4}\s*[-/.年]\s*\d{1,2}\s*[-/.月]\s*\d{1,2}\s*日?|\d{1,2}\s*[-/月]\s*\d{1,2}\s*日?(?=\s|[,，:：])|今天|昨天|today|yesterday|[a-z]{3,9}\.? \d{1,2}(?:,? \d{4})?)[\s,，:：]+/i.exec(all);
       const day = m ? pastDay(m[1], today) : null;
-      const n = m && /^(-?\d+(?:\.\d+)?)(?:\s*[/,，\s]\s*(\d+(?:\.\d+)?))?\s*(.*)$/.exec(all.slice(m[0].length));
+      // Which of the two it was only where the line says so (D44).
+      const tail = m ? all.slice(m[0].length) : '';
+      const taken = g?.two ? takenAt(tail, today) : null;
+      const n = m && /^(-?\d+(?:\.\d+)?)(?:\s*[/,，\s]\s*(\d+(?:\.\d+)?))?\s*(.*)$/.exec(taken?.rest ?? tail);
       if (!g || !day || !n || (g.two && !n[2])) return null;
       const note = (g.two ? n[3] : `${n[2] ?? ''} ${n[3]}`).replace(g.unit, '').replace(/^[\s,，]+|[\s,，]+$/g, '');
-      return { what: `${day}: ${n[1]}${g.two ? `/${n[2]}` : ''} ${g.unit}${note ? `, ${note}` : ''}`, change: { do: 'markGauge', id: g.id, mark: { day, v: Number(n[1]), ...(g.two ? { w: Number(n[2]) } : {}), ...(note ? { note } : {}) } } };
+      return { what: `${day}${taken ? ` ${partSaid(taken.part)}` : ''}: ${n[1]}${g.two ? `/${n[2]}` : ''} ${g.unit}${note ? `, ${note}` : ''}`, change: { do: 'markGauge', id: g.id, mark: { day, v: Number(n[1]), ...(g.two ? { w: Number(n[2]) } : {}), ...(taken ? { part: taken.part } : {}), ...(note ? { note } : {}) } } };
     }
     case 'reading': {
       const quoted = /^《(.+?)》\s*(.*)$/.exec(line);

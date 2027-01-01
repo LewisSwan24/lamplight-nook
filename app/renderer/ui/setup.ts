@@ -637,11 +637,17 @@ function furnishRows(api: LamplightApi, settings: Settings, changed: (s: Setting
  * pairing a new device and the paired ones, each with a button to remove it. Refreshed every two seconds while shown,
  * so a device that has just scanned the code shows as paired.
  */
+/** Its name, to be written over: two phones called by a number are not told apart (D39). */
+function deviceName(api: LamplightApi, d: LanState['devices'][number], changed: () => void): HTMLElement {
+  const name = el('input.lan-name', { type: 'text', maxlength: 30, value: d.name, 'aria-label': `${strings.ui.lan.nameLabel} \u00B7 ${d.name}`, title: strings.ui.lan.nameLabel, onchange: async () => { await api.lanSetName(d.id, name.value); changed(); } }) as HTMLInputElement;
+  return name;
+}
+
 /**
  * What a paired device may do, and for one that may hand in commissions, what its person may spend in a month
  * (docs/plan-1.5.md E5). The server holds the device to both; this is only where the owner sets them.
  */
-function deviceChoices(api: LamplightApi, d: LanState['devices'][number], changed: () => void): HTMLElement {
+function deviceChoices(api: LamplightApi, d: LanState['devices'][number], pillsOf: readonly string[], changed: () => void): HTMLElement {
   const L = strings.ui.lan;
   const role = el('select.lan-role', { 'aria-label': `${L.roleLabel} \u00B7 ${d.name}` }, ...(['watch', 'approve', 'commission'] as const).map((r) =>
     el('option', { value: r, selected: r === d.role }, L.roles[r]))) as HTMLSelectElement;
@@ -650,14 +656,29 @@ function deviceChoices(api: LamplightApi, d: LanState['devices'][number], change
   const sees = el('select.lan-sees', { 'aria-label': `${L.seesLabel} \u00B7 ${d.name}` }, ...(['none', 'own', 'all'] as const).map((s) =>
     el('option', { value: s, selected: s === d.sees }, L.sees[s]))) as HTMLSelectElement;
   sees.addEventListener('change', async () => { await api.lanSetSees(d.id, sees.value as LanSees); changed(); });
+  // To keep them as files (D43): what is on the phone afterwards is no longer the shop's to take back.
+  const take = el('input', { type: 'checkbox', checked: !!d.take, onchange: async () => { await api.lanSetTake(d.id, take.checked); changed(); } }) as HTMLInputElement;
+  const takeToo = d.sees === 'none' ? null : el('label.toggle.lan-take', {}, take, L.takeToo);
   // The notes on the board (plan-2.1.md K312): the owner's own words, so not until asked for.
   const notes = el('input', { type: 'checkbox', checked: !!d.notes, onchange: async () => { await api.lanSetNotes(d.id, notes.checked); changed(); } }) as HTMLInputElement;
-  const notesToo = el('label.lan-notes', {}, notes, ' ', L.notesToo);
-  if (d.role !== 'commission') return el('span.lan-choices', {}, role, ' ', sees, ' ', notesToo);
+  const notesToo = el('label.toggle.lan-notes', {}, notes, L.notesToo);
+  // The homework, by itself (D35): it has the children's names in it, and says so before it is switched on.
+  const school = el('input', { type: 'checkbox', checked: !!d.school, onchange: async () => { await api.lanSetSchool(d.id, school.checked); changed(); } }) as HTMLInputElement;
+  const schoolToo = el('label.toggle.lan-school', {}, school, L.schoolToo);
+  // Who comes for what (D37): customers' names, numbers and what they owe.
+  const bookings = el('input', { type: 'checkbox', checked: !!d.bookings, onchange: async () => { await api.lanSetBookings(d.id, bookings.checked); changed(); } }) as HTMLInputElement;
+  const bookingsToo = el('label.toggle.lan-bookings', {}, bookings, L.bookingsToo);
+  // Whose medicines (D39), and a page for somebody who only wants what is theirs.
+  const whose = [...new Set([...pillsOf, ...(d.pills === undefined ? [] : [d.pills])])];
+  const pills = whose.length ? el('select.lan-pills', { 'aria-label': `${L.pillsLabel} \u00B7 ${d.name}`, onchange: async () => { const i = (pills as HTMLSelectElement).selectedIndex; await api.lanSetPills(d.id, i ? whose[i - 1] : null); changed(); } },
+    el('option', { selected: d.pills === undefined }, L.pillsNone), ...whose.map((w) => el('option', { selected: d.pills === w }, w ? fill(L.pillsOf, { who: w }) : L.pillsOwn))) : null;
+  const home = el('input', { type: 'checkbox', checked: !!d.home, onchange: async () => { await api.lanSetHome(d.id, home.checked); changed(); } }) as HTMLInputElement;
+  const homeToo = el('label.toggle.lan-home', {}, home, L.homeToo);
+  if (d.role !== 'commission') return el('span.lan-choices', {}, role, ' ', sees, ' ', takeToo, ' ', pills, homeToo, ' ', notesToo, ' ', schoolToo, ' ', bookingsToo);
   const cap = el('select.lan-cap', { 'aria-label': `${L.capLabel} \u00B7 ${d.name}` }, ...[0, 1, 2, 5, 10].map((usd) =>
     el('option', { value: usd, selected: usd === d.capUsd }, usd ? fill(L.capEach, { cap: formatUsd(usd) }) : L.capNone))) as HTMLSelectElement;
   cap.addEventListener('change', async () => { await api.lanSetCap(d.id, Number(cap.value)); changed(); });
-  return el('span.lan-choices', {}, role, ' ', sees, ' ', cap, ' ', notesToo);
+  return el('span.lan-choices', {}, role, ' ', sees, ' ', takeToo, ' ', cap, ' ', pills, homeToo, ' ', notesToo, ' ', schoolToo, ' ', bookingsToo);
 }
 
 function lanSection(api: LamplightApi, settings: Settings, onChange: (s: Settings) => void): HTMLElement {
@@ -683,8 +704,8 @@ function lanSection(api: LamplightApi, settings: Settings, onChange: (s: Setting
       } }, L.pair) : '',
       el('div.lan-devices-label', {}, L.devices),
       st.devices.length
-        ? el('ul.lan-devices', {}, ...st.devices.map((d) => el('li', { 'data-device': d.id, 'data-paired': String(d.paired), 'data-role': d.role }, `${d.name} · ${d.paired ? L.paired : L.waiting} `,
-          deviceChoices(api, d, () => void render()),
+        ? el('ul.lan-devices', {}, ...st.devices.map((d) => el('li', { 'data-device': d.id, 'data-paired': String(d.paired), 'data-role': d.role }, deviceName(api, d, () => void render()), ` \u00B7 ${d.paired ? L.paired : L.waiting} `,
+          deviceChoices(api, d, st.pillsOf, () => void render()),
           el('button.link', { type: 'button', onclick: async () => { await api.lanRemove(d.id); void render(); } }, L.remove))))
         : el('div.hint', {}, L.none),
     );

@@ -33,6 +33,8 @@ import { cleanWriteIn, WRITE_INS } from '../../shared/writein';
 import { LOOK_IDS, LOOKS, type LookId } from '../../shared/looks';
 import { DEFAULT_TIER, MODEL_TIERS, cleanTier, type ModelTier } from '../../shared/models';
 import { suggestions } from './hints';
+import { quickChange } from './quickchange';
+import { sendRow, type SendOut } from './sendout';
 
 const U = strings.ui;
 /** A slip this long may be more than one piece of work (plan-2.1.md K263). */
@@ -1327,10 +1329,14 @@ export type ResultActions = {
   /** Opens source n of a research write-up in the browser (road-to-1.3.md C7). */
   openSource?: (n: number) => void;
   revise?: (id: string) => void;
+  /** What is not right, said on the card itself (D42): a line for the staff, or swapped by the shop; `look`: the work up close, to point at it. */
+  quick?: { api: Pick<LamplightApi, 'swapWords' | 'workThumb'>; hand: (id: string, text: string) => void; look: (id: string) => void };
   /** The two drafts of one slip side by side, once both are done (plan-2.1.md K218). */
   pick?: () => void;
   /** What this round changed, beside the one before (plan-2.1.md K212). */
   changes?: () => void;
+  /** The work itself, copied or dragged into a message (D41). */
+  send?: SendOut;
   /** Words to send the work on with, copied (plan-2.1.md K206). */
   copy?: (text: string) => Promise<unknown>;
   /** How it turned out, and what to mind next time, said as it is handed over (plan-2.1.md K199). */
@@ -1413,6 +1419,9 @@ export function showResult(result: CommissionResult, actions: ResultActions) {
       shown = result.workDir;
     }
   }));
+  const words = result.ok && result.main && actions.copy ? sendWords(result, actions.copy) : null;
+  const sendOut = el('div.result-send');
+  if (result.ok && id && actions.send) void actions.send.shareOptions(id).then((o) => { if (o) sendOut.replaceChildren(sendRow(actions.send!, id, o, words?.named)); });
   const card = el('div.card.paper.result-card', { 'data-run': result.run },
     closeButton(),
     el('div.card-title', {}, U.resultTitle, result.round ? el('span.result-round', {}, ` \u00B7 ${result.round === 1 ? U.resultRoundOne : fill(U.resultRound, { n: String(result.round) })}`) : null),
@@ -1441,17 +1450,20 @@ export function showResult(result: CommissionResult, actions: ResultActions) {
     ...(result.scripts ?? []).map(({ file, risks }) => el('div.hint.warn.result-script', { role: 'note' },
       fill(risks.length > 1 ? U.resultScriptBoth : risks[0] === 'deletes' ? U.resultScriptDeletes : U.resultScriptNoPreview, { file }))),
     note,
-    result.ok && result.main && actions.copy ? sendWords(result, actions.copy) : null,
+    result.ok && id && actions.send ? sendOut : null,
+    words?.block ?? null,
     result.ok && id && actions.mark ? markRow(id, actions.mark) : null,
     result.ok && actions.firstWork ? el('div.hint.result-shelf', {}, U.resultShelf) : null,
+    result.ok && id && actions.quick ? quickChange({ api: actions.quick.api, id, hand: (text) => actions.quick!.hand(id, text), changed: () => void freshThumb(actions.quick!.api, card, id) }) : null,
     // Changing the work sits apart from opening it: a quieter row on the left.
     result.ok && id && actions.revise ? el('div.actions.result-more', {},
       el('button.result-revise', { onclick: () => actions.revise!(id) }, U.resultRevise),
+      actions.quick ? el('button.quick-look', { type: 'button', onclick: () => actions.quick!.look(id) }, U.quickChange.look) : null,
       actions.pick ? el('button.default.result-pick', { type: 'button', onclick: actions.pick }, strings.ui.two.pick) : null,
       result.round && actions.changes ? el('button.result-changes', { type: 'button', onclick: actions.changes }, U.resultChanges) : null,
       restore, undo) : null,
     actions.report ? el('button.link.result-report', { type: 'button', onclick: actions.report }, U.resultReport) : null,
-    el('div.actions', {},
+    el('div.actions.result-main', {},
       el(`button${result.main ? '' : '.default'}`, { onclick: () => actions.open(shown, 'reveal') }, U.openFolder),
       openMain,
     ),
@@ -1503,16 +1515,17 @@ function repairBlock(s: RepairSheet, id: string | undefined, decide?: ResultActi
 }
 
 /** A few lines to send the work on with (plan-2.1.md K206): what it is, what is in it and which file, to be changed and copied. */
-function sendWords(result: CommissionResult, copy: NonNullable<ResultActions['copy']>): HTMLElement {
+function sendWords(result: CommissionResult, copy: NonNullable<ResultActions['copy']>): { block: HTMLElement; /** The file goes under another name than it has in its folder. */ named: (file: string) => void } {
   const M = U.message;
-  const file = result.main!.split(/[\\/]/).pop()!;
+  let [file, wrote, how] = [result.main!.split(/[\\/]/).pop()!, '', 'plain' as 'plain' | 'polite'];
   const text = el('textarea', { rows: 6, 'aria-label': M.title }) as HTMLTextAreaElement;
   const said = el('span.hint', { role: 'status' });
-  const write = (tone: 'plain' | 'polite') => { text.value = fill(M[tone], { title: result.project?.title ?? file, summary: (result.summary ?? '').replace(/[*#`]/g, '').trim(), file }).replace(/\n{3,}/g, '\n\n'); };
+  const write = (tone: 'plain' | 'polite') => { how = tone; wrote = text.value = fill(M[tone], { title: result.project?.title ?? file, summary: (result.summary ?? '').replace(/[*#`]/g, '').trim(), file }).replace(/\n{3,}/g, '\n\n'); };
   write('plain');
-  return el('details.result-message', {}, el('summary', {}, M.title), text, el('div.message-actions', {},
+  const named = (name: string) => { file = name; if (text.value === wrote) write(how); };
+  return { named, block: el('details.result-message', {}, el('summary', {}, M.title), text, el('div.message-actions', {},
     ...(['plain', 'polite'] as const).map((t) => el('button.link', { type: 'button', onclick: () => write(t) }, M.tones[t])),
-    el('button', { type: 'button', onclick: async () => { await copy(text.value); said.textContent = M.copied; } }, M.copy), said));
+    el('button', { type: 'button', onclick: async () => { await copy(text.value); said.textContent = M.copied; } }, M.copy), said)) };
 }
 
 /** The same marks as on the shelf (K147), asked while the work is fresh; nothing has to be said. */
@@ -1585,6 +1598,14 @@ function citationBlock(c: Citations, open?: (n: number) => void): HTMLElement {
 }
 
 /** A round's thumbnail has come: onto its card, if that is up. */
+/** The picture on a result card once the work was changed under it. */
+export async function freshThumb(api: Pick<LamplightApi, 'workThumb'>, card: HTMLElement, id: string) {
+  const png = await api.workThumb(id);
+  const thumb = card.querySelector<HTMLButtonElement>('.result-thumb');
+  if (!png || !thumb) return;
+  thumb.querySelector('img')!.src = png;
+  thumb.hidden = false;
+}
 export function showResultPreview(run: string, png: string) {
   const thumb = document.querySelector<HTMLButtonElement>(`.result-card[data-run="${run}"] .result-thumb`);
   if (!thumb) return;

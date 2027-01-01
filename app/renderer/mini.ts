@@ -14,7 +14,7 @@ import { doneWords } from '../shared/echo';
 import { dayLog } from '../shared/daylog';
 import { nowOn } from '../shared/dayplan';
 import { answerSaid, answersTo, isAsked, unitSaid, type Answer } from '../shared/answers';
-import { meant, whenSaid, type Meant } from '../shared/oneline';
+import { meant, whenSaid, type Meant, surely } from '../shared/oneline';
 import { localDay } from '../shared/localday';
 import { MINI_IDLE, type MiniState, miniLine } from '../shared/mini';
 import { standPoint } from './game/layout';
@@ -178,7 +178,7 @@ meantLine.type = 'button';
 meantLine.className = 'mini-meant';
 meantLine.hidden = true;
 const lookMeant = () => {
-  belongs = (desk && meant(writeBox.value, desk, localDay(new Date()))[0]) ?? null;
+  belongs = (desk && surely(meant(writeBox.value, desk, localDay(new Date())))) || null;
   answer = (desk && !belongs && isAsked(writeBox.value) && answersTo(writeBox.value, desk, new Date(), localDay(new Date()), unitSaid)[0]) || null;
   meantLine.hidden = !belongs && !answer;
   if (answer) { meantLine.textContent = answerSaid(answer); meantLine.title = strings.ui.oneLine.asNote; meantLine.setAttribute('aria-label', `${meantLine.textContent} ${strings.ui.oneLine.asNote}`); }

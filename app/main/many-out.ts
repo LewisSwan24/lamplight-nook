@@ -28,7 +28,7 @@ export function copies(main: string, dir: string, finds: readonly string[], rows
     taken.add(`${name}${extname(main)}`.toLowerCase());
     const file = join(dir, `${name}${extname(main)}`);
     copyFileSync(main, file);
-    changeWords(file, lines.flatMap((was, at) => { const now = putIn(was, finds, row); return now === was ? [] : [{ i: at, was, now }]; }));
+    changeWords(file, lines.flatMap((was, at) => { const now = putIn(was, finds, row); return now === was ? [] : [{ i: at, was, now }]; }), (title) => putIn(title, finds, row));
   });
   return rows.length;
 }
