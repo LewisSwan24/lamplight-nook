@@ -1,8 +1,9 @@
 import { nativeImage } from 'electron';
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { extname, join } from 'node:path';
-import { readCopied, type CopiedSheet } from '../shared/copied';
+import { copiedPage, readCopied, type CopiedSheet } from '../shared/copied';
 import { LOCALES, strings } from '../shared/i18n';
+import { reallyInside } from './paths';
 
 const [LIST_BYTES, PICTURE_BYTES, PICTURES_MOST, WIDE] = [4 * 1024 * 1024, 30 * 1024 * 1024, 12, 1600];
 
@@ -10,6 +11,19 @@ const [LIST_BYTES, PICTURE_BYTES, PICTURES_MOST, WIDE] = [4 * 1024 * 1024, 30 * 
 export function copiedIn(folder: string): CopiedSheet | null {
   const file = join(folder, strings.ui.files.copied);
   return existsSync(file) && statSync(file).size <= LIST_BYTES ? readCopied(readFileSync(file, 'utf8')) : null;
+}
+/**
+ * Writes the list out to be read, from the very lines that can go in, and hands those lines back. In a folder the user lent,
+ * `keep` puts a file of theirs with that name by first, so that undo brings it back; through a link that leads out nothing is written.
+ */
+export function copyDown(folder: string, title: string, keep?: (file: string) => void): CopiedSheet {
+  const sheet = copiedIn(folder) ?? { rows: [], left: [] };
+  const page = join(folder, strings.ui.files.copiedPage);
+  if ((sheet.rows.length || sheet.left.length) && reallyInside(folder, page)) {
+    keep?.(page);
+    writeFileSync(page, copiedPage(title, sheet), 'utf8');
+  }
+  return sheet;
 }
 /** The photos it was copied from, small enough to look at beside the lines. The folder may have been named in the other language. */
 export function picturesOf(folder: string): { name: string; data: string }[] {

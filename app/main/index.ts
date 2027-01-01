@@ -134,8 +134,7 @@ import { DRAWN, FEEDBACK_CHARS, FEEDBACK_SCHEMA, feedbackPrompt, fixesFrom, PROO
 import { halfDone } from './half-done';
 import { findLost, lostWorks } from './lost-works';
 import { datesIn, type DateIn } from '../shared/datesin';
-import { copiedPage } from '../shared/copied';
-import { copiedIn, picturesOf } from './copied';
+import { copiedIn, copyDown, picturesOf } from './copied';
 import { lockedPage } from './locked-page';
 import { canChangeWords, changeWords, linesIn } from './own-words';
 import { addMaterials, copyMaterials, materialsDir, sortHandOver } from './materials';
@@ -1839,6 +1838,8 @@ async function runJob(run: string, grant: Grant, job: Job, again: boolean, proje
       repair: Boolean(job.repair),
       emitAi: (e) => { stuck.see(e); tally.see(e); if (job.repair) seen = tallyRepair(seen, e); out.emitAi(e); },
     });
+    // What was copied down for the user's books is written out to be read, before the folder is looked over for what is new in it (docs/copied.md).
+    const copied = job.form.template === 'copyin' && result.ok ? copyDown(job.workDir, title, lent ? (file) => versions.keepOriginal(job.workDir, file) : undefined) : undefined;
     // Whatever the outcome, even called off: what it made so far must go too if the user undoes it.
     if (lent) versions.noteAdded(job.workDir, atStart, entriesIn(job.workDir));
     finished = result.ok;
@@ -1869,9 +1870,6 @@ async function runJob(run: string, grant: Grant, job: Job, again: boolean, proje
       // and the branch waiting for the user's word. The repository's files are never the commission's outputs.
       const repair = job.repair && result.ok ? handBack(job.repair, { notes: join(job.workDir, strings.ui.files.repairNotes), title, seen }) : undefined;
       if (repair) writeFileSync(join(job.workDir, strings.ui.files.repairSheet), sheetMarkdown(repair, title, strings.ui.repair), 'utf8');
-      // What was copied down for the user's books is written out to be read, from the very lines that can go in (docs/copied.md).
-      const copied = job.form.template === 'copyin' && result.ok ? copiedIn(job.workDir) ?? { rows: [], left: [] } : undefined;
-      if (copied?.rows.length || copied?.left.length) writeFileSync(join(job.workDir, strings.ui.files.copiedPage), copiedPage(title, copied), 'utf8');
       const kept = job.repair && existsSync(job.repair.dir) ? new Set([...before, ...snapshot(job.repair.dir)]) : before;
       const outputs = changes ? lentOutputs(job.workDir, changes) : collectOutputs(job.workDir, kept, job.form.template);
       // The main file may sit in a subfolder of a lent one.
