@@ -14,7 +14,7 @@ own open a tool from anywhere, and what a tool keeps stays in the file it was al
 |---|---|---|---|
 | Clinic | see `places.ts` | a question about health | `scripts/art/clinic.py` |
 | School | long blackboard, card cabinet, book on the wall, desks, score board | study plan, timetable | `scripts/art/school.py` |
-| Counting house | ledger cabinet, abacus and slips, goods and scale, order book, time cards | quote, costing, stock list | `scripts/art/counting.py` |
+| Counting house | ledger cabinet, abacus and slips, goods and scale, order book, time cards | quote, costing, stock list, copying into one's own books | `scripts/art/counting.py` |
 
 The home shop has its own too, the same in the cafe and the study: writing desk, cork board, calendar stand, timer shelf, games
 table, a camera on its legs, and the chest of drawers that always stood there (`HOME` in `places.ts`). A pot plant, the goldfish and the

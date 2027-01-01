@@ -6,6 +6,8 @@ import type { TemplateId } from './templates';
  * that fits is the one, so the narrow ones stand before the wide ones. Only a guess: the slip asks, and changes nothing by itself. Pure.
  */
 const LIKE: readonly (readonly [TemplateId, RegExp])[] = [
+  // Something on paper or on a screen, into a book of one's own (docs/copied.md).
+  ['copyin', /(?:抄|记|录|登记|填|放|写)(?:进|入|到).{0,10}(?:本子|账本|日历|月历|作业|预订本|成绩册|菜谱本|存货|备忘板|通讯录|卡片|固定的时间|要买的|要付的)|\b(?:copy|put|enter|log|type|add) .{1,40}\b(?:into|in|to) (?:my|our|the) (?:(?:small )?accounts|calendar|ledger|books?|bookings|stock|contacts|timetable|recipe book|marks|notes|homework|shopping list)\b/i],
   ['tidy', /(?:整理|收拾|归类).{0,8}(?:文件夹|文件|桌面|下载)|\b(?:tidy|sort|clean up|organi[sz]e) .{0,20}(?:folder|files|downloads|desktop)\b/i],
   ['repair', /(?:修|改|解决).{0,8}(?:代码|bug|报错|程序)|\bfix .{0,24}(?:code|bug|error|tests?)\b/i],
   ['resume', /简历|履历|\b(?:résumé|resume|cv|curriculum vitae)\b/i],

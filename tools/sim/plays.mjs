@@ -13,6 +13,18 @@ const T = {
     planDemo: '计划：\n1. 让小橘查一查记账页面通常有什么\n2. 写页面\n3. 用 node check.js 检查',
     page: ['看清楚要做什么样的页面', '请青黛定配色和布局', '搭好页面的骨架', '写上内容和按钮', '让填的东西能存住', '请老石检查一遍', '收尾，写几句说明'],
     research: ['弄清楚要查什么', '请小橘去查资料', '挑出靠得住的几条', '写成一份总结', '请老石核对来源'],
+    // Copied off two photos for the user's own books (docs/copied.md); the words match what the scene draws on them.
+    copyin: ['看清楚照片上写了什么', '一行一行抄下来', '对着照片再看一遍'],
+    copyinRows: {
+      rows: [
+        { book: 'purse', day: '2026-12-29', sum: '32.50', kind: 'eatout', what: '街口面馆', from: '第一张照片上' },
+        { book: 'purse', day: '2026-12-30', kind: 'home', what: '五金店', from: '第二张照片上', unsure: '合计那一行被折痕挡住了' },
+        { book: 'weekly', days: [1, 3], at: '16:30', to: '18:00', what: '游泳课', from: '第二张照片下半张' },
+        { book: 'homework', subject: '美术', what: '彩色卡纸两张', day: '2027-01-08', bring: 'yes', from: '第二张照片下半张' },
+      ],
+      left: ['一盒药和上面的用法：请照着药盒自己抄。'],
+    },
+    copyinDone: '抄了 4 行：小账本 2 行，每周固定的时间 1 行，作业 1 行。五金店那张的合计看不清，请再看一眼。现在哪个本子里都还没记。',
     // A question for the clinic (docs/clinic.md): made up, and says so; nothing in it is advice.
     health: ['看清楚问的是什么', '回头问一句', '去查公立机构怎么写', '写成一张纸', '请老石核对出处'],
     healthQ: '是谁的事，多久了？', healthH: '先问一句', healthPick: [['我自己，几天', '刚开始不久'], ['家里人，几天', '替家里人问'], ['超过两个礼拜', '有一阵子了']],
@@ -190,6 +202,17 @@ const T = {
   en: {
     planDemo: 'Plan:\n1. Have Clem look up what expense pages usually have\n2. Write the page\n3. Check it with node check.js',
     page: ['Work out what the page is for', 'Ask Iris for colours and layout', 'Lay out the page', 'Add the text and buttons', 'Make what you type stay saved', 'Ask Flint to check it', 'Wrap up with a short note'],
+    copyin: ['Read what is on the photos', 'Copy it down, line by line', 'Hold it against the photos once more'],
+    copyinRows: {
+      rows: [
+        { book: 'purse', day: '2026-12-29', sum: '32.50', kind: 'eatout', what: 'Corner Noodles', from: 'the first photo' },
+        { book: 'purse', day: '2026-12-30', kind: 'home', what: 'Hardware shop', from: 'the second photo', unsure: 'the total lies under a fold' },
+        { book: 'weekly', days: [1, 3], at: '16:30', to: '18:00', what: 'Swimming', from: 'the second photo, lower half' },
+        { book: 'homework', subject: 'Art', what: 'Two sheets of coloured card', day: '2027-01-08', bring: 'yes', from: 'the second photo, lower half' },
+      ],
+      left: ['A box of medicine and how to take it: please copy that from the box yourself.'],
+    },
+    copyinDone: 'Four lines copied: two for your accounts, one for your fixed times, one for homework. Please look at the hardware shop twice, its total cannot be read. Nothing is in your books yet.',
     health: ['See what is being asked', 'Ask one thing back', 'Look up what public health pages say', 'Write one sheet', 'Ask Flint to check the sources'],
     healthQ: 'Who is it about, and for how long?', healthH: 'One question', healthPick: [['Me, a few days', 'It has only just begun'], ['Family, a few days', 'Asking for someone at home'], ['More than two weeks', 'It has been a while']],
     healthDone: 'It is on one sheet: three things found, two signs to see a doctor about, three questions to ask, and the sources at the end.',
@@ -693,6 +716,10 @@ export function pickPlay(prompt, state, system = '') {
   if (/The user let this commission use these connections/.test(prompt)) return plays[process.env.SIM_CONNECTION_PLAY] ?? plays.connect;
   if (/This folder is the user's own/.test(prompt)) return plays.lent;
   if (/single self-contained page named "index\.html", using the photos/.test(prompt)) return plays.album;
+  if (/This is copying, not writing/.test(prompt)) {
+    state.vars.out = (prompt.match(/Write "([^"]+\.json)" here/) ?? [])[1];
+    return plays.copyin;
+  }
   if (/question about somebody's health/.test(prompt)) {
     state.vars.out = (prompt.match(/^(?:\S+ )?Write "([^"]+)" in /m) ?? prompt.match(/Write "([^"]+\.md)"/) ?? [])[1];
     state.vars.heads = [...prompt.matchAll(/"([^"]+)": (?:three to six points|a list of the signs|three to six short questions|numbered, each)/g)].map((m) => m[1]);
@@ -1281,6 +1308,23 @@ export const plays = {
       if (s.state.notes.length) await s.step(() => s.write('index.html', pageHtml(t, w.slice(0, 30), s.state.lang, s.state.notes)));
       await p.end();
       await s.finish(t.pageDone(w));
+    },
+  },
+
+  copyin: {
+    name: 'copyin',
+    async run(s, { scenario }) {
+      const t = T[s.state.lang];
+      const p = planner(s, t.copyin);
+      await p.start();
+      await s.step(() => s.think(1));
+      await p.next();
+      await twist(s, t, scenario);
+      await s.step(() => s.write(s.state.vars.out, `${JSON.stringify(t.copyinRows, null, 2)}\n`));
+      await p.next();
+      await s.step(() => s.think(1));
+      await p.end();
+      await s.finish(t.copyinDone);
     },
   },
 

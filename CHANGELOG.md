@@ -3,13 +3,15 @@
 ## 2.1.0 (in development)
 
 Tested on one Windows computer against a stand-in for Claude. The real Claude, a real phone, a printer and a screen reader are still to be
-tried with it. The whole list is in `docs/plan-2.1.md` and `docs/clinic.md`. A save from 2.0 opens as it is.
+tried with it. The whole list is in `docs/plan-2.1.md`, `docs/clinic.md` and `docs/copied.md`. A save from 2.0 opens as it is.
 
 - **Every small tool lives somewhere in town.** The cards on the list are things to click in a shop now: the recipe book at the bakery, the
   typewriter at the bookshop, the key board at the workshop, the calendar stand at home. The list, the finder, stars and keys still open them.
 - **Three new places by the river.** A clinic for medicines, visits and numbers, a school for homework, cards and marks, and a counting
   house for spending, receipts, stock and orders. Whoever stands in them is a stand-in without a name for now.
 - **The rounds.** String two to twelve tools together on the route board at home, and your own figure walks from shop to shop while each opens.
+- **Copied in from a photo.** Hand over a receipt, a timetable or a message from school, and the staff copy it down line by line beside the photo.
+  You put right what is wrong and tick what is to go into your accounts, homework, calendar or nine other books, and one step back takes it all out.
 - **Words that cannot wait.** Chest pain, a stroke, an overdose or somebody who wants to die: help is named before anything is handed on or
   paid for. It looks for plain wordings and will miss some, and it is no medical advice.
 - **A question about health** is looked up at the clinic, with its sources and when to see a doctor. It gives no diagnosis and no dose, and stays

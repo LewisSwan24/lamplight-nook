@@ -259,6 +259,7 @@ const api: LamplightApi = {
   lostWorks: () => ipcRenderer.invoke(IPC.lostWorks),
   findLostWorks: () => ipcRenderer.invoke(IPC.findLostWorks),
   datesInWork: (id) => ipcRenderer.invoke(IPC.datesInWork, id),
+  copiedIn: (id) => ipcRenderer.invoke(IPC.copiedIn, id),
   shareLocked: (id, password) => ipcRenderer.invoke(IPC.shareLocked, id, password),
   lookOver: (id) => ipcRenderer.invoke(IPC.lookOver, id),
   lanSetSees: (id, sees) => ipcRenderer.invoke(IPC.lanSetSees, id, sees),

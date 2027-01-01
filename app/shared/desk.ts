@@ -1,4 +1,5 @@
 import { NAME_LISTS_MOST, readNameLists, type NameList } from './namelists';
+import { changesOf, readCopied, type Copied } from './copied';
 import { DRAWN, readSkated, type Skated } from './skating';
 import { emptyClaim, readClaim, type Claim } from './claim';
 import { isKind, readKindRules, type KindRules } from './kindrules';
@@ -298,6 +299,8 @@ export type DeskChange =
   | { do: 'dropPerson'; id: string }
   /** Handing something over is being in touch, too. */
   | { do: 'each'; /** Several told in one line: all of them, or none (D34). */ all: DeskChange[] }
+  /** Lines the staff copied down, looked over and ticked (docs/copied.md): all of them, or none. */
+  | { do: 'copyIn'; rows: Pick<Copied, 'book' | 'is'>[] }
   | { do: 'keepBooking'; booking: Omit<Booking, 'id'>; id?: string; /** What is paid goes into the accounts too. */ purse?: boolean } | { do: 'skipBooking'; id: string } | { do: 'cameBooking'; id: string; purse?: boolean; /** What leaves comes off the stock. */ stock?: boolean } | { do: 'dropBooking'; id: string }
   | { do: 'keepStock'; stock: Omit<Stock, 'id'>; id?: string } | { do: 'moveStock'; id: string; by: number } | { do: 'dropStock'; id: string } | { do: 'buyStock'; ids: string[] }
   | { do: 'keepMarks'; book: Omit<MarkBook, 'id'>; id?: string } | { do: 'dropTest'; id: string; test: string } | { do: 'dropMarks'; id: string }
@@ -866,6 +869,11 @@ function changed(desk: Desk, change: DeskChange, day: string, now: number): Desk
     }
     case 'each':
       return Array.isArray(change.all) && change.all.length ? change.all.slice(0, 40).reduce<Desk | null>((d, c) => d && (IN_ONE_LINE.includes(c?.do) ? changeDesk(d, c, day, now) : null), desk) : null;
+    case 'copyIn': {
+      const said = Array.isArray(change.rows) ? change.rows : [];
+      const rows = readCopied(JSON.stringify({ rows: said.map((r) => ({ ...r?.is, book: r?.book })) }))?.rows ?? [];
+      return rows.length === said.length ? changesOf(rows, desk)?.reduce<Desk | null>((d, c) => d && changed(d, c, day, now), desk) ?? null : null;
+    }
     case 'keepBooking': {
       const booking = readBooking(change.booking);
       const had = change.id ? desk.bookings.find((b) => b.id === change.id) : undefined;

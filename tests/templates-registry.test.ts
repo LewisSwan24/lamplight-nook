@@ -325,7 +325,7 @@ describe('the template table', () => {
     expect(at('flowershop')).toEqual(['bouquets', 'decor', 'flowercard', 'flowerplan', 'naturelog', 'plantcare', 'planting', 'remembrance']);
     expect(at('bookshop')).toEqual(['bedtime', 'bookclub', 'booklist', 'bookmarks', 'glossary', 'homelibrary', 'interview', 'timeline']);
     expect(at('clinic')).toEqual(['health']);
-    expect(at('countinghouse')).toEqual(['costing', 'quote', 'stocktake']);
+    expect(at('countinghouse')).toEqual(['copyin', 'costing', 'quote', 'stocktake']);
     expect(at('school')).toEqual(['studyplan', 'timetable']);
     expect(at('home')).toEqual(['edit', 'errand', 'essentials', 'flashcards', 'howto', 'letter', 'minutes', 'notes', 'plan', 'research', 'speech', 'tidy', 'travel', 'yearbook']);
     for (const t of TEMPLATES) expect(SHOPS, t.id).toContain(t.shop);

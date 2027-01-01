@@ -5282,6 +5282,7 @@ exports[`what each kind of work brings to the shop > growth pieces, shelf icons 
     "flowerplan",
     "bedtime",
     "health",
+    "copyin",
   ],
   "one": {
     "album": [
@@ -5377,6 +5378,13 @@ exports[`what each kind of work brings to the shop > growth pieces, shelf icons 
       ],
     ],
     "complaint": [
+      [],
+      [
+        "baker",
+        "postman",
+      ],
+    ],
+    "copyin": [
       [],
       [
         "baker",

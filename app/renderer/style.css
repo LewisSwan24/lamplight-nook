@@ -931,6 +931,37 @@ html.covered :is(.caption-line, .progress-now, .today-leaf):not(:hover, :focus-w
 /* A ruler over what is read (plan-2.1.md K371): the line stays clear, the rest is dimmed. */
 .reading-ruler { --half: calc(26px * var(--ui, 1)); position: fixed; inset: 0; z-index: 9000; pointer-events: none; background: linear-gradient(rgba(30, 22, 14, 0.42) calc(var(--ruler-y) - var(--half)), transparent calc(var(--ruler-y) - var(--half)), transparent calc(var(--ruler-y) + var(--half)), rgba(30, 22, 14, 0.42) calc(var(--ruler-y) + var(--half))); }
 /* What is paid again and again, and what runs out (plan-2.1.md K374). */
+/* Lines copied off a photo, to be looked over before they are in a book (docs/copied.md). */
+.copied-card { width: min(1080px, 94vw); }
+.copied-card:not(:has(.copied-pictures)) { width: min(760px, 94vw); }
+/* The photos stay in view while the lines beside them are gone through; in a small window they stand above, and low. */
+.copied-side { display: flex; gap: 18px; align-items: flex-start; }
+.copied-side > .copied-rows { flex: 1 1 0; min-width: 0; }
+.copied-pictures { position: sticky; top: 0; flex: 0 0 40%; max-height: 62vh; overflow: auto; }
+.copied-pictures:not([open]) { flex-basis: auto; }
+@media (max-width: 860px) {
+  .copied-side { flex-direction: column; align-items: stretch; }
+  .copied-side > .copied-rows { flex: none; }
+  .copied-pictures { position: static; flex: none; max-height: 34vh; }
+}
+.copied-lines { margin: 0 0 12px; padding: 0; list-style: none; }
+.copied-line { display: flex; gap: 10px; align-items: flex-start; padding: 8px 6px; border-bottom: 1px solid rgba(59, 42, 30, 0.2); }
+.copied-line > input { flex: none; margin-top: 24px; }
+.copied-line.unsure { border-left: 3px solid var(--accent); }
+.copied-in { padding: 6px; overflow-wrap: anywhere; }
+.copied-boxes { display: flex; flex-wrap: wrap; gap: 6px 10px; flex: 1; min-width: 0; }
+.copied-box { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.copied-box:has(.copied-words) { flex: 1 1 150px; }
+.copied-box:has(.copied-long) { flex: 1 1 100%; }
+.copied-box :is(input, textarea) { width: 100%; box-sizing: border-box; }
+.copied-box :is(.copied-sum, .copied-number) { width: 90px; }
+.copied-box [aria-invalid='true'] { outline: 2px solid var(--accent); }
+.copied-note { flex: 1 1 100%; }
+.copied-note:empty { display: none; }
+.copied-pictures figure { margin: 8px 0; }
+.copied-pictures img { display: block; max-width: 100%; cursor: zoom-in; }
+.copied-pictures img.whole { max-width: none; cursor: zoom-out; }
+.result-copied { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin: 8px 0; }
 .booking-list { margin: 0 0 8px; padding: 0; list-style: none; }
 .booking-list li { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 8px; align-items: center; padding: 5px 0; border-bottom: 1px solid rgba(59, 42, 30, 0.2); }
 .booking-list li > div:first-child { flex: 1 1 165px; min-width: 0; overflow-wrap: anywhere; }

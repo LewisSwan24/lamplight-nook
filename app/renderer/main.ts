@@ -109,6 +109,7 @@ import { showGauges } from './ui/gauges';
 import { bookingWords, showBookings } from './ui/bookings';
 import { showStock, stockWords } from './ui/stock';
 import { showMarks } from './ui/marks';
+import { showCopied } from './ui/copied';
 import { pillsWait, showPills } from './ui/pills';
 import { homeworkWords, showHomework } from './ui/homework';
 import { manuscriptWords, showManuscript } from './ui/manuscript';
@@ -2120,7 +2121,12 @@ function resultCard(result: CommissionResult) {
       mark: (id, marks) => void window.lamplight.markWork(id, marks),
       missing: result.repair ? undefined : (id, words) => void revise(id, undefined, words),
       lookIn: result.repair ? undefined : lookAt,
-      quick: result.repair ? undefined : { api: window.lamplight, hand: (id, text) => void changeNow(id, text), look: lookAt },
+      copied: (id) => {
+        const card = document.querySelector<HTMLElement>('#ui .result-card');
+        void showCopied(window.lamplight, id, card ? () => replaceOpen(card) : undefined);
+      },
+      // Copied lines are put right in their own boxes: words swapped in the list to read would change none of them.
+      quick: result.repair || result.copied !== undefined ? undefined : { api: window.lamplight, hand: (id, text) => void changeNow(id, text), look: lookAt },
       restore: (id) => window.lamplight.restorePrevious(id),
       undo: (id) => window.lamplight.undoWork(id),
       decideRepair: (id, keep) => window.lamplight.decideRepair(id, keep),
@@ -3753,7 +3759,7 @@ async function openShop() {
     };
     void go[m.where]?.();
   };
-  setBench({ own: openMine, names: (box) => nameBar(api, box), load: finderThings, hand: (files) => void (async () => {
+  setBench({ order: (want) => void newCommission([], true, { want, template: 'copyin' }), own: openMine, names: (box) => nameBar(api, box), load: finderThings, hand: (files) => void (async () => {
     let r: HandOver = { items: [], refused: [] };
     for (const f of files) r = await api.pasteMaterial(f.type === 'text/plain' ? await wordsIn(f) : new Uint8Array(await f.arrayBuffer()), r.items);
     if (r.items.length) void newCommission(r.items.map((m) => m.path), true);

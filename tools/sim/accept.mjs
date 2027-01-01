@@ -11509,6 +11509,108 @@ const SCENARIOS = {
   },
 
   /**
+   * Copied into the user's own books (docs/copied.md): asked for on the accounts' own card, two photos handed over, and
+   * the lines looked over beside them. What could not be read waits for the user, nothing is in a book before it is
+   * ticked, all of it comes back out in one step, and from the shelf the same lines are known to be there already.
+   */
+  async copied(lang, out) {
+    const home = freshHome({ 'settings.json': onboarded(lang) });
+    const shop = await launch({ lang, home, speed: SPEED });
+    const { page, L } = shop;
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    const C = L.ui.copied;
+    const fill = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => v[k]);
+    const until = async (f) => { for (let i = 0; i < 100; i++) { if (await f()) return true; await sleep(100); } return false; };
+    const desk = () => page.evaluate(() => window.lamplight.desk());
+    const put = (n) => page.locator('.copied-card .actions button', { hasText: fill(C.put, { n: String(n) }) });
+    try {
+      const zh = lang !== 'en';
+      const slips = [
+        zh ? ['街口面馆', '2026-12-29 12:10', '牛肉面 24.00', '豆浆 8.50', '合计 32.50'] : ['Corner Noodles', '2026-12-29 12:10', 'Beef noodles 24.00', 'Soy milk 8.50', 'Total 32.50'],
+        zh ? ['五金店', '2026-12-30', '合计 ~~~~', '游泳课：周一、周三 16:30-18:00', '美术：1 月 8 日带彩色卡纸两张'] : ['Hardware shop', '2026-12-30', 'Total ~~~~', 'Swimming: Mon, Wed 16:30-18:00', 'Art: bring two sheets of coloured card, 8 Jan'],
+      ];
+      const photos = [];
+      for (const [i, said] of slips.entries()) {
+        const data = await page.evaluate((said) => {
+          const c = document.createElement('canvas');
+          [c.width, c.height] = [640, 420];
+          const g = c.getContext('2d');
+          g.fillStyle = '#f7f4ea'; g.fillRect(0, 0, 640, 420);
+          g.fillStyle = '#222'; g.font = '26px sans-serif';
+          said.forEach((l, i) => g.fillText(l, 36, 64 + i * 62));
+          return c.toDataURL('image/png').split(',')[1];
+        }, said);
+        photos.push(join(home.home, `photo-${i + 1}.png`));
+        writeFileSync(photos.at(-1), Buffer.from(data, 'base64'));
+      }
+      await page.evaluate(() => document.activeElement?.blur());
+      await page.keyboard.press('Control+k');
+      await page.locator('.finder input').first().fill(L.ui.purse.title);
+      await page.keyboard.press('Enter');
+      const ask = page.locator('.copy-in');
+      check(await until(async () => await ask.count() === 1), 'the accounts do not offer to have a photo copied in');
+      await ask.click();
+      await page.waitForSelector('form.commission');
+      check(await page.locator('form.commission textarea').first().inputValue() === fill(C.want, { book: C.books.purse }), 'the slip does not come with its words written');
+      await shop.pickFiles(photos);
+      await page.locator('form.commission .material-add').click();
+      await sleep(400);
+      await shop.shot(join(out, 'copied-slip.png'));
+      await shop.submit();
+      check((await shop.workUntilDone()).ok, 'did not finish');
+      const dir = latestCommission(home);
+      check(existsSync(join(dir, L.ui.files.copiedPage)), 'no list to read was made');
+      await shop.shot(join(out, 'copied-result.png'));
+      await page.locator('.result-copied button').click();
+      await page.waitForSelector('.copied-card');
+      const ticks = () => page.evaluate(() => [...document.querySelectorAll('.copied-line > input')].map((x) => `${x.checked}/${x.disabled}`).join(' '));
+      check(await ticks() === 'true/false false/true true/false true/false', `the ticks stand at ${await ticks()}`);
+      check(await page.locator('.copied-pictures img').count() === 2, 'the photos are not there');
+      const beside = () => page.evaluate(() => { const [a, b] = ['.copied-pictures', '.copied-line'].map((s) => document.querySelector(s).getBoundingClientRect()); return a.right <= b.left && b.bottom <= innerHeight; });
+      check(await beside(), 'the lines do not stand beside the photos');
+      const before = await desk();
+      check(!before.purse.length && !before.homework.length && !before.weekly.list.length, 'something is in a book before it was ticked');
+      await shop.shot(join(out, 'copied-lines.png'));
+      await page.evaluate(() => document.documentElement.classList.add('dark-cards'));
+      await shop.shot(join(out, 'copied-dark.png'));
+      await page.evaluate(() => document.documentElement.classList.remove('dark-cards'));
+      await shop.resize([700, 520]);
+      await sleep(400);
+      check(await page.evaluate(() => { const s = document.querySelector('.copied-card .card-scroll'); return s.scrollWidth <= s.clientWidth; }), 'the lines run off the card in a small window');
+      await shop.shot(join(out, 'copied-small.png'));
+      await shop.resize([1600, 900]);
+      await sleep(400);
+      await page.locator('.copied-line.unsure .copied-sum').fill('18.9');
+      check(await ticks() === 'true/false true/false true/false true/false', `with the sum filled in the ticks stand at ${await ticks()}`);
+      await put(4).click();
+      check(await until(async () => (await desk()).purse.length === 2), 'the lines are not in the accounts');
+      const after = await desk();
+      check(after.purse.map((l) => l.sum).sort((a, b) => a - b).join() === '1890,3250', `the sums are ${after.purse.map((l) => l.sum)}`);
+      check(after.weekly.list[0]?.days.join() === '0,2' && after.homework.length === 1, 'the fixed time or the homework is missing');
+      await shop.shot(join(out, 'copied-in.png'));
+      // One step back takes all four out again.
+      await page.locator('.copied-card button.link', { hasText: C.undo }).click();
+      await page.locator('.card button', { hasText: L.ui.undo.back }).first().click();
+      check(await until(async () => { const d = await desk(); return !d.purse.length && !d.homework.length && !d.weekly.list.length; }), 'one step back leaves something behind');
+      // From the shelf the same lines are there again, as they were put right, and can go in once more.
+      await page.keyboard.press('Escape');
+      const homeRoom = await page.evaluate(() => [...window.lamplightDebug.rooms.keys()].find((r) => r === 'cafe' || r === 'study'));
+      await page.evaluate((r) => window.lamplightDebug.street.onFront(r, true), homeRoom);
+      await until(async () => await page.evaluate(() => window.lamplightDebug.scene.room) === homeRoom);
+      await sleep(800);
+      await shop.hotspot(L.ui.access.hotspotWorks);
+      await page.locator('.work-peek, .tile-open').first().click();
+      await page.locator('.peek-copied').click();
+      await page.waitForSelector('.copied-card');
+      check(await ticks() === 'true/false true/false true/false true/false', `taken out again, the ticks stand at ${await ticks()}`);
+      await put(4).click();
+      check(await until(async () => (await desk()).purse.length === 2), 'the lines do not go in a second time');
+      check(errors.length === 0, `errors: ${errors.slice(0, 3)}`);
+    } finally { await shop.close(); }
+  },
+
+  /**
    * The toolbar and settings as docs/information-structure.md lays them out: the buttons in order, labels that
    * show at once on hover and keyboard focus, pixel icons at whole real pixels, and the five settings tabs.
    */

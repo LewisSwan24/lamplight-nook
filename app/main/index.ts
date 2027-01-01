@@ -134,6 +134,8 @@ import { DRAWN, FEEDBACK_CHARS, FEEDBACK_SCHEMA, feedbackPrompt, fixesFrom, PROO
 import { halfDone } from './half-done';
 import { findLost, lostWorks } from './lost-works';
 import { datesIn, type DateIn } from '../shared/datesin';
+import { copiedPage } from '../shared/copied';
+import { copiedIn, picturesOf } from './copied';
 import { lockedPage } from './locked-page';
 import { canChangeWords, changeWords, linesIn } from './own-words';
 import { addMaterials, copyMaterials, materialsDir, sortHandOver } from './materials';
@@ -732,6 +734,10 @@ ipcMain.handle(IPC.readWork, (_e, id: unknown): string[] | null => {
   const main = mainFile(memory.find(String(id)));
   if (!main) return null;
   try { return wordsOfFile(main).slice(0, READ_LINES); } catch (err) { log?.warn('no words out of a work', String(err)); return null; }
+});
+ipcMain.handle(IPC.copiedIn, (_e, id: unknown) => {
+  const memo = memory.find(String(id));
+  return memo?.form?.template === 'copyin' ? { ...(copiedIn(memo.folder) ?? { rows: [], left: [] }), pictures: picturesOf(memo.folder) } : null;
 });
 ipcMain.handle(IPC.datesInWork, (_e, id: unknown): DateIn[] | null => {
   const main = mainFile(memory.find(String(id)));
@@ -1863,6 +1869,9 @@ async function runJob(run: string, grant: Grant, job: Job, again: boolean, proje
       // and the branch waiting for the user's word. The repository's files are never the commission's outputs.
       const repair = job.repair && result.ok ? handBack(job.repair, { notes: join(job.workDir, strings.ui.files.repairNotes), title, seen }) : undefined;
       if (repair) writeFileSync(join(job.workDir, strings.ui.files.repairSheet), sheetMarkdown(repair, title, strings.ui.repair), 'utf8');
+      // What was copied down for the user's books is written out to be read, from the very lines that can go in (docs/copied.md).
+      const copied = job.form.template === 'copyin' && result.ok ? copiedIn(job.workDir) ?? { rows: [], left: [] } : undefined;
+      if (copied?.rows.length || copied?.left.length) writeFileSync(join(job.workDir, strings.ui.files.copiedPage), copiedPage(title, copied), 'utf8');
       const kept = job.repair && existsSync(job.repair.dir) ? new Set([...before, ...snapshot(job.repair.dir)]) : before;
       const outputs = changes ? lentOutputs(job.workDir, changes) : collectOutputs(job.workDir, kept, job.form.template);
       // The main file may sit in a subfolder of a lent one.
@@ -1909,7 +1918,7 @@ async function runJob(run: string, grant: Grant, job: Job, again: boolean, proje
         try { checked = checkWork(outputs.main); } catch (err) { log?.warn('a work could not be looked over', String(err)); }
       }
       send(IPC.result, {
-        ...(result.ok && job.form.template === 'health' ? { health: true as const } : {}), ...(checked.length ? { checked } : {}), ...(unfixed.length ? { unfixed } : {}), ...(shunned.length ? { shunned } : {}), ...(result.ok && !r && job.form.sample ? { sample: true as const } : {}), ...(result.ok && !r && job.form.neighbour ? { neighbour: job.form.neighbour } : {}), citations, run, project: { ...who, id: entry?.project ?? who.id }, ok: result.ok, error, workDir: job.workDir, costUsd, summary: result.summary, ...outputs,
+        ...(copied ? { copied: copied.rows.length } : {}), ...(result.ok && job.form.template === 'health' ? { health: true as const } : {}), ...(checked.length ? { checked } : {}), ...(unfixed.length ? { unfixed } : {}), ...(shunned.length ? { shunned } : {}), ...(result.ok && !r && job.form.sample ? { sample: true as const } : {}), ...(result.ok && !r && job.form.neighbour ? { neighbour: job.form.neighbour } : {}), citations, run, project: { ...who, id: entry?.project ?? who.id }, ok: result.ok, error, workDir: job.workDir, costUsd, summary: result.summary, ...outputs,
         ...(result.ok && r && pointsIn(r.ask).length ? { points: pointsIn(r.ask) } : {}), ...(!r && cleanMusts(job.form.musts).length ? { musts: cleanMusts(job.form.musts) } : {}), converted: convertedNote(job.form, outputs.main), id: entry?.id, round: entry?.asks?.length ?? 0, canRestore: Boolean(r && !lent && entry && previousRound(entry)), canUndo: lent && versions.canUndo(job.workDir), grew, budget,
         ...(repair ? { repair } : {}),
       });

@@ -24,6 +24,10 @@ describe('the English locale', () => {
     expect([...b.keys()].sort()).toEqual([...a.keys()].sort());
   });
 
+  it('ends each line once, so that git goes on comparing both files line by line', () => {
+    for (const file of ['locales/en.json', 'locales/zh-CN.json']) expect(readFileSync(file, 'utf8').match(/\r(?!\n)/g) ?? [], file).toEqual([]);
+  });
+
   it('keeps every placeholder', () => {
     // The lunar day is a name in Chinese and two numbers in English; the code gives both. A name said twice in one language counts once.
     const lunar = ['ui.counts.lunarDay', 'ui.answers.lunar'];

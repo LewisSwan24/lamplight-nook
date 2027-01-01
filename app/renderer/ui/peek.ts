@@ -17,6 +17,7 @@ import { howLong, legible, linksOut, recorded, slimmed } from './beforeout';
 import { comesBack } from './bench';
 import { manyOutOf } from './manyout';
 import { takeOut } from './takeout';
+import { showCopied } from './copied';
 import { showReadThrough } from './readthrough';
 import { recallAnswers } from './kept';
 import { findIn } from './findin';
@@ -90,6 +91,8 @@ export async function showPeek(api: LamplightApi, works: { id: string; title: st
   void soon(() => api.barePictures(w.id)).then((list) => { if (list.length && card.isConnected) put(ready, sayPictures(api, w, list, over)); });
   void soon(() => api.fromTheWeb(w.id)).then((n) => { if (n && card.isConnected) put(ready, bringHome(api, w, n, over)); });
   void soon(() => api.headings(w.id)).then((n) => { if (n && card.isConnected) put(hands, addContents(api, w, n, over)); });
+  // Lines copied down for one's own books, whether or not they went in on the day (docs/copied.md).
+  void soon(() => api.copiedIn(w.id)).then((got) => { if (got?.rows.length && card.isConnected) put(ready, el('button.peek-copied', { type: 'button', onclick: () => void showCopied(api, w.id, () => void showPeek(api, works, i, back, backTo)) }, fill(strings.ui.copied.open, { n: String(got.rows.length) }))); });
   // Who has it (plan-2.1.md K268).
   put(takes, givenTo(api, w));
   // A word or two put right by hand (plan-2.1.md K208).

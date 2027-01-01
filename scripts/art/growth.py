@@ -236,6 +236,8 @@ ICONS = {
     'complaint': ['kkkkkkk.', 'kwwwwwk.', 'kwuuwwk.', 'kwwwwrrr', 'kwuuwrrr', 'kwwwwwrw', 'kkkkkkwr', '......r.'],
     'flowerplan': ['.r..y...', 'rrryyy..', '.gg.g.kk', '..ggg.kw', '.uuuu.ku', '.uuuu.kw', '.uuuu.ku', '..uu..kk'],
     'health': ['.kkkkkk.', '.kwwwwk.', '.kwrrwk.', '.krrrrk.', '.kwrrwk.', '.kwwwwk.', '.kwllwk.', '.kkkkkk.'],
+    # Copied into a book (docs/copied.md): a slip of paper over an open book.
+    'copyin': ['..kkkk..', '..kwwk..', '..kllk..', 'kkkwwkkk', 'kwwkkwwk', 'kllwwllk', 'kwwwwwwk', 'kkkkkkkk'],
     'bedtime': ['....yy..', '...yy...', '...yy..y', '....yy..', 'kkkkkkkk', 'kwwkkwwk', 'kwwwwwwk', '.kkkkkk.'],
     'essentials': ['...kk...', '..krrk..', '.krrrrk.', 'krrrrrrk', 'kwwrrwwk', 'kwrrrrwk', 'kwwrrwwk', 'kkkkkkkk'],
     'zine': ['kkkkkkkk', 'kwkwkwkk', 'kwkwkwkk', 'kkrrrrkk', 'kwkwkukk', 'kwkwkukk', 'kwkwkukk', 'kkkkkkkk'],
@@ -319,7 +321,7 @@ COLORS = {
     'c': (196, 226, 236, 255), 'a': (112, 172, 204, 255), 'f': (236, 116, 44, 255), 'h': (168, 120, 48, 255),
     'm': (150, 70, 96, 255), 'n': (138, 44, 36, 255), 'v': (54, 66, 58, 255),
 }
-ORDER = ['page', 'research', 'edit', 'tidy', 'demo', 'letter', 'sheet', 'plan', 'album', 'resume', 'notes', 'travel', 'tool', 'document', 'slides', 'chart', 'poster', 'menu', 'recipe', 'card', 'newsletter', 'flashcards', 'ledgerbook', 'minigame', 'comic', 'picturebook', 'repair', 'flowercard', 'booklist', 'bouquets', 'decor', 'bookclub', 'homelibrary', 'minutes', 'quote', 'infographic', 'quizgame', 'mealplan', 'invitation', 'planting', 'timeline', 'speech', 'form', 'logo', 'labels', 'phrases', 'plantcare', 'bookmarks', 'certificate', 'wallpaper', 'partyplan', 'notice', 'howto', 'timetable', 'familytree', 'costing', 'moving', 'naturelog', 'interview', 'yearbook', 'programme', 'colouring', 'explainer', 'allergycard', 'messagebook', 'glossary', 'essentials', 'zine', 'dashboard', 'stocktake', 'replies', 'remembrance', 'studyplan', 'errand', 'pricelist', 'floorplan', 'complaint', 'flowerplan', 'bedtime', 'health']
+ORDER = ['page', 'research', 'edit', 'tidy', 'demo', 'letter', 'sheet', 'plan', 'album', 'resume', 'notes', 'travel', 'tool', 'document', 'slides', 'chart', 'poster', 'menu', 'recipe', 'card', 'newsletter', 'flashcards', 'ledgerbook', 'minigame', 'comic', 'picturebook', 'repair', 'flowercard', 'booklist', 'bouquets', 'decor', 'bookclub', 'homelibrary', 'minutes', 'quote', 'infographic', 'quizgame', 'mealplan', 'invitation', 'planting', 'timeline', 'speech', 'form', 'logo', 'labels', 'phrases', 'plantcare', 'bookmarks', 'certificate', 'wallpaper', 'partyplan', 'notice', 'howto', 'timetable', 'familytree', 'costing', 'moving', 'naturelog', 'interview', 'yearbook', 'programme', 'colouring', 'explainer', 'allergycard', 'messagebook', 'glossary', 'essentials', 'zine', 'dashboard', 'stocktake', 'replies', 'remembrance', 'studyplan', 'errand', 'pricelist', 'floorplan', 'complaint', 'flowerplan', 'bedtime', 'health', 'copyin']
 
 
 # What the three shops along the street gather, each counting its own work (road-to-1.4.md D5). All drawn by hand, all

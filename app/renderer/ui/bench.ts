@@ -6,6 +6,7 @@ import type { Mine } from '../../shared/mine';
 import { placeOf } from '../../shared/places';
 import { el, layer } from './dom';
 import { intoTool } from './intotool';
+import { copiesInto, copyButton } from './copied';
 
 /**
  * From one tool to the next (plan-2.1.md K393): the rest of a tool's family on its own card, and the picture, the words or the list in hand
@@ -13,7 +14,7 @@ import { intoTool } from './intotool';
  */
 const B = strings.ui.bench;
 type Tool = { id: string; name: string; go: () => void; front?: () => void };
-export type Bench = { /** Opens one of the user's own things where it is kept (plan-2.1.md K416). */ own: (m: Mine, typed: string) => void; load: () => Promise<unknown>; hand: (what: File[]) => void; /** The lists of names, for a box that takes one (plan-2.1.md K403). */ names: (box: HTMLTextAreaElement) => HTMLElement };
+export type Bench = { /** Opens one of the user's own things where it is kept (plan-2.1.md K416). */ own: (m: Mine, typed: string) => void; load: () => Promise<unknown>; hand: (what: File[]) => void; /** The lists of names, for a box that takes one (plan-2.1.md K403). */ names: (box: HTMLTextAreaElement) => HTMLElement; /** A slip with these words written, waiting for a photo. */ order: (want: string) => void };
 type InHand = { files: File[] } | { text: string };
 let bench: Bench | null = null;
 let tools: readonly Tool[] = [];
@@ -104,6 +105,9 @@ const wasOpen = new Set<FamilyId>();
 /** Puts the family on a card that has just opened. A card is known by its title. */
 export function besides(card: HTMLElement) {
   if (!card.querySelector('.came-back')) wayBack(card);
+  // A book that can be copied into from a photo says so on its own card (docs/copied.md).
+  const book = bench && !card.querySelector('.copy-in') ? copiesInto((card.dataset.tool ?? toolTitled(titleOf(card))) ?? '') : undefined;
+  if (book) card.querySelector('.card-title')!.after(copyButton(book, bench!.order));
   if (!tools.length) return void bench?.load().then(() => { if (tools.length && card.isConnected) besides(card); });
   const here = card.querySelector('.bench') ? null : tools.find((t) => (card.dataset.tool ? t.id === card.dataset.tool : t.name === titleOf(card)));
   if (!here) return;

@@ -1374,6 +1374,8 @@ export type ResultActions = {
   firstWork?: boolean;
   /** Something in it is not right (Store policy 11.16): a letter to us about what the staff made. */
   report?: () => void;
+  /** The lines copied down for the user's own books, to be looked over and put in (docs/copied.md). */
+  copied?: (id: string) => void;
   /** Keep or drop a repair's branch (plan-1.8.md H9). */
   decideRepair?: (id: string, keep: boolean) => Promise<RepairSheet['state'] | null>;
 };
@@ -1462,6 +1464,7 @@ export function showResult(result: CommissionResult, actions: ResultActions) {
     result.ok && result.points?.length ? mustsBlock(result.points, id, actions.missing, U.points) : null,
     result.converted ? el('div.hint.result-converted', { role: 'note' }, U.resultConverted[result.converted]) : null,
     result.health ? el('div.hint.result-health', { role: 'note' }, U.health.note) : null,
+    result.copied !== undefined && id ? copiedBlock(result.copied, id, actions) : null,
     result.citations ? citationBlock(result.citations, actions.openSource) : null,
     result.repair ? repairBlock(result.repair, id, actions.decideRepair) : null,
     thumb,
@@ -1595,6 +1598,14 @@ function mustsBlock(musts: readonly string[], id: string | undefined, missing?: 
   };
   count();
   return el('div.result-musts', {}, el('div.result-sources-title', {}, M.check), ...musts.map((m, i) => el('label.toggle', {}, boxes[i], m)), el('div', {}, said, ' ', ask));
+}
+
+/** Lines copied down wait here to be looked over: that is what the work was for, so it comes before opening the file. */
+function copiedBlock(n: number, id: string, actions: ResultActions): HTMLElement {
+  const C = strings.ui.copied;
+  return el('div.result-copied', { role: 'note' }, el('div', {}, n ? fill(C.ready, { n: String(n) }) : C.empty),
+    n && actions.copied ? el('button.default', { type: 'button', onclick: () => actions.copied!(id) }, fill(C.open, { n: String(n) }))
+      : actions.missing ? el('button', { type: 'button', onclick: () => actions.missing!(id, C.redoWant) }, C.redo) : null);
 }
 
 /** How many sources the result card lists before it only counts them. */

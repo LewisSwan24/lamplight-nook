@@ -34,6 +34,7 @@ import type { StaffTeller } from './staffstories';
 import type { ModelTier } from './models';
 import type { WriteIn } from './writein';
 import type { DateIn } from './datesin';
+import type { CopiedSheet } from './copied';
 import type { LookId } from './looks';
 import type { LooseFolder, SameFound, SortBy } from './folders';
 import type { Look } from './manuscript';
@@ -626,6 +627,8 @@ export interface LamplightApi {
   lookOver(id: string): Promise<LookedOver>;
   /** The days to come and the things to do written in a work (plan-2.1.md K240); null when its words cannot be read. */
   datesInWork(id: string): Promise<DateIn[] | null>;
+  /** What the staff copied off the photos handed over, and those photos to hold it against (docs/copied.md); null for any other work. */
+  copiedIn(id: string): Promise<(CopiedSheet & { pictures: { name: string; data: string }[] }) | null>;
   /** The works whose files are no longer where they were, and all of them looked for under one folder the user picks (plan-2.1.md K241). */
   lostWorks(): Promise<string[]>;
   findLostWorks(): Promise<{ found: number; left: number } | null>;
@@ -946,6 +949,8 @@ export type CommissionResult = {
   citations?: Citations;
   /** An answer from the clinic: the card says what it is not (docs/clinic.md). */
   health?: true;
+  /** How many lines were copied down for the user's own books (docs/copied.md). None of them is in a book yet. */
+  copied?: number;
   /** The work as it was before this round is kept and can be put back. */
   canRestore?: boolean;
   /** Done in the user's own folder: which of their files it changed and which it made (paths inside the folder). */
@@ -1300,6 +1305,7 @@ export const IPC = {
   lostWorks: 'works:lost',
   findLostWorks: 'works:find-lost',
   datesInWork: 'works:dates',
+  copiedIn: 'works:copied',
   shareLocked: 'works:share-locked',
   lookOver: 'works:look-over',
   lanSetSees: 'lan:sees',
