@@ -1,7 +1,9 @@
 import { FAMILIES, familyOf, toolsOf, type FamilyId } from '../../shared/families';
 import { fill, strings } from '../../shared/i18n';
 import { cardName, hostOf, tabsOf } from '../../shared/pages';
+import type { Findable } from '../../shared/find';
 import type { Mine } from '../../shared/mine';
+import { placeOf } from '../../shared/places';
 import { el, layer } from './dom';
 import { intoTool } from './intotool';
 
@@ -19,6 +21,10 @@ let every: readonly Tool[] = [];
 export const setBench = (b: Bench) => { bench = b; };
 /** Opens a tool by its id among all things. */
 export const openTool = (id: string) => { leave(); void bench?.load().then((r) => (r as { acts: readonly Tool[] }).acts.find((a) => a.id === id)?.go()); };
+/** The tools that live somewhere in town (shared/places.ts), by all the words they answer to. */
+export const placedTools = async () => ((await bench?.load()) as { acts: readonly (Findable & Tool)[] } | undefined)?.acts.filter((a) => placeOf(a.id)) ?? [];
+/** Which tool a card is, by what it says at its top. */
+export const toolTitled = (title: string) => every.find((t) => t.name === title)?.id;
 export const openOwn = (m: Mine, typed: string) => { leave(); bench?.own(m, typed); };
 export const knowTools = (list: readonly Tool[]) => { every = list; tools = list.filter((t) => familyOf(hostOf(t.id) ?? t.id) || tabsOf(t.id).length); };
 

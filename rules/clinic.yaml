@@ -1,0 +1,400 @@
+# Clinic rules (docs/clinic.md): the same format as rules/cafe.yaml, whose header explains it, and the same steps as the
+# bookshop's (rules/bookshop.yaml). All the work goes to the person in the clinic; Adeng only comes in with the order from
+# home (D3), hands it over at the desk and goes home again.
+# The cafe's spots go by other names here: counter = the clinic desk, board = the chart of the body, shelf = the medicine
+# cabinet, table = the big book, corner = the couch and the meter. What is looked up on the web is looked up in the big
+# book, a page that is opened is taken out of the cabinet, and what has to be set out is worked out at the chart.
+
+- on: session_start
+  actor: clinician
+  state: ready
+  moveTo: counter
+  anim: idle
+  lines: opening
+  priority: work
+  extra:
+    - { actor: adeng, state: ready, moveTo: counter, anim: gift, lines: dispatch_hand, own_lines: true, leave: true, priority: work }
+
+- on: plan
+  actor: clinician
+  state: working
+  moveTo: board
+  anim: write
+  bubble: note
+  lines: planning
+  priority: work
+
+- on: thinking
+  actor: clinician
+  state: thinking
+  anim: spin_cup
+  bubble: dots
+  priority: work
+
+- on: subagent_start
+  when: { agent: researcher }
+  actor: clinician
+  state: working
+  moveTo: table
+  anim: read
+  lines: sub_go_research
+  priority: subagent
+
+- on: subagent_stop
+  when: { agent: researcher }
+  actor: clinician
+  state: ready
+  moveTo: counter
+  anim: gift
+  lines: sub_back_research
+  priority: subagent
+
+- on: subagent_start
+  when: { agent: reviewer }
+  actor: clinician
+  state: checking
+  moveTo: corner
+  anim: lift
+  lines: sub_go_review
+  priority: subagent
+
+- on: subagent_stop
+  when: { agent: reviewer }
+  actor: clinician
+  state: ready
+  moveTo: counter
+  anim: idle
+  lines: sub_back_review
+  priority: subagent
+
+- on: subagent_start
+  when: { agent: designer }
+  actor: clinician
+  state: working
+  moveTo: board
+  anim: read
+  bubble: idea
+  lines: sub_go_design
+  priority: subagent
+
+- on: subagent_stop
+  when: { agent: designer }
+  actor: clinician
+  state: ready
+  moveTo: counter
+  anim: gift
+  lines: sub_back_design
+  priority: subagent
+
+- on: subagent_start
+  actor: clinician
+  state: working
+  moveTo: table
+  anim: read
+  lines: sub_go_research
+  priority: subagent
+
+- on: subagent_stop
+  actor: clinician
+  state: ready
+  moveTo: counter
+  anim: gift
+  lines: sub_back_research
+  priority: subagent
+
+# A search turns the pages of the big book; a page opened is something taken out of the cabinet.
+- on: tool_start
+  when: { agent: researcher, tool: WebSearch }
+  actor: clinician
+  state: working
+  moveTo: table
+  anim: read
+  bubble: note
+  priority: work
+
+- on: tool_start
+  when: { agent: researcher, tool: WebFetch }
+  actor: clinician
+  state: working
+  moveTo: shelf
+  anim: read
+  bubble: note
+  priority: work
+
+- on: tool_start
+  when: { agent: researcher }
+  actor: clinician
+  state: working
+  anim: read
+  bubble: note
+  priority: work
+
+- on: tool_start
+  when: { agent: reviewer }
+  actor: clinician
+  state: checking
+  anim: lift
+  priority: work
+
+- on: tool_start
+  when: { agent: designer }
+  actor: clinician
+  state: working
+  anim: read
+  bubble: idea
+  priority: work
+
+- on: tool_start
+  when: { agent: unknown }
+  actor: clinician
+  state: working
+  anim: read
+  bubble: note
+  priority: work
+
+- on: progress
+  when: { agent: main }
+  actor: clinician
+  state: working
+  moveTo: board
+  anim: read
+  priority: chat
+
+- on: tool_start
+  when: { agent: main, tool: mcp__nook-office__read_document }
+  actor: clinician
+  state: working
+  moveTo: shelf
+  anim: read
+  priority: work
+
+- on: tool_ok
+  when: { agent: main, tool: [mcp__nook-office__make_docx, mcp__nook-office__make_xlsx, mcp__nook-office__make_pptx, mcp__nook-office__make_pdf, mcp__nook-office__edit_docx, mcp__nook-office__edit_xlsx, mcp__nook-office__edit_pptx, mcp__nook-office__render_png] }
+  actor: clinician
+  state: working
+  moveTo: counter
+  anim: gift
+  priority: work
+
+- on: tool_start
+  when: { agent: main, tool: [mcp__nook-calendar__events, mcp__nook-folder__list, mcp__nook-folder__read] }
+  actor: clinician
+  state: working
+  moveTo: counter
+  anim: read
+  priority: work
+
+- on: tool_ok
+  when: { agent: main, tool: mcp__nook-folder__save_copy }
+  actor: clinician
+  state: working
+  moveTo: shelf
+  anim: gift
+  priority: work
+
+- on: tool_ok
+  when: { agent: main, tool: mcp__nook-maildraft__draft }
+  actor: clinician
+  state: working
+  moveTo: counter
+  anim: gift
+  lines: draft_ready
+  priority: work
+
+- on: tool_start
+  when: { agent: main, tool: [Write, Edit, MultiEdit, NotebookEdit] }
+  actor: clinician
+  state: working
+  moveTo: counter
+  anim: write
+  lines: writing
+  priority: work
+
+- on: tool_start
+  when: { agent: main, tool: [Bash, PowerShell] }
+  actor: clinician
+  state: working
+  moveTo: corner
+  anim: write
+  priority: work
+
+- on: tool_start
+  when: { agent: main, tool: [WebSearch, WebFetch] }
+  actor: clinician
+  state: working
+  moveTo: table
+  anim: read
+  bubble: note
+  priority: work
+
+- on: tool_start
+  when: { agent: main, tool: [Read, Glob, Grep] }
+  actor: clinician
+  state: working
+  moveTo: shelf
+  anim: read
+  priority: work
+
+- on: tool_start
+  when: { agent: main }
+  actor: clinician
+  state: working
+  moveTo: table
+  anim: write
+  priority: work
+
+- on: long_wait
+  actor: clinician
+  state: waiting
+  moveTo: window
+  anim: drink
+  bubble: tea
+  lines: waiting
+  priority: work
+
+- on: tool_fail
+  when: { failStreak: { lt: 3 } }
+  actor: clinician
+  state: stuck
+  anim: scratch_head
+  bubble: sweat
+  lines: stuck
+  own_lines: true
+  priority: fail
+
+- on: tool_fail
+  actor: clinician
+  state: stuck
+  anim: scratch_head
+  bubble: sweat
+  lines: stuck_long
+  priority: fail
+
+- on: tool_ok
+  when: { agent: main }
+  actor: clinician
+  state: working
+  priority: chat
+
+- on: ask_user
+  actor: clinician
+  state: asking
+  moveTo: counter
+  anim: idle
+  bubble: question
+  lines: ask
+  priority: ask
+
+- on: permission
+  when: { risk: [serious, blocked] }
+  actor: clinician
+  state: serious
+  moveTo: counter
+  anim: idle
+  bubble: alert
+  lines: serious
+  priority: serious
+
+- on: permission
+  actor: clinician
+  state: asking
+  moveTo: counter
+  anim: idle
+  bubble: question
+  lines: ask
+  priority: ask
+
+- on: decision
+  when: { choice: picked }
+  actor: clinician
+  state: reacting
+  anim: idle
+  lines: react_adopted
+  own_lines: true
+  priority: fail
+
+- on: decision
+  when: { choice: delegated }
+  actor: clinician
+  state: reacting
+  anim: idle
+  lines: react_delegated
+  priority: fail
+
+- on: decision
+  when: { choice: allowed, risk: serious }
+  actor: clinician
+  state: reacting
+  lines: serious_yes
+  priority: fail
+
+- on: decision
+  when: { choice: denied, risk: blocked }
+  actor: clinician
+  state: working
+  lines: refused
+  priority: fail
+
+- on: decision
+  when: { choice: denied, risk: serious }
+  actor: clinician
+  state: reacting
+  lines: serious_no
+  priority: fail
+
+- on: decision
+  when: { choice: allowed }
+  actor: clinician
+  state: reacting
+  lines: react_adopted
+  own_lines: true
+  priority: fail
+
+- on: decision
+  actor: clinician
+  state: reacting
+  lines: react_rejected
+  own_lines: true
+  priority: fail
+
+- on: done
+  actor: clinician
+  state: wrapping
+  moveTo: counter
+  anim: idle
+  lines: done
+  priority: fail
+
+- on: failed
+  actor: clinician
+  state: low
+  moveTo: counter
+  anim: idle
+  lines: failed
+  priority: fail
+
+- on: net_error
+  actor: clinician
+  state: low
+  moveTo: counter
+  anim: idle
+  bubble: alert
+  lines: failed
+  priority: fail
+
+- on: net_retry
+  actor: clinician
+  state: waiting
+  moveTo: window
+  anim: idle
+  bubble: dots
+  lines: net_retry
+  priority: fail
+
+- on: cancelled
+  actor: clinician
+  state: idle
+  moveTo: counter
+  anim: idle
+  lines: cancelled
+  priority: fail

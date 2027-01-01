@@ -72,3 +72,16 @@
 | `fish.png` | J31 码头上钓得到的八种鱼，侧着身子头朝左：鲫鱼、白条、鲤鱼、泥鳅、鲶鱼、鲈鱼、鳜鱼和金鲤。还有红白浮漂浮着、点一下、沉下去三个样子 | 手画 | `scripts/art/fish.py` |
 | `fish.json` | J31 每条鱼和浮漂在 `fish.png` 里的位置，游戏和测试都照这个读 | 手画，跟 `fish.png` 一起算出来 | `scripts/art/fish.py` |
 | `guestbook.png` | J47 店里柜台上摊开的留言簿，深红布面，两页米白纸上有几行字，一支笔斜放在右页上 | 手画 | `scripts/art/guestbook.py` |
+| `clinic.png` | 诊所（见 `docs/clinic.md`）：桌子和登记本、翻开的大书、药柜、诊床和血压计、墙上的人体图和看病的本子 | 墙、地、窗、黑板从邮局和书店的成品图上取，再改颜色；家具手画 | `scripts/art/clinic.py` |
+| `clinic-room.png` | 诊所空着的屋子，人体图和看病的本子在墙上 | 墙、地、窗从成品图上取，家具手画 | `scripts/art/clinic.py` |
+| `clinic-pieces.png` | 诊所里的家具，一件一件从上到下排 | 墙、地、窗从成品图上取，家具手画 | `scripts/art/clinic.py` |
+| `clinician.png` | 诊所里的人，占位：小哲那张人物图换了衣服和头发的颜色 | 从成品图改色，没有另外手画 | `scripts/art/clinic.py` |
+| `school.png` | 学堂：老师的桌子、课本和地球仪、卡片柜、两张课桌、墙上的长黑板、成绩册、记分牌和签筒 | 墙、窗、小黑板从邮局和书店的成品图上取，再改颜色；家具手画 | `scripts/art/school.py` |
+| `school-room.png` | 学堂空着的屋子，长黑板、成绩册和记分牌在墙上 | 墙、地、窗从成品图上取，墙上的东西手画 | `scripts/art/school.py` |
+| `school-pieces.png` | 学堂里的家具，一件一件从上到下排 | 家具手画，绿植、灯和椅子用邮局的 | `scripts/art/school.py` |
+| `teacher.png` | 学堂里的人，占位：芳姐那张人物图换了衣服和头发的颜色 | 从成品图改色，没有另外手画 | `scripts/art/school.py` |
+| `countinghouse.png` | 账房：桌子和绿罩灯、大算盘、账本柜和保险箱、货箱和秤、墙上的告示板、预订本、钟和工时卡 | 墙、窗、小黑板从邮局和书店的成品图上取，再改颜色；家具手画 | `scripts/art/counting.py` |
+| `countinghouse-room.png` | 账房空着的屋子，告示板、预订本和工时卡在墙上 | 墙、地、窗从成品图上取，墙上的东西手画 | `scripts/art/counting.py` |
+| `countinghouse-pieces.png` | 账房里的家具，一件一件从上到下排 | 家具手画，绿植、灯和椅子用邮局的 | `scripts/art/counting.py` |
+| `accountant.png` | 账房里的人，占位：阿千那张人物图换了头发的颜色 | 从成品图改色，没有另外手画 | `scripts/art/counting.py` |
+| `rooms-decor.png` | 诊所、学堂、账房的节日装饰和四季的花瓶，一间一行 | 圣诞树、袜子和南瓜从邮局那一行的成品上取；边桌、小卡片、橘子手画，灯笼、粽子和月饼用 `decor.py` 手画的 | `scripts/art/festive.py` |

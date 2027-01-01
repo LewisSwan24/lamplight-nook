@@ -49,6 +49,16 @@ describe('a finished work on its way out by hand', () => {
     state.data = 'x';
     expect(await out.make('gone', 'zip')).toBeNull();
   });
+  it('tells how large it is, or why it did not go, and never leaves a button waiting', async () => {
+    const { out, root } = setUp();
+    const got: string[] = [];
+    expect(await out.send('c1', 'pdf', (f) => { got.push(basename(f)); return true; })).toEqual({ name: '报告.pdf', size: 3 });
+    expect(got).toEqual(['报告.pdf']);
+    expect(await out.send('gone', 'zip', () => true)).toBe('gone');
+    expect(await out.send('c1', 'pdf', () => false)).toBe('failed');
+    const broken = new Outgoing(join(root, 'other'), async () => { throw new Error('the page would not print'); });
+    expect(await broken.send('c1', 'pdf', () => true)).toBe('failed');
+  });
   it('remembers how this kind of work went out, and takes nothing odd from a damaged file', () => {
     const { out, root } = setUp();
     out.went(['pdf', 'page', 'long', 'zip'], 'long');

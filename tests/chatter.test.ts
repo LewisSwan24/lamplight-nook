@@ -81,3 +81,16 @@ describe('small talk', () => {
     expect(special).not.toContain(c.next('idle', (special.length + 1) * CHAT_GAP_MS, 'day', rainy)?.id);
   });
 });
+
+describe('a word about something in the home shop', () => {
+  const lines = [{ id: 'a', speaker: 'adeng', at: 'board', when: 'period_night', bubbles: ['x'] }] as never[];
+  const talkAt = (period: 'day' | 'night') => {
+    const chatter = new Chatter(chats, lines, 0, () => 0);
+    for (let now = 0; now < 30 * 60_000; now += 5000) { const talk = chatter.next('idle', now, period); if (talk?.kind === 'mutter') return talk; }
+    return null;
+  };
+  it('comes at its hour only, and says where to go first', () => {
+    expect(talkAt('day')).toBeNull();
+    expect(talkAt('night')).toMatchObject({ kind: 'mutter', id: 'a', there: { at: 'board' } });
+  });
+});

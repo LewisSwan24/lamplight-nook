@@ -58,12 +58,15 @@ function parseSources(text: string): { sources: Source[]; unsourced: string[] } 
  * The check itself: which points have no number, which numbers sources.json lacks, which sources this round never
  * searched or fetched, and the conclusions the staff said they found no source for, word for word.
  */
-export function checkCitations(summary: string, sourcesText: string | undefined, seen: Iterable<string>): Citations {
+export function checkCitations(summary: string, sourcesText: string | undefined, seen: Iterable<string>, asks?: string): Citations {
   const unnumbered: string[] = [];
   const cited = new Set<number>();
+  let own = false;
   for (const line of summary.split(/\r?\n/)) {
     const heading = HEADING.exec(line);
     if (heading && SOURCES_HEADING.test(heading[1])) break;
+    if (heading) own = !!asks && heading[1].includes(asks);
+    if (own) continue;
     for (const m of line.matchAll(NUMBER)) cited.add(Number(m[1]));
     const item = LIST_ITEM.exec(line);
     if (item && !NUMBER.test(item[1]) && !SAID_NONE.test(item[1])) unnumbered.push(item[1].trim());
@@ -82,10 +85,10 @@ export function checkCitations(summary: string, sourcesText: string | undefined,
   };
 }
 
-/** The check on a commission folder's own files, by the names the shop gives them. */
-export function citationsIn(workDir: string, names: { summary: string; sources: string }, seen: Iterable<string>): Citations {
+/** The check on a commission folder's own files, by the names the shop gives them. `asks`: the heading of what the user may ask, which needs no source. */
+export function citationsIn(workDir: string, names: { summary: string; sources: string; asks?: string }, seen: Iterable<string>): Citations {
   const read = (name: string) => (existsSync(join(workDir, name)) ? readFileSync(join(workDir, name), 'utf8') : undefined);
-  return checkCitations(read(names.summary) ?? '', read(names.sources), seen);
+  return checkCitations(read(names.summary) ?? '', read(names.sources), seen, names.asks);
 }
 
 /** The address of source n, only when it is a web address: anything else (a file, a script, another scheme) is never opened. */

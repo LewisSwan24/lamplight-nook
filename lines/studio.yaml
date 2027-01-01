@@ -240,3 +240,22 @@ shop_idle:
   - { id: st_cin_11, speaker: xiaozhe, when: period_dawn, bubbles: ["早上第一眼，先看朱砂。"] }
   - { id: st_round_01, speaker: xiaozhe, when: books_round, bubbles: ["简伯收走一摞旧画册。"] }
   - { id: st_round_02, speaker: xiaozhe, when: books_round, bubbles: ["画册放书店，比堆在这儿强。"] }
+  # Said beside the thing it is about: plain stand-ins (docs/clinic.md).
+  - { id: st_there_01, speaker: xiaozhe, at: board, bubbles: ["背景布上的云，再淡一点。"] }
+  - { id: st_there_02, speaker: xiaozhe, at: board, bubbles: ["合影少了一个人，栗子挡住了。"] }
+  - { id: st_there_03, speaker: xiaozhe, at: window, bubbles: ["剪子钝了，纸边毛。"] }
+  - { id: st_there_04, speaker: xiaozhe, at: window, bubbles: ["灯台亮着，线就清楚。"] }
+  - { id: st_there_05, speaker: xiaozhe, at: counter, bubbles: ["图纸第三格，放错了。"] }
+  - { id: st_there_06, speaker: xiaozhe, at: counter, bubbles: ["这一格像素，改了四遍。"] }
+  - { id: st_there_07, speaker: xiaozhe, at: shelf, bubbles: ["颜料盖子没拧紧，干了。"] }
+  - { id: st_there_08, speaker: xiaozhe, at: table, bubbles: ["这只瓶子好画，歪一点。"] }
+  - { id: st_there_dawn_01, speaker: xiaozhe, at: board, when: period_dawn, bubbles: ["早上的光，最像真的。"] }
+  - { id: st_there_dusk_01, speaker: xiaozhe, at: counter, when: period_dusk, bubbles: ["放映机还热着。"] }
+  - { id: st_there_night_01, speaker: xiaozhe, at: window, when: period_night, bubbles: ["灯台关了。眼睛还亮。"] }
+  - { id: st_there_rain_01, speaker: xiaozhe, at: window, when: sky_rain, bubbles: ["雨天的灰，有七种。"] }
+  - { id: st_there_snow_01, speaker: xiaozhe, at: window, when: sky_snow, bubbles: ["白的，最难画。"] }
+  - { id: st_there_fog_01, speaker: xiaozhe, at: window, when: sky_fog, bubbles: ["雾把线都擦了。"] }
+  - { id: st_there_spring_01, speaker: xiaozhe, at: board, when: season_spring, bubbles: ["背景布上添一棵树。"] }
+  - { id: st_there_summer_01, speaker: xiaozhe, at: counter, when: season_summer, bubbles: ["胶片怕热，收进去。"] }
+  - { id: st_there_autumn_01, speaker: xiaozhe, at: table, when: season_autumn, bubbles: ["捡了片叶子，当颜色样。"] }
+  - { id: st_there_winter_01, speaker: xiaozhe, at: board, when: season_winter, bubbles: ["天黑得早，少画两笔。"] }

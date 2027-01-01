@@ -228,3 +228,22 @@ shop_idle:
   - { id: pr_idle_mid_autumn_01, speaker: aqian, when: holiday_mid_autumn, bubbles: ["月亮那版用了金墨，贵。"] }
   - { id: pr_round_01, speaker: aqian, when: books_round, bubbles: ["简伯来收书，印坏的样书也要。"] }
   - { id: pr_round_02, speaker: aqian, when: books_round, bubbles: ["旧样书给简伯了。"] }
+  # Said beside the thing it is about: plain stand-ins (docs/clinic.md).
+  - { id: pr_there_01, speaker: aqian, at: board, bubbles: ["报架上这期，标题排得有点挤。"] }
+  - { id: pr_there_02, speaker: aqian, at: board, bubbles: ["小书折好了，第三页又反了。"] }
+  - { id: pr_there_03, speaker: aqian, at: window, bubbles: ["海报筒里少了一张，谁抽走了？"] }
+  - { id: pr_there_04, speaker: aqian, at: counter, bubbles: ["证件照裁歪一点点，重来。"] }
+  - { id: pr_there_05, speaker: aqian, at: counter, bubbles: ["样纸空了两格，补上。"] }
+  - { id: pr_there_06, speaker: aqian, at: shelf, bubbles: ["这摞纸最白，留给照片。"] }
+  - { id: pr_there_07, speaker: aqian, at: corner, bubbles: ["线头剪短，装订才利落。"] }
+  - { id: pr_there_08, speaker: aqian, at: table, bubbles: ["裁刀上过油了，手别伸过来。"] }
+  - { id: pr_there_dawn_01, speaker: aqian, at: board, when: period_dawn, bubbles: ["周报上架，墨还有点潮。"] }
+  - { id: pr_there_dusk_01, speaker: aqian, at: counter, when: period_dusk, bubbles: ["标签一卷卷收好，省得滚下来。"] }
+  - { id: pr_there_night_01, speaker: aqian, at: board, when: period_night, bubbles: ["报架空了一半，今天有人看。"] }
+  - { id: pr_there_rain_01, speaker: aqian, at: window, when: sky_rain, bubbles: ["海报往里挪一挪，雨会溅。"] }
+  - { id: pr_there_snow_01, speaker: aqian, at: window, when: sky_snow, bubbles: ["窗上结了花，不用贴海报了。"] }
+  - { id: pr_there_fog_01, speaker: aqian, at: window, when: sky_fog, bubbles: ["雾天看招牌，字还得再大一号。"] }
+  - { id: pr_there_spring_01, speaker: aqian, at: board, when: season_spring, bubbles: ["春天的小书，封面用浅绿。"] }
+  - { id: pr_there_summer_01, speaker: aqian, at: counter, when: season_summer, bubbles: ["天热照片发黏，中间隔张纸。"] }
+  - { id: pr_there_autumn_01, speaker: aqian, at: counter, when: season_autumn, bubbles: ["新米的标签，印了一整卷。"] }
+  - { id: pr_there_winter_01, speaker: aqian, at: window, when: season_winter, bubbles: ["挂历卷好了，一筒放六份。"] }

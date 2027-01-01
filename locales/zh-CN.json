@@ -25,6 +25,9 @@
     "guiyi": "桂姨",
     "axin": "阿信",
     "fangjie": "芳姐",
+    "teacher": "学堂的人",
+    "accountant": "账房的人",
+    "clinician": "诊所的人",
     "jianbo": "简伯",
     "cat": "栗子"
   },
@@ -400,6 +403,10 @@
         "floorplan": ["十平米的卧室，要放床、书桌和衣柜。", "客厅想腾出一块地方给孩子玩。"],
         "complaint": ["买的椅子少一条腿，客服不理。", "航班取消了，机票钱还没退。"],
         "flowerplan": ["小婚礼，六张桌子，白的和绿的。", "奶奶八十大寿，家里摆三处。"],
+        "health": [
+          "我妈最近总头晕，血压有时候高，想先弄明白再去看。",
+          "吃退烧药的时候能不能喝咖啡，想知道该问谁。"
+        ],
         "bedtime": ["五岁，喜欢挖土机，怕打雷。", "姐弟两个，七岁和四岁，养了一只乌龟。"]
       },
       "firstLabel": "递单",
@@ -683,6 +690,9 @@
       "flowerplan": "活动用花",
       "flowerplanFill": "……那天要办……，颜色想要……，预算……，帮我排用花",
       "flowerplanHint": "花店替你算好每样花要几枝，摆在哪儿，提前几天买、哪天剪、哪天搬。只选当季的，每样留一个替补。家里有猫狗小孩先说一声。交回一份 Excel。",
+      "health": "健康问题",
+      "healthFill": "想问一问……，已经……天了",
+      "healthHint": "诊所先查医院和公立机构怎么说，再写成一张纸：查到了什么、出处的链接、什么情况要去看医生、可以问医生的几句话。不下诊断，也不说药能不能停、吃多少。这张纸只放在作品架上，别处都不提，手机上也看不到。真有急事，请直接打急救电话。",
       "bedtime": "睡前故事",
       "bedtimeFill": "给……岁的……写一礼拜的睡前故事，喜欢……",
       "bedtimeHint": "书店写七个晚上的故事，每晚一个，四到六分钟念完，越念越安静。人物都是新写的，不用别家书里和动画里的。写上孩子几岁、喜欢什么、怕什么。交回一份 Word，字大。"
@@ -1085,6 +1095,13 @@
     },
     "objects": {
       "names": {
+        "cabinet": "三屉柜：排着的单子、定期的活、一套单子、店员知道你什么、店里的开销、刚才改了什么",
+        "gamebox": "游戏桌：数独、涂格子、照片拼图",
+        "writingdesk": "写字台：阿灯的小本子、写给以后、小算盘",
+        "noteboard": "备忘板：想做的事",
+        "planner": "月历架：月历、一天的安排、倒着排日子、小结",
+        "timershelf": "计时架：计时器、专注钟、倒数日",
+        "tripod": "相机架：截一块屏幕",
         "clock": "挂钟",
         "window": "窗户",
         "sidewindow": "挂钟旁的窗",
@@ -1323,6 +1340,7 @@
       "sourceTitle": "交来的文件找不到了",
       "sourceText": "可能挪走了、改了名，或者正被别的程序占着。这单还没开工，也没花钱。放回原处再试一次，或者重新递一张委托单。",
       "heldTitle": "那份文件还开着",
+      "kept": "你写的要改的话还留着。在作品架上点这一件的「再改改」，接着用就行。",
       "heldText": "上回做的那份正在别的程序里开着，改好了也存不进去。这一轮还没开工，也没花钱。关掉那份文件，再试一次。",
       "placeTitle": "放作品的地方打不开",
       "placeText": "可能是硬盘没插上，也可能是磁盘满了。这单还没开工，也没花钱。弄好以后再试一次，或者到设置里换一个地方放。",
@@ -1381,6 +1399,7 @@
         "want": "想做点什么？",
         "kind": "做哪一种",
         "send": "递进去",
+        "sentQuiet": "递进去了。健康的事不在手机上显示，做好了请到电脑上看。",
         "sent": "递进去了。它在店里排队，做好了店主在电脑上看。",
         "cap": "你这个月的上限用完了，店里接不了。",
         "form": "写一句想做什么。",
@@ -1441,7 +1460,7 @@
           "zip": "压缩包"
         },
         "keepMaking": "正在备好……",
-        "keepDone": "存成“{name}”了，在手机的下载里。没反应的话，用手机自带的浏览器打开这一页。",
+        "keepDone": "存成“{name}”了，{size}，在手机的下载里。没反应的话，用手机自带的浏览器打开这一页。",
         "keepGone": "这件作品已经不在了。",
         "keepSize": "太大了，这样传不过来。",
         "keepOff": "想把成品存到这台手机上，到电脑的设置里给这台手机打开。",
@@ -1449,7 +1468,11 @@
         "changeHint": "比如：标题里的日期错了，是 14 号",
         "changeGo": "交回去改",
         "changeSent": "交回去了，排到就改。",
-        "changeBusy": "店员正在做这一件，等做完再交。",
+        "changeNext": "收到了。店员正在做这一件，做完接着改。",
+        "seeIt": "看看",
+        "inChat": "这一页是在聊天软件里打开的，成品多半存不到手机上。点右上角的「…」，选「在浏览器打开」。",
+        "inChatGo": "就在这里用",
+        "keepChat": "聊天软件里多半存不了文件。要存的话，到电脑的设置里再出一张配对码，用手机自带的相机扫。",
         "school": "作业和书包",
         "pickups": "今明两天谁来取",
         "pickupsNone": "今明两天没有人来取。",
@@ -1499,6 +1522,7 @@
       "photoName": "手机照片{n}",
       "schoolToo": "能看作业和书包，里面有孩子的名字",
       "takeToo": "能把看得到的成品存到这台设备上",
+      "numbersToo": "能看能记每天的数，比如血压和体重（先打开便条）",
       "bookingsToo": "能看今明两天谁来取，里面有客人的名字、电话和还差多少钱",
       "homeToo": "给家里人用：字放大，不显示委托的事",
       "pillsLabel": "能看谁的药",
@@ -2334,6 +2358,105 @@
       }
     },
     "shopthings": {
+      "school": {
+        "lessonbook": {
+          "plain": [
+            "这一课，明天讲。",
+            "地球仪转一转，找找看。"
+          ]
+        },
+        "window": {
+          "plain": [
+            "窗开着，透透气。"
+          ],
+          "rain": "下雨了，窗关小一点。"
+        },
+        "clock": {
+          "plain": [
+            "{time}了。"
+          ],
+          "night": "{time}，该回家了。"
+        },
+        "door": {
+          "plain": [
+            "门没锁，推开就行。"
+          ],
+          "snow": "外头滑，走慢点。"
+        },
+        "plants": {
+          "plain": [
+            "值日的人记得浇水。"
+          ]
+        }
+      },
+      "countinghouse": {
+        "noticeboard": {
+          "plain": [
+            "这张表，每天换一次。",
+            "合计写在最下面。"
+          ]
+        },
+        "window": {
+          "plain": [
+            "窗开着，单子压好。"
+          ],
+          "rain": "下雨了，窗关小一点。"
+        },
+        "clock": {
+          "plain": [
+            "{time}了。"
+          ],
+          "night": "{time}，该收账本了。"
+        },
+        "door": {
+          "plain": [
+            "门没锁，推开就行。"
+          ],
+          "snow": "外头滑，走慢点。"
+        },
+        "plants": {
+          "plain": [
+            "这盆浇过了，记在本子上。"
+          ]
+        }
+      },
+      "clinic": {
+        "bigbook": {
+          "plain": [
+            "这本厚，按字母翻。",
+            "翻过的那页夹了纸条。"
+          ]
+        },
+        "bodychart": {
+          "plain": [
+            "这张图是给人认地方的。",
+            "指给我看，是哪儿？"
+          ]
+        },
+        "window": {
+          "plain": [
+            "窗开着，透透气。"
+          ],
+          "rain": "下雨了，窗关小一点。"
+        },
+        "clock": {
+          "plain": [
+            "{time}了。"
+          ],
+          "night": "{time}，不早了。"
+        },
+        "door": {
+          "plain": [
+            "门没锁，推开就行。"
+          ],
+          "snow": "外头滑，走慢点。"
+        },
+        "plants": {
+          "plain": [
+            "这盆好养，浇水就行。"
+          ]
+        }
+      },
       "flowershop": {
         "stand": {
           "plain": [
@@ -3515,7 +3638,7 @@
     "town": {
       "moving": "店搬到街上来了。点一下就跳过。",
       "moved": "{name}，东西都搬过来了，摆得和原来一样。",
-      "shops": { "cafe": "咖啡馆", "study": "书房", "print": "印刷铺", "studio": "画室", "workshop": "工坊", "bakery": "面包房", "post": "邮局", "flowershop": "花店", "bookshop": "书店" },
+      "shops": { "cafe": "咖啡馆", "study": "书房", "print": "印刷铺", "studio": "画室", "workshop": "工坊", "bakery": "面包房", "post": "邮局", "flowershop": "花店", "bookshop": "书店", "school": "学堂", "countinghouse": "账房", "clinic": "诊所" },
       "calling": "{shop}有事要问你，点这里过去",
       "notes": {
         "cafe": "咖啡馆。",
@@ -3526,7 +3649,10 @@
         "bakery": "桂姨的面包房，今天的面包刚出炉。",
         "post": "阿信的邮局。要寄什么，跟店里说一声就行。",
         "flowershop": "芳姐的花店，门口摆着今天的花。",
-        "bookshop": "简伯的书店，旧书是一本本收来的。"
+        "bookshop": "简伯的书店，旧书是一本本收来的。",
+        "school": "学堂，作业、背的卡片和成绩册放在这里。",
+        "countinghouse": "账房，小账本、预订本和存货单放在这里。",
+        "clinic": "诊所，看病的本子和吃药的单子放在这里。"
       }
     },
     "visit": {
@@ -4033,9 +4159,15 @@
       "floorplanPdf": "房间布置.pdf",
       "complaint": "讨个说法.docx",
       "flowerplan": "活动用花.xlsx",
+      "healthAnswer": "健康问答.md",
+      "healthFound": "查到了什么",
+      "healthSee": "什么情况要去看医生",
+      "healthAsk": "可以问医生的几句话",
+      "healthSources": "出处",
       "bedtime": "睡前故事.docx"
     },
     "revise": {
+      "left": "你写的还没有交进去，先放在这里。",
       "title": "再改改",
       "text": "哪里不合适？说说看，我们在这版上接着改。",
       "placeholder": "比如：颜色再浅一点，按钮大一点",
@@ -4375,9 +4507,11 @@
       "drag": "按住拖出去",
       "dragHint": "按住这里，拖到聊天窗口、邮件或文件夹里",
       "making": "正在备好……",
-      "copied": "复制好了。到微信、邮件或文件夹里按 Ctrl+V。",
-      "failed": "没复制成，再试一次。",
+      "copied": "复制好了，{size}。到微信、邮件或文件夹里按 Ctrl+V。",
+      "failed": "这次没备好，再试一次，或者换一种格式。",
       "nothing": "文件夹里已经没有这件作品的东西了。",
+      "ready": "备好了，{size}。",
+      "large": "这么大，多半的邮箱收不下。",
       "wait": "正在备好，稍等一下再拖。"
     },
     "quickChange": {
@@ -4421,7 +4555,7 @@
       "search": "找一件：名字、当时说的话或月份",
       "kindsLabel": "按种类看",
       "shopsLabel": "按店看",
-      "shops": { "home": "小灯屋", "print": "印刷铺", "studio": "画室", "workshop": "工坊", "bakery": "面包房", "post": "邮局", "flowershop": "花店", "bookshop": "书店" },
+      "shops": { "home": "小灯屋", "print": "印刷铺", "studio": "画室", "workshop": "工坊", "bakery": "面包房", "post": "邮局", "flowershop": "花店", "bookshop": "书店", "school": "学堂", "countinghouse": "账房", "clinic": "诊所" },
       "all": "全部",
       "found": "找到 {n} 件",
       "noMatch": "没有对得上的。换个词、换个种类或者换间店试试。",
@@ -4505,6 +4639,7 @@
         "floorplan": "房间布置",
         "complaint": "讨个说法",
         "flowerplan": "活动用花",
+        "health": "健康问题",
         "bedtime": "睡前故事"
       },
       "star": "收藏",
@@ -4677,6 +4812,10 @@
       "fresh": "不用了，从头开",
       "moved": "{name}，都搬过来了，东西一样不少。",
       "failed": "没搬成。原来那份一点没动。"
+    },
+    "health": {
+      "note": "这是查来的一般说法，不是诊断。药能不能停、吃多少，请问医生或药剂师。",
+      "lookback": "诊所帮着查了一件事"
     },
     "urgent": {
       "title": "现在就找急救",
@@ -7864,6 +8003,12 @@
       "words": "写几句",
       "hours": "几点做什么"
     },
+    "places": {
+      "lives": "在{place}。{about}",
+      "at": "在{place}",
+      "how": "走进店里，点那件东西就打开；在这里点名字也一样。",
+      "go": "过去看看"
+    },
     "pages": {
       "names": {
         "sums": "练习纸",
@@ -7881,6 +8026,7 @@
       "fresh": "新",
       "foot": "按 H 随时打开这张。点过星的按 Alt 加数字直接打开，Alt+0 再打开上一样。",
       "groups": {
+        "places": "镇上的店里",
         "work": "委托和作品",
         "desk": "柜台上",
         "days": "日子",
@@ -14284,6 +14430,7 @@
     },
     "notDone": "刚才那件没办成。再试一次，还不行就到设置里导出诊断包。",
     "kindLike": {
+      "near": "{place}有现成的，不花钱：",
       "sounds": "听着像现成的一种：",
       "pick": "照“{kind}”做",
       "no": "不用"
@@ -14439,6 +14586,12 @@
       "ui": {
         "objects": {
           "names": {
+            "newsrack": "报架：小街周报",
+            "posterrolls": "海报筒：大海报、挂历",
+            "foldingtable": "折纸桌：折小书",
+            "labelstand": "标签桌：标签、一份变多份、二维码",
+            "photorack": "照片架：照片排版、证件照",
+            "sampletrays": "样纸格：格子纸、口算纸",
             "shelf": "纸架",
             "table": "裁纸台",
             "workbench": "装订桌",
@@ -14461,6 +14614,12 @@
       "ui": {
         "objects": {
           "names": {
+            "portraitcorner": "照相角：拍张合影、编一本作品集",
+            "cuttingtable": "裁切台：切图、去底色",
+            "lighttable": "透光桌：图上画一画、纸拉平",
+            "pixelboard": "小画架：像素画板",
+            "plandrawers": "图纸柜：改改图片",
+            "projector": "放映机：视频截图、编默片",
             "shelf": "画框架",
             "table": "矮桌",
             "workbench": "窗边的高凳",
@@ -14483,6 +14642,11 @@
       "ui": {
         "objects": {
           "names": {
+            "twinboxes": "一对纸箱：找一样的文件",
+            "keyhooks": "钥匙板：东西在哪儿、隔些日子做",
+            "sortingtable": "理表桌：表格理一理",
+            "filebox": "文件柜：分文件夹、批量改名",
+            "graphboard": "画图板：表画成图、字画成图",
             "shelf": "零件柜",
             "table": "大木桌",
             "workbench": "旧电脑",
@@ -14505,6 +14669,9 @@
       "ui": {
         "objects": {
           "names": {
+            "cookbook": "菜谱本",
+            "menuboard": "这周吃什么",
+            "buylist": "要买的",
             "shelf": "面包架",
             "table": "揉面桌",
             "workbench": "和面机",
@@ -14527,6 +14694,10 @@
       "ui": {
         "objects": {
           "names": {
+            "cardindex": "通讯录：常联系的人",
+            "ballotbox": "意见箱：问几个人几件事",
+            "applyboard": "投递板：投简历本",
+            "letterrack": "信件架：远方来信",
             "shelf": "包裹架",
             "table": "打包桌",
             "workbench": "邮筒",
@@ -14552,11 +14723,94 @@
         },
         "objects": {
           "names": {
+            "lanternshelf": "灯架：河灯",
+            "daybook": "日记桌：今天记一记",
+            "seedchart": "小苗架：每天做一点",
             "shelf": "花架",
             "table": "工作台",
             "workbench": "花桶",
             "wreath": "花环",
             "wallshelf": "小盆架",
+            "sidewindow": "侧窗",
+            "plant": "绿植",
+            "plant2": "绿植"
+          }
+        }
+      }
+    },
+    "school": {
+      "zones": {
+        "counter": "老师的桌子",
+        "board": "长黑板",
+        "shelf": "卡片柜",
+        "table": "课本和地球仪",
+        "corner": "学生的课桌"
+      },
+      "ui": {
+        "access": {
+          "hotspotCounter": "老师的桌子：递一张委托"
+        },
+        "objects": {
+          "names": {
+            "shelf": "卡片柜：背卡片、听写",
+            "table": "课本和地球仪",
+            "workbench": "课桌：排座位",
+            "longboard": "长黑板：今晚的作业",
+            "rollbook": "墙上的本子：成绩册、签到表",
+            "scoreboard": "记分牌和签筒：记分、碰运气",
+            "sidewindow": "侧窗",
+            "plant": "绿植",
+            "plant2": "绿植"
+          }
+        }
+      }
+    },
+    "countinghouse": {
+      "zones": {
+        "counter": "账房的桌子",
+        "board": "告示板",
+        "shelf": "账本柜",
+        "table": "大算盘",
+        "corner": "货箱和秤"
+      },
+      "ui": {
+        "access": {
+          "hotspotCounter": "账房的桌子：递一张委托"
+        },
+        "objects": {
+          "names": {
+            "shelf": "账本柜：小账本、分账、要付的到期的",
+            "table": "算盘和单子：收据、报销单",
+            "workbench": "货箱和秤：存货",
+            "orderbook": "墙上的本子：预订本",
+            "timecards": "钟和工时卡：工时本、排个班",
+            "figures": "告示板",
+            "sidewindow": "侧窗",
+            "plant": "绿植",
+            "plant2": "绿植"
+          }
+        }
+      }
+    },
+    "clinic": {
+      "zones": {
+        "counter": "诊所的桌子",
+        "board": "人体图",
+        "shelf": "药柜",
+        "table": "查书的桌子",
+        "corner": "血压计"
+      },
+      "ui": {
+        "access": {
+          "hotspotCounter": "诊所的桌子：递一张委托"
+        },
+        "objects": {
+          "names": {
+            "shelf": "药柜：吃药的单子",
+            "table": "翻开的大书",
+            "workbench": "血压计：每天记个数",
+            "visitsbook": "墙上的本子：看病本",
+            "bodychart": "人体图",
             "sidewindow": "侧窗",
             "plant": "绿植",
             "plant2": "绿植"
@@ -14578,6 +14832,12 @@
         },
         "objects": {
           "names": {
+            "folkbook": "册子桌：街坊册",
+            "readinglist": "书单架",
+            "typewriter": "打字机：长稿本",
+            "twopages": "斜面桌：两份对一对",
+            "copystand": "抄写台：抄下照片上的字",
+            "papertrays": "文稿架：理文字、数字数",
             "shelf": "大书柜",
             "table": "阅读桌",
             "workbench": "矮书架",

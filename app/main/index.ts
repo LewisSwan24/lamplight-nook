@@ -26,12 +26,13 @@ import { fill, locale, shorten, strings } from '../shared/i18n';
 import { FROM_AFAR, finishOf, workKind, movesOn, template, workShop } from '../shared/templates';
 import { cleanMarks } from '../shared/shelfmarks';
 import type { Desk, DeskChange } from '../shared/desk';
-import { IPC, READERS, slipCap, type GuestId, type AiEvent, type CommissionForm, type CommissionMemo, type ExportResult, type ShareFormat, type ShareOptions, type ShareResult, type DataDamage, type HalfDone, type AfterStep, type Drawn, type DrawnKind, type Fix, type ComingUp, type HandChange, type HardToRead, type InboxState, type KeptAnswer, type LinkSeen, type LookedOver, type OwnHow, type WorkLook, type WorkPicture, type WorkTable, type Reading, type SideEnd, type Sorted, type Swapped, type PrivateBits, type Checked, type WordChange, type WorkFile, type LaterWork, type DecisionAnswer, type EnvStatus, type ExternalLink, type KeySaveResult, type Memory, type Project, type BudgetNote, type Recall, type ReviseRequest, type RunResult, type ShopState, type Settings, type SourcePick, type RepairSheet, type CommissionTemplate, type HandOver, type Material, type WriteResult, type Letter, type MoveOffer, type ConsultBrief, type ConsultLine, type ConsultReply, type ProjectRow, type ProjectStatus, type ProjectTimeline, type RunInfo, type RunProject, type Schedule, type ScheduleEvery, type PendingRound, type Connection, type NotOpened, type SetupError } from '../shared/types';
+import { IPC, READERS, slipCap, type OnItsWay, type GuestId, type AiEvent, type CommissionForm, type CommissionMemo, type ExportResult, type ShareFormat, type ShareOptions, type ShareResult, type DataDamage, type HalfDone, type AfterStep, type Drawn, type DrawnKind, type Fix, type ComingUp, type HandChange, type HardToRead, type InboxState, type KeptAnswer, type LinkSeen, type LookedOver, type OwnHow, type WorkLook, type WorkPicture, type WorkTable, type Reading, type SideEnd, type Sorted, type Swapped, type PrivateBits, type Checked, type WordChange, type WorkFile, type LaterWork, type DecisionAnswer, type EnvStatus, type ExternalLink, type KeySaveResult, type Memory, type Project, type BudgetNote, type Recall, type ReviseRequest, type RunResult, type ShopState, type Settings, type SourcePick, type RepairSheet, type CommissionTemplate, type HandOver, type Material, type WriteResult, type Letter, type MoveOffer, type ConsultBrief, type ConsultLine, type ConsultReply, type ProjectRow, type ProjectStatus, type ProjectTimeline, type RunInfo, type RunProject, type Schedule, type ScheduleEvery, type PendingRound, type Connection, type NotOpened, type SetupError } from '../shared/types';
 import { DEBUG_PROMPTS, commissionDir, runAgent } from './agent-runner';
 import { KeyStore, agentEnv, keyHint, pickCredentials, saveKey } from './api-key';
 import { CONSULT_CAP_USD, CONSULT_MESSAGES, FINISH_PROMPT, briefFrom, briefFromChat, consultFolder, consultOptions, consultTurn, ASK_MANY, LOOK_SCHEMA, lookFrom, lookPrompt, userMessage, withPicture, workPrompt, worksPrompt } from './consult';
 import { installCommand, locateClaude, runInstaller } from './claude-locator';
 import { citationsIn, sourceUrl } from './citations';
+import { aboutHealth } from '../shared/health';
 import { type Revision, collectOutputs, commissionPrompt, convertedNote, sourceProblem, commissionTitle, continuePrompt, demoPrompt, lentOutputs, meetingNote, prepareDemoFolder, prepareSource, revisePrompt, snapshot, folderName, withConnections } from './commission';
 import { sessionExists } from './sessions';
 import { VersionStore, entriesIn, ownerNote, tooBigToLend } from './versions';
@@ -456,7 +457,7 @@ function emittersFor(run: string, project: RunProject) {
       }
       send(IPC.aiEvent, { ...event, raw: undefined, run, project });
       const step = event.agent === 'main' && event.todos ? stepCount(event.todos) : undefined;
-      lan?.push({ t: event.t, kind: event.kind, agent: event.agent, plain: event.plain, run, title: project.title, ...(event.tool ? { tool: event.tool } : {}), ...(step ? { step: { ...step, text: event.todos![step.n - 1].text } } : {}) });
+      if (!hushed(run)) lan?.push({ t: event.t, kind: event.kind, agent: event.agent, plain: event.plain, run, title: project.title, ...(event.tool ? { tool: event.tool } : {}), ...(step ? { step: { ...step, text: event.todos![step.n - 1].text } } : {}) });
       mini.feed({ type: 'ai', run, project: many() ? project.title : undefined, event: { kind: event.kind, agent: event.agent, plain: event.plain, todos: event.todos } });
       if (lead()?.id !== run) return;
       if (event.agent === 'main' && event.todos) tray.setStep(stepCount(event.todos));
@@ -943,8 +944,10 @@ ipcMain.handle(IPC.lanSetSees, (_e, id: unknown, sees: unknown) => {
 });
 /** The latest works a paired device may look at (plan-2.1.md K229): never one from a folder the user lent, nor one put away. */
 const LAN_WORKS = 40;
+/** A round about somebody's health tells the phones nothing (docs/clinic.md): not what it does, asks or is called. */
+const hushed = (run: string | undefined): boolean => { const r = run === undefined ? undefined : runs.get(run); return !!r && aboutHealth({ title: r.project.title, form: r.job.form }); };
 const lanWorks = (device: string, sees: LanSees): LanWork[] => [...memory.get().commissions].reverse()
-  .filter((c) => c.result === 'done' && c.main && !c.away && !c.form?.inPlace && (sees === 'all' || c.form?.by?.id === device)).slice(0, LAN_WORKS)
+  .filter((c) => c.result === 'done' && c.main && !c.away && !c.form?.inPlace && !aboutHealth(c) && (sees === 'all' || c.form?.by?.id === device)).slice(0, LAN_WORKS)
   .map((c) => ({ id: c.id, title: c.title, date: c.date }));
 /** One of them as a picture a phone's width wide: a page whole, anything else as the shop itself shows it. */
 async function lanLook(id: string): Promise<string | null> {
@@ -1872,6 +1875,7 @@ async function runJob(run: string, grant: Grant, job: Job, again: boolean, proje
         ? memory.revise(r.id, r.ask, { ...outcome, main, round, touched, usd: spentThisRun }, stuckHere, undefined, Boolean(r.scheduled) && !again)
         : memory.remember({ title, ...outcome, folder: job.workDir, form: job.form, preexisting: lent ? undefined : job.preexisting, main, rounds: [round], touched, usd: spentThisRun, ...(repair ? { repair } : {}) }, stuckHere);
       if (entry) keepRound(entry);
+      if (entry && result.ok) lan?.shelved(run, entry.id);
       // A second copy where the user wants one (plan-2.1.md K112). A lent folder is the user's own already, and so is a repository.
       if (entry && result.ok && !lent && !job.repair) {
         try {
@@ -1887,7 +1891,8 @@ async function runJob(run: string, grant: Grant, job: Job, again: boolean, proje
       if (by) memory.signGuestbook(by, now());
       // A research write-up is checked against its sources and against what this round searched or fetched (C7).
       const F = strings.ui.files;
-      const citations = job.form.template === 'research' ? citationsIn(job.workDir, { summary: F.summary, sources: F.sources }, result.seenUrls ?? []) : undefined;
+      const citations = job.form.template === 'research' ? citationsIn(job.workDir, { summary: F.summary, sources: F.sources }, result.seenUrls ?? [])
+        : job.form.template === 'health' ? citationsIn(job.workDir, { summary: F.healthAnswer, sources: F.sources, asks: F.healthAsk }, result.seenUrls ?? []) : undefined;
       if (citations) cited.set(run, job.workDir);
       let shunned: { word: string; n: number }[] = [];
       const { shun } = memory.desk().wording;
@@ -1904,7 +1909,7 @@ async function runJob(run: string, grant: Grant, job: Job, again: boolean, proje
         try { checked = checkWork(outputs.main); } catch (err) { log?.warn('a work could not be looked over', String(err)); }
       }
       send(IPC.result, {
-        ...(checked.length ? { checked } : {}), ...(unfixed.length ? { unfixed } : {}), ...(shunned.length ? { shunned } : {}), ...(result.ok && !r && job.form.sample ? { sample: true as const } : {}), ...(result.ok && !r && job.form.neighbour ? { neighbour: job.form.neighbour } : {}), citations, run, project: { ...who, id: entry?.project ?? who.id }, ok: result.ok, error, workDir: job.workDir, costUsd, summary: result.summary, ...outputs,
+        ...(result.ok && job.form.template === 'health' ? { health: true as const } : {}), ...(checked.length ? { checked } : {}), ...(unfixed.length ? { unfixed } : {}), ...(shunned.length ? { shunned } : {}), ...(result.ok && !r && job.form.sample ? { sample: true as const } : {}), ...(result.ok && !r && job.form.neighbour ? { neighbour: job.form.neighbour } : {}), citations, run, project: { ...who, id: entry?.project ?? who.id }, ok: result.ok, error, workDir: job.workDir, costUsd, summary: result.summary, ...outputs,
         ...(result.ok && r && pointsIn(r.ask).length ? { points: pointsIn(r.ask) } : {}), ...(!r && cleanMusts(job.form.musts).length ? { musts: cleanMusts(job.form.musts) } : {}), converted: convertedNote(job.form, outputs.main), id: entry?.id, round: entry?.asks?.length ?? 0, canRestore: Boolean(r && !lent && entry && previousRound(entry)), canUndo: lent && versions.canUndo(job.workDir), grew, budget,
         ...(repair ? { repair } : {}),
       });
@@ -2232,7 +2237,7 @@ function runScheduled(s: Schedule) {
  * limit (or the shop's) is spent; otherwise it queues like one started at the desk, and its card shows here as a scheduled
  * one's does, since nobody pressed anything on this computer.
  */
-function fromAfar(who: { id: string; name: string }, form: { want: string; template: CommissionTemplate; photos: Buffer[] }): Promise<{ ok: true } | { ok: false; why: 'cap' }> {
+function fromAfar(who: { id: string; name: string }, form: { want: string; template: CommissionTemplate; photos: Buffer[] }): Promise<{ ok: true; quiet?: true } | { ok: false; why: 'cap' }> {
   if (refused(undefined, '', who.id)) return Promise.resolve({ ok: false, why: 'cap' });
   // Photos taken with the phone (plan-2.1.md K244) wait where pasted pictures do, and go the same way.
   const materials = form.photos.map((data, i) => {
@@ -2244,17 +2249,19 @@ function fromAfar(who: { id: string; name: string }, form: { want: string; templ
   });
   const f: CommissionForm = { want: form.want, template: form.template, by: who, ...(materials.length ? { materials } : {}) };
   void startNew(f).then((r) => { if (r.error !== 'cancelled') send(IPC.scheduled, { ...r, title: commissionTitle(f) }); });
-  return Promise.resolve({ ok: true });
+  return Promise.resolve({ ok: true, ...(aboutHealth({ title: '', form: f }) ? { quiet: true } : {}) });
 }
 
 /** Something to change, asked for from a phone (plan-2.1.md K277): a round like any other, on that person's own cap. */
-function changeFromAfar(who: { id: string; name: string }, work: string, ask: string): { ok: true } | { ok: false; why: 'cap' | 'busy' } {
+function changeFromAfar(who: { id: string; name: string }, work: string, ask: string): { ok: true; next?: boolean } | { ok: false; why: 'cap' | 'gone' } {
   const memo = memory.find(work);
-  if (!memo?.folder || busyIn(memo.folder)) return { ok: false, why: 'busy' };
+  if (!memo?.folder || !existsSync(memo.folder)) return { ok: false, why: 'gone' };
+  // One at work on it does not turn this one away: it waits its turn, as on the computer (D48).
+  const next = busyIn(memo.folder);
   const project = memory.get().projects.find((p) => p.id === memo.project);
   if (refused(project, memo.folder, who.id)) return { ok: false, why: 'cap' };
   void reviseRound(memo, ask, 'user', undefined, memo.form?.model, undefined, [], who).then((r) => { if (r.error !== 'cancelled') send(IPC.scheduled, { ...r, title: project?.title ?? memo.title }); });
-  return { ok: true };
+  return { ok: true, ...(next ? { next } : {}) };
 }
 
 /** The folder kept an eye on (plan-2.1.md K278). */
@@ -2412,6 +2419,10 @@ ipcMain.handle(IPC.lanSetTake, (_e, id: unknown, on: unknown) => {
   if (typeof id === 'string') lan?.setTake(id, on === true);
   return lanState();
 });
+ipcMain.handle(IPC.lanSetNumbers, (_e, id: unknown, on: unknown) => {
+  if (typeof id === 'string') lan?.setNumbers(id, on === true);
+  return lanState();
+});
 ipcMain.handle(IPC.lanSetBookings, (_e, id: unknown, on: unknown) => {
   if (typeof id === 'string') lan?.setBookings(id, on === true);
   return lanState();
@@ -2464,7 +2475,7 @@ function notesFromAfar(change: { tick: string } | { add: string; there?: boolean
 /** Where a line from the phone would rather go (plan-2.1.md K413). */
 const belongsFromAfar = (line: string, school: boolean): string | null => { const m = surely(meant(line, forLines(memory.desk(), school), localDay(now()))); return m ? fill(strings.ui.oneLine[m.to], { what: m.what }) : null; };
 /** What a question from the phone comes to (plan-2.1.md K498), of what it may see. */
-const answerAfar = (line: string, school: boolean): string | null => { if (!isAsked(line)) return null; const a = answersTo(line, forAfar(memory.desk(), school), now(), localDay(now()), unitSaid)[0]; return a && FOR_PHONES.includes(a.of) ? answerSaid(a) : null; };
+const answerAfar = (line: string, school: boolean, numbers: boolean): string | null => { if (!isAsked(line)) return null; const a = answersTo(line, forAfar(memory.desk(), school, numbers), now(), localDay(now()), unitSaid)[0]; return a && FOR_PHONES.includes(a.of) ? answerSaid(a) : null; };
 /** Today as a phone sees it (plan-2.1.md K335): the day's plan and habits, both of which it may tick. */
 function todayFromAfar(tick: LanTick | null, pillsOf?: string): LanToday {
   const day = localDay(now());
@@ -2999,18 +3010,13 @@ let outStore: Outgoing | undefined;
 const outgoing = () => (outStore ??= new Outgoing(join(app.getPath('userData'), 'outgoing'), async (id, as) => { const out = await packed(id, as); return out === 'gone' ? null : out; }));
 const sentAs = (id: string, as: ShareFormat) => { const memo = memory.find(id); outgoing().went(shareFormats(memo?.main, memo?.form?.template), as); };
 let dragIcon: Electron.NativeImage | undefined;
-ipcMain.handle(IPC.prepareWork, async (_e, id: unknown, as: ShareFormat): Promise<string | null> => {
-  if (typeof id !== 'string') return null;
-  const file = await outgoing().make(id, as);
-  if (file) dragIcon = await app.getFileIcon(file, { size: 'normal' });
-  return file && basename(file);
-});
-ipcMain.handle(IPC.copyWork, async (_e, id: unknown, as: ShareFormat): Promise<boolean> => {
-  const file = typeof id === 'string' && await outgoing().make(id, as);
-  const ok = !!file && await fileToClipboard(file);
-  if (ok) sentAs(id as string, as);
-  log?.info('work copied', { as, ok });
-  return ok;
+ipcMain.handle(IPC.prepareWork, async (_e, id: unknown, as: ShareFormat): Promise<OnItsWay> => typeof id !== 'string' ? 'gone'
+  : outgoing().send(id, as, async (file) => { dragIcon = await app.getFileIcon(file, { size: 'normal' }); return true; }));
+ipcMain.handle(IPC.copyWork, async (_e, id: unknown, as: ShareFormat): Promise<OnItsWay> => {
+  const out = typeof id === 'string' ? await outgoing().send(id, as, fileToClipboard) : 'gone';
+  if (typeof out === 'object') sentAs(id as string, as);
+  log?.info('work copied', { as, ok: typeof out === 'object' });
+  return out;
 });
 ipcMain.on(IPC.dragWork, (e, id: unknown, as: ShareFormat) => {
   const file = typeof id === 'string' && outgoing().at(id, as);
@@ -3421,8 +3427,8 @@ app.whenReady().then(() => {
   keys = new KeyStore(join(app.getPath('userData'), 'api-key.bin'), safeStorage);
   providerKeys = new ProviderKeys(app.getPath('userData'), join(app.getPath('userData'), 'api-key.bin'), safeStorage);
   connections = new ConnectionStore(app.getPath('userData'), safeStorage);
-  lan = new LanServer({ file: join(app.getPath('userData'), 'devices.json'), addresses: () => homeAddresses(networkInterfaces()), help: helpHere, page: () => lanPage({ ...strings.ui.lan.page, urgent: strings.ui.urgent, kinds: Object.fromEntries(FROM_AFAR.map((id) => [id, strings.ui.templates[id]])) }), asks: () => broker.open().map(toLanAsk), answer: (id, choice) => broker.answer({ id, choice }, 'phone'), commission: fromAfar, takeFile: fileFromAfar, notes: notesFromAfar, told: () => toldAfar, belongs: belongsFromAfar, question: answerAfar, today: todayFromAfar, works: lanWorks, look: lanLook, forms: lanForms, take: lanTake, change: changeFromAfar,
-    underWay: () => [...runs.values()].map((r) => ({ run: r.id, title: r.project.title })), running: () => [...runs.values()].filter((r) => r.note).map((r) => ({ run: r.id, title: r.project.title })), word: (run, text) => runs.get(run)?.note?.(text) ?? false });
+  lan = new LanServer({ file: join(app.getPath('userData'), 'devices.json'), addresses: () => homeAddresses(networkInterfaces()), help: helpHere, page: () => lanPage({ ...strings.ui.lan.page, urgent: strings.ui.urgent, kinds: Object.fromEntries(FROM_AFAR.map((id) => [id, strings.ui.templates[id]])) }), asks: () => broker.open().filter((r) => !hushed(r.run)).map(toLanAsk), answer: (id, choice) => broker.answer({ id, choice }, 'phone'), commission: fromAfar, takeFile: fileFromAfar, notes: notesFromAfar, told: () => toldAfar, belongs: belongsFromAfar, question: answerAfar, today: todayFromAfar, works: lanWorks, look: lanLook, forms: lanForms, take: lanTake, change: changeFromAfar,
+    underWay: () => [...runs.values()].filter((r) => !hushed(r.id)).map((r) => ({ run: r.id, title: r.project.title })), running: () => [...runs.values()].filter((r) => r.note && !hushed(r.id)).map((r) => ({ run: r.id, title: r.project.title })), word: (run, text) => runs.get(run)?.note?.(text) ?? false });
   void applyLan(settings.get());
   pruneRecordings(join(app.getPath('userData'), 'recordings'));
   prunePreviews(previewsDir());

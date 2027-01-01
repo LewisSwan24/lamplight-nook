@@ -37,7 +37,7 @@ export const OUTBOX = { cafe: { x: 262, y: 79, w: 8, h: 5 }, study: { x: 256, y:
   // The shops along the street have no basket (D2): a draft lies on the counter.
   print: { x: 248, y: 80, w: 8, h: 5 }, studio: { x: 258, y: 80, w: 8, h: 5 }, workshop: { x: 258, y: 78, w: 8, h: 5 },
   bakery: { x: 258, y: 80, w: 8, h: 5 }, post: { x: 258, y: 80, w: 8, h: 5 },
-  flowershop: { x: 258, y: 80, w: 8, h: 5 }, bookshop: { x: 258, y: 80, w: 8, h: 5 } } as const;
+  flowershop: { x: 258, y: 80, w: 8, h: 5 }, bookshop: { x: 258, y: 80, w: 8, h: 5 }, clinic: { x: 248, y: 78, w: 8, h: 5 }, school: { x: 248, y: 78, w: 8, h: 5 }, countinghouse: { x: 248, y: 78, w: 8, h: 5 } } as const;
 /**
  * Where a bouquet sent to a neighbour stands on their counter (plan-2.0.md J32): its box's top left, the vase between
  * the cup and the till, the same in all three shops.
@@ -47,7 +47,7 @@ export const GIFT_AT = { bakery: { x: 248, y: 64 }, post: { x: 248, y: 64 }, boo
 export const GUESTBOOK_AT = { cafe: { x: 220, y: 78 }, study: { x: 219, y: 78 } } as const;
 export const GUESTBOOK = { w: 14, h: 8 } as const;
 /** Where the cup stands on the counter in each room (its picture's top left). */
-export const CUP_AT = { cafe: { x: 256, y: 64 }, study: { x: 232, y: 62 }, print: { x: 236, y: 64 }, studio: { x: 236, y: 60 }, workshop: { x: 244, y: 60 }, bakery: { x: 240, y: 62 }, post: { x: 244, y: 62 }, flowershop: { x: 240, y: 62 }, bookshop: { x: 240, y: 62 } } as const;
+export const CUP_AT = { cafe: { x: 256, y: 64 }, study: { x: 232, y: 62 }, print: { x: 236, y: 64 }, studio: { x: 236, y: 60 }, workshop: { x: 244, y: 60 }, bakery: { x: 240, y: 62 }, post: { x: 244, y: 62 }, flowershop: { x: 240, y: 62 }, bookshop: { x: 240, y: 62 }, clinic: { x: 244, y: 62 }, school: { x: 250, y: 62 }, countinghouse: { x: 238, y: 62 } } as const;
 
 /** Anchors: where characters stand (feet position) and which way they face there. */
 export const ANCHORS: Record<AnchorId, { x: number; y: number; facing: Facing }> = {
@@ -66,7 +66,7 @@ export const ANCHORS: Record<AnchorId, { x: number; y: number; facing: Facing }>
 
 /** Each character's place at an anchor, so two characters at the same spot stand side by side. */
 // The shops' own people stand beside Adeng, the only one with them (D2).
-const SLOT: Record<ActorId, number> = { adeng: 0, xiaoju: -1, laoshi: 1, qingdai: 2, xiaodou: -2, aqian: 1, xiaozhe: 1, xiaoding: 1, guiyi: 1, axin: 1, fangjie: 1, jianbo: 1, cat: 0 };
+const SLOT: Record<ActorId, number> = { adeng: 0, xiaoju: -1, laoshi: 1, qingdai: 2, xiaodou: -2, aqian: 1, xiaozhe: 1, xiaoding: 1, guiyi: 1, axin: 1, fangjie: 1, jianbo: 1, clinician: 1, teacher: 1, accountant: 1, cat: 0 };
 const SLOT_GAP = 12;
 
 /** `chair`: there is a chair here, so the character can sit. */
@@ -187,6 +187,9 @@ const ROOM_SEATS: Partial<Record<RoomId, typeof SEATS>> = {
   post: { board: { axin: AT_WORK }, counter: { axin: AT_COUNTER } },
   flowershop: { board: { fangjie: AT_WORK }, counter: { fangjie: AT_COUNTER } },
   bookshop: { board: { jianbo: AT_WORK }, counter: { jianbo: AT_COUNTER } },
+  clinic: { board: { clinician: AT_WORK }, counter: { clinician: AT_COUNTER } },
+  school: { board: { teacher: AT_WORK }, counter: { teacher: AT_COUNTER } },
+  countinghouse: { board: { accountant: AT_WORK }, counter: { accountant: AT_COUNTER } },
 };
 
 /** Every fixed place in a room, its own over the shared ones. */
@@ -237,6 +240,8 @@ export function uiScale(viewW: number, viewH: number): number {
 export function toolIconPx(ui: number, dpr: number): number {
   return Math.round(2 * ui * dpr) / dpr;
 }
+/** A window so small that the toolbar at its usual size would hang over the back wall and run off the right edge: it is half as large then. */
+export const tightBar = (viewW: number, viewH: number): boolean => viewW < 720 || viewH < 480;
 
 const A = strings.actors;
 
@@ -255,5 +260,8 @@ export const ACTORS: { id: ActorId; name: string; home: AnchorId; height: number
   { id: 'axin', name: A.axin, home: 'board', height: 30 },
   { id: 'fangjie', name: A.fangjie, home: 'board', height: 30 },
   { id: 'jianbo', name: A.jianbo, home: 'board', height: 30 },
+  { id: 'clinician', name: A.clinician, home: 'board', height: 28 },
+  { id: 'teacher', name: A.teacher, home: 'board', height: 28 },
+  { id: 'accountant', name: A.accountant, home: 'board', height: 28 },
   { id: 'cat', name: A.cat, home: 'window', height: 12 },
 ];

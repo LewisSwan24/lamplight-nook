@@ -255,6 +255,25 @@ shop_idle:
   - { id: bs_round_02, speaker: jianbo, when: books_in, bubbles: ["Have a look at the new cubby first."] }
   - { id: bs_round_03, speaker: jianbo, when: books_in, bubbles: ["Every shop on the old street gave a few."] }
   - { id: bs_round_04, speaker: jianbo, when: books_in, bubbles: ["Old books need a dust before the shelf."] }
+  # Said beside the thing it is about: plain stand-ins (docs/clinic.md).
+  - { id: bs_there_01, speaker: jianbo, at: board, bubbles: ["The neighbours' book is a page thicker."] }
+  - { id: bs_there_02, speaker: jianbo, at: board, bubbles: ["Drawn too young, this one. They like it so."] }
+  - { id: bs_there_03, speaker: jianbo, at: window, bubbles: ["The ribbon is pale, but it still types."] }
+  - { id: bs_there_04, speaker: jianbo, at: window, bubbles: ["Two drafts side by side. One comma apart."] }
+  - { id: bs_there_05, speaker: jianbo, at: counter, bubbles: ["One book off the list, two more on."] }
+  - { id: bs_there_06, speaker: jianbo, at: counter, bubbles: ["Sit straight to copy, and the letters stand."] }
+  - { id: bs_there_07, speaker: jianbo, at: shelf, bubbles: ["That top row wants the ladder."] }
+  - { id: bs_there_08, speaker: jianbo, at: table, bubbles: ["Somebody folded this corner. I smoothed it."] }
+  - { id: bs_there_dawn_01, speaker: jianbo, at: window, when: period_dawn, bubbles: ["Good light this early. Three pages first."] }
+  - { id: bs_there_dusk_01, speaker: jianbo, at: board, when: period_dusk, bubbles: ["The album is shut, with a weight on top."] }
+  - { id: bs_there_night_01, speaker: jianbo, at: window, when: period_night, bubbles: ["Typewriter covered. Folk are asleep."] }
+  - { id: bs_there_rain_01, speaker: jianbo, at: window, when: sky_rain, bubbles: ["Paper goes soft in the rain. Ink runs."] }
+  - { id: bs_there_snow_01, speaker: jianbo, at: window, when: sky_snow, bubbles: ["Nobody comes in snow. A good day to copy."] }
+  - { id: bs_there_fog_01, speaker: jianbo, at: window, when: sky_fog, bubbles: ["A lamp and a draft in the fog. Like a boat."] }
+  - { id: bs_there_spring_01, speaker: jianbo, at: board, when: season_spring, bubbles: ["A spring flower pressed in the album."] }
+  - { id: bs_there_summer_01, speaker: jianbo, at: window, when: season_summer, bubbles: ["Damp hands at the typewriter. A rest, then."] }
+  - { id: bs_there_autumn_01, speaker: jianbo, at: counter, when: season_autumn, bubbles: ["Autumn: a long list and long nights."] }
+  - { id: bs_there_winter_01, speaker: jianbo, at: table, when: season_winter, bubbles: ["Warm the hands first, then the old books."] }
 
 # Uncle Page lends a book from the catalogue (plan-2.0.md J13).
 lend:

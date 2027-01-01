@@ -226,3 +226,22 @@ shop_idle:
   - { id: ws_idle_lantern_01, speaker: xiaoding, when: holiday_lantern, bubbles: ["The spinning lantern turns again."] }
   - { id: ws_idle_dragon_boat_01, speaker: xiaoding, when: holiday_dragon_boat, bubbles: ["The drumstick holds. Sounds right."] }
   - { id: ws_idle_mid_autumn_01, speaker: xiaoding, when: holiday_mid_autumn, bubbles: ["New bearing on the rabbit lantern's wheel."] }
+  # Said beside the thing it is about: plain stand-ins (docs/clinic.md).
+  - { id: ws_there_01, speaker: xiaoding, at: window, bubbles: ["Two boxes just the same. I put labels on!"] }
+  - { id: ws_there_02, speaker: xiaoding, at: window, bubbles: ["One hook empty on the key board. Who?"] }
+  - { id: ws_there_03, speaker: xiaoding, at: counter, bubbles: ["I oiled the drawers in that cabinet."] }
+  - { id: ws_there_04, speaker: xiaoding, at: counter, bubbles: ["The line on this board goes up."] }
+  - { id: ws_there_05, speaker: xiaoding, at: counter, bubbles: ["Screws sorted. Big, middling, small."] }
+  - { id: ws_there_06, speaker: xiaoding, at: shelf, bubbles: ["Tools go back where they live. I mean me."] }
+  - { id: ws_there_07, speaker: xiaoding, at: corner, bubbles: ["The radio works again. Listen!"] }
+  - { id: ws_there_08, speaker: xiaoding, at: table, bubbles: ["This board wants a capacitor. Waiting."] }
+  - { id: ws_there_dawn_01, speaker: xiaoding, at: window, when: period_dawn, bubbles: ["Counted the keys. All here."] }
+  - { id: ws_there_dusk_01, speaker: xiaoding, at: counter, when: period_dusk, bubbles: ["Lids on the sorted parts."] }
+  - { id: ws_there_night_01, speaker: xiaoding, at: corner, when: period_night, bubbles: ["Five more minutes. Really just five."] }
+  - { id: ws_there_rain_01, speaker: xiaoding, at: window, when: sky_rain, bubbles: ["Rain. Old boxes away from the window."] }
+  - { id: ws_there_snow_01, speaker: xiaoding, at: window, when: sky_snow, bubbles: ["Cold iron in the snow. Found my gloves."] }
+  - { id: ws_there_fog_01, speaker: xiaoding, at: window, when: sky_fog, bubbles: ["Fog, and the radio only hisses."] }
+  - { id: ws_there_spring_01, speaker: xiaoding, at: counter, when: season_spring, bubbles: ["Last year's seeds, in a drawer."] }
+  - { id: ws_there_summer_01, speaker: xiaoding, at: table, when: season_summer, bubbles: ["The fan is fixed. Me first."] }
+  - { id: ws_there_autumn_01, speaker: xiaoding, at: window, when: season_autumn, bubbles: ["A leaf stuck in the box."] }
+  - { id: ws_there_winter_01, speaker: xiaoding, at: corner, when: season_winter, bubbles: ["The iron is warm. So are my hands."] }

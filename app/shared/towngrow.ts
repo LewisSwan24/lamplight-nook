@@ -41,6 +41,11 @@ export const ROOM_GROWTH = {
   flowershop: [{ id: 'seedtray', at: 1 }, { id: 'ivy', at: 3 }, { id: 'watercan', at: 8 }, { id: 'basket', at: 20 }],
   // The bookshop: the first price list pinned up, the ivy, a little plaster bust, the library ladder.
   bookshop: [{ id: 'pricelist', at: 1 }, { id: 'ivy', at: 3 }, { id: 'bust', at: 8 }, { id: 'ladder', at: 20 }],
+  // Nothing grows in the clinic by how much was asked there: what somebody looked up about their health is nobody's trophy (docs/clinic.md).
+  clinic: [],
+  // Nothing has been drawn to grow in the school and the counting house yet.
+  school: [],
+  countinghouse: [],
 } as const satisfies Record<StreetShop, readonly { id: string; at: number }[]>;
 /**
  * Pieces a kind of work brings into the shop along the street that does it (plan-1.8.md H5), counted by that kind
@@ -50,7 +55,7 @@ export const ROOM_WORK: { shop: StreetShop; id: BroughtRoomId; at: number; work:
   ('roomGrowth' in t ? [{ shop: ('then' in t ? t.then : t.shop) as StreetShop, id: t.roomGrowth.id, at: t.roomGrowth.at, work: t.id }] : []));
 export type RoomPiece<S extends StreetShop = StreetShop> = (typeof ROOM_GROWTH)[S][number]['id'] | BroughtRoomId;
 /** Everything a shop along the street can come to have in its room: its own four, then what its kinds of work bring. */
-export const roomPieceIds = (shop: StreetShop): RoomPiece[] => [...ROOM_GROWTH[shop].map((g) => g.id), ...ROOM_WORK.filter((g) => g.shop === shop).map((g) => g.id)];
+export const roomPieceIds = (shop: StreetShop): RoomPiece[] => [...(ROOM_GROWTH[shop] as readonly { id: RoomPiece; at: number }[]).map((g) => g.id), ...ROOM_WORK.filter((g) => g.shop === shop).map((g) => g.id)];
 
 const due = <T extends { id: string; at: number }>(pieces: readonly T[], count: number): T['id'][] =>
   pieces.filter((g) => count >= g.at).map((g) => g.id);

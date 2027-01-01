@@ -5,6 +5,7 @@ import zh from '../locales/zh-CN.json';
 import { FAMILIES } from '../app/shared/families';
 import { PAGE_OF } from '../app/shared/answers';
 import { KEPT_BY } from '../app/shared/mine';
+import { livesIn, PLACE_IDS } from '../app/shared/places';
 import { hostOf } from '../app/shared/pages';
 import { TOOL_OF } from '../app/shared/undo';
 
@@ -17,7 +18,7 @@ describe('the tools of the shop', () => {
   it('are each listed once among all things, and nothing else is', () => {
     expect(acts.length).toBeGreaterThan(100);
     expect(new Set(acts).size).toBe(acts.length);
-    expect([...listed].sort()).toEqual(acts.filter((id) => !hostOf(id)).sort());
+    expect([...listed, ...PLACE_IDS.flatMap(livesIn)].sort()).toEqual(acts.filter((id) => !hostOf(id)).sort());
   });
 
   it('are the only ones a family, an answer, a found line or a step taken back leads to', () => {

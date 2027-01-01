@@ -1,23 +1,24 @@
 import { isQuiet } from '../shared/comfort';
 import type { TemplateId } from '../shared/templates';
+import { livesIn, placeOf as livesAt, toolsAt } from '../shared/places';
 import { homeScene, isKeptRoom, isScene, ROOMS, type RoomId } from '../shared/scenes';
 import Phaser from 'phaser';
 import replayText from '../../demo/subagents.jsonl?raw';
 import zhTrial from '../../demo/trial.zh-CN.jsonl?raw';
 import enTrial from '../../demo/trial.en.jsonl?raw';
 import { normalizeAll } from '../main/event-normalizer';
-import { fill, locale, sentences, shorten, strings } from '../shared/i18n';
+import { fill, locale, LOCALES, sentences, shorten, strings, withScene } from '../shared/i18n';
 import { NO_TALLY, tallyLine, tallyRepair, type RepairTally } from '../shared/repair';
 import type { ActorId, AnchorId, HandOver, CharacterCommand, CommissionForm, CommissionResult, EnvStatus, LamplightApi, Material, PendingRound, RawAgentEvent, RunInfo, RunResult, Settings, GuestId, ShopState, UpdateOffer, Work } from '../shared/types';
 import { chime, heard, setAmbience, setMix, setMono, setPeriod, sfx } from './audio/sound';
-import { ambience } from './audio/ambience';
+import { ambience, RIVER_ROOMS } from './audio/ambience';
 import { CafeScene } from './game/CafeScene';
 import { StreetScene } from './game/StreetScene';
 import { GardenPlanner, GardenTalk, gardenOpen, outdoorsFor } from './game/garden';
 import { outsideFlags } from './game/weather';
 import { hourOf } from './game/crowd';
 import { VisitPlanner, pickVisit, welcomeGuests } from './game/guests';
-import { ACTORS, ANCHORS, BOARD_SLATE, CANVAS, ZONES, integerScale, toolIconPx, uiScale } from './game/layout';
+import { ACTORS, ANCHORS, BOARD_SLATE, CANVAS, ZONES, integerScale, tightBar, toolIconPx, uiScale } from './game/layout';
 import { Chatter, type ShopMood } from './stage/chatter';
 import { progressDue } from './stage/progress';
 import { onRuleBookChange, ruleBook, setApprenticeStage } from './stage/rulebook';
@@ -118,7 +119,7 @@ import { billWords, showDues } from './ui/dues';
 import { showChartOf } from './ui/chartof';
 import { showDictation } from './ui/dictation';
 import { showLinesDrawn } from './ui/linesdrawn';
-import { knowTools, openTool, setBench, watchPicked } from './ui/bench';
+import { knowTools, openTool, setBench, watchPicked, toolTitled } from './ui/bench';
 import { cardName, hostOf } from '../shared/pages';
 import { hasKept } from '../shared/kept';
 import { showKept, zoneWords } from './ui/putaway';
@@ -174,6 +175,7 @@ import { localDay } from '../shared/localday';
 import { ALL_STAFF, ROOM_CREW, STAFF, apprenticeHere, apprenticeNews, apprenticeStage, foundIn, stageNews } from '../shared/staff';
 import { type GrowthId, type Made, bedNews, madeOf, shortWork } from '../shared/growth';
 import { showRevise } from './ui/revise';
+import { cameBack, handedIn } from '../shared/unsent';
 import { showUpdateLetter } from './ui/letter';
 import { askMoveIn } from './ui/move-in';
 import { type BubbleBox, placeBubbles } from './ui/bubble-layout';
@@ -181,7 +183,7 @@ import { emoteEl } from './ui/emotes';
 import { setNotes, mountToolbar, noteEvent, setCalling, setOutsideButton, setWorking, syncToolbar, view } from './ui/toolbar';
 import { el, layer } from './ui/dom';
 import { MOVERS, OPEN, RIVER, doorOf, entering, followsOrder, roomFor, streetAt, type ShopId } from './game/town';
-import { anglerOut, dayLine, DOCK_AT, riversideLine, SKY_LINE, type RiversideId, type RiversideStrings } from './game/riverside';
+import { anglerOut, dayLine, DOCK_AT, openedAgain, riversideLine, SKY_LINE, type RiversideId, type RiversideStrings } from './game/riverside';
 import { duckCount, waterOf } from './game/riverlife';
 import { backOn, boardLine, freshOn, type BoardStrings } from './game/boards';
 import { collectedOn, lastRound, ROUND_STOPS, roundAt, withCollected } from './game/bookround';
@@ -225,6 +227,7 @@ import { showBake } from './ui/bake';
 import { onNotebookAgain } from './ui/notebook';
 import type { WriteIn } from '../shared/writein';
 import { showBeside } from './ui/beside';
+import { showDrawer } from './ui/drawer';
 import { showLookback } from './ui/lookback';
 import { hunchCard } from './ui/hunch';
 import { hunchesFor, hunchOf } from '../shared/hunches';
@@ -287,6 +290,7 @@ import { backThen, wroteThen } from '../shared/backthen';
 import { daysTo } from '../shared/desk';
 import { showTank } from './ui/tank';
 import { ownLines } from '../shared/asks';
+import { kindLike } from '../shared/kindlike';
 import { answerSaid, answersTo, PAGE_OF, unitSaid } from '../shared/answers';
 import { meant, whenSaid } from '../shared/oneline';
 import { KEPT_BY, minesFound, minesOf, type Mine } from '../shared/mine';
@@ -410,7 +414,9 @@ function fit() {
   game.scale.setZoom(integerScale(window.innerWidth, window.innerHeight, window.devicePixelRatio));
   const ui = withText(uiScale(window.innerWidth, window.innerHeight));
   document.documentElement.style.setProperty('--ui', String(ui));
-  document.documentElement.style.setProperty('--tool-px', String(toolIconPx(ui, window.devicePixelRatio)));
+  const tight = tightBar(window.innerWidth, window.innerHeight);
+  document.body.classList.toggle('tight', tight);
+  document.documentElement.style.setProperty('--tool-px', String(toolIconPx(tight ? ui / 2 : ui, window.devicePixelRatio)));
 }
 window.addEventListener('resize', fit);
 fit();
@@ -589,7 +595,8 @@ setInterval(() => {
   const busy = running || replaying;
   const mood: ShopMood = blocked ? 'blocked' : !busy ? 'idle' : stage.actorInfo('adeng').state === 'waiting' ? 'waiting' : 'working';
   const talk = chatter.next(mood, Date.now(), scene.period, scene.outside(), { ...shopDays, tower: towerAt, lamps: tales.path.length, ferry: tales.ferry.length, feast: feasted, cinema: tales.cinema.length });
-  if (talk) void stage.talk(talk.turns);
+  if (talk?.there && atHome()) void sayThere(talk.there);
+  else if (talk) void stage.talk(talk.turns);
   // A one-off story is told once, ever.
   if (talk?.once) {
     shopDays.told.add(talk.id);
@@ -1207,7 +1214,21 @@ function talkInShop(quiet: boolean) {
   // Nor while a neighbour is in: said as they ask, it would take the place of the keeper's answer to them.
   if (scene.hasGuest() || ROOM_CREW[scene.room].some((a) => scene.busyTalking(a))) return;
   const line = shopTalk.next(Date.now(), quiet, [...(ruleBook(scene.room).lines.shop_idle ?? []), ...memoriesOf(ROOM_CREW[scene.room])], momentNow());
-  if (line) void sayLine(line);
+  if (line) void sayThere(line);
+}
+/** A word about something in the room is said beside it: the keeper goes over first, and at the board chalks something up. */
+async function sayThere(line: Line) {
+  const here = scene;
+  if (line.at && !here.reducedMotion && here.anchorOf(line.speaker) !== null && here.anchorOf(line.speaker) !== line.at) {
+    await here.walkTo(line.speaker, line.at);
+    // Work or a visitor came in meanwhile, or the user left.
+    if (scene !== here || running || here.hasGuest() || here.anchorOf(line.speaker) !== line.at) return;
+  }
+  if (line.at === 'board') {
+    here.play(line.speaker, 'idle', 'pencil');
+    window.setTimeout(() => { if (!running) here.play(line.speaker, 'idle'); }, WRITES_MS);
+  }
+  void sayLine(line);
 }
 
 // Now and then a neighbour drops in for a word while the shop is quiet; work sends them on their way.
@@ -1435,7 +1456,7 @@ async function refreshShop(fresh: GrowthId[] = [], justFinished = false) {
   const stage = apprenticeStage(state.crew.xiaodou);
   setApprenticeStage(stage);
   home.setApprenticeLook(stage);
-  shopDays = { done: state.done, bean: state.crew.xiaodou, told: new Set(state.told), made: madeOf(state.works), lastWork: state.works[0] && shortWork(state.works[0].title), town: townCounts(state, homeScene()), bonds: state.bonds };
+  shopDays = { done: state.done, bean: state.crew.xiaodou, told: new Set(state.told), made: madeOf(state.works), lastWork: ((w) => w && shortWork(w.title))(state.works.find((w) => !w.hushed)), town: townCounts(state, homeScene()), bonds: state.bonds };
   memories = memoryLines(memoryBook, state.recall as Record<string, Recalled[]>, locale());
   chatter.reload(ruleBook(home.room).chats, mutters());
   street.setTown(shopDays.town);
@@ -1613,7 +1634,7 @@ let concertSaidOn = '';
 setInterval(() => {
   const c = concertNow();
   const where = hearingFrom();
-  const level = 'street' in where ? (where.street === 'river' ? 1 : 0.35) : where.room === 'flowershop' || where.room === 'bookshop' ? 0.25 : 0;
+  const level = 'street' in where ? (where.street === 'river' ? 1 : 0.35) : RIVER_ROOMS.includes(where.room) ? 0.25 : 0;
   if (c?.playing && level > 0) hearBand(c.own ? `own:${c.own.id}` : c.tune, c.ms, level, c.own ? asTune({ ...c.own, by: 'band' }) : undefined);
   else leaveBand();
   const day = localDay(towerClock.now());
@@ -1801,9 +1822,37 @@ const HANDIWORK: Partial<Record<RoomId, () => Promise<void>>> = {
   post: async () => showSorting(window.lamplight, readHandiwork((await window.lamplight.shopState()).town?.handiwork)),
   bakery: async () => showBake(window.lamplight, readHandiwork((await window.lamplight.shopState()).town?.handiwork)),
 };
+/** Where the keeper stands by a thing that a tool lives in. */
+const THING_SPOT: Partial<Record<ObjectId, AnchorId>> = { shelf: 'shelf', cookbook: 'shelf', workbench: 'corner', table: 'table', longboard: 'board', writingdesk: 'board', cabinet: 'shelf', newsrack: 'board', folkbook: 'board', portraitcorner: 'board', lanternshelf: 'board', noteboard: 'board', planner: 'board', twinboxes: 'board', keyhooks: 'board', ballotbox: 'board', applyboard: 'board', posterrolls: 'board', foldingtable: 'board', cuttingtable: 'board', lighttable: 'board', twopages: 'board', typewriter: 'board' };
+/** A thing a small tool lives in: it opens at once, and meanwhile the keeper goes over to it, unless there is work to do. */
+let allActs = async (): Promise<FinderThing[]> => [];
+function openHere(id: ObjectId, tools: readonly string[]) {
+  const room = scene.room;
+  const keeper = ROOM_CREW[room][0];
+  if (scene.anchorOf(keeper) !== null && !scene.reducedMotion && !running) void scene.walkTo(keeper, THING_SPOT[id] ?? 'counter');
+  if (tools.length === 1) return openTool(tools[0]);
+  const name = (withScene(LOCALES[locale()], room).ui.objects.names as Record<string, string>)[id];
+  void allActs().then((acts) => showDrawer(name, tools, acts));
+}
+const WRITES_MS = 1800;
+let writing = 0;
+/** Something written down on a card that lives in the room on screen: the keeper writes it down too. Nothing waits for it. */
+document.addEventListener('desk-written', () => {
+  const room = scene?.room;
+  const title = document.querySelector('.card .card-title')?.textContent;
+  if (!title || !room || running || !livesIn(room).includes(toolTitled(title) ?? '')) return;
+  const keeper = ROOM_CREW[room][0];
+  if (scene.anchorOf(keeper) === null) return;
+  scene.play(keeper, 'idle', 'pencil');
+  clearTimeout(writing);
+  writing = window.setTimeout(() => { if (!running) scene.play(keeper, 'idle'); }, WRITES_MS);
+});
 /** Clicking something in the shop: a line, a light, someone strolling over; never anything that costs money. */
 const objectTurns = new Map<ObjectId, number>();
 function clickObject(id: ObjectId) {
+  // The small tools that live in this room (shared/places.ts).
+  const lives = toolsAt(scene.room, id);
+  if (lives.length) return openHere(id, lives);
   // The bookshop's bookcase opens its catalogue (plan-2.0.md J13).
   if (id === 'shelf' && scene.room === 'bookshop') return openCatalogue();
   // The cup on home's counter, while nothing is being made: the bar (plan-2.1.md K21).
@@ -1812,6 +1861,9 @@ function clickObject(id: ObjectId) {
   if (thing) return clickShopThing(id, thing);
   const turn = objectTurns.get(id) ?? 0;
   objectTurns.set(id, turn + 1);
+  // Clicked again, what grows, swims or plays there opens as the tool it is.
+  const again = ({ plant: 'pots', plant2: 'pots', 'grow-aquarium': 'tank', 'grow-gramophone': 'records' } as Partial<Record<ObjectId, string>>)[id];
+  if (again && turn > 0 && scene === home && !running) return openTool(again);
   const now = new Date();
   const r = objectReaction(id, {
     running: running !== null, hour: now.getHours(), minute: now.getMinutes(), sky: scene.outside().sky, period: scene.period,
@@ -2188,10 +2240,13 @@ let lastWant: string | null = null;
  * One round, from asking for it to its card. The shop's look while work is under way follows the main process's list of
  * rounds (onRuns above), since a round may wait in the queue first and two may run at once (B5).
  */
-async function run(want: string, start: () => Promise<RunResult | null>) {
+/** `work`: the one this is a change of; when the round never began, what was asked is still there to be handed in (D47). */
+async function run(want: string, start: () => Promise<RunResult | null>, work?: string) {
   lastWant = want;
+  if (work) handedIn(work);
   const r = await start();
   if (!r) return;
+  const kept = !!work && cameBack(work, want, r);
   sfx(r.ok ? 'success' : 'fail');
   append(r.ok ? `done. folder: ${r.workDir}` : `failed: ${r.error ?? 'see recording'}\nrecording: ${r.recordingPath}`);
   if (r.ok) return;
@@ -2199,10 +2254,10 @@ async function run(want: string, start: () => Promise<RunResult | null>) {
   // Nothing had begun: the same slip goes in again.
   const unbegun = r.error === 'source' || r.error === 'place' || r.error === 'held';
   // A cap's card offers to carry on only work that was under way; the vars say where the cap stands.
-  const again = unbegun ? () => void run(want, start) : r.cap && !r.carryOn ? null : () => void run(want, () => window.lamplight.retryCommission(r.run));
+  const again = unbegun ? () => void run(want, start, work) : r.cap && !r.carryOn ? null : () => void run(want, () => window.lamplight.retryCommission(r.run));
   const cap: Record<string, string> = r.cap ? { spent: formatUsd(r.cap.spentUsd), cap: formatUsd(r.cap.capUsd), left: formatUsd(r.cap.leftUsd), project: r.cap.project ?? '', person: r.cap.person ?? '' } : {};
   if (hasFailureCard(r.error)) await whenFree();
-  if (!showFailure(window.lamplight, r.error ?? '', again, { cost: formatUsd(r.spentThisRun ?? r.costUsd ?? 0), ...cap }, r.cap || unbegun ? undefined : r.workDir, (r.budget ?? []).map(budgetLine)) && !live().some((x) => x.run !== r.run)) clearWorkSigns();
+  if (!showFailure(window.lamplight, r.error ?? '', again, { cost: formatUsd(r.spentThisRun ?? r.costUsd ?? 0), ...cap }, r.cap || unbegun ? undefined : r.workDir, [...(r.budget ?? []).map(budgetLine), ...(kept ? [strings.ui.run.kept] : [])]) && !live().some((x) => x.run !== r.run)) clearWorkSigns();
 }
 /** Who the running card names: the people of the room the lead round is played in, a street shop's own or the home staff. */
 function crewOnCard(): ActorId[] {
@@ -2336,7 +2391,7 @@ async function sendBack(id: string, ask: string, picture?: string, materials?: s
   placedAt = Date.now();
   const { flags, vars } = await window.lamplight.recallForRevision(id);
   nextContext({ brief: shorten(ask), flags, vars });
-  await run(ask, () => window.lamplight.reviseCommission({ id, ask, picture, materials }));
+  await run(ask, () => window.lamplight.reviseCommission({ id, ask, picture, materials }), id);
 }
 onNotebookRevise((id, title) => void revise(id, title));
 /** One change asked of several works (plan-2.1.md K191): a round each, side by side or waiting their turn as any others do. */
@@ -2360,7 +2415,7 @@ onChangeAll((works) => void (async () => {
   await Promise.all(works.map(async ({ id }, i) => {
     await wait(i * PILE_GAP_MS);
     append(`revise ${id}: ${ask}`);
-    await run(ask, () => window.lamplight.reviseCommission({ id, ask }));
+    await run(ask, () => window.lamplight.reviseCommission({ id, ask }), id);
   }));
 })());
 onPicks((id, title, words, then, picture) => void revise(id, title, words, then, picture));
@@ -2941,8 +2996,9 @@ async function openShop() {
       if (street.festival?.mooncakesOut) say(strings.ui.festivals.moon.again);
       else showMooncakeOffer(() => { street.festival?.layMooncakes(); say(strings.ui.festivals.moon.laid); });
     }
-    // The dock clicked again: stones to skip (plan-2.1.md K75), but not while the old angler has a line out beside it.
-    if (id === 'dock' && turn > 0 && !day.angler) void openStones();
+    const again = openedAgain(id, { ...day, turn });
+    const busy = (id === 'bench' && moment === 'moon') || (id === 'bridge' && (moment === 'race' || !!street.kite?.canFly));
+    if (again && !busy) openTool(again);
     // At dawn and dusk the old angler will row you up the river (plan-2.0.md J30).
     if (id === 'angler' && day.angler) showRideOffer(startRide, sitAndFish);
     // Once the scaffolding is up, the door is open and you can go in (plan-2.0.md J17).
@@ -3433,6 +3489,8 @@ async function openShop() {
       ...answersTo(typed, known, new Date(), localDay(new Date()), unitSaid).map((a) => use(`mean-say-${a.of}`, answerSaid(a), PAGE_OF[a.of] === 'dayPlan' && a.with.day ? () => void showDayPlan(api, localDay(new Date()), a.with.day) : all.find((t) => t.kind === 'do' && t.id === PAGE_OF[a.of])?.go ?? (() => void api.copyText(a.copy).then(() => greet(fill(strings.ui.answers.copied, { what: a.copy })))))),
       // A line that has a place of its own goes there (plan-2.1.md K406).
       ...meant(typed, known, localDay(new Date())).map((m) => ({ ask: m.ask, ...use(`mean-${m.to}`, fill(strings.ui.oneLine[m.to], { what: m.what }), () => void api.changeDesk(m.change).then((desk) => { if (!desk) return greet(strings.ui.oneLine.full); syncNotes(desk); sfx('success'); void offerBack(api, doneWords(desk, m, localDay(new Date()))); })) })),
+      // The kind of commission it sounds like, with the words on its slip; about somebody's health it comes first, for the clinic is the place.
+      ...((k) => (k && !all.some((t) => t.kind === 'kind' && t.name.toLowerCase().includes(typed.toLowerCase())) ? [{ ...all.find((t) => t.kind === 'kind' && t.id === k)!, id: k === 'health' ? 'mean-health' : `like-${k}`, go: () => void newCommission([], true, { want: typed, template: k }) }] : []))(kindLike(typed)),
       use('use-order', fill(U.order, { words: typed }), () => void newCommission([], true, { want: typed })),
       ...((said) => {
         const own = meant(typed, known, localDay(new Date())).some((m) => m.to === 'plan' || m.to === 'weekly');
@@ -3450,6 +3508,7 @@ async function openShop() {
   const copyOut = (first?: string) => showCopyOut(api, (want) => void newCommission([], true, { want }), first);
   /** A picture made here, on a slip of its own. */
   const handPicture = (png: string) => void api.pasteMaterial(Uint8Array.from(atob(png.slice(png.indexOf(',') + 1)), (c) => c.charCodeAt(0)), []).then((r) => { if (r.items.length) void newCommission(r.items.map((m) => m.path), true); });
+  allActs = async () => (await finderThings()).acts;
   const finderThings = async () => {
     const [shop, projects, desk] = await Promise.all([api.shopState(), api.projectBoard(), api.desk()]);
     const F = strings.ui.finder;
@@ -3620,7 +3679,12 @@ async function openShop() {
     const [clouds, sights] = ['clouds', 'sights'].map((id) => acts.find((a) => a.id === id)!);
     clouds.front = () => (scene.period === 'night' ? sights : clouds).go();
     // One that is a page of another card says which (plan-2.1.md D45).
-    for (const a of acts) { const host = hostOf(a.id); if (host) a.note = cardName(host, acts.find((x) => x.id === host)?.name ?? ''); }
+    // One that lives in another shop says where (shared/places.ts).
+    for (const a of acts) {
+      const [host, place] = [hostOf(a.id), livesAt(a.id)];
+      if (host) a.note = cardName(host, acts.find((x) => x.id === host)?.name ?? '');
+      if (place) a.note = fill(strings.ui.places.at, { place: strings.ui.town.shops[place] });
+    }
     knowTools(acts);
     return { acts, slips, all: [...acts, ...slips, ...works, ...board, ...kinds, ...places, ...settingsOf], tools: desk.tools, newcomer: desk.since === NEWS, first: [...inFront(desk.tools).flatMap((id) => acts.find((a) => a.id === id) ?? []), ...acts.filter((a) => !inFront(desk.tools).includes(a.id)), ...slips.slice(0, 4), ...works.slice(0, 6)],
       inside: async (typed: string): Promise<FinderThing[]> => [
@@ -3656,7 +3720,7 @@ async function openShop() {
     for (const f of files) r = await api.pasteMaterial(f.type === 'text/plain' ? await wordsIn(f) : new Uint8Array(await f.arrayBuffer()), r.items);
     if (r.items.length) void newCommission(r.items.map((m) => m.path), true);
   })() });
-  const openAll = () => void finderThings().then(({ acts, tools, newcomer }) => showAll(acts, tools, newcomer, async (id) => (await api.changeDesk({ do: 'pinTool', id }))?.tools ?? null, async (on) => (await api.changeDesk({ do: 'quietTools', on }))?.tools ?? null, localDay(new Date())));
+  const openAll = () => void finderThings().then(({ acts, tools, newcomer }) => showAll(acts, tools, newcomer, async (id) => (await api.changeDesk({ do: 'pinTool', id }))?.tools ?? null, async (on) => (await api.changeDesk({ do: 'quietTools', on }))?.tools ?? null, localDay(new Date()), (room) => void enterRoom(room, true)));
   const openNews = () => void finderThings().then(({ acts }) => { void api.changeDesk({ do: 'readNews', of: NEWS }); showNews(acts, openAll); });
   const openShortcuts = () => void showShortcuts({ desk: () => api.desk(), things: finderThings, change: async (c) => { const next = await api.changeDesk(c); if (next) syncNotes(next); return next; } });
   onShortcuts(openShortcuts);

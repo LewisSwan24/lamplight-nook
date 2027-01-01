@@ -317,13 +317,16 @@ describe('the template table', () => {
 
   it('sends every kind of work to a shop (road-to-1.4.md D3)', () => {
     const at = (shop: string) => TEMPLATES.filter((t) => t.shop === shop).map((t) => t.id).sort();
-    expect(at('print')).toEqual(['certificate', 'document', 'form', 'ledgerbook', 'pricelist', 'programme', 'quote', 'resume', 'sheet', 'slides', 'timetable', 'zine']);
+    expect(at('print')).toEqual(['certificate', 'document', 'form', 'ledgerbook', 'pricelist', 'programme', 'resume', 'sheet', 'slides', 'zine']);
     expect(at('studio')).toEqual(['album', 'chart', 'colouring', 'comic', 'familytree', 'floorplan', 'infographic', 'logo', 'picturebook', 'poster', 'wallpaper']);
     expect(at('workshop')).toEqual(['dashboard', 'explainer', 'minigame', 'page', 'quizgame', 'repair', 'tool']);
-    expect(at('bakery')).toEqual(['allergycard', 'costing', 'labels', 'mealplan', 'menu', 'partyplan', 'recipe', 'stocktake']);
+    expect(at('bakery')).toEqual(['allergycard', 'labels', 'mealplan', 'menu', 'partyplan', 'recipe']);
     expect(at('post')).toEqual(['card', 'complaint', 'invitation', 'messagebook', 'moving', 'newsletter', 'notice', 'phrases', 'replies']);
     expect(at('flowershop')).toEqual(['bouquets', 'decor', 'flowercard', 'flowerplan', 'naturelog', 'plantcare', 'planting', 'remembrance']);
-    expect(at('bookshop')).toEqual(['bedtime', 'bookclub', 'booklist', 'bookmarks', 'glossary', 'homelibrary', 'interview', 'studyplan', 'timeline']);
+    expect(at('bookshop')).toEqual(['bedtime', 'bookclub', 'booklist', 'bookmarks', 'glossary', 'homelibrary', 'interview', 'timeline']);
+    expect(at('clinic')).toEqual(['health']);
+    expect(at('countinghouse')).toEqual(['costing', 'quote', 'stocktake']);
+    expect(at('school')).toEqual(['studyplan', 'timetable']);
     expect(at('home')).toEqual(['edit', 'errand', 'essentials', 'flashcards', 'howto', 'letter', 'minutes', 'notes', 'plan', 'research', 'speech', 'tidy', 'travel', 'yearbook']);
     for (const t of TEMPLATES) expect(SHOPS, t.id).toContain(t.shop);
     // A commission without a kind (written in the user's own words), or the demo, stays in the home shop.

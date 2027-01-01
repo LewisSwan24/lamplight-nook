@@ -106,7 +106,7 @@ describe('what is said about them', () => {
         const lib = parseLines(readFileSync(`${dir}${shop}.yaml`, 'utf8'));
         for (const sky of NEW) {
           expect(lib.shop_in.filter((l) => l.when === `sky_${sky}`).length, `${shop} in ${sky}`).toBe(1);
-          expect(lib.shop_idle.filter((l) => l.when === `sky_${sky}`).length, `${shop} idle ${sky}`).toBe(2);
+          expect(lib.shop_idle.filter((l) => l.when === `sky_${sky}` && !l.at).length, `${shop} idle ${sky}`).toBe(2);
         }
         expect(lintLines(lib, LOCALES[lang])).toEqual([]);
       }

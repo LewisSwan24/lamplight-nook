@@ -668,17 +668,20 @@ function deviceChoices(api: LamplightApi, d: LanState['devices'][number], pillsO
   // Who comes for what (D37): customers' names, numbers and what they owe.
   const bookings = el('input', { type: 'checkbox', checked: !!d.bookings, onchange: async () => { await api.lanSetBookings(d.id, bookings.checked); changed(); } }) as HTMLInputElement;
   const bookingsToo = el('label.toggle.lan-bookings', {}, bookings, L.bookingsToo);
+  // The numbers of the day: blood pressure and weight are nobody else's business.
+  const numbers = el('input', { type: 'checkbox', checked: !!d.numbers, disabled: !d.notes, onchange: async () => { await api.lanSetNumbers(d.id, numbers.checked); changed(); } }) as HTMLInputElement;
+  const numbersToo = el('label.toggle.lan-numbers', {}, numbers, L.numbersToo);
   // Whose medicines (D39), and a page for somebody who only wants what is theirs.
   const whose = [...new Set([...pillsOf, ...(d.pills === undefined ? [] : [d.pills])])];
   const pills = whose.length ? el('select.lan-pills', { 'aria-label': `${L.pillsLabel} \u00B7 ${d.name}`, onchange: async () => { const i = (pills as HTMLSelectElement).selectedIndex; await api.lanSetPills(d.id, i ? whose[i - 1] : null); changed(); } },
     el('option', { selected: d.pills === undefined }, L.pillsNone), ...whose.map((w) => el('option', { selected: d.pills === w }, w ? fill(L.pillsOf, { who: w }) : L.pillsOwn))) : null;
   const home = el('input', { type: 'checkbox', checked: !!d.home, onchange: async () => { await api.lanSetHome(d.id, home.checked); changed(); } }) as HTMLInputElement;
   const homeToo = el('label.toggle.lan-home', {}, home, L.homeToo);
-  if (d.role !== 'commission') return el('span.lan-choices', {}, role, ' ', sees, ' ', takeToo, ' ', pills, homeToo, ' ', notesToo, ' ', schoolToo, ' ', bookingsToo);
+  if (d.role !== 'commission') return el('span.lan-choices', {}, role, ' ', sees, ' ', takeToo, ' ', pills, homeToo, ' ', notesToo, ' ', numbersToo, ' ', schoolToo, ' ', bookingsToo);
   const cap = el('select.lan-cap', { 'aria-label': `${L.capLabel} \u00B7 ${d.name}` }, ...[0, 1, 2, 5, 10].map((usd) =>
     el('option', { value: usd, selected: usd === d.capUsd }, usd ? fill(L.capEach, { cap: formatUsd(usd) }) : L.capNone))) as HTMLSelectElement;
   cap.addEventListener('change', async () => { await api.lanSetCap(d.id, Number(cap.value)); changed(); });
-  return el('span.lan-choices', {}, role, ' ', sees, ' ', takeToo, ' ', cap, ' ', pills, homeToo, ' ', notesToo, ' ', schoolToo, ' ', bookingsToo);
+  return el('span.lan-choices', {}, role, ' ', sees, ' ', takeToo, ' ', cap, ' ', pills, homeToo, ' ', notesToo, ' ', numbersToo, ' ', schoolToo, ' ', bookingsToo);
 }
 
 function lanSection(api: LamplightApi, settings: Settings, onChange: (s: Settings) => void): HTMLElement {

@@ -14,7 +14,7 @@ export const PAGES: Record<string, readonly string[]> = {
 export const BUTTONS: Record<string, readonly string[]> = {
   order: ['greeting'],
   dayPlan: ['dayPrint'], month: ['monthPrint', 'calendar'],
-  street: ['stroll'], camera: ['groupphoto'],
+  street: ['stroll'],
 };
 const HOST = new Map([PAGES, BUTTONS].flatMap((m) => Object.entries(m).flatMap(([host, of]) => of.map((id) => [id, host] as const))));
 /** The card a tool is in; null for one with a place of its own among all things. */

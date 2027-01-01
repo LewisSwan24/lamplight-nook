@@ -49,6 +49,9 @@ export const SHOP_STREET = {
   post: 'main',
   flowershop: 'river',
   bookshop: 'river',
+  clinic: 'river',
+  school: 'river',
+  countinghouse: 'river',
 } as const satisfies Record<string, StreetId>;
 
 /** The town's shops. */

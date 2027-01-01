@@ -21,7 +21,7 @@ function billOn(d: Due, day: string): boolean {
   return at === day;
 }
 /** The desk as a phone may ask about it: what says it stays on this computer does, and the homework, with the children's names, unless that phone was let see it. */
-export const forAfar = (desk: Desk, school = false): Desk => ({ ...desk, visits: [], applied: [], pills: [], ...(school ? {} : { homework: [], schoolBag: [] }) });
+export const forAfar = (desk: Desk, school = false, numbers = false): Desk => ({ ...desk, visits: [], applied: [], pills: [], ...(numbers ? {} : { gauges: [] }), ...(school ? {} : { homework: [], schoolBag: [] }) });
 /** The desk by which a line from a phone is understood: whose order it was, what is owed and for whom one works is not told there. */
 export const forLines = (desk: Desk, school = false): Desk => ({ ...forAfar(desk, school), bookings: [], receipts: emptyReceipts(), worktime: emptyWorktime() });
 export function onDay(desk: Desk, day: string, today: string, titles: ReadonlyMap<string, string>): OnDay[] {

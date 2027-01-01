@@ -1,7 +1,45 @@
 # The clinic, and words that cannot wait
 
-Each small tool lives somewhere in town and is opened there; the clinic is the first new place, the bakery
-the first old one furnished this way.
+Each small tool lives somewhere in town and is opened there; the clinic, the school and the counting
+house are new places at the end of the river street, the bakery the first old one furnished this way.
+
+## A place for each small tool
+
+`app/shared/places.ts` says which thing in which room opens which tool. A thing with more than one tool in it opens as a drawer. The things
+are drawn over the finished rooms by `scripts/art/places.py`, by hand, and `tests/places.test.ts` holds each to its room, its name in both
+languages and one place only. The list of everything (H) has a row for each place. The finder, a star, Alt and a digit and a key of one's
+own open a tool from anywhere, and what a tool keeps stays in the file it was always in.
+
+| Place | Things to click | Commissions made there | Drawn by |
+|---|---|---|---|
+| Clinic | see `places.ts` | a question about health | `scripts/art/clinic.py` |
+| School | long blackboard, card cabinet, book on the wall, desks, score board | study plan, timetable | `scripts/art/school.py` |
+| Counting house | ledger cabinet, abacus and slips, goods and scale, order book, time cards | quote, costing, stock list | `scripts/art/counting.py` |
+
+The home shop has its own too, the same in the cafe and the study: writing desk, cork board, calendar stand, timer shelf, games
+table, a camera on its legs, and the chest of drawers that always stood there (`HOME` in `places.ts`). A pot plant, the goldfish and the
+gramophone say their line first and open as a tool when clicked again, and so do the things by the river (`openedAgain` in
+`game/riverside.ts`): the bench the clouds, or the night sky; the wildflowers the seeds; the bridge the paper boats; the dock the stones;
+the river in winter the skates. They stand clear of all that is ever gathered there. No list sends anybody to them,
+because those tools are at hand from the bar and the finder anyway.
+
+The town's own tools have a thing as well: the newspaper rack at the print shop (the Street Weekly), the book of neighbours at the
+bookshop, the portrait corner at the studio (a photo of everyone, a portfolio) and the lantern shelf at the flower shop. Baking, sorting
+and the wireless open from the corner benches of the bakery, the post office and the workshop, clicked again. `tests/places.test.ts`
+names the few tools with no thing of their own; a new one without a place fails there. In a quiet hour a keeper goes over to one of the
+shop's things and says a word about it, by the hour, the weather and the season (`at:` in `lines/`).
+
+In a window under 720 by 480 the toolbar is drawn half as large (`tightBar` in `game/layout.ts`), so that it stays on the ceiling.
+
+Whoever stands in these three is a stand-in in other colours: no name, no birthday, no story until one is written.
+
+## A question about health
+
+The kind `health` is done at the clinic. Its sheet has what was found, when to see a doctor, questions for the doctor and the sources, which
+are checked as those of any research are. The prompt forbids a diagnosis, stopping a medicine and a dose; the card says so again in the
+shop's own words. `app/shared/health.ts` tells such work by its kind or its words, and it goes nowhere but the shelf: not into what the
+staff know, the town's paper, the shop's days, what neighbours and staff say, or a phone. The numbers written down each day reach a phone
+only when its owner lets that phone see them.
 
 ## Words that cannot wait
 

@@ -1,8 +1,8 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { ANCHORS, MAILSLOT, OUTBOX, seatsIn, standPoint } from '../app/renderer/game/layout';
-import { DECOR_SHOPS } from '../app/renderer/game/streetdecor';
-import { HOLIDAYS } from '../app/renderer/game/weather';
+import { DECOR_SHOPS, FULL_ROOMS } from '../app/renderer/game/streetdecor';
+import { HOLIDAYS, SEASONS } from '../app/renderer/game/weather';
 import { ROOMS, isScene } from '../app/shared/scenes';
 import { ROOM_CREW } from '../app/shared/staff';
 import { readPng } from './png';
@@ -16,9 +16,13 @@ type Png = ReturnType<typeof readPng>;
 const pixel = (img: Png, x: number, y: number) => img.at(x, y);
 /** An overlay as a room shows it: a shop along the street hangs its own frame of shops-decor.png for a festival (D6). */
 const shopsDecor = readPng('assets/sprites/shops-decor.png');
+const roomsDecor = readPng('assets/sprites/rooms-decor.png');
 function overlayIn(scene: string, file: string): Png {
   const row = (DECOR_SHOPS as readonly string[]).indexOf(scene);
   const col = (HOLIDAYS as readonly string[]).indexOf(file.replace(/^decor-|\.png$/g, ''));
+  const full = (FULL_ROOMS as readonly string[]).indexOf(scene);
+  const when = ([...HOLIDAYS, ...SEASONS] as readonly string[]).indexOf(file.replace(/^(?:decor|season)-|\.png$/g, ''));
+  if (full >= 0 && when >= 0 && /^(?:decor|season)-/.test(file)) return { ...roomsDecor, width: 320, height: 180, at: (x: number, y: number) => roomsDecor.at(when * 320 + x, full * 180 + y) };
   if (row < 0 || col < 0 || !file.startsWith('decor-')) return readPng(`assets/sprites/${file}`);
   return { ...shopsDecor, width: 320, height: 180, at: (x: number, y: number) => shopsDecor.at(col * 320 + x, row * 180 + y) };
 }

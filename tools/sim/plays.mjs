@@ -13,6 +13,11 @@ const T = {
     planDemo: '计划：\n1. 让小橘查一查记账页面通常有什么\n2. 写页面\n3. 用 node check.js 检查',
     page: ['看清楚要做什么样的页面', '请青黛定配色和布局', '搭好页面的骨架', '写上内容和按钮', '让填的东西能存住', '请老石检查一遍', '收尾，写几句说明'],
     research: ['弄清楚要查什么', '请小橘去查资料', '挑出靠得住的几条', '写成一份总结', '请老石核对来源'],
+    // A question for the clinic (docs/clinic.md): made up, and says so; nothing in it is advice.
+    health: ['看清楚问的是什么', '回头问一句', '去查公立机构怎么写', '写成一张纸', '请老石核对出处'],
+    healthQ: '是谁的事，多久了？', healthH: '先问一句', healthPick: [['我自己，几天', '刚开始不久'], ['家里人，几天', '替家里人问'], ['超过两个礼拜', '有一阵子了']],
+    healthDone: '查好了，写成了一张纸：三条查到的，两条该去看医生的情况，三句可以问医生的话，出处在最后。',
+    healthBody: (F) => `# 健康问答（样例）\n\n这一张是演示用的，内容是编的，不能照着做。\n\n## ${F[0]}\n\n- 样例：这种情况的原因有好几种，单看一样分不清 [1]\n- 样例：记下时间和次数，去看的时候用得上 [2]\n- 样例：两处的说法大体一致 [1][2]\n\n## ${F[1]}\n\n- 样例：越来越重，或者两个礼拜还不好 [1]\n- 样例：同时有别的不舒服 [2]\n\n## ${F[2]}\n\n- 这可能跟什么有关？\n- 要不要做检查？\n- 我现在吃的药要不要跟您说一遍？\n\n## ${F[3]}\n\n1. 样例甲 https://example.org/a\n2. 样例乙 https://example.org/b\n`,
     edit: ['读一遍原稿', '理顺句子和顺序', '写出修改版', '请老石对照原稿看看'],
     tidy: ['看文件清单', '按用途分几类', '找出重复和旧版本', '写成整理方案', '请老石核对'],
     letter: ['想清楚写给谁、说什么', '写开头和正文', '空出不知道的日期和名字', '请老石读一遍'],
@@ -185,6 +190,10 @@ const T = {
   en: {
     planDemo: 'Plan:\n1. Have Clem look up what expense pages usually have\n2. Write the page\n3. Check it with node check.js',
     page: ['Work out what the page is for', 'Ask Iris for colours and layout', 'Lay out the page', 'Add the text and buttons', 'Make what you type stay saved', 'Ask Flint to check it', 'Wrap up with a short note'],
+    health: ['See what is being asked', 'Ask one thing back', 'Look up what public health pages say', 'Write one sheet', 'Ask Flint to check the sources'],
+    healthQ: 'Who is it about, and for how long?', healthH: 'One question', healthPick: [['Me, a few days', 'It has only just begun'], ['Family, a few days', 'Asking for someone at home'], ['More than two weeks', 'It has been a while']],
+    healthDone: 'It is on one sheet: three things found, two signs to see a doctor about, three questions to ask, and the sources at the end.',
+    healthBody: (F) => `# Health question (sample)\n\nThis sheet is a made-up sample. Do not act on it.\n\n## ${F[0]}\n\n- Sample: there are several causes, and one sign alone does not tell them apart [1]\n- Sample: times and numbers written down help at the visit [2]\n- Sample: the two sources mostly agree [1][2]\n\n## ${F[1]}\n\n- Sample: it gets worse, or lasts more than two weeks [1]\n- Sample: something else hurts at the same time [2]\n\n## ${F[2]}\n\n- What could this have to do with?\n- Do I need a test?\n- Shall I tell you what I take now?\n\n## ${F[3]}\n\n1. Sample A https://example.org/a\n2. Sample B https://example.org/b\n`,
     research: ['Pin down the question', 'Send Clem to look it up', 'Keep the sources that hold up', 'Write the summary', 'Ask Flint to check the sources'],
     edit: ['Read the original', 'Smooth the sentences and order', 'Write the revised copy', 'Ask Flint to compare them'],
     tidy: ['Read the file list', 'Sort it into a few groups', 'Spot duplicates and old versions', 'Write the tidy-up plan', 'Ask Flint to check it'],
@@ -490,6 +499,15 @@ function tablesPage(title, tables) {
 /** A sheet as make_xlsx takes it. */
 const sheetOf = (name, head, rows) => ({ name, freezeHeader: true, columns: head.map((header) => ({ header, width: 16 })), rows });
 
+/** The books of the school and the counting house (docs/clinic.md): made up, and small. `look`: something is looked up first. */
+const BOOKS = {
+  studyplan: { zh: { steps: ['数一数还有几天', '查考纲分几块', '一天一块排进去', '请老石试着走一遍'], topic: '驾照理论考纲', name: '每天做什么', head: ['第几天', '学哪一块', '多久', '做完打勾'], rows: [['第 1 天', '路牌', '25 分钟', ''], ['第 2 天', '让行', '25 分钟', ''], ['第 3 天', '路牌再看一遍', '10 分钟', ''], ['第 4 天', '停车', '25 分钟', ''], ['第 5 天', '空着，补前面的', '', '']], done: '排好了：每天一块，第五天空着补漏。第一天先看路牌。' },
+    en: { steps: ['Count the days that are left', 'Look up what the test covers', 'One piece a day', 'Ask Flint to walk through it'], topic: 'what the theory test covers', name: 'Day by day', head: ['Day', 'What to learn', 'How long', 'Done'], rows: [['Day 1', 'Road signs', '25 min', ''], ['Day 2', 'Giving way', '25 min', ''], ['Day 3', 'Road signs again', '10 min', ''], ['Day 4', 'Parking', '25 min', ''], ['Day 5', 'Free, to catch up', '', '']], done: 'Planned: one piece a day, every fifth day free to catch up. Road signs come first.' } },
+  costing: { zh: { steps: ['列出用了哪些料', '一样一样算到一份', '合计写在最下面', '请老石再加一遍'], name: '一个多少钱', head: ['用料', '用多少', '合多少钱'], rows: [['面粉', '200 克', 1.2], ['黄油', '100 克', 6.5], ['盒子', '1 个', 1.5], ['合计', '', 9.2]], done: '算好了：样例里一个的料钱是 9.2，工钱没有写，空着等你填。' },
+    en: { steps: ['List what goes in', 'Work each out for one', 'The total at the bottom', 'Ask Flint to add it again'], name: 'What one costs', head: ['What goes in', 'How much', 'Cost'], rows: [['Flour', '200 g', 1.2], ['Butter', '100 g', 6.5], ['Box', '1', 1.5], ['Total', '', 9.2]], done: 'Worked out: in this sample the materials for one come to 9.2. Your time is left open for you.' } },
+};
+const booksOf = (s) => BOOKS[s.state.vars.book][s.state.lang === 'en' ? 'en' : 'zh'];
+
 /** A bouquet list (plan-2.0.md J14): the bouquets, then the stems to order. */
 function bouquetsBook(t) {
   const B = t.bouquetsWords;
@@ -675,6 +693,11 @@ export function pickPlay(prompt, state, system = '') {
   if (/The user let this commission use these connections/.test(prompt)) return plays[process.env.SIM_CONNECTION_PLAY] ?? plays.connect;
   if (/This folder is the user's own/.test(prompt)) return plays.lent;
   if (/single self-contained page named "index\.html", using the photos/.test(prompt)) return plays.album;
+  if (/question about somebody's health/.test(prompt)) {
+    state.vars.out = (prompt.match(/^(?:\S+ )?Write "([^"]+)" in /m) ?? prompt.match(/Write "([^"]+\.md)"/) ?? [])[1];
+    state.vars.heads = [...prompt.matchAll(/"([^"]+)": (?:three to six points|a list of the signs|three to six short questions|numbered, each)/g)].map((m) => m[1]);
+    return plays.health;
+  }
   if (/write the findings in .* as two files/.test(prompt)) {
     state.vars.out = (prompt.match(/^"([^"]+)": a three-sentence summary/m) ?? [])[1];
     state.vars.sources = (prompt.match(/^"([^"]+)": JSON/m) ?? [])[1];
@@ -736,6 +759,9 @@ export function pickPlay(prompt, state, system = '') {
     state.vars.quiz = quoted(prompt, 'as a page');
     [state.vars.pdf, state.vars.quizPdf] = [...prompt.matchAll(/Save it as "([^"]+)"/g)].map((m) => m[1]);
     return plays.flashcards;
+  }
+  for (const [book, says] of [['studyplan', /This is a plan for learning something/], ['costing', /wants to know what one costs/]]) {
+    if (says.test(prompt)) { state.vars.book = book; state.vars.out = quoted(prompt, 'make_xlsx tool as'); return plays.books; }
   }
   if (/This is a family ledger/.test(prompt)) { state.vars.out = quoted(prompt, 'make_xlsx tool as'); return plays.ledgerbook; }
   if (/This is a letter or an email/.test(prompt)) { state.vars.out = quoted(prompt, 'Write it as'); return plays.letter; }
@@ -1255,6 +1281,54 @@ export const plays = {
       if (s.state.notes.length) await s.step(() => s.write('index.html', pageHtml(t, w.slice(0, 30), s.state.lang, s.state.notes)));
       await p.end();
       await s.finish(t.pageDone(w));
+    },
+  },
+
+  health: {
+    name: 'health',
+    async run(s, { scenario }) {
+      const t = T[s.state.lang];
+      const p = planner(s, t.health);
+      await p.start();
+      await s.step(() => s.think(1));
+      await p.next();
+      await s.step(() => s.ask(t.healthQ, t.healthH, t.healthPick.map(([label, description]) => ({ label, description }))));
+      await p.next();
+      // As long as a real search takes: time to go over to the book, then to the cabinet.
+      await s.step(() => s.agent('researcher', t.health[2], t.researchBrief, async (a) => {
+        await s.tool('WebSearch', { query: 'public health service' }, { ...a, slow: 4, effect: () => ({ text: 'Web search results (simulated): https://example.org/a and https://www.example.org/b/.' }) });
+        await s.tool('WebFetch', { url: 'https://example.org/a', prompt: 'Summarize' }, { ...a, slow: 3, effect: () => ({ text: 'Fetched (simulated).' }) });
+      }, t.researchSummary));
+      await twist(s, t, scenario);
+      await p.next();
+      await s.step(() => s.write(s.state.vars.out, t.healthBody(s.state.vars.heads)));
+      await s.step(() => s.write('sources.json', `${JSON.stringify({ sources: ['a', 'b'].map((x, i) => ({ n: i + 1, title: t.sourceTitles[i], url: `https://example.org/${x}`, checked: '2026-12-30' })), unsourced: [] }, null, 2)}\n`));
+      await p.next();
+      await reviewer(s, t, s.state.vars.out);
+      await p.end();
+      await s.finish(t.healthDone);
+    },
+  },
+
+  books: {
+    name: 'books',
+    async run(s, { scenario }) {
+      const t = T[s.state.lang], B = booksOf(s);
+      const p = planner(s, B.steps);
+      await p.start();
+      await s.step(() => s.think(1));
+      await p.next();
+      if (B.topic) await s.step(() => s.agent('researcher', B.steps[1], t.researchBrief, async (a) => {
+        await s.tool('WebSearch', { query: B.topic }, { ...a, slow: 4, effect: () => ({ text: 'Web search results (simulated): https://example.org/a.' }) });
+        await s.tool('WebFetch', { url: 'https://example.org/a', prompt: 'Summarize' }, { ...a, slow: 3, effect: () => ({ text: 'Fetched (simulated).' }) });
+      }, t.researchSummary));
+      await twist(s, t, scenario);
+      await p.next();
+      await s.step(() => office(s, 'make_xlsx', { file: s.state.vars.out, sheets: [sheetOf(B.name, B.head, B.rows)] }));
+      await p.next();
+      await reviewer(s, t, s.state.vars.out);
+      await p.end();
+      await s.finish(B.done);
     },
   },
 

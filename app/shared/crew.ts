@@ -1,5 +1,5 @@
 import { APPRENTICE_AT, AGENT_ACTOR, ALL_STAFF, STAFF } from './staff';
-import { workKind, shopOf } from './templates';
+import { madeIn, workKind } from './templates';
 import type { Shop } from './dispatch';
 import type { ActorId, AiEvent, CommissionMemo } from './types';
 
@@ -14,7 +14,7 @@ import type { ActorId, AiEvent, CommissionMemo } from './types';
  */
 export type Staffer = Exclude<ActorId, 'cat'>;
 
-const KEEPER: Record<Exclude<Shop, 'home'>, Staffer> = { print: 'aqian', studio: 'xiaozhe', workshop: 'xiaoding', bakery: 'guiyi', post: 'axin', flowershop: 'fangjie', bookshop: 'jianbo' };
+const KEEPER: Record<Exclude<Shop, 'home'>, Staffer> = { print: 'aqian', studio: 'xiaozhe', workshop: 'xiaoding', bakery: 'guiyi', post: 'axin', flowershop: 'fangjie', bookshop: 'jianbo', clinic: 'clinician', school: 'teacher', countinghouse: 'accountant' };
 /** The shop each keeper looks after; the five at home have none of their own. */
 export const shopOfKeeper = (who: Staffer): Exclude<Shop, 'home'> | undefined => (Object.keys(KEEPER) as Exclude<Shop, 'home'>[]).find((s) => KEEPER[s] === who);
 const HELPERS: Exclude<AiEvent['agent'], 'main'>[] = ['researcher', 'designer', 'reviewer', 'unknown'];
@@ -23,7 +23,7 @@ const HELPERS: Exclude<AiEvent['agent'], 'main'>[] = ['researcher', 'designer', 
 export function crews(memos: CommissionMemo[]): { memo: CommissionMemo; crew: Staffer[] }[] {
   return memos.filter((m) => m.result === 'done').map((memo, i) => {
     const id = memo.form?.demo ? undefined : memo.form?.template;
-    const shop = shopOf(id);
+    const shop = madeIn(memo);
     const crew = new Set<Staffer>(['adeng']);
     if (shop !== 'home') {
       crew.add(KEEPER[shop]);

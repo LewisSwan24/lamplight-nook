@@ -25,6 +25,9 @@
     "guiyi": "Auntie Olive",
     "axin": "Pip",
     "fangjie": "Fern",
+    "teacher": "the teacher",
+    "accountant": "the accountant",
+    "clinician": "the clinic keeper",
     "jianbo": "Uncle Page",
     "cat": "Chestnut"
   },
@@ -400,6 +403,10 @@
         "floorplan": ["A bedroom of ten square metres: bed, desk, wardrobe.", "A living room with a corner left free for children to play."],
         "complaint": ["A chair came with three legs and nobody answers.", "My flight was cancelled and the money has not come back."],
         "flowerplan": ["A small wedding, six tables, white and green.", "My grandmother’s eightieth, flowers in three places."],
+        "health": [
+          "Mum has been dizzy lately and her blood pressure is sometimes high. I want to understand it before we go.",
+          "Is coffee all right with fever medicine, and who should I ask?"
+        ],
         "bedtime": ["Five years old, loves diggers, afraid of thunder.", "A sister and a brother, seven and four, and their tortoise."]
       },
       "firstLabel": "Handing in",
@@ -683,6 +690,9 @@
       "flowerplan": "Flowers for a day",
       "flowerplanFill": "... is on ..., in ..., with ... to spend, plan the flowers",
       "flowerplanHint": "The flower shop works out how many stems of each, where they stand, and when to buy, cut and carry them. Only what is in season, each with a second choice. Say so if there will be cats, dogs or small children. You get an Excel file.",
+      "health": "Health question",
+      "healthFill": "I would like to ask about ..., it has been ... days",
+      "healthHint": "The clinic looks up what hospitals and public health services say and writes one sheet: what it found, links to the sources, when to see a doctor, and a few questions to ask. It makes no diagnosis and never says whether to stop a medicine or how much to take. The sheet stays on your shelf; nobody else in town mentions it and phones do not show it. If it is urgent, call for an ambulance.",
       "bedtime": "Bedtime stories",
       "bedtimeFill": "A week of bedtime stories for ..., who is ... and loves ...",
       "bedtimeHint": "The bookshop writes seven evenings, one story each, four to six minutes to read and quieter towards the end. Everyone in them is new, with nobody from other books or films. Say how old the child is, what they love and what frightens them. You get a Word file in large type."
@@ -1085,6 +1095,13 @@
     },
     "objects": {
       "names": {
+        "cabinet": "Chest of drawers: the line of work, regular work, sets of slips, what the staff know, spending, what was just changed",
+        "gamebox": "Games table: sudoku, fill the squares, sliding pictures",
+        "writingdesk": "Writing desk: Wick’s notebook, letters to later, the abacus",
+        "noteboard": "Cork board: notes",
+        "planner": "Calendar stand: the month, the day hour by hour, when to begin, looking back",
+        "timershelf": "Timer shelf: timers, focus clock, days to come",
+        "tripod": "Camera on its legs: a piece of the screen",
         "clock": "Clock",
         "window": "Window",
         "sidewindow": "Window by the clock",
@@ -1323,6 +1340,7 @@
       "sourceTitle": "Can't find your file",
       "sourceText": "It may have been moved or renamed, or another program is holding it. The work hasn't started and nothing was spent. Put it back and try again, or hand in a new commission.",
       "heldTitle": "That file is still open",
+      "kept": "What you wrote is kept. On the works shelf, choose “Change it a bit” on this one to go on with it.",
       "heldText": "The one made last time is open in another program, so a change could not be saved. This round hasn't started and nothing was spent. Close the file and try again.",
       "placeTitle": "Can't reach the folder for works",
       "placeText": "The drive may not be plugged in, or the disk may be full. The work hasn't started and nothing was spent. Try again once that is sorted, or choose another place in settings.",
@@ -1381,6 +1399,7 @@
         "want": "What would you like made?",
         "kind": "What kind of work",
         "send": "Hand it in",
+        "sentQuiet": "Handed in. Health questions are not shown on phones. The answer will be on the computer.",
         "sent": "Handed in. It waits its turn in the shop, and the owner sees the result on the computer.",
         "cap": "Your limit for this month is reached, so the shop cannot take it.",
         "form": "Say what you would like made.",
@@ -1441,7 +1460,7 @@
           "zip": "Zip"
         },
         "keepMaking": "Getting it ready…",
-        "keepDone": "Saved as “{name}”, with your downloads. If nothing happened, open this page in the phone’s own browser.",
+        "keepDone": "Saved as “{name}”, {size}, with your downloads. If nothing happened, open this page in the phone’s own browser.",
         "keepGone": "It is no longer there.",
         "keepSize": "It is too large to send this way.",
         "keepOff": "To keep it on this phone, allow that for this phone in the settings on the computer.",
@@ -1449,7 +1468,11 @@
         "changeHint": "For example: the date in the heading is wrong, it is the 14th",
         "changeGo": "Send it back",
         "changeSent": "Sent back. The staff will change it when its turn comes.",
-        "changeBusy": "The staff are working on this one. Try again when they are done.",
+        "changeNext": "Got it. The staff are working on this one, and will change it as soon as that is done.",
+        "seeIt": "See it",
+        "inChat": "This page is open inside a chat app, which usually cannot save files to the phone. Choose “Open in browser” in its menu at the top right.",
+        "inChatGo": "Use it here anyway",
+        "keepChat": "A chat app usually cannot save files. To keep this one, make a new pairing code in the settings on the computer and scan it with the phone’s own camera.",
         "school": "Homework and school bag",
         "pickups": "Who comes for what",
         "pickupsNone": "Nobody comes today or tomorrow.",
@@ -1499,6 +1522,7 @@
       "photoName": "phone-photo-{n}",
       "schoolToo": "May see homework and the school bag, with the children’s names",
       "takeToo": "May keep the works it can see, as files on it",
+      "numbersToo": "May see and write the daily numbers, such as blood pressure and weight (switch on the notes first)",
       "bookingsToo": "May see who comes for what today and tomorrow, with the customers’ names, phone numbers and what they still owe",
       "homeToo": "For the family: large text, without the work in the shop",
       "pillsLabel": "Whose medicines it may see",
@@ -2334,6 +2358,105 @@
       }
     },
     "shopthings": {
+      "school": {
+        "lessonbook": {
+          "plain": [
+            "That lesson’s for tomorrow.",
+            "Spin the globe. Where is it?"
+          ]
+        },
+        "window": {
+          "plain": [
+            "The window’s open for some air."
+          ],
+          "rain": "Rain. I’ll pull it to."
+        },
+        "clock": {
+          "plain": [
+            "It’s {time}."
+          ],
+          "night": "{time}. Time to go home."
+        },
+        "door": {
+          "plain": [
+            "It’s not locked. Just push."
+          ],
+          "snow": "Slippery out there. Go slowly."
+        },
+        "plants": {
+          "plain": [
+            "Whoever’s on duty waters it."
+          ]
+        }
+      },
+      "countinghouse": {
+        "noticeboard": {
+          "plain": [
+            "That table changes every day.",
+            "The total goes at the bottom."
+          ]
+        },
+        "window": {
+          "plain": [
+            "The window’s open. Mind the slips."
+          ],
+          "rain": "Rain. I’ll pull it to."
+        },
+        "clock": {
+          "plain": [
+            "It’s {time}."
+          ],
+          "night": "{time}. Time to shut the books."
+        },
+        "door": {
+          "plain": [
+            "It’s not locked. Just push."
+          ],
+          "snow": "Slippery out there. Go slowly."
+        },
+        "plants": {
+          "plain": [
+            "Watered. It’s in the book."
+          ]
+        }
+      },
+      "clinic": {
+        "bigbook": {
+          "plain": [
+            "A thick one. It goes by letter.",
+            "I left a slip at that page."
+          ]
+        },
+        "bodychart": {
+          "plain": [
+            "The chart helps you find the place.",
+            "Show me. Where is it?"
+          ]
+        },
+        "window": {
+          "plain": [
+            "The window’s open for some air."
+          ],
+          "rain": "Rain. I’ll pull it to."
+        },
+        "clock": {
+          "plain": [
+            "It’s {time}."
+          ],
+          "night": "{time}. Getting late."
+        },
+        "door": {
+          "plain": [
+            "It’s not locked. Just push."
+          ],
+          "snow": "Slippery out there. Go slowly."
+        },
+        "plants": {
+          "plain": [
+            "Easy to keep. It only wants water."
+          ]
+        }
+      },
       "flowershop": {
         "stand": {
           "plain": [
@@ -3515,7 +3638,7 @@
     "town": {
       "moving": "The shop is moving onto the street. Click to skip.",
       "moved": "All moved in, {name}. Everything is where it was.",
-      "shops": { "cafe": "the cafe", "study": "the study", "print": "the print shop", "studio": "the studio", "workshop": "the workshop", "bakery": "the bakery", "post": "the post office", "flowershop": "the florist", "bookshop": "the bookshop" },
+      "shops": { "cafe": "the cafe", "study": "the study", "print": "the print shop", "studio": "the studio", "workshop": "the workshop", "bakery": "the bakery", "post": "the post office", "flowershop": "the florist", "bookshop": "the bookshop", "school": "the school", "countinghouse": "the counting house", "clinic": "the clinic" },
       "calling": "A question from {shop}. Click to go over",
       "notes": {
         "cafe": "The cafe.",
@@ -3526,7 +3649,10 @@
         "bakery": "Auntie Olive's bakery. Today's bread is just out of the oven.",
         "post": "Pip's post office. Anything to send, just tell the shop.",
         "flowershop": "Fern's flower shop. Today's flowers are out front.",
-        "bookshop": "Uncle Page's bookshop. Every old book in it was bought one at a time."
+        "bookshop": "Uncle Page's bookshop. Every old book in it was bought one at a time.",
+        "school": "The school, where homework, cards to learn and the marks book are kept.",
+        "countinghouse": "The counting house, where the spending book, the orders and the stock list are kept.",
+        "clinic": "The clinic, where the medicine list and the notebook of visits are kept."
       }
     },
     "visit": {
@@ -4033,9 +4159,15 @@
       "floorplanPdf": "room-layout.pdf",
       "complaint": "complaint.docx",
       "flowerplan": "flowers-for-a-day.xlsx",
+      "healthAnswer": "health-answer.md",
+      "healthFound": "What we found",
+      "healthSee": "When to see a doctor",
+      "healthAsk": "Questions for the doctor",
+      "healthSources": "Sources",
       "bedtime": "bedtime-stories.docx"
     },
     "revise": {
+      "left": "What you wrote has not gone in yet. It is still here.",
       "title": "Change it a bit",
       "text": "What's not quite right? Tell us and we'll work from this version.",
       "placeholder": "e.g. a lighter colour, bigger buttons",
@@ -4375,9 +4507,11 @@
       "drag": "Drag it out",
       "dragHint": "Hold this and drag it into a chat, an e-mail or a folder",
       "making": "Getting it ready…",
-      "copied": "Copied. Press Ctrl+V in a chat, an e-mail or a folder.",
-      "failed": "It was not copied. Try again.",
+      "copied": "Copied, {size}. Press Ctrl+V in a chat, an e-mail or a folder.",
+      "failed": "That did not work this time. Try again, or pick another kind.",
       "nothing": "There is nothing of this work left in its folder.",
+      "ready": "Ready, {size}.",
+      "large": " Most mail services will not take one this large.",
       "wait": "Still getting it ready. Drag it in a moment."
     },
     "quickChange": {
@@ -4421,7 +4555,7 @@
       "search": "Find one: a name, what you asked, a month",
       "kindsLabel": "By kind",
       "shopsLabel": "By shop",
-      "shops": { "home": "Lamplight Nook", "print": "Print shop", "studio": "Studio", "workshop": "Workshop", "bakery": "Bakery", "post": "Post office", "flowershop": "Flower shop", "bookshop": "Bookshop" },
+      "shops": { "home": "Lamplight Nook", "print": "Print shop", "studio": "Studio", "workshop": "Workshop", "bakery": "Bakery", "post": "Post office", "flowershop": "Flower shop", "bookshop": "Bookshop", "school": "School", "countinghouse": "Counting house", "clinic": "Clinic" },
       "all": "All",
       "found": "{n} found",
       "noMatch": "Nothing matches. Try other words, another kind or another shop.",
@@ -4505,6 +4639,7 @@
         "floorplan": "Room layouts",
         "complaint": "Complaints",
         "flowerplan": "Flower plans",
+        "health": "Health questions",
         "bedtime": "Bedtime stories"
       },
       "star": "Star it",
@@ -4675,6 +4810,10 @@
       "fresh": "No, start afresh",
       "moved": "All moved in, {name}. Everything's here.",
       "failed": "Couldn't bring it over. The original hasn't been touched."
+    },
+    "health": {
+      "note": "This is general information that was looked up, not a diagnosis. Ask a doctor or a pharmacist before you stop a medicine or change how much you take.",
+      "lookback": "the clinic looked something up"
     },
     "urgent": {
       "title": "Get emergency help now",
@@ -7967,6 +8106,12 @@
       "words": "A few words",
       "hours": "By the hour"
     },
+    "places": {
+      "lives": "At {place}. {about}",
+      "at": "At {place}",
+      "how": "Go into the shop and click the thing to open it, or click its name here.",
+      "go": "Go there"
+    },
     "pages": {
       "names": {
         "sums": "Practice sheets",
@@ -7984,6 +8129,7 @@
       "fresh": "new",
       "foot": "Press H to open this at any time. Alt and a number opens a starred one, Alt+0 the last one again.",
       "groups": {
+        "places": "In the shops",
         "work": "Work",
         "desk": "On the counter",
         "days": "Days",
@@ -14496,6 +14642,7 @@
     },
     "notDone": "That last thing did not work. Try once more. If it still fails, save the diagnostics in the settings.",
     "kindLike": {
+      "near": "There is a tool for this at {place}, free:",
       "sounds": "It sounds like a kind we know:",
       "pick": "Make it a “{kind}”",
       "no": "No, thanks"
@@ -14651,6 +14798,12 @@
       "ui": {
         "objects": {
           "names": {
+            "newsrack": "News rack: The Street Weekly",
+            "posterrolls": "Poster stand: big posters, wall calendars",
+            "foldingtable": "Folding table: little books",
+            "labelstand": "Label table: labels, one letter to many, QR codes",
+            "photorack": "Photo rack: photo sheets, ID photos",
+            "sampletrays": "Sample trays: ruled paper, sums",
             "shelf": "Paper rack",
             "table": "Cutting table",
             "workbench": "Binding table",
@@ -14673,6 +14826,12 @@
       "ui": {
         "objects": {
           "names": {
+            "portraitcorner": "Portrait corner: a photo of everyone, a portfolio",
+            "cuttingtable": "Cutting table: cut a picture up, cut the ground away",
+            "lighttable": "Light table: draw on a picture, straighten a page",
+            "pixelboard": "Small easel: pixel pictures",
+            "plandrawers": "Plan drawers: change pictures",
+            "projector": "Projector: stills from a video, a film of your own",
             "shelf": "Frame rack",
             "table": "Low table",
             "workbench": "Stool by the window",
@@ -14695,6 +14854,11 @@
       "ui": {
         "objects": {
           "names": {
+            "twinboxes": "Twin boxes: find the same files",
+            "keyhooks": "Key board: where things are, chores that come round",
+            "sortingtable": "Sorting table: put a table right",
+            "filebox": "File cabinet: sort folders, rename files",
+            "graphboard": "Drawing board: charts, lines into a drawing",
             "shelf": "Parts cabinet",
             "table": "Big table",
             "workbench": "Old computer",
@@ -14717,6 +14881,9 @@
       "ui": {
         "objects": {
           "names": {
+            "cookbook": "Recipe book",
+            "menuboard": "Meals this week",
+            "buylist": "Things to buy",
             "shelf": "Bread rack",
             "table": "Kneading table",
             "workbench": "Dough mixer",
@@ -14739,6 +14906,10 @@
       "ui": {
         "objects": {
           "names": {
+            "cardindex": "Card index: people to keep in touch with",
+            "ballotbox": "Question box: ask a few people",
+            "applyboard": "Applications board: where you applied",
+            "letterrack": "Letter rack: letters from afar",
             "shelf": "Parcel shelf",
             "table": "Packing table",
             "workbench": "Postbox",
@@ -14764,11 +14935,94 @@
         },
         "objects": {
           "names": {
+            "lanternshelf": "Lantern shelf: river lanterns",
+            "daybook": "Day book: write down today",
+            "seedchart": "Seedling rack: a little every day",
             "shelf": "Flower stand",
             "table": "Work table",
             "workbench": "Flower buckets",
             "wreath": "Wreath",
             "wallshelf": "Shelf of little pots",
+            "sidewindow": "Side window",
+            "plant": "Pot plant",
+            "plant2": "Pot plant"
+          }
+        }
+      }
+    },
+    "school": {
+      "zones": {
+        "counter": "the teacher’s desk",
+        "board": "the long blackboard",
+        "shelf": "the card cabinet",
+        "table": "the lesson book",
+        "corner": "the pupils’ desks"
+      },
+      "ui": {
+        "access": {
+          "hotspotCounter": "Teacher’s desk: hand in a commission"
+        },
+        "objects": {
+          "names": {
+            "shelf": "Card cabinet: flash cards, dictation",
+            "table": "Lesson book and globe",
+            "workbench": "Pupils’ desks: seating plan",
+            "longboard": "Long blackboard: homework tonight",
+            "rollbook": "Book on the wall: marks, sign-in sheet",
+            "scoreboard": "Score board and lots: scores, luck of the draw",
+            "sidewindow": "Side window",
+            "plant": "Pot plant",
+            "plant2": "Pot plant"
+          }
+        }
+      }
+    },
+    "countinghouse": {
+      "zones": {
+        "counter": "the counting house desk",
+        "board": "the notice board",
+        "shelf": "the ledger cabinet",
+        "table": "the big abacus",
+        "corner": "the goods and the scale"
+      },
+      "ui": {
+        "access": {
+          "hotspotCounter": "Counting house desk: hand in a commission"
+        },
+        "objects": {
+          "names": {
+            "shelf": "Ledger cabinet: spending, sharing a bill, what falls due",
+            "table": "Abacus and slips: receipts, expense claims",
+            "workbench": "Goods and scale: stock",
+            "orderbook": "Book on the wall: orders",
+            "timecards": "Clock and time cards: hours worked, who works when",
+            "figures": "Notice board",
+            "sidewindow": "Side window",
+            "plant": "Pot plant",
+            "plant2": "Pot plant"
+          }
+        }
+      }
+    },
+    "clinic": {
+      "zones": {
+        "counter": "the clinic desk",
+        "board": "the body chart",
+        "shelf": "the medicine cabinet",
+        "table": "the big book",
+        "corner": "the blood pressure meter"
+      },
+      "ui": {
+        "access": {
+          "hotspotCounter": "Clinic desk: hand in a commission"
+        },
+        "objects": {
+          "names": {
+            "shelf": "Medicine cabinet: medicine list",
+            "table": "The big open book",
+            "workbench": "Blood pressure meter: a number a day",
+            "visitsbook": "Notebook on the wall: doctor visits",
+            "bodychart": "Chart of the body",
             "sidewindow": "Side window",
             "plant": "Pot plant",
             "plant2": "Pot plant"
@@ -14790,6 +15044,12 @@
         },
         "objects": {
           "names": {
+            "folkbook": "Album stand: the neighbours",
+            "readinglist": "List of books to read",
+            "typewriter": "Typewriter: long manuscript",
+            "twopages": "Sloping desk: compare two texts",
+            "copystand": "Copying desk: words out of a photo",
+            "papertrays": "Paper trays: tidy up words",
             "shelf": "Tall bookcase",
             "table": "Reading table",
             "workbench": "Low bookcase",

@@ -35,7 +35,11 @@ export type LanWords = {
   /** One of them kept on the phone (D43). */
   keep: string; keepKinds: Record<string, string>; keepMaking: string; keepDone: string; keepGone: string; keepSize: string; keepOff: string;
   /** Something to change in one of them (K277). */
-  change: string; changeHint: string; changeGo: string; changeSent: string; changeBusy: string;
+  change: string; changeHint: string; changeGo: string; changeSent: string; /** The staff are at it already: this comes after (D48). */ changeNext: string;
+  /** A finished one opened from where it says so (D48). */
+  seeIt: string;
+  /** Opened inside a chat app, which keeps no files (D48). */
+  inChat: string; inChatGo: string; keepChat: string;
 };
 
 const ENGLISH: LanWords = {
@@ -101,7 +105,7 @@ const ENGLISH: LanWords = {
   keep: 'Keep it on this phone',
   keepKinds: { pdf: 'PDF', page: 'Web page', long: 'Tall picture', file: 'As it is', zip: 'Zip' },
   keepMaking: 'Getting it ready…',
-  keepDone: 'Saved as {name}. It is with your downloads.',
+  keepDone: 'Saved as {name}, {size}. It is with your downloads.',
   keepGone: 'It is no longer there.',
   keepSize: 'It is too large to send this way.',
   keepOff: 'To keep it on this phone, allow that for this phone in the settings on the computer.',
@@ -110,7 +114,11 @@ const ENGLISH: LanWords = {
   changeHint: 'For example: the date in the heading is wrong, it is the 14th',
   changeGo: 'Send it back',
   changeSent: 'Sent back. The staff will change it when its turn comes.',
-  changeBusy: 'The staff are working on this one. Try again when they are done.',
+  changeNext: 'Got it. The staff are working on this one, and will change it as soon as that is done.',
+  seeIt: 'See it',
+  inChat: 'This page is open inside a chat app, which usually cannot save files to the phone. Choose “Open in browser” in its menu at the top right.',
+  inChatGo: 'Use it here anyway',
+  keepChat: 'A chat app usually cannot save files. To keep this one, make a new pairing code in the settings on the computer and scan it with the phone’s own camera.',
 };
 
 const escape = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -147,7 +155,7 @@ h1{font-size:24px;margin:0 0 8px}h2{font-size:17px;margin:16px 0 8px}
 #notes .pill{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid #e0cfae}#notes .pill span{flex:1;min-width:0;overflow-wrap:anywhere}#notes .pill small{display:block}#notes .pill .go{flex:none;min-width:96px;background:#e3ecd2;font-weight:600}#notes .pill .undo{flex:none;border:0;background:none;padding:6px 0;text-decoration:underline;font-weight:400;font-size:15px}body.home #notes .pill .undo{font-size:17px;max-width:34%}#notes .pill[data-taken] b{color:#4f6b2e}#notes .when{color:#6a5440;font-size:14px}#notes .pickup{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #e0cfae}#notes .pickup span{flex:1;min-width:0;overflow-wrap:anywhere}#notes .pickup small{display:block}#notes .reach{display:inline-block;min-height:44px;line-height:44px;margin-right:20px;color:#6a3f1f}#notes .pickup button{flex:none;max-width:45%}#notes .pickup button[data-sure]{background:#e3ecd2}#notes form{display:flex;gap:8px;align-items:center}#notes input{flex:1;min-width:0;background:#fffdf7}#notes input[type=checkbox]{flex:none;min-height:0;width:22px;height:22px;margin:0}#notes-ask{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 0}#notes-today>button{margin-right:8px}
 #works{margin:12px 0 0;max-width:560px}#works button{font:inherit;min-height:44px;padding:6px 14px;border:2px solid #8a6a4a;border-radius:6px;background:#fbf5e8;color:#3b2a1e}
 #works ul{list-style:none;padding:0;margin:8px 0 0}#works li{margin:0 0 6px}#works li button{width:100%;text-align:left}#works small{color:#7a6450}
-#works .keep-box{margin:12px 0}#works .keep-box p{margin:0 0 6px}#works .keep-box button{margin:0 8px 8px 0}#works .change-box{display:block;width:100%;box-sizing:border-box;font:inherit;padding:8px;margin:6px 0}#works img{display:block;width:100%;height:auto;margin:10px 0 0;border:1px solid #8a6a4a}`;
+#now-done button,#in-chat{font:inherit;min-height:44px;padding:6px 14px;border:2px solid #8a6a4a;border-radius:6px;background:#fbf5e8;color:#3b2a1e}#now-done button{flex:none;align-self:center}#works .keep-chat{display:block;margin:0 0 8px}#works .keep-box{margin:12px 0}#works .keep-box p{margin:0 0 6px}#works .keep-box button{margin:0 8px 8px 0}#works .change-box{display:block;width:100%;box-sizing:border-box;font:inherit;padding:8px;margin:6px 0}#works img{display:block;width:100%;height:auto;margin:10px 0 0;border:1px solid #8a6a4a}`;
 
 export function lanPage(words: LanWords = ENGLISH): string {
   return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -181,6 +189,16 @@ export function lanPage(words: LanWords = ENGLISH): string {
   var state = document.getElementById('state');
   var asking = document.getElementById('asking'), asks = document.getElementById('asks');
   var p = new URLSearchParams(location.hash.slice(1));
+  // A code scanned with a chat app opens in there, and works once: said before it is used up, while the page can still go to the browser (D48).
+  var inChat = /MicroMessenger|\\bQQ\\//i.test(navigator.userAgent);
+  if (p.get('d') && p.get('k') && inChat && !sessionStorage.getItem('nook-here')) {
+    state.textContent = W.inChat;
+    var here = document.createElement('button');
+    here.type = 'button'; here.id = 'in-chat'; here.textContent = W.inChatGo;
+    here.onclick = function () { sessionStorage.setItem('nook-here', '1'); location.reload(); };
+    state.after(here);
+    return;
+  }
   if (p.get('d') && p.get('k')) {
     localStorage.setItem('nook', JSON.stringify({ id: p.get('d'), key: p.get('k'), c: 0, paired: false }));
     history.replaceState(null, '', location.pathname);
@@ -248,6 +266,12 @@ export function lanPage(words: LanWords = ENGLISH): string {
       li.innerHTML = ICON[x.how === 'done' ? 'allow' : 'deny'];
       li.appendChild(line('span', '', x.title || W.nowJob));
       li.appendChild(line('small', '', W.far[x.how] + ' ' + clock(x.t)));
+      if (x.work) {
+        var see = line('button', '', W.seeIt);
+        see.type = 'button'; see.setAttribute('aria-label', W.seeIt + ': ' + x.work.title);
+        see.onclick = function () { worksOpen.setAttribute('aria-expanded', 'true'); look(x.work); works.scrollIntoView({ block: 'start' }); };
+        li.appendChild(see);
+      }
       doneList.appendChild(li);
     });
     document.getElementById('events').hidden = !v.log.length;
@@ -357,7 +381,7 @@ export function lanPage(words: LanWords = ENGLISH): string {
     post('/commission', { want: want.value, template: document.getElementById('kind').value, photos: photos, nobody: nobody }).then(function (r) {
       send.disabled = false; sending = false;
       if (r.why === 'urgent') return urgent(said, r, function () { calm = want.value; send.click(); });
-      said.textContent = r.ok ? W.sent : r.why === 'cap' ? W.cap : W.form;
+      said.textContent = r.ok ? (r.quiet ? W.sentQuiet : W.sent) : r.why === 'cap' ? W.cap : W.form;
       if (r.ok) { want.value = ''; photos = []; showPhotos(false); }
     }, function () { send.disabled = false; sending = false; said.textContent = W.refused; });
   };
@@ -564,7 +588,7 @@ export function lanPage(words: LanWords = ENGLISH): string {
       post('/change', { id: w.id, text: box.value, nobody: calm === box.value }).then(function (r) {
         go.disabled = false;
         if (r.why === 'urgent') return urgent(told, r, function () { calm = box.value; go.click(); });
-        told.textContent = r.ok ? W.changeSent : r.why === 'cap' ? W.cap : W.changeBusy;
+        told.textContent = r.ok ? (r.next ? W.changeNext : W.changeSent) : r.why === 'cap' ? W.cap : W.keepGone;
         if (r.ok) box.value = '';
       }, function () { go.disabled = false; told.textContent = W.refused; });
     };
@@ -578,6 +602,10 @@ export function lanPage(words: LanWords = ENGLISH): string {
     if (!forms) { box.appendChild(line('small', '', W.keepOff)); return box; }
     if (!forms.length) return box;
     box.appendChild(line('p', '', W.keep));
+    if (inChat) box.appendChild(line('small', '', W.keepChat)).className = 'keep-chat';
+    // How it was kept the last time comes first (D48).
+    var last = localStorage.getItem('nook-keep');
+    if (forms.indexOf(last) > 0) forms = [last].concat(forms.filter(function (f) { return f !== last; }));
     var all = forms.map(function (as) {
       var b = line('button', '', W.keepKinds[as] || as);
       b.type = 'button';
@@ -594,7 +622,8 @@ export function lanPage(words: LanWords = ENGLISH): string {
           a.download = r.name;
           document.body.appendChild(a); a.click(); a.remove();
           setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000);
-          told.textContent = W.keepDone.replace('{name}', function () { return r.name; });
+          localStorage.setItem('nook-keep', as);
+          told.textContent = W.keepDone.replace('{name}', function () { return r.name; }).replace('{size}', bytes.length < 1e6 ? Math.max(1, Math.round(bytes.length / 1000)) + ' KB' : (bytes.length / 1e6).toFixed(1) + ' MB');
         }, function () { all.forEach(function (x) { x.disabled = false; }); told.textContent = W.refused; });
       };
       box.appendChild(b);

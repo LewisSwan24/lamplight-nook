@@ -30,7 +30,7 @@ export function showLookback(at: { works: readonly Work[]; now: () => TownCounts
   const draw = () => {
     const k = Number(range.value);
     const w = works[k - 1];
-    words.textContent = w ? fill(L.line, { date: w.date, n: String(k), title: w.title }) : L.first;
+    words.textContent = w ? fill(L.line, { date: w.date, n: String(k), title: w.hushed ? strings.ui.health.lookback : w.title }) : L.first;
     range.setAttribute('aria-valuetext', words.textContent);
     at.show(k === works.length ? at.now() : townAt(at.now(), works, k, at.home));
   };

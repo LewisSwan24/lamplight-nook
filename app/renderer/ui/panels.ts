@@ -1,5 +1,7 @@
 import { isKind, type KindRules } from '../../shared/kindrules';
-import { besides, openTool } from './bench';
+import { besides, openTool, placedTools } from './bench';
+import { heardIn, MADE_UP } from '../../shared/find';
+import { placeOf } from '../../shared/places';
 import { siftLists } from './sift';
 import { tellInto } from './intotool';
 import { changedBlock } from './fixedlines';
@@ -695,8 +697,21 @@ export function showCommissionForm(api: FormApi, budgetUsd = 0, handed: HandOver
       if (s && soundsRow.dataset.kind !== s.id) soundsRow.replaceChildren(el('span.hint', {}, U.kindLike.sounds), el('button.try-chip', { type: 'button', onclick: () => choose(s) }, fill(U.kindLike.pick, { kind: s.label })), el('button.link', { type: 'button', onclick: () => { turnedDown.add(s.id); showLike(); want.focus(); } }, U.kindLike.no));
       soundsRow.dataset.kind = s?.id ?? '';
     };
+    // Something in town does it already, and for nothing: said beside a short line, before it becomes a commission (docs/clinic.md).
+    const nearRow = el('div.try-row', { role: 'status', hidden: true });
+    let inTown: Awaited<ReturnType<typeof placedTools>> = [];
+    const showNear = () => {
+      const said = want.value.trim();
+      const short = [...said].length <= (/[\u4e00-\u9fff]/.test(said) ? 16 : 48);
+      const t = !chosen && said && short && !MADE_UP.test(said) && soundsRow.hidden ? heardIn(inTown, said, 1, 2)[0] : undefined;
+      nearRow.hidden = !t;
+      if (t && nearRow.dataset.tool !== t.id) nearRow.replaceChildren(el('span.hint', {}, fill(U.kindLike.near, { place: strings.ui.town.shops[placeOf(t.id)!] })), el('button.try-chip', { type: 'button', onclick: () => openTool(t.id) }, t.name));
+      nearRow.dataset.tool = t?.id ?? '';
+    };
+    void placedTools().then((list) => { inTown = list; showNear(); });
     const refresh = () => {
       showLike();
+      showNear();
       helper.draw();
       showSplit();
       showBefore();
@@ -1146,6 +1161,7 @@ export function showCommissionForm(api: FormApi, budgetUsd = 0, handed: HandOver
         consultNote,
         el('label', {}, U.want, want),
         soundsRow,
+        nearRow,
         blankRow,
         splitRow, daysRow,
         helper.row,
@@ -1445,6 +1461,7 @@ export function showResult(result: CommissionResult, actions: ResultActions) {
     result.ok && result.musts?.length ? mustsBlock(result.musts, id, actions.missing) : null,
     result.ok && result.points?.length ? mustsBlock(result.points, id, actions.missing, U.points) : null,
     result.converted ? el('div.hint.result-converted', { role: 'note' }, U.resultConverted[result.converted]) : null,
+    result.health ? el('div.hint.result-health', { role: 'note' }, U.health.note) : null,
     result.citations ? citationBlock(result.citations, actions.openSource) : null,
     result.repair ? repairBlock(result.repair, id, actions.decideRepair) : null,
     thumb,

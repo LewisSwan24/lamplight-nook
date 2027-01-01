@@ -1,5 +1,6 @@
 import { fill, strings } from '../../shared/i18n';
 import { swapAsked } from '../../shared/swapasked';
+import { keepUnsent, unsent } from '../../shared/unsent';
 import type { LamplightApi } from '../../shared/types';
 import { sfx } from '../audio/sound';
 import { el } from './dom';
@@ -33,14 +34,16 @@ export async function swapOffer(api: Swaps, id: string, text: string, then: { ha
 /** What is not right yet, said on the card the work is handed over on: a line, and it goes back. */
 export function quickChange(o: { api: Swaps; id: string; hand: (text: string) => void; changed: () => void }): HTMLElement {
   const words = el('input', { type: 'text', maxlength: 500, placeholder: Q.placeholder, 'aria-label': Q.label }) as HTMLInputElement;
+  // Written before and not handed in, or handed in and not taken: still here (D47).
+  words.value = unsent(o.id);
   const out = el('div', { role: 'status' });
-  words.addEventListener('input', () => out.replaceChildren());
+  words.addEventListener('input', () => { keepUnsent(o.id, words.value); out.replaceChildren(); });
   const form = el('form.quick-change', {}, words, el('button', { type: 'submit' }, Q.go), out);
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const text = words.value.trim();
     if (!text) return words.focus();
-    const offer = await swapOffer(o.api, o.id, text, { hand: () => unlessUrgent(text, () => o.hand(text)), changed: () => { words.value = ''; o.changed(); } });
+    const offer = await swapOffer(o.api, o.id, text, { hand: () => unlessUrgent(text, () => o.hand(text)), changed: () => { words.value = ''; keepUnsent(o.id, ''); o.changed(); } });
     if (!offer) return unlessUrgent(text, () => o.hand(text));
     out.replaceChildren(offer);
     offer.querySelector<HTMLElement>('.quick-swap')!.focus();

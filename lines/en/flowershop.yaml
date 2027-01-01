@@ -242,3 +242,22 @@ shop_idle:
   - { id: fl_bouquet_02, speaker: fangjie, when: bouquet_home, bubbles: ["Change the water every other day."] }
   - { id: fl_bouquet_03, speaker: fangjie, when: bouquet_home, bubbles: ["Trim the stems on a slant. They drink more."] }
   - { id: fl_bouquet_04, speaker: fangjie, when: bouquet_home, bubbles: ["Keep the flowers out of the sun."] }
+  # Said beside the thing it is about: plain stand-ins (docs/clinic.md).
+  - { id: fl_there_01, speaker: fangjie, at: board, bubbles: ["I folded every petal on these lanterns."] }
+  - { id: fl_there_02, speaker: fangjie, at: board, bubbles: ["Trim the wick and it floats longer."] }
+  - { id: fl_there_03, speaker: fangjie, at: counter, bubbles: ["Two more up on the seedling rack."] }
+  - { id: fl_there_04, speaker: fangjie, at: counter, bubbles: ["Who took the diary pen to write prices?"] }
+  - { id: fl_there_05, speaker: fangjie, at: shelf, bubbles: ["One step of the stand is bare. More at dawn."] }
+  - { id: fl_there_06, speaker: fangjie, at: corner, bubbles: ["Shift these three. They all want sun."] }
+  - { id: fl_there_07, speaker: fangjie, at: table, bubbles: ["Keep the cut leaves. They line the pots."] }
+  - { id: fl_there_08, speaker: fangjie, at: window, bubbles: ["This one grew crooked. Still pretty."] }
+  - { id: fl_there_dawn_01, speaker: fangjie, at: counter, when: period_dawn, bubbles: ["Dew still on. The seedlings get a spray."] }
+  - { id: fl_there_dusk_01, speaker: fangjie, at: board, when: period_dusk, bubbles: ["Now is the hour for river lanterns."] }
+  - { id: fl_there_night_01, speaker: fangjie, at: board, when: period_night, bubbles: ["One lantern stays lit on the shelf."] }
+  - { id: fl_there_rain_01, speaker: fangjie, at: window, when: sky_rain, bubbles: ["Rain. No watering today."] }
+  - { id: fl_there_snow_01, speaker: fangjie, at: window, when: sky_snow, bubbles: ["Snow on the glass. Seedlings further in."] }
+  - { id: fl_there_fog_01, speaker: fangjie, at: window, when: sky_fog, bubbles: ["Damp fog. The flowers sulk."] }
+  - { id: fl_there_spring_01, speaker: fangjie, at: counter, when: season_spring, bubbles: ["The seedlings change every day."] }
+  - { id: fl_there_summer_01, speaker: fangjie, at: board, when: season_summer, bubbles: ["Lanterns go fast on summer nights."] }
+  - { id: fl_there_autumn_01, speaker: fangjie, at: table, when: season_autumn, bubbles: ["Asters last. Two more bunches."] }
+  - { id: fl_there_winter_01, speaker: fangjie, at: counter, when: season_winter, bubbles: ["A cloth over the seedlings, for the cold."] }

@@ -15,7 +15,7 @@ describe('the town map', () => {
     const map = townMap({ inside: {}, out: [], here: { room: 'cafe' } });
     expect(map.map((s) => s.id)).toEqual(['main', 'river']);
     expect(map[0].shops.map((s) => s.id)).toEqual(['cafe', 'study', 'print', 'studio', 'workshop', 'bakery', 'post']);
-    expect(map[1].shops.map((s) => s.id)).toEqual(['flowershop', 'bookshop']);
+    expect(map[1].shops.map((s) => s.id)).toEqual(['flowershop', 'bookshop', 'clinic', 'school', 'countinghouse']);
   });
 
   it('says who is in each shop, and marks where you are', () => {

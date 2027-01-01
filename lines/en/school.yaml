@@ -1,0 +1,190 @@
+# Dialogue for the school (docs/clinic.md), laid over lines/en/cafe.yaml: same format, same rules.
+# A stand-in: plain words about the work, nothing about who this is. The person is not written yet.
+
+opening:
+  - { id: sc_opening_revise_again_01, speaker: teacher, when: revise_again, bubbles: ["Last time it was {lastAsk}.", "Now {brief}. Noted."] }
+  - { id: sc_opening_revise_01, speaker: teacher, when: revise, bubbles: ["{brief}? All right.", "I’ll get it out again."] }
+  - { id: sc_opening_revise_02, speaker: teacher, when: revise, bubbles: ["{brief}. I’ll change it."] }
+  - { id: sc_opening_revise_03, speaker: teacher, when: revise, bubbles: ["The old sheet stays.", "{brief}. I’ll call you."] }
+  - { id: sc_opening_has_stuck_note_01, speaker: teacher, when: has_stuck_note, bubbles: ["{brief}. Noted.", "We got stuck on {stuckNote}.", "I’ll look there first."] }
+  - { id: sc_opening_has_memory_01, speaker: teacher, when: has_memory, bubbles: ["{brief}. Noted.", "Last time you chose {lastChoice}."] }
+  - { id: sc_opening_handed_01, speaker: teacher, when: handed, bubbles: ["Got your papers. Let me look.", "{brief}. Noted."] }
+  - { id: sc_opening_01, speaker: teacher, bubbles: ["{brief}?", "Sit down. I’ll chalk it up."] }
+  - { id: sc_opening_02, speaker: teacher, bubbles: ["Let me see the slip.", "{brief}. All right."] }
+  - { id: sc_opening_03, speaker: teacher, bubbles: ["{brief}. It’s on the board."] }
+
+planning:
+  - { id: sc_planning_01, speaker: teacher, bubbles: ["First, into small pieces."] }
+  - { id: sc_planning_02, speaker: teacher, bubbles: ["The easy ones first."] }
+  - { id: sc_planning_03, speaker: teacher, bubbles: ["Let me list it on the board."] }
+
+draft_ready:
+  - { id: sc_draft_ready_01, speaker: teacher, bubbles: ["The draft is on the desk.", "You decide."] }
+  - { id: sc_draft_ready_02, speaker: teacher, bubbles: ["Written. Have a look first."] }
+  - { id: sc_draft_ready_03, speaker: teacher, bubbles: ["The draft is here."] }
+
+writing:
+  - { id: sc_writing_01, speaker: teacher, bubbles: ["I’ll write it down."] }
+  - { id: sc_writing_02, speaker: teacher, bubbles: ["Neat letters, easy to read."] }
+  - { id: sc_writing_03, speaker: teacher, bubbles: ["How much a day, in plain words."] }
+  - { id: sc_writing_04, speaker: teacher, bubbles: ["This line could be clearer."] }
+
+sub_go_research:
+  - { id: sc_sub_go_research_01, speaker: teacher, bubbles: ["{topic}? Let me check the book."] }
+  - { id: sc_sub_go_research_02, speaker: teacher, bubbles: ["That one’s in the lesson book."] }
+  - { id: sc_sub_go_research_03, speaker: teacher, bubbles: ["One moment. I’ll find it."] }
+
+sub_back_research:
+  - { id: sc_sub_back_research_01, speaker: teacher, bubbles: ["Found it.", "{count} of them are useful."] }
+  - { id: sc_sub_back_research_02, speaker: teacher, bubbles: ["Found, and where it’s from."] }
+  - { id: sc_sub_back_research_03, speaker: teacher, bubbles: ["Two books say the same."] }
+
+sub_go_review:
+  - { id: sc_sub_go_review_01, speaker: teacher, bubbles: ["I’ll try it at a desk."] }
+  - { id: sc_sub_go_review_02, speaker: teacher, bubbles: ["Let me compare it with the book."] }
+  - { id: sc_sub_go_review_03, speaker: teacher, bubbles: ["Line by line."] }
+
+sub_back_review:
+  - { id: sc_sub_back_review_has_issues_01, speaker: teacher, when: has_issues, bubbles: ["{issueCount} to fix.", "I’ve marked them."] }
+  - { id: sc_sub_back_review_no_issues_01, speaker: teacher, when: no_issues, bubbles: ["All checked. All correct."] }
+  - { id: sc_sub_back_review_no_issues_02, speaker: teacher, when: no_issues, bubbles: ["It matches the book."] }
+
+sub_go_design:
+  - { id: sc_sub_go_design_01, speaker: teacher, bubbles: ["Let me draw it on the board."] }
+  - { id: sc_sub_go_design_02, speaker: teacher, bubbles: ["A drawing will show it."] }
+  - { id: sc_sub_go_design_03, speaker: teacher, bubbles: ["A grid first."] }
+
+sub_back_design:
+  - { id: sc_sub_back_design_01, speaker: teacher, bubbles: ["I see it now."] }
+  - { id: sc_sub_back_design_02, speaker: teacher, bubbles: ["Drawn. Have a look."] }
+  - { id: sc_sub_back_design_03, speaker: teacher, bubbles: ["That makes it clear."] }
+
+stuck:
+  - { id: sc_stuck_01, speaker: teacher, bubbles: ["Hm, that’s not right.", "Wipe it and start again."] }
+  - { id: sc_stuck_02, speaker: teacher, bubbles: ["No. {whatsWrong}."] }
+  - { id: sc_stuck_03, speaker: teacher, bubbles: ["Not on this page. Next one."] }
+
+stuck_long:
+  - { id: sc_stuck_long_01, speaker: teacher, bubbles: ["This needs a bit longer."] }
+  - { id: sc_stuck_long_02, speaker: teacher, bubbles: ["Still looking. Haven’t stopped."] }
+  - { id: sc_stuck_long_03, speaker: teacher, bubbles: ["A little longer. Nearly there."] }
+
+waiting:
+  - { id: sc_waiting_01, speaker: teacher, bubbles: ["Waiting for an answer."] }
+  - { id: sc_waiting_02, speaker: teacher, bubbles: ["Not yet. A bit longer."] }
+  - { id: sc_waiting_03, speaker: teacher, bubbles: ["Take a seat for now."] }
+
+ask:
+  - { id: sc_ask_01, speaker: teacher, bubbles: ["One question.", "{question}"] }
+  - { id: sc_ask_02, speaker: teacher, bubbles: ["I need to ask you.", "{question}"] }
+  - { id: sc_ask_03, speaker: teacher, bubbles: ["There are two ways.", "Which one?"] }
+
+react_adopted:
+  - { id: sc_react_adopted_01, speaker: teacher, bubbles: ["Good. We’ll do that."] }
+  - { id: sc_react_adopted_02, speaker: teacher, bubbles: ["Noted."] }
+  - { id: sc_react_adopted_03, speaker: teacher, bubbles: ["Understood. I’ll go on."] }
+
+react_rejected:
+  - { id: sc_react_rejected_01, speaker: teacher, bubbles: ["All right, your call."] }
+  - { id: sc_react_rejected_02, speaker: teacher, bubbles: ["Fine, another one."] }
+  - { id: sc_react_rejected_03, speaker: teacher, bubbles: ["Then we leave it out."] }
+
+react_delegated:
+  - { id: sc_react_delegated_01, speaker: teacher, bubbles: ["All right, I’ll decide.", "I’ll tell you which."] }
+  - { id: sc_react_delegated_02, speaker: teacher, bubbles: ["{choice} then, because {reason}."] }
+  - { id: sc_react_delegated_03, speaker: teacher, bubbles: ["{choice} for now.", "We can change it."] }
+
+serious:
+  - { id: sc_serious_01, speaker: teacher, bubbles: ["This step: {action}.", "Then {consequence}.", "Look before you decide."] }
+  - { id: sc_serious_02, speaker: teacher, bubbles: ["{action}: {consequence}.", "I need your yes."] }
+  - { id: sc_serious_03, speaker: teacher, bubbles: ["I can’t do this on my own.", "Read it before you click."] }
+
+refused:
+  - { id: sc_refused_01, speaker: teacher, bubbles: ["Can’t touch that.", "Another way."] }
+  - { id: sc_refused_02, speaker: teacher, bubbles: ["That’s not ours to do."] }
+  - { id: sc_refused_03, speaker: teacher, bubbles: ["Not ours. We don’t look."] }
+
+serious_yes:
+  - { id: sc_serious_yes_01, speaker: teacher, bubbles: ["All right, doing it."] }
+  - { id: sc_serious_yes_02, speaker: teacher, bubbles: ["Understood. Starting."] }
+  - { id: sc_serious_yes_03, speaker: teacher, bubbles: ["That’s settled."] }
+
+serious_no:
+  - { id: sc_serious_no_01, speaker: teacher, bubbles: ["Fine, we leave it."] }
+  - { id: sc_serious_no_02, speaker: teacher, bubbles: ["All right, not now."] }
+  - { id: sc_serious_no_03, speaker: teacher, bubbles: ["Skipped. I’ll go round it."] }
+
+done:
+  - { id: sc_done_daytime_01, speaker: teacher, when: daytime, bubbles: ["Done. It’s on the desk."] }
+  - { id: sc_done_dusk_01, speaker: teacher, when: dusk, bubbles: ["Done.", "It’s getting dark. Go safely."] }
+  - { id: sc_done_night_01, speaker: teacher, when: night, bubbles: ["Done.", "Rest soon."] }
+  - { id: sc_done_01, speaker: teacher, bubbles: ["Done. Just follow it."] }
+  - { id: sc_done_02, speaker: teacher, bubbles: ["Finished. Take your time."] }
+
+failed:
+  - { id: sc_failed_01, speaker: teacher, bubbles: ["It didn’t work this time.", "Stuck on {stuckAt}."] }
+  - { id: sc_failed_02, speaker: teacher, bubbles: ["Not done.", "Stuck on {stuckAt}. Noted."] }
+  - { id: sc_failed_03, speaker: teacher, bubbles: ["That’s all for today.", "The problem’s on the board."] }
+
+net_retry:
+  - { id: sc_net_retry_01, speaker: teacher, bubbles: ["The line dropped. I’ll retry."] }
+  - { id: sc_net_retry_02, speaker: teacher, bubbles: ["No answer. I’ll ask again."] }
+  - { id: sc_net_retry_03, speaker: teacher, bubbles: ["Bad signal. Again in a bit."] }
+
+cancelled:
+  - { id: sc_cancelled_01, speaker: teacher, bubbles: ["All right, set aside."] }
+  - { id: sc_cancelled_02, speaker: teacher, bubbles: ["Fine. What’s written stays."] }
+  - { id: sc_cancelled_03, speaker: teacher, bubbles: ["All right, we’ll go on next time."] }
+
+shop_in:
+  - { id: sc_shop_in_01, speaker: teacher, bubbles: ["Come in. Find a seat."] }
+  - { id: sc_shop_in_02, speaker: teacher, bubbles: ["Tonight’s homework’s on the board."] }
+  - { id: sc_shop_in_03, speaker: teacher, bubbles: ["Cards are in the cabinet."] }
+  - { id: sc_shop_in_dawn_01, speaker: teacher, when: period_dawn, bubbles: ["Morning. No bell yet."] }
+  - { id: sc_shop_in_day_01, speaker: teacher, when: period_day, bubbles: ["It’s break time. Have a seat."] }
+  - { id: sc_shop_in_dusk_01, speaker: teacher, when: period_dusk, bubbles: ["Getting dark. I’ll light the lamp."] }
+  - { id: sc_shop_in_night_01, speaker: teacher, when: period_night, bubbles: ["The light’s still on. Come in."] }
+  - { id: sc_shop_in_rain_01, speaker: teacher, when: sky_rain, bubbles: ["Raining. Umbrella by the door."] }
+  - { id: sc_shop_in_snow_01, speaker: teacher, when: sky_snow, bubbles: ["It’s slippery out. Go slowly."] }
+  - { id: sc_shop_in_summer_01, speaker: teacher, when: season_summer, bubbles: ["Hot out there. Sit by the window."] }
+  - { id: sc_shop_in_winter_01, speaker: teacher, when: season_winter, bubbles: ["Cold? Pull the door to."] }
+  - { id: j18_sc_lunch_01, speaker: teacher, when: hours_lunch, bubbles: ["Lunch break. I’m still here."] }
+  - { id: j18_sc_lunch_02, speaker: teacher, when: hours_lunch, bubbles: ["Just eating. Leave the board."] }
+  - { id: j18_sc_closed_01, speaker: teacher, when: hours_closed, bubbles: ["School’s out. The board’s still up."] }
+  - { id: j18_sc_closed_02, speaker: teacher, when: hours_closed, bubbles: ["So late? Have a seat."] }
+  - { id: j18_sc_rest_01, speaker: teacher, when: hours_rest, bubbles: ["No school on Sundays.", "The desks are free, though."] }
+  - { id: j18_sc_rest_02, speaker: teacher, when: hours_rest, bubbles: ["Day off. I’m sorting the cards."] }
+
+shop_idle:
+  - { id: sc_shop_idle_01, speaker: teacher, at: board, bubbles: ["We need more chalk."] }
+  - { id: sc_shop_idle_02, speaker: teacher, at: board, bubbles: ["Board wiped for tomorrow."] }
+  - { id: sc_shop_idle_03, speaker: teacher, at: shelf, bubbles: ["The cards are mixed up again."] }
+  - { id: sc_shop_idle_04, speaker: teacher, at: table, bubbles: ["Once round the globe."] }
+  - { id: sc_shop_idle_05, speaker: teacher, at: corner, bubbles: ["The desks are in line."] }
+  - { id: sc_shop_idle_06, speaker: teacher, at: counter, bubbles: ["The bell needs some oil."] }
+  - { id: sc_shop_idle_07, speaker: teacher, at: corner, bubbles: ["Somebody left an eraser here."] }
+  - { id: sc_shop_idle_08, speaker: teacher, at: board, bubbles: ["That letter leans. Again."] }
+  - { id: sc_shop_idle_09, speaker: teacher, at: table, bubbles: ["The book has a cover on now."] }
+  - { id: sc_shop_idle_10, speaker: teacher, at: shelf, bubbles: ["One card short in this drawer."] }
+  - { id: sc_shop_idle_11, speaker: teacher, at: counter, bubbles: ["Hardly any red ink left."] }
+  - { id: sc_shop_idle_12, speaker: teacher, at: corner, bubbles: ["All the chairs are pushed in."] }
+  - { id: sc_shop_idle_13, speaker: teacher, at: board, bubbles: ["Clap the duster. So much dust."] }
+  - { id: sc_shop_idle_14, speaker: teacher, at: table, bubbles: ["What a fine drawing in this one."] }
+  - { id: sc_shop_idle_15, speaker: teacher, at: counter, bubbles: ["Pencils sharpened, in the cup."] }
+  - { id: sc_shop_idle_16, speaker: teacher, at: shelf, bubbles: ["Known cards go to the back."] }
+  - { id: sc_shop_idle_17, speaker: teacher, at: window, bubbles: ["Somebody’s flying a kite."] }
+  - { id: sc_shop_idle_18, speaker: teacher, at: corner, bubbles: ["A little man carved here. Old one."] }
+  - { id: sc_shop_idle_19, speaker: teacher, at: counter, bubbles: ["Who left the apple?"] }
+  - { id: sc_shop_idle_20, speaker: teacher, at: board, bubbles: ["A blank bit, for drawing on."] }
+  - { id: sc_shop_idle_dawn_01, speaker: teacher, at: board, when: period_dawn, bubbles: ["Morning. First, the date."] }
+  - { id: sc_shop_idle_dawn_02, speaker: teacher, at: window, when: period_dawn, bubbles: ["Window’s open. Nobody here yet."] }
+  - { id: sc_shop_idle_dusk_01, speaker: teacher, at: corner, when: period_dusk, bubbles: ["School’s out. Empty desks."] }
+  - { id: sc_shop_idle_night_01, speaker: teacher, at: counter, when: period_night, bubbles: ["I’ll leave one light on."] }
+  - { id: sc_shop_idle_night_02, speaker: teacher, at: table, when: period_night, bubbles: ["A look at tomorrow’s lesson."] }
+  - { id: sc_shop_idle_rain_01, speaker: teacher, at: window, when: sky_rain, bubbles: ["Rain. I’ll shut the window."] }
+  - { id: sc_shop_idle_snow_01, speaker: teacher, at: window, when: sky_snow, bubbles: ["All white. Snowballs tomorrow."] }
+  - { id: sc_shop_idle_fog_01, speaker: teacher, at: window, when: sky_fog, bubbles: ["Such fog. No river to be seen."] }
+  - { id: sc_shop_idle_spring_01, speaker: teacher, at: window, when: season_spring, bubbles: ["Bean shoots on the windowsill."] }
+  - { id: sc_shop_idle_summer_01, speaker: teacher, at: window, when: season_summer, bubbles: ["The cicadas beat the bell."] }
+  - { id: sc_shop_idle_autumn_01, speaker: teacher, at: table, when: season_autumn, bubbles: ["A red leaf between the pages."] }
+  - { id: sc_shop_idle_winter_01, speaker: teacher, at: counter, when: season_winter, bubbles: ["Cold hands. The chalk slips."] }

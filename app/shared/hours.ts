@@ -7,7 +7,7 @@ import type { RoomId } from './scenes';
  * yours. Hours are in hours of the day, 12.5 for half past twelve. Pure: the sign on the door (StreetScene), what it
  * says when clicked, the town map's word for a shop, and the keepers' lines for the moment (stage/shoptalk.ts).
  */
-export const HOURS_SHOPS = ['print', 'studio', 'workshop', 'bakery', 'post', 'flowershop', 'bookshop'] as const;
+export const HOURS_SHOPS = ['print', 'studio', 'workshop', 'bakery', 'post', 'flowershop', 'bookshop', 'clinic', 'school', 'countinghouse'] as const;
 export type HoursShop = (typeof HOURS_SHOPS)[number];
 
 /** The day off, 0 for Sunday, as Date.getDay. */
@@ -25,6 +25,11 @@ export const HOURS: Record<HoursShop, Hours> = {
   post: { open: 8, close: 17, lunch: [12, 13], rest: 0 },
   flowershop: { open: 8, close: 18, lunch: [12.5, 13.5], rest: null },
   bookshop: { open: 10, close: 20, lunch: [13.25, 14.25], rest: null },
+  // The clinic has no day off.
+  clinic: { open: 8, close: 21, lunch: [12.5, 13.25], rest: null },
+  // The school stays open in the evening for homework, and rests on Sunday.
+  school: { open: 8, close: 20, lunch: [12, 13], rest: 0 },
+  countinghouse: { open: 9, close: 18, lunch: [12.25, 13.25], rest: null },
 };
 
 export type ShopState = 'open' | 'lunch' | 'closed' | 'rest';

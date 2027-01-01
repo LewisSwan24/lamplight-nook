@@ -1474,6 +1474,7 @@ small.month-lunar.feast { color: #8f2f22; opacity: 1; }
 .tank { display: block; width: 100%; height: auto; image-rendering: pixelated; border: 6px solid #7a5236; border-radius: 4px; cursor: pointer; }
 /* Everything in the shop (plan-2.1.md K91). */
 .all-card { --card-w: 700px; }
+.drawer-card { --card-w: 520px; }
 .all-things { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; padding: 0; margin: 10px 0; list-style: none; }
 .all-thing { display: flex; flex-direction: column; gap: 3px; width: 100%; height: 100%; padding: 9px 11px; font: inherit; color: var(--ink); text-align: left; background: var(--sheet); border: 1px solid rgba(122, 82, 54, 0.4); border-radius: 6px; cursor: pointer; }
 .all-thing:hover, .all-thing:focus-visible { background: var(--chosen); }
@@ -2199,6 +2200,8 @@ button.link { border: none; background: none; padding: 0; font: inherit; color: 
 .settings .about { font-size: 13px; }
 /* The toolbar stays out of the page zoom (below): --tool-px keeps its pixel icons at a whole number of real pixels. */
 .toolbar { position: absolute; left: 10px; top: 10px; display: flex; gap: 6px; }
+/* In the smallest window (layout.ts, tightBar) it keeps to the ceiling, clear of the windows and what hangs on the wall. */
+body.tight .toolbar { left: 4px; top: 2px; gap: 3px; }
 .tool-btn { position: relative; box-sizing: content-box; width: calc(16px * var(--tool-px, 2)); height: calc(16px * var(--tool-px, 2)); padding: 4px; border-radius: 8px; border: 1px solid rgba(59, 42, 30, 0.45); background: rgba(251, 244, 230, 0.88); cursor: pointer; }
 .tool-btn:hover, .tool-btn:focus-visible { background: var(--sheet); border-color: var(--accent); }
 .tool-btn:focus-visible { outline: 2px dashed var(--accent); outline-offset: 2px; }

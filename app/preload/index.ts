@@ -78,7 +78,12 @@ const api: LamplightApi = {
   shopState: () => ipcRenderer.invoke(IPC.shopState),
   openWork: (id) => ipcRenderer.invoke(IPC.openWork, id),
   desk: () => ipcRenderer.invoke(IPC.desk),
-  changeDesk: (change) => ipcRenderer.invoke(IPC.changeDesk, change),
+  // Something of the user's was written down, not only a tool opened or starred: whoever keeps the room it lives in writes too (main.ts).
+  changeDesk: async (change) => {
+    const desk = await ipcRenderer.invoke(IPC.changeDesk, change);
+    if (desk && !['openedTool', 'pinTool', 'quietTools'].includes(change.do)) document.dispatchEvent(new Event('desk-written'));
+    return desk;
+  },
   pickManuscript: () => ipcRenderer.invoke(IPC.pickManuscript),
   lookManuscript: (id) => ipcRenderer.invoke(IPC.lookManuscript, id),
   markWork: (id, marks) => ipcRenderer.invoke(IPC.markWork, id, marks),
@@ -158,6 +163,7 @@ const api: LamplightApi = {
   lanSetRole: (id, role) => ipcRenderer.invoke(IPC.lanSetRole, id, role),
   lanSetSchool: (id, on) => ipcRenderer.invoke(IPC.lanSetSchool, id, on),
   lanSetTake: (id, on) => ipcRenderer.invoke(IPC.lanSetTake, id, on),
+  lanSetNumbers: (id, on) => ipcRenderer.invoke(IPC.lanSetNumbers, id, on),
   lanSetBookings: (id, on) => ipcRenderer.invoke(IPC.lanSetBookings, id, on),
   lanSetPills: (id, who) => ipcRenderer.invoke(IPC.lanSetPills, id, who),
   lanSetHome: (id, on) => ipcRenderer.invoke(IPC.lanSetHome, id, on),

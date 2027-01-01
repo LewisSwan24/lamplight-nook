@@ -37,7 +37,8 @@ describe('the solar terms', () => {
 });
 
 describe('birthdays', () => {
-  const keepers = [...new Set(Object.entries(ROOM_CREW).filter(([room]) => room !== 'cafe' && room !== 'study').flatMap(([, crew]) => crew))];
+  // Whoever keeps the clinic, the school and the counting house is a stand-in with no story yet (docs/clinic.md): no name, no birthday.
+  const keepers = [...new Set(Object.entries(ROOM_CREW).filter(([room]) => room !== 'cafe' && room !== 'study' && room !== 'clinic' && room !== 'school' && room !== 'countinghouse').flatMap(([, crew]) => crew))];
 
   it('gives the five at home and the five keepers along the street a birthday each, never two in a month', () => {
     expect(Object.keys(BIRTHDAYS).sort()).toEqual([...STAFF, ...keepers].sort());
@@ -57,7 +58,7 @@ describe('birthdays', () => {
         if ((STAFF as readonly string[]).includes(who)) expect(line!.reply?.speaker ?? line!.speaker, `${dir} ${who}`).toBe(who);
       }
       for (const [room, crew] of Object.entries(ROOM_CREW)) {
-        if (room === 'cafe' || room === 'study') continue;
+        if (room === 'cafe' || room === 'study' || room === 'clinic' || room === 'school' || room === 'countinghouse') continue;
         const shop = parseLines(readFileSync(`${dir}${room}.yaml`, 'utf8')).shop_in;
         expect(shop.some((l) => l.when === `birthday_${crew[0]}` && l.speaker === crew[0]), `${dir}${room}`).toBe(true);
       }

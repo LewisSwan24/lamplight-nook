@@ -23,7 +23,7 @@ export async function showCrewBook(api: LamplightApi, picked?: ActorId) {
   const here = ALL_STAFF.filter((a) => a !== 'xiaodou' || shop.crew.xiaodou > 0);
   const who = (picked ?? here[0]) as Staffer;
   const mine = all.filter(({ crew }) => crew.includes(who)).reverse();
-  const works = mine.flatMap(({ memo }) => shop.works.filter((w) => w.id === memo.id));
+  const works = mine.flatMap(({ memo }) => shop.works.filter((w) => w.id === memo.id && !w.hushed));
   const found = (DRINKERS as readonly string[]).includes(who) && readBar(shop.town?.bar).best?.includes(who as Drinker);
   const born = BIRTHDAYS[who];
   const keeps = shopOfKeeper(who);

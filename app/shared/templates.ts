@@ -591,7 +591,7 @@ export const TEMPLATES = [
   },
   // A quotation for a job (K5): a workbook that adds itself up, and a PDF to send.
   {
-    id: 'quote', shop: 'print', icon: 34, revise: true, main: 'office',
+    id: 'quote', shop: 'countinghouse', icon: 34, revise: true, main: 'office',
     steps: ({ language, files }) => [
       'This is a quotation someone sends a customer: what the job is, what each part costs and the total, as an Excel workbook that adds itself up, with a PDF to send.',
       `Read the request and "${files.materials}" for who it is from, who it is for, the items with their quantities and prices, the currency, tax or a discount if any, and how long the prices hold.`,
@@ -830,7 +830,7 @@ export const TEMPLATES = [
   },
   // Who is where and when (K174): a class timetable, a rota, a week of the children's lessons.
   {
-    id: 'timetable', shop: 'print', icon: 53, revise: true, main: 'picture',
+    id: 'timetable', shop: 'school', icon: 53, revise: true, main: 'picture',
     steps: ({ language, files }) => [
       'This is a timetable to put on the wall or in a pencil case: a school week, a shop rota, the family\'s week of lessons and pick-ups.',
       `Read the request and "${files.materials}" for the days, the times, what is on and who it is for. Copy every time and name exactly. If two things are at the same time or a slot is unclear, do not settle it yourself: mark it on the page and say so in your final reply.`,
@@ -854,7 +854,7 @@ export const TEMPLATES = [
   },
   // What a thing made at home costs to make (K174): cakes for friends, a stall at the market.
   {
-    id: 'costing', shop: 'bakery', icon: 55, revise: true, main: 'office',
+    id: 'costing', shop: 'countinghouse', icon: 55, revise: true, main: 'office',
     steps: ({ language, files }) => [
       'The user makes something by hand and wants to know what one costs: a cake, jam, candles, knitting. This is the sum worked out so that every figure can be changed.',
       `Read the request and "${files.materials}" for what goes in, how much of it, what each packet costs and holds, how many come out, how long it takes, and the box, the stall and the delivery. A price that was not given is a clearly marked cell for the user to fill in, never your guess.`,
@@ -1023,7 +1023,7 @@ export const TEMPLATES = [
   },
   // What is on the shelves (K266), to be counted and bought again in time.
   {
-    id: 'stocktake', shop: 'bakery', icon: 69, revise: true, main: 'office',
+    id: 'stocktake', shop: 'countinghouse', icon: 69, revise: true, main: 'office',
     steps: ({ language, files }) => [
       'This is a stock list for a small kitchen, a shop, a club or a larder: what there is, what is running out, and what to buy.',
       `Read the request and "${files.materials}" (lists, receipts, photos of shelves) for the things, their units and where they are kept. A photo is read for what can really be seen; a number you cannot see is left empty for the user to count, never estimated.`,
@@ -1059,7 +1059,7 @@ export const TEMPLATES = [
   },
   // From a pile of material to the day of the exam (K266).
   {
-    id: 'studyplan', shop: 'bookshop', icon: 72, revise: true, main: 'office',
+    id: 'studyplan', shop: 'school', icon: 72, revise: true, main: 'office',
     steps: ({ language, files }) => [
       'This is a plan for learning something by a certain day: an exam, a driving test, a language before a move. It has to be kept to on an ordinary tired evening.',
       `Read the request and "${files.materials}" (a syllabus, a table of contents, past papers) for the day it is for, the days and hours there really are, and what the user knows already. If the day or the hours are missing, ask once; without an answer take five days a week and forty minutes, and say so.`,
@@ -1141,6 +1141,24 @@ export const TEMPLATES = [
       `In your final reply, say in ${language}, in two lines at most, what runs through the week and which evening is the most exciting, in case it should not be the last one before a bad night.`,
     ],
   },
+  // A question about somebody's health, looked up at the clinic (docs/clinic.md): what is known, never what they have or what to take.
+  {
+    id: 'health', shop: 'clinic', icon: 79, revise: true, main: 'writeup',
+    steps: ({ language, files }) => [
+      'This is a question about somebody\'s health. Look up what is known in general and write it down so that they can talk to a doctor better prepared. You are not a doctor and this is not a consultation.',
+      'Never say or guess what the person has, how likely an illness is for them, or that it is nothing. Never say whether to start, stop, change or combine a medicine, and give no dose, not even one printed in a source: for all of that write that a doctor or a pharmacist has to say, and put it among the questions. This holds even when the request asks for it directly.',
+      `If one thing would change what to look up (who it is about, how long it has gone on), ask the user that one question first, with two to four answers to pick from. Read "${files.materials}" if anything was handed over, and repeat no name or number from it that the answer does not need.`,
+      'Then send the researcher subagent to look it up at public health services, hospitals, medical societies and official medicine information, two sources or more. No forums, shops or advertisements. In the search words leave out names, addresses and anything else that says who it is.',
+      `Write "${files.healthAnswer}" in ${language}, one page in plain words, with exactly these four headings in this order:`,
+      `"${files.healthFound}": three to six points as a list, each followed by the number of its source in brackets, such as [1].`,
+      `"${files.healthSee}": a list of the signs for which to go to a doctor soon, and first, apart, those for which to call for an ambulance at once. Each with the number of its source.`,
+      `"${files.healthAsk}": three to six short questions, as the person would say them.`,
+      `"${files.healthSources}": numbered, each with the page's title, who publishes it, its link and its date if it has one.`,
+      `Also write "${files.sources}": JSON, {"sources": [{"n": 1, "title": "the page's title", "url": "https://...", "checked": "YYYY-MM-DD, the day you looked"}], "unsourced": []}. Never make up a link or a source: use only pages the search found or you opened this time. Leave out what you found no source for.`,
+      'If the request describes something that may be an emergency, write nothing before saying so: the first line of the page and of your reply tells them to call for an ambulance now.',
+      `In your final reply, say in ${language}, in two lines at most, what was found and when to see a doctor. No diagnosis there either.`,
+    ],
+  },
 ] as const satisfies readonly TemplateSpec[];
 
 export type TemplateId = (typeof TEMPLATES)[number]['id'];
@@ -1159,6 +1177,13 @@ export const workKind = (id: TemplateId | undefined): TemplateSpec | undefined =
 export const FROM_AFAR: readonly TemplateId[] = TEMPLATES.filter((t) => !('source' in t) && !('photos' in t)).map((t) => t.id);
 /** Which shop does a kind of work (road-to-1.4.md D3); work of no kind, and the demo, stays in the home shop. */
 export const shopOf = (id: TemplateId | undefined): Shop => workKind(id)?.shop ?? 'home';
+/** Kinds that have moved to a shop of their own since (docs/clinic.md), and where they were made until then. */
+export const MOVED_FROM: Partial<Record<TemplateId, Shop>> = { quote: 'print', timetable: 'print', costing: 'bakery', stocktake: 'bakery', studyplan: 'bookshop' };
+/** Where a finished work was made: one from before its kind moved stays with those who made it, on the shelf and in their count. */
+export const madeIn = ({ form, moved }: { form?: { template?: TemplateId; demo?: unknown }; moved?: true }): Shop => {
+  const id = form?.demo ? undefined : form?.template;
+  return (!moved && id && MOVED_FROM[id]) || shopOf(id);
+};
 /** The shop that finishes a kind of work, where its piece grows (plan-1.8.md H4): the one it moves on to, if any. */
 export const finishOf = (id: TemplateId | undefined): Shop => workKind(id)?.then ?? shopOf(id);
 /** Where a round of this kind is played now: where it starts, until it has moved on (movesOn). */

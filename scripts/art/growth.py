@@ -228,13 +228,14 @@ def pieces_by_id():
 # (one flower lying down), studyplan (days ticked off).
 # The seventh eight (plan-2.1.md K373): errand (a paper with a stamp), pricelist (names and prices), floorplan (a room with a
 # door), complaint (a letter with a mark), flowerplan (stems in a vase
-# and a list), bedtime (a book under the moon).
+# and a list), bedtime (a book under the moon). The clinic (docs/clinic.md): health (a sheet with a red cross).
 ICONS = {
     'errand': ['kkkkkk..', 'kwwwwk..', 'kwuuwk..', 'kwwwwk..', 'kwuurrr.', 'kwwrrwrr', 'kkkrwwrr', '....rrr.'],
     'pricelist': ['kkkkkkkk', 'kwrrrrwk', 'kwwwwwwk', 'kuuwwwyk', 'kwwwwwwk', 'kuuuwwyk', 'kwwwwwwk', 'kkkkkkkk'],
     'floorplan': ['kkkkuukk', 'krrwwwwk', 'krrwwwwk', 'kwwwwyyk', 'kwwwwyyk', 'kwwwwwwk', 'kw..wwwk', 'kk..kkkk'],
     'complaint': ['kkkkkkk.', 'kwwwwwk.', 'kwuuwwk.', 'kwwwwrrr', 'kwuuwrrr', 'kwwwwwrw', 'kkkkkkwr', '......r.'],
     'flowerplan': ['.r..y...', 'rrryyy..', '.gg.g.kk', '..ggg.kw', '.uuuu.ku', '.uuuu.kw', '.uuuu.ku', '..uu..kk'],
+    'health': ['.kkkkkk.', '.kwwwwk.', '.kwrrwk.', '.krrrrk.', '.kwrrwk.', '.kwwwwk.', '.kwllwk.', '.kkkkkk.'],
     'bedtime': ['....yy..', '...yy...', '...yy..y', '....yy..', 'kkkkkkkk', 'kwwkkwwk', 'kwwwwwwk', '.kkkkkk.'],
     'essentials': ['...kk...', '..krrk..', '.krrrrk.', 'krrrrrrk', 'kwwrrwwk', 'kwrrrrwk', 'kwwrrwwk', 'kkkkkkkk'],
     'zine': ['kkkkkkkk', 'kwkwkwkk', 'kwkwkwkk', 'kkrrrrkk', 'kwkwkukk', 'kwkwkukk', 'kwkwkukk', 'kkkkkkkk'],
@@ -318,7 +319,7 @@ COLORS = {
     'c': (196, 226, 236, 255), 'a': (112, 172, 204, 255), 'f': (236, 116, 44, 255), 'h': (168, 120, 48, 255),
     'm': (150, 70, 96, 255), 'n': (138, 44, 36, 255), 'v': (54, 66, 58, 255),
 }
-ORDER = ['page', 'research', 'edit', 'tidy', 'demo', 'letter', 'sheet', 'plan', 'album', 'resume', 'notes', 'travel', 'tool', 'document', 'slides', 'chart', 'poster', 'menu', 'recipe', 'card', 'newsletter', 'flashcards', 'ledgerbook', 'minigame', 'comic', 'picturebook', 'repair', 'flowercard', 'booklist', 'bouquets', 'decor', 'bookclub', 'homelibrary', 'minutes', 'quote', 'infographic', 'quizgame', 'mealplan', 'invitation', 'planting', 'timeline', 'speech', 'form', 'logo', 'labels', 'phrases', 'plantcare', 'bookmarks', 'certificate', 'wallpaper', 'partyplan', 'notice', 'howto', 'timetable', 'familytree', 'costing', 'moving', 'naturelog', 'interview', 'yearbook', 'programme', 'colouring', 'explainer', 'allergycard', 'messagebook', 'glossary', 'essentials', 'zine', 'dashboard', 'stocktake', 'replies', 'remembrance', 'studyplan', 'errand', 'pricelist', 'floorplan', 'complaint', 'flowerplan', 'bedtime']
+ORDER = ['page', 'research', 'edit', 'tidy', 'demo', 'letter', 'sheet', 'plan', 'album', 'resume', 'notes', 'travel', 'tool', 'document', 'slides', 'chart', 'poster', 'menu', 'recipe', 'card', 'newsletter', 'flashcards', 'ledgerbook', 'minigame', 'comic', 'picturebook', 'repair', 'flowercard', 'booklist', 'bouquets', 'decor', 'bookclub', 'homelibrary', 'minutes', 'quote', 'infographic', 'quizgame', 'mealplan', 'invitation', 'planting', 'timeline', 'speech', 'form', 'logo', 'labels', 'phrases', 'plantcare', 'bookmarks', 'certificate', 'wallpaper', 'partyplan', 'notice', 'howto', 'timetable', 'familytree', 'costing', 'moving', 'naturelog', 'interview', 'yearbook', 'programme', 'colouring', 'explainer', 'allergycard', 'messagebook', 'glossary', 'essentials', 'zine', 'dashboard', 'stocktake', 'replies', 'remembrance', 'studyplan', 'errand', 'pricelist', 'floorplan', 'complaint', 'flowerplan', 'bedtime', 'health']
 
 
 # What the three shops along the street gather, each counting its own work (road-to-1.4.md D5). All drawn by hand, all

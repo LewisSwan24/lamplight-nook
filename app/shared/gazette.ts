@@ -27,7 +27,7 @@ const STORY = ['cinema', 'ferry', 'path', 'band', 'year'] as const;
 /** What is not news: pictures of what is told anyway, and the review of the year. */
 const LEFT: readonly ChroniclePart[] = ['album', 'review', 'postcards', 'holidays', ...STORY];
 
-export function issue(monday: string, first: string, { works, record, concerts }: { works: readonly { title: string; date: string }[]; record: { id: ChroniclePart; entries: ChronicleEntry[] }[]; /** Whether the band plays on Saturdays. */ concerts: boolean }): Issue {
+export function issue(monday: string, first: string, { works, record, concerts }: { works: readonly { title: string; date: string; hushed?: boolean }[]; record: { id: ChroniclePart; entries: ChronicleEntry[] }[]; /** Whether the band plays on Saturdays. */ concerts: boolean }): Issue {
   const end = plus(monday, 6);
   const here = (d: string | null) => d !== null && d >= monday && d <= end;
   const local = (d: string) => new Date(`${d}T12:00:00`);
@@ -36,7 +36,7 @@ export function issue(monday: string, first: string, { works, record, concerts }
   const next = Array.from({ length: 7 }, (_, i) => plus(monday, i + 7));
   return {
     monday, n: Math.max(1, Math.round((Date.parse(monday) - Date.parse(mondayOf(first))) / (7 * DAY)) + 1),
-    works: works.filter((w) => here(w.date)).map(({ title, date }) => ({ title, date })),
+    works: works.filter((w) => here(w.date) && !w.hushed).map(({ title, date }) => ({ title, date })),
     chapter: told ? { part: told.part, who: told.who, n: told.n } : null,
     holiday: days.map((d) => festivalOn(local(d))).find((h) => h !== null) ?? null,
     town: CHRONICLE_PARTS.filter((id) => !LEFT.includes(id)).flatMap((id) => (record.find((p) => p.id === id)?.entries ?? []).filter((e) => here(e.date)).map((entry) => ({ part: id, entry }))),

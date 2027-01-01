@@ -1,0 +1,188 @@
+# Dialogue for the counting house (docs/clinic.md), laid over lines/en/cafe.yaml: same format, same rules.
+# A stand-in: plain words about the work, nothing about who this is, and no advice about money. The person is not written yet.
+
+opening:
+  - { id: ch_opening_revise_again_01, speaker: accountant, when: revise_again, bubbles: ["Last time it was {lastAsk}.", "Now {brief}. Noted."] }
+  - { id: ch_opening_revise_01, speaker: accountant, when: revise, bubbles: ["{brief}? All right.", "I’ll get those figures out."] }
+  - { id: ch_opening_revise_02, speaker: accountant, when: revise, bubbles: ["{brief}. I’ll change it."] }
+  - { id: ch_opening_revise_03, speaker: accountant, when: revise, bubbles: ["The old sheet stays.", "{brief}. I’ll call you."] }
+  - { id: ch_opening_has_stuck_note_01, speaker: accountant, when: has_stuck_note, bubbles: ["{brief}. Noted.", "We got stuck on {stuckNote}.", "I’ll look there first."] }
+  - { id: ch_opening_has_memory_01, speaker: accountant, when: has_memory, bubbles: ["{brief}. Noted.", "Last time you chose {lastChoice}."] }
+  - { id: ch_opening_handed_01, speaker: accountant, when: handed, bubbles: ["Got your papers. Let me look.", "{brief}. Noted."] }
+  - { id: ch_opening_01, speaker: accountant, bubbles: ["{brief}?", "Have a seat. I’ll work it out."] }
+  - { id: ch_opening_02, speaker: accountant, bubbles: ["Let me see the slip.", "{brief}. All right."] }
+  - { id: ch_opening_03, speaker: accountant, bubbles: ["{brief}. It’s in the ledger."] }
+
+planning:
+  - { id: ch_planning_01, speaker: accountant, bubbles: ["First, what the items are."] }
+  - { id: ch_planning_02, speaker: accountant, bubbles: ["One item at a time."] }
+  - { id: ch_planning_03, speaker: accountant, bubbles: ["Check the figures, then write."] }
+
+draft_ready:
+  - { id: ch_draft_ready_01, speaker: accountant, bubbles: ["The draft is on the desk.", "You decide."] }
+  - { id: ch_draft_ready_02, speaker: accountant, bubbles: ["Written. Have a look first."] }
+  - { id: ch_draft_ready_03, speaker: accountant, bubbles: ["The draft is here."] }
+
+writing:
+  - { id: ch_writing_01, speaker: accountant, bubbles: ["I’ll write it down."] }
+  - { id: ch_writing_02, speaker: accountant, bubbles: ["Figures in line, easy to read."] }
+  - { id: ch_writing_03, speaker: accountant, bubbles: ["The total goes at the bottom."] }
+  - { id: ch_writing_04, speaker: accountant, bubbles: ["This item could be clearer."] }
+
+sub_go_research:
+  - { id: ch_sub_go_research_01, speaker: accountant, bubbles: ["{topic}? Let me use the abacus."] }
+  - { id: ch_sub_go_research_02, speaker: accountant, bubbles: ["That one’s in the ledgers."] }
+  - { id: ch_sub_go_research_03, speaker: accountant, bubbles: ["One moment. I’ll find it."] }
+
+sub_back_research:
+  - { id: ch_sub_back_research_01, speaker: accountant, bubbles: ["Found it.", "{count} of them are useful."] }
+  - { id: ch_sub_back_research_02, speaker: accountant, bubbles: ["Found, and where it’s from."] }
+  - { id: ch_sub_back_research_03, speaker: accountant, bubbles: ["Both ledgers agree."] }
+
+sub_go_review:
+  - { id: ch_sub_go_review_01, speaker: accountant, bubbles: ["I’ll add it up again."] }
+  - { id: ch_sub_go_review_02, speaker: accountant, bubbles: ["Let me check it on the scale."] }
+  - { id: ch_sub_go_review_03, speaker: accountant, bubbles: ["Row by row."] }
+
+sub_back_review:
+  - { id: ch_sub_back_review_has_issues_01, speaker: accountant, when: has_issues, bubbles: ["{issueCount} to fix.", "I’ve marked them."] }
+  - { id: ch_sub_back_review_no_issues_01, speaker: accountant, when: no_issues, bubbles: ["Added twice. Same total."] }
+  - { id: ch_sub_back_review_no_issues_02, speaker: accountant, when: no_issues, bubbles: ["It all adds up."] }
+
+sub_go_design:
+  - { id: ch_sub_go_design_01, speaker: accountant, bubbles: ["Let me lay it out on the board."] }
+  - { id: ch_sub_go_design_02, speaker: accountant, bubbles: ["A table will show it."] }
+  - { id: ch_sub_go_design_03, speaker: accountant, bubbles: ["A few ruled lines first."] }
+
+sub_back_design:
+  - { id: ch_sub_back_design_01, speaker: accountant, bubbles: ["I see it now."] }
+  - { id: ch_sub_back_design_02, speaker: accountant, bubbles: ["Drawn. Have a look."] }
+  - { id: ch_sub_back_design_03, speaker: accountant, bubbles: ["That makes it clear."] }
+
+stuck:
+  - { id: ch_stuck_01, speaker: accountant, bubbles: ["Hm, it’s off by a little.", "From the top, then."] }
+  - { id: ch_stuck_02, speaker: accountant, bubbles: ["No. {whatsWrong}."] }
+  - { id: ch_stuck_03, speaker: accountant, bubbles: ["Not in this one. Next."] }
+
+stuck_long:
+  - { id: ch_stuck_long_01, speaker: accountant, bubbles: ["This needs a bit longer."] }
+  - { id: ch_stuck_long_02, speaker: accountant, bubbles: ["Still looking. Haven’t stopped."] }
+  - { id: ch_stuck_long_03, speaker: accountant, bubbles: ["A little longer. Nearly there."] }
+
+waiting:
+  - { id: ch_waiting_01, speaker: accountant, bubbles: ["Waiting for an answer."] }
+  - { id: ch_waiting_02, speaker: accountant, bubbles: ["Not yet. A bit longer."] }
+  - { id: ch_waiting_03, speaker: accountant, bubbles: ["Take a seat for now."] }
+
+ask:
+  - { id: ch_ask_01, speaker: accountant, bubbles: ["One question.", "{question}"] }
+  - { id: ch_ask_02, speaker: accountant, bubbles: ["I need to ask you.", "{question}"] }
+  - { id: ch_ask_03, speaker: accountant, bubbles: ["There are two ways.", "Which one?"] }
+
+react_adopted:
+  - { id: ch_react_adopted_01, speaker: accountant, bubbles: ["Good. We’ll do that."] }
+  - { id: ch_react_adopted_02, speaker: accountant, bubbles: ["Noted."] }
+  - { id: ch_react_adopted_03, speaker: accountant, bubbles: ["Understood. I’ll go on."] }
+
+react_rejected:
+  - { id: ch_react_rejected_01, speaker: accountant, bubbles: ["All right, your call."] }
+  - { id: ch_react_rejected_02, speaker: accountant, bubbles: ["Fine, another one."] }
+  - { id: ch_react_rejected_03, speaker: accountant, bubbles: ["Then we leave it out."] }
+
+react_delegated:
+  - { id: ch_react_delegated_01, speaker: accountant, bubbles: ["All right, I’ll decide.", "I’ll tell you which."] }
+  - { id: ch_react_delegated_02, speaker: accountant, bubbles: ["{choice} then, because {reason}."] }
+  - { id: ch_react_delegated_03, speaker: accountant, bubbles: ["{choice} for now.", "We can change it."] }
+
+serious:
+  - { id: ch_serious_01, speaker: accountant, bubbles: ["This step: {action}.", "Then {consequence}.", "Look before you decide."] }
+  - { id: ch_serious_02, speaker: accountant, bubbles: ["{action}: {consequence}.", "I need your yes."] }
+  - { id: ch_serious_03, speaker: accountant, bubbles: ["I can’t do this on my own.", "Read it before you click."] }
+
+refused:
+  - { id: ch_refused_01, speaker: accountant, bubbles: ["Can’t touch that.", "Another way."] }
+  - { id: ch_refused_02, speaker: accountant, bubbles: ["That’s not ours to do."] }
+  - { id: ch_refused_03, speaker: accountant, bubbles: ["Not ours. We don’t look."] }
+
+serious_yes:
+  - { id: ch_serious_yes_01, speaker: accountant, bubbles: ["All right, doing it."] }
+  - { id: ch_serious_yes_02, speaker: accountant, bubbles: ["Understood. Starting."] }
+  - { id: ch_serious_yes_03, speaker: accountant, bubbles: ["That’s settled."] }
+
+serious_no:
+  - { id: ch_serious_no_01, speaker: accountant, bubbles: ["Fine, we leave it."] }
+  - { id: ch_serious_no_02, speaker: accountant, bubbles: ["All right, not now."] }
+  - { id: ch_serious_no_03, speaker: accountant, bubbles: ["Skipped. I’ll go round it."] }
+
+done:
+  - { id: ch_done_daytime_01, speaker: accountant, when: daytime, bubbles: ["Done. It’s on the desk."] }
+  - { id: ch_done_dusk_01, speaker: accountant, when: dusk, bubbles: ["Done.", "It’s getting dark. Go safely."] }
+  - { id: ch_done_night_01, speaker: accountant, when: night, bubbles: ["Done.", "Rest soon."] }
+  - { id: ch_done_01, speaker: accountant, bubbles: ["Done. Total at the bottom."] }
+  - { id: ch_done_02, speaker: accountant, bubbles: ["Finished. Take your time."] }
+
+failed:
+  - { id: ch_failed_01, speaker: accountant, bubbles: ["It didn’t add up this time.", "Stuck on {stuckAt}."] }
+  - { id: ch_failed_02, speaker: accountant, bubbles: ["Not done.", "Stuck on {stuckAt}. Noted."] }
+  - { id: ch_failed_03, speaker: accountant, bubbles: ["That’s all for today.", "The problem’s on the board."] }
+
+net_retry:
+  - { id: ch_net_retry_01, speaker: accountant, bubbles: ["The line dropped. I’ll retry."] }
+  - { id: ch_net_retry_02, speaker: accountant, bubbles: ["No answer. I’ll ask again."] }
+  - { id: ch_net_retry_03, speaker: accountant, bubbles: ["Bad signal. Again in a bit."] }
+
+cancelled:
+  - { id: ch_cancelled_01, speaker: accountant, bubbles: ["All right, set aside."] }
+  - { id: ch_cancelled_02, speaker: accountant, bubbles: ["Fine. What’s written stays."] }
+  - { id: ch_cancelled_03, speaker: accountant, bubbles: ["All right, I’ll close the book."] }
+
+shop_in:
+  - { id: ch_shop_in_01, speaker: accountant, bubbles: ["Come in. Have a seat."] }
+  - { id: ch_shop_in_02, speaker: accountant, bubbles: ["Which one shall I note down?"] }
+  - { id: ch_shop_in_03, speaker: accountant, bubbles: ["The ledgers are in the cabinet."] }
+  - { id: ch_shop_in_dawn_01, speaker: accountant, when: period_dawn, bubbles: ["Morning. I just dusted the abacus."] }
+  - { id: ch_shop_in_day_01, speaker: accountant, when: period_day, bubbles: ["It’s quiet. Have a seat."] }
+  - { id: ch_shop_in_dusk_01, speaker: accountant, when: period_dusk, bubbles: ["Getting dark. I’ll light the lamp."] }
+  - { id: ch_shop_in_night_01, speaker: accountant, when: period_night, bubbles: ["The light’s still on. Come in."] }
+  - { id: ch_shop_in_rain_01, speaker: accountant, when: sky_rain, bubbles: ["Raining. Umbrella by the door."] }
+  - { id: ch_shop_in_snow_01, speaker: accountant, when: sky_snow, bubbles: ["It’s slippery out. Go slowly."] }
+  - { id: ch_shop_in_summer_01, speaker: accountant, when: season_summer, bubbles: ["Hot out there. Sit a while."] }
+  - { id: ch_shop_in_winter_01, speaker: accountant, when: season_winter, bubbles: ["Cold? Pull the door to."] }
+  - { id: j18_ch_lunch_01, speaker: accountant, when: hours_lunch, bubbles: ["Lunch break. I’m still here."] }
+  - { id: j18_ch_lunch_02, speaker: accountant, when: hours_lunch, bubbles: ["Just eating. Mind the abacus."] }
+  - { id: j18_ch_closed_01, speaker: accountant, when: hours_closed, bubbles: ["Closed. The ledgers are still here."] }
+  - { id: j18_ch_closed_02, speaker: accountant, when: hours_closed, bubbles: ["So late? Have a seat."] }
+
+shop_idle:
+  - { id: ch_shop_idle_01, speaker: accountant, at: counter, bubbles: ["We’re low on ink."] }
+  - { id: ch_shop_idle_02, speaker: accountant, at: counter, bubbles: ["Today’s books balance."] }
+  - { id: ch_shop_idle_03, speaker: accountant, at: counter, bubbles: ["Coins go by size."] }
+  - { id: ch_shop_idle_04, speaker: accountant, at: table, bubbles: ["The abacus beads are sticking."] }
+  - { id: ch_shop_idle_05, speaker: accountant, at: table, bubbles: ["Clip the slips. None get lost."] }
+  - { id: ch_shop_idle_06, speaker: accountant, at: corner, bubbles: ["The scale’s back at zero."] }
+  - { id: ch_shop_idle_07, speaker: accountant, at: shelf, bubbles: ["Old ledgers below, new above."] }
+  - { id: ch_shop_idle_08, speaker: accountant, at: board, bubbles: ["One line’s crooked on this table."] }
+  - { id: ch_shop_idle_09, speaker: accountant, at: shelf, bubbles: ["This spine’s coming apart."] }
+  - { id: ch_shop_idle_10, speaker: accountant, at: corner, bubbles: ["Boxes stacked. They won’t fall."] }
+  - { id: ch_shop_idle_11, speaker: accountant, at: table, bubbles: ["Once more, just for the sound."] }
+  - { id: ch_shop_idle_12, speaker: accountant, at: counter, bubbles: ["Lid on the ink pad, or it dries."] }
+  - { id: ch_shop_idle_13, speaker: accountant, at: board, bubbles: ["A new notice on the board."] }
+  - { id: ch_shop_idle_14, speaker: accountant, at: shelf, bubbles: ["Bigger labels. I can read those."] }
+  - { id: ch_shop_idle_15, speaker: accountant, at: corner, bubbles: ["That sack’s tied tight."] }
+  - { id: ch_shop_idle_16, speaker: accountant, at: counter, bubbles: ["Now where’s my ruler?"] }
+  - { id: ch_shop_idle_17, speaker: accountant, at: table, bubbles: ["One coin short. Under the table!"] }
+  - { id: ch_shop_idle_18, speaker: accountant, at: window, bubbles: ["Unloading by the river. Hear them?"] }
+  - { id: ch_shop_idle_19, speaker: accountant, at: board, bubbles: ["Month’s end. I’ll ring that."] }
+  - { id: ch_shop_idle_20, speaker: accountant, at: shelf, bubbles: ["Safe’s shut. One turn of the dial."] }
+  - { id: ch_shop_idle_dawn_01, speaker: accountant, at: counter, when: period_dawn, bubbles: ["Morning. A new page first."] }
+  - { id: ch_shop_idle_dawn_02, speaker: accountant, at: window, when: period_dawn, bubbles: ["Window open. Hold down the paper."] }
+  - { id: ch_shop_idle_dusk_01, speaker: accountant, at: counter, when: period_dusk, bubbles: ["Green lamp on. Easier to read."] }
+  - { id: ch_shop_idle_night_01, speaker: accountant, at: counter, when: period_night, bubbles: ["I’ll leave one light on."] }
+  - { id: ch_shop_idle_night_02, speaker: accountant, at: shelf, when: period_night, bubbles: ["All the ledgers are back."] }
+  - { id: ch_shop_idle_rain_01, speaker: accountant, at: window, when: sky_rain, bubbles: ["Rain. I’ll shut the window."] }
+  - { id: ch_shop_idle_snow_01, speaker: accountant, at: corner, when: sky_snow, bubbles: ["Snow outside. Boxes stay in."] }
+  - { id: ch_shop_idle_fog_01, speaker: accountant, at: shelf, when: sky_fog, bubbles: ["Damp fog. Ledgers further in."] }
+  - { id: ch_shop_idle_spring_01, speaker: accountant, at: window, when: season_spring, bubbles: ["Swallows are nesting outside."] }
+  - { id: ch_shop_idle_summer_01, speaker: accountant, at: counter, when: season_summer, bubbles: ["One wave of the fan. Slips gone!"] }
+  - { id: ch_shop_idle_autumn_01, speaker: accountant, at: corner, when: season_autumn, bubbles: ["Autumn. Everything gets weighed."] }
+  - { id: ch_shop_idle_winter_01, speaker: accountant, at: table, when: season_winter, bubbles: ["Cold day. Even the beads are icy."] }

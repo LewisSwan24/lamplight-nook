@@ -8,7 +8,7 @@ import { FROM_AFAR, type TemplateId } from '../shared/templates';
 import type { DecisionRequest, LanRole, LanSees, ShareFormat } from '../shared/types';
 import type { FamilyPills, PillTap } from '../shared/familypills';
 import type { Pickups } from '../shared/pickups';
-import { farView, type FarEvent } from '../shared/farview';
+import { farView, type FarEvent, type FarView } from '../shared/farview';
 import { lanPage } from './lan-page';
 import type { Part } from '../shared/gauges';
 import { urgent, type Help } from '../shared/urgent';
@@ -38,7 +38,7 @@ export type LanNote = { id: string; text: string; due?: string; at?: string };
 export type LanToday = { /** Today's medicines of the one whose phone it is (D39). */ pills: FamilyPills | null; /** Who comes for what (D37). */ pickups: Pickups; /** What is written for the day's meals (K429). */ meals: string[]; plan: { n: number; at: string; to: string; text: string; done: boolean }[]; habits: { id: string; name: string; done: boolean }[]; /** What is to be bought (K364). */ buy: { id: string; text: string; done: boolean }[]; /** The rest of the day's sheet (plan-2.1.md K402): what the day holds, chores, water and numbers. */ dated: string[]; chores: { id: string; name: string; done: boolean }[]; water: { n: number; goal: number } | null; gauges: { id: string; part?: Part; name: string; unit: string; two: boolean; v?: number; w?: number }[]; /** Homework and the school bag, by the day (D33). */ school: { title: string; list: { id: string; name: string; done: boolean }[] }[] };
 export const NO_DAY: LanToday = { meals: [], plan: [], habits: [], buy: [], dated: [], chores: [], water: null, gauges: [], school: [], pickups: [], pills: null };
 export type LanTick = PillTap | { /** Handed over (D37). */ pickup: string } | { habit: string; done: boolean } | { plan: number; done: boolean } | { buy: string; done: boolean } | { chore: string; done: boolean } | { school: string; done: boolean } | { glasses: number } | { gauge: string; /** Morning or evening (D44); without it, a page left open since before, and the clock says. */ part?: Part; v: number; w?: number };
-export type LanDevice = { /** Whether it may see and tick the notes on the board (plan-2.1.md K312). */ notes?: boolean; /** The homework and the school bag, with the children's names: never without being asked for by itself (D35). */ school?: boolean; /** Who comes for what they ordered, and what they owe: by itself as well (D37). */ bookings?: boolean; /** Whose medicines it may see and tick off: a name, '' for the owner's own, absent for nobody's (D39). */ pills?: string; /** For the family: large, and nothing of the work in the shop. */ home?: boolean; /** Whether the works it may look at may also be kept on it, as files: by itself as well (D43). */ take?: boolean; id: string; name: string; added: string; paired: boolean; lastSeen?: string; role: LanRole; sees: LanSees; capUsd: number };
+export type LanDevice = { /** Whether it may see and tick the notes on the board (plan-2.1.md K312). */ notes?: boolean; /** The numbers of the day with them, blood pressure among them: off until asked for. */ numbers?: boolean; /** The homework and the school bag, with the children's names: never without being asked for by itself (D35). */ school?: boolean; /** Who comes for what they ordered, and what they owe: by itself as well (D37). */ bookings?: boolean; /** Whose medicines it may see and tick off: a name, '' for the owner's own, absent for nobody's (D39). */ pills?: string; /** For the family: large, and nothing of the work in the shop. */ home?: boolean; /** Whether the works it may look at may also be kept on it, as files: by itself as well (D43). */ take?: boolean; id: string; name: string; added: string; paired: boolean; lastSeen?: string; role: LanRole; sees: LanSees; capUsd: number };
 /** A commission under way, as a device that may answer for it sees it. */
 export type LanRun = { run: string; title: string };
 /** A finished work as a device sees it in the list. */
@@ -117,6 +117,8 @@ export class LanServer {
   private kept: Kept[];
   private events: (LanEvent & { seq: number })[] = [];
   private seq = 0;
+  /** Rounds finished since the shop opened, and the work each of them is. */
+  private onShelf = new Map<string, string>();
   private waiting = new Set<() => void>();
   private wrongTries = 0;
   private pausedUntil = 0;
@@ -139,7 +141,7 @@ export class LanServer {
     /** Where a line would rather go than on the board (plan-2.1.md K413), in words; null for an ordinary note. */
     belongs?: (line: string, school: boolean) => string | null;
     /** What a question comes to (K498); it is then not written down. */
-    question?: (line: string, school: boolean) => string | null;
+    question?: (line: string, school: boolean, numbers: boolean) => string | null;
     /** What to tell about the line that was just put where it belongs (K433). */
     told?: () => string | null;
     /** Today as the board has it, after one of its lines was ticked, or a tick taken back (K335). */
@@ -156,7 +158,7 @@ export class LanServer {
     running?: () => LanRun[];
     word?: (run: string, text: string) => boolean;
     /** Something to change in a finished work (plan-2.1.md K277), from a device that may both see it and hand work in. */
-    change?: (who: { id: string; name: string }, work: string, ask: string) => { ok: true } | { ok: false; why: 'cap' | 'busy' };
+    change?: (who: { id: string; name: string }, work: string, ask: string) => { ok: true; /** The staff are at it: this one comes after (D48). */ next?: boolean } | { ok: false; why: 'cap' | 'gone' };
   }) {
     this.file = opts.file;
     this.now = opts.now ?? Date.now;
@@ -215,7 +217,7 @@ export class LanServer {
   }
 
   devices(): LanDevice[] {
-    return this.kept.map(({ id, name, added, paired, lastSeen, role, sees, capUsd, notes, school, bookings, pills, home, take }) => ({ take: Boolean(take), id, name, added, paired, ...(lastSeen ? { lastSeen } : {}), role, sees, capUsd, notes: Boolean(notes), school: Boolean(school), bookings: Boolean(bookings), home: Boolean(home), ...(typeof pills === 'string' ? { pills } : {}) }));
+    return this.kept.map(({ id, name, added, paired, lastSeen, role, sees, capUsd, notes, school, bookings, numbers, pills, home, take }) => ({ take: Boolean(take), id, name, added, paired, ...(lastSeen ? { lastSeen } : {}), role, sees, capUsd, notes: Boolean(notes), school: Boolean(school), bookings: Boolean(bookings), numbers: Boolean(numbers), home: Boolean(home), ...(typeof pills === 'string' ? { pills } : {}) }));
   }
 
   /** The owner changed what a device may do; a poll it has waiting hears at once. */
@@ -241,6 +243,15 @@ export class LanServer {
     const d = this.kept.find((x) => x.id === id);
     if (!d) return;
     d.school = on;
+    this.save();
+    for (const wake of this.waiting) wake();
+  }
+
+  /** The owner let a device see and write the numbers of the day, or no longer: with its notes on (docs/clinic.md). */
+  setNumbers(id: string, on: boolean) {
+    const d = this.kept.find((x) => x.id === id);
+    if (!d) return;
+    d.numbers = on;
     this.save();
     for (const wake of this.waiting) wake();
   }
@@ -320,6 +331,20 @@ export class LanServer {
     this.events.push({ ...e, seq: ++this.seq });
     if (this.events.length > KEEP_EVENTS) this.events.shift();
     for (const wake of this.waiting) wake();
+  }
+
+  /** The round is on the shelf now, as this work (D48): a phone that may see the shelf can go there from where it says that it is finished. */
+  shelved(run: string, work: string) {
+    this.onShelf.set(run, work);
+    this.asksChanged();
+  }
+
+  /** What is finished, each with its work where this device may look at that. */
+  private seenBy(device: Kept): FarView {
+    const view = farView(this.events, this.opts.underWay?.() ?? [], device.role === 'watch');
+    if (device.sees === 'none' || !view.done.some((d) => this.onShelf.has(d.run))) return view;
+    const works = this.opts.works?.(device.id, device.sees) ?? [];
+    return { ...view, done: view.done.map((d) => { const work = works.find((w) => w.id === this.onShelf.get(d.run)); return work ? { ...d, work } : d; }) };
   }
 
   /** A request came or went: waiting phones get the new list now. */
@@ -421,17 +446,17 @@ export class LanServer {
       const schoolTick: LanTick | null = school && typeof message.school === 'string' ? { school: message.school, done: message.done === true } : null;
       const own: LanTick | null = bookings && typeof message.pickup === 'string' ? { pickup: message.pickup }
         : pills && typeof message.pill === 'string' && typeof message.at === 'string' && typeof message.day === 'string' ? { pill: message.pill, at: message.at, day: message.day, done: message.done === true } : schoolTick;
-      const seen = (t: LanToday) => ({ school: school ? t.school : [], pickups: bookings ? t.pickups : [], pills: pills ? t.pills : null });
+      const seen = (t: LanToday) => ({ school: school ? t.school : [], pickups: bookings ? t.pickups : [], pills: pills ? t.pills : null, gauges: device.notes && device.numbers ? t.gauges : [] });
       // Let see the homework, the bookings or somebody's medicines only: nothing else of the board is read, answered or changed.
       if (!device.notes) return reply({ notes: null, today: { ...NO_DAY, ...seen(this.opts.today?.(own, device.pills) ?? NO_DAY) } });
       const add = typeof message.text === 'string' ? message.text.trim().slice(0, WORD_MAX) : '';
       // It has a place of its own: which of the two is asked first.
       const belongs = add && message.where === undefined ? this.opts.belongs?.(add, school) : null;
-      const answer = add && message.where === undefined && !belongs ? this.opts.question?.(add, school) : null;
+      const answer = add && message.where === undefined && !belongs ? this.opts.question?.(add, school, Boolean(device.numbers)) : null;
       const done = message.done === true;
       const tick: LanTick | null = typeof message.habit === 'string' ? { habit: message.habit, done } : typeof message.plan === 'number' ? { plan: message.plan, done } : typeof message.buy === 'string' ? { buy: message.buy, done }
         : typeof message.chore === 'string' ? { chore: message.chore, done } : typeof message.school === 'string' ? schoolTick : Number.isInteger(message.glasses) ? { glasses: message.glasses as number }
-        : typeof message.gauge === 'string' && typeof message.v === 'number' ? { gauge: message.gauge, v: message.v, ...(typeof message.w === 'number' ? { w: message.w } : {}), ...(message.part === 'am' || message.part === 'pm' ? { part: message.part } : {}) } : own;
+        : device.numbers && typeof message.gauge === 'string' && typeof message.v === 'number' ? { gauge: message.gauge, v: message.v, ...(typeof message.w === 'number' ? { w: message.w } : {}), ...(message.part === 'am' || message.part === 'pm' ? { part: message.part } : {}) } : own;
       const notes = this.opts.notes(typeof message.id === 'string' ? { tick: message.id } : add && !belongs && !answer ? { add, there: message.where === 'there' } : null, school);
       const today = this.opts.today?.(tick, device.pills) ?? NO_DAY;
       const told = message.where === 'there' ? this.opts.told?.() : null;
@@ -463,7 +488,7 @@ export class LanServer {
     // Removed while it waited: nothing more for it.
     if (!this.kept.includes(device)) return end(403);
     // `events` is for a page left open since before D36, which still walks through them.
-    return reply({ events: [], home: Boolean(device.home), view: device.home ? null : farView(this.events, this.opts.underWay?.() ?? [], device.role === 'watch'), next: this.seq, asks: device.home && device.role === 'watch' ? [] : this.opts.asks?.() ?? [], version: this.version, role: device.role, sees: device.sees, notes: Boolean(device.notes), school: Boolean(device.school), bookings: Boolean(device.bookings), pills: device.pills !== undefined, changes: device.role === 'commission' && Boolean(this.opts.change), running: device.role === 'watch' || device.home ? [] : this.opts.running?.() ?? [] });
+    return reply({ events: [], home: Boolean(device.home), view: device.home ? null : this.seenBy(device), next: this.seq, asks: device.home && device.role === 'watch' ? [] : this.opts.asks?.() ?? [], version: this.version, role: device.role, sees: device.sees, notes: Boolean(device.notes), school: Boolean(device.school), bookings: Boolean(device.bookings), pills: device.pills !== undefined, changes: device.role === 'commission' && Boolean(this.opts.change), running: device.role === 'watch' || device.home ? [] : this.opts.running?.() ?? [] });
   }
 
   private waitForNews() {

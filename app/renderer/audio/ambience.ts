@@ -23,7 +23,8 @@ const STREET = 0.6;
 const NIGHT = { street: 0.4, water: 0.7 } as const;
 const ROOM_WATER = 0.25;
 const ROOM_RAIN = 0.25;
-const RIVER_ROOMS: readonly RoomId[] = ['flowershop', 'bookshop'];
+/** The rooms along the river street, where the water is heard. */
+export const RIVER_ROOMS: readonly RoomId[] = ['flowershop', 'bookshop', 'clinic', 'school', 'countinghouse'];
 
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 

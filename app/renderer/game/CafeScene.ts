@@ -23,6 +23,12 @@ import flowershopUrl from '../../../assets/sprites/flowershop-room.png';
 import flowershopPiecesUrl from '../../../assets/sprites/flowershop-pieces.png';
 import bookshopUrl from '../../../assets/sprites/bookshop-room.png';
 import bookshopPiecesUrl from '../../../assets/sprites/bookshop-pieces.png';
+import clinicUrl from '../../../assets/sprites/clinic-room.png';
+import clinicPiecesUrl from '../../../assets/sprites/clinic-pieces.png';
+import schoolUrl from '../../../assets/sprites/school-room.png';
+import schoolPiecesUrl from '../../../assets/sprites/school-pieces.png';
+import countingUrl from '../../../assets/sprites/countinghouse-room.png';
+import countingPiecesUrl from '../../../assets/sprites/countinghouse-pieces.png';
 import gardenUrl from '../../../assets/sprites/garden.png';
 import gardenCropsUrl from '../../../assets/sprites/garden-crops.png';
 import dogUrl from '../../../assets/sprites/dog.png';
@@ -55,6 +61,7 @@ import townPropsUrl from '../../../assets/sprites/town-props.png';
 import townSignsUrl from '../../../assets/sprites/town-signs.png';
 import townStreetUrl from '../../../assets/sprites/town-street.png';
 import shopsDecorUrl from '../../../assets/sprites/shops-decor.png';
+import roomsDecorUrl from '../../../assets/sprites/rooms-decor.png';
 import christmasUrl from '../../../assets/sprites/decor-christmas.png';
 import halloweenUrl from '../../../assets/sprites/decor-halloween.png';
 import newYearUrl from '../../../assets/sprites/decor-new_year.png';
@@ -82,6 +89,9 @@ import guiyiUrl from '../../../assets/sprites/guiyi.png';
 import axinUrl from '../../../assets/sprites/axin.png';
 import fangjieUrl from '../../../assets/sprites/fangjie.png';
 import jianboUrl from '../../../assets/sprites/jianbo.png';
+import clinicianUrl from '../../../assets/sprites/clinician.png';
+import teacherUrl from '../../../assets/sprites/teacher.png';
+import accountantUrl from '../../../assets/sprites/accountant.png';
 import xiaojuUrl from '../../../assets/sprites/xiaoju.png';
 import you1Url from '../../../assets/sprites/you-1.png';
 import you2Url from '../../../assets/sprites/you-2.png';
@@ -146,7 +156,7 @@ const SEASON_URLS: Record<Season, string> = { spring: springUrl, summer: summerU
 const WEATHER_URLS: Record<(typeof SKIES)[number], string> = {
   rain: rainUrl, snow: snowUrl, leaves: leavesUrl, petals: petalsUrl, fog: fogUrl, wind: windUrl, storm: stormUrl,
 };
-const SHEETS: Record<ActorId | GuestId, string> = { adeng: adengUrl, xiaoju: xiaojuUrl, laoshi: laoshiUrl, qingdai: qingdaiUrl, xiaodou: xiaodouUrl, aqian: aqianUrl, xiaozhe: xiaozheUrl, xiaoding: xiaodingUrl, guiyi: guiyiUrl, axin: axinUrl, fangjie: fangjieUrl, jianbo: jianboUrl, cat: catUrl, baker: bakerUrl, postman: postmanUrl, mechanic: mechanicUrl, granny: grannyUrl, student: studentUrl, cook: cookUrl, lodger: lodgerUrl, florist: floristUrl, organizer: organizerUrl, pupil: pupilUrl, bookkeeper: bookkeeperUrl, dad: dadUrl, editor: editorUrl, mum: mumUrl, bookseller: booksellerUrl };
+const SHEETS: Record<ActorId | GuestId, string> = { adeng: adengUrl, xiaoju: xiaojuUrl, laoshi: laoshiUrl, qingdai: qingdaiUrl, xiaodou: xiaodouUrl, aqian: aqianUrl, xiaozhe: xiaozheUrl, xiaoding: xiaodingUrl, guiyi: guiyiUrl, axin: axinUrl, fangjie: fangjieUrl, jianbo: jianboUrl, clinician: clinicianUrl, teacher: teacherUrl, accountant: accountantUrl, cat: catUrl, baker: bakerUrl, postman: postmanUrl, mechanic: mechanicUrl, granny: grannyUrl, student: studentUrl, cook: cookUrl, lodger: lodgerUrl, florist: floristUrl, organizer: organizerUrl, pupil: pupilUrl, bookkeeper: bookkeeperUrl, dad: dadUrl, editor: editorUrl, mum: mumUrl, bookseller: booksellerUrl };
 /** The neighbours' sheets, for a picture of one on a card (plan-2.1.md K46). */
 export const GUEST_SHEETS: Record<GuestId, string> = SHEETS;
 /** And everyone's, for a picture of them all (K349). */
@@ -189,7 +199,7 @@ const INK = 0x3b2a1e;
 const ROOM_ART = {
   cafe: [cafeUrl, cafePiecesUrl], study: [studyUrl, studyPiecesUrl], print: [printUrl, printPiecesUrl],
   studio: [studioUrl, studioPiecesUrl], workshop: [workshopUrl, workshopPiecesUrl], bakery: [bakeryUrl, bakeryPiecesUrl],
-  post: [postUrl, postPiecesUrl], flowershop: [flowershopUrl, flowershopPiecesUrl], bookshop: [bookshopUrl, bookshopPiecesUrl],
+  post: [postUrl, postPiecesUrl], flowershop: [flowershopUrl, flowershopPiecesUrl], bookshop: [bookshopUrl, bookshopPiecesUrl], clinic: [clinicUrl, clinicPiecesUrl], school: [schoolUrl, schoolPiecesUrl], countinghouse: [countingUrl, countingPiecesUrl],
 } as const;
 /** Where the blank commission form lies on the counter (top-left corner, canvas pixels). */
 const FLOOR_LAMP = 0.2;
@@ -459,6 +469,7 @@ export class CafeScene extends Phaser.Scene {
     preloadTownGrowth(this.load);
     preloadTownDecor(this.load);
     this.load.image('shops-decor', shopsDecorUrl);
+    this.load.image('rooms-decor', roomsDecorUrl);
     this.load.image('garden', gardenUrl);
     this.load.spritesheet('garden-crops', gardenCropsUrl, { frameWidth: 16, frameHeight: 16 });
     this.load.spritesheet('dog', dogUrl, { frameWidth: DOG_FRAME.width, frameHeight: DOG_FRAME.height });

@@ -1,3 +1,4 @@
+import { HEALTH } from './health';
 import type { TemplateId } from './templates';
 
 /**
@@ -56,6 +57,7 @@ const LIKE: readonly (readonly [TemplateId, RegExp])[] = [
   ['letter', /写(?:一)?封.{0,12}信|求职信|感谢信|推荐信|\b(?:cover|thank-you|recommendation) letter\b|\bwrite (?:a|an) .{0,20}(?:letter|email)\b/i],
   ['sheet', /表格|\bexcel\b|\bspreadsheet\b/i],
   ['page', /网页|网站|\b(?:web ?page|web ?site|landing page)\b/i],
+  ['health', HEALTH],
   ['research', /查(?:一查|查|一下)?资料|调研|综述|\bresearch\b/i],
   ['document', /\bword\b|文档|\bdocument\b/i],
   ['plan', /计划|规划|\bplan\b/i],
@@ -76,6 +78,6 @@ export function kindLike(want: string): TemplateId | null {
     return (inFirst.length ? inFirst : hits).sort((a, b) => a.i - b.i)[0]?.id ?? null;
   }
   // "a website for my cafe with a menu" is a website; "plan" and "document" say little by themselves.
-  const wide = (id: TemplateId) => Number(id === 'plan' || id === 'document' || id === 'research');
+  const wide = (id: TemplateId) => Number(id === 'plan' || id === 'document' || id === 'research' || id === 'health');
   return (inFirst.length ? inFirst : hits).sort((a, b) => wide(a.id) - wide(b.id) || a.at - b.at || a.i - b.i)[0]?.id ?? null;
 }

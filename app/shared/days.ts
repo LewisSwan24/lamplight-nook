@@ -1,4 +1,5 @@
 import { bedNews } from './growth';
+import { aboutHealth } from './health';
 import { fill, strings } from './i18n';
 import { localDay } from './localday';
 import { crews } from './crew';
@@ -52,7 +53,9 @@ export function shopTimeline(memory: Memory, now = new Date()): DayEntry[] {
     const stage = stageNews(bean, ++bean);
     if (stage) entries.push({ date: dayOf(madeAt(memo.id)), text: grown[stage as 2 | 3] });
   }
-  works.forEach((w, i) => {
+  works.forEach((memo, i) => {
+    // What was asked about somebody's health is counted, not named (docs/clinic.md).
+    const w = aboutHealth(memo) ? { ...memo, title: strings.ui.templates.health } : memo;
     const n = before + i + 1;
     const date = dayOf(madeAt(w.id));
     if (n === 1) entries.push({ date, text: fill(N.firstWork, { title: w.title }) });

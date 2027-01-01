@@ -8,7 +8,7 @@ export type FarLine = { word: FarWord; n: number; t: number; /** When it began, 
 /** What went on, looked back at: every stretch of handiwork is one line, with the steps behind it. */
 const HANDS: readonly FarWord[] = ['think', 'look', 'write', 'change', 'try', 'busy', 'again', 'wait', 'back'];
 export type FarJob = { run: string; title: string; t: number; lines: FarLine[] };
-export type FarView = { now: { run: string; title: string; word: FarWord; step?: FarEvent['step'] }[]; done: { run: string; title: string; t: number; how: 'done' | 'failed' | 'stopped' }[]; log: FarJob[] };
+export type FarView = { now: { run: string; title: string; word: FarWord; step?: FarEvent['step'] }[]; done: { run: string; title: string; t: number; how: 'done' | 'failed' | 'stopped'; /** On the shelf, for a device that may look there. */ work?: { id: string; title: string } }[]; log: FarJob[] };
 export const [FAR_DONE, FAR_JOBS, FAR_LINES, FAR_MORE] = [5, 6, 30, 12];
 
 const OF_KIND: Partial<Record<AiEventKind, FarWord>> = {

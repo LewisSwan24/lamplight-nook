@@ -44,7 +44,7 @@ import type { Provider } from './providers';
 /** `cabinet` and `mailslot`: the filing cabinet beside the bookcase and the letter holder by the front door (road-to-1.3.md C8). */
 export type AnchorId = 'door' | 'counter' | 'table' | 'board' | 'window' | 'shelf' | 'corner' | 'cabinet' | 'mailslot';
 
-export type ActorId = 'adeng' | 'xiaoju' | 'laoshi' | 'qingdai' | 'xiaodou' | 'aqian' | 'xiaozhe' | 'xiaoding' | 'guiyi' | 'axin' | 'fangjie' | 'jianbo' | 'cat';
+export type ActorId = 'adeng' | 'xiaoju' | 'laoshi' | 'qingdai' | 'xiaodou' | 'aqian' | 'xiaozhe' | 'xiaoding' | 'guiyi' | 'axin' | 'fangjie' | 'jianbo' | 'clinician' | 'teacher' | 'accountant' | 'cat';
 /**
  * Neighbours who drop in now and then: Auntie Olive from the bakery, Axin the postman, and those the work brings (game/guests.ts):
  * since plan-1.6.md F1 also Old Ma from the noodle bar (`cook`) and Lin who lives upstairs (`lodger`), and since F2 Fern
@@ -508,6 +508,8 @@ export interface LamplightApi {
   /** Whether it may keep the works it sees, as files (D43). */
   lanSetTake(id: string, on: boolean): Promise<LanState>;
   lanSetBookings(id: string, on: boolean): Promise<LanState>;
+  /** The numbers written down each day, blood pressure and weight among them (docs/clinic.md). */
+  lanSetNumbers(id: string, on: boolean): Promise<LanState>;
   lanSetPills(id: string, who: string | null): Promise<LanState>;
   lanSetHome(id: string, on: boolean): Promise<LanState>;
   lanSetName(id: string, name: string): Promise<LanState>;
@@ -537,10 +539,10 @@ export interface LamplightApi {
   /** Save a finished work as a file where the user picks: its files in a zip, or its page as a PDF. Nothing is sent anywhere. */
   /** How a work on the shelf can be shared (E2): its formats, the one that suits it first, and the cloud folders it can go into. */
   shareOptions(id: string): Promise<ShareOptions | null>;
-  /** Made ready to be dragged or copied (D41): the name of the file, null when there is nothing to send. */
-  prepareWork(id: string, as: ShareFormat): Promise<string | null>;
+  /** Made ready to be dragged or copied (D41): what the file is called and how large it is. */
+  prepareWork(id: string, as: ShareFormat): Promise<OnItsWay>;
   /** Put on the clipboard as a file, to be pasted into a message. */
-  copyWork(id: string, as: ShareFormat): Promise<boolean>;
+  copyWork(id: string, as: ShareFormat): Promise<OnItsWay>;
   /** Begins dragging it out of the window; only what was made ready. */
   dragWork(id: string, as: ShareFormat): void;
   /** Share a work as one file: saved where the user picks, or into a connected cloud folder (`cloud`, its id). */
@@ -942,6 +944,8 @@ export type CommissionResult = {
   converted?: 'pdfToWord' | 'sheetAsList';
   /** A research write-up's sources, checked (C7). */
   citations?: Citations;
+  /** An answer from the clinic: the card says what it is not (docs/clinic.md). */
+  health?: true;
   /** The work as it was before this round is kept and can be put back. */
   canRestore?: boolean;
   /** Done in the user's own folder: which of their files it changed and which it made (paths inside the folder). */
@@ -1201,6 +1205,7 @@ export const IPC = {
   lanSetHome: 'lan:set-home',
   lanSetTake: 'lan:set-take',
   lanSetBookings: 'lan:set-bookings',
+  lanSetNumbers: 'lan:set-numbers',
   sendPostcard: 'postcard:send',
   openPostcard: 'postcard:open',
   keptPostcards: 'postcard:kept',
@@ -1442,6 +1447,8 @@ export type CommissionMemo = {
    * Only these go in its zip (A8); the rest of the folder is the user's.
    */
   touched?: string[];
+  /** Made since its kind has a shop of its own (MOVED_FROM); absent on those made where it was done before. */
+  moved?: true;
   /** A repair's branch and review sheet (plan-1.8.md H9). */
   repair?: RepairRecord;
   /** The project it belongs to (1.2). Every commission has one once the notebook is open (projects.ts). */
@@ -1561,6 +1568,8 @@ export type Work = {
   shop: Shop;
   /** The kind of work it was ordered as, if any: the flower shop pins its flower cards on its wall (plan-2.0.md J12). */
   template?: string;
+  /** About somebody's health (shared/health.ts): on the shelf, and spoken of nowhere else. */
+  hushed?: boolean;
   /** The neighbour who asked for it (plan-2.1.md K265). */
   neighbour?: GuestId;
   /** Put away by the user (plan-2.1.md K43). */
@@ -1658,6 +1667,8 @@ export type ProjectTimeline = {
 export type ExportResult = 'saved' | 'cancelled' | 'gone' | 'empty';
 /** How a work goes out (docs/plan-1.5.md E2): a page as a PDF or as one page file, a document or picture as it is, or a zip. */
 /** `long`: a page as one tall picture (plan-2.1.md K220). */
+/** The file a work goes out as (D41), or why there is none: nothing left of it, or it could not be made this time. */
+export type OnItsWay = { name: string; size: number } | 'gone' | 'failed';
 export type ShareFormat = 'pdf' | 'page' | 'long' | 'file' | 'zip';
 export type ShareOptions = { formats: ShareFormat[]; clouds: { id: string; label: string }[]; /** How a work of this kind was sent the last time (D41). */ last?: ShareFormat };
 /** `cloud`: it went into a connected cloud folder, for the user to share from there. */
@@ -1669,7 +1680,7 @@ export type ShareResult = ExportResult | 'cloud';
 export type LanRole = 'watch' | 'approve' | 'commission';
 /** Which finished works a paired device may look at (plan-2.1.md K229): none until the owner says so, those it handed in itself, or all. */
 export type LanSees = 'none' | 'own' | 'all';
-export type LanState = { on: boolean; addresses: string[]; devices: { id: string; name: string; added: string; paired: boolean; lastSeen?: string; role: LanRole; sees: LanSees; capUsd: number; notes?: boolean; school?: boolean; bookings?: boolean; pills?: string; home?: boolean; take?: boolean }[]; /** Everybody with medicines written down, '' for the owner (D39). */ pillsOf: string[] };
+export type LanState = { on: boolean; addresses: string[]; devices: { id: string; name: string; added: string; paired: boolean; lastSeen?: string; role: LanRole; sees: LanSees; capUsd: number; notes?: boolean; school?: boolean; bookings?: boolean; numbers?: boolean; pills?: string; home?: boolean; take?: boolean }[]; /** Everybody with medicines written down, '' for the owner (D39). */ pillsOf: string[] };
 /** `today`: the day by the shop's clock (main/clock.ts), which the simulations can move on; the stories go by it (D4). */
 /** `crew`: how many finished works each member of staff was on (plan-1.9.md I0), for their stories (I1); `bonds`: how close each two at home are (I4). */
 export type ShopState = ShopDays & { works: Work[]; today: string; crew: Record<Staffer, number>; bonds: Record<string, Bond>; recall: Partial<Record<Staffer, Recalled[]>> };

@@ -1,0 +1,189 @@
+# Dialogue for the clinic (docs/clinic.md), laid over lines/cafe.yaml: same format, same rules.
+# A stand-in: plain words about the work, nothing about who this is, and never a word of medical advice. The person is not written yet.
+# Spots: 诊所的桌子 (counter), 人体图 (board), 药柜 (shelf), 查书的桌子 (table), 血压计 (corner).
+
+opening:
+  - { id: cl_opening_revise_again_01, speaker: clinician, when: revise_again, bubbles: ["上回改的是{lastAsk}。", "这回{brief}，记下了。"] }
+  - { id: cl_opening_revise_01, speaker: clinician, when: revise, bubbles: ["{brief}？行。", "我把那张纸拿出来。"] }
+  - { id: cl_opening_revise_02, speaker: clinician, when: revise, bubbles: ["{brief}，我来改。"] }
+  - { id: cl_opening_revise_03, speaker: clinician, when: revise, bubbles: ["旧的那张留着。", "{brief}，改好叫你。"] }
+  - { id: cl_opening_has_stuck_note_01, speaker: clinician, when: has_stuck_note, bubbles: ["{brief}，记下了。", "上回在{stuckNote}卡过。", "这回先查那里。"] }
+  - { id: cl_opening_has_memory_01, speaker: clinician, when: has_memory, bubbles: ["{brief}，记下了。", "上回你挑的{lastChoice}。"] }
+  - { id: cl_opening_handed_01, speaker: clinician, when: handed, bubbles: ["东西收到了，我先看看。", "{brief}，记下了。"] }
+  - { id: cl_opening_01, speaker: clinician, bubbles: ["{brief}？", "先坐，我去查。"] }
+  - { id: cl_opening_02, speaker: clinician, bubbles: ["单子我看看。", "{brief}，好。"] }
+  - { id: cl_opening_03, speaker: clinician, bubbles: ["{brief}，我记在本子上。"] }
+
+planning:
+  - { id: cl_planning_01, speaker: clinician, bubbles: ["先想想要查哪几样。"] }
+  - { id: cl_planning_02, speaker: clinician, bubbles: ["一样一样来。"] }
+  - { id: cl_planning_03, speaker: clinician, bubbles: ["先查清楚，再写下来。"] }
+
+draft_ready:
+  - { id: cl_draft_ready_01, speaker: clinician, bubbles: ["稿子好了，在桌上。", "你看过再定。"] }
+  - { id: cl_draft_ready_02, speaker: clinician, bubbles: ["写好了，你先看看。"] }
+  - { id: cl_draft_ready_03, speaker: clinician, bubbles: ["草稿放这儿了。"] }
+
+writing:
+  - { id: cl_writing_01, speaker: clinician, bubbles: ["我写下来。"] }
+  - { id: cl_writing_02, speaker: clinician, bubbles: ["字写大一点，好认。"] }
+  - { id: cl_writing_03, speaker: clinician, bubbles: ["出处写在后面。"] }
+  - { id: cl_writing_04, speaker: clinician, bubbles: ["这句再写明白点。"] }
+
+sub_go_research:
+  - { id: cl_sub_go_research_01, speaker: clinician, bubbles: ["{topic}？我翻翻那本大书。"] }
+  - { id: cl_sub_go_research_02, speaker: clinician, bubbles: ["这个得翻书。"] }
+  - { id: cl_sub_go_research_03, speaker: clinician, bubbles: ["等等，我去找找。"] }
+
+sub_back_research:
+  - { id: cl_sub_back_research_01, speaker: clinician, bubbles: ["找着了。", "用得上的有{count}处。"] }
+  - { id: cl_sub_back_research_02, speaker: clinician, bubbles: ["查到了，出处也记了。"] }
+  - { id: cl_sub_back_research_03, speaker: clinician, bubbles: ["两本书上都这么写。"] }
+
+sub_go_review:
+  - { id: cl_sub_go_review_01, speaker: clinician, bubbles: ["我再对一遍。"] }
+  - { id: cl_sub_go_review_02, speaker: clinician, bubbles: ["跟书上对一对。"] }
+  - { id: cl_sub_go_review_03, speaker: clinician, bubbles: ["一条一条看过去。"] }
+
+sub_back_review:
+  - { id: cl_sub_back_review_has_issues_01, speaker: clinician, when: has_issues, bubbles: ["有{issueCount}处要改。", "我都标出来了。"] }
+  - { id: cl_sub_back_review_no_issues_01, speaker: clinician, when: no_issues, bubbles: ["都对过了，没有错。"] }
+  - { id: cl_sub_back_review_no_issues_02, speaker: clinician, when: no_issues, bubbles: ["跟书上对得上。"] }
+
+sub_go_design:
+  - { id: cl_sub_go_design_01, speaker: clinician, bubbles: ["我对着图看看。"] }
+  - { id: cl_sub_go_design_02, speaker: clinician, bubbles: ["这张图能说明白。"] }
+  - { id: cl_sub_go_design_03, speaker: clinician, bubbles: ["先在图上找到地方。"] }
+
+sub_back_design:
+  - { id: cl_sub_back_design_01, speaker: clinician, bubbles: ["看明白了。"] }
+  - { id: cl_sub_back_design_02, speaker: clinician, bubbles: ["画好了，你看看。"] }
+  - { id: cl_sub_back_design_03, speaker: clinician, bubbles: ["这样写就清楚了。"] }
+
+stuck:
+  - { id: cl_stuck_01, speaker: clinician, bubbles: ["咦，这里不对。", "我换个法子查。"] }
+  - { id: cl_stuck_02, speaker: clinician, bubbles: ["不对。{whatsWrong}。"] }
+  - { id: cl_stuck_03, speaker: clinician, bubbles: ["这页没有，再翻翻。"] }
+
+stuck_long:
+  - { id: cl_stuck_long_01, speaker: clinician, bubbles: ["这个要多查一会儿。"] }
+  - { id: cl_stuck_long_02, speaker: clinician, bubbles: ["还在查，没停。"] }
+  - { id: cl_stuck_long_03, speaker: clinician, bubbles: ["再等等，快找着了。"] }
+
+waiting:
+  - { id: cl_waiting_01, speaker: clinician, bubbles: ["在等回话。"] }
+  - { id: cl_waiting_02, speaker: clinician, bubbles: ["还没好，再等等。"] }
+  - { id: cl_waiting_03, speaker: clinician, bubbles: ["你先坐会儿。"] }
+
+ask:
+  - { id: cl_ask_01, speaker: clinician, bubbles: ["问你个事。", "{question}"] }
+  - { id: cl_ask_02, speaker: clinician, bubbles: ["有件事得你说。", "{question}"] }
+  - { id: cl_ask_03, speaker: clinician, bubbles: ["这儿有两种写法。", "你挑一种？"] }
+
+react_adopted:
+  - { id: cl_react_adopted_01, speaker: clinician, bubbles: ["好，照这个来。"] }
+  - { id: cl_react_adopted_02, speaker: clinician, bubbles: ["记下了。"] }
+  - { id: cl_react_adopted_03, speaker: clinician, bubbles: ["明白了，我接着写。"] }
+
+react_rejected:
+  - { id: cl_react_rejected_01, speaker: clinician, bubbles: ["行，听你的。"] }
+  - { id: cl_react_rejected_02, speaker: clinician, bubbles: ["好，换一个。"] }
+  - { id: cl_react_rejected_03, speaker: clinician, bubbles: ["那这个不要了。"] }
+
+react_delegated:
+  - { id: cl_react_delegated_01, speaker: clinician, bubbles: ["好，我来定。", "定了跟你说。"] }
+  - { id: cl_react_delegated_02, speaker: clinician, bubbles: ["那就{choice}，因为{reason}。"] }
+  - { id: cl_react_delegated_03, speaker: clinician, bubbles: ["先用{choice}。", "不合适再换。"] }
+
+serious:
+  - { id: cl_serious_01, speaker: clinician, bubbles: ["这一步要{action}。", "做了就{consequence}。", "你看一眼再定。"] }
+  - { id: cl_serious_02, speaker: clinician, bubbles: ["{action}，{consequence}。", "得你点头。"] }
+  - { id: cl_serious_03, speaker: clinician, bubbles: ["这一步我不能自己来。", "你看清楚再点。"] }
+
+refused:
+  - { id: cl_refused_01, speaker: clinician, bubbles: ["这个不能碰。", "换条路。"] }
+  - { id: cl_refused_02, speaker: clinician, bubbles: ["这不归我们动手。"] }
+  - { id: cl_refused_03, speaker: clinician, bubbles: ["别人的东西，不翻。"] }
+
+serious_yes:
+  - { id: cl_serious_yes_01, speaker: clinician, bubbles: ["好，我来。"] }
+  - { id: cl_serious_yes_02, speaker: clinician, bubbles: ["知道了，这就动手。"] }
+  - { id: cl_serious_yes_03, speaker: clinician, bubbles: ["就这么办。"] }
+
+serious_no:
+  - { id: cl_serious_no_01, speaker: clinician, bubbles: ["好，不碰它。"] }
+  - { id: cl_serious_no_02, speaker: clinician, bubbles: ["好，先放着。"] }
+  - { id: cl_serious_no_03, speaker: clinician, bubbles: ["不弄了，我绕过去。"] }
+
+done:
+  - { id: cl_done_daytime_01, speaker: clinician, when: daytime, bubbles: ["好了，在桌上。"] }
+  - { id: cl_done_dusk_01, speaker: clinician, when: dusk, bubbles: ["好了。", "天快黑了，路上慢点。"] }
+  - { id: cl_done_night_01, speaker: clinician, when: night, bubbles: ["好了。", "看完早点休息。"] }
+  - { id: cl_done_01, speaker: clinician, bubbles: ["好了，出处写在后面。"] }
+  - { id: cl_done_02, speaker: clinician, bubbles: ["写好了，你慢慢看。"] }
+
+failed:
+  - { id: cl_failed_01, speaker: clinician, bubbles: ["这回没查成。", "卡在{stuckAt}。"] }
+  - { id: cl_failed_02, speaker: clinician, bubbles: ["没弄成。", "卡在{stuckAt}，记下了。"] }
+  - { id: cl_failed_03, speaker: clinician, bubbles: ["今天先到这儿。", "问题写在黑板上了。"] }
+
+net_retry:
+  - { id: cl_net_retry_01, speaker: clinician, bubbles: ["线路断了，我等等再试。"] }
+  - { id: cl_net_retry_02, speaker: clinician, bubbles: ["那头没人应，我再问问。"] }
+  - { id: cl_net_retry_03, speaker: clinician, bubbles: ["信号不好，过会儿再试。"] }
+
+cancelled:
+  - { id: cl_cancelled_01, speaker: clinician, bubbles: ["好，那先放着。"] }
+  - { id: cl_cancelled_02, speaker: clinician, bubbles: ["行，写好的都留着。"] }
+  - { id: cl_cancelled_03, speaker: clinician, bubbles: ["好，不查了。"] }
+
+shop_in:
+  - { id: cl_shop_in_01, speaker: clinician, bubbles: ["来了？坐。"] }
+  - { id: cl_shop_in_02, speaker: clinician, bubbles: ["要查什么，写在单子上。"] }
+  - { id: cl_shop_in_03, speaker: clinician, bubbles: ["本子在墙上，自己拿。"] }
+  - { id: cl_shop_in_dawn_01, speaker: clinician, when: period_dawn, bubbles: ["早，刚开门。"] }
+  - { id: cl_shop_in_day_01, speaker: clinician, when: period_day, bubbles: ["这会儿不忙，坐吧。"] }
+  - { id: cl_shop_in_dusk_01, speaker: clinician, when: period_dusk, bubbles: ["天暗了，我开灯。"] }
+  - { id: cl_shop_in_night_01, speaker: clinician, when: period_night, bubbles: ["灯还开着，进来吧。"] }
+  - { id: cl_shop_in_rain_01, speaker: clinician, when: sky_rain, bubbles: ["下雨了，伞放门口。"] }
+  - { id: cl_shop_in_snow_01, speaker: clinician, when: sky_snow, bubbles: ["外头滑，走慢点。"] }
+  - { id: cl_shop_in_summer_01, speaker: clinician, when: season_summer, bubbles: ["外头热，先坐坐。"] }
+  - { id: cl_shop_in_winter_01, speaker: clinician, when: season_winter, bubbles: ["冷吧，把门带上。"] }
+  - { id: j18_cl_lunch_01, speaker: clinician, when: hours_lunch, bubbles: ["午休，我还在。"] }
+  - { id: j18_cl_lunch_02, speaker: clinician, when: hours_lunch, bubbles: ["吃口饭，你先坐。"] }
+  - { id: j18_cl_closed_01, speaker: clinician, when: hours_closed, bubbles: ["关门了，本子还能用。"] }
+  - { id: j18_cl_closed_02, speaker: clinician, when: hours_closed, bubbles: ["这么晚还来？坐吧。"] }
+
+shop_idle:
+  - { id: cl_shop_idle_01, speaker: clinician, at: shelf, bubbles: ["柜子的标签该换了。"] }
+  - { id: cl_shop_idle_02, speaker: clinician, at: counter, bubbles: ["本子写满了就换一本。"] }
+  - { id: cl_shop_idle_03, speaker: clinician, at: table, bubbles: ["这本书，每年都得换新的。"] }
+  - { id: cl_shop_idle_04, speaker: clinician, at: board, bubbles: ["图挂歪了，扶一扶。"] }
+  - { id: cl_shop_idle_05, speaker: clinician, at: shelf, bubbles: ["抽屉按格子放，好找。"] }
+  - { id: cl_shop_idle_06, speaker: clinician, at: corner, bubbles: ["床单换好了。"] }
+  - { id: cl_shop_idle_07, speaker: clinician, at: counter, bubbles: ["笔又写不出水了。"] }
+  - { id: cl_shop_idle_08, speaker: clinician, at: shelf, bubbles: ["最上面那格，搬凳子才够得着。"] }
+  - { id: cl_shop_idle_09, speaker: clinician, at: table, bubbles: ["书签夹在上回看的那页。"] }
+  - { id: cl_shop_idle_10, speaker: clinician, at: board, bubbles: ["板上的字淡了，描一描。"] }
+  - { id: cl_shop_idle_11, speaker: clinician, at: corner, bubbles: ["枕头拍一拍，松一点。"] }
+  - { id: cl_shop_idle_12, speaker: clinician, at: counter, bubbles: ["椅子腿垫了张纸，不晃了。"] }
+  - { id: cl_shop_idle_13, speaker: clinician, at: counter, bubbles: ["来的人多坐一会儿也行。"] }
+  - { id: cl_shop_idle_14, speaker: clinician, at: shelf, bubbles: ["空盒子攒了一摞，该收了。"] }
+  - { id: cl_shop_idle_15, speaker: clinician, at: table, bubbles: ["这页有人折了角。"] }
+  - { id: cl_shop_idle_16, speaker: clinician, at: window, bubbles: ["窗台擦过了，亮堂。"] }
+  - { id: cl_shop_idle_17, speaker: clinician, at: window, bubbles: ["河上那条船，天天这时候过。"] }
+  - { id: cl_shop_idle_18, speaker: clinician, bubbles: ["门口的垫子抖过了。"] }
+  - { id: cl_shop_idle_19, speaker: clinician, at: board, bubbles: ["明天的事先写上。"] }
+  - { id: cl_shop_idle_20, speaker: clinician, at: corner, bubbles: ["帘子拉开，透透气。"] }
+  - { id: cl_shop_idle_dawn_01, speaker: clinician, at: window, when: period_dawn, bubbles: ["早，窗先开一条缝。"] }
+  - { id: cl_shop_idle_dawn_02, speaker: clinician, at: counter, when: period_dawn, bubbles: ["灯开了，水也烧上了。"] }
+  - { id: cl_shop_idle_dusk_01, speaker: clinician, at: window, when: period_dusk, bubbles: ["天黑得快，灯先点上。"] }
+  - { id: cl_shop_idle_night_01, speaker: clinician, at: counter, when: period_night, bubbles: ["灯留一盏。"] }
+  - { id: cl_shop_idle_night_02, speaker: clinician, at: shelf, when: period_night, bubbles: ["柜门都关好了。"] }
+  - { id: cl_shop_idle_rain_01, speaker: clinician, at: window, when: sky_rain, bubbles: ["下雨了，窗关上。"] }
+  - { id: cl_shop_idle_snow_01, speaker: clinician, when: sky_snow, bubbles: ["雪进门了，拿拖把去。"] }
+  - { id: cl_shop_idle_fog_01, speaker: clinician, at: window, when: sky_fog, bubbles: ["雾大，对岸都看不见。"] }
+  - { id: cl_shop_idle_spring_01, speaker: clinician, at: window, when: season_spring, bubbles: ["河边的柳树发芽了。"] }
+  - { id: cl_shop_idle_summer_01, speaker: clinician, at: window, when: season_summer, bubbles: ["竹帘放下来，凉快些。"] }
+  - { id: cl_shop_idle_autumn_01, speaker: clinician, when: season_autumn, bubbles: ["门口的落叶扫了一大堆。"] }
+  - { id: cl_shop_idle_winter_01, speaker: clinician, at: corner, when: season_winter, bubbles: ["毯子换成厚的了。"] }

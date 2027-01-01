@@ -6,17 +6,20 @@ import { cameraFor, CAMERA_W, doorOf, FRONTS, frontAt, OPEN, RIVER, streetAt, TO
 
 // plan-2.0.md J1: past the bridge at the far end of the first street, a street along the river.
 describe('the river street, as drawn', () => {
-  it('starts with the bridge, then the florist, the old clock tower, the bookshop, and the riverbank', () => {
+  it('starts with the bridge, then the florist, the old clock tower, the bookshop, the riverbank, then the clinic, the school and the counting house at its end', () => {
     expect(river.height).toBe(main.height);
     expect(river.kerb).toBe(main.kerb);
     expect(river.bridge.x).toBe(0);
-    expect(river.fronts.map((f) => f.id)).toEqual(['flowershop', 'bookshop']);
-    const [florist, bookshop] = river.fronts;
+    expect(river.fronts.map((f) => f.id)).toEqual(['flowershop', 'bookshop', 'clinic', 'school', 'countinghouse']);
+    const [florist, bookshop, clinic, school, counting] = river.fronts;
     expect(florist.x).toBeGreaterThanOrEqual(river.bridge.x + river.bridge.w);
     expect(river.tower.x).toBeGreaterThanOrEqual(florist.x + florist.w);
     expect(bookshop.x).toBeGreaterThanOrEqual(river.tower.x + river.tower.w);
     // A stretch of riverbank after the bookshop, a canvas wide, for what grows along the river later.
-    expect(river.width - (bookshop.x + bookshop.w)).toBeGreaterThanOrEqual(CAMERA_W / 2);
+    expect(clinic.x - (bookshop.x + bookshop.w)).toBeGreaterThanOrEqual(CAMERA_W / 2);
+    expect(clinic.x + clinic.w).toBeLessThan(school.x);
+    expect(school.x + school.w).toBeLessThan(counting.x);
+    expect(counting.x + counting.w).toBeLessThan(river.width);
   });
 
   it('puts each door inside its front', () => {
@@ -32,7 +35,7 @@ describe('the river street, joined on', () => {
 
   it('has the florist and the bookshop to the right of the post office, where the river street has them', () => {
     const ids = FRONTS.map((f) => f.id);
-    expect(ids.slice(-3)).toEqual(['post', 'flowershop', 'bookshop']);
+    expect(ids.slice(-6)).toEqual(['post', 'flowershop', 'bookshop', 'clinic', 'school', 'countinghouse']);
     for (const f of river.fronts) expect(FRONTS.find((g) => g.id === f.id)).toMatchObject({ x: RIVER.x + f.x, w: f.w, door: RIVER.x + f.door });
   });
 

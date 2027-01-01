@@ -17,15 +17,15 @@ import type { ActorId, AiEvent, AnchorId } from '../app/shared/types';
 // The shops along the street (road-to-1.4.md D2, plan-1.6.md F1): rooms on the cafe's floor plan, each with a person of its own.
 
 // The two on the river street came in 2.0 (plan-2.0.md J2).
-const NEW = ['print', 'studio', 'workshop', 'bakery', 'post', 'flowershop', 'bookshop'] as const;
-const WHO = { print: 'aqian', studio: 'xiaozhe', workshop: 'xiaoding', bakery: 'guiyi', post: 'axin', flowershop: 'fangjie', bookshop: 'jianbo' } as const;
+const NEW = ['print', 'studio', 'workshop', 'bakery', 'post', 'flowershop', 'bookshop', 'clinic', 'school', 'countinghouse'] as const;
+const WHO = { print: 'aqian', studio: 'xiaozhe', workshop: 'xiaoding', bakery: 'guiyi', post: 'axin', flowershop: 'fangjie', bookshop: 'jianbo', clinic: 'clinician', school: 'teacher', countinghouse: 'accountant' } as const;
 const read = (p: string) => readFileSync(p, 'utf8');
 const cafeRules = parseRules(read('rules/cafe.yaml'));
 const anims = parseAnimTable(read('rules/anim-fallback.yaml'));
 
 describe('the rooms', () => {
   it('are the cafe, the study and the shops along the street; only the first two can be the home shop', () => {
-    expect(ROOMS).toEqual(['cafe', 'study', 'print', 'studio', 'workshop', 'bakery', 'post', 'flowershop', 'bookshop']);
+    expect(ROOMS).toEqual(['cafe', 'study', 'print', 'studio', 'workshop', 'bakery', 'post', 'flowershop', 'bookshop', 'clinic', 'school', 'countinghouse']);
     expect(SCENES).toEqual(['cafe', 'study']);
     for (const r of NEW) {
       expect(cleanRoom(r)).toBe(r);
@@ -43,7 +43,7 @@ describe('the rooms', () => {
   it('each new shop has its own person; Adeng only comes in with an order and goes home again (D3)', () => {
     for (const r of NEW) expect(ROOM_CREW[r]).toEqual([WHO[r]]);
     for (const r of SCENES) expect(ROOM_CREW[r]).toEqual([...STAFF, 'cat']);
-    expect(ALL_STAFF).toEqual([...STAFF, 'aqian', 'xiaozhe', 'xiaoding', 'guiyi', 'axin', 'fangjie', 'jianbo']);
+    expect(ALL_STAFF).toEqual([...STAFF, 'aqian', 'xiaozhe', 'xiaoding', 'guiyi', 'axin', 'fangjie', 'jianbo', 'clinician', 'teacher', 'accountant']);
   });
 
   it('loads a sprite sheet for everyone who stands in a room', () => {

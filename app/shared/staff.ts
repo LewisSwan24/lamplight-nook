@@ -13,7 +13,7 @@ export const STAFF: ActorId[] = ['adeng', 'xiaoju', 'laoshi', 'qingdai', 'xiaodo
  * since F2 Axin the postman, at the post office; since plan-2.0.md J2 Fern at the flower shop and Uncle Page at the
  * bookshop, on the river street.
  */
-export const SHOP_STAFF: ActorId[] = ['aqian', 'xiaozhe', 'xiaoding', 'guiyi', 'axin', 'fangjie', 'jianbo'];
+export const SHOP_STAFF: ActorId[] = ['aqian', 'xiaozhe', 'xiaoding', 'guiyi', 'axin', 'fangjie', 'jianbo', 'clinician', 'teacher', 'accountant'];
 /** Everyone, in the order of the portraits. */
 export const ALL_STAFF: ActorId[] = [...STAFF, ...SHOP_STAFF];
 
@@ -31,6 +31,9 @@ export const ROOM_CREW: Record<RoomId, ActorId[]> = {
   post: ['axin'],
   flowershop: ['fangjie'],
   bookshop: ['jianbo'],
+  clinic: ['clinician'],
+  school: ['teacher'],
+  countinghouse: ['accountant'],
 };
 
 /** Where to find somebody with a word for you: the shop they keep, or home, where the five are and where neighbours drop in. */

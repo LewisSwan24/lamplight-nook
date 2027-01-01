@@ -245,6 +245,9 @@ describe('the page on the phone', () => {
     const scripts = [...lanPage().matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
     expect(scripts).toHaveLength(2);
     expect(() => new Function(scripts[1])).not.toThrow();
+    // Asked about before the code, which works once, is used up (D48).
+    expect(scripts[1]).toContain('/MicroMessenger|\\bQQ\\//i');
+    expect(scripts[1].indexOf('W.inChat;')).toBeLessThan(scripts[1].indexOf("localStorage.setItem('nook'"));
   });
 });
 
@@ -505,7 +508,40 @@ describe('blood pressure from a phone', () => {
     const port = await s.start(0);
     const d = await pairUp(s, port);
     s.setNotes(d.id, true);
-    for (const [i, part] of ['pm', undefined, 'noon'].entries()) await send(port, '/notes', sealed(d.id, d.k, { c: i + 2, gauge: 'g1', part, v: 128, w: 82 }));
+    // The numbers of the day are a switch of their own, off until asked for (docs/clinic.md).
+    await send(port, '/notes', sealed(d.id, d.k, { c: 2, gauge: 'g1', v: 128, w: 82 }));
+    expect(ticks.splice(0)).toEqual([null]);
+    s.setNumbers(d.id, true);
+    for (const [i, part] of ['pm', undefined, 'noon'].entries()) await send(port, '/notes', sealed(d.id, d.k, { c: i + 3, gauge: 'g1', part, v: 128, w: 82 }));
     expect(ticks).toEqual([{ gauge: 'g1', v: 128, w: 82, part: 'pm' }, { gauge: 'g1', v: 128, w: 82 }, { gauge: 'g1', v: 128, w: 82 }]);
+  });
+});
+
+describe('a finished work is one tap from where the phone says that it is finished', () => {
+  const start = async () => {
+    const s = new LanServer({ file: join(mkdtempSync(join(tmpdir(), 'lamplight-lan-')), 'devices.json'), addresses: () => ['127.0.0.1'], now: () => clock, waitMs: 200,
+      works: (_d, sees) => (sees === 'all' ? [{ id: 'c1', title: '报名页', date: '2026-12-31' }] : []) });
+    servers.push(s);
+    const port = await s.start(0);
+    const d = await pairUp(s, port);
+    let c = 1;
+    const done = async () => open(d.k, (await send(port, '/poll', sealed(d.id, d.k, { c: ++c, after: 0 }))).text).view.done;
+    for (const run of ['r1', 'r2']) s.push({ t: 1, kind: 'done', agent: 'main', plain: '', run, title: run === 'r1' ? '报名页' : '别人的信' });
+    return { s, d, done };
+  };
+  it('names the work for a device that may see it, and for no other', async () => {
+    const { s, d, done } = await start();
+    s.shelved('r1', 'c1'); s.shelved('r2', 'c2');
+    expect(JSON.stringify(await done())).not.toMatch(/"work"/);
+    s.setSees(d.id, 'all');
+    const seen = Object.fromEntries((await done()).map((x: { run: string; work?: object }) => [x.run, x.work]));
+    expect(seen).toEqual({ r1: { id: 'c1', title: '报名页', date: '2026-12-31' }, r2: undefined });
+  });
+  it('a phone that waits hears of it as soon as the work is on the shelf', async () => {
+    const { s, d, done } = await start();
+    s.setSees(d.id, 'all');
+    expect((await done()).some((x: { work?: object }) => x.work)).toBe(false);
+    s.shelved('r1', 'c1');
+    expect((await done()).some((x: { work?: object }) => x.work)).toBe(true);
   });
 });

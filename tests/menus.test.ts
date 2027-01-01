@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { toolIconPx } from '../app/renderer/game/layout';
+import { tightBar, toolIconPx } from '../app/renderer/game/layout';
 import { TOOL_ICONS } from '../app/renderer/ui/tool-icons';
 import { LOCALES } from '../app/shared/i18n';
 import { readPng } from './png';
@@ -81,5 +81,16 @@ describe('the cards', () => {
   it('close with one shared button', () => {
     const made = source('app/renderer/ui').match(/el\('button\.close'/g) ?? [];
     expect(made.length).toBe(1);
+  });
+});
+
+describe('the toolbar in the smallest window', () => {
+  it('keeps all its buttons in the window and off the back wall', () => {
+    expect([tightBar(640, 360), tightBar(1280, 720), tightBar(800, 600)]).toEqual([true, false, false]);
+    const button = 16 * toolIconPx(0.5, 1) + 8 + 2;
+    expect(14 * (button + 3) + 4).toBeLessThanOrEqual(640);
+    // The windows' curtains begin 12 pixels down the room, drawn twice as large here; the wall's things at 13.
+    expect(2 + button).toBeLessThanOrEqual(2 * 14);
+    expect(button).toBeGreaterThanOrEqual(24);
   });
 });

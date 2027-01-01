@@ -32,7 +32,7 @@ import { BOOK_IDS } from '../shared/books';
 import { withSale } from '../shared/flowers';
 import { HOLIDAYS, holidayOn, type Holiday } from '../shared/holidays';
 import { localDay } from '../shared/localday';
-import { MAIN_FILES, shopOf } from '../shared/templates';
+import { MAIN_FILES, madeIn, MOVED_FROM } from '../shared/templates';
 import type { Shop } from '../shared/dispatch';
 import type { WorkMarks } from '../shared/shelfmarks';
 import { wordingNotes } from '../shared/wording';
@@ -43,6 +43,7 @@ import { canGoBack, joined, saidOf, stepOf, STEPS_KEPT, takeBack, type Step, typ
 import { emptyTown, type Gathered, TOWN_MOVE } from '../shared/town';
 import { nextChapter, told } from '../shared/stories';
 import { bonds, worksBy } from '../shared/crew';
+import { aboutHealth } from '../shared/health';
 import { RECALL_WORKS, recallOf } from '../shared/memories';
 import { nextStaffChapter, toldStaff, type StaffTeller } from '../shared/staffstories';
 import { LAMP_TELLERS, nextBandChapter, nextCinemaChapter, nextFerryChapter, nextLampChapter, nextYearChapter, toldBand, toldCinema, toldFerry, toldLamps, toldYear } from '../shared/mainstory';
@@ -168,7 +169,7 @@ export class MemoryStore {
     const stopped = (c: CommissionMemo) => memo.folder && c.folder === memo.folder && c.result === 'failed';
     const before = this.data.commissions.find(stopped);
     const rounds = [...(before?.rounds ?? []), ...(memo.rounds ?? [])].slice(-MAX_ROUNDS);
-    const entry: CommissionMemo = { ...memo, choices: { ...before?.choices, ...memo.choices }, id: `c${t}`, date, ...(rounds.length ? { rounds } : {}) };
+    const entry: CommissionMemo = { ...memo, choices: { ...before?.choices, ...memo.choices }, id: `c${t}`, date, ...(rounds.length ? { rounds } : {}), ...(memo.form?.template && MOVED_FROM[memo.form.template] ? { moved: true as const } : {}) };
     this.data.commissions = this.data.commissions.filter((c) => !stopped(c));
     this.data.commissions.push(entry);
     const round = { commission: entry.id, date, ...roundInfo(memo.rounds?.at(-1), usd, memo.summary) };
@@ -941,9 +942,14 @@ export class MemoryStore {
     return this.data.commissions.filter((c) => c.result === 'done').reverse();
   }
 
+  /** The works the staff may speak of and learn from: nothing about anybody's health (docs/clinic.md). */
+  private spoken(): CommissionMemo[] {
+    return this.data.commissions.filter((c) => !aboutHealth(c));
+  }
+
   /** The latest finished works, by title and day only, for Adeng to know when talking an order over (plan-1.9.md I5). */
   recentWorks(n = RECALL_WORKS): { title: string; date: string }[] {
-    return this.data.commissions.filter((c) => c.result === 'done').slice(-n).reverse().map((c) => ({ title: c.title, date: c.date }));
+    return this.spoken().filter((c) => c.result === 'done').slice(-n).reverse().map((c) => ({ title: c.title, date: c.date }));
   }
 
   /** The shop's days and the works shelf: finished commissions, latest first. `today` by the shop's clock, for the stories. */
@@ -951,10 +957,10 @@ export class MemoryStore {
     const works = [...this.data.commissions].reverse().filter((c) => c.result === 'done').map((c) => ({
       id: c.id, title: c.title, date: c.date, icon: shelfIcon(c.form, c.main), rounds: c.asks?.length ?? 0, hasMain: Boolean(c.main),
       page: Boolean(c.main && MAIN_FILES.page(c.main)), want: c.form?.want, project: c.project!,
-      shop: shopOf(c.form?.demo ? undefined : c.form?.template), template: c.form?.demo ? undefined : c.form?.template,
-      ...(c.form?.neighbour ? { neighbour: c.form.neighbour } : {}), ...(c.away ? { away: true } : {}), star: c.star === true, tags: Array.isArray(c.tags) ? c.tags : [], ...(c.note ? { note: c.note } : {}), ...(c.score ? { score: c.score } : {}), ...(c.lesson ? { lesson: c.lesson } : {}), ...(c.costUsd ? { costUsd: c.costUsd } : {}),
+      shop: madeIn(c), template: c.form?.demo ? undefined : c.form?.template,
+      ...(c.form?.neighbour ? { neighbour: c.form.neighbour } : {}), ...(c.away ? { away: true } : {}), ...(aboutHealth(c) ? { hushed: true } : {}), star: c.star === true, tags: Array.isArray(c.tags) ? c.tags : [], ...(c.note ? { note: c.note } : {}), ...(c.score ? { score: c.score } : {}), ...(c.lesson ? { lesson: c.lesson } : {}), ...(c.costUsd ? { costUsd: c.costUsd } : {}),
     }));
-    return { ...structuredClone(this.shop()), works, today: localDay(now), crew: worksBy(this.data.commissions), bonds: bonds(this.data.commissions), recall: recallOf(this.data.commissions) };
+    return { ...structuredClone(this.shop()), works, today: localDay(now), crew: worksBy(this.data.commissions), bonds: bonds(this.data.commissions), recall: recallOf(this.data.commissions, (c) => !aboutHealth(c)) };
   }
 
   /** A shop opened since 1.4 starts in the town, with no move to show (road-to-1.4.md D7). */
@@ -1149,7 +1155,7 @@ export class MemoryStore {
     const project = freeProjectId(projectIdFor(`c${t}`), taken);
     const { consult: _, ...form } = source.form ?? { want: source.title };
     const entry: CommissionMemo = {
-      id: `c${t}`, title, date, result: 'done', choices: { ...source.choices }, folder, form, preexisting, project,
+      id: `c${t}`, title, date, result: 'done', choices: { ...source.choices }, folder, form, preexisting, project, ...(source.moved ? { moved: true as const } : {}),
       ...(summary ? { summary } : {}), ...(source.main ? { main: source.main } : {}),
     };
     this.data.commissions.push(entry);
@@ -1219,7 +1225,7 @@ export class MemoryStore {
   recallForCommission(title: string): Recall {
     const flags: string[] = [];
     const vars: Record<string, string> = {};
-    const lastChoice = [...this.data.commissions].reverse().map((c) => Object.values(c.choices).at(-1)).find(Boolean);
+    const lastChoice = [...this.spoken()].reverse().map((c) => Object.values(c.choices).at(-1)).find(Boolean);
     if (lastChoice) {
       flags.push('has_memory');
       vars.lastChoice = lastChoice;
@@ -1249,7 +1255,7 @@ export class MemoryStore {
    */
   recallOnOpen(): Recall {
     const last = this.data.commissions.at(-1);
-    if (!last || last.result !== 'done' || this.data.greeted === last.id) return { flags: [], vars: {} };
+    if (!last || last.result !== 'done' || this.data.greeted === last.id || aboutHealth(last)) return { flags: [], vars: {} };
     this.data.greeted = last.id;
     this.save();
     return { flags: ['has_memory'], vars: { lastCommission: last.title } };
@@ -1261,8 +1267,8 @@ export class MemoryStore {
    */
   remembered(): { q: string; a: string; title: string; date: string; told: boolean }[] {
     const seen = new Map<string, { q: string; a: string; title: string; date: string; told: boolean }>();
-    const recent = new Set(this.data.commissions.slice(-RECENT_FOR_NOTES).map((c) => c.id));
-    for (const c of [...this.data.commissions].reverse()) for (const [q, a] of Object.entries(c.choices)) if (!seen.has(q)) seen.set(q, { q, a, title: c.title, date: c.date, told: recent.has(c.id) });
+    const recent = new Set(this.spoken().slice(-RECENT_FOR_NOTES).map((c) => c.id));
+    for (const c of [...this.spoken()].reverse()) for (const [q, a] of Object.entries(c.choices)) if (!seen.has(q)) seen.set(q, { q, a, title: c.title, date: c.date, told: recent.has(c.id) });
     return [...seen.values()];
   }
 
@@ -1284,7 +1290,7 @@ export class MemoryStore {
   promptNotes(title: string, inProject = false): string {
     const lines: string[] = [];
     const choices = new Map<string, string>();
-    for (const c of inProject ? [] : this.data.commissions.slice(-RECENT_FOR_NOTES)) for (const [q, a] of Object.entries(c.choices)) choices.set(q, a);
+    for (const c of inProject ? [] : this.spoken().slice(-RECENT_FOR_NOTES)) for (const [q, a] of Object.entries(c.choices)) choices.set(q, a);
     for (const [q, a] of choices) lines.push(`- Asked "${q}" before, the user chose "${a}".`);
     for (const n of this.data.stuckNotes.filter((s) => s.commission === title)) lines.push(`- On this commission before, "${n.note}" failed at first.`);
     if (this.data.desk) lines.push(...wordingNotes(this.data.desk.wording), ...voiceNotes(this.data.desk.voice));

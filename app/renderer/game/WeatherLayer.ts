@@ -1,9 +1,9 @@
 import type { RoomId } from '../../shared/scenes';
 import { overlayDepth } from './pieces';
-import { DECOR_SHOPS, roomDecor } from './streetdecor';
+import { DECOR_SHOPS, FULL_ROOMS, roomDecor, roomSeason } from './streetdecor';
 import Phaser from 'phaser';
 import type { Period } from './daytime';
-import { FALLING, FLASH_GAP_MS, HOLIDAYS, type Holiday, type Season, type Sky, flashesFor, fogFor, multiply } from './weather';
+import { FALLING, FLASH_GAP_MS, HOLIDAYS, SEASONS, type Holiday, type Season, type Sky, flashesFor, fogFor, multiply } from './weather';
 
 /** Over the sky in the glass, under the room's light and shade, so night and dusk colour the rain too. */
 const GLASS_DEPTH = 0.6;
@@ -60,9 +60,14 @@ export class WeatherLayer {
     DECOR_SHOPS.forEach((shop, row) => HOLIDAYS.forEach((h, col) => {
       if (!shops.has(`${shop}-${h}`)) shops.add(`${shop}-${h}`, 0, col * 320, row * 180, 320, 180);
     }));
+    const full = scene.textures.get('rooms-decor');
+    FULL_ROOMS.forEach((r, row) => [...HOLIDAYS, ...SEASONS].forEach((when, col) => {
+      if (!full.has(`${r}-${when}`)) full.add(`${r}-${when}`, 0, col * 320, row * 180, 320, 180);
+    }));
     this.decor = scene.add.image(0, 0, `decor-${HOLIDAYS[0]}`).setOrigin(0).setDepth(DECOR_DEPTH).setVisible(false);
     this.touch = scene.add.image(0, 0, `weather-${SKIES[0]}`).setOrigin(0).setDepth(DECOR_DEPTH).setVisible(false);
-    this.seasonDecor = scene.add.image(0, 0, `season-${this.season}`).setOrigin(0).setDepth(DECOR_DEPTH);
+    const { key, frame } = roomSeason(room, this.season);
+    this.seasonDecor = scene.add.image(0, 0, key, frame).setOrigin(0).setDepth(DECOR_DEPTH);
     // Fog and lightning: a pale sheet over the panes and over each outdoor view, and a white one that flashes.
     const sheet = (color: number, depth: number) => [
       scene.add.image(0, 0, glass).setOrigin(0).setTint(color).setDepth(depth).setAlpha(0),
@@ -92,7 +97,8 @@ export class WeatherLayer {
   /** Put out the season's piece (it stays hidden while a festival is up). */
   setSeason(season: Season) {
     this.season = season;
-    this.seasonDecor.setTexture(`season-${season}`).setDepth(overlayDepth(this.room, `season-${season}`, DECOR_DEPTH));
+    const { key, frame } = roomSeason(this.room, season);
+    this.seasonDecor.setTexture(key, frame).setDepth(overlayDepth(this.room, `season-${season}`, DECOR_DEPTH));
   }
 
   /** Change what falls outside and which decorations are up. */

@@ -16,8 +16,8 @@ THEMES = ROOT / 'assets/vendor/1_Interiors/16x16/Theme_Sorter'
 OUT = ROOT / 'assets/sprites'
 W, H = 320, 180
 
-halloween = Image.open(THEMES / '11_Halloween_16x16.png').convert('RGBA')
-christmas = Image.open(THEMES / '15_Christmas_16x16.png').convert('RGBA')
+# Without the library the drawn shapes can still be used from here (festive.py); only building needs it.
+halloween, christmas = (Image.open(THEMES / f).convert('RGBA') if (THEMES / f).exists() else None for f in ('11_Halloween_16x16.png', '15_Christmas_16x16.png'))
 
 # Holiday -> pieces: (sheet, pixel rect on it, top-left on the canvas). Kept clear of the anchors in layout.ts.
 PIECES = {
@@ -64,7 +64,7 @@ COLORS = {
     'b': (122, 82, 54, 255), 'u': (72, 104, 160, 255), 't': (92, 62, 44, 255), 'y': (244, 214, 80, 255),
 }
 # Couplets either side of the door: red strips with gold flecks.
-COUPLETS = [(283, 18), (305, 18)]
+COUPLETS = [(285, 18), (305, 18)]
 
 
 def draw(img, rows, x, y):
@@ -289,7 +289,7 @@ def draw_with(img, rows, x, y, colors):
 # a big airmail envelope pinned up, the festival drawn on its front.
 SHOPS = ['print', 'studio', 'workshop', 'bakery', 'post', 'flowershop', 'bookshop']
 HOLIDAY_ORDER = ['halloween', 'christmas', 'new_year', 'lantern', 'dragon_boat', 'mid_autumn']  # weather.ts HOLIDAYS
-SHOP_PIECE = (180, 18)  # top-left of each shop's own piece, on the wall clear of the press, the drying line, the pegboard
+SHOP_PIECE = (80, 15)  # top-left of each shop's own piece, on the wall between the window and the blackboard, clear of the telephone, the press, the drying line, the pegboard
 # The festival's piece on the wall: the narrow strip right of the window, before what the shop grows there (D5) from x 234.
 SLOT = (224, 16)
 BAT = ['....s....', '....s....', 'k..kkk..k', 'kk.kgk.kk', 'kkkkkkkkk', '.kk.k.kk.', '.k.....k.']

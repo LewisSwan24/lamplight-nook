@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { ACTORS } from '../app/renderer/game/layout';
+import { RIVER_ROOMS } from '../app/renderer/audio/ambience';
+import { ACTORS, standPoint, walkBetween } from '../app/renderer/game/layout';
 import { WALK_SPEED } from '../app/renderer/game/life';
 import { pieceData } from '../app/renderer/game/pieces';
 import { entering, OPEN } from '../app/renderer/game/town';
@@ -62,6 +63,20 @@ describe('the two shops on the river street', () => {
       expect(lines.shop_in?.length, room).toBeGreaterThanOrEqual(3);
       expect(lines.shop_idle?.length, room).toBeGreaterThanOrEqual(30);
       expect(new Set(lines.shop_idle!.map((l) => l.speaker))).toEqual(new Set([ROOM_CREW[room][0]]));
+    }
+  });
+
+  it('has the clinic, the school and the counting house as lively: by the hour, the weather and the season, said beside the thing it is about', () => {
+    for (const room of ['clinic', 'school', 'countinghouse'] as const) {
+      const [inZh, inEn] = ['lines', 'lines/en'].map((dir) => parseLines(readFileSync(`${dir}/${room}.yaml`, 'utf8')).shop_idle);
+      expect(inZh.length, room).toBeGreaterThanOrEqual(30);
+      expect(inEn.map((l) => [l.id, l.when, l.at, l.speaker])).toEqual(inZh.map((l) => [l.id, l.when, l.at, l.speaker]));
+      const whens = new Set(inZh.map((l) => l.when));
+      for (const w of ['period_dawn', 'period_dusk', 'period_night', 'sky_rain', 'sky_snow', 'sky_fog', 'season_spring', 'season_summer', 'season_autumn', 'season_winter']) expect(whens, `${room} ${w}`).toContain(w);
+      for (const l of inZh) if (l.at) expect(walkBetween(standPoint('counter', l.speaker, room), standPoint(l.at, l.speaker, room), room).length > 0 || l.at === 'counter', l.id).toBe(true);
+      // They go about the whole room, not to one corner of it.
+      expect(new Set(inZh.map((l) => l.at).filter(Boolean)).size, room).toBeGreaterThanOrEqual(6);
+      expect(RIVER_ROOMS).toContain(room);
     }
   });
 

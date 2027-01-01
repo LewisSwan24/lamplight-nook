@@ -1,0 +1,189 @@
+# Dialogue for the clinic (docs/clinic.md), laid over lines/cafe.yaml: same format, same rules.
+# A stand-in: plain words about the work, nothing about who this is, and never a word of medical advice. The person is not written yet.
+# Spots: the clinic desk (counter), the body chart (board), the medicine cabinet (shelf), the big book (table), the meter (corner).
+
+opening:
+  - { id: cl_opening_revise_again_01, speaker: clinician, when: revise_again, bubbles: ["Last time it was {lastAsk}.", "Now {brief}. Noted."] }
+  - { id: cl_opening_revise_01, speaker: clinician, when: revise, bubbles: ["{brief}? All right.", "I’ll get the sheet out."] }
+  - { id: cl_opening_revise_02, speaker: clinician, when: revise, bubbles: ["{brief}. I’ll change it."] }
+  - { id: cl_opening_revise_03, speaker: clinician, when: revise, bubbles: ["The old sheet stays.", "{brief}. I’ll call you."] }
+  - { id: cl_opening_has_stuck_note_01, speaker: clinician, when: has_stuck_note, bubbles: ["{brief}. Noted.", "We got stuck on {stuckNote}.", "I’ll look there first."] }
+  - { id: cl_opening_has_memory_01, speaker: clinician, when: has_memory, bubbles: ["{brief}. Noted.", "Last time you chose {lastChoice}."] }
+  - { id: cl_opening_handed_01, speaker: clinician, when: handed, bubbles: ["Got your papers. Let me look.", "{brief}. Noted."] }
+  - { id: cl_opening_01, speaker: clinician, bubbles: ["{brief}?", "Have a seat. I’ll look it up."] }
+  - { id: cl_opening_02, speaker: clinician, bubbles: ["Let me see the slip.", "{brief}. All right."] }
+  - { id: cl_opening_03, speaker: clinician, bubbles: ["{brief}. It’s in the book."] }
+
+planning:
+  - { id: cl_planning_01, speaker: clinician, bubbles: ["First, what to look up."] }
+  - { id: cl_planning_02, speaker: clinician, bubbles: ["One thing at a time."] }
+  - { id: cl_planning_03, speaker: clinician, bubbles: ["Look it up, then write it down."] }
+
+draft_ready:
+  - { id: cl_draft_ready_01, speaker: clinician, bubbles: ["The draft is on the desk.", "You decide."] }
+  - { id: cl_draft_ready_02, speaker: clinician, bubbles: ["Written. Have a look first."] }
+  - { id: cl_draft_ready_03, speaker: clinician, bubbles: ["The draft is here."] }
+
+writing:
+  - { id: cl_writing_01, speaker: clinician, bubbles: ["I’ll write it down."] }
+  - { id: cl_writing_02, speaker: clinician, bubbles: ["Bigger letters, easier to read."] }
+  - { id: cl_writing_03, speaker: clinician, bubbles: ["Where it’s from goes at the end."] }
+  - { id: cl_writing_04, speaker: clinician, bubbles: ["This line could be clearer."] }
+
+sub_go_research:
+  - { id: cl_sub_go_research_01, speaker: clinician, bubbles: ["{topic}? I’ll look in the big book."] }
+  - { id: cl_sub_go_research_02, speaker: clinician, bubbles: ["This one’s in the books."] }
+  - { id: cl_sub_go_research_03, speaker: clinician, bubbles: ["One moment. I’ll find it."] }
+
+sub_back_research:
+  - { id: cl_sub_back_research_01, speaker: clinician, bubbles: ["Found it.", "{count} of them are useful."] }
+  - { id: cl_sub_back_research_02, speaker: clinician, bubbles: ["Found, and where it’s from."] }
+  - { id: cl_sub_back_research_03, speaker: clinician, bubbles: ["Two books say the same."] }
+
+sub_go_review:
+  - { id: cl_sub_go_review_01, speaker: clinician, bubbles: ["I’ll check it once more."] }
+  - { id: cl_sub_go_review_02, speaker: clinician, bubbles: ["Let me compare it with the book."] }
+  - { id: cl_sub_go_review_03, speaker: clinician, bubbles: ["Line by line."] }
+
+sub_back_review:
+  - { id: cl_sub_back_review_has_issues_01, speaker: clinician, when: has_issues, bubbles: ["{issueCount} to fix.", "I’ve marked them."] }
+  - { id: cl_sub_back_review_no_issues_01, speaker: clinician, when: no_issues, bubbles: ["All checked. No mistakes."] }
+  - { id: cl_sub_back_review_no_issues_02, speaker: clinician, when: no_issues, bubbles: ["It matches the book."] }
+
+sub_go_design:
+  - { id: cl_sub_go_design_01, speaker: clinician, bubbles: ["Let me look at the chart."] }
+  - { id: cl_sub_go_design_02, speaker: clinician, bubbles: ["The chart will show it."] }
+  - { id: cl_sub_go_design_03, speaker: clinician, bubbles: ["Find the place on the chart first."] }
+
+sub_back_design:
+  - { id: cl_sub_back_design_01, speaker: clinician, bubbles: ["I see it now."] }
+  - { id: cl_sub_back_design_02, speaker: clinician, bubbles: ["Drawn. Have a look."] }
+  - { id: cl_sub_back_design_03, speaker: clinician, bubbles: ["That makes it clear."] }
+
+stuck:
+  - { id: cl_stuck_01, speaker: clinician, bubbles: ["Hm, that’s not right.", "I’ll look another way."] }
+  - { id: cl_stuck_02, speaker: clinician, bubbles: ["No. {whatsWrong}."] }
+  - { id: cl_stuck_03, speaker: clinician, bubbles: ["Not on this page. Next one."] }
+
+stuck_long:
+  - { id: cl_stuck_long_01, speaker: clinician, bubbles: ["This needs a bit longer."] }
+  - { id: cl_stuck_long_02, speaker: clinician, bubbles: ["Still looking. Haven’t stopped."] }
+  - { id: cl_stuck_long_03, speaker: clinician, bubbles: ["A little longer. Nearly there."] }
+
+waiting:
+  - { id: cl_waiting_01, speaker: clinician, bubbles: ["Waiting for an answer."] }
+  - { id: cl_waiting_02, speaker: clinician, bubbles: ["Not yet. A bit longer."] }
+  - { id: cl_waiting_03, speaker: clinician, bubbles: ["Take a seat for now."] }
+
+ask:
+  - { id: cl_ask_01, speaker: clinician, bubbles: ["One question.", "{question}"] }
+  - { id: cl_ask_02, speaker: clinician, bubbles: ["I need to ask you.", "{question}"] }
+  - { id: cl_ask_03, speaker: clinician, bubbles: ["There are two ways.", "Which one?"] }
+
+react_adopted:
+  - { id: cl_react_adopted_01, speaker: clinician, bubbles: ["Good. We’ll do that."] }
+  - { id: cl_react_adopted_02, speaker: clinician, bubbles: ["Noted."] }
+  - { id: cl_react_adopted_03, speaker: clinician, bubbles: ["Understood. I’ll go on."] }
+
+react_rejected:
+  - { id: cl_react_rejected_01, speaker: clinician, bubbles: ["All right, your call."] }
+  - { id: cl_react_rejected_02, speaker: clinician, bubbles: ["Fine, another one."] }
+  - { id: cl_react_rejected_03, speaker: clinician, bubbles: ["Then we leave it out."] }
+
+react_delegated:
+  - { id: cl_react_delegated_01, speaker: clinician, bubbles: ["All right, I’ll decide.", "I’ll tell you which."] }
+  - { id: cl_react_delegated_02, speaker: clinician, bubbles: ["{choice} then, because {reason}."] }
+  - { id: cl_react_delegated_03, speaker: clinician, bubbles: ["{choice} for now.", "We can change it."] }
+
+serious:
+  - { id: cl_serious_01, speaker: clinician, bubbles: ["This step: {action}.", "Then {consequence}.", "Look before you decide."] }
+  - { id: cl_serious_02, speaker: clinician, bubbles: ["{action}: {consequence}.", "I need your yes."] }
+  - { id: cl_serious_03, speaker: clinician, bubbles: ["I can’t do this on my own.", "Read it before you click."] }
+
+refused:
+  - { id: cl_refused_01, speaker: clinician, bubbles: ["Can’t touch that.", "Another way."] }
+  - { id: cl_refused_02, speaker: clinician, bubbles: ["That’s not ours to do."] }
+  - { id: cl_refused_03, speaker: clinician, bubbles: ["Not ours. We don’t look."] }
+
+serious_yes:
+  - { id: cl_serious_yes_01, speaker: clinician, bubbles: ["All right, doing it."] }
+  - { id: cl_serious_yes_02, speaker: clinician, bubbles: ["Understood. Starting."] }
+  - { id: cl_serious_yes_03, speaker: clinician, bubbles: ["That’s settled."] }
+
+serious_no:
+  - { id: cl_serious_no_01, speaker: clinician, bubbles: ["Fine, we leave it."] }
+  - { id: cl_serious_no_02, speaker: clinician, bubbles: ["All right, not now."] }
+  - { id: cl_serious_no_03, speaker: clinician, bubbles: ["Skipped. I’ll go round it."] }
+
+done:
+  - { id: cl_done_daytime_01, speaker: clinician, when: daytime, bubbles: ["Done. It’s on the desk."] }
+  - { id: cl_done_dusk_01, speaker: clinician, when: dusk, bubbles: ["Done.", "It’s getting dark. Go safely."] }
+  - { id: cl_done_night_01, speaker: clinician, when: night, bubbles: ["Done.", "Rest soon."] }
+  - { id: cl_done_01, speaker: clinician, bubbles: ["Done. Sources at the end."] }
+  - { id: cl_done_02, speaker: clinician, bubbles: ["Finished. Take your time."] }
+
+failed:
+  - { id: cl_failed_01, speaker: clinician, bubbles: ["It didn’t work this time.", "Stuck on {stuckAt}."] }
+  - { id: cl_failed_02, speaker: clinician, bubbles: ["Not done.", "Stuck on {stuckAt}. Noted."] }
+  - { id: cl_failed_03, speaker: clinician, bubbles: ["That’s all for today.", "The problem’s on the board."] }
+
+net_retry:
+  - { id: cl_net_retry_01, speaker: clinician, bubbles: ["The line dropped. I’ll retry."] }
+  - { id: cl_net_retry_02, speaker: clinician, bubbles: ["No answer. I’ll ask again."] }
+  - { id: cl_net_retry_03, speaker: clinician, bubbles: ["Bad signal. Again in a bit."] }
+
+cancelled:
+  - { id: cl_cancelled_01, speaker: clinician, bubbles: ["All right, set aside."] }
+  - { id: cl_cancelled_02, speaker: clinician, bubbles: ["Fine. What’s written stays."] }
+  - { id: cl_cancelled_03, speaker: clinician, bubbles: ["All right, I’ll stop looking."] }
+
+shop_in:
+  - { id: cl_shop_in_01, speaker: clinician, bubbles: ["Come in. Have a seat."] }
+  - { id: cl_shop_in_02, speaker: clinician, bubbles: ["Write down what to look up."] }
+  - { id: cl_shop_in_03, speaker: clinician, bubbles: ["The book’s on the wall. Help yourself."] }
+  - { id: cl_shop_in_dawn_01, speaker: clinician, when: period_dawn, bubbles: ["Morning. Just opened."] }
+  - { id: cl_shop_in_day_01, speaker: clinician, when: period_day, bubbles: ["It’s quiet. Have a seat."] }
+  - { id: cl_shop_in_dusk_01, speaker: clinician, when: period_dusk, bubbles: ["Getting dark. I’ll light the lamp."] }
+  - { id: cl_shop_in_night_01, speaker: clinician, when: period_night, bubbles: ["The light’s still on. Come in."] }
+  - { id: cl_shop_in_rain_01, speaker: clinician, when: sky_rain, bubbles: ["Raining. Umbrella by the door."] }
+  - { id: cl_shop_in_snow_01, speaker: clinician, when: sky_snow, bubbles: ["It’s slippery out. Go slowly."] }
+  - { id: cl_shop_in_summer_01, speaker: clinician, when: season_summer, bubbles: ["Hot out there. Sit a while."] }
+  - { id: cl_shop_in_winter_01, speaker: clinician, when: season_winter, bubbles: ["Cold? Pull the door to."] }
+  - { id: j18_cl_lunch_01, speaker: clinician, when: hours_lunch, bubbles: ["Lunch break. I’m still here."] }
+  - { id: j18_cl_lunch_02, speaker: clinician, when: hours_lunch, bubbles: ["Just eating. Have a seat."] }
+  - { id: j18_cl_closed_01, speaker: clinician, when: hours_closed, bubbles: ["Closed, but the books are here."] }
+  - { id: j18_cl_closed_02, speaker: clinician, when: hours_closed, bubbles: ["So late? Have a seat."] }
+
+shop_idle:
+  - { id: cl_shop_idle_01, speaker: clinician, at: shelf, bubbles: ["These labels need changing."] }
+  - { id: cl_shop_idle_02, speaker: clinician, at: counter, bubbles: ["When the book’s full, a new one."] }
+  - { id: cl_shop_idle_03, speaker: clinician, at: table, bubbles: ["This book needs a new one yearly."] }
+  - { id: cl_shop_idle_04, speaker: clinician, at: board, bubbles: ["The chart’s crooked. There."] }
+  - { id: cl_shop_idle_05, speaker: clinician, at: shelf, bubbles: ["A drawer for each. Easy to find."] }
+  - { id: cl_shop_idle_06, speaker: clinician, at: corner, bubbles: ["Fresh sheet on the couch."] }
+  - { id: cl_shop_idle_07, speaker: clinician, at: counter, bubbles: ["This pen’s run dry again."] }
+  - { id: cl_shop_idle_08, speaker: clinician, at: shelf, bubbles: ["Top drawer. I need the stool."] }
+  - { id: cl_shop_idle_09, speaker: clinician, at: table, bubbles: ["The marker’s where I left off."] }
+  - { id: cl_shop_idle_10, speaker: clinician, at: board, bubbles: ["The writing’s faded. Once more."] }
+  - { id: cl_shop_idle_11, speaker: clinician, at: corner, bubbles: ["There. The pillow’s plump again."] }
+  - { id: cl_shop_idle_12, speaker: clinician, at: counter, bubbles: ["Paper under the leg. No wobble."] }
+  - { id: cl_shop_idle_13, speaker: clinician, at: counter, bubbles: ["People may sit as long as they like."] }
+  - { id: cl_shop_idle_14, speaker: clinician, at: shelf, bubbles: ["Empty boxes. Time to clear them."] }
+  - { id: cl_shop_idle_15, speaker: clinician, at: table, bubbles: ["Somebody folded this corner."] }
+  - { id: cl_shop_idle_16, speaker: clinician, at: window, bubbles: ["Windowsill’s clean. Nice and light."] }
+  - { id: cl_shop_idle_17, speaker: clinician, at: window, bubbles: ["That boat passes at this hour daily."] }
+  - { id: cl_shop_idle_18, speaker: clinician, bubbles: ["I’ve shaken out the doormat."] }
+  - { id: cl_shop_idle_19, speaker: clinician, at: board, bubbles: ["Tomorrow’s jobs go up now."] }
+  - { id: cl_shop_idle_20, speaker: clinician, at: corner, bubbles: ["Curtain open. Some air in here."] }
+  - { id: cl_shop_idle_dawn_01, speaker: clinician, at: window, when: period_dawn, bubbles: ["Morning. Window open a crack."] }
+  - { id: cl_shop_idle_dawn_02, speaker: clinician, at: counter, when: period_dawn, bubbles: ["Lights on, kettle on."] }
+  - { id: cl_shop_idle_dusk_01, speaker: clinician, at: window, when: period_dusk, bubbles: ["Dark so soon. Lamp on."] }
+  - { id: cl_shop_idle_night_01, speaker: clinician, at: counter, when: period_night, bubbles: ["I’ll leave one light on."] }
+  - { id: cl_shop_idle_night_02, speaker: clinician, at: shelf, when: period_night, bubbles: ["Every drawer is shut."] }
+  - { id: cl_shop_idle_rain_01, speaker: clinician, at: window, when: sky_rain, bubbles: ["Rain. I’ll shut the window."] }
+  - { id: cl_shop_idle_snow_01, speaker: clinician, when: sky_snow, bubbles: ["Snow on the floor. Where’s the mop?"] }
+  - { id: cl_shop_idle_fog_01, speaker: clinician, at: window, when: sky_fog, bubbles: ["Such fog. No far bank at all."] }
+  - { id: cl_shop_idle_spring_01, speaker: clinician, at: window, when: season_spring, bubbles: ["The willows are budding."] }
+  - { id: cl_shop_idle_summer_01, speaker: clinician, at: window, when: season_summer, bubbles: ["Blind down. That’s cooler."] }
+  - { id: cl_shop_idle_autumn_01, speaker: clinician, when: season_autumn, bubbles: ["A great heap of leaves swept up."] }
+  - { id: cl_shop_idle_winter_01, speaker: clinician, at: corner, when: season_winter, bubbles: ["The thick blanket’s out."] }

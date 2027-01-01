@@ -82,6 +82,20 @@ export function dayLine(T: Record<string, string | string[]>, keys: (string | nu
   return pool[turn % pool.length];
 }
 
+/** What a thing by the river opens when it is clicked again (docs/clinic.md): it has said its line by then. */
+export function openedAgain(id: RiversideId, ctx: RiversideCtx): string | null {
+  if (ctx.turn < 1) return null;
+  switch (id) {
+    // Not while the old angler has a line out beside it (plan-2.1.md K75).
+    case 'dock': return ctx.angler ? null : 'stones';
+    case 'bench': return ctx.period === 'night' ? 'sights' : 'clouds';
+    case 'wildflowers': return 'seeds';
+    case 'bridge': return 'boats';
+    case 'river': return ctx.season === 'winter' ? 'skate' : null;
+    default: return null;
+  }
+}
+
 /** What a click on a thing says: the lines that fit now come first, then the plain ones, going round with `turn`. */
 export function riversideLine(id: RiversideId, ctx: RiversideCtx, R: RiversideStrings): string {
   const T = R.things[id];

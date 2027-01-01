@@ -274,3 +274,22 @@ shop_idle:
   - { id: bk_gift_04, speaker: guiyi, when: gift_here, bubbles: ["面粉别落到花上。"] }
   - { id: bk_round_01, speaker: guiyi, when: books_round, bubbles: ["简伯来收书，顺手买了个面包。"] }
   - { id: bk_round_02, speaker: guiyi, when: books_round, bubbles: ["旧菜谱给简伯了。"] }
+  # Said beside the thing it is about: plain stand-ins (docs/clinic.md).
+  - { id: bk_there_01, speaker: guiyi, at: shelf, bubbles: ["菜谱本翻到这页，沾了面粉。"] }
+  - { id: bk_there_02, speaker: guiyi, at: shelf, bubbles: ["这方子少写一样，是盐。"] }
+  - { id: bk_there_03, speaker: guiyi, at: counter, bubbles: ["菜牌擦了重写，字大一点。"] }
+  - { id: bk_there_04, speaker: guiyi, at: counter, bubbles: ["买菜篮子轻，单子倒不短。"] }
+  - { id: bk_there_05, speaker: guiyi, at: corner, bubbles: ["搅面的机器响得像打鼓。"] }
+  - { id: bk_there_06, speaker: guiyi, at: table, bubbles: ["这筐是给街坊留的，别动。"] }
+  - { id: bk_there_07, speaker: guiyi, at: board, bubbles: ["烤箱上层火大，记着转一转。"] }
+  - { id: bk_there_08, speaker: guiyi, at: counter, bubbles: ["晚饭吃什么，菜牌上写着呢。"] }
+  - { id: bk_there_dawn_01, speaker: guiyi, at: board, when: period_dawn, bubbles: ["头一炉进去了，街还没醒。"] }
+  - { id: bk_there_dusk_01, speaker: guiyi, at: counter, when: period_dusk, bubbles: ["剩两个面包，谁来谁拿走。"] }
+  - { id: bk_there_night_01, speaker: guiyi, at: shelf, when: period_night, bubbles: ["明早的方子，先翻开放着。"] }
+  - { id: bk_there_rain_01, speaker: guiyi, at: window, when: sky_rain, bubbles: ["下雨天面发得慢，不急。"] }
+  - { id: bk_there_snow_01, speaker: guiyi, at: window, when: sky_snow, bubbles: ["下雪了，煮一锅热汤。"] }
+  - { id: bk_there_fog_01, speaker: guiyi, at: window, when: sky_fog, bubbles: ["雾里闻着味儿就找来了。"] }
+  - { id: bk_there_spring_01, speaker: guiyi, at: counter, when: season_spring, bubbles: ["菜牌添一道春笋。"] }
+  - { id: bk_there_summer_01, speaker: guiyi, at: counter, when: season_summer, bubbles: ["天热，单子上多写个西瓜。"] }
+  - { id: bk_there_autumn_01, speaker: guiyi, at: shelf, when: season_autumn, bubbles: ["南瓜那页，又该翻出来了。"] }
+  - { id: bk_there_winter_01, speaker: guiyi, at: board, when: season_winter, bubbles: ["站烤箱边上，最暖和。"] }

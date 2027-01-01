@@ -278,3 +278,22 @@ shop_idle:
   - { id: po_gift_04, speaker: axin, when: gift_here, bubbles: ["芳姐送来的时候还带着露水。"] }
   - { id: po_round_01, speaker: axin, when: books_round, bubbles: ["简伯推车来过，收走几本旧书。"] }
   - { id: po_round_02, speaker: axin, when: books_round, bubbles: ["旧邮册给简伯了，放着也是放着。"] }
+  # Said beside the thing it is about: plain stand-ins (docs/clinic.md).
+  - { id: po_there_01, speaker: axin, at: window, bubbles: ["意见箱里有三张，一张是画。"] }
+  - { id: po_there_02, speaker: axin, at: window, bubbles: ["投递板上又多了一行。"] }
+  - { id: po_there_03, speaker: axin, at: counter, bubbles: ["通讯录这页卡住了，慢慢翻。"] }
+  - { id: po_there_04, speaker: axin, at: counter, bubbles: ["信架上有一封，邮票没见过。"] }
+  - { id: po_there_05, speaker: axin, at: shelf, bubbles: ["包裹按大小排，好拿。"] }
+  - { id: po_there_06, speaker: axin, at: table, bubbles: ["绳子留长点，好提。"] }
+  - { id: po_there_07, speaker: axin, at: corner, bubbles: ["邮筒的漆又蹭掉一块。"] }
+  - { id: po_there_08, speaker: axin, at: window, bubbles: ["有回信的，我记得最清楚。"] }
+  - { id: po_there_dawn_01, speaker: axin, at: window, when: period_dawn, bubbles: ["先开意见箱，再开邮筒。"] }
+  - { id: po_there_dusk_01, speaker: axin, at: corner, when: period_dusk, bubbles: ["最后一趟，邮筒空了。"] }
+  - { id: po_there_night_01, speaker: axin, at: counter, when: period_night, bubbles: ["信架上那几封，明天走。"] }
+  - { id: po_there_rain_01, speaker: axin, at: window, when: sky_rain, bubbles: ["雨衣挂这儿，信在怀里。"] }
+  - { id: po_there_snow_01, speaker: axin, at: window, when: sky_snow, bubbles: ["下雪也送，慢点走就是。"] }
+  - { id: po_there_fog_01, speaker: axin, at: window, when: sky_fog, bubbles: ["雾大，看不清门牌，靠记。"] }
+  - { id: po_there_spring_01, speaker: axin, at: counter, when: season_spring, bubbles: ["春天的信，厚的多。"] }
+  - { id: po_there_summer_01, speaker: axin, at: table, when: season_summer, bubbles: ["天热，胶带粘不牢。"] }
+  - { id: po_there_autumn_01, speaker: axin, at: window, when: season_autumn, bubbles: ["开学了，投递板写满了。"] }
+  - { id: po_there_winter_01, speaker: axin, at: counter, when: season_winter, bubbles: ["贺卡来了，信架要加一层。"] }

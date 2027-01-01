@@ -11,9 +11,10 @@ export type Recalled = { title: string; date: string };
 export const RECALL_WORKS = 12;
 
 /** The latest works each member of staff was on, latest first. */
-export function recallOf(memos: CommissionMemo[]): Partial<Record<Staffer, Recalled[]>> {
+export function recallOf(memos: CommissionMemo[], spoken: (memo: CommissionMemo) => boolean = () => true): Partial<Record<Staffer, Recalled[]>> {
   const out: Partial<Record<Staffer, Recalled[]>> = {};
   for (const { memo, crew } of crews(memos).reverse()) {
+    if (!spoken(memo)) continue;
     for (const who of crew) {
       const list = (out[who] ??= []);
       if (list.length < RECALL_WORKS) list.push({ title: memo.title, date: memo.date });

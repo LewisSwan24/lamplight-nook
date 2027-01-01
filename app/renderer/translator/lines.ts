@@ -6,7 +6,7 @@ import { GUEST_IDS } from '../game/guests';
 import type { WorkIcon } from '../../shared/growth';
 import { parse } from 'yaml';
 import { fill, pattern, strings, type Strings } from '../../shared/i18n';
-import type { ActorId, GuestId, Speaker } from '../../shared/types';
+import type { ActorId, AnchorId, GuestId, Speaker } from '../../shared/types';
 import { HOLIDAYS, SEASONS, type Holiday, type Season, type Sky } from '../game/weather';
 import { ROOMS, forScene, type RoomId } from '../../shared/scenes';
 import { CHAPTERS, TELLERS, type Teller } from '../../shared/stories';
@@ -23,6 +23,8 @@ export type Line = {
   scene?: RoomId;
   /** A line of Bean's said only at this stage of the apprenticeship (plan-1.9.md I2). */
   stage?: ApprenticeStage;
+  /** Where in the room it is said: the keeper goes there first (docs/clinic.md). */
+  at?: AnchorId;
 };
 export type LineLibrary = Record<string, Line[]>;
 

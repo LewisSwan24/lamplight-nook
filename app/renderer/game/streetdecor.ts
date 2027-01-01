@@ -34,7 +34,14 @@ export const umbrellaUp = (sky: Sky): boolean => sky === 'rain' || sky === 'snow
 /** The shops along the street, in the order of the rows of shops-decor.png; its columns follow HOLIDAYS. */
 export const DECOR_SHOPS = ['print', 'studio', 'workshop', 'bakery', 'post', 'flowershop', 'bookshop'] as const;
 
+/** The rooms whose walls are full of things to click: the rows of rooms-decor.png (scripts/art/festive.py), its columns HOLIDAYS and then SEASONS. */
+export const FULL_ROOMS = ['clinic', 'school', 'countinghouse'] as const;
+const isFull = (room: RoomId) => (FULL_ROOMS as readonly string[]).includes(room);
+
 /** Where a room's festival decorations are: the cafe and the study their own pictures, a shop along the street its frame. */
 export function roomDecor(room: RoomId, holiday: Holiday): { key: string; frame?: string } {
+  if (isFull(room)) return { key: 'rooms-decor', frame: `${room}-${holiday}` };
   return (DECOR_SHOPS as readonly string[]).includes(room) ? { key: 'shops-decor', frame: `${room}-${holiday}` } : { key: `decor-${holiday}` };
 }
+/** And the season's piece: a vase on the big table, or on the side table where the big one is in use. */
+export const roomSeason = (room: RoomId, season: Season): { key: string; frame?: string } => (isFull(room) ? { key: 'rooms-decor', frame: `${room}-${season}` } : { key: `season-${season}` });

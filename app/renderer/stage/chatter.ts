@@ -1,3 +1,4 @@
+import { fitsMoment, type Moment } from './shoptalk';
 import type { TowerStage } from '../../shared/tower';
 import type { Made } from '../../shared/growth';
 import type { Period } from '../game/daytime';
@@ -19,7 +20,7 @@ const QUIET_AROUND_CHAT_MS = 30_000;
  */
 export type ShopMood = 'idle' | 'waiting' | 'working' | 'blocked';
 
-export type Talk = { kind: 'chat' | 'mutter'; id: string; turns: { speaker: ActorId; text: string }[]; once?: boolean };
+export type Talk = { kind: 'chat' | 'mutter'; id: string; turns: { speaker: ActorId; text: string }[]; once?: boolean; /** A word about something in the room: said once whoever it is has gone over there. */ there?: Line };
 
 /**
  * How far the shop has come with the user: commissions finished together, and the one-off stories already told;
@@ -108,11 +109,11 @@ export class Chatter {
     }
     if (mood === 'idle' && now - this.lastMutter >= this.mutterGap && now - this.lastChat >= QUIET_AROUND_CHAT_MS
       && CHAT_GAP_MS - (now - this.lastChat) >= QUIET_AROUND_CHAT_MS) {
-      const line = this.mutters.draw(this.allMutters);
+      const line = this.mutters.draw(this.allMutters.filter((l) => fitsMoment(l, { period, ...outside } as Moment)));
       if (line) {
         this.lastMutter = now;
         this.mutterGap = this.pickMutterGap();
-        return { kind: 'mutter', id: line.id, turns: line.bubbles.map((text) => ({ speaker: line.speaker, text })) };
+        return { kind: 'mutter', id: line.id, turns: line.bubbles.map((text) => ({ speaker: line.speaker, text })), ...(line.at ? { there: line } : {}) };
       }
     }
     return null;

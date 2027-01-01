@@ -1,7 +1,7 @@
 import { execFile } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
-import type { ShareFormat } from '../shared/types';
+import { basename, join } from 'node:path';
+import type { OnItsWay, ShareFormat } from '../shared/types';
 
 const FORMATS: readonly ShareFormat[] = ['pdf', 'page', 'long', 'file', 'zip'];
 /** Made this lately, the same file does for another try. */
@@ -37,6 +37,15 @@ export class Outgoing {
     this.made.set(key, { at: this.now(), file });
     file.catch(() => this.made.delete(key));
     return file;
+  }
+  /** Made, and handed to whoever does something with it: what it came to, or why not. Never thrown: a button waits for the answer. */
+  async send(id: string, as: ShareFormat, to: (file: string) => boolean | Promise<boolean>): Promise<OnItsWay> {
+    try {
+      const file = await this.make(id, as);
+      if (!file) return 'gone';
+      const size = statSync(file).size;
+      return await to(file) ? { name: basename(file), size } : 'failed';
+    } catch { return 'failed'; }
   }
   /** The work is not as it was: what was made of it is not handed over again. */
   changed(id: string) { for (const as of FORMATS) { this.made.delete(`${id}|${as}`); this.ready.delete(`${id}|${as}`); } }

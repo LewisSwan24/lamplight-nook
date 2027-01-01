@@ -82,9 +82,10 @@ export function showOldMapPuzzle(at: { map: OldMap; earned: number[] }, place: (
 /** The map put together, and what each shop was then, now's name beside it. `back` goes back to the town map. */
 export function showOldTown(back?: () => void) {
   const O = strings.ui.oldmap;
-  const was = O.was as Record<ShopId, string>;
-  const rows = (Object.keys(SHOP_STREET) as ShopId[]).map((id) => el('li.oldmap-was', { 'data-shop': id },
-    el('span.oldmap-then', {}, was[id]), el('span.oldmap-now', {}, strings.ui.town.shops[id])));
+  // What came to town later was nothing then.
+  const was: Partial<Record<ShopId, string>> = O.was;
+  const rows = (Object.keys(SHOP_STREET) as ShopId[]).filter((id) => was[id]).map((id) => el('li.oldmap-was', { 'data-shop': id },
+    el('span.oldmap-then', {}, was[id]!), el('span.oldmap-now', {}, strings.ui.town.shops[id])));
   replaceOpen(el('div.card.paper.oldmap-card.oldtown-card', {},
     closeButton(),
     el('div.card-scroll', {},

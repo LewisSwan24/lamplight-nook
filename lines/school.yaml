@@ -1,0 +1,191 @@
+# Dialogue for the school (docs/clinic.md), laid over lines/cafe.yaml: same format, same rules.
+# A stand-in: plain words about the work, nothing about who this is. The person is not written yet.
+# Spots: 老师的桌子 (counter), 长黑板 (board), 卡片柜 (shelf), 课本和地球仪 (table), 学生的课桌 (corner).
+
+opening:
+  - { id: sc_opening_revise_again_01, speaker: teacher, when: revise_again, bubbles: ["上回改的是{lastAsk}。", "这回{brief}，记下了。"] }
+  - { id: sc_opening_revise_01, speaker: teacher, when: revise, bubbles: ["{brief}？行。", "我把那份拿出来。"] }
+  - { id: sc_opening_revise_02, speaker: teacher, when: revise, bubbles: ["{brief}，我来改。"] }
+  - { id: sc_opening_revise_03, speaker: teacher, when: revise, bubbles: ["旧的那张留着。", "{brief}，改好叫你。"] }
+  - { id: sc_opening_has_stuck_note_01, speaker: teacher, when: has_stuck_note, bubbles: ["{brief}，记下了。", "上回在{stuckNote}卡过。", "这回先查那里。"] }
+  - { id: sc_opening_has_memory_01, speaker: teacher, when: has_memory, bubbles: ["{brief}，记下了。", "上回你挑的{lastChoice}。"] }
+  - { id: sc_opening_handed_01, speaker: teacher, when: handed, bubbles: ["东西收到了，我先看看。", "{brief}，记下了。"] }
+  - { id: sc_opening_01, speaker: teacher, bubbles: ["{brief}？", "先坐，我写在黑板上。"] }
+  - { id: sc_opening_02, speaker: teacher, bubbles: ["单子我看看。", "{brief}，好。"] }
+  - { id: sc_opening_03, speaker: teacher, bubbles: ["{brief}，记在黑板上了。"] }
+
+planning:
+  - { id: sc_planning_01, speaker: teacher, bubbles: ["先分成几小块。"] }
+  - { id: sc_planning_02, speaker: teacher, bubbles: ["先易后难，一块一块来。"] }
+  - { id: sc_planning_03, speaker: teacher, bubbles: ["黑板上先列一列。"] }
+
+draft_ready:
+  - { id: sc_draft_ready_01, speaker: teacher, bubbles: ["稿子好了，在桌上。", "你看过再定。"] }
+  - { id: sc_draft_ready_02, speaker: teacher, bubbles: ["写好了，你先看看。"] }
+  - { id: sc_draft_ready_03, speaker: teacher, bubbles: ["草稿放这儿了。"] }
+
+writing:
+  - { id: sc_writing_01, speaker: teacher, bubbles: ["我写下来。"] }
+  - { id: sc_writing_02, speaker: teacher, bubbles: ["字写工整，好认。"] }
+  - { id: sc_writing_03, speaker: teacher, bubbles: ["每天做多少，写清楚。"] }
+  - { id: sc_writing_04, speaker: teacher, bubbles: ["这句再写明白点。"] }
+
+sub_go_research:
+  - { id: sc_sub_go_research_01, speaker: teacher, bubbles: ["{topic}？我翻翻课本。"] }
+  - { id: sc_sub_go_research_02, speaker: teacher, bubbles: ["这个课本上有。"] }
+  - { id: sc_sub_go_research_03, speaker: teacher, bubbles: ["等等，我去找找。"] }
+
+sub_back_research:
+  - { id: sc_sub_back_research_01, speaker: teacher, bubbles: ["找着了。", "用得上的有{count}处。"] }
+  - { id: sc_sub_back_research_02, speaker: teacher, bubbles: ["查到了，出处也记了。"] }
+  - { id: sc_sub_back_research_03, speaker: teacher, bubbles: ["两本课本都这么写。"] }
+
+sub_go_review:
+  - { id: sc_sub_go_review_01, speaker: teacher, bubbles: ["我坐到课桌上试一遍。"] }
+  - { id: sc_sub_go_review_02, speaker: teacher, bubbles: ["跟课本对一对。"] }
+  - { id: sc_sub_go_review_03, speaker: teacher, bubbles: ["一条一条看过去。"] }
+
+sub_back_review:
+  - { id: sc_sub_back_review_has_issues_01, speaker: teacher, when: has_issues, bubbles: ["有{issueCount}处要改。", "我都标出来了。"] }
+  - { id: sc_sub_back_review_no_issues_01, speaker: teacher, when: no_issues, bubbles: ["都对过了，全对。"] }
+  - { id: sc_sub_back_review_no_issues_02, speaker: teacher, when: no_issues, bubbles: ["跟课本对得上。"] }
+
+sub_go_design:
+  - { id: sc_sub_go_design_01, speaker: teacher, bubbles: ["我在黑板上画画看。"] }
+  - { id: sc_sub_go_design_02, speaker: teacher, bubbles: ["画一画就明白了。"] }
+  - { id: sc_sub_go_design_03, speaker: teacher, bubbles: ["先画个格子。"] }
+
+sub_back_design:
+  - { id: sc_sub_back_design_01, speaker: teacher, bubbles: ["看明白了。"] }
+  - { id: sc_sub_back_design_02, speaker: teacher, bubbles: ["画好了，你看看。"] }
+  - { id: sc_sub_back_design_03, speaker: teacher, bubbles: ["这样写就清楚了。"] }
+
+stuck:
+  - { id: sc_stuck_01, speaker: teacher, bubbles: ["咦，这里不对。", "擦掉重来。"] }
+  - { id: sc_stuck_02, speaker: teacher, bubbles: ["不对。{whatsWrong}。"] }
+  - { id: sc_stuck_03, speaker: teacher, bubbles: ["这页没有，再翻翻。"] }
+
+stuck_long:
+  - { id: sc_stuck_long_01, speaker: teacher, bubbles: ["这个要多查一会儿。"] }
+  - { id: sc_stuck_long_02, speaker: teacher, bubbles: ["还在查，没停。"] }
+  - { id: sc_stuck_long_03, speaker: teacher, bubbles: ["再等等，快找着了。"] }
+
+waiting:
+  - { id: sc_waiting_01, speaker: teacher, bubbles: ["在等回话。"] }
+  - { id: sc_waiting_02, speaker: teacher, bubbles: ["还没好，再等等。"] }
+  - { id: sc_waiting_03, speaker: teacher, bubbles: ["你先坐会儿。"] }
+
+ask:
+  - { id: sc_ask_01, speaker: teacher, bubbles: ["问你个事。", "{question}"] }
+  - { id: sc_ask_02, speaker: teacher, bubbles: ["有件事得你说。", "{question}"] }
+  - { id: sc_ask_03, speaker: teacher, bubbles: ["这儿有两种写法。", "你挑一种？"] }
+
+react_adopted:
+  - { id: sc_react_adopted_01, speaker: teacher, bubbles: ["好，照这个来。"] }
+  - { id: sc_react_adopted_02, speaker: teacher, bubbles: ["记下了。"] }
+  - { id: sc_react_adopted_03, speaker: teacher, bubbles: ["明白了，我接着写。"] }
+
+react_rejected:
+  - { id: sc_react_rejected_01, speaker: teacher, bubbles: ["行，听你的。"] }
+  - { id: sc_react_rejected_02, speaker: teacher, bubbles: ["好，换一个。"] }
+  - { id: sc_react_rejected_03, speaker: teacher, bubbles: ["那这个不要了。"] }
+
+react_delegated:
+  - { id: sc_react_delegated_01, speaker: teacher, bubbles: ["好，我来定。", "定了跟你说。"] }
+  - { id: sc_react_delegated_02, speaker: teacher, bubbles: ["那就{choice}，因为{reason}。"] }
+  - { id: sc_react_delegated_03, speaker: teacher, bubbles: ["先用{choice}。", "不合适再换。"] }
+
+serious:
+  - { id: sc_serious_01, speaker: teacher, bubbles: ["这一步要{action}。", "做了就{consequence}。", "你看一眼再定。"] }
+  - { id: sc_serious_02, speaker: teacher, bubbles: ["{action}，{consequence}。", "得你点头。"] }
+  - { id: sc_serious_03, speaker: teacher, bubbles: ["这一步我不能自己来。", "你看清楚再点。"] }
+
+refused:
+  - { id: sc_refused_01, speaker: teacher, bubbles: ["这个不能碰。", "换条路。"] }
+  - { id: sc_refused_02, speaker: teacher, bubbles: ["这不归我们动手。"] }
+  - { id: sc_refused_03, speaker: teacher, bubbles: ["别人的东西，不翻。"] }
+
+serious_yes:
+  - { id: sc_serious_yes_01, speaker: teacher, bubbles: ["好，我来。"] }
+  - { id: sc_serious_yes_02, speaker: teacher, bubbles: ["知道了，这就动手。"] }
+  - { id: sc_serious_yes_03, speaker: teacher, bubbles: ["就这么办。"] }
+
+serious_no:
+  - { id: sc_serious_no_01, speaker: teacher, bubbles: ["好，不碰它。"] }
+  - { id: sc_serious_no_02, speaker: teacher, bubbles: ["好，先放着。"] }
+  - { id: sc_serious_no_03, speaker: teacher, bubbles: ["不弄了，我绕过去。"] }
+
+done:
+  - { id: sc_done_daytime_01, speaker: teacher, when: daytime, bubbles: ["好了，在桌上。"] }
+  - { id: sc_done_dusk_01, speaker: teacher, when: dusk, bubbles: ["好了。", "天快黑了，路上慢点。"] }
+  - { id: sc_done_night_01, speaker: teacher, when: night, bubbles: ["好了。", "看完早点休息。"] }
+  - { id: sc_done_01, speaker: teacher, bubbles: ["好了，照着做就行。"] }
+  - { id: sc_done_02, speaker: teacher, bubbles: ["写好了，你慢慢看。"] }
+
+failed:
+  - { id: sc_failed_01, speaker: teacher, bubbles: ["这回没做成。", "卡在{stuckAt}。"] }
+  - { id: sc_failed_02, speaker: teacher, bubbles: ["没弄成。", "卡在{stuckAt}，记下了。"] }
+  - { id: sc_failed_03, speaker: teacher, bubbles: ["今天先到这儿。", "问题写在黑板上了。"] }
+
+net_retry:
+  - { id: sc_net_retry_01, speaker: teacher, bubbles: ["线路断了，我等等再试。"] }
+  - { id: sc_net_retry_02, speaker: teacher, bubbles: ["那头没人应，我再问问。"] }
+  - { id: sc_net_retry_03, speaker: teacher, bubbles: ["信号不好，过会儿再试。"] }
+
+cancelled:
+  - { id: sc_cancelled_01, speaker: teacher, bubbles: ["好，那先放着。"] }
+  - { id: sc_cancelled_02, speaker: teacher, bubbles: ["行，写好的都留着。"] }
+  - { id: sc_cancelled_03, speaker: teacher, bubbles: ["好，下回接着讲。"] }
+
+shop_in:
+  - { id: sc_shop_in_01, speaker: teacher, bubbles: ["来了？找个位子坐。"] }
+  - { id: sc_shop_in_02, speaker: teacher, bubbles: ["今晚的作业在黑板上。"] }
+  - { id: sc_shop_in_03, speaker: teacher, bubbles: ["卡片在柜子里，自己拿。"] }
+  - { id: sc_shop_in_dawn_01, speaker: teacher, when: period_dawn, bubbles: ["早，还没打铃。"] }
+  - { id: sc_shop_in_day_01, speaker: teacher, when: period_day, bubbles: ["这会儿下课，坐吧。"] }
+  - { id: sc_shop_in_dusk_01, speaker: teacher, when: period_dusk, bubbles: ["天暗了，我开灯。"] }
+  - { id: sc_shop_in_night_01, speaker: teacher, when: period_night, bubbles: ["灯还开着，进来吧。"] }
+  - { id: sc_shop_in_rain_01, speaker: teacher, when: sky_rain, bubbles: ["下雨了，伞放门口。"] }
+  - { id: sc_shop_in_snow_01, speaker: teacher, when: sky_snow, bubbles: ["外头滑，走慢点。"] }
+  - { id: sc_shop_in_summer_01, speaker: teacher, when: season_summer, bubbles: ["外头热，靠窗坐。"] }
+  - { id: sc_shop_in_winter_01, speaker: teacher, when: season_winter, bubbles: ["冷吧，把门带上。"] }
+  - { id: j18_sc_lunch_01, speaker: teacher, when: hours_lunch, bubbles: ["午休，我还在。"] }
+  - { id: j18_sc_lunch_02, speaker: teacher, when: hours_lunch, bubbles: ["吃口饭，黑板先留着。"] }
+  - { id: j18_sc_closed_01, speaker: teacher, when: hours_closed, bubbles: ["放学了，黑板还能看。"] }
+  - { id: j18_sc_closed_02, speaker: teacher, when: hours_closed, bubbles: ["这么晚还来？坐吧。"] }
+  - { id: j18_sc_rest_01, speaker: teacher, when: hours_rest, bubbles: ["星期天不上课。", "课桌还能坐。"] }
+  - { id: j18_sc_rest_02, speaker: teacher, when: hours_rest, bubbles: ["今天休息，我在理卡片。"] }
+
+shop_idle:
+  - { id: sc_shop_idle_01, speaker: teacher, at: board, bubbles: ["粉笔该添了。"] }
+  - { id: sc_shop_idle_02, speaker: teacher, at: board, bubbles: ["黑板擦干净，明天再写。"] }
+  - { id: sc_shop_idle_03, speaker: teacher, at: shelf, bubbles: ["卡片又弄乱了，理一理。"] }
+  - { id: sc_shop_idle_04, speaker: teacher, at: table, bubbles: ["地球仪转一圈。"] }
+  - { id: sc_shop_idle_05, speaker: teacher, at: corner, bubbles: ["课桌对齐了。"] }
+  - { id: sc_shop_idle_06, speaker: teacher, at: counter, bubbles: ["铃该上点油了。"] }
+  - { id: sc_shop_idle_07, speaker: teacher, at: corner, bubbles: ["谁的橡皮落在桌肚里了。"] }
+  - { id: sc_shop_idle_08, speaker: teacher, at: board, bubbles: ["这个字写歪了，重写。"] }
+  - { id: sc_shop_idle_09, speaker: teacher, at: table, bubbles: ["课本包了书皮，不怕翻。"] }
+  - { id: sc_shop_idle_10, speaker: teacher, at: shelf, bubbles: ["这格卡片少了一张。"] }
+  - { id: sc_shop_idle_11, speaker: teacher, at: counter, bubbles: ["红墨水只剩个底了。"] }
+  - { id: sc_shop_idle_12, speaker: teacher, at: corner, bubbles: ["椅子都推进去了。"] }
+  - { id: sc_shop_idle_13, speaker: teacher, at: board, bubbles: ["黑板擦拍一拍，全是灰。"] }
+  - { id: sc_shop_idle_14, speaker: teacher, at: table, bubbles: ["这一课有张图，画得真细。"] }
+  - { id: sc_shop_idle_15, speaker: teacher, at: counter, bubbles: ["铅笔削好了，放在杯子里。"] }
+  - { id: sc_shop_idle_16, speaker: teacher, at: shelf, bubbles: ["背熟的卡片放到后面去。"] }
+  - { id: sc_shop_idle_17, speaker: teacher, at: window, bubbles: ["窗外有人放风筝。"] }
+  - { id: sc_shop_idle_18, speaker: teacher, at: corner, bubbles: ["桌上刻了个小人，旧的了。"] }
+  - { id: sc_shop_idle_19, speaker: teacher, at: counter, bubbles: ["苹果是谁放的？"] }
+  - { id: sc_shop_idle_20, speaker: teacher, at: board, bubbles: ["留一块空的，给人画画。"] }
+  - { id: sc_shop_idle_dawn_01, speaker: teacher, at: board, when: period_dawn, bubbles: ["早，先把日期写上。"] }
+  - { id: sc_shop_idle_dawn_02, speaker: teacher, at: window, when: period_dawn, bubbles: ["窗开了，还没人来。"] }
+  - { id: sc_shop_idle_dusk_01, speaker: teacher, at: corner, when: period_dusk, bubbles: ["放学了，桌子都空了。"] }
+  - { id: sc_shop_idle_night_01, speaker: teacher, at: counter, when: period_night, bubbles: ["灯留一盏。"] }
+  - { id: sc_shop_idle_night_02, speaker: teacher, at: table, when: period_night, bubbles: ["明天讲哪一课，先看一眼。"] }
+  - { id: sc_shop_idle_rain_01, speaker: teacher, at: window, when: sky_rain, bubbles: ["下雨了，窗关上。"] }
+  - { id: sc_shop_idle_snow_01, speaker: teacher, at: window, when: sky_snow, bubbles: ["操场白了，明天有雪仗打。"] }
+  - { id: sc_shop_idle_fog_01, speaker: teacher, at: window, when: sky_fog, bubbles: ["雾大，河都看不见了。"] }
+  - { id: sc_shop_idle_spring_01, speaker: teacher, at: window, when: season_spring, bubbles: ["窗台上发了一盆豆苗。"] }
+  - { id: sc_shop_idle_summer_01, speaker: teacher, at: window, when: season_summer, bubbles: ["蝉叫得比铃还响。"] }
+  - { id: sc_shop_idle_autumn_01, speaker: teacher, at: table, when: season_autumn, bubbles: ["书里夹了片红叶。"] }
+  - { id: sc_shop_idle_winter_01, speaker: teacher, at: counter, when: season_winter, bubbles: ["手冷，粉笔都捏不稳。"] }

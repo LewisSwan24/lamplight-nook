@@ -16,7 +16,7 @@ describe('two streets', () => {
   it('puts the florist and the bookshop on the river street, the florist nearer the bridge', () => {
     expect(streetOf('flowershop')).toBe('river');
     expect(streetOf('bookshop')).toBe('river');
-    expect(shopsOn('river')).toEqual(['flowershop', 'bookshop']);
+    expect(shopsOn('river')).toEqual(['flowershop', 'bookshop', 'clinic', 'school', 'countinghouse']);
   });
 
   it('gives every shop exactly one street', () => {

@@ -16,24 +16,56 @@ import type { Sky } from './weather';
  */
 export const OLD_SHOPS = ['print', 'studio', 'workshop', 'bakery', 'post'] as const;
 export type OldShop = (typeof OLD_SHOPS)[number];
-export type ThingShop = 'flowershop' | 'bookshop' | OldShop;
+export type ThingShop = 'flowershop' | 'bookshop' | 'clinic' | 'school' | 'countinghouse' | OldShop;
 const OLD_THINGS = ['shelf', 'table', 'corner', 'window', 'clock', 'door', 'plants', 'cup'] as const;
 export const SHOP_THINGS = {
   flowershop: ['stand', 'worktable', 'buckets', 'wreath', 'wallshelf', 'window', 'sidewindow', 'clock', 'door', 'plants'],
   bookshop: ['readingtable', 'globe', 'lowshelf', 'wallshelf', 'window', 'sidewindow', 'clock', 'door', 'plants'],
+  clinic: ['bigbook', 'bodychart', 'window', 'clock', 'door', 'plants'],
+  school: ['lessonbook', 'window', 'clock', 'door', 'plants'],
+  countinghouse: ['noticeboard', 'window', 'clock', 'door', 'plants'],
   ...(Object.fromEntries(OLD_SHOPS.map((room) => [room, OLD_THINGS])) as Record<OldShop, typeof OLD_THINGS>),
 } as const;
 export const isThingShop = (room: RoomId): room is ThingShop => room in SHOP_THINGS;
 export type ShopThingId = (typeof SHOP_THINGS)[ThingShop][number];
 
 /** The things only these rooms have a box for: drawn into the room's picture (scripts/art/flowershop.py, bookshop.py). */
-export type ExtraId = 'wreath' | 'wallshelf' | 'globe';
-export const EXTRA_BOXES: Record<'flowershop' | 'bookshop', { id: ExtraId; x: number; y: number; w: number; h: number }[]> = {
-  flowershop: [{ id: 'wreath', x: 130, y: 18, w: 20, h: 20 }, { id: 'wallshelf', x: 150, y: 38, w: 44, h: 19 }],
+export type ExtraId = 'wreath' | 'wallshelf' | 'globe' | 'bodychart' | 'visitsbook' | 'cookbook' | 'menuboard' | 'buylist' | 'daybook' | 'seedchart' | 'filebox' | 'graphboard' | 'cardindex' | 'letterrack' | 'photorack' | 'sampletrays' | 'plandrawers' | 'projector' | 'readinglist' | 'papertrays' | 'longboard' | 'rollbook' | 'scoreboard' | 'figures' | 'orderbook' | 'timecards'
+  | 'typewriter' | 'twopages' | 'copystand'
+  | 'cuttingtable' | 'lighttable' | 'pixelboard'
+  | 'posterrolls' | 'foldingtable' | 'labelstand'
+  | 'ballotbox' | 'applyboard'
+  | 'twinboxes' | 'keyhooks' | 'sortingtable'
+  | 'writingdesk' | 'noteboard' | 'planner' | 'timershelf' | 'tripod' | 'cabinet' | 'gamebox' | 'lanternshelf' | 'portraitcorner' | 'folkbook' | 'newsrack';
+/** The home shop's own tools (shared/places.ts, HOME), in the cafe and the study alike. */
+const HOME_BOXES: { id: ExtraId; x: number; y: number; w: number; h: number }[] = [
+  { id: 'writingdesk', x: 84, y: 40, w: 22, h: 18 }, { id: 'noteboard', x: 124, y: 38, w: 22, h: 18 }, { id: 'planner', x: 150, y: 38, w: 22, h: 18 },
+  { id: 'timershelf', x: 200, y: 40, w: 22, h: 18 }, { id: 'tripod', x: 260, y: 40, w: 22, h: 18 },
+  // The chest of three drawers has always stood there.
+  { id: 'cabinet', x: 65, y: 98, w: 14, h: 23 }, { id: 'gamebox', x: 223, y: 40, w: 22, h: 18 },
+];
+export const EXTRA_BOXES: Partial<Record<RoomId, { id: ExtraId; x: number; y: number; w: number; h: number }[]>> = {
+  cafe: HOME_BOXES,
+  study: HOME_BOXES,
+  flowershop: [{ id: 'wreath', x: 130, y: 18, w: 20, h: 20 }, { id: 'wallshelf', x: 150, y: 38, w: 44, h: 19 }, { id: 'daybook', x: 236, y: 35, w: 22, h: 18 }, { id: 'seedchart', x: 262, y: 35, w: 22, h: 18 }, { id: 'lanternshelf', x: 90, y: 38, w: 22, h: 18 }],
   // The globe stands at the end of the corner piece (bookshop.py, CORNER), so its box lies over the low shelf's.
-  bookshop: [{ id: 'globe', x: 169, y: 142, w: 15, h: 17 }, { id: 'wallshelf', x: 136, y: 31, w: 27, h: 26 }],
+  bookshop: [{ id: 'globe', x: 169, y: 142, w: 15, h: 17 }, { id: 'wallshelf', x: 136, y: 31, w: 27, h: 26 }, { id: 'readinglist', x: 236, y: 35, w: 22, h: 18 }, { id: 'papertrays', x: 262, y: 35, w: 22, h: 18 },
+    { id: 'typewriter', x: 24, y: 37, w: 22, h: 18 }, { id: 'twopages', x: 54, y: 37, w: 22, h: 18 }, { id: 'copystand', x: 200, y: 37, w: 22, h: 18 }, { id: 'folkbook', x: 90, y: 38, w: 22, h: 18 }],
+  // What the small tools live in (shared/places.ts): drawn by scripts/art/clinic.py and places.py.
+  countinghouse: [{ id: 'figures', x: 126, y: 13, w: 53, h: 32 }, { id: 'orderbook', x: 238, y: 24, w: 16, h: 22 }, { id: 'timecards', x: 259, y: 23, w: 23, h: 24 }],
+  school: [{ id: 'longboard', x: 126, y: 13, w: 53, h: 32 }, { id: 'rollbook', x: 238, y: 24, w: 16, h: 22 }, { id: 'scoreboard', x: 259, y: 23, w: 23, h: 24 }],
+  clinic: [{ id: 'bodychart', x: 136, y: 14, w: 26, h: 34 }, { id: 'visitsbook', x: 238, y: 23, w: 16, h: 22 }],
+  bakery: [{ id: 'cookbook', x: 27, y: 112, w: 15, h: 14 }, { id: 'menuboard', x: 263, y: 27, w: 22, h: 20 }, { id: 'buylist', x: 245, y: 28, w: 15, h: 19 }],
+  studio: [{ id: 'plandrawers', x: 236, y: 35, w: 22, h: 18 }, { id: 'projector', x: 262, y: 35, w: 22, h: 18 },
+    { id: 'cuttingtable', x: 24, y: 37, w: 22, h: 18 }, { id: 'lighttable', x: 54, y: 37, w: 22, h: 18 }, { id: 'pixelboard', x: 200, y: 41, w: 22, h: 18 }, { id: 'portraitcorner', x: 92, y: 38, w: 22, h: 18 }],
+  print: [{ id: 'photorack', x: 236, y: 35, w: 22, h: 18 }, { id: 'sampletrays', x: 262, y: 35, w: 22, h: 18 },
+    { id: 'posterrolls', x: 24, y: 37, w: 22, h: 18 }, { id: 'foldingtable', x: 84, y: 37, w: 22, h: 18 }, { id: 'labelstand', x: 200, y: 37, w: 22, h: 18 }, { id: 'newsrack', x: 158, y: 38, w: 22, h: 18 }],
+  post: [{ id: 'cardindex', x: 236, y: 35, w: 22, h: 18 }, { id: 'letterrack', x: 262, y: 35, w: 22, h: 18 },
+    { id: 'ballotbox', x: 24, y: 37, w: 22, h: 18 }, { id: 'applyboard', x: 54, y: 37, w: 22, h: 18 }],
+  workshop: [{ id: 'filebox', x: 236, y: 35, w: 22, h: 18 }, { id: 'graphboard', x: 262, y: 35, w: 22, h: 18 },
+    { id: 'twinboxes', x: 24, y: 37, w: 22, h: 18 }, { id: 'keyhooks', x: 54, y: 37, w: 22, h: 18 }, { id: 'sortingtable', x: 200, y: 37, w: 22, h: 18 }],
 };
-export const extraBoxes = (room: RoomId) => (room === 'flowershop' || room === 'bookshop' ? EXTRA_BOXES[room] : []);
+export const extraBoxes = (room: RoomId) => EXTRA_BOXES[room] ?? [];
 
 /**
  * Which thing a box in the room answers for. The bookcase opens its catalogue and the lamp has its switch, as before;
@@ -50,6 +82,9 @@ const THING_OF: Record<ThingShop, Partial<Record<ObjectId, ShopThingId>>> = {
     shelf: 'stand', table: 'worktable', workbench: 'buckets', wreath: 'wreath', wallshelf: 'wallshelf', window: 'window', sidewindow: 'sidewindow',
     clock: 'clock', frontdoor: 'door', plant: 'plants', plant2: 'plants',
   },
+  countinghouse: { figures: 'noticeboard', window: 'window', sidewindow: 'window', clock: 'clock', frontdoor: 'door', plant: 'plants', plant2: 'plants' },
+  school: { table: 'lessonbook', window: 'window', sidewindow: 'window', clock: 'clock', frontdoor: 'door', plant: 'plants', plant2: 'plants' },
+  clinic: { table: 'bigbook', bodychart: 'bodychart', window: 'window', sidewindow: 'window', clock: 'clock', frontdoor: 'door', plant: 'plants', plant2: 'plants' },
   bookshop: {
     table: 'readingtable', workbench: 'lowshelf', globe: 'globe', wallshelf: 'wallshelf', window: 'window', sidewindow: 'sidewindow',
     clock: 'clock', frontdoor: 'door', plant: 'plants', plant2: 'plants',
@@ -61,7 +96,7 @@ export function shopThing(room: RoomId, id: ObjectId): ShopThingId | null {
 
 /** What moves when clicked: the globe goes round once, the rest give a little shake. */
 export const THING_MOVES: Partial<Record<ShopThingId, 'spin' | 'wiggle'>> = {
-  globe: 'spin', buckets: 'wiggle', worktable: 'wiggle', readingtable: 'wiggle', plants: 'wiggle', table: 'wiggle', corner: 'wiggle',
+  globe: 'spin', buckets: 'wiggle', worktable: 'wiggle', readingtable: 'wiggle', bigbook: 'wiggle', lessonbook: 'wiggle', plants: 'wiggle', table: 'wiggle', corner: 'wiggle',
 };
 /** The room's piece that shakes for a thing (plants: the one clicked). */
 export const WIGGLES: Partial<Record<ObjectId, string>> = { table: 'table', workbench: 'workbench', plant: 'plant_l', plant2: 'plant_r' };

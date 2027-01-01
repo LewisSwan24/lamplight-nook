@@ -1,0 +1,189 @@
+# Dialogue for the counting house (docs/clinic.md), laid over lines/cafe.yaml: same format, same rules.
+# A stand-in: plain words about the work, nothing about who this is, and no advice about money. The person is not written yet.
+# Spots: 账房的桌子 (counter), 告示板 (board), 账本柜 (shelf), 大算盘 (table), 货箱和秤 (corner).
+
+opening:
+  - { id: ch_opening_revise_again_01, speaker: accountant, when: revise_again, bubbles: ["上回改的是{lastAsk}。", "这回{brief}，记下了。"] }
+  - { id: ch_opening_revise_01, speaker: accountant, when: revise, bubbles: ["{brief}？行。", "我把那份账拿出来。"] }
+  - { id: ch_opening_revise_02, speaker: accountant, when: revise, bubbles: ["{brief}，我来改。"] }
+  - { id: ch_opening_revise_03, speaker: accountant, when: revise, bubbles: ["旧的那张留着。", "{brief}，改好叫你。"] }
+  - { id: ch_opening_has_stuck_note_01, speaker: accountant, when: has_stuck_note, bubbles: ["{brief}，记下了。", "上回在{stuckNote}卡过。", "这回先查那里。"] }
+  - { id: ch_opening_has_memory_01, speaker: accountant, when: has_memory, bubbles: ["{brief}，记下了。", "上回你挑的{lastChoice}。"] }
+  - { id: ch_opening_handed_01, speaker: accountant, when: handed, bubbles: ["东西收到了，我先看看。", "{brief}，记下了。"] }
+  - { id: ch_opening_01, speaker: accountant, bubbles: ["{brief}？", "坐，我先算一算。"] }
+  - { id: ch_opening_02, speaker: accountant, bubbles: ["单子我看看。", "{brief}，好。"] }
+  - { id: ch_opening_03, speaker: accountant, bubbles: ["{brief}，记在账上了。"] }
+
+planning:
+  - { id: ch_planning_01, speaker: accountant, bubbles: ["先看有哪几笔。"] }
+  - { id: ch_planning_02, speaker: accountant, bubbles: ["一笔一笔来。"] }
+  - { id: ch_planning_03, speaker: accountant, bubbles: ["先对数，再写下来。"] }
+
+draft_ready:
+  - { id: ch_draft_ready_01, speaker: accountant, bubbles: ["稿子好了，在桌上。", "你看过再定。"] }
+  - { id: ch_draft_ready_02, speaker: accountant, bubbles: ["写好了，你先看看。"] }
+  - { id: ch_draft_ready_03, speaker: accountant, bubbles: ["草稿放这儿了。"] }
+
+writing:
+  - { id: ch_writing_01, speaker: accountant, bubbles: ["我写下来。"] }
+  - { id: ch_writing_02, speaker: accountant, bubbles: ["数字对齐，好看清。"] }
+  - { id: ch_writing_03, speaker: accountant, bubbles: ["合计写在最下面。"] }
+  - { id: ch_writing_04, speaker: accountant, bubbles: ["这笔再写明白点。"] }
+
+sub_go_research:
+  - { id: ch_sub_go_research_01, speaker: accountant, bubbles: ["{topic}？我打打算盘。"] }
+  - { id: ch_sub_go_research_02, speaker: accountant, bubbles: ["这个得翻账本。"] }
+  - { id: ch_sub_go_research_03, speaker: accountant, bubbles: ["等等，我去找找。"] }
+
+sub_back_research:
+  - { id: ch_sub_back_research_01, speaker: accountant, bubbles: ["找着了。", "用得上的有{count}处。"] }
+  - { id: ch_sub_back_research_02, speaker: accountant, bubbles: ["查到了，出处也记了。"] }
+  - { id: ch_sub_back_research_03, speaker: accountant, bubbles: ["两本账对得上。"] }
+
+sub_go_review:
+  - { id: ch_sub_go_review_01, speaker: accountant, bubbles: ["我再算一遍。"] }
+  - { id: ch_sub_go_review_02, speaker: accountant, bubbles: ["拿秤上的数对一对。"] }
+  - { id: ch_sub_go_review_03, speaker: accountant, bubbles: ["一行一行看过去。"] }
+
+sub_back_review:
+  - { id: ch_sub_back_review_has_issues_01, speaker: accountant, when: has_issues, bubbles: ["有{issueCount}处要改。", "我都标出来了。"] }
+  - { id: ch_sub_back_review_no_issues_01, speaker: accountant, when: no_issues, bubbles: ["算了两遍，数一样。"] }
+  - { id: ch_sub_back_review_no_issues_02, speaker: accountant, when: no_issues, bubbles: ["都对得上。"] }
+
+sub_go_design:
+  - { id: ch_sub_go_design_01, speaker: accountant, bubbles: ["我在板上排排看。"] }
+  - { id: ch_sub_go_design_02, speaker: accountant, bubbles: ["排成表就清楚了。"] }
+  - { id: ch_sub_go_design_03, speaker: accountant, bubbles: ["先画几条格子线。"] }
+
+sub_back_design:
+  - { id: ch_sub_back_design_01, speaker: accountant, bubbles: ["看明白了。"] }
+  - { id: ch_sub_back_design_02, speaker: accountant, bubbles: ["画好了，你看看。"] }
+  - { id: ch_sub_back_design_03, speaker: accountant, bubbles: ["这样写就清楚了。"] }
+
+stuck:
+  - { id: ch_stuck_01, speaker: accountant, bubbles: ["咦，差了一点。", "我从头再算。"] }
+  - { id: ch_stuck_02, speaker: accountant, bubbles: ["不对。{whatsWrong}。"] }
+  - { id: ch_stuck_03, speaker: accountant, bubbles: ["这本没有，再翻翻。"] }
+
+stuck_long:
+  - { id: ch_stuck_long_01, speaker: accountant, bubbles: ["这个要多查一会儿。"] }
+  - { id: ch_stuck_long_02, speaker: accountant, bubbles: ["还在查，没停。"] }
+  - { id: ch_stuck_long_03, speaker: accountant, bubbles: ["再等等，快找着了。"] }
+
+waiting:
+  - { id: ch_waiting_01, speaker: accountant, bubbles: ["在等回话。"] }
+  - { id: ch_waiting_02, speaker: accountant, bubbles: ["还没好，再等等。"] }
+  - { id: ch_waiting_03, speaker: accountant, bubbles: ["你先坐会儿。"] }
+
+ask:
+  - { id: ch_ask_01, speaker: accountant, bubbles: ["问你个事。", "{question}"] }
+  - { id: ch_ask_02, speaker: accountant, bubbles: ["有件事得你说。", "{question}"] }
+  - { id: ch_ask_03, speaker: accountant, bubbles: ["这儿有两种写法。", "你挑一种？"] }
+
+react_adopted:
+  - { id: ch_react_adopted_01, speaker: accountant, bubbles: ["好，照这个来。"] }
+  - { id: ch_react_adopted_02, speaker: accountant, bubbles: ["记下了。"] }
+  - { id: ch_react_adopted_03, speaker: accountant, bubbles: ["明白了，我接着写。"] }
+
+react_rejected:
+  - { id: ch_react_rejected_01, speaker: accountant, bubbles: ["行，听你的。"] }
+  - { id: ch_react_rejected_02, speaker: accountant, bubbles: ["好，换一个。"] }
+  - { id: ch_react_rejected_03, speaker: accountant, bubbles: ["那这个不要了。"] }
+
+react_delegated:
+  - { id: ch_react_delegated_01, speaker: accountant, bubbles: ["好，我来定。", "定了跟你说。"] }
+  - { id: ch_react_delegated_02, speaker: accountant, bubbles: ["那就{choice}，因为{reason}。"] }
+  - { id: ch_react_delegated_03, speaker: accountant, bubbles: ["先用{choice}。", "不合适再换。"] }
+
+serious:
+  - { id: ch_serious_01, speaker: accountant, bubbles: ["这一步要{action}。", "做了就{consequence}。", "你看一眼再定。"] }
+  - { id: ch_serious_02, speaker: accountant, bubbles: ["{action}，{consequence}。", "得你点头。"] }
+  - { id: ch_serious_03, speaker: accountant, bubbles: ["这一步我不能自己来。", "你看清楚再点。"] }
+
+refused:
+  - { id: ch_refused_01, speaker: accountant, bubbles: ["这个不能碰。", "换条路。"] }
+  - { id: ch_refused_02, speaker: accountant, bubbles: ["这不归我们动手。"] }
+  - { id: ch_refused_03, speaker: accountant, bubbles: ["别人的东西，不翻。"] }
+
+serious_yes:
+  - { id: ch_serious_yes_01, speaker: accountant, bubbles: ["好，我来。"] }
+  - { id: ch_serious_yes_02, speaker: accountant, bubbles: ["知道了，这就动手。"] }
+  - { id: ch_serious_yes_03, speaker: accountant, bubbles: ["就这么办。"] }
+
+serious_no:
+  - { id: ch_serious_no_01, speaker: accountant, bubbles: ["好，不碰它。"] }
+  - { id: ch_serious_no_02, speaker: accountant, bubbles: ["好，先放着。"] }
+  - { id: ch_serious_no_03, speaker: accountant, bubbles: ["不弄了，我绕过去。"] }
+
+done:
+  - { id: ch_done_daytime_01, speaker: accountant, when: daytime, bubbles: ["好了，在桌上。"] }
+  - { id: ch_done_dusk_01, speaker: accountant, when: dusk, bubbles: ["好了。", "天快黑了，路上慢点。"] }
+  - { id: ch_done_night_01, speaker: accountant, when: night, bubbles: ["好了。", "看完早点休息。"] }
+  - { id: ch_done_01, speaker: accountant, bubbles: ["好了，合计在最下面。"] }
+  - { id: ch_done_02, speaker: accountant, bubbles: ["写好了，你慢慢看。"] }
+
+failed:
+  - { id: ch_failed_01, speaker: accountant, bubbles: ["这回没算成。", "卡在{stuckAt}。"] }
+  - { id: ch_failed_02, speaker: accountant, bubbles: ["没弄成。", "卡在{stuckAt}，记下了。"] }
+  - { id: ch_failed_03, speaker: accountant, bubbles: ["今天先到这儿。", "问题写在黑板上了。"] }
+
+net_retry:
+  - { id: ch_net_retry_01, speaker: accountant, bubbles: ["线路断了，我等等再试。"] }
+  - { id: ch_net_retry_02, speaker: accountant, bubbles: ["那头没人应，我再问问。"] }
+  - { id: ch_net_retry_03, speaker: accountant, bubbles: ["信号不好，过会儿再试。"] }
+
+cancelled:
+  - { id: ch_cancelled_01, speaker: accountant, bubbles: ["好，那先放着。"] }
+  - { id: ch_cancelled_02, speaker: accountant, bubbles: ["行，写好的都留着。"] }
+  - { id: ch_cancelled_03, speaker: accountant, bubbles: ["好，账先合上。"] }
+
+shop_in:
+  - { id: ch_shop_in_01, speaker: accountant, bubbles: ["来了？坐，喝口水。"] }
+  - { id: ch_shop_in_02, speaker: accountant, bubbles: ["要记哪一笔，说吧。"] }
+  - { id: ch_shop_in_03, speaker: accountant, bubbles: ["账本在柜子里，自己拿。"] }
+  - { id: ch_shop_in_dawn_01, speaker: accountant, when: period_dawn, bubbles: ["早，算盘刚擦过。"] }
+  - { id: ch_shop_in_day_01, speaker: accountant, when: period_day, bubbles: ["这会儿不忙，坐吧。"] }
+  - { id: ch_shop_in_dusk_01, speaker: accountant, when: period_dusk, bubbles: ["天暗了，我开灯。"] }
+  - { id: ch_shop_in_night_01, speaker: accountant, when: period_night, bubbles: ["灯还开着，进来吧。"] }
+  - { id: ch_shop_in_rain_01, speaker: accountant, when: sky_rain, bubbles: ["下雨了，伞放门口。"] }
+  - { id: ch_shop_in_snow_01, speaker: accountant, when: sky_snow, bubbles: ["外头滑，走慢点。"] }
+  - { id: ch_shop_in_summer_01, speaker: accountant, when: season_summer, bubbles: ["外头热，先坐坐。"] }
+  - { id: ch_shop_in_winter_01, speaker: accountant, when: season_winter, bubbles: ["冷吧，把门带上。"] }
+  - { id: j18_ch_lunch_01, speaker: accountant, when: hours_lunch, bubbles: ["午休，我还在。"] }
+  - { id: j18_ch_lunch_02, speaker: accountant, when: hours_lunch, bubbles: ["吃口饭，算盘别动。"] }
+  - { id: j18_ch_closed_01, speaker: accountant, when: hours_closed, bubbles: ["关门了，账本还能看。"] }
+  - { id: j18_ch_closed_02, speaker: accountant, when: hours_closed, bubbles: ["这么晚还来？坐吧。"] }
+
+shop_idle:
+  - { id: ch_shop_idle_01, speaker: accountant, at: counter, bubbles: ["墨水该添了。"] }
+  - { id: ch_shop_idle_02, speaker: accountant, at: counter, bubbles: ["今天的账平了。"] }
+  - { id: ch_shop_idle_03, speaker: accountant, at: counter, bubbles: ["零钱按大小放。"] }
+  - { id: ch_shop_idle_04, speaker: accountant, at: table, bubbles: ["算盘珠子有点涩。"] }
+  - { id: ch_shop_idle_05, speaker: accountant, at: table, bubbles: ["单子夹好，别丢。"] }
+  - { id: ch_shop_idle_06, speaker: accountant, at: corner, bubbles: ["秤归零了。"] }
+  - { id: ch_shop_idle_07, speaker: accountant, at: shelf, bubbles: ["旧账本放下面，新的放上面。"] }
+  - { id: ch_shop_idle_08, speaker: accountant, at: board, bubbles: ["这张表画歪了一条线。"] }
+  - { id: ch_shop_idle_09, speaker: accountant, at: shelf, bubbles: ["这本的书脊快散了。"] }
+  - { id: ch_shop_idle_10, speaker: accountant, at: corner, bubbles: ["箱子摞稳了，不会倒。"] }
+  - { id: ch_shop_idle_11, speaker: accountant, at: table, bubbles: ["再拨一遍，听个响。"] }
+  - { id: ch_shop_idle_12, speaker: accountant, at: counter, bubbles: ["印泥盖好，不然会干。"] }
+  - { id: ch_shop_idle_13, speaker: accountant, at: board, bubbles: ["告示换了张新的。"] }
+  - { id: ch_shop_idle_14, speaker: accountant, at: shelf, bubbles: ["标签写大一点，远处也看得清。"] }
+  - { id: ch_shop_idle_15, speaker: accountant, at: corner, bubbles: ["麻袋口扎紧了。"] }
+  - { id: ch_shop_idle_16, speaker: accountant, at: counter, bubbles: ["尺子又跑到哪儿去了。"] }
+  - { id: ch_shop_idle_17, speaker: accountant, at: table, bubbles: ["少了一分钱，桌底下找着了。"] }
+  - { id: ch_shop_idle_18, speaker: accountant, at: window, bubbles: ["河上卸货了，听得见号子。"] }
+  - { id: ch_shop_idle_19, speaker: accountant, at: board, bubbles: ["月底的事，先圈出来。"] }
+  - { id: ch_shop_idle_20, speaker: accountant, at: shelf, bubbles: ["保险箱关好了，转一圈。"] }
+  - { id: ch_shop_idle_dawn_01, speaker: accountant, at: counter, when: period_dawn, bubbles: ["早，先翻到新的一页。"] }
+  - { id: ch_shop_idle_dawn_02, speaker: accountant, at: window, when: period_dawn, bubbles: ["窗开了，纸得压住。"] }
+  - { id: ch_shop_idle_dusk_01, speaker: accountant, at: counter, when: period_dusk, bubbles: ["绿罩灯点上，看字舒服。"] }
+  - { id: ch_shop_idle_night_01, speaker: accountant, at: counter, when: period_night, bubbles: ["灯留一盏。"] }
+  - { id: ch_shop_idle_night_02, speaker: accountant, at: shelf, when: period_night, bubbles: ["账本都归位了。"] }
+  - { id: ch_shop_idle_rain_01, speaker: accountant, at: window, when: sky_rain, bubbles: ["下雨了，窗关上。"] }
+  - { id: ch_shop_idle_snow_01, speaker: accountant, at: corner, when: sky_snow, bubbles: ["门口有雪，箱子先别搬。"] }
+  - { id: ch_shop_idle_fog_01, speaker: accountant, at: shelf, when: sky_fog, bubbles: ["雾天潮，账本往里放放。"] }
+  - { id: ch_shop_idle_spring_01, speaker: accountant, at: window, when: season_spring, bubbles: ["燕子在檐下搭窝了。"] }
+  - { id: ch_shop_idle_summer_01, speaker: accountant, at: counter, when: season_summer, bubbles: ["扇子一扇，单子全飞了。"] }
+  - { id: ch_shop_idle_autumn_01, speaker: accountant, at: corner, when: season_autumn, bubbles: ["秋天箱子多，都过一遍秤。"] }
+  - { id: ch_shop_idle_winter_01, speaker: accountant, at: table, when: season_winter, bubbles: ["天冷，算盘珠子都冰手。"] }
