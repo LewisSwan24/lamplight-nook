@@ -10,18 +10,21 @@ const [LIST_BYTES, PICTURE_BYTES, PICTURES_MOST, WIDE] = [4 * 1024 * 1024, 30 * 
 /** The list the staff wrote in a commission's folder (docs/copied.md), or null where there is none that can be read. */
 export function copiedIn(folder: string): CopiedSheet | null {
   const file = join(folder, strings.ui.files.copied);
-  return existsSync(file) && statSync(file).size <= LIST_BYTES ? readCopied(readFileSync(file, 'utf8')) : null;
+  try { return statSync(file).size <= LIST_BYTES ? readCopied(readFileSync(file, 'utf8')) : null; } catch { return null; }
 }
 /**
  * Writes the list out to be read, from the very lines that can go in, and hands those lines back. In a folder the user lent,
  * `keep` puts a file of theirs with that name by first, so that undo brings it back; through a link that leads out nothing is written.
+ * The lines are what the work was for: when the list cannot be written, open in another program say, they are there without it.
  */
 export function copyDown(folder: string, title: string, keep?: (file: string) => void): CopiedSheet {
   const sheet = copiedIn(folder) ?? { rows: [], left: [] };
   const page = join(folder, strings.ui.files.copiedPage);
   if ((sheet.rows.length || sheet.left.length) && reallyInside(folder, page)) {
-    keep?.(page);
-    writeFileSync(page, copiedPage(title, sheet), 'utf8');
+    try {
+      keep?.(page);
+      writeFileSync(page, copiedPage(title, sheet), 'utf8');
+    } catch { /* the lines go on without the list to read */ }
   }
   return sheet;
 }

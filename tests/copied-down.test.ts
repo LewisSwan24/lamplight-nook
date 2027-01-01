@@ -45,6 +45,21 @@ describe('the list to read, written into the folder of the work (docs/copied.md)
     expect(store.lentChanges(own)).toEqual({ changed: [], added: [PAGE] });
   });
 
+  it('hands the lines back all the same when it cannot be written, so that what comes after the work is still done', () => {
+    const { own, store } = lent();
+    // A folder in its place stands for a file another program holds open: neither can be written.
+    mkdirSync(join(own, PAGE));
+    expect(copyDown(own, 'T', (f) => store.keepOriginal(own, f)).rows).toHaveLength(1);
+    expect(store.lentChanges(own)).toEqual({ changed: [], added: [] });
+  });
+
+  it('takes a list that cannot be read for none', () => {
+    const { own } = lent();
+    rmSync(join(own, strings.ui.files.copied));
+    mkdirSync(join(own, strings.ui.files.copied));
+    expect(copyDown(own, 'T')).toEqual({ rows: [], left: [] });
+  });
+
   it.skipIf(!canLink)('is not written through a link that leads out of the folder', () => {
     const { base, own } = lent();
     const away = join(base, 'away');
