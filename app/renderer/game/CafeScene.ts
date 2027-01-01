@@ -1912,7 +1912,7 @@ export class CafeScene extends Phaser.Scene {
     const object = this.hovered !== 'board' ? this.objects.find((o) => o.id === this.hovered) : undefined;
     const zones = ZONES.filter((z) => z.id === this.hovered && !object).map((z) => ({ key: `z-${z.id}`, text: this.words.zones[z.id as keyof typeof this.words.zones], x: z.x + z.w / 2, y: z.y - 2, kind: 'zone' as const }));
     if (object) {
-      const O = strings.ui.objects;
+      const O = this.words.ui.objects;
       const name = object.id.startsWith('grow-') ? O.grown[object.id.slice(5) as GrowthId] : O.names[object.id as keyof typeof O.names];
       zones.push({ key: `z-${object.id}`, text: name, x: object.x + object.w / 2, y: object.y - 2, kind: 'zone' as const });
     }

@@ -8163,6 +8163,16 @@ const SCENARIOS = {
         const here = await labels();
         for (const n of [names.shelf, names.table, names.workbench]) check(here.includes(n), `${shopId}: no hotspot "${n}" in ${JSON.stringify(here)}`);
         check(!here.some((n) => /老石|Flint|沙发|Sofa/.test(n ?? '')), `${shopId}: the home shop's names: ${JSON.stringify(here)}`);
+        // The tag over a thing one points at says what the button over it says.
+        const tags = await page.evaluate(() => {
+          const s = window.lamplightDebug.scene;
+          const over = s.objects.filter((o) => o.id !== 'board' && s.shows(o)).map((o) => { s.highlight(o.id); return [o.id, s.labels().find((l) => l.key === `z-${o.id}`)?.text]; });
+          s.highlight(null);
+          return over;
+        });
+        const all = { ...L.ui.objects.names, ...names };
+        const wrong = tags.filter(([id, text]) => !id.startsWith('grow-') && text !== all[id]);
+        check(tags.length > 5 && wrong.length === 0, `${shopId}: tags that are not the shop's: ${JSON.stringify(wrong)}`);
         await shop.hotspot(names.shelf);
         check(await heard(T.shelf.spring ?? T.shelf.plain[0]), `${shopId}: the shelf did not say: ${T.shelf.spring ?? T.shelf.plain[0]}`);
         await shop.hotspot(names.table);

@@ -167,6 +167,7 @@ tried with it. The whole list is in `docs/plan-2.1.md`, `docs/clinic.md` and `do
 - **The save is looked after.** The first start of 2.1 copies the 2.0 data aside, and what is on the desk has a file of its own, so that
   opening the shop with 2.0 in between does not lose it.
 - Fixed: in English, one line of Pip's third story showed as "[object Object]".
+- Fixed: pointing at a thing in a shop along the street showed the home shop's name for it, or none.
 - **The next step of every project.** Each row of the board shows the next thing on its list, to tick off there, and the seven days show the
   work the shop does by itself.
 - **Somewhere to begin.** While nothing is in front, the card of everything in the shop offers four sets to put there: for school, for
