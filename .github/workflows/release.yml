@@ -36,7 +36,7 @@ jobs:
         with:
           repository: LewisSwan24/lamplight-nook-assets
           # The commit this code was made with. Sheets get rearranged, and newer ones would be cut in the wrong places.
-          ref: beed34a80f3719803be2e3a4a048cd0ed24b8737
+          ref: 204cb78cac736cd4c33107841c9f9dce1f41425d
           ssh-key: ${{ secrets.ASSETS_DEPLOY_KEY }}
           persist-credentials: false
           path: pack-assets
