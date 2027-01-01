@@ -33,7 +33,7 @@ export function askLists(line: string, desk: Desk, now: Date, today: string): An
     const n = String(Math.round((Date.parse(end) - Date.parse(today)) / 86_400_000));
     return { of: n === '0' ? 'now' : 'until', with: { day: end, n }, copy: n };
   }
-  if (/(?:还|都)?(?:要|该|得)买(?:些|点)?(?:什么|啥)|(?:购物|买菜)清单|^(?:the |my )?(?:shopping|grocery) list$|\bwhat (?:do I|should I|to) (?:need to )?buy\b|\bneed to buy$/i.test(line)) return listed('toBuy', 'noBuy', desk.buying.list.filter((t) => !t.got).map((t) => t.text));
+  if (/(?:还|都)?(?:要|该|得)买(?:些|点)?(?:什么|啥)|(?:购物|买菜)清单|^(?:家里|冰箱里?)?(?:还)?缺(?:什么|啥|哪些)|^(?:the |my )?(?:shopping|grocery) list$|\bwhat (?:do I|should I|to) (?:need to )?buy\b|\bneed to buy$/i.test(line)) return listed('toBuy', 'noBuy', desk.buying.list.filter((t) => !t.got).map((t) => t.text));
   // The recipe book: what can be made of what there is, what goes in a dish and how it is made (plan-2.1.md K538).
   const book = askRecipes(line, desk.recipes);
   if (book?.of === 'cook') {
@@ -51,7 +51,7 @@ export function askLists(line: string, desk: Desk, now: Date, today: string): An
     return give.length ? { of: 'owed', with: { what: give.join(strings.ui.answers.and) }, copy: give.join('\n') } : { of: 'even', with: {}, copy: '' };
   }
   // Who has something of mine; money lent is among the things.
-  if (/借(?:给|出)?(?:去|了)?.{0,4}(?:什么|啥|谁|哪些)|(?:谁|多少|几块).{0,3}欠|欠.{0,4}(?:多少|几|什么)|(?:什么|谁).{0,4}(?:没还|借走)|\bwho (?:owes|has|borrowed)\b|\bwhat (?:did|have) I (?:lend|lent)\b|\bhow much does .+ owe\b|\bwhat does .+ owe\b/i.test(line)) {
+  if (/借(?:给|出)?(?:去|了)?.{0,4}(?:什么|啥|谁|哪些)|(?:谁|多少|几块).{0,3}欠|欠.{0,4}(?:多少|几|什么)|(?:什么|谁).{0,4}(?:没还|借走|借了)|\bwho (?:owes|has|borrowed)\b|\bwhat (?:did|have) I (?:lend|lent)\b|\bhow much does .+ owe\b|\bwhat does .+ owe\b/i.test(line)) {
     const out = desk.things.filter((t) => t.to);
     const one = out.filter((t) => line.toLowerCase().includes(t.to!.toLowerCase()));
     return listed('lentOut', 'noLent', (one.length ? one : out).map((t) => `${t.name} \u2192 ${t.to}`));

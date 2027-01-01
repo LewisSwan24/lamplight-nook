@@ -1,6 +1,6 @@
 import { leftWords, money } from '../../shared/echo';
 import type { Desk, DeskChange } from '../../shared/desk';
-import { fill, locale, strings } from '../../shared/i18n';
+import { dateFormat, fill, strings } from '../../shared/i18n';
 import { monthsFrom } from '../../shared/month';
 import { IN_KINDS, isIn, lastLike, OUT_KINDS, PURSE_CHARS, purseMonth, type PurseKind, type PurseLine, leftOf, MOST_KEYS, tightest } from '../../shared/purse';
 import { cell } from '../../shared/worklist';
@@ -12,7 +12,7 @@ import { closeButton, replaceOpen } from './panels';
 
 export { leftWords, money } from '../../shared/echo';
 const P = strings.ui.purse;
-const say = (day: string, how: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale(), { ...how, timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
+const say = (day: string, how: Intl.DateTimeFormatOptions) => dateFormat({ ...how, timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
 
 /** The small accounts (plan-2.1.md K116): a line to write, and the month added up with where it went. */
 export async function showPurse(api: LamplightApi, today: string) {

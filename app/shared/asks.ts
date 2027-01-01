@@ -109,7 +109,7 @@ export function askDesk(line: string, desk: Desk, today: string): Answer | null 
     const day = c ? [...c.done].sort().at(-1) : undefined;
     if (c && day) return { of: day === today ? 'lastNow' : 'last', with: { name: c.name, day, n: String(between(day, today)) }, copy: day };
   }
-  const g = named(desk.gauges, low);
+  const g = named(desk.gauges, low.replace(/\bweigh\b/, 'weight').replace('多重', '体重'));
   const mark = g?.list.filter((m) => m.day <= today).sort((a, b) => a.day.localeCompare(b.day)).at(-1);
   if (g && mark) { const n = `${plain(mark.v)}${mark.w === undefined ? '' : `/${plain(mark.w)}`} ${g.unit}`.trim(); return { of: 'gauge', with: { name: g.name, n, day: mark.day }, copy: n }; }
   const a = named(desk.aims, low);

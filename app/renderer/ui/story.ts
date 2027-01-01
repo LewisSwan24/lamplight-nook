@@ -102,20 +102,20 @@ function open(card: HTMLElement, heard: () => void) {
 
 /**
  * The notebook's stories page (plan-1.9.md I1): every chapter told so far, the neighbours' and the staff's, to read
- * again. One not told yet is only a blank, its title kept back.
+ * again. How many are still to come is one line under each, and those who have not begun share one at the foot: on the
+ * first day it would else be eighty lines of nothing.
  */
 export function storiesPage(told: { stories: Stories; staff?: StaffStories; year?: YearDays; band?: YearDays; path?: YearDays; ferry?: YearDays; cinema?: YearDays }): HTMLElement {
   const N = strings.ui.notebook;
+  const toCome = (n: number) => (n > 0 ? el('div.notebook-story-blank', {}, fill(N.storiesToCome, { n })) : null);
   const teller = (name: string, chapters: StoryBook[string], said: number, kept?: (n: number) => string) =>
     el('div.notebook-story-teller', {}, el('b', {}, name),
-      ...chapters.map((c, i) => i < said
-        ? el('details.notebook-story', {}, el('summary', {}, kept ? keepsake(kept(i + 1), 1) : null, fill(N.storyChapter, { n: i + 1, title: c.title })),
-          ...c.lines.map((line) => el('p.story-line', {}, `“${line}”`)), el('p.story-left', {}, c.note))
-        : el('div.notebook-story-blank', {}, fill(N.storyBlank, { n: i + 1 }))));
+      ...chapters.slice(0, said).map((c, i) => el('details.notebook-story', {}, el('summary', {}, kept ? keepsake(kept(i + 1), 1) : null, fill(N.storyChapter, { n: i + 1, title: c.title })),
+        ...c.lines.map((line) => el('p.story-line', {}, `“${line}”`)), el('p.story-left', {}, c.note))), toCome(chapters.length - said));
   const oneYear = (story: YearStory, said: number, title: string, text: string) => el('div.notebook-story-teller.notebook-year', { 'data-story': story }, el('b', {}, title), el('div', {}, text),
-    ...yearChapters(story).map((c, i) => i < said
-      ? el('details.notebook-story', {}, el('summary', {}, fill(N.storyChapter, { n: i + 1, title: c.title })), ...yearLines(c), el('p.story-left', {}, c.note))
-      : el('div.notebook-story-blank', {}, fill(N.storyBlank, { n: i + 1 }))));
+    ...yearChapters(story).slice(0, said).map((c, i) => el('details.notebook-story', {}, el('summary', {}, fill(N.storyChapter, { n: i + 1, title: c.title })), ...yearLines(c), el('p.story-left', {}, c.note))), toCome(yearChapters(story).length - said));
+  const begun = { them: TELLERS.filter((t) => told.stories[t]?.length), us: STAFF_TELLERS.filter((t) => told.staff?.[t]?.length) };
+  const silent = [...TELLERS.filter((t) => !begun.them.includes(t)).map((t) => strings.guests[t]), ...STAFF_TELLERS.filter((t) => !begun.us.includes(t)).map((t) => strings.actors[t])];
   return el('section.notebook-stories', {}, el('h4', {}, N.storiesTitle), el('div', {}, N.storiesText),
     oneYear('year', told.year?.length ?? 0, N.yearTitle, N.yearText),
     // The second year (plan-2.1.md K6) has its place once the first is all told.
@@ -126,6 +126,7 @@ export function storiesPage(told: { stories: Stories; staff?: StaffStories; year
     ...((told.path?.length ?? 0) >= yearChapters('path').length ? [oneYear('ferry', told.ferry?.length ?? 0, N.ferryTitle, N.ferryText)] : []),
     // And the fifth (K376) once the fourth is.
     ...((told.ferry?.length ?? 0) >= yearChapters('ferry').length ? [oneYear('cinema', told.cinema?.length ?? 0, N.cinemaTitle, N.cinemaText)] : []),
-    ...TELLERS.map((t) => teller(strings.guests[t], stories()[t], told.stories[t]?.length ?? 0)),
-    ...STAFF_TELLERS.map((t) => teller(strings.actors[t], staffStories()[t], told.staff?.[t]?.length ?? 0, (n) => keepsakeOf(t, n))));
+    ...begun.them.map((t) => teller(strings.guests[t], stories()[t], told.stories[t]!.length)),
+    ...begun.us.map((t) => teller(strings.actors[t], staffStories()[t], told.staff![t]!.length, (n) => keepsakeOf(t, n))),
+    silent.length ? el('div.notebook-story-blank', {}, fill(N.storiesSilent, { names: silent.join(strings.app.listSeparator) })) : null);
 }

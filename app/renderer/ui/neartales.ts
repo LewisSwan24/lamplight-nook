@@ -1,5 +1,5 @@
 import type { Desk } from '../../shared/desk';
-import { fill, locale, strings } from '../../shared/i18n';
+import { dateFormat, fill, strings } from '../../shared/i18n';
 import { localDay } from '../../shared/localday';
 import { feastReady, NEAR_TELLERS, nearReady, PARTS, type NearTales, type NearTeller } from '../../shared/neartales';
 import type { GuestId, LamplightApi } from '../../shared/types';
@@ -10,7 +10,7 @@ import { closeButton, replaceOpen } from './panels';
 
 const N = strings.ui.nearTales;
 export const isNear = (who: GuestId): who is NearTeller => (NEAR_TELLERS as readonly string[]).includes(who);
-const dayOf = (day: string) => new Intl.DateTimeFormat(locale(), { month: 'long', day: 'numeric', timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
+const dayOf = (day: string) => dateFormat({ month: 'long', day: 'numeric', timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
 
 /** One part read out, a paragraph at a time (plan-2.1.md K359). It counts as told once it has been heard to the end. */
 function hear(title: string, who: readonly GuestId[], text: readonly string[], done: () => Promise<void>) {

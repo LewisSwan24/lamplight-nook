@@ -1,7 +1,7 @@
 import { COUNT_CHARS } from '../../shared/counts';
 import type { Desk } from '../../shared/desk';
 import { wordsIn } from '../../shared/decoded';
-import { fill, locale, strings } from '../../shared/i18n';
+import { dateFormat, fill, strings } from '../../shared/i18n';
 import { entriesIn, type Entry } from '../../shared/ics-in';
 import { readFixedTimes, type Fixed } from '../../shared/weekly';
 import type { LamplightApi } from '../../shared/types';
@@ -10,10 +10,10 @@ import { closeButton, replaceOpen } from './panels';
 
 const I = strings.ui.icsIn;
 const FILE_MOST = 20_000_000;
-const dayName = (day: string) => new Intl.DateTimeFormat(locale(), { year: 'numeric', month: 'short', day: 'numeric', weekday: 'short', timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
+const dayName = (day: string) => dateFormat({ year: 'numeric', month: 'short', day: 'numeric', weekday: 'short', timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
 
 const same = (a: Fixed, b: Fixed) => a.at === b.at && a.days.join() === b.days.join() && a.text === readFixedTimes([b])[0]?.text;
-const weekName = (d: number) => new Intl.DateTimeFormat(locale(), { weekday: 'short', timeZone: 'UTC' }).format(new Date(Date.UTC(2024, 0, 1 + d)));
+const weekName = (d: number) => dateFormat({ weekday: 'short', timeZone: 'UTC' }).format(new Date(Date.UTC(2024, 0, 1 + d)));
 /** "Mon, Wed 9:00-10:30, until 5 June, in the weekly times". */
 const weeklyWords = (f: Fixed) => [`${f.days.map(weekName).join(strings.app.listSeparator)} ${f.at}\u2013${f.to}`, f.until ? fill(strings.ui.weekly.untilDay, { day: f.until }) : '', I.weekly];
 

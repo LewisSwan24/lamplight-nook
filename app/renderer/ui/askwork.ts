@@ -1,6 +1,6 @@
 import { fill, strings } from '../../shared/i18n';
 import type { LamplightApi } from '../../shared/types';
-import { el } from './dom';
+import { comesBack, el } from './dom';
 import { Answers } from './kept';
 import { handIn } from './picks';
 
@@ -29,7 +29,7 @@ export function askWork(api: LamplightApi, work: { id: string; title: string }, 
     list.lastElementChild?.scrollIntoView({ block: 'nearest' });
   };
   const form = el('form.ask-row', {}, box, go);
-  form.addEventListener('submit', async (e) => {
+  form.addEventListener('submit', comesBack(async (e) => {
     e.preventDefault();
     const q = box.value.trim();
     if (!q || go.disabled) return;
@@ -43,7 +43,7 @@ export function askWork(api: LamplightApi, work: { id: string; title: string }, 
     s.done = 'reply' in r;
     go.disabled = false;
     draw();
-  });
+  }));
   draw();
   // What people ask most: a click asks it.
   const often = el('div.kind-chips', { role: 'group', 'aria-label': A.often }, ...(several ? A.manyStarts : A.starts).map((q) => el('button.kind-chip', { type: 'button', onclick: () => { if (go.disabled) return; box.value = q; (form as HTMLFormElement).requestSubmit(); } }, q)));

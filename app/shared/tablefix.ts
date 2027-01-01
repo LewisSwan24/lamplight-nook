@@ -1,4 +1,5 @@
 import { numberIn } from './tablechart';
+import { isTotal, titleRows, underTitle } from './tablehead';
 
 /** A table put in order (plan-2.1.md K331): each of these takes the rows, the first of them the headings, and gives new ones. Pure. */
 export type Table = readonly (readonly string[])[];
@@ -28,17 +29,23 @@ export function dayIn(v: string, dayFirst = false): string | null {
 }
 /** Whether a column writes the day before the month: one of them says so when its first number cannot be a month, and then they all do. */
 export const daysFirst = (t: Table, c: number): boolean => t.slice(1).some((r) => { const m = /^\s*(\d{1,2})[-/.](\d{1,2})[-/.](?:\d{4}|[23]\d)\b/.exec(at(r, c)); return !!m && Number(m[1]) > 12 && Number(m[2]) <= 12; });
+export { titleRows } from './tablehead';
+/** Headings over numbers that only tell one row from another. */
+const NAMED = /^(?:序号|编号|学号|工号|座号|考号|房号|单号|订单号|卡号|账号|身份证号?码?|(?:联系)?电话|手机号?码?|邮编|邮政编码|年份|no\.?|#|id|s\/n|(?:order|student|staff|account|invoice|room|phone|telephone|mobile)(?: (?:no\.?|number|id))?|post ?code|zip(?: code)?|year)$/i;
 /** What parts a cell: the first of these that most cells have. */
 const PARTS = ['\n', ';', '\uFF1B', '\u3001', '/', '|', ',', '\uFF0C', ' - ', ' '] as const;
 export function partedBy(t: Table, c: number): string | null {
-  const cells = t.slice(1).map((r) => at(r, c).trim()).filter(Boolean);
+  const cells = underTitle(t).slice(1).map((r) => at(r, c).trim()).filter(Boolean);
   // Numbers with their thousands and days have marks in them, and are one thing.
   if (cells.length && cells.every((v) => numberIn(v) !== null || dayIn(v))) return null;
   return PARTS.find((p) => cells.length > 0 && cells.filter((v) => v.includes(p)).length * 2 >= cells.length) ?? null;
 }
 const kept = (rows: (readonly string[])[], key: (r: readonly string[]) => string) => { const seen = new Set<string>(); return rows.filter((r) => { const k = key(r); if (seen.has(k)) return false; seen.add(k); return true; }); };
 
-export function fixTable(t: Table, how: TableFix, words: { sum: string }): Table {
+/** What is done to the rows leaves the title over them alone. */
+const below = (t: Table, f: (rows: Table) => Table): Table => { const n = titleRows(t); return n ? [...t.slice(0, n), ...f(t.slice(n))] : f(t); };
+export const fixTable = (t: Table, how: TableFix, words: { sum: string }): Table => below(t, (rows) => fixRows(rows, how, words));
+function fixRows(t: Table, how: TableFix, words: { sum: string }): Table {
   if (!t.length) return t;
   switch (how) {
     case 'trim': return t.map((r) => r.map((v) => v.replace(/[\u00A0\u3000\t ]+/g, ' ').trim()));
@@ -47,11 +54,12 @@ export function fixTable(t: Table, how: TableFix, words: { sum: string }): Table
     case 'sameRows': return body(t, (rows) => kept(rows, (r) => JSON.stringify(r.map((v) => v.trim()))));
     case 'flip': return Array.from({ length: wideOf(t) }, (_, i) => t.map((r) => at(r, i)));
     case 'sum': {
+      if (t.length > 2 && isTotal(t.at(-1))) return t;
       const sums = Array.from({ length: wideOf(t) }, (_, i) => {
         const cells = t.slice(1).map((r) => at(r, i)).filter((v) => v.trim());
         const all = cells.map(numberIn);
         // A phone number or a year is a number too, but nobody wants it added up.
-        return cells.length && all.every((n) => n !== null) && !cells.every((v) => /^\d{8,}$|^(?:19|20)\d\d$/.test(v.trim())) ? String(Math.round((all as number[]).reduce((n, x) => n + x, 0) * 1e6) / 1e6) : '';
+        return cells.length && all.every((n) => n !== null) && !NAMED.test(at(t[0], i).trim()) && !cells.every((v) => /^\d{8,}$|^(?:19|20)\d\d$/.test(v.replace(/\s/g, ''))) ? String(Math.round((all as number[]).reduce((n, x) => n + x, 0) * 1e6) / 1e6) : '';
       });
       if (!sums.some(Boolean)) return t;
       const free = sums.findIndex((v) => !v);
@@ -59,18 +67,21 @@ export function fixTable(t: Table, how: TableFix, words: { sum: string }): Table
     }
   }
 }
-export function fixColumn(t: Table, c: number, how: ColumnFix): Table {
+export const fixColumn = (t: Table, c: number, how: ColumnFix): Table => below(t, (rows) => fixCells(rows, c, how));
+function fixCells(t: Table, c: number, how: ColumnFix): Table {
   if (!t.length || c >= wideOf(t)) return t;
   switch (how) {
     case 'up': case 'down': {
       const turn = how === 'up' ? 1 : -1;
       const first = daysFirst(t, c);
-      return body(t, (rows) => rows.map((r, i) => ({ r, i, v: at(r, c).trim(), n: numberIn(at(r, c)), d: dayIn(at(r, c), first) })).sort((a, b) => {
+      // A total stays at the foot.
+      const foot = t.length > 3 && isTotal(t.at(-1)) ? t.slice(-1) : [];
+      return [...body(foot.length ? t.slice(0, -1) : t, (rows) => rows.map((r, i) => ({ r, i, v: at(r, c).trim(), n: numberIn(at(r, c)), d: dayIn(at(r, c), first) })).sort((a, b) => {
         // What is empty stays at the end either way.
         if (!a.v || !b.v) return a.v ? -1 : b.v ? 1 : a.i - b.i;
         const by = a.d && b.d ? (a.d < b.d ? -1 : a.d > b.d ? 1 : 0) : a.n !== null && b.n !== null ? a.n - b.n : a.v.localeCompare(b.v, 'zh-CN', { numeric: true });
         return by * turn || a.i - b.i;
-      }).map((x) => x.r));
+      }).map((x) => x.r)), ...foot];
     }
     case 'sameHere': return body(t, (rows) => { let blank = 0; return kept(rows, (r) => at(r, c).trim() || `\u0000${blank++}`); });
     case 'fill': { let last = ''; return column(t, c, (v) => { if (v.trim()) last = v; return v.trim() ? v : last; }); }

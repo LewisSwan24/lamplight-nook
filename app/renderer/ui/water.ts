@@ -1,4 +1,4 @@
-import { fill, locale, strings } from '../../shared/i18n';
+import { dateFormat, fill, strings } from '../../shared/i18n';
 import { GLASSES_MOST, lastWeek, type Water } from '../../shared/water';
 import { el } from './dom';
 
@@ -12,7 +12,7 @@ export function waterPart(water: Water, today: string, set: (of: { n?: number; g
   return [
     el('div.glasses', { role: 'group', 'aria-label': W.title }, ...Array.from({ length: all }, (_, i) => el(`button.glass${i < n ? '.full' : ''}`, { type: 'button', 'aria-pressed': String(i < n), 'aria-label': fill(W.glass, { n: String(i + 1) }), 'data-at': `w${i}`, onclick: () => set({ n: i + 1 === n ? n - 1 : i + 1 }) }, el('i')))),
     el('p', {}, n >= water.goal ? fill(W.enough, { n: String(n) }) : fill(W.count, { n: String(n), goal: String(water.goal) })),
-    el('div.water-week', {}, ...lastWeek(water, today).map((d) => el('div', {}, el('b', {}, String(d.n)), el('span.hint', {}, new Intl.DateTimeFormat(locale(), { weekday: 'short', timeZone: 'UTC' }).format(new Date(`${d.day}T00:00:00Z`)))))),
+    el('div.water-week', {}, ...lastWeek(water, today).map((d) => el('div', {}, el('b', {}, String(d.n)), el('span.hint', {}, dateFormat({ weekday: 'short', timeZone: 'UTC' }).format(new Date(`${d.day}T00:00:00Z`)))))),
     el('label.water-goal', {}, W.goal, goal),
   ];
 }

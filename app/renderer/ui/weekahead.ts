@@ -1,6 +1,6 @@
 import { longOf, type Block } from '../../shared/dayplan';
 import type { DeskChange } from '../../shared/desk';
-import { fill, locale, strings } from '../../shared/i18n';
+import { dateFormat, fill, strings } from '../../shared/i18n';
 import { mealsOn } from '../../shared/meals';
 import { onDay } from '../../shared/onday';
 import type { LamplightApi } from '../../shared/types';
@@ -13,7 +13,7 @@ import { closeButton, replaceOpen } from './panels';
 
 const A = strings.ui.weekAhead;
 export const dayBy = (day: string, by: number) => new Date(Date.parse(`${day}T00:00:00Z`) + by * 86_400_000).toISOString().slice(0, 10);
-const say = (day: string, how: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale(), { ...how, timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
+const say = (day: string, how: Intl.DateTimeFormatOptions) => dateFormat({ ...how, timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
 /** One day, the seven from it on, or its month: three faces of one thing, each opened on the same day (plan-2.1.md K426, K437). `day` may be asked for, as the month moves about. */
 export const planTabs = (api: LamplightApi, today: string, day: () => string, at: 'one' | 'seven' | 'month') => el('div.kind-chips', { role: 'group', 'aria-label': A.which },
   ...([['one', () => void showDayPlan(api, today, day())], ['seven', () => void showWeekAhead(api, today, day())], ['month', () => void showMonth(api, today, day().slice(0, 7), day())]] as const).map(([k, go]) => el('button.kind-chip', { type: 'button', 'aria-pressed': String(k === at), onclick: k === at ? () => {} : go }, A[k])));

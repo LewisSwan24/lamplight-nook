@@ -1,5 +1,5 @@
 import { CLOUD_CHARS, CLOUD_H, CLOUD_W, cloudOf, CLOUDS_A_DAY, cloudSeed, type Cloud } from '../../shared/clouds';
-import { fill, locale, strings } from '../../shared/i18n';
+import { dateFormat, fill, strings } from '../../shared/i18n';
 import type { LamplightApi } from '../../shared/types';
 import { sfx } from '../audio/sound';
 import { el } from './dom';
@@ -22,7 +22,7 @@ function paint(seed: number, label: string, scale: number) {
 export async function showClouds(api: LamplightApi, today: string, sky: CloudSky) {
   const { clouds } = await api.desk();
   const seen = clouds.filter((c) => c.day === today).length;
-  const dayName = (c: Cloud) => new Intl.DateTimeFormat(locale(), { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' }).format(new Date(`${c.day}T00:00:00Z`));
+  const dayName = (c: Cloud) => dateFormat({ year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' }).format(new Date(`${c.day}T00:00:00Z`));
   const all = el('ul.cloud-wall', {}, ...[...clouds].reverse().map((c) => el('li', {}, paint(c.seed, c.name, 2), el('b', {}, c.name), el('span.hint', {}, dayName(c)),
     el('button.link', { type: 'button', 'aria-label': fill(C.dropOne, { name: c.name }), onclick: async () => { await api.changeDesk({ do: 'dropCloud', id: c.id }); void showClouds(api, today, sky); } }, C.drop))));
   const wall = clouds.length ? el('div.card-scroll', {}, el('h4', {}, fill(C.kept, { n: String(clouds.length) })), all) : null;

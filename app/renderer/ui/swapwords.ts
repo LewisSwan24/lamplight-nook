@@ -1,7 +1,7 @@
 import { fill, strings } from '../../shared/i18n';
 import type { LamplightApi } from '../../shared/types';
 import { sfx } from '../audio/sound';
-import { el } from './dom';
+import { comesBack, el } from './dom';
 
 const S = strings.ui.swapWords;
 
@@ -15,7 +15,7 @@ export function swapWords(api: LamplightApi, works: { id: string; title: string 
   const again = () => out.replaceChildren();
   find.addEventListener('input', again);
   to.addEventListener('input', again);
-  form.addEventListener('submit', async (e) => {
+  form.addEventListener('submit', comesBack(async (e) => {
     e.preventDefault();
     const [a, b] = [find.value, to.value];
     if (!a.trim() || a === b) return find.focus();
@@ -33,6 +33,6 @@ export function swapWords(api: LamplightApi, works: { id: string; title: string 
         out.replaceChildren(el('div', {}, fill(b ? S.done : S.doneGone, { n: String(done.reduce((n, d) => n + (d.why ? 0 : d.n), 0)), to: b })),
           ...missed.map((m) => el('div.hint.warn', {}, `${titleOf(m.id)}: ${strings.ui.ownWords[m.why!]}`)));
       } }, b ? fill(S.go, { to: b }) : S.goGone));
-  });
+  }));
   return form;
 }

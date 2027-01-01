@@ -53,5 +53,5 @@ export function showPacks(api: LamplightApi, today: string, sets: () => void, no
     day.focus();
   };
   replaceOpen(el('div.card.paper.packs-card', { role: 'dialog' }, closeButton(), el('div.card-title', {}, P.title), el('p.hint', {}, P.about),
-    el('ul.decks', {}, ...list.map((pack) => el('li.deck', {}, el('div', {}, el('b', {}, pack.name), el('span.hint', {}, pack.about)), el('button.default', { type: 'button', onclick: () => one(pack) }, P.open)))), el('div.actions', {}, el('button.link', { type: 'button', onclick: own }, P.own))));
+    el('ul.decks.card-scroll', {}, ...list.map((pack) => el('li.deck', {}, el('div', {}, el('b', {}, pack.name), el('span.hint', {}, pack.about)), el('button.default', { type: 'button', onclick: () => one(pack) }, P.open)))), el('div.actions', {}, el('button.link', { type: 'button', onclick: own }, P.own))));
 }

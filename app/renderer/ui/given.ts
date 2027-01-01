@@ -1,4 +1,4 @@
-import { fill, locale, strings } from '../../shared/i18n';
+import { dateFormat, fill, strings } from '../../shared/i18n';
 import type { Desk } from '../../shared/desk';
 import { PERSON_CHARS } from '../../shared/people';
 import type { LamplightApi } from '../../shared/types';
@@ -6,7 +6,7 @@ import { sfx } from '../audio/sound';
 import { el } from './dom';
 
 const G = strings.ui.given;
-const dayName = (day: string) => new Intl.DateTimeFormat(locale(), { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
+const dayName = (day: string) => dateFormat({ year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
 
 /** Who this work was given to, and when (plan-2.1.md K268). A name not among the people one keeps up with is added to them. */
 export function givenTo(api: LamplightApi, w: { id: string; title: string }): HTMLElement {

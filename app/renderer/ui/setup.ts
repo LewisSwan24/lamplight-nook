@@ -1,5 +1,5 @@
 import { darkRow, paperRow } from './dark';
-import { fill, gap, locale, strings } from '../../shared/i18n';
+import { LOCALES, fill, gap, locale, strings } from '../../shared/i18n';
 import { monthName } from '../../shared/localday';
 import { SUPPORT } from '../../shared/support';
 import { formatUsd } from '../../shared/money';
@@ -8,7 +8,7 @@ import { PRESETS, presetById, type Provider } from '../../shared/providers';
 import { BUDGET_CHOICES, MONTH_CAP_CHOICES, type EnvStatus, type LamplightApi, type LanguageChoice, type LanRole, type LanSees, type LanState, type Settings } from '../../shared/types';
 import { setMix, sfx } from '../audio/sound';
 import { closeButton, closePanel, nameCard, replaceOpen } from './panels';
-import { el, layer } from './dom';
+import { comesBack, el, layer } from './dom';
 import { findThings } from '../../shared/find';
 import { SETTING_WORDS } from './settingwords';
 import { lookPicker, withPortrait } from './portraits';
@@ -42,7 +42,7 @@ function keyRow(api: LamplightApi, e: EnvStatus, changed: (said?: string) => voi
     const input = el('input', { type: 'password', placeholder: S.keyPlaceholder, autocomplete: 'off', spellcheck: 'false', 'aria-label': S.keyPlaceholder }) as HTMLInputElement;
     const save = el('button.sticker', { type: 'submit' }, S.keySave) as HTMLButtonElement;
     const form = el('form.key-form', {}, input, save);
-    form.addEventListener('submit', async (ev) => {
+    form.addEventListener('submit', comesBack(async (ev) => {
       ev.preventDefault();
       if (!input.value.trim()) return;
       save.disabled = true;
@@ -56,7 +56,7 @@ function keyRow(api: LamplightApi, e: EnvStatus, changed: (said?: string) => voi
       }
       status.replaceChildren(...keyText({ format: S.keyBadFormat, invalid: S.keyInvalid, storage: S.keyNoStorage }[r.reason]));
       input.select();
-    });
+    }));
     return form;
   };
   const body = el('div.key-body');
@@ -106,7 +106,7 @@ function claudeSteps(api: LamplightApi, e: EnvStatus, update = false): HTMLEleme
   // The easy way first: the app runs the official installer; the card turns green when it lands.
   const status = el('div.hint.install-status', { role: 'status' }, S.claudeInstallHint);
   const install = el('button.sticker', { type: 'button' }, update ? S.claudeUpdate : S.claudeInstall) as HTMLButtonElement;
-  install.addEventListener('click', async () => {
+  install.addEventListener('click', comesBack(async () => {
     install.disabled = true;
     status.textContent = update ? S.claudeUpdating : S.claudeInstalling;
     const ok = await api.installClaude();
@@ -114,7 +114,7 @@ function claudeSteps(api: LamplightApi, e: EnvStatus, update = false): HTMLEleme
     install.disabled = false;
     status.textContent = update ? S.claudeUpdateFailed : S.claudeInstallFailed;
     manual.open = true;
-  });
+  }));
   return el('div.claude-install', {}, el('div.install-row', {}, install, status), manual);
 }
 
@@ -174,13 +174,16 @@ function folderRow(api: LamplightApi, settings: Settings, changed: (s: Settings)
     ));
 }
 
+/** Room for a long first name, short enough for a speech bubble. */
+const NAME_LONGEST = 20;
+
 /**
  * First visit: name, what is missing to start working, and where finished work goes.
  * Resolves with the saved settings once the user opens the shop.
  */
 export function showWelcome(api: LamplightApi, settings: Settings, env: EnvStatus): Promise<Settings> {
   return new Promise((resolve) => {
-    const name = el('input', { type: 'text', maxlength: 10, placeholder: S.namePlaceholder, value: settings.name, 'aria-label': S.nameLabel }) as HTMLInputElement;
+    const name = el('input', { type: 'text', maxlength: NAME_LONGEST, placeholder: S.namePlaceholder, value: settings.name, 'aria-label': S.nameLabel }) as HTMLInputElement;
     let look = settings.avatar;
     const looks = lookPicker(look, (n) => { look = n; });
     const card = el('div.card.paper.welcome.must-answer');
@@ -191,14 +194,22 @@ export function showWelcome(api: LamplightApi, settings: Settings, env: EnvStatu
       card.querySelector<HTMLElement>('button.default')?.focus();
     };
 
+    // The system's language is a guess: whoever cannot read this card finds their own on it, named in itself.
+    const other = locale() === 'en' ? 'zh-CN' : 'en';
+    const speak = el('button.link.welcome-language', { type: 'button', lang: other, onclick: async () => {
+      await api.saveSettings({ language: other, ...(name.value.trim() ? { name: name.value.trim() } : {}), avatar: look });
+      await api.relaunch();
+    } }, LOCALES[other].app.languageName);
     const askName = () => {
+      const missing = el('div.hint.warn', { role: 'status' });
       const form = el('form', {},
         withPortrait('adeng', 'calm', el('div.card-title', {}, S.welcomeTitle), el('div', {}, S.welcomeText)),
         name,
+        missing,
         el('div.hint.welcome-look', {}, S.welcomeLook),
         looks,
-        el('div.actions', {}, el('button.default', { type: 'submit' }, S.next)));
-      form.addEventListener('submit', (e) => { e.preventDefault(); if (name.value.trim()) check(); });
+        el('div.actions.welcome-foot', {}, speak, el('button.default', { type: 'submit' }, S.next)));
+      form.addEventListener('submit', (e) => { e.preventDefault(); if (name.value.trim()) return check(); missing.textContent = S.nameMissing; name.focus(); });
       page(form);
       name.focus();
     };
@@ -547,12 +558,12 @@ function languageRow(api: LamplightApi, settings: Settings, changed: (s: Setting
 function troubleRow(api: LamplightApi, version: string, platform: string): HTMLElement {
   const said = el('div.hint', { role: 'status' });
   const button = el('button.sticker', { type: 'button' }, S.troubleExport) as HTMLButtonElement;
-  button.addEventListener('click', async () => {
+  button.addEventListener('click', comesBack(async () => {
     button.disabled = true;
     const path = await api.exportDiagnostics();
     button.disabled = false;
     said.textContent = path ? S.troubleDone : '';
-  });
+  }));
   return el('div', {}, el('div.hint', {}, S.troubleText), el('div.actions', {}, button), said, writeRow(api, version, platform));
 }
 
@@ -566,12 +577,12 @@ function writeRow(api: LamplightApi, version: string, platform: string): HTMLEle
   const withDiag = el('input', { type: 'checkbox' }) as HTMLInputElement;
   const said = el('div.hint.write-said', { role: 'status' });
   const button = el('button.sticker.write-us', { type: 'button' }, S.writeButton) as HTMLButtonElement;
-  button.addEventListener('click', async () => {
+  button.addEventListener('click', comesBack(async () => {
     button.disabled = true;
     const r = await api.writeToUs({ about: 'problem', diagnostics: withDiag.checked });
     button.disabled = false;
     said.textContent = r.cancelled ? '' : r.opened ? (r.file ? S.writeOpenedDiag : S.writeOpened) : fill(S.writeFailed, { email: SUPPORT_EMAIL });
-  });
+  }));
   return el('div.write-us-row', {},
     el('div.hint', {}, S.writeText),
     el('ul.write-lines', {},
@@ -689,7 +700,7 @@ function lanSection(api: LamplightApi, settings: Settings, onChange: (s: Setting
 /** `at`: the name of the one setting it is opened for, brought into sight and marked for a moment (plan-2.1.md K423). */
 export async function showSettings(api: LamplightApi, onChange: (s: Settings) => void, tab?: SettingsTab, at?: string) {
   const [settings, env, version, month] = await Promise.all([api.getSettings(), api.envStatus(), api.appVersion(), api.spendThisMonth()]);
-  const name = el('input', { type: 'text', maxlength: 10, value: settings.name, 'aria-label': S.nameLabel }) as HTMLInputElement;
+  const name = el('input', { type: 'text', maxlength: NAME_LONGEST, value: settings.name, 'aria-label': S.nameLabel }) as HTMLInputElement;
   name.addEventListener('change', async () => onChange(await api.saveSettings({ name: name.value })));
   const groups: Record<SettingsTab, (HTMLElement | null)[]> = {
     basics: [

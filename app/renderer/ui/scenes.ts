@@ -3,7 +3,7 @@ import studyUrl from '../../../assets/sprites/study.png';
 import { sentences, strings } from '../../shared/i18n';
 import { SCENES, homeScene, type SceneId } from '../../shared/scenes';
 import type { LamplightApi } from '../../shared/types';
-import { el, layer } from './dom';
+import { comesBack, el, layer } from './dom';
 import { withPortrait } from './portraits';
 
 const T = strings.ui.scene;
@@ -56,10 +56,10 @@ export function sceneRow(api: LamplightApi): HTMLElement {
     move.hidden = id === homeScene();
   });
   note.textContent = sentences(ABOUT[picked], T.here);
-  move.addEventListener('click', async () => {
+  move.addEventListener('click', comesBack(async () => {
     move.disabled = true;
     if (!(await moveTo(api, picked))) note.textContent = T.busy;
     move.disabled = false;
-  });
+  }));
   return el('div', {}, picker, note, el('div.actions', {}, move));
 }

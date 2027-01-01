@@ -1,5 +1,5 @@
 import { existsSync, readFileSync } from 'node:fs';
-import { dirname, extname, relative, resolve } from 'node:path';
+import { dirname, extname, resolve } from 'node:path';
 import type { BarePicture } from '../shared/types';
 import { overwrite } from './own-write';
 import { asPath, isInside, reallyInside } from './paths';

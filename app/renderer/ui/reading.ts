@@ -1,5 +1,5 @@
 import type { Desk, DeskChange } from '../../shared/desk';
-import { fill, locale, strings } from '../../shared/i18n';
+import { dateFormat, fill, strings } from '../../shared/i18n';
 import { onShelf, READING_CHARS, READING_STATES, READING_WORDS, type Reading, type ReadingPatch, type ReadingState } from '../../shared/reading';
 import type { LamplightApi } from '../../shared/types';
 import { el } from './dom';
@@ -10,7 +10,7 @@ import { related } from './related';
 import { closeButton, replaceOpen } from './panels';
 
 const R = strings.ui.reading;
-const say = (day: string) => new Intl.DateTimeFormat(locale(), { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
+const say = (day: string) => dateFormat({ year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
 let at: ReadingState = 'now';
 
 /** The user's own reading (plan-2.1.md K117): three shelves, a bookmark to move, and a few words and stars once a book is read. */

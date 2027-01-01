@@ -1,6 +1,6 @@
 import type { Desk, DeskChange } from '../../shared/desk';
 import { gaugeCsv, GAUGE_CHARS, gaugeSvg, readMark, since, spread, weekOnWeek, type Gauge } from '../../shared/gauges';
-import { fill, locale, strings } from '../../shared/i18n';
+import { dateFormat, fill, locale, strings } from '../../shared/i18n';
 import type { LamplightApi } from '../../shared/types';
 import { sfx } from '../audio/sound';
 import { safe } from './dayprint';
@@ -12,7 +12,7 @@ import { closeButton, replaceOpen } from './panels';
 const G = strings.ui.gauges;
 const SPANS = [30, 90, 365, 0] as const;
 let span: number = 30;
-const dayName = (day: string) => new Intl.DateTimeFormat(locale(), { month: 'numeric', day: 'numeric', weekday: 'short', timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
+const dayName = (day: string) => dateFormat({ month: 'numeric', day: 'numeric', weekday: 'short', timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
 const nums = (m: { v: number; w?: number }) => (m.w === undefined ? String(m.v) : `${m.v} / ${m.w}`);
 function sums(g: Gauge, today: string): string[] {
   const marks = since(g, today, span);

@@ -1,5 +1,5 @@
 import type { Desk } from '../../shared/desk';
-import { fill, locale, strings } from '../../shared/i18n';
+import { dateFormat, fill, locale, strings } from '../../shared/i18n';
 import { canTake, DAYS_MOST, handsIn, loads, rosterOf, shiftsIn, weekdayOf, type Roster } from '../../shared/roster';
 import type { LamplightApi } from '../../shared/types';
 import { sfx } from '../audio/sound';
@@ -8,7 +8,7 @@ import { el } from './dom';
 import { closeButton, replaceOpen } from './panels';
 
 const R = strings.ui.roster;
-const dayName = (day: string) => new Intl.DateTimeFormat(locale(), { month: 'numeric', day: 'numeric', weekday: 'short', timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
+const dayName = (day: string) => dateFormat({ month: 'numeric', day: 'numeric', weekday: 'short', timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
 
 /** A table to hang up: a row to a day, a column to a shift. */
 function page(r: Roster): string {

@@ -20,10 +20,14 @@ const N = String.raw`(\d+(?:\.\d+)?|\([^()]*\))`;
 export function inSigns(said: string): string {
   let s = said.normalize('NFKC').toLowerCase().replace(/[?？。]+$/, '').replace(/(?:等于|是|得)?\s*(?:多少|几)$|(?:等于|得|=)$/, '').replace(/^(?:what(?:'s| is)|how much is|calculate|算(?:一)?下|请问)\s*/, '').trim();
   s = s.replace(/\s*的一半$/, '/2');
+  // "1.2万", "2.5k": the figure and what it is counted in.
+  s = s.replace(/(\d+(?:\.\d+)?)\s*(亿|万|千(?!克|米)|k\b)/g, (_, n: string, by: string) => String(Math.round(Number(n) * { 亿: 1e8, 万: 1e4, 千: 1e3, k: 1e3 }[by]! * 1e6) / 1e6));
   // "八折" is eight tenths, "八五折" 85 hundredths.
   s = s.replace(/([一二三四五六七八九])([一二三四五六七八九])?\s*折/g, (_, x: string, y?: string) => `${hanNumber(x)}${y ? `.${hanNumber(y)}` : ''}折`);
   s = s.replace(new RegExp(`百分之\\s*(${HAN}|\\d+(?:\\.\\d+)?)`, 'g'), (_, n: string) => `${/\d/.test(n) ? n : hanNumber(n)}%`).replace(new RegExp(HAN, 'g'), (n) => String(hanNumber(n)));
   return s.replace(/(\d(?:\.\d+)?)\s*元|(\d)\s*块钱?/g, (m) => m.replace(/\s*(?:元|块钱?)/, ''))
+    // "3.5斤×4.8元/斤", "450/4人": what is counted says nothing about the sum.
+    .replace(/(\d)\s*\/\s*(?:公斤|千克|斤|克|个|件|人|份|盒|箱|瓶|杯|天|次|张|本|只)(?![\u4e00-\u9fff])/g, '$1').replace(/(\d)\s*(?:公斤|千克|斤|克|个|件|人|份|盒|箱|瓶|杯|天|次|张|本|只)(?=\s*(?:[-+*/\u00D7x\u00F7)]|$))/g, '$1')
     .replace(/(\d+(?:\.\d+)?)\s*percent\b/g, '$1%')
     .replace(new RegExp(`^(\\d+(?:\\.\\d+)?)% off (?:of )?[$€£¥]?${N}$`), '$2*(1-$1/100)').replace(new RegExp(`^[$€£¥]?${N}\\s*(?:with |less )?(\\d+(?:\\.\\d+)?)% off$`), '$1*(1-$2/100)')
     .replace(new RegExp(`^(\\d+(?:\\.\\d+)?%)\\s*of\\s*[$€£¥]?${N}$`), '$2*($1)').replace(new RegExp(`${N}\\s*的\\s*(\\d+(?:\\.\\d+)?%)`, 'g'), '$1*($2)')
@@ -31,7 +35,7 @@ export function inSigns(said: string): string {
     .replace(new RegExp(`(?:√|根号|(?:the )?square root of|sqrt)\\s*${N}`, 'g'), '($1^0.5)').replace(new RegExp(`${N}\\s*的?(?:平方根|开方)`, 'g'), '($1^0.5)')
     .replace(new RegExp(`${N}\\s*(?:的?平方|squared\\b)`, 'g'), '($1^2)').replace(new RegExp(`${N}\\s*(?:的?立方|cubed\\b)`, 'g'), '($1^3)').replace(new RegExp(`${N}\\s*(?:的\\s*)?(\\d+)\\s*次方`, 'g'), '($1^$2)').replace(/\bto the power of\b/g, '^')
     .replace(new RegExp(`^half (?:of )?\\s*[$€£¥]?${N}$`), '$1/2').replace(new RegExp(`${N}\\s*的\\s*${N}\\s*倍`, 'g'), '$1*$2')
-    .replace(/\s*(?:加上?|\bplus\b)\s*/g, '+').replace(/\s*(?:减去?|\bminus\b)\s*/g, '-').replace(/\s*(?:乘以?|\btimes\b|\bmultiplied by\b)\s*/g, '*').replace(/\s*(?:除以|\bdivided by\b|(?<=\d )over(?= \d))\s*/g, '/');
+    .replace(/\s*(?:加上?|\bplus\b)\s*/g, '+').replace(/\s*(?:减去?|\bminus\b|\bless\b)\s*/g, '-').replace(/\s*(?:乘以?|\btimes\b|\bmultiplied by\b)\s*/g, '*').replace(/\s*(?:除以|\bdivided by\b|(?<=\d )over(?= \d))\s*/g, '/');
 }
 const plain = (s: string) => s.normalize('NFKC').replace(/[\u00D7xX\u2217]/g, '*').replace(/\u00F7/g, '/').replace(/[\u2212\u2013\u2014]/g, '-').replace(/(\d),(?=\d{3}(?!\d))/g, '$1').replace(/[\s=\uFFE5\u00A5$\u20AC\u00A3]/g, '');
 
@@ -42,7 +46,10 @@ export function saidSum(line: string): number | null {
 }
 /** What a sum comes to, or null while it is not one. */
 export function reckon(text: string): number | null {
-  const s = plain(inSigns(text));
+  const signs = inSigns(text.replace(/(?<=\d)[\u00A0\u2009\u202F](?=\d{3}(?!\d))/g, ''));
+  // Two numbers with nothing but a space between them.
+  if (/\d\s+[\d.]/.test(signs)) return null;
+  const s = plain(signs);
   if (!s || s.length > SUM_CHARS) return null;
   let at = 0;
   let broken = false;

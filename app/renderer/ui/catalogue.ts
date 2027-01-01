@@ -2,7 +2,7 @@ import libraryCardUrl from '../../../assets/sprites/library-card.png';
 import { conditionOf, dueOn, onLoan, readBooks, type BookId, type Cubby, type Loan } from '../../shared/books';
 import { cardRows } from '../../shared/libcard';
 import { offShelf, restockOn, type BookSale } from '../../shared/rivervisits';
-import { fill, locale, strings } from '../../shared/i18n';
+import { dateFormat, fill, strings } from '../../shared/i18n';
 import { spineOf } from '../game/BookCase';
 import { el } from './dom';
 import { closeButton, replaceOpen } from './panels';
@@ -18,7 +18,7 @@ export const bookName = (id: BookId): { title: string; author: string } =>
 /** A day as the reader says dates, month and day: 3月10日, or 10 March. */
 const dayText = (day: string): string => {
   const [y, m, d] = day.split('-').map(Number);
-  return new Intl.DateTimeFormat(locale(), { month: 'long', day: 'numeric' }).format(new Date(y, m - 1, d));
+  return dateFormat({ month: 'long', day: 'numeric' }).format(new Date(y, m - 1, d));
 };
 
 export type CatalogueAt = {

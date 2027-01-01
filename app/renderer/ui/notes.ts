@@ -1,7 +1,7 @@
 import { answerSaid, answersTo, unitSaid } from '../../shared/answers';
 import { meant, whenSaid } from '../../shared/oneline';
 import { COLOR_CHARS, NOTE_CHARS, NOTE_COLORS, NOTE_EVERY, type NoteEvery, notesDue, notesInOrder, type Desk, type DeskChange, type DeskNote } from '../../shared/desk';
-import { fill, locale, strings } from '../../shared/i18n';
+import { dateFormat, fill, strings } from '../../shared/i18n';
 import type { LamplightApi } from '../../shared/types';
 import { nextDay } from '../../shared/dayend';
 import { doneWords } from '../../shared/echo';
@@ -13,7 +13,7 @@ import { offerLines } from './lines';
 const N = strings.ui.notes;
 const dayName = (day: string) => {
   const [y, m, d] = day.split('-').map(Number);
-  return new Intl.DateTimeFormat(locale(), { month: 'long', day: 'numeric', weekday: 'short' }).format(new Date(y, m - 1, d));
+  return dateFormat({ month: 'long', day: 'numeric', weekday: 'short' }).format(new Date(y, m - 1, d));
 };
 
 /**

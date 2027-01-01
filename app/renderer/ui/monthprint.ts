@@ -2,7 +2,7 @@ import { termOn } from '../../shared/calendar';
 import { onDay, type OnDay } from '../../shared/onday';
 import type { Desk } from '../../shared/desk';
 import { festivalOn } from '../../shared/holidays';
-import { fill, locale, strings } from '../../shared/i18n';
+import { dateFormat, fill, locale, strings } from '../../shared/i18n';
 import type { LamplightApi } from '../../shared/types';
 import { safe } from './dayprint';
 import { el } from './dom';
@@ -24,7 +24,7 @@ function sheet(desk: Desk, month: string, today: string, titles: ReadonlyMap<str
   const [y, m] = month.split('-').map(Number);
   const many = new Date(Date.UTC(y, m, 0)).getUTCDate();
   const lead = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() - (monday ? 1 : 0) + 7) % 7;
-  const name = (how: Intl.DateTimeFormatOptions, d: Date) => new Intl.DateTimeFormat(locale(), { ...how, timeZone: 'UTC' }).format(d);
+  const name = (how: Intl.DateTimeFormatOptions, d: Date) => dateFormat({ ...how, timeZone: 'UTC' }).format(d);
   const heads = Array.from({ length: 7 }, (_, i) => name({ weekday: 'short' }, new Date(Date.UTC(2024, 0, (monday ? 1 : 7) + i))));
   const inside = (day: string, d: number): string[] => {
     const date = new Date(y, m - 1, d, 12);

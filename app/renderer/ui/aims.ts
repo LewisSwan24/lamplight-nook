@@ -1,6 +1,6 @@
 import { AIM_CHARS, aimNow, UNIT_CHARS, type Aim } from '../../shared/aims';
 import type { Desk, DeskChange } from '../../shared/desk';
-import { fill, locale, strings } from '../../shared/i18n';
+import { dateFormat, fill, locale, strings } from '../../shared/i18n';
 import type { LamplightApi } from '../../shared/types';
 import { sfx } from '../audio/sound';
 import { el } from './dom';
@@ -9,7 +9,7 @@ import { closeButton, replaceOpen } from './panels';
 
 const A = strings.ui.aims;
 const say = (n: number) => new Intl.NumberFormat(locale(), { maximumFractionDigits: 2 }).format(n / 100);
-const dayName = (day: string) => new Intl.DateTimeFormat(locale(), { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
+const dayName = (day: string) => dateFormat({ year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
 
 /** Things added to bit by bit (plan-2.1.md K139): a line for each, a box to add to it, and how long it may still take. */
 export async function showAims(api: LamplightApi, today: string) {

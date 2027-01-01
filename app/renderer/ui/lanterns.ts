@@ -1,13 +1,13 @@
 import riverData from '../../../assets/sprites/river-life.json';
 import riverUrl from '../../../assets/sprites/river-life.png';
-import { fill, locale, strings } from '../../shared/i18n';
+import { dateFormat, fill, strings } from '../../shared/i18n';
 import { floatedOn, LANTERN_ANSWERS, LANTERN_KINDS, lanternBack, WISH_CHARS, type Lantern, type LanternAnswer, type LanternKind } from '../../shared/lanterns';
 import { el } from './dom';
 import { closeButton, closePanel, replaceOpen } from './panels';
 
 const L = strings.ui.lanterns;
 const FRAMES = (riverData as unknown as { frames: Record<string, number[]> }).frames;
-const dayOf = (day: string) => new Intl.DateTimeFormat(locale(), { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
+const dayOf = (day: string) => dateFormat({ year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
 /** A lantern off the river's own picture, three times its size. */
 const picture = (kind: LanternKind) => {
   const [x, y, w, h] = FRAMES[kind];

@@ -2,7 +2,7 @@ import { findThings } from '../../shared/find';
 import { byInitials } from '../../shared/initials';
 import { familyOf, toolsOf, type FamilyId } from '../../shared/families';
 import { fill, strings } from '../../shared/i18n';
-import { inFront, toTry, type Tools } from '../../shared/tools';
+import { frontPage, toTry, type Tools } from '../../shared/tools';
 import { el } from './dom';
 import type { FinderThing } from './finder';
 import { closeButton, closePanel, replaceOpen } from './panels';
@@ -35,8 +35,8 @@ const STARTS: Record<keyof typeof A.starts, readonly About[]> = {
 };
 let at: Group | null = null;
 
-/** `tools`: what is in front (plan-2.1.md K182); `pin` puts one there or takes it away again. */
-export function showAll(acts: readonly FinderThing[], tools: Tools, pin: (id: string) => Promise<Tools | null>, quiet: (on: boolean) => Promise<Tools | null>, day: string) {
+/** `tools`: what is in front (plan-2.1.md K182); `pin` puts one there or takes it away again; to a `newcomer` nothing is marked as new. */
+export function showAll(acts: readonly FinderThing[], tools: Tools, newcomer: boolean, pin: (id: string) => Promise<Tools | null>, quiet: (on: boolean) => Promise<Tools | null>, day: string) {
   at ??= 'mine';
   const known = new Set<string>(Object.values(GROUPS).flat());
   const body = el('ul.all-things');
@@ -53,7 +53,7 @@ export function showAll(acts: readonly FinderThing[], tools: Tools, pin: (id: st
   };
   const foot = el('p.hint', { role: 'status' }, A.foot);
   const names = strings.ui.bench.names;
-  const newIn = (id: string) => (!NEW.has(id) || tools.tried.includes(id) ? null : el('i.all-new', {}, A.fresh));
+  const newIn = (id: string) => (newcomer || !NEW.has(id) || tools.tried.includes(id) ? null : el('i.all-new', {}, A.fresh));
   /** A family in one row, each of its tools a click away (plan-2.1.md K393). */
   const family = (f: FamilyId) => el('li.all-family', {}, el('b', {}, names[f]), el('div.kind-chips', { role: 'group', 'aria-label': names[f] }, ...toolsOf(f).flatMap((id) => {
     const act = acts.find((a) => a.id === id);
@@ -73,7 +73,7 @@ export function showAll(acts: readonly FinderThing[], tools: Tools, pin: (id: st
     const word = find.value.trim().toLowerCase();
     const fits = (a: FinderThing) => [a.name, a.also ?? '', (A.about as Record<string, string>)[a.id] ?? '', familyOf(a.id) ? names[familyOf(a.id)!] : ''].some((s) => s.toLowerCase().includes(word)) || byInitials(a.name, word) > 0;
     const whole = word ? acts.filter(fits) : [];
-    const ids: string[] = word ? (whole.length ? whole : findThings(acts, word)).map((a) => a.id) : at === 'mine' ? inFront(tools) : [...GROUPS[at!], ...(at === 'shop' ? acts.filter((a) => !known.has(a.id)).map((a) => a.id) : [])];
+    const ids: string[] = word ? (whole.length ? whole : findThings(acts, word)).map((a) => a.id) : at === 'mine' ? frontPage(tools) : [...GROUPS[at!], ...(at === 'shop' ? acts.filter((a) => !known.has(a.id)).map((a) => a.id) : [])];
     const shown = new Set<FamilyId>();
     body.replaceChildren(...ids.flatMap((id) => {
       // Typed for or put in front, each stands for itself; else the family comes where the first of it would.
@@ -82,7 +82,8 @@ export function showAll(acts: readonly FinderThing[], tools: Tools, pin: (id: st
       const act = acts.find((a) => a.id === id);
       return act ? [el('li', {}, el('button.all-thing', { type: 'button', onclick: () => { closePanel(); act.go(); } }, el('b', {}, tools.pins.includes(id) ? el('kbd', {}, `Alt+${tools.pins.indexOf(id) + 1}`) : null, act.name, newIn(id)), el('span.hint', {}, A.about[id as About] ?? '')), star(id, act.name))] : [];
     }));
-    if (!ids.length) body.replaceChildren(el('li.hint', {}, word ? A.nothing : A.none));
+    if (!ids.length) body.replaceChildren(el('li.hint', {}, A.nothing));
+    if (!word && at === 'mine' && !tools.pins.length) body.append(el('li.hint.all-wide', {}, A.none));
     if (!word && at === 'mine' && !tools.pins.length) body.append(begin());
     for (const t of tabs) t.setAttribute('aria-pressed', String(!word && t.dataset.group === at));
   };

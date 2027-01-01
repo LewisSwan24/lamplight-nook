@@ -49,6 +49,12 @@ describe('one line finds its place (K406)', () => {
     expect([now('kg', '体重 130 斤'), now('斤', '体重 65 公斤'), now('斤', '体重 131'), now('kg', '体重 65.2')]).toEqual([65, 130, 131, 65.2]);
   });
 
+  it('what is asked is not written down (K498)', () => {
+    let d = emptyDesk();
+    d = changeDesk(d, { do: 'addHabit', name: '读书', on: [0, 1, 2, 3, 4, 5, 6] }, '2026-12-25', 1) ?? d;
+    for (const line of ['要买什么', '还要买啥', '买点什么好', '需要买什么吗', '雨伞借给谁了', '护照放在哪', '护照放在哪里了', '今天读书了吗', '每周几游泳', 'buy what', 'lent who the drill']) expect(say(d, line), line).toEqual([]);
+    for (const [line, to] of [['买几个苹果', 'buying'], ['雨伞借给小王了', 'lent'], ['护照放在抽屉里', 'things'], ['今天读书了', 'habit']] as const) expect(say(d, line).map((m) => m.to), line).toContain(to);
+  });
   it('"every" before the day is no part of the name (K495)', () => {
     const m = say(emptyDesk(), 'swimming every Tuesday 7pm to 8pm').find((x) => x.to === 'weekly')!;
     expect(put(emptyDesk(), m.change).weekly.list.map((x) => x.text)).toEqual(['swimming']);

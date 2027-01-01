@@ -4,9 +4,9 @@ import { siftLists } from './sift';
 import { tellInto } from './intotool';
 import { changedBlock } from './fixedlines';
 import { slipHelper } from './helper';
-import { fill, locale, sentences, strings } from '../../shared/i18n';
+import { dateFormat, fill, locale, sentences, strings } from '../../shared/i18n';
 import { daysSaid } from '../../shared/saiddays';
-import { ownParts, partText } from '../../shared/takeaway';
+import { keepsAny, ownParts, partText } from '../../shared/takeaway';
 import { formatUsd } from '../../shared/money';
 import { type BoardStep, boardPair, boardWindow } from '../../shared/board';
 import { withoutColourCodes, withoutPathFolders } from '../../shared/text';
@@ -24,7 +24,7 @@ import type { CommissionMemo } from '../../shared/types';
 import { blanksOf, fillBlanks, slipsInOrder, SLIP_NAME_CHARS, type Desk, type InfoCard, type SlipStart } from '../../shared/desk';
 import { isPicture } from '../../shared/pictures';
 import { sfx } from '../audio/sound';
-import { el, layer } from './dom';
+import { comesBack, el, layer } from './dom';
 import { expressionFor } from './expression';
 import { withPortrait } from './portraits';
 import { WARN_SHARE } from '../../main/budget';
@@ -67,6 +67,35 @@ export function nameCard(node: HTMLElement) {
   if (title) node.setAttribute('aria-label', title);
 }
 
+/**
+ * With large letters or a low window some cards are taller than the window even with their long part shut up small. Those
+ * scroll as a whole, so that the buttons at the foot can still be reached; the rest stay as they are drawn.
+ */
+function fitPaper(node: HTMLElement) {
+  if (getComputedStyle(node).position === 'fixed') return;
+  const part = node.querySelector<HTMLElement>(':scope > .card-scroll');
+  const tooTall = () => node.scrollHeight > node.clientHeight + 2 || (!!part && part.scrollHeight > part.clientHeight + 4 && part.clientHeight < 90);
+  const fit = () => {
+    // Measured as it is drawn; only one that scrolls as a whole has to be laid out twice.
+    if (!node.classList.contains('too-tall')) return void node.classList.toggle('too-tall', tooTall());
+    const at = node.scrollTop;
+    node.classList.remove('too-tall');
+    node.classList.toggle('too-tall', tooTall());
+    node.scrollTop = at;
+  };
+  let soon = 0;
+  const later = () => { soon ||= window.setTimeout(() => { soon = 0; if (node.isConnected) fit(); }, 80); };
+  // A picture drawn or a row filled in later makes its part of the card taller without anything being added to it.
+  const sizes = new ResizeObserver(later);
+  const watch = () => { for (const part of Array.from(node.children)) sizes.observe(part); };
+  const grown = new MutationObserver(() => { watch(); later(); });
+  grown.observe(node, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'open'] });
+  window.addEventListener('resize', later);
+  node.addEventListener('panel-closed', () => { grown.disconnect(); sizes.disconnect(); window.removeEventListener('resize', later); });
+  watch();
+  fit();
+}
+
 export function replaceOpen(node: HTMLElement) {
   if (answerFirst()) return;
   nameCard(node);
@@ -78,6 +107,7 @@ export function replaceOpen(node: HTMLElement) {
   tellInto(node);
   besides(node);
   siftLists(node);
+  fitPaper(node);
   sfx('open');
   if (!node.contains(document.activeElement)) FOCUS_FIRST.map((s) => node.querySelector<HTMLElement>(s)).find(Boolean)?.focus();
 }
@@ -228,6 +258,8 @@ const withLater = (form: PlacedForm, at: string): PlacedForm => (at && !form.dem
 
 export function showCommissionForm(api: FormApi, budgetUsd = 0, handed: HandOver = { items: [], refused: [] }, month = { capUsd: 0, spentUsd: 0 }, tier: ModelTier = DEFAULT_TIER, handInFirst = false, start?: SlipStart): Promise<PlacedForm | null> {
   return new Promise((resolve) => {
+    // What the shop remembers, asked for once: after some years it is long, and most rows of the slip want a bit of it.
+    const opening = Promise.all([api.desk(), api.getMemory()]);
     const want = el('textarea', { rows: 2, required: true }) as HTMLTextAreaElement;
     // The empty-box reminder in the shop's own words (and language), not the browser's.
     want.addEventListener('invalid', () => want.setCustomValidity(U.wantMissing));
@@ -237,7 +269,7 @@ export function showCommissionForm(api: FormApi, budgetUsd = 0, handed: HandOver
     // Who it was for before (plan-2.1.md K205), the ones named most first.
     const readers = el('datalist', { id: 'slip-readers' });
     const readerChips = el('div.kind-chips.slip-readers', { role: 'group', 'aria-label': U.readers });
-    void api.getMemory().then(({ commissions }) => {
+    void opening.then(([, { commissions }]) => {
       const by = new Map<string, number>();
       for (const c of commissions) if (c.form?.audience) by.set(c.form.audience, (by.get(c.form.audience) ?? 0) + 1);
       const names = [...by].reverse().sort((a, b) => b[1] - a[1]).map(([name]) => name).slice(0, 20);
@@ -296,7 +328,7 @@ export function showCommissionForm(api: FormApi, budgetUsd = 0, handed: HandOver
     const splitRow = el('div.split-row', { hidden: true }, splitGo, ' ', splitSaid);
     // Which day "next Wednesday" is (plan-2.1.md K333), to be written in so that nobody has to work it out.
     const daysRow = el('div.split-row', { hidden: true, 'aria-live': 'polite' });
-    const dayName = (day: string, more: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale(), { month: 'long', day: 'numeric', ...(day.slice(0, 4) === String(new Date().getFullYear()) ? {} : { year: 'numeric' as const }), ...more }).format(new Date(`${day}T00:00:00`));
+    const dayName = (day: string, more: Intl.DateTimeFormatOptions) => dateFormat({ month: 'long', day: 'numeric', ...(day.slice(0, 4) === String(new Date().getFullYear()) ? {} : { year: 'numeric' as const }), ...more }).format(new Date(`${day}T00:00:00`));
     const showDays = () => {
       const open = daysSaid(want.value, new Date()).filter((d) => !/^\s*[（(]/.test(want.value.slice(d.end)));
       const first = open.filter((d, i) => open.findIndex((x) => x.said === d.said) === i).slice(0, 3);
@@ -493,10 +525,10 @@ export function showCommissionForm(api: FormApi, budgetUsd = 0, handed: HandOver
       latelyRow.replaceChildren(...left.map((f) => el('button.kind-chip', { type: 'button', title: f.path, onclick: async () => { await add([f.path]); void paintLately(); } }, nameOfPath(f.path))),
         el('button.link', { type: 'button', onclick: async () => { const next = await api.changeDesk({ do: 'forgetFiles' }); latelyRow.hidden = true; if (next) void paintLately(next); } }, U.materials.forget));
     };
-    void paintLately();
+    void opening.then(([desk]) => paintLately(desk));
     // One of the user's own works, handed over for how it looks (plan-2.1.md K236): its file goes in as a material that says so.
     const likeRow = el('div.material-like', { hidden: true });
-    const likeOpen = el('button.link', { type: 'button', 'aria-expanded': 'false', onclick: async () => {
+    const likeOpen = el('button.link.material-old', { type: 'button', hidden: true, 'aria-expanded': 'false', onclick: async () => {
       likeRow.hidden = !likeRow.hidden;
       likeOpen.setAttribute('aria-expanded', String(!likeRow.hidden));
       if (likeRow.hidden) return;
@@ -518,7 +550,7 @@ export function showCommissionForm(api: FormApi, budgetUsd = 0, handed: HandOver
     } }, U.materials.like.open);
     // What is kept in the shop itself, a copy of one part of it for the staff (plan-2.1.md K417): the accounts, the days, the recipes.
     const ownRow = el('div.lately-files', { hidden: true, role: 'group', 'aria-label': U.materials.own.open });
-    const ownOpen = el('button.link', { type: 'button', 'aria-expanded': 'false', onclick: async () => {
+    const ownOpen = el('button.link.material-own', { type: 'button', hidden: true, 'aria-expanded': 'false', onclick: async () => {
       ownRow.hidden = !ownRow.hidden;
       ownOpen.setAttribute('aria-expanded', String(!ownRow.hidden));
       if (ownRow.hidden) return;
@@ -530,6 +562,11 @@ export function showCommissionForm(api: FormApi, budgetUsd = 0, handed: HandOver
         chip.remove();
       } }, p.title)));
     } }, U.materials.own.open);
+    // Neither is offered in a new shop, where there is no old work and nothing kept yet.
+    void opening.then(([desk, memory]) => {
+      likeOpen.hidden = !memory.commissions.some((c) => c.result === 'done' && c.main && !c.away);
+      ownOpen.hidden = !keepsAny(desk);
+    });
     const materialRow = el('div.material-row', {},
       el('div.material-head', {}, el('span.material-label', {}, U.materials.label),
         el('button.link.material-add', { type: 'button', onclick: () => void add(null) }, U.materials.add), lately, likeOpen, ownOpen),
@@ -638,7 +675,7 @@ export function showCommissionForm(api: FormApi, budgetUsd = 0, handed: HandOver
       before.textContent = !e ? '' : e.usd !== null && e.minutes !== null ? fill(U.before.both, { n: String(e.n), usd: formatUsd(e.usd), m: String(e.minutes) })
         : e.usd !== null ? fill(U.before.usd, { n: String(e.n), usd: formatUsd(e.usd) }) : fill(U.before.minutes, { n: String(e.n), m: String(e.minutes) });
     };
-    void Promise.all([api.getMemory(), api.desk()]).then(([m, desk]) => { past = m.commissions; showBefore(); showLessons(); kinds.know(past, desk.kinds); kindRules = desk.kindRules; putRules(); });
+    void opening.then(([desk, m]) => { past = m.commissions; showBefore(); showLessons(); kinds.know(past, desk.kinds); kindRules = desk.kindRules; putRules(); });
     let lessonsOf: Sticker | null = chosen;
     const helper = slipHelper(want, () => chosen?.id);
     // Written down with no kind picked: the kind it sounds like is offered, and what was written stays (plan-2.1.md K531).
@@ -977,7 +1014,7 @@ export function showCommissionForm(api: FormApi, budgetUsd = 0, handed: HandOver
     let fromDraft = false;
     /** The words of the saved slips and of the ones offered: closing one of those unchanged leaves nothing to keep. */
     const knownWords = new Set<string>(Object.values(U.tries).flatMap((group) => Object.values(group) as string[][]).flat());
-    if (!start) void api.desk().then(({ draft }) => {
+    if (!start) void opening.then(([{ draft }]) => {
       if (!draft || want.value.trim() !== U.demoFill) return;
       const short = [...draft.want].length > 24 ? `${[...draft.want].slice(0, 24).join('')}\u2026` : draft.want;
       draftRow.replaceChildren(el('span', { title: draft.want }, fill(D.draft, { text: short })),
@@ -1002,13 +1039,13 @@ export function showCommissionForm(api: FormApi, budgetUsd = 0, handed: HandOver
         return tag;
       }));
     };
-    void api.desk().then(showSaved);
+    void opening.then(([desk]) => showSaved(desk));
     // What the user keeps to say on many slips (plan-2.1.md K31): the ticked ones go in under the details.
     const carried = new Set<InfoCard>();
     const byHand = new Set<InfoCard>();
     const cardChips = new Map<InfoCard, HTMLElement>();
     const cardRow = el('div.info-row', { hidden: true });
-    void api.desk().then(({ cards }) => {
+    void opening.then(([{ cards }]) => {
       cardRow.hidden = !cards.length;
       cardRow.replaceChildren(el('span.material-label', {}, strings.ui.cards.onSlip), ...cards.map((c) => {
         const chip = el('button.kind-chip', { type: 'button', title: c.text, onclick: () => {
@@ -1339,7 +1376,7 @@ export function showResult(result: CommissionResult, actions: ResultActions) {
   const restore = id && result.canRestore && actions.restore
     ? el('button.result-restore', { type: 'button' }, U.resultRestore) as HTMLButtonElement
     : null;
-  restore?.addEventListener('click', async () => {
+  restore?.addEventListener('click', comesBack(async () => {
     restore.disabled = true;
     const ok = await actions.restore!(id!);
     restore.disabled = false;
@@ -1347,14 +1384,14 @@ export function showResult(result: CommissionResult, actions: ResultActions) {
     back = !back;
     note.textContent = back ? U.resultRestored : U.resultRestoredBack;
     restore.textContent = back ? U.resultRestoreBack : U.resultRestore;
-  });
+  }));
   // Done in the user's own folder: what of theirs changed and what is new, and undoing all of it (asked twice, as it
   // can't be taken back).
   const lent = result.lent ? el('div.result-lent', {},
     result.lent.changed.length ? el('div.hint', {}, fill(L.changed, { files: fileList(result.lent.changed) })) : null,
     result.lent.added.length ? el('div.hint', {}, fill(L.added, { files: fileList(result.lent.added) })) : null) : null;
   const undo = id && result.canUndo && actions.undo ? el('button.result-undo', { type: 'button' }, L.undo) as HTMLButtonElement : null;
-  undo?.addEventListener('click', async () => {
+  undo?.addEventListener('click', comesBack(async () => {
     if (!undo.classList.contains('sure')) {
       undo.classList.add('sure');
       undo.textContent = L.undoSure;
@@ -1375,7 +1412,7 @@ export function showResult(result: CommissionResult, actions: ResultActions) {
       openMain?.remove();
       shown = result.workDir;
     }
-  });
+  }));
   const card = el('div.card.paper.result-card', { 'data-run': result.run },
     closeButton(),
     el('div.card-title', {}, U.resultTitle, result.round ? el('span.result-round', {}, ` \u00B7 ${result.round === 1 ? U.resultRoundOne : fill(U.resultRound, { n: String(result.round) })}`) : null),

@@ -1,4 +1,4 @@
-import { fill, locale, strings } from '../../shared/i18n';
+import { dateFormat, fill, strings } from '../../shared/i18n';
 import { formatUsd } from '../../shared/money';
 import type { LamplightApi, Work } from '../../shared/types';
 import { el } from './dom';
@@ -9,7 +9,7 @@ const S = strings.ui.spendPage;
 const MONTHS = 12;
 const TOP = 6;
 const FORECAST_FROM = 5;
-const monthOf = (m: string, style: 'short' | 'long') => new Intl.DateTimeFormat(locale(), { month: style, ...(style === 'long' ? { year: 'numeric' } : {}), timeZone: 'UTC' }).format(new Date(`${m}-01T00:00:00Z`));
+const monthOf = (m: string, style: 'short' | 'long') => dateFormat({ month: style, ...(style === 'long' ? { year: 'numeric' } : {}), timeZone: 'UTC' }).format(new Date(`${m}-01T00:00:00Z`));
 
 /** The last twelve months up to `now` (YYYY-MM), whether or not anything was spent in them. */
 export function lastMonths(now: string): string[] {

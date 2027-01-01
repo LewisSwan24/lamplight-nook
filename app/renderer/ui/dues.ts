@@ -1,6 +1,6 @@
 import type { Desk, DeskChange } from '../../shared/desk';
 import { daysTo, DUE_BEFORE, DUE_CHARS, DUE_EVERY, dueSoon, inAll, readDue, type Due, type DueEvery } from '../../shared/dues';
-import { fill, locale, strings } from '../../shared/i18n';
+import { dateFormat, fill, strings } from '../../shared/i18n';
 import type { LamplightApi } from '../../shared/types';
 import { sfx } from '../audio/sound';
 import { el } from './dom';
@@ -9,7 +9,7 @@ import { closeButton, replaceOpen } from './panels';
 import { money } from './purse';
 
 const D = strings.ui.dues;
-const dayName = (day: string) => new Intl.DateTimeFormat(locale(), { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
+const dayName = (day: string) => dateFormat({ year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
 const leftWords = (day: string, today: string) => { const n = daysTo(day, today); return n < 0 ? fill(D.late, { n: String(-n) }) : n === 0 ? D.today : fill(D.left, { n: String(n) }); };
 export const billWords = (all: readonly Due[], today: string): string | null => { const soon = dueSoon(all, today); return soon.length ? fill(soon.length > 1 ? D.waitMore : D.wait, { text: soon[0].text, left: leftWords(soon[0].day, today), n: String(soon.length) }) : null; };
 

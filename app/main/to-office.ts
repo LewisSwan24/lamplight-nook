@@ -1,6 +1,6 @@
 import { nativeImage } from 'electron';
 import { existsSync, readFileSync } from 'node:fs';
-import { basename, dirname, extname, relative, resolve } from 'node:path';
+import { basename, dirname, extname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { decoded } from '../shared/decoded';
 import { asPath, isInside, reallyInside } from './paths';

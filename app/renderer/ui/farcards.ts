@@ -1,5 +1,5 @@
 import { cardHere, FAR_CARDS } from '../../shared/farcards';
-import { fill, locale, strings } from '../../shared/i18n';
+import { dateFormat, fill, strings } from '../../shared/i18n';
 import type { LamplightApi } from '../../shared/types';
 import { sfx } from '../audio/sound';
 import { el } from './dom';
@@ -60,7 +60,7 @@ const picture = (id: number) => {
   SCENES[id](brush(c.getContext('2d')!));
   return c;
 };
-const day = (d: string) => new Intl.DateTimeFormat(locale(), { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' }).format(new Date(`${d}T00:00:00Z`));
+const day = (d: string) => dateFormat({ year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' }).format(new Date(`${d}T00:00:00Z`));
 
 /** The postcards from away (plan-2.1.md K301), the one just come on top; a click turns one over. */
 export async function showFarCards(api: LamplightApi, today: string, ferry: boolean) {

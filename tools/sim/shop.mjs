@@ -222,7 +222,7 @@ export async function launch({ lang = 'zh-CN', home = freshHome(), size = 'mediu
     const hide = () => {
       const style = document.createElement('style');
       style.textContent = '#debug { display: none !important; }';
-      (document.head ?? document.documentElement).append(style);
+      (document.head ?? document.documentElement)?.append(style);
     };
     await page.addInitScript(hide);
     await page.evaluate(hide).catch(() => {});

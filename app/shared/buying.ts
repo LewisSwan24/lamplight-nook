@@ -8,27 +8,29 @@ export type Buying = { list: ToBuy[]; /** How often each was bought, by its name
 export const [BUY_MOST, BUY_CHARS, OFTEN_MOST] = [150, 60, 200];
 /** Words that say where a thing is kept; the first that fits, longer ones before the short ones they hold. */
 const WHERE: [Aisle, RegExp][] = [
-  ['care', /牙膏|牙刷|洗发|沐浴|香皂|面霜|创可贴|感冒|口罩|卫生巾|棉签|剃须|洗手液|湿巾|棉柔巾|酒精|护手霜|防晒|洗面奶|维生素|(?<![山芍])药(?!膳)/],
+  ['care', /牙膏|牙刷|洗发|沐浴|香皂|面霜|创可贴|感冒|口罩|卫生巾|棉签|剃须|洗手液|湿巾|棉柔巾|酒精|护手霜|防晒|洗面奶|维生素|尿不湿|纸尿裤|花露水|(?<![山芍])药(?!膳)/],
   ['house', /纸巾|卷纸|抽纸|垃圾袋|洗洁精|洗衣|电池|灯泡|保鲜膜|海绵|抹布|猫粮|猫砂|狗粮|拖把|扫把|扫帚|充电|数据线|手机壳|插座|插线板|胶带|胶水|保鲜袋|纸杯|蚊香|牙签|打火机|蜡烛|毛巾|衣架|洁厕|消毒/],
   ['snack', /薯片|饼干|巧克力|糖果|瓜子|坚果|话梅|果冻|海苔|辣条|口香糖|薯条|花生(?![油酱])|开心果|腰果|核桃/],
   ['drink', /可乐|雪碧|果汁|(?<!料)酒(?!精|酿)|矿泉水|气泡水|苏打水|纯净水|椰子水|汽水|茶(?!匙)|咖啡|饮料|豆浆|豆奶/],
   ['bread', /面包|吐司|馒头|包子|蛋糕|花卷|三明治|汉堡|披萨|寿司|月饼|烧饼|煎饼|肉松饼|蛋挞/],
-  ['cold', /牛奶|酸奶|奶酪|黄油|奶油|豆腐(?!乳)|冰淇淋|雪糕|速冻|饺子|芝士|汤圆|馄饨|年糕|手抓饼/],
-  ['dry', /酱(?![肉牛鸭])|大米|鸡精|味精|腐乳|面粉|面条|挂面|意面|酱油|米醋|香醋|陈醋|食盐|白糖|冰糖|红糖|淀粉|花椒|八角|胡椒|料酒|蚝油|豆瓣|香油|食用油|花生油|橄榄油|罐头|红豆|绿豆|黄豆|黑豆|燕麦|小米|糯米|黑米|米粉|米线|粉丝|粉条|方便面|泡面|螺蛳粉|面$|(?:玉米|菜籽|葵花籽?|芝麻|辣椒)油|底料|咖喱|孜然|十三香|五香粉|蜂蜜|芝麻|枸杞|红枣|银耳|紫菜|海带|酒酿|调料|^[米盐糖油醋]$/],
-  ['meat', /肉|排骨|鸡|鸭|鱼|虾|蟹|丸|牛腩|牛腱|香肠|火腿|培根|蛋|贝|鱿/],
+  ['cold', /牛奶|酸奶|奶酪|黄油|奶油|豆腐(?!乳)|冰淇淋|雪糕|速冻|饺子|芝士|汤圆|馄饨|年糕|手抓饼|粽子/],
+  ['dry', /酱(?![肉牛鸭])|大米|鸡精|味精|腐乳|面粉|面条|挂面|意面|酱油|米醋|香醋|陈醋|食盐|白糖|冰糖|红糖|淀粉|花椒|八角|胡椒|料酒|蚝油|豆瓣|香油|食用油|花生油|橄榄油|罐头|红豆|绿豆|黄豆|黑豆|燕麦|小米|糯米|黑米|米粉|米线|粉丝|粉条|方便面|泡面|螺蛳粉|面$|(?:玉米|菜籽|葵花籽?|芝麻|辣椒)油|底料|咖喱|生抽|老抽|老干妈|奶粉|孜然|十三香|五香粉|蜂蜜|芝麻|枸杞|红枣|银耳|紫菜|海带|酒酿|调料|^[米盐糖油醋]$/],
+  ['meat', /肉|毛肚|排骨|鸡|鸭|鱼|虾|蟹|丸|牛腩|牛腱|香肠|火腿|培根|蛋|贝|鱿/],
   ['green', /菜|葱|姜|蒜|椒|瓜|茄|豆角|豆芽|萝卜|土豆|番薯|红薯|山药|莲藕|菇|木耳|洋葱|番茄|西红柿|玉米|笋|果|苹|梨|桃|橘|橙|香蕉|葡萄|草莓|西瓜|柠檬|西兰花|毛豆|豌豆|四季豆|秋葵|莓|榴莲|荔枝|龙眼|桂圆|柚|枣|李子|杏|樱桃|莴苣|甘蔗/],
 ];
 /** The same in English, by whole words: watermelon is no water and eggplant no egg (plan-2.1.md K477). What is called after something else comes first. */
 const WHERE_EN: [Aisle, string][] = [
-  ['dry', 'peanut butter|coconut milk|coconut cream|tomato (?:paste|sauce|ketchup)|(?:chicken|beef|vegetable|fish) (?:stock|sauce|broth)|oyster sauce|black pepper|white pepper|garlic powder|(?:canned|tinned) \\w+|corn ?flour|baking (?:powder|soda)'],
+  ['dry', 'peanut butter|coconut milk|coconut cream|tomato (?:paste|sauce|ketchup)|(?:chicken|beef|vegetable|fish) (?:stock|sauce|broth)|oyster sauce|black pepper|white pepper|garlic powder|(?:canned|tinned) \\w+|egg noodles|baby formula|corn ?flour|baking (?:powder|soda)'],
   ['snack', 'potato chips?|rice crackers?|ice lol(?:ly|lies)|popcorn'],
   ['drink', '(?:orange|apple|grape|tomato|lemon|cranberry|pineapple) juice|ginger (?:ale|beer|tea)|lemonade|(?:green|black|milk|herbal) tea|oat milk|soy ?milk|almond milk'],
-  ['care', 'toothpaste|toothbrush(?:es)?|shampoo|conditioner|soap|plasters?|razors?|tissues?|sunscreen|deodorant|cotton (?:wool|buds?)|pads?|tampons?|wipes|vitamins?|paracetamol|ibuprofen|medicine|moisturi[sz]er|lip balm|hand cream'],
+  ['house', 'dish soap|tea towels?|(?:dog|cat) treats?|wrapping paper'],
+  ['meat', 'butter chicken'],
+  ['care', 'nappies|diapers?|toothpaste|toothbrush(?:es)?|shampoo|conditioner|soap|plasters?|razors?|tissues?|sunscreen|deodorant|cotton (?:wool|buds?)|pads?|tampons?|wipes|vitamins?|paracetamol|ibuprofen|medicine|moisturi[sz]er|lip balm|hand cream'],
   ['house', 'toilet (?:paper|roll)s?|kitchen rolls?|paper towels?|bin bags?|bin liners?|detergent|dish ?wash\\w*|washing[ -]\\w+|laundry \\w+|batter(?:y|ies)|(?:light ?)?bulbs?|foil|cling ?(?:film|wrap)|sponges?|(?:cat|dog|pet) food|(?:cat )?litter|bleach|napkins?|candles?|(?:phone )?chargers?|cables?|sellotape|tape|matches|mops?|hangers?'],
-  ['cold', 'milk|yogh?urts?|cheeses?|butter|cream|tofu|ice cream|frozen \\w+|dumplings?|hummus|pizzas?'],
+  ['cold', 'milk|yogh?urts?|cheeses?|butter|cream|tofu|ice cream|frozen \\w+|dumplings?|hummus|kimchi|pizzas?'],
   ['snack', 'crisps|chips|biscuits?|cookies?|chocolates?|sweets|candy|nuts|almonds?|cashews?|walnuts?|crackers?'],
   ['drink', 'juice|beers?|wine|water|tea|coffee|cola|coke|soda|champagne|(?:orange|lemon) squash'],
-  ['bread', 'bread|toast|buns?|cakes?|bagels?|(?:bread )?rolls?|muffins?|croissants?|donuts?|doughnuts?|baguettes?|tortillas?|wraps?|pittas?|sandwich(?:es)?|croissants?'],
+  ['bread', 'bread|sourdough|toast|buns?|cakes?|bagels?|(?:bread )?rolls?|muffins?|croissants?|donuts?|doughnuts?|baguettes?|tortillas?|wraps?|pittas?|sandwich(?:es)?|croissants?'],
   ['meat', 'meat|beef|pork|chicken|lamb|bacon|ham|sausages?|mince|steaks?|turkey|duck|fish|salmon|tuna|cod|prawns?|shrimps?|eggs?'],
   ['dry', 'rice|flour|pasta|spaghetti|noodles?|(?:olive |cooking |vegetable )?oil|salt|sugar|vinegar|soy sauce|sauce|ketchup|mustard|honey|jam|peppercorns?|spices?|oats?|porridge|cereal|beans?|lentils?|chickpeas|tins?|stock|yeast|quinoa|couscous|curry (?:paste|powder)|ramen|seeds?|raisins?|dates'],
   ['green', 'vegetables?|veg|salad|onions?|garlic|ginger|peppers?|chill?i(?:es|s)?|tomato(?:es)?|potato(?:es)?|carrots?|cabbages?|lettuces?|spinach|broccoli|cauliflower|courgettes?|zucchinis?|eggplants?|aubergines?|celery|leeks?|peas|corn|mushrooms?|cucumbers?|avocados?|apples?|bananas?|oranges?|lemons?|limes?|grapes?|pears?|peach(?:es)?|plums?|mango(?:es)?|pineapples?|kiwis?|\\w*berr(?:y|ies)|\\w*melons?|\\w+ squash|herbs?|parsley|coriander|basil|mint|fruit'],

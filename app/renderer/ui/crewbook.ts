@@ -2,7 +2,7 @@ import { BIRTHDAYS } from '../../shared/calendar';
 import { crews, pairOf, shopOfKeeper, type Staffer } from '../../shared/crew';
 import { bestOf, DRINKERS, readBar, type Drinker } from '../../shared/drinks';
 import { askedToday, QUESTIONS } from '../../shared/asked';
-import { fill, locale, strings } from '../../shared/i18n';
+import { dateFormat, fill, strings } from '../../shared/i18n';
 import { localDay } from '../../shared/localday';
 import { ALL_STAFF, STAFF } from '../../shared/staff';
 import type { ActorId, LamplightApi } from '../../shared/types';
@@ -13,7 +13,7 @@ import { portraitEl } from './portraits';
 import { workIconEl } from './shelf';
 
 const C = strings.ui.crewBook;
-const date = (month: number, day: number) => new Intl.DateTimeFormat(locale(), { month: 'long', day: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(2000, month, day)));
+const date = (month: number, day: number) => dateFormat({ month: 'long', day: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(2000, month, day)));
 
 /** The staff, a page each (plan-2.1.md K164): out of the works' own records, nothing of it is kept anywhere new. */
 export async function showCrewBook(api: LamplightApi, picked?: ActorId) {

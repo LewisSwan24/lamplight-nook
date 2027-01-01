@@ -16,3 +16,7 @@ export const opened = (t: Tools, id: string): Tools => readTools({ ...t, last: [
 export const pinned = (t: Tools, id: string): Tools | null => (t.pins.includes(id) ? { ...t, pins: t.pins.filter((x) => x !== id) } : t.pins.length < PINS ? readTools({ ...t, pins: [...t.pins, id] }) : null);
 /** In front of the rest: what was put there, then what was opened last. */
 export const inFront = (t: Tools): string[] => [...new Set([...t.pins, ...t.last])];
+/** What anybody can use on their first day: work for the staff, the day, a note, the accounts, a picture, a walk. */
+export const FIRST = ['order', 'today', 'notes', 'purse', 'picture', 'street'] as const;
+/** The first page: what is in front, and until a few things are, those to begin with. */
+export const frontPage = (t: Tools): string[] => { const own = inFront(t); return t.pins.length ? own : [...new Set([...own, ...FIRST])].slice(0, Math.max(own.length, FIRST.length)); };

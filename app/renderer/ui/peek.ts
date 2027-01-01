@@ -51,6 +51,10 @@ export async function showPeek(api: LamplightApi, works: { id: string; title: st
   const body = el('div.peek-body', { tabindex: 0, 'aria-live': 'polite' }, el('div.hint', {}, P.looking));
   const go = (by: number) => { if (works[i + by]) void showPeek(api, works, i + by, back); };
   const step = (by: number, label: string, arrow: string) => el('button.peek-step', { type: 'button', 'aria-label': label, disabled: !works[i + by], onclick: () => go(by) }, arrow);
+  // The picture and all that can be done with it go up and down together; what leads away stays in view.
+  const all = el('div.card-scroll.peek-all', {}, body);
+  const foot = el('div.actions', {}, el('button', { type: 'button', onclick: back }, P.back),
+    el('button.default', { type: 'button', onclick: async () => { if (!(await api.openWork(w.id))) body.replaceChildren(el('div.hint', {}, strings.ui.shelf.gone)); } }, P.open));
   const card = el('div.card.paper.peek-card', { role: 'dialog', 'aria-label': w.title, onkeydown: (e: KeyboardEvent) => {
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
     e.preventDefault();
@@ -58,9 +62,7 @@ export async function showPeek(api: LamplightApi, works: { id: string; title: st
   } },
   closeButton(), el('div.card-title', {}, w.title),
   el('div.peek-turn', {}, step(-1, P.before, '\u2190'), el('span', {}, `${w.date} \u00B7 ${fill(P.count, { n: String(i + 1), all: String(works.length) })}`), step(1, P.after, '\u2192')),
-  body,
-  el('div.actions', {}, el('button', { type: 'button', onclick: back }, P.back),
-    el('button.default', { type: 'button', onclick: async () => { if (!(await api.openWork(w.id))) body.replaceChildren(el('div.hint', {}, strings.ui.shelf.gone)); } }, P.open)));
+  all, foot);
   // What can be done with it, in three rows (plan-2.1.md K274): asked about, changed by hand, taken away. A row with nothing in it stays away.
   const group = (title: string) => el('section.peek-group', { hidden: true }, el('h4', {}, title));
   const [asks, ready, hands, takes] = [group(P.groupAsk), group(P.groupReady), group(P.groupOwn), group(P.groupTake)];
@@ -74,7 +76,7 @@ export async function showPeek(api: LamplightApi, works: { id: string; title: st
     return mine;
   };
   const { put, find } = workTools(api, [asks, ready, hands, takes], (await api.desk()).workTools);
-  card.querySelector('.actions')!.before(find, asks, ready, hands, takes);
+  all.append(find, asks, ready, hands, takes);
   comesBack(card, () => void showPeek(api, works, i, back));
   replaceOpen(card);
   body.focus();
@@ -103,7 +105,7 @@ export async function showPeek(api: LamplightApi, works: { id: string; title: st
       open.disabled = true;
       body.replaceChildren(ownWords(api, w.id, lines, () => { open.disabled = false; body.replaceChildren(...whole); }, () => void showPeek(api, works, i, back)));
     } }, strings.ui.ownWords.open) as HTMLButtonElement;
-    card.querySelector('.actions')!.firstElementChild!.after(open);
+    foot.firstElementChild!.after(open);
   });
   // Other colours, or all of it larger (plan-2.1.md K272).
   void soon(() => api.workLook(w.id)).then((look) => { if (look && (look.colours.length || look.zoom) && card.isConnected) put(hands, recolourWork(api, w.id, look, () => void showPeek(api, works, i, back))); });
@@ -138,7 +140,7 @@ export async function showPeek(api: LamplightApi, works: { id: string; title: st
   const words: HTMLElement | null = seen.words.length ? el('div.peek-words', {}, clipButton(api, () => words, w), readButton(() => seen.words.join('\n')), through, lookFor, ...seen.words.map((line) => el('p', {}, line)), seen.more ? el('p.hint', {}, P.more) : null) : null;
   if (seen.words.length) put(takes, recorded(api, w));
   // How long it is (plan-2.1.md K291); a table's cells are no text to read.
-  if (seen.words.length && !/\.(xlsx|csv)$/i.test(seen.file)) void soon(() => api.readWork(w.id)).then((all) => { if (all && card.isConnected) ready.querySelector('h4')!.after(howLong(w, all)), ready.hidden = false; });
+  if (seen.words.length && !/\.(xlsx|csv)$/i.test(seen.file)) void soon(() => api.readWork(w.id)).then((all) => { if (!all || !card.isConnected) return; const long = howLong(w, all); put(ready, long); ready.querySelector('h4')!.after(long); });
   // To go on with in Word (plan-2.1.md K310).
   if (/\.(html?|md|txt)$/i.test(seen.file)) put(takes, toOffice(api, w, ['docx', 'pptx']));
   else if (/\.docx$/i.test(seen.file)) put(takes, toOffice(api, w, ['pptx']));
@@ -147,7 +149,7 @@ export async function showPeek(api: LamplightApi, works: { id: string; title: st
   // The same picture for other places (plan-2.1.md K264).
   if (/\.(png|jpe?g|webp|svg)$/i.test(seen.file)) put(hands, otherSizes(w));
   // As it looks on a phone (plan-2.1.md K221), beside a way to have it put right when it does not fit.
-  if (/\.html?$/i.test(seen.file)) card.querySelector('.actions')!.firstElementChild!.after(el('button.peek-phone', { type: 'button', onclick: async (e: Event) => {
+  if (/\.html?$/i.test(seen.file)) foot.firstElementChild!.after(el('button.peek-phone', { type: 'button', onclick: async (e: Event) => {
     const button = e.currentTarget as HTMLButtonElement;
     button.disabled = true;
     const whole = Array.from(body.childNodes);
@@ -161,9 +163,8 @@ export async function showPeek(api: LamplightApi, works: { id: string; title: st
     el('img.peek-phone-picture', { src: look.picture, alt: fill(P.phoneAlt, { title: w.title }) }));
     body.scrollTop = 0;
   } }, P.phone));
-  if (!picture || !words) card.querySelector('.actions')!.before(picksFor(w, () => words));
+  all.append(picksFor(w, () => words));
   if (!picture || !words) return body.replaceChildren(picture ?? words ?? el('div.hint', {}, fill(P.nothing, { file: seen.file })));
-  card.querySelector('.actions')!.before(picksFor(w, () => words));
   // Both: one at a time, the picture first.
   const show = (which: 'picture' | 'words') => {
     body.replaceChildren(tabs, which === 'picture' ? picture : words);

@@ -1,8 +1,11 @@
+import { isTotal, underTitle } from './tablehead';
 /** A table drawn as a chart (plan-2.1.md K293). Pure: which columns hold numbers, and the drawing as SVG. */
 export type ChartKind = 'bars' | 'line';
 /** A number as people write it: 1,234.5, \u00A5320, 45%, (12) for one below nought; null for anything else. */
 export function numberIn(cell: string): number | null {
-  const s = cell.normalize('NFKC').replace(/[\u2212\u2013]/g, '-').replace(/[\s,'$\u00A5\u20AC\u00A3%\u5143]|\b(?:CNY|RMB|USD|EUR|GBP|HKD)\b/gi, '').replace(/^\((.+)\)$/, '-$1');
+  const s = cell.normalize('NFKC').replace(/[\u2212\u2013]/g, '-')
+    // 12,50 and 1.234,50 have their cents after the comma, as much of Europe writes them.
+    .replace(/^([^,]*\d),(\d{1,2})(?!\d)/, (_, whole: string, cents: string) => `${whole.replace(/\./g, '')}.${cents}`).replace(/[\s,'$\u00A5\u20AC\u00A3%\u5143]|\b(?:CNY|RMB|USD|EUR|GBP|HKD)\b/gi, '').replace(/^\((.+)\)$/, '-$1');
   // 1.2\u4E07 and 3\u4EBF, as sums are written in Chinese (plan-2.1.md K469).
   const m = /^([-+]?\d*\.?\d+)([\u4E07\u4EBF]?)$/.exec(s);
   // A card's or an account's number, and a code that begins with a nought, are names made of digits: as a number they would lose some (plan-2.1.md K474).
@@ -18,13 +21,21 @@ const amountIn = (cell: string): number | null => {
   return m && plain !== null ? plain * (m[2] ? (/k|千/i.test(m[2]) ? 1000 : 10_000) : 1) : null;
 };
 /** The columns where most cells below the heading are numbers. */
-export const numberColumns = (rows: readonly (readonly string[])[]): number[] =>
+export const numberColumns = (all: readonly (readonly string[])[], rows = underTitle(all)): number[] =>
   (rows[0] ?? []).map((_, i) => i).filter((i) => { const cells = rows.slice(1).map((r) => r[i] ?? '').filter((c) => c.trim()); return cells.length > 1 && cells.filter((c) => amountIn(c) !== null).length > cells.length / 2; });
+
+/** The column that names the rows: not of numbers, and with the most different things in it. */
+export function nameColumn(all: readonly (readonly string[])[]): number {
+  const [rows, numbers] = [underTitle(all), numberColumns(all)];
+  const kinds = (i: number) => new Set(rows.slice(1).map((r) => (r[i] ?? '').trim()).filter(Boolean)).size;
+  return (rows[0] ?? []).map((_, i) => i).filter((i) => !numbers.includes(i)).reduce((best, i) => (best < 0 || kinds(i) > kinds(best) ? i : best), -1);
+}
 
 export const CHART_MOST = 40;
 /** What is drawn: the rows with a number in that column, without a total at the foot. */
-export function points(rows: readonly (readonly string[])[], label: number, value: number): { name: string; n: number }[] {
-  const all = rows.slice(1).flatMap((r) => { const n = amountIn(r[value] ?? ''); return n === null ? [] : [{ name: (r[label] ?? '').trim(), n }]; });
+export function points(table: readonly (readonly string[])[], label: number, value: number): { name: string; n: number }[] {
+  const under = underTitle(table).slice(1);
+  const all = (under.length > 2 && isTotal(under.at(-1)) ? under.slice(0, -1) : under).flatMap((r) => { const n = amountIn(r[value] ?? ''); return n === null ? [] : [{ name: (r[label] ?? '').trim(), n }]; });
   const last = all.at(-1);
   return (last && all.length > 2 && /\u5408\u8BA1|\u603B\u8BA1|\u5C0F\u8BA1|\u5171\u8BA1|\u603B\u548C|\b(?:(?:sub-?)?totals?|sum)\b/i.test(last.name) ? all.slice(0, -1) : all).slice(0, CHART_MOST);
 }

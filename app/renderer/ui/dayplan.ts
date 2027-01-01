@@ -1,6 +1,6 @@
 import { BLOCK_CHARS, clashing, later, longOf, nowOn, fitIn, readBlocks, type Block } from '../../shared/dayplan';
 import { nextItems, threeOn, type Desk, type DeskNote } from '../../shared/desk';
-import { fill, locale, strings } from '../../shared/i18n';
+import { dateFormat, fill, strings } from '../../shared/i18n';
 import type { LamplightApi } from '../../shared/types';
 import { el } from './dom';
 import { takeLines } from './eachline';
@@ -13,7 +13,7 @@ import { closeButton, closePanel, replaceOpen } from './panels';
 
 const D = strings.ui.dayPlan;
 const dayBy = (day: string, by: number) => new Date(Date.parse(`${day}T00:00:00Z`) + by * 86_400_000).toISOString().slice(0, 10);
-const dayName = (day: string) => new Intl.DateTimeFormat(locale(), { month: 'long', day: 'numeric', weekday: 'long', timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
+const dayName = (day: string) => dateFormat({ month: 'long', day: 'numeric', weekday: 'long', timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
 const timeNow = () => { const d = new Date(); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
 export const blockWords = (b: Block) => fill(D.line, { at: b.at, to: b.to, text: b.text });
 

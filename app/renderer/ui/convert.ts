@@ -1,5 +1,5 @@
 import { between, convert, daysOn, KINDS, unitsOf, type Kind } from '../../shared/convert';
-import { fill, locale, strings } from '../../shared/i18n';
+import { dateFormat, fill, locale, strings } from '../../shared/i18n';
 import type { LamplightApi } from '../../shared/types';
 import { el } from './dom';
 import { closeButton, replaceOpen } from './panels';
@@ -7,7 +7,7 @@ import { closeButton, replaceOpen } from './panels';
 const C = strings.ui.convert;
 const names = C.units as Record<Kind, Record<string, string>>;
 const say = (n: number) => new Intl.NumberFormat(locale(), { maximumSignificantDigits: 8 }).format(n);
-const long = (day: string) => new Intl.DateTimeFormat(locale(), { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long', timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
+const long = (day: string) => dateFormat({ year: 'numeric', month: 'long', day: 'numeric', weekday: 'long', timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
 let kind: Kind = 'length';
 const picked: Partial<Record<Kind, string>> = {};
 

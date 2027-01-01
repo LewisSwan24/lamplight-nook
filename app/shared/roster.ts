@@ -1,4 +1,5 @@
 import { unnumbered } from './namelists';
+import { daysNamed } from './weekly';
 
 /** Who is on when (plan-2.1.md K352): shared out evenly, nobody on the days they cannot come, nobody twice in a day. Pure. */
 export type Hand = { name: string; /** Days of the week they are never there, 0 for Monday. */ off: number[]; /** And single days, YYYY-MM-DD. */ away: string[] };
@@ -9,8 +10,6 @@ const DAY = 86_400_000;
 const dayAt = (day: string, n: number) => new Date(Date.parse(`${day}T00:00:00Z`) + n * DAY).toISOString().slice(0, 10);
 export const weekdayOf = (day: string) => (new Date(`${day}T00:00:00Z`).getUTCDay() + 6) % 7;
 
-const HAN: Record<string, number> = { 一: 0, 二: 1, 三: 2, 四: 3, 五: 4, 六: 5, 日: 6, 天: 6 };
-const EN = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 const MONTH = '(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\.?';
 const ONE_DAY = new RegExp(`(?<!\\d)(\\d{1,2})[/\u6708.-](\\d{1,2})(?!\\d)[\u65E5\u53F7]?|(?<!\\d)(\\d{1,2})\\s*[\u65E5\u53F7]|(?<!\\d)(\\d{1,2})(?:st|nd|rd|th)?\\s+(${MONTH})(?![a-z])|\\b(${MONTH})\\s+(\\d{1,2})(?:st|nd|rd|th)?(?!\\d)`, 'gi');
@@ -39,16 +38,20 @@ function awayIn(words: string, from: string): string[] {
 export function handsIn(text: string, from: string): Hand[] {
   const seen = new Set<string>();
   return text.split('\n').map(unnumbered).flatMap((line): Hand[] => {
-    const m = /^\s*([^\s,\uFF0C\u3001:\uFF1A(\uFF08]+(?:\s+(?!(?:not|no|off|except|away|out|on|leave|holiday|busy|can(?:no|')?t|cannot)\b)(?!(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+\d)(?=[A-Za-z])(?!(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*\b)[^\s,\uFF0C:\uFF1A(\uFF08]+)*)(.*)$/i.exec(line.replace(/^\s*([\u4e00-\u9fff]{2,4}?)(?=每?周[一二三四五六日天末]|星期|礼拜|\d{1,2}\s*[号日月/]|请假|休息|不)/, '$1 '));
+    const m = /^\s*([^\s,\uFF0C\u3001:\uFF1A(\uFF08]+(?:\s+(?!(?:not|no|off|except|away|out|on|leave|holiday|busy|can(?:(?:no|')?t)?|cannot|only|just|available|any|every|always|but|works?|weekdays?|weekends?)\b)(?!(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+\d)(?=[A-Za-z])(?!(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*\b)[^\s,\uFF0C:\uFF1A(\uFF08]+)*)(.*)$/i.exec(line.replace(/^\s*([\u4e00-\u9fff]{2,4}?)(?=每?周[一二三四五六日天末]|星期|礼拜|\d{1,2}\s*[号日月/]|请假|休息|不|只|仅|除了|工作日|周末)/, '$1 '));
     if (!m) return [];
     // Two of one name are two people (plan-2.1.md K485).
     let name = m[1].trim();
     for (let n = 2; seen.has(name); n++) name = `${m[1].trim()}\uFF08${n}\uFF09`;
     seen.add(name);
     const rest = m[2];
-    const off = [...Array.from(rest.matchAll(/(?:周|星期|礼拜)([一二三四五六日天]+)/g), (x) => [...x[1]].map((c) => HAN[c])).flat(), ...(/周末/.test(rest) || /weekend/i.test(rest) ? [5, 6] : []), ...Array.from(rest.matchAll(/\b(mon|tue|wed|thu|fri|sat|sun)[a-z]*\b/gi), (x) => EN.indexOf(x[1].toLowerCase()))];
-    const away = awayIn(rest, from);
-    return [{ name, off: [...new Set(off)], away }];
+    // "只能周三" and "only Wed" name the days somebody does come.
+    const only = /只|仅|\b(?:only|just)\b/i.test(rest);
+    const named = daysNamed(rest.replace(/每天|\b(?:every ?day|daily)\b/gi, ' '));
+    const off = only && named.length ? [0, 1, 2, 3, 4, 5, 6].filter((d) => !named.includes(d)) : named;
+    const dates = awayIn(rest, from);
+    const away = only && !named.length && dates.length ? Array.from({ length: DAYS_MOST }, (_, n) => dayAt(from, n)).filter((d) => !dates.includes(d)) : only ? [] : dates;
+    return [{ name, off, away }];
   }).slice(0, HANDS_MOST);
 }
 /** "早班 2、晚班" as shifts, one person where no number is given. */

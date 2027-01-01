@@ -5,13 +5,13 @@ import { dayLog } from '../../shared/daylog';
 import { mealsOn } from '../../shared/meals';
 import { onDay } from '../../shared/onday';
 import { habitsOn } from '../../shared/habits';
-import { fill, locale, strings } from '../../shared/i18n';
+import { dateFormat, fill, locale, strings } from '../../shared/i18n';
 import type { LamplightApi } from '../../shared/types';
 import { leftWords } from './counts';
 
 const P = strings.ui.dayPrint;
 export const safe = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
-const day = (d: string, how: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale(), { ...how, timeZone: 'UTC' }).format(new Date(`${d}T00:00:00Z`));
+const day = (d: string, how: Intl.DateTimeFormatOptions) => dateFormat({ ...how, timeZone: 'UTC' }).format(new Date(`${d}T00:00:00Z`));
 const boxed = (rows: string[]) => `<ul class="box">${rows.map((r) => `<li><i></i><span>${r}</span></li>`).join('')}</ul>`;
 const section = (title: string, body: string) => `<section><h2>${safe(title)}</h2>${body}</section>`;
 

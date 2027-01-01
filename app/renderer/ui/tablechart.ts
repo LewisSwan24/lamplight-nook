@@ -1,5 +1,6 @@
 import { fill, strings } from '../../shared/i18n';
-import { CHART_MOST, chartSvg, numberColumns, points, type ChartKind } from '../../shared/tablechart';
+import { CHART_MOST, chartSvg, nameColumn, numberColumns, points, type ChartKind } from '../../shared/tablechart';
+import { underTitle } from '../../shared/tablehead';
 import type { LamplightApi, WorkTable } from '../../shared/types';
 import { sfx } from '../audio/sound';
 import { el } from './dom';
@@ -10,12 +11,13 @@ const C = strings.ui.tableChart;
 export function tableChart(api: LamplightApi, t: WorkTable): HTMLElement | null {
   const numbers = numberColumns(t.rows);
   if (!numbers.length) return null;
-  const heads = t.rows[0].map((h, i) => h.trim() || fill(C.column, { n: String(i + 1) }));
+  const rows = underTitle(t.rows);
+  const heads = rows[0].map((h, i) => h.trim() || fill(C.column, { n: String(i + 1) }));
   const pick = (label: string, ids: number[], at: number) => { const s = el('select', { 'aria-label': label, onchange: () => draw() }, ...ids.map((i) => el('option', { value: i }, heads[i]))) as HTMLSelectElement; s.value = String(at); return s; };
-  const names = pick(C.names, heads.map((_, i) => i), heads.findIndex((_, i) => !numbers.includes(i)) < 0 ? 0 : heads.findIndex((_, i) => !numbers.includes(i)));
+  const names = pick(C.names, heads.map((_, i) => i), Math.max(0, nameColumn(t.rows)));
   const value = pick(C.value, numbers, numbers[0]);
   // Days and months in a row read as a line, anything else as bars.
-  const inTime = t.rows.slice(1).filter((r) => /^\d{4}\D|^\d{1,2}\s*[\u6708\u65E5/.-]|^(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|mon|tue|wed|thu|fri|sat|sun)/i.test((r[Number(names.value)] ?? '').trim())).length > t.rows.length / 2;
+  const inTime = rows.slice(1).filter((r) => /^\d{4}\D|^\d{1,2}\s*[\u6708\u65E5/.-]|^(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|mon|tue|wed|thu|fri|sat|sun)/i.test((r[Number(names.value)] ?? '').trim())).length > t.rows.length / 2;
   const kind = el('select', { 'aria-label': C.kind, onchange: () => draw() }, ...(['bars', 'line'] as const).map((k) => el('option', { value: k }, C.kinds[k]))) as HTMLSelectElement;
   kind.value = inTime ? 'line' : 'bars';
   const look = el('div.table-chart-look');

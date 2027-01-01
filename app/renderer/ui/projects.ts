@@ -1,4 +1,4 @@
-import { fill, locale, strings } from '../../shared/i18n';
+import { dateFormat, fill, strings } from '../../shared/i18n';
 import { formatUsd } from '../../shared/money';
 import { projectColor } from '../../shared/project-colors';
 import type { LamplightApi, ProjectBrief, ProjectRow, Schedule, ScheduleEvery, TimelineRow } from '../../shared/types';
@@ -6,7 +6,7 @@ import { daysTo, ITEM_CHARS, type DeskChange, type ListItem } from '../../shared
 import { localDay } from '../../shared/localday';
 import { ROUND_NOTE_CHARS } from '../../shared/roundmarks';
 import { BRIEF_LAST_ROUND_CHARS, BRIEF_PREF_CHARS, BRIEF_PREFS_MAX } from '../../shared/types';
-import { el, layer } from './dom';
+import { comesBack, el, layer } from './dom';
 import { fixLink } from './fix';
 import { offerLines } from './lines';
 import { duration } from './notebook';
@@ -83,7 +83,7 @@ const B = P.brief;
 const S = P.schedule;
 
 /** A due time as the user reads it: the local date and time, without the year. */
-const stamp = (iso: string) => new Intl.DateTimeFormat(locale(), { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(iso));
+const stamp = (iso: string) => dateFormat({ month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(iso));
 const everyText = (e: ScheduleEvery) => (e.kind === 'weekly' ? fill(S.lineWeekly, { weekday: S.weekdays[e.weekday], time: e.time })
   : e.kind === 'workdays' ? fill(S.lineWorkdays, { time: e.time }) : e.kind === 'monthly' ? fill(e.day === 31 ? S.lineMonthEnd : S.lineMonthly, { day: String(e.day), time: e.time })
   : e.kind === 'daily' ? fill(S.lineDaily, { time: e.time }) : fill(S.lineOnce, { at: stamp(e.at) }));
@@ -199,7 +199,7 @@ function briefBlock(api: LamplightApi, id: string, brief: ProjectBrief, again: (
   const view = () => {
     const note = el('div.hint.brief-note', { role: 'status' });
     const forget = el('button.link.brief-forget', { type: 'button' }, B.forget) as HTMLButtonElement;
-    forget.addEventListener('click', async () => {
+    forget.addEventListener('click', comesBack(async () => {
       if (!forget.classList.contains('sure')) {
         forget.classList.add('sure');
         forget.textContent = B.forgetSure;
@@ -209,7 +209,7 @@ function briefBlock(api: LamplightApi, id: string, brief: ProjectBrief, again: (
       forget.disabled = true;
       if (await api.forgetProject(id)) again(B.forgot);
       else note.textContent = P.failed;
-    });
+    }));
     box.replaceChildren(
       el('div.brief-head', {}, el('b', {}, B.title), brief.edited ? el('span.hint', {}, ` · ${fill(B.edited, { date: brief.edited })}`) : null),
       el('div.hint', {}, B.text),
@@ -340,7 +340,7 @@ export async function showTimeline(api: LamplightApi, id: string, said = '') {
     const rowNote = el('div.hint.round-note', { role: 'status' });
     const revert = el('button.link.round-revert', { type: 'button' }, P.revert) as HTMLButtonElement;
     // Going back changes the folder, so it is asked twice; what is there now is kept first.
-    revert.addEventListener('click', async () => {
+    revert.addEventListener('click', comesBack(async () => {
       if (!revert.classList.contains('sure')) {
         revert.classList.add('sure');
         revert.textContent = P.revertSure;
@@ -350,7 +350,7 @@ export async function showTimeline(api: LamplightApi, id: string, said = '') {
       revert.disabled = true;
       if (await api.revertProject(id, r.n)) again(fill(P.reverted, { n: String(r.n) }));
       else { rowNote.textContent = P.revertFailed; revert.disabled = false; revert.classList.remove('sure'); revert.textContent = P.revert; }
-    });
+    }));
     const fork = async () => {
       const made = await api.forkProject(id, r.n);
       if (!made) return void (rowNote.textContent = P.failed);

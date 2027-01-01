@@ -1,11 +1,11 @@
-import { fill, locale, strings } from '../../shared/i18n';
+import { dateFormat, fill, strings } from '../../shared/i18n';
 import { LETTERS, type Answer } from '../../shared/letters';
 import { el } from './dom';
 import { closeButton, replaceOpen } from './panels';
 import { readButton } from './speak';
 
 const L = strings.ui.letters;
-const dayOf = (day: string) => new Intl.DateTimeFormat(locale(), { month: 'long', day: 'numeric', timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
+const dayOf = (day: string) => dateFormat({ month: 'long', day: 'numeric', timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
 
 /** One letter on its paper: first a word on what was answered to the one before. */
 function sheet(i: number, answers: readonly Answer[]): HTMLElement {

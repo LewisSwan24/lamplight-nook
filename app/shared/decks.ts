@@ -40,7 +40,10 @@ export function cardsFrom(text: string): { cards: { q: string; a: string }[]; le
   const full = lines.filter(Boolean);
   // Numbered from top to bottom, the numbers are not part of what is learned.
   const counted = full.length > 1 && full.every((r, i) => new RegExp(`^(?:${i + 1}|0${i + 1})\\s*[.\u3001)\uFF09]\\s*\\S`).test(r));
-  const rows = (counted ? full.map((r) => r.replace(/^\d+\s*[.\u3001)\uFF09]\s*/, '')) : lines).filter((r) => r && !/^#(?:separator|html|tags|columns|deck|notetype|guid)\b/i.test(r));
+  // Anki says so when its cards are written as pages.
+  const page = /^#html:true/im.test(text);
+  const said = (r: string) => (page ? r.replace(/<br\s*\/?>|<\/?(?:div|p|li|ul|ol)\b[^<>]*>/gi, ' ').replace(/<\/?(?:b|i|u|em|strong|span|font|sub|sup|a|img)\b[^<>]*>/gi, '').replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&') : r);
+  const rows = (counted ? full.map((r) => r.replace(/^\d+\s*[.\u3001)\uFF09]\s*/, '')) : lines).filter((r) => r && !/^#(?:separator|html|tags|columns|deck|notetype|guid)\b/i.test(r)).map(said);
   const card = (q: string, a: string) => { const [x, y] = [words(q, SIDE), words(a, SIDE)]; return x && y ? [{ q: x, a: y }] : []; };
   const capped = (cards: { q: string; a: string }[], of: number) => ({ cards: cards.slice(0, DECK_CARDS_MAX), left: of - Math.min(cards.length, DECK_CARDS_MAX) });
   // "Q: ..." and "A: ..." on lines of their own, each as long as it likes.
@@ -66,6 +69,9 @@ export function cardsFrom(text: string): { cards: { q: string; a: string }[]; le
     if (quoted) return card(quoted[1].replaceAll('""', '"'), quoted[2].replaceAll('""', '"'));
     const word = mark && mark.test(row) && !COMMAS.includes(mark) ? null : WORD.exec(row);
     if (word) return card(word[1], word[2]);
+    // "苹果 apple": the other way about.
+    const back = mark ? null : /^([\u4e00-\u9fff\uFF08\uFF09()\uFF1B\uFF0C\u3001]+)\s+([A-Za-z\u00C0-\u024F][A-Za-z\u00C0-\u024F'\u2019 -]*)$/.exec(row);
+    if (back) return card(back[1], back[2]);
     const cut = (mark?.exec(row) ?? PARTS.map((p) => p.exec(row)).find(Boolean)) || null;
     return cut ? card(row.slice(0, cut.index), row.slice(cut.index + cut[0].length).replace(/^"(.*)"$/, '$1')) : [];
   }), rows.length);

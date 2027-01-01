@@ -39,14 +39,24 @@ const daysOf = (m: RegExpMatchArray): number[] => {
   if (m[3]) return m[4] ? through(enDay(m[3]), enDay(m[4])) : [enDay(m[3])];
   return m[5] ? [0, 1, 2, 3, 4] : m[6] ? [5, 6] : [0, 1, 2, 3, 4, 5, 6];
 };
+/** Every day of the week named in some words, "周一到周三" and "Mon-Wed" with the days between, 0 for Monday. */
+export const daysNamed = (text: string): number[] => [...new Set([...text.matchAll(DAYS)].flatMap(daysOf))].sort();
+/** What stands before the days when a line ends on them, "读书 周一三五" or "Read Mon Wed Fri"; null when it does not. */
+export function beforeDays(text: string): string | null {
+  const first = [...text.matchAll(DAYS)][0];
+  if (!first?.index || !/^[\s,，、&\/]*(?:and[\s,]*)*$/i.test(text.slice(first.index).replace(DAYS, ' '))) return null;
+  return text.slice(0, first.index).replace(/[\s,，:：]*(?:\b(?:on|every)\s*)?$/i, '') || null;
+}
 const HALF = 12 * 60;
 /** Both ends of a span in minutes; what was said of one end, morning or afternoon, goes for the other as far as that makes sense. */
 function spanOf(m: RegExpMatchArray): [number, number] | null {
   const end = (part?: string, hour = '', min?: string, half?: string) => {
     const h = HOURS[hour] ?? Number(hour);
     const mins = min === '半' ? 30 : Number(min ?? 0);
-    const late = half ? half.toLowerCase() === 'p' : part ? (part === '中午' ? h < 10 : /下午|傍晚|晚/.test(part)) : null;
-    return h > 24 || mins > 59 ? null : { h: half ? h % 12 : h, mins, late };
+    // Twelve at night is the end of the day, and one or two at night are the small hours.
+    const night = !half && /晚上|夜里|^晚$/.test(part ?? '');
+    const late = half ? half.toLowerCase() === 'p' : night ? h > 4 : part ? (part === '中午' ? h < 10 : /下午|傍晚/.test(part)) : null;
+    return h > 24 || mins > 59 ? null : { h: half ? h % 12 : night && h === 12 ? 24 : h, mins, late };
   };
   const [a, b] = [end(m[1], m[2], m[4], m[5]), end(m[6], m[7], m[9], m[10])];
   if (!a || !b) return null;
@@ -58,9 +68,13 @@ function spanOf(m: RegExpMatchArray): [number, number] | null {
   // "11-1pm" begins in the morning, "2-3:30pm" does not.
   const start = a.late === null && b.late !== null ? (at(a, b.late) < to ? at(a, b.late) : at(a, false)) : at(a, a.late);
   if (to <= start && b.late === null && b.h <= 12 && to + HALF > start && to + HALF <= 2 * HALF) to += HALF;
+  // "晚上11点到1点" ends at one in the night.
+  else if (to <= start && b.late === null && b.h < 12 && to >= HALF) to -= HALF;
   return start >= 2 * HALF || to > 2 * HALF || start === to ? null : [start, to];
 }
 const clock = (n: number) => `${String(Math.floor(n / 60)).padStart(2, '0')}:${String(n % 60).padStart(2, '0')}`;
+/** Said of the week and not of the day: it stays with the words, as 单周 and 隔周 do. */
+const OTHER = new RegExp(`\\bevery (?:other|second)\\s+(?=${DAY_EN}\\b)`, 'i');
 /** What is left when the days and the hours are taken out, without loose commas, or an "every" or "on" by itself. */
 export const bare = (s: string) => s.replace(/^(?:[\s,、:;|&+(/)-]|(?:and|on|every|each|from|at)(?=\s|$)|[和与及每](?=\s|$))+/i, '').replace(/(?:[\s,、:;|&+(/-]|\b(?:and|on|every|each|from|at)(?=\s|$)|(?<=\s)[和与及每](?=\s|$))+$/i, '').trim();
 /**
@@ -72,7 +86,7 @@ export function fixedLines(text: string): { got: Fixed[]; left: string[] } {
   let days: number[] = [];
   const left: string[] = [];
   const got = text.split('\n').flatMap((raw): Fixed[] => {
-    const line = raw.normalize('NFKC').trim();
+    const line = raw.normalize('NFKC').trim().replace(OTHER, '');
     if (!line) return [];
     // "3-4节" and "1-16周" are no hours; two bare numbers are, when nothing plainer is there.
     const spans = [...line.matchAll(SPAN)].flatMap((m) => { const s = spanOf(m); return s ? [{ m, s, plain: [1, 3, 5, 6, 8, 10].some((i) => m[i]) }] : []; });
@@ -83,7 +97,7 @@ export function fixedLines(text: string): { got: Fixed[]; left: string[] } {
     const inTail = inHead.length ? [] : [...tail.matchAll(DAYS)].filter((m) => !days.length || !bare(tail.slice(0, m.index)));
     const found = [...inHead, ...inTail].flatMap(daysOf);
     if (found.length) days = found;
-    const words = [inHead.length ? head.replace(DAYS, ' ') : head, inTail.length ? tail.replace(DAYS, ' ') : tail].map(bare).filter(Boolean).join(' ').replace(/\(\s*\)/g, ' ').replace(/\s+/g, ' ').trim();
+    const words = [inHead.length ? head.replace(DAYS, ' ') : head, inTail.length ? tail.replace(DAYS, ' ') : tail].map(bare).filter(Boolean).join(' ').replace(/\(\s*\)/g, ' ').replace(/\s+/g, ' ').trim() + (OTHER.test(raw) ? ' (every other week)' : '');
     if (!span) {
       if (!found.length || words) left.push(raw.trim());
       return [];

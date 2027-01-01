@@ -1,5 +1,5 @@
 import type { Desk, DeskChange } from '../../shared/desk';
-import { fill, locale, strings } from '../../shared/i18n';
+import { dateFormat, fill, strings } from '../../shared/i18n';
 import { LATER_CHARS, monthsOn, type Later } from '../../shared/later';
 import type { LamplightApi } from '../../shared/types';
 import { sfx } from '../audio/sound';
@@ -7,7 +7,7 @@ import { el } from './dom';
 import { closeButton, replaceOpen } from './panels';
 
 const L = strings.ui.later;
-const dayName = (day: string) => new Intl.DateTimeFormat(locale(), { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
+const dayName = (day: string) => dateFormat({ year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
 const AFTER = [1, 3, 6, 12] as const;
 
 /** Letters to oneself (plan-2.1.md K132): the ones that have come at the top, the sealed ones by their day, and a new one at the foot. */

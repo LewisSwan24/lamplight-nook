@@ -49,7 +49,7 @@ const round = (n: number) => String(Number(n.toPrecision(Math.abs(n) >= 1000 ? 7
 /** What the shop has been told itself (plan-2.1.md K463): where a thing is, how long until a birthday, what was spent. */
 function toldBefore(line: string, desk: Desk, today: string): Answer | null {
   const low = line.toLowerCase();
-  const where = /^(.{1,30}?)(?:被我|我)?(?:放|收|搁)?(?:在|到)?(?:了)?(?:哪儿?里?|什么地方|呢)了?$/.exec(line.replace(/^我的?/, '')) ?? /^where(?: is|'s| are| did i put) (?:the |my )?(.{1,30})$/i.exec(line);
+  const where = /^(.{1,30}?)(?:被我|我)?(?:放|收|搁)?(?:在|到)?(?:了)?(?:哪儿?里?|什么地方|呢|谁(?:那儿?里?|手里|手上)?)了?$/.exec(line.replace(/^我的?/, '')) ?? /^where(?: is|'s| are| did i put) (?:the |my )?(.{1,30})$/i.exec(line);
   const thing = desk.things.find((t) => [low, where?.[1].toLowerCase()].includes(t.name.toLowerCase()));
   if (thing) return thing.to ? { of: lentFor(thing, today) > 0 ? 'lent' : 'lentNow', with: { name: thing.name, who: thing.to, n: String(lentFor(thing, today)) }, copy: thing.to } : { of: 'place', with: { name: thing.name, place: thing.place }, copy: thing.place };
   if (/生日|birthday/i.test(line) && !/\d/.test(line)) {
@@ -57,8 +57,10 @@ function toldBefore(line: string, desk: Desk, today: string): Answer | null {
     const left = p ? birthdayIn(p, today) : null;
     if (left !== null) { const day = new Date(Date.parse(today) + left * 86_400_000).toISOString().slice(0, 10); return { of: left ? 'until' : 'now', with: { day, n: String(left) }, copy: day }; }
   }
+  // "昨天午饭多少钱", "how much was lunch yesterday": what was spent on one kind, on a day or in a month that is named.
+  const cost = /(?:昨天|今天|上个?周|这周|上个?月|这个?月).*多少钱|\bhow much (?:was|were|did)\b.*\b(?:today|yesterday|(?:this|last) (?:week|month))\b|\bhow much (?:on|for) .*\b(?:today|yesterday|(?:this|last) (?:week|month))\b|\bspending (?:today|yesterday|(?:this|last) (?:week|month))\b/i.test(line) && !/剩|还有|\bleft\b/i.test(line) && kindOf(line) !== 'other';
   const cameIn = /(?:收入|赚了?|挣了?|进账)(?:了)?(?:多少|几)|多少收入|\bhow much\b.*\b(?:earn(?:ed)?|come in|came in|made?)\b/i.test(line);
-  if (cameIn || /花了?多少|用了?多少钱|开销|花销|\bhow much\b.*\bspen[dt]\b|\bspent (?:today|yesterday|this|last)\b/i.test(line)) {
+  if (cameIn || cost || /花了?多少|用了?多少钱|开销|花销|\bhow much\b.*\bspen[dt]\b|\bspent (?:today|yesterday|this|last)\b/i.test(line)) {
     const [y, m] = today.split('-').map(Number);
     // This week and the last one, and a month by its name (plan-2.1.md K497).
     const monday = new Date(Date.parse(today) - ((new Date(`${today}T00:00:00Z`).getUTCDay() + 6) % 7) * 86_400_000);
@@ -81,8 +83,8 @@ function shareOf(line: string): number | null {
   const N = String.raw`(\d+(?:\.\d+)?)`;
   const of = new RegExp(`^${N}% of ${N}$`, 'i').exec(line);
   if (of) return Number(of[1]) * Number(of[2]) / 100;
-  const zh = new RegExp(`^${N}\\s*的\\s*${N}%$`).exec(line);
-  if (zh) return Number(zh[1]) * Number(zh[2]) / 100;
+  const zh = new RegExp(`^${N}\\s*的\\s*${N}%$|^${N}%\\s*的\\s*${N}$`).exec(line);
+  if (zh) return Number(zh[1] ?? zh[3]) * Number(zh[2] ?? zh[4]) / 100;
   const off = new RegExp(`^${N}% off ${N}$`, 'i').exec(line);
   if (off) return Number(off[2]) * (100 - Number(off[1])) / 100;
   const cut = new RegExp(`^${N}\\s*(?:元|块)?\\s*打\\s*(\\d(?:\\.\\d|\\d)?|[一二三四五六七八九]{1,2})\\s*折$`).exec(line);
@@ -93,7 +95,10 @@ function shareOf(line: string): number | null {
 const EN_MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 
 export function answersTo(typed: string, desk: Desk, now: Date, today: string, unitName: (kind: Kind, id: string) => string): Answer[] {
-  const line = typed.normalize('NFKC').replace(/\s+/g, ' ').trim().replace(/[?=]+$/, '').trim().replace(/^半(?=[斤两公米里升吨尺寸英磅亩加])/, '0.5');
+  const line = typed.normalize('NFKC').replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, ' ').trim().replace(/[?=]+$/, '').trim()
+    // "convert 3 cups to ml" and "how many ml in 3 cups" ask what "3 cups to ml" does.
+    .replace(/^(?:convert|what(?:'s| is)) (?=-?\d)/i, '').replace(/^how many ([a-z ]+?) (?:are |is )?(?:there )?in (an?|\d+(?:\.\d+)?) ([a-z ]+)$/i, (_, to: string, n: string, from: string) => `${/^a/i.test(n) ? 1 : n} ${from} to ${to}`).replace(/^([a-z]+) in (\d+(?:\.\d+)?) ([a-z]+)$/i, (all, to: string, n: string, from: string) => (unitIn(to) && unitIn(from) ? `${n} ${from} to ${to}` : all))
+    .replace(/\bleft (?:in |of )?(?:this|the) year$/i, 'until the end of this year').replace(/^一(?=(?:英里|公里|千米|公斤|斤|磅|英尺|英寸|尺|寸|米|升|加仑|亩|公顷|杯|盎司|两)(?:是|等于|有|合)?多少)/, '1').replace(/^半(?=[斤两公米里升吨尺寸英磅亩加])/, '0.5');
   if (!line || line.length > 80) return [];
   const told = toldBefore(line, desk, today) ?? askLists(line, desk, now, today);
   if (told) return [told];
@@ -112,7 +117,13 @@ export function answersTo(typed: string, desk: Desk, now: Date, today: string, u
   // Said in words: "一百二加三十", "300 打八折", "12 times 7" (plan-2.1.md K537).
   const inWords = saidSum(line);
   if (inWords !== null) return [{ of: 'sum', with: { sum: line.replace(/^(?:what(?:'s| is)|how much is|calculate|算(?:一)?下|请问)\s*/i, '').replace(/\s*(?:=|等于)?\s*(?:是)?(?:多少|几)?[?？]*$/, ''), n: String(inWords) }, copy: String(inWords) }];
-  const m = /^(-?\d+(?:\.\d+)?)\s*([^\d\s][^\d]*?)(?:\s*(?:等于多少|是多少|合多少|换算?成|换|等于|是|=|\bto\b|\bin\b|\binto\b|\bas\b)\s*([^\d]*))?$/i.exec(line);
+  const m = /^(-?\d+(?:\.\d+)?)\s*([^\d\s][^\d]*?)(?:\s*(?:等于多少|是多少|合多少|有多少|多少(?=\S)|换算?成|换|等于|是|=|\bto\b|\bin\b|\binto\b|\bas\b)\s*([^\d]*))?$/i.exec(line);
+  const degrees = /^(-?\d+(?:\.\d+)?)\s*°?([cf])\s*(?:to|in|=|是多少|等于多少)\s*°?([cf])$/i.exec(line);
+  if (degrees && degrees[2].toLowerCase() !== degrees[3].toLowerCase()) {
+    const [a, b] = [degrees[2].toLowerCase(), degrees[3].toLowerCase()];
+    const n = round(convert('heat', Number(degrees[1]), a, b));
+    return [{ of: 'unit', with: { from: `${degrees[1]} ${unitName('heat', a)}`, to: `${n} ${unitName('heat', b)}` }, copy: n }];
+  }
   const from = m && unitIn(m[2]);
   if (m && from) {
     const n = Number(m[1]);

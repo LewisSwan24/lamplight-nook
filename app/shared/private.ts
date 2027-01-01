@@ -15,14 +15,17 @@ const cardOk = (s: string) => /^[3-6]/.test(s) && !/^(\d)\1+$/.test(s) && [...s]
 const ibanOk = (s: string) => s.length >= 15 && s.length <= 34 && [...(s.slice(4) + s.slice(0, 4))].reduce((n, c) => Number(`${n}${parseInt(c, 36)}`) % 97, 0) === 1;
 const longEnough = (s: string) => { const n = s.replace(/\D/g, '').length; return n >= 8 && n <= 15; };
 const FIND: { kind: PrivateKind; as: RegExp; ok?: (digits: string) => boolean }[] = [
-  { kind: 'key', as: /\b(?:sk-[A-Za-z0-9_-]{16,}|gh[pousr]_[A-Za-z0-9]{30,}|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{30,})/g },
+  { kind: 'key', as: /\b(?:sk-[A-Za-z0-9_-]{16,}|gh[pousr]_[A-Za-z0-9]{30,}|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{30,}|github_pat_\w{30,}|[sr]k_(?:live|test)_[A-Za-z0-9]{16,}|xox[abeprs]-[A-Za-z0-9-]{16,}|eyJ[\w-]{10,}\.eyJ[\w-]{10,}\.[\w-]{10,})/g },
   { kind: 'email', as: /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g },
   { kind: 'card', as: /\b[A-Z]{2}\d{2}(?: ?[A-Z0-9]{4}){2,7}(?: ?[A-Z0-9]{1,3})?\b/g, ok: ibanOk },
   { kind: 'id', as: /(?<![\dA-Za-z])\d{17}[\dXx](?![\dA-Za-z])/g, ok: idOk },
+  { kind: 'id', as: /(?<![\d-])(?!000|666|9)\d{3}-(?!00)\d{2}-(?!0000)\d{4}(?![\d-])/g },
+  { kind: 'card', as: /(?<![\d.])3[47]\d{2}[ -]\d{6}[ -]\d{5}(?![\d.])/g, ok: cardOk },
   { kind: 'card', as: /(?<![\d.])(?:\d{4}[ -]){3}\d{1,7}(?![\d.])|(?<![\d.])\d{15,19}(?![\d.])/g, ok: cardOk },
   { kind: 'phone', as: /(?<![\d.])(?:\+?86[ -]?)?1[3-9]\d[ -]?\d{4}[ -]?\d{4}(?![\d.])/g },
-  // With the country in front, then as in Australia, in North America, and a landline in China.
+  // With the country in front, then as in Britain, in Australia, in North America, and a landline in China.
   { kind: 'phone', as: /(?<![\d.+])\+\d{1,3}(?:[ -]?\(?\d{1,4}\)?){2,5}(?![\d.])/g, ok: longEnough },
+  { kind: 'phone', as: /(?<![\d.+-])(?:07\d{3} ?\d{3} ?\d{3}|\(?02\d\)? \d{4} \d{4}|\(?01\d{2,3}\)? \d{3} ?\d{3,4})(?![\d.-])/g },
   { kind: 'phone', as: /(?<![\d.+-])(?:04\d{2}[ -]?\d{3}[ -]?\d{3}|\(0[2378]\) ?\d{4}[ -]?\d{4}|0[2378] \d{4} \d{4})(?![\d.-])/g },
   { kind: 'phone', as: /(?<![\d.+-])(?:\([2-9]\d{2}\) ?|[2-9]\d{2}-)[2-9]\d{2}-\d{4}(?![\d.-])/g },
   { kind: 'phone', as: /(?<![\d.+-])0\d{2,3}-\d{7,8}(?![\d.-])/g },
@@ -42,8 +45,8 @@ export function privateIn(line: string): Bit[] {
 function starred({ kind, text }: Bit): string {
   if (kind === 'key') return '*'.repeat(8);
   if (kind === 'email') return `${text[0]}***${text.slice(text.indexOf('@'))}`;
-  const [head, tail] = kind === 'id' ? [6, 4] : kind === 'card' ? [0, 4] : [3, 4];
   const digits = text.replace(/^\+?86[ -]?(?=1)/, '').replace(/[ ()-]/g, '');
+  const [head, tail] = kind === 'id' && digits.length === 18 ? [6, 4] : kind === 'phone' ? [3, 4] : [0, 4];
   return `${digits.slice(0, head)}${'*'.repeat(digits.length - head - tail)}${digits.slice(-tail)}`;
 }
 export function masked(line: string): string {

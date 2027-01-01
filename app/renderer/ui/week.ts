@@ -1,5 +1,5 @@
 import { chronicle } from '../../shared/chronicle';
-import { fill, locale, strings } from '../../shared/i18n';
+import { dateFormat, fill, strings } from '../../shared/i18n';
 import { formatUsd } from '../../shared/money';
 import type { LamplightApi } from '../../shared/types';
 import { mondayOf, WEEK_CHARS, weekly, weeksFrom, type Week } from '../../shared/week';
@@ -10,7 +10,7 @@ import { workIconEl } from './shelf';
 import { alsoLines, alsoList, spanTabs } from './sums3';
 
 const W = strings.ui.week;
-const dayName = (day: string) => new Intl.DateTimeFormat(locale(), { month: 'long', day: 'numeric', timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
+const dayName = (day: string) => dateFormat({ month: 'long', day: 'numeric', timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
 const span = (w: Week) => fill(W.span, { from: dayName(w.from), to: dayName(w.to) });
 const townWords = (w: Week) => w.town.map((t) => fill(W.townPart, { part: strings.ui.chronicle.parts[t.part], n: String(t.n) })).join(W.join);
 

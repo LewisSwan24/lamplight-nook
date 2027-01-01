@@ -1,6 +1,6 @@
 import { neighbourBirthday } from './birthdays';
 import { CHRONICLE_PARTS, type ChronicleEntry, type ChroniclePart } from './chronicle';
-import { festivalOn, holidayOn, type Holiday } from './holidays';
+import { festivalOn, type Holiday } from './holidays';
 import { fullOn } from './moon';
 import type { GuestId } from './types';
 
@@ -41,9 +41,9 @@ export function issue(monday: string, first: string, { works, record, concerts }
     holiday: days.map((d) => festivalOn(local(d))).find((h) => h !== null) ?? null,
     town: CHRONICLE_PARTS.filter((id) => !LEFT.includes(id)).flatMap((id) => (record.find((p) => p.id === id)?.entries ?? []).filter((e) => here(e.date)).map((entry) => ({ part: id, entry }))),
     coming: next.flatMap((day): Coming[] => {
-      const holiday = holidayOn(local(day));
+      const holiday = festivalOn(local(day));
       const birthday = neighbourBirthday(day);
-      return [...(holiday && holiday !== holidayOn(local(plus(day, -1))) ? [{ day, holiday }] : []), ...(birthday ? [{ day, birthday }] : []), ...(fullOn(local(day)) ? [{ day, moon: true as const }] : []), ...(concerts && local(day).getDay() === 6 ? [{ day, concert: true as const }] : [])];
+      return [...(holiday ? [{ day, holiday }] : []), ...(birthday ? [{ day, birthday }] : []), ...(fullOn(local(day)) ? [{ day, moon: true as const }] : []), ...(concerts && local(day).getDay() === 6 ? [{ day, concert: true as const }] : [])];
     }),
   };
 }

@@ -4,8 +4,8 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { MemoryStore } from '../app/main/memory';
 import { LOCALES } from '../app/shared/i18n';
-import { YEAR_GAP_DAYS, YEAR_TELLERS, YEAR_WORKS, isVisitingTeller, nextYearChapter, toldYear, yearTower, type YearDays } from '../app/shared/mainstory';
-import { APPRENTICE_AT, STAFF } from '../app/shared/staff';
+import { STORY_TELLERS, YEAR_GAP_DAYS, YEAR_TELLERS, YEAR_WORKS, isVisitingTeller, nextYearChapter, toldYear, yearTower, type YearDays } from '../app/shared/mainstory';
+import { APPRENTICE_AT, foundIn, ROOM_CREW, STAFF } from '../app/shared/staff';
 import { STAFF_TELLERS } from '../app/shared/staffstories';
 import { TELLERS } from '../app/shared/stories';
 import { TOWER_STAGES } from '../app/shared/tower';
@@ -143,5 +143,15 @@ describe('the chapters themselves', () => {
   it('says the same in both languages, by the same people in the same order', () => {
     const [zh, en] = books.map(([file]) => parseYear(readFileSync(file, 'utf8')));
     expect(en.map((c) => c.lines.map((l) => l.who))).toEqual(zh.map((c) => c.lines.map((l) => l.who)));
+  });
+});
+
+describe('where today sends you for a chapter', () => {
+  it('is the room its teller is in, for all five years', () => {
+    for (const who of Object.values(STORY_TELLERS).flat()) {
+      const room = foundIn(who, 'cafe');
+      if (isVisitingTeller(who)) expect(room, who).toBe('cafe');
+      else expect(ROOM_CREW[room], who).toContain(who);
+    }
   });
 });

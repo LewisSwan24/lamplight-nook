@@ -1,6 +1,6 @@
 import { CLIP_CHARS, clipsFound, type Clip } from '../../shared/clips';
 import type { Desk, DeskChange } from '../../shared/desk';
-import { fill, locale, strings } from '../../shared/i18n';
+import { dateFormat, fill, strings } from '../../shared/i18n';
 import type { LamplightApi } from '../../shared/types';
 import { DECK_NAME } from '../../shared/decks';
 import { el } from './dom';
@@ -8,7 +8,7 @@ import { fixLink } from './fix';
 import { closeButton, replaceOpen } from './panels';
 
 const C = strings.ui.clips;
-const dayName = (day: string) => new Intl.DateTimeFormat(locale(), { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
+const dayName = (day: string) => dateFormat({ year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
 
 /** The scrapbook (plan-2.1.md K57): find, copy, throw away, write one in, and take the ticked ones to a new slip. */
 export async function showClips(api: LamplightApi, order: (want: string) => void) {

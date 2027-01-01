@@ -1,5 +1,6 @@
 import { numberIn } from './tablechart';
 import { dayIn } from './tablefix';
+import { isTotal, underTitle } from './tablehead';
 
 /** Two versions of a table held side by side (plan-2.1.md K299): who came, who went, and which cell is another. Pure. */
 type Rows = readonly (readonly string[])[];
@@ -10,12 +11,12 @@ export type TablesDiffer = {
 
 const cell = (r: readonly string[], i: number) => (r[i] ?? '').trim();
 const alike = (a: string, b: string) => { if (a === b) return true; const [d, e] = [dayIn(a), dayIn(b)]; if (d && e) return d === e; const [x, y] = [numberIn(a), numberIn(b)]; return x !== null && x === y && /[%\uFF05]/.test(a) === /[%\uFF05]/.test(b); };
-export const headsOf = (rows: Rows) => (rows[0] ?? []).map((h) => h.trim());
+export const headsOf = (rows: Rows) => (underTitle(rows)[0] ?? []).map((h) => h.trim());
 /** The columns both have, by their headings. */
 export const shared = (a: Rows, b: Rows) => { const other = new Set(headsOf(b)); return [...new Set(headsOf(a))].filter((h) => h && other.has(h)); };
 /** The one that tells the rows apart best: the most different things in it, and the first of those. */
 export function bestKey(a: Rows, b: Rows): string | null {
-  const score = (h: string) => Math.min(...[a, b].map((t) => { const i = headsOf(t).indexOf(h); const all = t.slice(1).map((r) => cell(r, i)); return new Set(all.filter(Boolean)).size / Math.max(1, all.length); }));
+  const score = (h: string) => Math.min(...[a, b].map((t) => { const i = headsOf(t).indexOf(h); const all = underTitle(t).slice(1).filter((r) => !isTotal(r)).map((r) => cell(r, i)); return new Set(all.filter(Boolean)).size / Math.max(1, all.length); }));
   return shared(a, b).map((h) => ({ h, s: score(h) })).reduce<{ h: string; s: number } | null>((best, x) => (!best || x.s > best.s ? x : best), null)?.h ?? null;
 }
 
@@ -25,7 +26,7 @@ export function compareTables(a: Rows, b: Rows, key: string): TablesDiffer {
   /** The second row of one name is its second, and is held against the other's second. */
   const byKey = (rows: Rows, at: number) => {
     const seen = new Map<string, number>();
-    return new Map(rows.slice(1).map((r) => { const k = cell(r, at); const n = (seen.get(k) ?? 0) + 1; seen.set(k, n); return [n > 1 ? `${k} (${n})` : k, r] as const; }));
+    return new Map(underTitle(rows).slice(1).map((r) => { const k = cell(r, at); const n = (seen.get(k) ?? 0) + 1; seen.set(k, n); return [n > 1 ? `${k} (${n})` : k, r] as const; }));
   };
   const [ra, rb] = [byKey(a, ha.indexOf(key)), byKey(b, hb.indexOf(key))];
   const changed = [...ra].flatMap(([k, r]) => {

@@ -20,7 +20,7 @@ export class Inbox {
   /** Size and time as they were at the last look: a file still being copied changes between two. */
   private pending = new Map<string, string>();
 
-  constructor(private file: string) {
+  constructor(private file: string, private goneMost = SEEN_MOST) {
     if (!existsSync(file)) return;
     try {
       const v = JSON.parse(readFileSync(file, 'utf8')) as Partial<Kept>;
@@ -55,7 +55,7 @@ export class Inbox {
     if (!still.length) return [];
     // Those still in the folder are never forgotten, however many they are, or they would be begun as new (plan-2.1.md K453).
     const there = new Set(all.map((f) => f.key));
-    const gone = this.kept.seen.filter((k) => !there.has(k)).slice(-SEEN_MOST);
+    const gone = this.kept.seen.filter((k) => !there.has(k)).slice(-this.goneMost);
     const kept = [...gone, ...this.kept.seen.filter((k) => there.has(k))];
     const n = (this.kept.today.day === day ? this.kept.today.n : 0) + still.length;
     this.kept = { ...this.kept, seen: [...kept, ...still.map((f) => f.key)], today: { day, n }, done: [...this.kept.done, ...still.map((f) => ({ name: f.name, day }))].slice(-DONE_MOST) };

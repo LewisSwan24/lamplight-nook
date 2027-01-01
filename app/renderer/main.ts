@@ -158,7 +158,7 @@ import { dueWords, onProjectItem, onProjectMeet, renderPins, showProjects, showT
 import { projectColor } from '../shared/project-colors';
 import { birthdayToday } from '../shared/days';
 import { localDay } from '../shared/localday';
-import { ALL_STAFF, ROOM_CREW, STAFF, apprenticeHere, apprenticeNews, apprenticeStage, stageNews } from '../shared/staff';
+import { ALL_STAFF, ROOM_CREW, STAFF, apprenticeHere, apprenticeNews, apprenticeStage, foundIn, stageNews } from '../shared/staff';
 import { type GrowthId, type Made, bedNews, madeOf, shortWork } from '../shared/growth';
 import { showRevise } from './ui/revise';
 import { showUpdateLetter } from './ui/letter';
@@ -409,6 +409,8 @@ fit();
 // Text overlay: map canvas coordinates to screen coordinates every frame.
 const overlay = document.getElementById('labels')!;
 const labelEls = new Map<string, HTMLSpanElement>();
+/** What a bubble keeps clear of. Live lists: they cost nothing on a frame where no card came or went. */
+const inTheWay = ['card', 'parcel', 'dialog', 'serious'].map((c) => document.getElementsByClassName(c));
 function drawLabels() {
   if (scene.sys.isActive()) {
     const rect = game.canvas.getBoundingClientRect();
@@ -441,7 +443,7 @@ function drawLabels() {
       }
     }
     if (bubbles.length) {
-      const cards = Array.from(document.querySelectorAll('.card, .parcel, .dialog, .serious')).map((c) => c.getBoundingClientRect()).filter((r) => r.width > 0);
+      const cards = inTheWay.flatMap((some) => Array.from(some, (c) => c.getBoundingClientRect())).filter((r) => r.width > 0);
       const board = ZONES.find((z) => z.id === 'board')!;
       const chalk = { left: rect.left + board.x * s, right: rect.left + (board.x + board.w) * s, top: rect.top + board.y * s, bottom: rect.top + (board.y + board.h) * s };
       // The crews' flags (B9) stay in sight too.
@@ -564,6 +566,13 @@ const memoriesOf = (crew: readonly ActorId[]) => memories.filter((m) => crew.inc
 const mutters = () => [...(ruleBook(home.room).lines.idle_mutter ?? []), ...memoriesOf(STAFF)];
 const chatter = new Chatter(ruleBook(home.room).chats, mutters(), Date.now());
 onRuleBookChange(() => chatter.reload(ruleBook(home.room).chats, mutters()));
+/** Someone new who has not opened the slip yet is told again where it is, a few times over: a line gone in seconds is easily missed. */
+const pointed = { at: 0, times: 0 };
+function pointAgain() {
+  if (pointed.times >= 4 || Date.now() - pointed.at < 25_000 || cardUp() || onStreet || !atHome() || !scene.hints().includes('counter')) return;
+  Object.assign(pointed, { at: Date.now(), times: pointed.times + 1 });
+  greet(strings.ui.setup.greetHint);
+}
 setInterval(() => {
   setPeriod(scene.period);
   // While the focus clock runs the shop keeps its voice down and sends nobody in (plan-2.1.md K11).
@@ -578,6 +587,7 @@ setInterval(() => {
     void window.lamplight.markTold(talk.id);
   }
   if (atHome()) tendGarden(!busy);
+  if (!busy && !blocked) pointAgain();
   bringLetter(!busy && !blocked && scene.view === 'shop');
   if (atHome()) bringYear(!busy && !blocked && scene.view === 'shop');
   if (atHome()) dropIn(!busy && !blocked && scene.view === 'shop');
@@ -2222,6 +2232,8 @@ async function putDown(at: string, slips: CommissionForm[]) {
 /** `another`: asked for from the running card, so a second commission is taken while the first is under way (B5). */
 async function newCommission(dropped: string[] = [], another = false, start?: SlipStart, placed: () => void = () => {}) {
   if (answerFirst()) return;
+  // Found, by whichever way in: the counter, the toolbar, a file dropped or a key.
+  home.setHint('counter', false);
   if (running && !another) {
     if (dropped.length) return greet(strings.ui.materials.busy);
     return openProgress();
@@ -2496,13 +2508,9 @@ document.addEventListener('drop', (e) => {
   const form = commissionFormOpen();
   if (form) return void (paths.length && form.add(paths));
   if (intoTool(files) || !paths.length) return;
-  scene.setHint('counter', false);
   void newCommission(paths);
 });
-scene.onCounterClick = () => {
-  scene.setHint('counter', false);
-  void newCommission();
-};
+scene.onCounterClick = () => void newCommission();
 
 // Settings that change how the shop looks and sounds. Less motion also follows the system setting.
 const systemCalm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -2611,8 +2619,11 @@ async function openShop() {
     // The name and look just picked show in the shop at once.
     applySettings(settings);
     greet(fill(S.greet, { name: settings.name }));
+    // Someone who never had the version before is not told what is new in this one.
+    void api.changeDesk({ do: 'readNews', of: NEWS, first: true });
     // First visit: point at the counter until it has been opened once.
     scene.setHint('counter', true);
+    pointed.at = Date.now();
     setTimeout(() => greet(S.greetHint), 4000);
   } else if (moved) {
     greet(fill(strings.ui.moveIn.moved, { name: settings.name }));
@@ -3257,7 +3268,7 @@ async function openShop() {
     const so = { club: !!bookShop.guide, round: bookShop.cubbies.length > 0, concerts: bandAt === 'open' };
     const waits: Waiting[] = [];
     const teller = yearTeller();
-    if (teller) waits.push({ kind: 'story', who: teller, go: () => void enterRoom(homeScene(), true) });
+    if (teller) waits.push({ kind: 'story', who: teller, go: () => void enterRoom(foundIn(teller, homeScene()), true) });
     for (const who of waiting(tales.stories, tales.done, tales.today)) waits.push({ kind: 'story', who, go: () => walkTo(waitAt(who).x) });
     if (letterNow(await api.shopState()) !== null) waits.push({ kind: 'letter', go: () => void openLetters() });
     const town = await api.shopState();
@@ -3551,7 +3562,7 @@ async function openShop() {
     const setting = (tab: SettingsTab, name: string, also = ''): FinderThing => ({ id: `${tab}-${name}`, kind: 'setting', name, note: S.settingsTabs[tab], also, go: () => void showSettings(api, applySettings, tab, name) });
     const settingsOf = SETTING_WORDS.map(([tab, name, also]) => setting(tab, name, also));
     knowTools(acts);
-    return { acts, slips, all: [...acts, ...slips, ...works, ...board, ...kinds, ...places, ...settingsOf], tools: desk.tools, first: [...inFront(desk.tools).flatMap((id) => acts.find((a) => a.id === id) ?? []), ...acts.filter((a) => !inFront(desk.tools).includes(a.id)), ...slips.slice(0, 4), ...works.slice(0, 6)],
+    return { acts, slips, all: [...acts, ...slips, ...works, ...board, ...kinds, ...places, ...settingsOf], tools: desk.tools, newcomer: desk.since === NEWS, first: [...inFront(desk.tools).flatMap((id) => acts.find((a) => a.id === id) ?? []), ...acts.filter((a) => !inFront(desk.tools).includes(a.id)), ...slips.slice(0, 4), ...works.slice(0, 6)],
       inside: async (typed: string): Promise<FinderThing[]> => [
         // One's own words first (plan-2.1.md K93): they are what one remembers writing.
         ...minesFound(minesOf(desk), typed).map((m): FinderThing => ({ id: `${m.where}-${m.id}`, kind: 'mine', name: m.shown, note: `${strings.ui.finder.mine[m.where]}${m.where === 'lists' ? ` ${projects.find((p) => p.id === m.at)?.title ?? ''}` : m.at ? ` ${m.at}` : ''}`, go: () => openMine(m, typed) })),
@@ -3585,7 +3596,7 @@ async function openShop() {
     for (const f of files) r = await api.pasteMaterial(f.type === 'text/plain' ? await wordsIn(f) : new Uint8Array(await f.arrayBuffer()), r.items);
     if (r.items.length) void newCommission(r.items.map((m) => m.path), true);
   })() });
-  const openAll = () => void finderThings().then(({ acts, tools }) => showAll(acts, tools, async (id) => (await api.changeDesk({ do: 'pinTool', id }))?.tools ?? null, async (on) => (await api.changeDesk({ do: 'quietTools', on }))?.tools ?? null, localDay(new Date())));
+  const openAll = () => void finderThings().then(({ acts, tools, newcomer }) => showAll(acts, tools, newcomer, async (id) => (await api.changeDesk({ do: 'pinTool', id }))?.tools ?? null, async (on) => (await api.changeDesk({ do: 'quietTools', on }))?.tools ?? null, localDay(new Date())));
   const openNews = () => void finderThings().then(({ acts }) => { void api.changeDesk({ do: 'readNews', of: NEWS }); showNews(acts, openAll); });
   const openShortcuts = () => void showShortcuts({ desk: () => api.desk(), things: finderThings, change: async (c) => { const next = await api.changeDesk(c); if (next) syncNotes(next); return next; } });
   onShortcuts(openShortcuts);

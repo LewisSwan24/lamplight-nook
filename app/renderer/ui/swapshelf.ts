@@ -1,5 +1,5 @@
 import type { Desk } from '../../shared/desk';
-import { fill, locale, strings } from '../../shared/i18n';
+import { dateFormat, fill, strings } from '../../shared/i18n';
 import { SWAPS, swapReady, toLeave, type Swapped } from '../../shared/swapshelf';
 import type { GuestId, LamplightApi } from '../../shared/types';
 import { sfx } from '../audio/sound';
@@ -9,7 +9,7 @@ import { closeButton, replaceOpen } from './panels';
 
 const S = strings.ui.swapShelf;
 const thing = strings.ui.finds.things;
-const dayName = (day: string) => new Intl.DateTimeFormat(locale(), { month: 'long', day: 'numeric', timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
+const dayName = (day: string) => dateFormat({ month: 'long', day: 'numeric', timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
 const noteOf = (h: Swapped) => fill(S.by, { who: strings.guests[S.list[h.got].who as GuestId], note: S.list[h.got].note });
 
 /** The little shelf under the lamp (plan-2.1.md K350): something of yours on it, something else in its place, and all that came that way. */

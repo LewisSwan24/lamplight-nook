@@ -33,6 +33,10 @@ export const ROOM_CREW: Record<RoomId, ActorId[]> = {
   bookshop: ['jianbo'],
 };
 
+/** Where to find somebody with a word for you: the shop they keep, or home, where the five are and where neighbours drop in. */
+export const foundIn = (who: string, home: RoomId): RoomId =>
+  (Object.keys(ROOM_CREW) as RoomId[]).find((room) => ROOM_CREW[room].length === 1 && ROOM_CREW[room][0] === who) ?? home;
+
 /**
  * The apprentice comes once this many works are finished with the user, and stays. Xiaodou only runs the errands that
  * would otherwise wait for Xiaoju; no subagent of their own, so nothing extra to pay.

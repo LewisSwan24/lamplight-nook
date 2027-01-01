@@ -87,3 +87,12 @@ export function shorten(text: string, S: Strings = strings): string {
   const atWord = cut.lastIndexOf(' ');
   return /\s/.test(text) && atWord > max / 2 ? cut.slice(0, atWord) : cut;
 }
+
+const formats = new Map<string, Intl.DateTimeFormat>();
+/** A day in the shop's language. Making a format takes far longer than using it, and a long list asks for the same one on every line. */
+export function dateFormat(how: Intl.DateTimeFormatOptions): Intl.DateTimeFormat {
+  const key = lang + JSON.stringify(how);
+  let made = formats.get(key);
+  if (!made) formats.set(key, (made = new Intl.DateTimeFormat(lang, how)));
+  return made;
+}

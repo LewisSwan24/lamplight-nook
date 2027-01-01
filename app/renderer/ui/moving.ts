@@ -2,7 +2,7 @@ import { fill, strings } from '../../shared/i18n';
 import type { LamplightApi } from '../../shared/types';
 import { localDay } from '../../shared/localday';
 import { takeaway } from '../../shared/takeaway';
-import { el } from './dom';
+import { comesBack, el } from './dom';
 import { closeButton, closePanel, replaceOpen } from './panels';
 
 const M = strings.ui.moving;
@@ -36,7 +36,7 @@ export function movingRow(api: LamplightApi): HTMLElement {
     said.textContent = M.saved[await api.saveMoving(works.checked)];
     busy(false);
   });
-  open.addEventListener('click', async () => {
+  open.addEventListener('click', comesBack(async () => {
     busy(true);
     said.textContent = '';
     const r = await api.pickMoving();
@@ -45,18 +45,18 @@ export function movingRow(api: LamplightApi): HTMLElement {
     if ('why' in r) { said.textContent = M.refused[r.why]; return; }
     const note = el('div.hint', { role: 'status' });
     const yes = el('button.default', { type: 'button' }, M.yes) as HTMLButtonElement;
-    yes.addEventListener('click', async () => {
+    yes.addEventListener('click', comesBack(async () => {
       yes.disabled = true;
       note.textContent = M.unpacking;
       // On success the app starts again by itself.
       const why = await api.moveShopIn();
       note.textContent = M.refused[why];
       yes.disabled = false;
-    });
+    }));
     replaceOpen(el('div.card.paper', { role: 'dialog' }, closeButton(), el('div.card-title', {}, M.confirm),
       el('p', {}, fill(r.name ? M.whose : M.whoseNoName, { name: r.name, day: r.day, n: String(r.works) })),
       el('p', {}, r.files ? M.withFiles : M.withoutFiles), el('p', {}, M.aside), note,
       el('div.actions', {}, el('button', { type: 'button', onclick: () => closePanel() }, M.no), yes)));
-  });
+  }));
   return el('div.moving-row', {}, el('div.hint', {}, M.about), el('div.access-rows', {}, el('label.toggle', {}, works, size)), el('div.actions', {}, open, save), said);
 }

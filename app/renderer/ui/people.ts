@@ -1,6 +1,6 @@
 import type { Desk, DeskChange } from '../../shared/desk';
 import { wordsIn } from '../../shared/decoded';
-import { fill, locale, strings } from '../../shared/i18n';
+import { dateFormat, fill, locale, strings } from '../../shared/i18n';
 import { birthdayIn, EVERY, overdue, peopleNow, PERSON_CHARS, PERSON_NOTE, type Person } from '../../shared/people';
 import type { LamplightApi } from '../../shared/types';
 import { cardsIn, cardsOut, listedPeople, type Card } from '../../shared/vcard';
@@ -11,7 +11,8 @@ import { closeButton, replaceOpen } from './panels';
 import { related } from './related';
 
 const P = strings.ui.people;
-const monthDay = (d: string) => new Intl.DateTimeFormat(locale(), { month: 'long', day: 'numeric', timeZone: 'UTC' }).format(new Date(`2000-${d}T00:00:00Z`));
+const MONTH_DAY = dateFormat({ month: 'long', day: 'numeric', timeZone: 'UTC' });
+const monthDay = (d: string) => MONTH_DAY.format(new Date(`2000-${d}T00:00:00Z`));
 export const birthdayWords = (p: Person, left: number) => fill(left === 0 ? P.bornToday : left === 1 ? P.bornTomorrow : P.bornIn, { name: p.name, n: String(left) });
 
 /** The people to keep up with (plan-2.1.md K136): a birthday coming or a long while gone at the top. */
@@ -52,7 +53,7 @@ export async function showPeople(api: LamplightApi, today: string) {
 
   const name = el('input', { type: 'text', maxlength: PERSON_CHARS, required: true, placeholder: P.name, 'aria-label': P.name }) as HTMLInputElement;
   const pick = (label: string, names: [string, string][]) => el('select', { 'aria-label': label }, ...names.map(([v, n]) => el('option', { value: v }, n))) as HTMLSelectElement;
-  const month = pick(P.bornMonth, [['', P.noBorn], ...Array.from({ length: 12 }, (_, i): [string, string] => [String(i + 1).padStart(2, '0'), new Intl.DateTimeFormat(locale(), { month: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2000, i, 1)))])]);
+  const month = pick(P.bornMonth, [['', P.noBorn], ...Array.from({ length: 12 }, (_, i): [string, string] => [String(i + 1).padStart(2, '0'), dateFormat({ month: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2000, i, 1)))])]);
   const day = pick(P.bornDay, Array.from({ length: 31 }, (_, i): [string, string] => [String(i + 1).padStart(2, '0'), String(i + 1)]));
   // Only the days the month has; the year is nobody's business.
   const days = () => { day.hidden = !month.value; Array.from(day.options).forEach((o, i) => (o.hidden = o.disabled = i >= new Date(Date.UTC(2000, Number(month.value || 1), 0)).getUTCDate())); if (day.selectedOptions[0]?.disabled) day.value = '01'; };

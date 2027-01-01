@@ -1,6 +1,6 @@
 import { BLOCK_CHARS } from '../../shared/dayplan';
 import type { Desk } from '../../shared/desk';
-import { fill, locale, strings } from '../../shared/i18n';
+import { dateFormat, fill, locale, strings } from '../../shared/i18n';
 import { localDay } from '../../shared/localday';
 import type { LamplightApi } from '../../shared/types';
 import { fixedLines, readFixedTimes, WEEKLY_MOST, type Fixed } from '../../shared/weekly';
@@ -10,7 +10,7 @@ import { el } from './dom';
 import { closeButton, replaceOpen } from './panels';
 
 const W = strings.ui.weekly;
-const dayName = (i: number, how: 'short' | 'long' = 'short') => new Intl.DateTimeFormat(locale(), { weekday: how, timeZone: 'UTC' }).format(new Date(Date.UTC(2024, 0, 1 + i)));
+const dayName = (i: number, how: 'short' | 'long' = 'short') => dateFormat({ weekday: how, timeZone: 'UTC' }).format(new Date(Date.UTC(2024, 0, 1 + i)));
 
 function page(list: readonly Fixed[]): string {
   const days = [0, 1, 2, 3, 4, 5, 6].filter((d) => d < 5 || list.some((f) => f.days.includes(d)));

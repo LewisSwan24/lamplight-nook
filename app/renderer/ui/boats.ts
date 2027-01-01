@@ -1,5 +1,5 @@
 import { BOAT_CHARS, BOAT_COLOURS, type BoatColour } from '../../shared/paperboats';
-import { fill, locale, strings } from '../../shared/i18n';
+import { dateFormat, fill, strings } from '../../shared/i18n';
 import type { LamplightApi } from '../../shared/types';
 import { sfx } from '../audio/sound';
 import { el } from './dom';
@@ -23,7 +23,7 @@ export async function showBoats(api: LamplightApi, launch: (colour: BoatColour) 
     closePanel();
     launch(colour);
   });
-  const day = (d: string) => new Intl.DateTimeFormat(locale(), { month: 'long', day: 'numeric', timeZone: 'UTC' }).format(new Date(`${d}T00:00:00Z`));
+  const day = (d: string) => dateFormat({ month: 'long', day: 'numeric', timeZone: 'UTC' }).format(new Date(`${d}T00:00:00Z`));
   replaceOpen(el('div.card.paper.boats-card', { role: 'dialog' }, closeButton(), el('div.card-title', {}, B.title), el('p', {}, B.about), el('div.kind-chips', { role: 'group', 'aria-label': B.paper }, el('span.hint', {}, B.paper), ...chips), form,
     el('div.card-scroll', {}, el('h4', {}, fill(B.found, { n: String(boats.read.length), all: String(B.lines.length) })), boats.read.length ? el('ul.week-list', {}, ...boats.read.filter((i) => B.lines[i]).map((i) => el('li', {}, B.lines[i]))) : el('p.hint', {}, B.how),
       boats.sent.some((s) => s.words) ? el('section', {}, el('h4', {}, B.sent), el('ul.week-list', {}, ...boats.sent.filter((s) => s.words).slice(-40).reverse().map((s) => el('li', {}, el('span.hint', {}, day(s.day)), ` ${s.words}`)))) : null)));

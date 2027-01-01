@@ -1215,6 +1215,8 @@ export class MemoryStore {
     rmSync(`${this.file}.tmp`, { force: true });
     rmSync(this.lastGood, { force: true });
     forgetAside(this.file);
+    // The album is gone with the town, so its pictures would lie there for nobody to see or tear out.
+    rmSync(join(dirname(this.file), 'album'), { recursive: true, force: true });
     if (own) { this.data.desk = own; this.save(); }
     const backups = join(dirname(this.file), 'backup');
     if (!existsSync(backups)) return;

@@ -1,5 +1,5 @@
 import { didAll } from '../../shared/did';
-import { fill, locale, strings } from '../../shared/i18n';
+import { dateFormat, fill, strings } from '../../shared/i18n';
 import type { LamplightApi } from '../../shared/types';
 import { el } from './dom';
 import { closeButton, replaceOpen } from './panels';
@@ -7,7 +7,7 @@ import { spanTabs } from './sums3';
 
 const D = strings.ui.did;
 const SHOWN = 200;
-const say = (day: string, how: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale(), { ...how, timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
+const say = (day: string, how: Intl.DateTimeFormatOptions) => dateFormat({ ...how, timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
 
 /** What was done (plan-2.1.md K110), month by month, and a box to look through it. */
 export async function showDid(api: LamplightApi, today: string) {

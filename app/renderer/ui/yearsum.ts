@@ -1,4 +1,4 @@
-import { fill, locale, strings } from '../../shared/i18n';
+import { dateFormat, fill, locale, strings } from '../../shared/i18n';
 import type { LamplightApi } from '../../shared/types';
 import { emptyYear, yearSum, type YearSum } from '../../shared/yearsum';
 import { safe } from './dayprint';
@@ -8,8 +8,8 @@ import { closeButton, replaceOpen } from './panels';
 import { alsoLines, alsoList, spanTabs } from './sums3';
 
 const Y = strings.ui.yearSum;
-const dayName = (d: string) => new Intl.DateTimeFormat(locale(), { month: 'long', day: 'numeric', timeZone: 'UTC' }).format(new Date(`${d}T00:00:00Z`));
-const monthShort = (i: number) => new Intl.DateTimeFormat(locale(), { month: 'narrow', timeZone: 'UTC' }).format(new Date(Date.UTC(2026, i, 1)));
+const dayName = (d: string) => dateFormat({ month: 'long', day: 'numeric', timeZone: 'UTC' }).format(new Date(`${d}T00:00:00Z`));
+const monthShort = (i: number) => dateFormat({ month: 'narrow', timeZone: 'UTC' }).format(new Date(Date.UTC(2026, i, 1)));
 const kindName = (id: string) => (strings.ui.templates as Record<string, string>)[id] ?? id;
 
 /** What there is to say about the year, a line each. */

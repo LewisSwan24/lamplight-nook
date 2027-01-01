@@ -17,6 +17,7 @@ import { parse as parseYaml } from 'yaml';
 import { mainCards } from './cards.mjs';
 import { launchChrome } from './chrome.mjs';
 import { pdfSays, readPdf } from './pdftext.mjs';
+import { toolCards } from './toolcards.mjs';
 import { FAKE_CLAUDE, freshHome, launch, locale, onboarded, sleep, ROOT } from './shop.mjs';
 
 /**
@@ -801,6 +802,12 @@ const SCENARIOS = {
     const run = spawnSync(process.execPath, [join(ROOT, 'tools', 'sim', 'contrast.mjs'), '--lang', lang, '--out', out], { encoding: 'utf8' });
     check(run.status === 0, `too faint:\n${run.stdout.split('\n').filter((l) => l.startsWith('LOW') || l.startsWith('?')).join('\n')}${run.stderr}`);
     console.log(`  ${run.stdout.trim().split('\n').at(-1)}`);
+  },
+
+  /** Every tool opened on a desk in use, in a small window: nothing off the paper (tools/sim/toolcards.mjs). */
+  async tools(lang, out) {
+    const problems = await toolCards(lang, out);
+    check(problems.length === 0, `\n  ${problems.join('\n  ')}`);
   },
 
   /** Settings that cannot be read: the welcome again, then the shop says why and what the budget is now. */
@@ -6633,8 +6640,8 @@ const SCENARIOS = {
       const page_ = page.locator('.notebook-stories');
       await page_.waitFor({ timeout: 5000 });
       check(await page_.locator('details.notebook-story').count() === 2, `the notebook keeps ${await page_.locator('details.notebook-story').count()} stories, not 2`);
-      // Seven neighbours' five chapters each, eight staff's three, the year's twelve (plan-2.0.md J7), less the two told.
-      check(await page_.locator('.notebook-story-blank').count() === 7 * 5 + 8 * 3 + 12 - 2, `${await page_.locator('.notebook-story-blank').count()} blanks in the notebook`);
+      // How many are to come: one line under the year (plan-2.0.md J7) and under each of the two who began, and one for all who have not.
+      check(await page_.locator('.notebook-story-blank').count() === 4, `${await page_.locator('.notebook-story-blank').count()} lines of what is to come in the notebook`);
       const clem = page_.locator('details.notebook-story', { hasText: book.xiaoju[0].title });
       await clem.locator('summary').click();
       check((await clem.innerText()).includes(book.xiaoju[0].lines[1]), 'Clem\'s chapter does not open in the notebook');
@@ -6999,6 +7006,22 @@ const SCENARIOS = {
       await page.keyboard.press('Escape');
       await sleep(300);
       await shop.openSettings('work');
+
+      // The notes on the phone: a box stands beside its words, and what is asked is answered under the line it was typed in.
+      await page.evaluate((w) => window.lamplight.changeDesk({ do: 'addBuy', texts: [w] }), lang === 'en' ? 'Milk' : '牛奶');
+      await page.locator('.settings .lan-devices .lan-notes input').check();
+      await phone.locator('#notes-open').click({ timeout: 10_000 });
+      const row = phone.locator('#notes-today label').first();
+      await row.waitFor({ timeout: 5000 });
+      const [box, words] = [await row.locator('input').boundingBox(), await row.locator('span').boundingBox()];
+      check(words.x - (box.x + box.width) < 16, `the box is ${Math.round(words.x - box.x - box.width)} px from its words on the phone`);
+      await phone.locator('#notes-text').fill(lang === 'en' ? 'what do I need to buy' : '要买什么');
+      await phone.locator('#notes-form button').click();
+      await phone.waitForFunction(() => document.getElementById('notes-ask').textContent, null, { timeout: 5000 });
+      check((await phone.locator('#notes-ask').innerText()).includes(lang === 'en' ? 'Milk' : '牛奶'), `what to buy was not told on the phone: ${await phone.locator('#notes-ask').innerText()}`);
+      check((await phone.locator('#notes-ask').boundingBox()).y > (await phone.locator('#notes-form').boundingBox()).y, 'the answer stands above the line it was typed in');
+      await phone.screenshot({ path: join(out, 'lan-phone-notes.png'), fullPage: true });
+
       await page.locator('.settings .lan-devices li button.link').first().click();
       await phone.waitForFunction((w) => document.getElementById('state')?.textContent === w, L.ui.lan.page.refused, { timeout: 10_000 });
       await phone.screenshot({ path: join(out, 'lan-phone-removed.png') });
@@ -10388,9 +10411,10 @@ const SCENARIOS = {
         // The teller goes on their way before the next month comes.
         for (const end = Date.now() + 20_000; Date.now() < end && (await page.evaluate(() => window.lamplightDebug.scene.hasGuest())); await sleep(300));
       }
-      // The year done: no thirteenth, and the tower stands mended and lit on the river street.
+      // The year done: no thirteenth but the second year's first (plan-2.1.md K6), and the tower stands mended and lit on the river street.
       await page.evaluate(() => window.lamplightDebug.year.clock('2028-01-10T10:00:00'));
-      check((await state()).chapter === null, 'a chapter after the twelfth');
+      const after = await state();
+      check(after.story === 'band' && after.chapter === 1, `after the twelfth comes ${after.story} ${after.chapter}`);
       await page.locator(`.toolbar button.tool-btn[aria-label="${L.ui.toolbar.street}"]`).click();
       // Out on the street the last step is played out first (J22); a key cuts it short.
       const lit = await page.waitForFunction(() => window.lamplightDebug.shows.seen()?.show ?? null, null, { timeout: 5000, polling: 200 }).then((h) => h.jsonValue(), () => null);
@@ -10464,7 +10488,8 @@ const SCENARIOS = {
         check(await book.count() === 1, `${kind}: the shelf opened no book`);
         check((await book.locator('.card-title').innerText()).includes(C.title), `${kind}: the book has no title`);
         for (const [i, part] of PARTS.entries()) {
-          if (i > 0) { await book.locator('.chronicle-next').click(); await sleep(250); }
+          // 2.1 put pages of its own between these; they are turned past.
+          for (let k = 0; i > 0 && k < 30 && (k === 0 || await book.getAttribute('data-part') !== part); k++) { await book.locator('.chronicle-next').click({ timeout: 3000 }).catch(() => {}); await sleep(250); }
           const at = page.locator('.chronicle-card');
           check(await at.getAttribute('data-part') === part, `${kind}: page ${i + 1} is ${await at.getAttribute('data-part')}, not ${part}`);
           check((await at.locator('.chronicle-part').innerText()).includes(C.parts[part]), `${kind}: no name on the ${part} page`);
@@ -10504,7 +10529,7 @@ const SCENARIOS = {
           const kept = JSON.parse(readFileSync(join(home.data, 'memory.json'), 'utf8')).shop.town.holidays;
           check(JSON.stringify(kept) === JSON.stringify([{ id: 'lantern', date: '2027-02-20' }]), `fresh: the festival kept is ${JSON.stringify(kept)}`);
           // What has not grown gives nothing away.
-          for (let i = 0; i < 3; i++) await book.locator('.chronicle-prev').click();
+          for (let i = 0; i < 30 && await book.getAttribute('data-part') !== 'grown'; i++) { await book.locator('.chronicle-prev').click({ timeout: 3000 }).catch(() => {}); await sleep(200); }
           const grown = await page.locator('.chronicle-card').innerText();
           check(street.every((id) => !grown.includes(C.street[id])), `fresh: the grown page names what has not grown: ${grown}`);
         }
@@ -11335,7 +11360,7 @@ const SCENARIOS = {
   },
 
   /**
-   * The toolbar and settings as docs/information-structure.md lays them out: seven buttons in order, labels that
+   * The toolbar and settings as docs/information-structure.md lays them out: the buttons in order, labels that
    * show at once on hover and keyboard focus, pixel icons at whole real pixels, and the five settings tabs.
    */
   async menus(lang, out) {
@@ -11350,7 +11375,8 @@ const SCENARIOS = {
     const tipShown = (i) => buttons.nth(i).evaluate((b) => getComputedStyle(b, '::after').opacity === '1');
     const settingsFile = () => JSON.parse(readFileSync(join(home.data, 'settings.json'), 'utf8'));
     try {
-      const want = [L.ui.toolbar.order, L.ui.projects.button, L.ui.shelf.title, L.ui.notebook.title, L.ui.access.captionsButton, L.ui.toolbar.mute, L.ui.toolbar.street, L.ui.map.button, L.ui.toolbar.settings];
+      const want = [L.ui.toolbar.order, L.ui.projects.button, L.ui.shelf.title, L.ui.finder.button, L.ui.notes.title, L.ui.focus.title, L.ui.notebook.title, L.ui.access.captionsButton, L.ui.toolbar.mute, L.ui.toolbar.street, L.ui.map.button, L.ui.today.button, L.ui.camera.button, L.ui.toolbar.settings];
+      const at = (label) => buttons.nth(want.indexOf(label));
       check(await buttons.count() === want.length, `the toolbar has ${await buttons.count()} buttons`);
       check(await page.locator('.toolbar button.tool-btn.calling').isHidden(), 'the calling button shows with nobody calling');
       for (const [i, label] of want.entries()) {
@@ -11403,21 +11429,22 @@ const SCENARIOS = {
       await shop.shot(join(out, 'menus-shelf-empty.png'));
       await page.keyboard.press('Escape');
       await sleep(300);
-      await buttons.nth(3).click();
+      await at(L.ui.notebook.title).click();
       check(await shop.maybe('.notebook', 3000), 'the notebook button opens no notebook');
       await page.keyboard.press('Escape');
       await sleep(300);
-      await buttons.nth(4).click();
+      await at(L.ui.access.captionsButton).click();
       check(await shop.maybe('.caption-card', 3000), 'the captions button opens no record');
       await page.keyboard.press('Escape');
       await sleep(300);
       // Sound: keyboard focus stays on the button when it changes.
-      await buttons.nth(5).click();
+      const sound = at(L.ui.toolbar.mute);
+      await sound.click();
       await sleep(300);
       check(settingsFile().muted === true, 'the sound button did not mute');
-      check(await tip(5) === L.ui.toolbar.unmute, 'the sound button did not change its word');
-      check(await buttons.nth(5).evaluate((b) => b === document.activeElement), 'the sound button lost focus when it changed');
-      await buttons.nth(5).click();
+      check(await sound.getAttribute('data-tip') === L.ui.toolbar.unmute, 'the sound button did not change its word');
+      check(await sound.evaluate((b) => b === document.activeElement), 'the sound button lost focus when it changed');
+      await sound.click();
       await sleep(300);
 
       // Settings: what sits on each tab.
@@ -11467,10 +11494,13 @@ const SCENARIOS = {
       await has('.env-rows', 'work: what is needed');
       await has('.folder-row', 'work: folder');
       await has('.spend-rows', 'work: spend');
-      for (const word of [L.ui.tray.notifyToggle, L.ui.tray.closeToTrayToggle, L.ui.mini.toggle]) check((await body()).includes(word), `work: ${word}`);
+      for (const word of [L.ui.tray.closeToTrayToggle, L.ui.mini.toggle]) check((await body()).includes(word), `work: ${word}`);
       check(!(await body()).includes(L.ui.notebook.sectionText), 'work: the notebook entry is still here');
       await has('.write-us-row', 'work: writing to us', false);
       await shop.shot(join(out, 'menus-settings-work.png'));
+      // When to be called has a tab of its own since 2.1.
+      await shop.openSettings('remind');
+      check((await body()).includes(L.ui.tray.notifyToggle), 'remind: notifications');
       await shop.openSettings('about');
       await has('.legal-links', 'about: legal');
       await has('.about', 'about: credits');
@@ -11529,7 +11559,7 @@ const SCENARIOS = {
       { name: 'trial-end', sel: '.trial-end', w: 'small', open: () => window.lamplightDebug.ui.showTrialEnd() },
       { name: 'meeting', sel: 'form.meeting', w: 'form', open: () => window.lamplightDebug.ui.showMeeting() },
       { name: 'revise', sel: 'form.meeting.revise', w: 'form', open: ({ long }) => window.lamplightDebug.ui.showRevise(long.slice(0, 20)) },
-      { name: 'shelf', sel: '.shelf-card', w: 'form', open: () => window.lamplightDebug.ui.showShelf() },
+      { name: 'shelf', sel: '.shelf-card', w: 'reading', open: () => window.lamplightDebug.ui.showShelf() },
       { name: 'notebook', sel: '.notebook', w: 'reading', open: () => window.lamplightDebug.ui.showNotebook() },
       { name: 'grant', sel: '.grant-card', w: 'small', open: ({ long }) => void window.lamplightDebug.ui.showGrant({ kind: 'test', label: long.slice(0, 24), grant: { reads: [long, long.slice(0, 30)], does: [{ what: long, undo: 'yes' }, { what: long.slice(0, 40), undo: 'no' }], never: [long, long.slice(0, 20)], disconnect: long } }) },
       { name: 'captions', sel: '.caption-card', w: 'reading', open: () => window.lamplightDebug.ui.showCaptionLog() },
@@ -11913,7 +11943,13 @@ const SCENARIOS = {
     try {
       const welcome = await shop.maybe('.welcome input[type=text]', 8000);
       check(welcome, 'no welcome card on a first start');
+      // Whoever cannot read this card finds the other language on it; without a name, it says what is missing.
+      check((await shop.page.locator('.welcome .welcome-language').innerText()).trim() === (lang === 'en' ? '中文' : 'English'), 'the welcome does not offer the other language');
+      await shop.page.locator('.welcome button.default').click();
+      check((await shop.page.locator('.welcome').innerText()).includes(S.nameMissing), 'the welcome does not say that the name is missing');
       await shop.shot(join(out, 'firstrun-1-welcome.png'));
+      await welcome.fill('Christopher');
+      check(await welcome.inputValue() === 'Christopher', 'a name of eleven letters is cut');
       await welcome.fill(lang === 'en' ? 'Sam' : '小林');
       await shop.page.locator('.welcome button.default').click();
       await shop.page.waitForSelector('.welcome .env-rows');
@@ -11931,6 +11967,13 @@ const SCENARIOS = {
       await shop.hotspot(shop.L.ui.access.hotspotCounter);
       await shop.page.waitForSelector('.notice-card .trial-offer button');
       await shop.page.locator('.notice-card .trial-offer button').click();
+      // The word that this is a recording lies on none of the toolbar's buttons.
+      await shop.page.waitForSelector('.replay-badge', { timeout: 15_000 });
+      const covered = await shop.page.evaluate(() => {
+        const b = document.querySelector('.replay-badge').getBoundingClientRect();
+        return [...document.querySelectorAll('.toolbar button')].map((x) => x.getBoundingClientRect()).filter((r) => r.width && r.left < b.right && r.right > b.left && r.top < b.bottom && r.bottom > b.top).length;
+      });
+      check(covered === 0, `the replay badge covers ${covered} toolbar buttons`);
       const end = await shop.maybe('.trial-end', 240_000);
       check(end, 'the trial replay did not end with its card');
       await shop.shot(join(out, 'firstrun-4-trial-end.png'));
@@ -11969,6 +12012,9 @@ const SCENARIOS = {
       await ready.click();
 
       await shop.page.waitForSelector('form.commission');
+      await sleep(600);
+      // With no old work and nothing kept yet, the slip does not offer to use them.
+      check(await shop.page.locator('.commission :is(.material-old, .material-own, .kind-star):visible').count() === 0, 'a new shop is offered its old works');
       await shop.page.keyboard.press('Escape');
       check((await runOne(shop, { template: 'page', want: W[lang].page })).ok, 'the first commission did not finish');
       check(await shop.page.locator('.result-card .result-shelf').count() === 1, 'the first result does not mention the works shelf');

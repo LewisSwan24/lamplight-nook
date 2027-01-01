@@ -1,7 +1,7 @@
 import { dayName as lunarDayName, lunarOf, monthName } from '../../shared/lunar';
 import { COUNT_CHARS, counted, type Counted } from '../../shared/counts';
 import type { Desk, DeskChange } from '../../shared/desk';
-import { fill, locale, strings } from '../../shared/i18n';
+import { dateFormat, fill, locale, strings } from '../../shared/i18n';
 import type { LamplightApi } from '../../shared/types';
 import { el } from './dom';
 import { takeLines } from './eachline';
@@ -9,7 +9,7 @@ import { fixLink } from './fix';
 import { closeButton, replaceOpen } from './panels';
 
 const C = strings.ui.counts;
-const dayName = (day: string) => new Intl.DateTimeFormat(locale(), { year: 'numeric', month: 'long', day: 'numeric', weekday: 'short', timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
+const dayName = (day: string) => dateFormat({ year: 'numeric', month: 'long', day: 'numeric', weekday: 'short', timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
 export const leftWords = (c: Pick<Counted, 'left'>) => (c.left === 0 ? C.today : c.left === 1 ? C.tomorrow : fill(c.left > 0 ? C.left : C.over, { n: String(Math.abs(c.left)) }));
 
 /** A day as the lunar calendar has it (plan-2.1.md K382). */

@@ -1,7 +1,7 @@
 import { termOn } from '../../shared/calendar';
 import type { Desk } from '../../shared/desk';
 import { festivalOn } from '../../shared/holidays';
-import { fill, locale, strings } from '../../shared/i18n';
+import { dateFormat, fill, locale, strings } from '../../shared/i18n';
 import type { LamplightApi } from '../../shared/types';
 import { sfx } from '../audio/sound';
 import { safe } from './dayprint';
@@ -11,7 +11,7 @@ import { closeButton, replaceOpen } from './panels';
 
 const W = strings.ui.wallCalendar;
 const [WIDE, HIGH] = [1800, 1350];
-const name = (how: Intl.DateTimeFormatOptions, d: Date) => new Intl.DateTimeFormat(locale(), { ...how, timeZone: 'UTC' }).format(d);
+const name = (how: Intl.DateTimeFormatOptions, d: Date) => dateFormat({ ...how, timeZone: 'UTC' }).format(d);
 
 function monthOf(desk: Desk, y: number, m: number, photo: string | undefined, births: boolean): string {
   const many = new Date(Date.UTC(y, m, 0)).getUTCDate();

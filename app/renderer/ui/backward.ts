@@ -1,13 +1,13 @@
 import { backFrom, daysShort, squeezed, stepsIn, type Placed, type Step } from '../../shared/backward';
 import type { Desk } from '../../shared/desk';
-import { fill, locale, strings } from '../../shared/i18n';
+import { dateFormat, fill, strings } from '../../shared/i18n';
 import type { LamplightApi } from '../../shared/types';
 import { sfx } from '../audio/sound';
 import { el } from './dom';
 import { closeButton, replaceOpen } from './panels';
 
 const B = strings.ui.backward;
-const dayName = (day: string) => new Intl.DateTimeFormat(locale(), { month: 'numeric', day: 'numeric', weekday: 'short', timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
+const dayName = (day: string) => dateFormat({ month: 'numeric', day: 'numeric', weekday: 'short', timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
 const span = (p: Placed) => (p.from === p.to ? dayName(p.from) : `${dayName(p.from)} \u2013 ${dayName(p.to)}`);
 /** As it was, while the app is open. */
 const job = { what: '', due: '', steps: '', spare: 1, weekends: false };

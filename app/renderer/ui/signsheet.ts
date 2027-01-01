@@ -1,4 +1,4 @@
-import { fill, locale, strings } from '../../shared/i18n';
+import { dateFormat, fill, locale, strings } from '../../shared/i18n';
 import type { LamplightApi } from '../../shared/types';
 import { sfx } from '../audio/sound';
 import { safe } from './dayprint';
@@ -14,7 +14,7 @@ const set = { title: '', names: '', by: 'days' as 'days' | 'own', from: '', days
 function heads(): string[] {
   if (set.by === 'own') return set.own.split(/[\n,\uFF0C\u3001]+/).map((h) => h.trim()).filter(Boolean).slice(0, COLUMNS);
   const out: string[] = [];
-  const say = new Intl.DateTimeFormat(locale(), { month: 'numeric', day: 'numeric', weekday: 'short', timeZone: 'UTC' });
+  const say = dateFormat({ month: 'numeric', day: 'numeric', weekday: 'short', timeZone: 'UTC' });
   for (let t = Date.parse(`${set.from}T00:00:00Z`); out.length < set.days && Number.isFinite(t); t += DAY) if (set.weekend || new Date(t).getUTCDay() % 6) out.push(say.format(new Date(t)));
   return out;
 }
@@ -41,6 +41,6 @@ export function showSignSheet(api: LamplightApi, today: string) {
   const to = (b: 'days' | 'own') => { set.by = b; bys.forEach((x, i) => x.setAttribute('aria-pressed', String((i === 0) === (b === 'days')))); forDays.hidden = b !== 'days'; own.hidden = b !== 'own'; tell(); };
   const save = el('button.default', { type: 'button', onclick: async () => { if (await api.printPage(page(), set.title || S.title)) { said.textContent = strings.ui.picture.saved; sfx('success'); } } }, strings.ui.labels.save) as HTMLButtonElement;
   to(set.by);
-  replaceOpen(el('div.card.paper.practice-card', { role: 'dialog' }, closeButton(), el('div.card-title', {}, S.title), said, el('div.card-scroll', {}, title, el('div.practice', {}, names, el('div.sums-set', {}, el('div.kind-chips', { role: 'group', 'aria-label': S.across }, ...bys), forDays, own, el('label', {}, S.spare, ' ', whole(S.spare, 0, 30, 'spare'))))), el('div.actions', {}, save)));
+  replaceOpen(el('div.card.paper.practice-card', { role: 'dialog' }, closeButton(), el('div.card-title', {}, S.title), said, el('div.card-scroll', {}, title, el('div.practice', {}, el('div', {}, names), el('div.sums-set', {}, el('div.kind-chips', { role: 'group', 'aria-label': S.across }, ...bys), forDays, own, el('label', {}, S.spare, ' ', whole(S.spare, 0, 30, 'spare'))))), el('div.actions', {}, save)));
   names.focus();
 }

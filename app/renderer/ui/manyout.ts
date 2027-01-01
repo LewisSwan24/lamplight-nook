@@ -2,7 +2,7 @@ import { fill, strings } from '../../shared/i18n';
 import { MANY_MOST, MANY_WORDS, manyRows, putIn } from '../../shared/manyout';
 import type { LamplightApi } from '../../shared/types';
 import { sfx } from '../audio/sound';
-import { el } from './dom';
+import { comesBack, el } from './dom';
 
 const M = strings.ui.manyOut;
 
@@ -33,7 +33,7 @@ export function manyOutOf(api: LamplightApi, w: { id: string }, lines: readonly 
     draw();
   };
   list.addEventListener('input', draw);
-  go.addEventListener('click', async () => {
+  go.addEventListener('click', comesBack(async () => {
     const used = finds().filter(Boolean);
     go.disabled = true;
     const n = await api.manyOut(w.id, used, manyRows(list.value, used.length));
@@ -41,7 +41,7 @@ export function manyOutOf(api: LamplightApi, w: { id: string }, lines: readonly 
     if (n === null) return;
     sfx('click');
     look.append(el('div', {}, fill(M.done, { n: String(n) })));
-  });
+  }));
   add();
   // The arrow keys turn to the next work anywhere else on the card.
   return el('details.many-out', { onkeydown: (e: KeyboardEvent) => { if (e.key.startsWith('Arrow')) e.stopPropagation(); } }, el('summary', {}, M.title), el('p.hint', {}, M.about), words, more, list, look, go);

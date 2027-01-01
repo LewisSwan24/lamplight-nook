@@ -16,7 +16,18 @@ function monthDay(said: string): string | undefined {
 /** People as they stand in a list or a table, one to a line (plan-2.1.md K524): the name first, a birthday wherever it is, and the rest as a note. */
 export function listedPeople(text: string): Card[] {
   const out = new Map<string, Card>();
-  for (const typed of text.normalize('NFKC').split(/\r?\n/)) {
+  const rows = text.normalize('NFKC').split(/\r?\n/);
+  // An address book saved as a table has the two halves of a name in columns of their own.
+  const heads = rows.find((r) => r.trim())?.split(/\t|,|;/).map((c) => c.trim().replace(/^"|"$/g, '')) ?? [];
+  const [given, family] = [heads.findIndex((h) => /^(?:first|given) name$|^名$/i.test(h)), heads.findIndex((h) => /^(?:last|family) name$|^surname$|^姓$/i.test(h))];
+  const whole = (row: string): string => {
+    if (given < 0 || family < 0) return row;
+    const cells = row.split(/\t|,|;/).map((c) => c.trim());
+    const [a, b] = [cells[given] ?? '', cells[family] ?? ''];
+    const name = /[\u4e00-\u9fff]/.test(a + b) ? b + a : [a, b].filter(Boolean).join(' ');
+    return [name, ...cells.filter((_, i) => i !== given && i !== family)].join('\t');
+  };
+  for (const typed of rows.filter((r, i) => given < 0 || family < 0 || i > rows.findIndex((x) => x.trim())).map(whole)) {
     const line = inDigits(/^\s*\d{1,2}[月./-]\s*\d/.test(typed) ? typed : unnumbered(typed)).trim();
     if (!line) continue;
     const cells = line.split(/\t|,|，|;|；/).map((c) => c.trim());
@@ -24,8 +35,10 @@ export function listedPeople(text: string): Card[] {
     const m = DAY_IN.exec(line);
     // A telephone number has no month in it.
     const born = m && !/\d$/.test(line.slice(0, m.index)) ? monthDay(m[0]) : undefined;
-    const spaced = line.replace(/^([\u4e00-\u9fff]{2,4})\s+(?=\S)/, '$1\t').replace(/^(\D{1,24}?)\s+(?=\+?\d{5})/, '$1\t');
-    const rest = (born ? `${line.slice(0, m!.index)}\t${line.slice(m!.index + m![0].length)}` : spaced).replace(/(?:的)?(?:生日|出生(?:日期)?)\s*(?:是|:)?|['’]s birthday(?: is| on|:)?|\bbirthday(?: is|:)?|\bborn(?: on)?\b/gi, '\t');
+    // The number of a telephone begins the next cell: "小王 13800000000 1月5日", "Ann Lee 020 7946 0000".
+    const apart = (s: string) => s.replace(/^(\D{1,24}?)\s+(?=\+?\d(?:[ -]?\d){6})/, '$1\t');
+    const spaced = apart(line.replace(/^([\u4e00-\u9fff]{2,4})\s+(?=\S)/, '$1\t'));
+    const rest = (born ? apart(`${line.slice(0, m!.index)}\t${line.slice(m!.index + m![0].length)}`) : spaced).replace(/(?:的)?(?:生日|出生(?:日期)?)\s*(?:是|:)?|['’]s birthday(?: is| on|:)?|\bbirthday(?: is|:)?|\bborn(?: on)?\b/gi, '\t');
     const [first, ...more] = rest.split(cells.length > 1 || born ? /\t|,|，|;|；|\s+[-–—:]\s*|[:：]|\s*[()（）]\s*/ : /\t|\s{2,}|\s*[:：]\s*/).map((c) => c.trim().replace(/^[-–—:]+|[-–—:]+$/g, '').trim()).filter(Boolean);
     if (!first || /\d{3}/.test(first) || [...first].length > PERSON_CHARS) continue;
     const note = [...more.join('；')].slice(0, PERSON_NOTE).join('');

@@ -3,7 +3,7 @@ import { nextItems, notesInOrder, threeOn } from '../../shared/desk';
 import { nowOn } from '../../shared/dayplan';
 import { FOCUS_CHARS, FOCUS_MAX, FOCUS_MIN, FOCUS_MINUTES, focusByDay, leftMs, type FocusClock, type FocusEntry } from '../../shared/focus';
 import { FOCUS_GOALS, RESTS, ROUND_COUNTS, streaks } from '../../shared/focus';
-import { fill, locale, strings } from '../../shared/i18n';
+import { dateFormat, fill, strings } from '../../shared/i18n';
 import type { LamplightApi } from '../../shared/types';
 import { el, layer } from './dom';
 import { closeButton, closePanel, replaceOpen } from './panels';
@@ -17,7 +17,7 @@ export const minutesWords = (m: number) => (m < 60 ? fill(F.minutes, { n: String
 const week = (list: readonly FocusEntry[], today: string) => focusBars(focusByDay(list, today, DAYS), today);
 export function focusBars(days: { day: string; minutes: number }[], today: string): HTMLElement {
   const most = Math.max(60, ...days.map((d) => d.minutes));
-  const name = (day: string) => { const [y, m, d] = day.split('-').map(Number); return new Intl.DateTimeFormat(locale(), { weekday: 'narrow' }).format(new Date(y, m - 1, d)); };
+  const name = (day: string) => { const [y, m, d] = day.split('-').map(Number); return dateFormat({ weekday: 'narrow' }).format(new Date(y, m - 1, d)); };
   return el('div.focus-week', { role: 'img', 'aria-label': days.map((d) => `${d.day} ${minutesWords(d.minutes)}`).join(', ') },
     ...days.map((d) => el(`div.focus-day${d.day === today ? '.today' : ''}`, { title: minutesWords(d.minutes) },
       el('span.focus-bar', { style: `height:${Math.round((d.minutes / most) * 64)}px` }), el('span', {}, name(d.day)))));

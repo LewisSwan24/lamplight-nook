@@ -1,5 +1,5 @@
 import type { Desk, DeskChange } from '../../shared/desk';
-import { fill, locale, strings } from '../../shared/i18n';
+import { dateFormat, fill, strings } from '../../shared/i18n';
 import { another, eaten, MEAL_CHARS, mondayOf, weekDays } from '../../shared/meals';
 import { dishesIn, shopping } from '../../shared/recipes';
 import { cook } from './recipes';
@@ -8,7 +8,7 @@ import { el } from './dom';
 import { closeButton, closePanel, replaceOpen } from './panels';
 
 const E = strings.ui.meals;
-const say = (day: string, how: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale(), { ...how, timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
+const say = (day: string, how: Intl.DateTimeFormatOptions) => dateFormat({ ...how, timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
 
 /** The week's meals (plan-2.1.md K119): a line for each, one out of what was eaten before for the asking, and the lot handed over for a shopping list. */
 export async function showMeals(api: LamplightApi, today: string, shop: (want: string) => void, monday = mondayOf(today)) {

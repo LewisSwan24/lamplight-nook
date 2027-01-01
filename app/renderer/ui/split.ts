@@ -49,7 +49,7 @@ export async function showSplit(api: LamplightApi, desk?: Desk, by = 0): Promise
     const { paid } = split;
     const give = settle(balances(split));
     const lines = give.map((g) => fill(S.give, { from: who[g.from], to: who[g.to], sum: money(g.sum) }));
-    const total = paid.reduce((n, p) => n + p.sum, 0);
+    const total = paid.reduce((n, p) => n + (p.back ? 0 : p.sum), 0);
     // One's own part of it goes into one's own accounts; which one is oneself is asked once.
     const each = shares(split);
     const mine = el('div');

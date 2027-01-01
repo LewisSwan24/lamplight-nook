@@ -1,5 +1,5 @@
 import type { Desk, DeskChange } from '../../shared/desk';
-import { fill, locale, strings } from '../../shared/i18n';
+import { dateFormat, fill, strings } from '../../shared/i18n';
 import type { LamplightApi } from '../../shared/types';
 import { timeThere, ZONE_CHARS, type Zone } from '../../shared/zones';
 import { el } from './dom';
@@ -11,7 +11,7 @@ const dayWord = (day: number) => (day > 0 ? Z.tomorrow : day < 0 ? Z.yesterday :
 export const zoneWords = (z: Zone, now: Date) => { const t = timeThere(z.zone, now); return fill(Z.line, { name: z.name, time: t.time, day: dayWord(t.day) }).trim(); };
 /** What a place is called in the reader's language: the city out of the zone's own name, and the zone's. */
 const placeName = (zone: string) => {
-  const long = new Intl.DateTimeFormat(locale(), { timeZone: zone, timeZoneName: 'longGeneric' }).formatToParts(new Date()).find((p) => p.type === 'timeZoneName')?.value ?? '';
+  const long = dateFormat({ timeZone: zone, timeZoneName: 'longGeneric' }).formatToParts(new Date()).find((p) => p.type === 'timeZoneName')?.value ?? '';
   return `${zone.split('/').pop()!.replaceAll('_', ' ')} \u00B7 ${long}`;
 };
 
@@ -26,7 +26,7 @@ export async function showZones(api: LamplightApi) {
   const at = el('span');
   const draw = () => {
     const now = new Date(Date.now() + by * 3_600_000);
-    const here = new Intl.DateTimeFormat(locale(), { weekday: 'short', hour: '2-digit', minute: '2-digit' }).format(now);
+    const here = dateFormat({ weekday: 'short', hour: '2-digit', minute: '2-digit' }).format(now);
     at.textContent = by ? fill(Z.then, { time: here }) : fill(Z.now, { time: here });
     list.replaceChildren(...(desk.zones.length ? desk.zones.map((z) => {
       const t = timeThere(z.zone, now);

@@ -32,7 +32,7 @@ export function added(much: readonly string[]): string {
   for (const m of much) { const p = /^(\d+(?:\.\d+)?)\s*([^\d]*)$/.exec(m.trim()); if (p) by.set(p[2].trim(), (by.get(p[2].trim()) ?? 0) + Number(p[1])); else other.push(m); }
   return [...[...by].map(([unit, n]) => [String(Math.round(n * 100) / 100), unit].filter(Boolean).join(' ')), ...other].join(' + ');
 }
-const MANY = '(\\d+(?:\\.\\d+)?(?:\\s+\\d\\/\\d)?\\s?[½¼¾⅓⅔]?|\\d\\/\\d|[½¼¾⅓⅔]|[一二两三四五六七八九十]{1,3}|半)';
+const MANY = '(\\d+(?:\\.\\d+)?(?:\\s+\\d\\/\\d)?\\s?[½¼¾⅓⅔]?|\\d\\/\\d|[½¼¾⅓⅔]|[一二两三四五六七八九十]{1,3}|半|\\b(?:an?|one|two|three|four|five|six|eight|ten|twelve|fifteen|twenty|thirty|forty(?:[ -]five)?)(?=\\s))';
 const HOUR_WORDS = '个半小时|个半钟头|个?小时|个?钟头|hours?\\b|hrs?\\b|h(?![a-z])';
 const MINUTE_WORDS = '分钟|(?<=\\d\\s?)分(?![之成量别开])|minutes?\\b|mins?\\b';
 const TIMES = new RegExp('(?<![\\d./第])' + MANY + '(?:\\s*(?:-|~|\\u2013|到|至|to|or|或)\\s*' + MANY + ')?\\s*(?:(' + HOUR_WORDS + ')(?:\\s*(?:零|又|and|,)?\\s*' + MANY + '\\s*(?:' + MINUTE_WORDS + '))?|(' + MINUTE_WORDS + '))|\\bhalf an hour\\b', 'gi');
@@ -47,6 +47,7 @@ const HAN = '一二三四五六七八九十';
 const UNIT = '个|颗|粒|勺|大勺|小勺|汤匙|茶匙|片|根|瓣|斤|两|克|把|块|碗|杯|只|条|头|盒|包|袋|张|朵|棵|段|滴|撮|瓶|罐|听|串|节|束|扎|盘|匙|毫升|公斤|千克|升';
 const SAID = new RegExp(`(${'[一二两三四五六七八九十半]'}{1,3})(?=\\s*(?:大|小)?(?:${UNIT}))`);
 const FRACTIONS: Record<string, number> = { '½': 1 / 2, '¼': 1 / 4, '¾': 3 / 4, '⅓': 1 / 3, '⅔': 2 / 3 };
+const TOLD_EN: Record<string, number> = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, eight: 8, ten: 10, twelve: 12, fifteen: 15, twenty: 20, thirty: 30, forty: 40, 'forty-five': 45 };
 /** 1/2, 1 1/2, ½, 1½, 三, 半 and 200 alike. */
 function amountOf(s: string): number {
   const f = /^(?:(\d+)\s*)?([½¼¾⅓⅔])$/.exec(s);
@@ -55,6 +56,8 @@ function amountOf(s: string): number {
   if (over) return Number(over[1] ?? 0) + Number(over[2]) / Number(over[3]);
   if (/^\d/.test(s)) return Number(s);
   if (s === '半') return 0.5;
+  const word = s.toLowerCase().replace(' ', '-');
+  if (word in TOLD_EN) return TOLD_EN[word];
   const [tens, ones] = s.replace(/两/g, '二').includes('十') ? s.replace(/两/g, '二').split('十') : ['', s.replace(/两/g, '二')];
   const digit = (c: string) => HAN.indexOf(c) + 1;
   return (s.includes('十') ? (tens ? digit(tens) : 1) * 10 : 0) + (ones ? digit(ones) : 0);
@@ -63,11 +66,14 @@ const ENGLISH = 'kg|g|mg|ml|l|oz|lbs?|cups?|tbsps?|tsps?|tablespoons?|teaspoons?
 const SAID_EN: Record<string, number> = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, twelve: 12, 'half a dozen': 6, 'a dozen': 12, dozen: 12 };
 /** "two eggs", "a loaf of bread", "half a dozen eggs" with the number written as one; "a lemon" stays. */
 const counted = (line: string): string => line.replace(new RegExp(`^(?:(half a dozen|(?:a )?dozen|two|three|four|five|six|seven|eight|nine|ten|twelve)(?=\\s+[a-z])|(an?|one)(?=\\s+(?:${ENGLISH})\\s+(?:of\\s+)?[a-z]))`, 'i'), (w) => String(SAID_EN[w.toLowerCase()]));
-const FIGURE = '(?:\\d+\\s+\\d+\\/\\d+|\\d+\\/\\d+|\\d*\\s*[½¼¾⅓⅔]|\\d+(?:\\.\\d+)?(?:\\s*[-–~]\\s*\\d+(?:\\.\\d+)?)?)';
+const FIGURE = '(?:\\d+\\s+\\d+\\/\\d+|\\d+\\/\\d+|\\d*\\s*[½¼¾⅓⅔]|\\d+(?:\\.\\d+)?(?:\\s*(?:[-–~到]|to\\b|or\\b)\\s*\\d+(?:\\.\\d+)?)?)';
 const LEAD = new RegExp(`^(${FIGURE}(?=\\s*(?:(?:大|小)?(?:${UNIT})|(?:${ENGLISH})(?![a-z])|[\\u4e00-\\u9fff]))|[一二两三四五六七八九十半]{1,3}(?=\\s*(?:大|小)?(?:${UNIT})))\\s*((?:大|小)?(?:${UNIT})|(?:${ENGLISH})(?![a-z])|)\\s*的?\\s*([\\u4e00-\\u9fff].*)$`, 'i');
 /** "鸡蛋 3 个", "鸡蛋三个", "flour 200 g" and "200 g of flour": what it is, and how much of it. */
 export function amountIn(written: string): { name: string; much: string } {
-  const line = counted(written);
+  // "200g/7oz butter" says one amount twice, "1 (400g) can" says how large the can is, and the juice of a lemon is a lemon to buy.
+  const line = counted(written.replace(/^(\d+(?:\.\d+)?\s*(?:kg|g|ml|l))\s*\/\s*[\d½¼¾⅓⅔ ./]+\s*(?:fl\.? ?oz|oz|lbs?|pints?|cups?)\b\.?/i, '$1').replace(/^(\d+)\s*[(（][^()（）]*[)）]\s*(?=[a-z])/i, '$1 ').replace(/^([\d½¼¾⅓⅔ ./]+(?:cups?|tbsps?|tsps?|cans?|tins?|packs?|packets?|sticks?|jars?))\s*[(（][^()（）]*[)）]\s*(?=[a-z])/i, '$1 ').replace(/^(?:(?:juice|zest|rind)(?: and )?)+ of (?=[\d½a-z])/i, ''));
+  const by = /^(.*[^\s\d].*?)\s*[x×]\s*(\d+)$/i.exec(line);
+  if (by) return { name: by[1].trim(), much: by[2] };
   // "半勺盐", "两个鸡蛋", "300ml 牛奶": the amount stands in front (plan-2.1.md K532); "三文鱼" and "五花肉" have none.
   const lead = LEAD.exec(line);
   if (lead) return { name: lead[3].trim(), much: `${/^[\d½¼¾⅓⅔]/.test(lead[1]) ? lead[1].trim() : amountOf(lead[1])} ${lead[2]}`.trim() };
@@ -121,10 +127,11 @@ export function wholeRecipe(copied: string): { name: string; need: string[]; how
   const need: string[] = [];
   for (const [i, raw] of lines.slice(from, to).entries()) {
     const l = NEED.test(raw) && (i === 0 && head || raw.replace(NEED, '') === '' || /[:：]/.test(raw)) ? raw.replace(NEED, '') : raw;
-    if (!l) continue;
+    // How long it takes and for how many is nothing to buy.
+    if (!l || /^(?:prep|cook|total|ready|baking|serves|servings?|makes|yield|difficulty)\b[^,]*(?:\d|:)|^(?:准备|烹饪|制作|烹调|用餐|总)?(?:时间|时长|耗时|难度|份量|人数)\s*[:：]?/i.test(l)) continue;
     if (ONLY_MUCH.test(l) && need.length && !/\d|适量|少许/.test(need.at(-1)!)) { need[need.length - 1] += ` ${l}`; continue; }
     // Several on one line, as they often are.
-    need.push(...l.split(/[，、;；]|,(?!\d)(?=\s*\d|\s*[\u4e00-\u9fff])/).map((p) => p.replace(/\s*[:：]\s*/, ' ').trim()).filter(Boolean));
+    need.push(...l.split(/[，、;；]|,(?!\d)(?=\s*\d|\s*[\u4e00-\u9fff])/).map((p) => p.replace(/\s*[:：]\s*/, ' ').replace(/[。.]$/, '').trim()).filter(Boolean));
   }
   const how: string[] = [];
   let bare = '';
@@ -136,7 +143,7 @@ export function wholeRecipe(copied: string): { name: string; need: string[]; how
   }
   if (need.length < 2 || !how.length) return null;
   const serves = /(\d{1,2})\s*(?:人份|人吃|个人|servings?|people)|\bserves:?\s*(\d{1,2})/i.exec(copied);
-  const title = head && from === 0 ? '' : lines[0].replace(/^[【#\s]+|[】\s]+$/g, '').replace(/\s*[（(]\s*(?:\d{1,2}\s*(?:人份|人吃|个人|servings?|people)|serves:?\s*\d{1,2})\s*[)）]/i, '').replace(/的(?:家常)?做法$/, '');
+  const title = head && from === 0 ? '' : lines[0].replace(/^[【#\s]+|[】\s]+$/g, '').replace(/\s*[（(]\s*(?:\d{1,2}\s*(?:人份|人吃|个人|servings?|people)|serves:?\s*\d{1,2})\s*[)）]/i, '').replace(/的(?:家常)?做法\s*[:：]?$/, '');
   return { name: [...title].slice(0, RECIPE_NAME).join(''), need: need.slice(0, NEED_MAX), how: how.join('\n').slice(0, HOW_CHARS), ...(serves ? { serves: Number(serves[1] ?? serves[2]) } : {}) };
 }
 

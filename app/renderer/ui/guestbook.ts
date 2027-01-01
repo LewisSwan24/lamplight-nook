@@ -1,6 +1,6 @@
 import { guestbookPages, type GuestbookEntry } from '../../shared/guestbook';
 import type { Holiday } from '../../shared/holidays';
-import { fill, locale, strings } from '../../shared/i18n';
+import { dateFormat, fill, strings } from '../../shared/i18n';
 import type { GuestId } from '../../shared/types';
 import { el } from './dom';
 import { closeButton, replaceOpen } from './panels';
@@ -13,7 +13,7 @@ export const guestbookLine = (e: Pick<GuestbookEntry, 'who' | 'n' | 'holiday'>) 
 
 const dayOf = (date: string) => {
   const [y, m, d] = date.split('-').map(Number);
-  return new Intl.DateTimeFormat(locale(), { year: 'numeric', month: 'long', day: 'numeric', weekday: 'short' }).format(new Date(y, m - 1, d));
+  return dateFormat({ year: 'numeric', month: 'long', day: 'numeric', weekday: 'short' }).format(new Date(y, m - 1, d));
 };
 
 /** One line in the book: what was written, in the hand, and who wrote it under it. */

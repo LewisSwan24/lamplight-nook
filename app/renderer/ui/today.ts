@@ -1,4 +1,4 @@
-import { fill, locale, strings } from '../../shared/i18n';
+import { dateFormat, fill, strings } from '../../shared/i18n';
 import type { ActorId, GuestId } from '../../shared/types';
 import { whenOf, type TownDay, type TownEvent, type Waiting } from '../game/today';
 import type { Sky } from '../game/weather';
@@ -12,7 +12,7 @@ import { closeButton, closePanel, replaceOpen } from './panels';
  */
 export function showToday(at: { now: Date; sky: Sky; events: TownEvent[]; waiting: Waiting[]; week: TownDay[]; /** How many things of the user's own a day holds, and those seven days (plan-2.1.md K442). */ own: { on: (day: string) => number; go: (day: string) => void }; three: HTMLElement; /** What one of the staff would make next (plan-2.1.md K213). */ hunch: HTMLElement | null; print: () => void; /** The time where other people are (plan-2.1.md K130). */ zones: { text: string[]; go: () => void } }, go: (e: TownEvent) => (() => void) | null) {
   const T = strings.ui.today;
-  const date = (d: Date, style: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale(), style).format(d);
+  const date = (d: Date, style: Intl.DateTimeFormatOptions) => dateFormat(style).format(d);
   const order = { now: 0, soon: 1, all: 2, over: 3 };
   const today = at.events.map((e) => ({ e, when: whenOf(e, at.now) })).sort((a, b) => order[a.when] - order[b.when]);
   const row = (text: string, note: string, to: (() => void) | null, cls = '') => el(`li${cls}`, {},
@@ -71,7 +71,8 @@ const nameOf = (who: string) => (strings.actors as Record<string, string>)[who] 
 function eventText(e: TownEvent): string {
   const T = strings.ui.today.kinds;
   switch (e.kind) {
-    case 'holiday': return fill(T.holiday, { name: strings.ui.chronicle.holidays[e.holiday] });
+    case 'holiday':
+    case 'dressed': return fill(T[e.kind], { name: strings.ui.chronicle.holidays[e.holiday] });
     case 'shower': return fill(T.shower, { name: strings.ui.sights.showers[e.shower] });
     case 'term': return fill(T.term, { name: strings.ui.today.terms[e.term] });
     case 'birthday': return fill(T.birthday, { who: nameOf(e.who as ActorId) });

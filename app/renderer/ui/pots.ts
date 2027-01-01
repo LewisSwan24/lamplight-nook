@@ -1,12 +1,12 @@
 import { DAYS, growthOf, inBloom, PLANTS, seeds, thirsty, type Plant, type Pot, type Pots } from '../../shared/pots';
-import { fill, locale, strings } from '../../shared/i18n';
+import { dateFormat, fill, strings } from '../../shared/i18n';
 import type { LamplightApi } from '../../shared/types';
 import { sfx } from '../audio/sound';
 import { el } from './dom';
 import { closeButton, replaceOpen } from './panels';
 
 const P = strings.ui.pots;
-const dayOf = (day: string) => new Intl.DateTimeFormat(locale(), { month: 'long', day: 'numeric', timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
+const dayOf = (day: string) => dateFormat({ month: 'long', day: 'numeric', timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
 
 /** Everything here is drawn in code, 16 by 24 to a pot. */
 const COLORS: Record<string, string> = { g: '#4f7a3a', l: '#7fa85a', y: '#e8b84a', o: '#d98032', r: '#c8483c', p: '#e39aa8', w: '#faf6ec', v: '#8a6bb0', V: '#a98bcb', u: '#5a7fc0', k: '#6b4a33' };

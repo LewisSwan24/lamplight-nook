@@ -10,16 +10,27 @@ export const TOLD_MOST = 1000;
 const DAY = /^(?:交易|记账|入账|付款|支付|创建)*(?:日期|时间|日)$|交易时间|交易日|\bdate\b|^time$|posted/i;
 const OUT = /^(?:支出|借方|付款金额|withdrawals?|debit|money out|paid out)/i;
 const IN = /^(?:收入|贷方|存入|收款金额|deposits?|credit|money in|paid in)/i;
-const SUM = /金额|发生额|amount|^sum$/i;
+const SUM = /金额|发生额|amount|^(?:sum|value|gross)$/i;
+/** What kind of payment it was, in the bank's own words. */
+const TYPE = /交易类型|^(?:transaction )?type$/i;
+const TO_BANK = /^(?:general withdrawal|transfer to bank)/i;
 const WAY = /收入?\s*\/\s*支|收\s*\/\s*支|收支|借贷|direction/i;
-const WHO = /交易对方|对方(?:户名|名称|账户名)?$|商户|merchant|payee|counterparty/i;
-const WHAT = /商品|摘要|说明|用途|description|memo|details|narrative|备注|reference/i;
+/** A column that says of each payment which way it went, whatever stands over it. */
+const WAY_WORD = /^(?:dr|cr|debit|credit)\.?$/i;
+const WHO = /交易对方|对方(?:户名|名称|账户名)?$|商户|merchant|payee|counterparty|^name$/i;
+const WHAT = /商品|摘要|说明|用途|description|memo|details|narrati(?:ve|on)|particulars|remarks|备注|reference/i;
 const STATE = /状态|status/i;
 const NOT_DONE = /关闭|失败|撤销|取消|全额退款|cancel|fail|declin|revers/i;
 
-/** 1,234.50, ¥12, (30.00) and -5 alike, in hundredths with their sign. */
+/** What a card was paid off with, or what only comes in: they tell which way a sheet's signs go. */
+const PAID_OFF = /thank ?you|payment received|autopay|还款/i;
+const COMES_IN = /salary|payroll|wages?\b|deposit|工资|薪/i;
+
+/** 1,234.50, ¥12, (30.00), 45.10-, 12,50 and -5 alike, in hundredths with their sign. */
 export function sumIn(v: string): number | null {
-  const s = v.replace(/[\s,，￥¥$€£]|元|CNY|RMB|USD|AUD|EUR|GBP/gi, '').replace(/^[\u2212\uFF0D]/, '-');
+  const s = v.replace(/(?:US|HK|NT|NZ|AU|CA|SG|[ACS])(?=\$)|[\s￥¥$€£₹]|元|CNY|RMB|USD|AUD|EUR|GBP|HKD|CAD|SGD|NZD|INR|(?:DR|CR)\.?$/gi, '').replace(/^[\u2212\uFF0D]/, '-')
+    // One or two figures after the last comma are cents, as much of Europe writes them; three are thousands.
+    .replace(/^([^,]*),(\d{1,2})(?!\d)/, (_, whole: string, cents: string) => `${whole.replace(/\./g, '')}.${cents}`).replace(/[,，]/g, '').replace(/^([\d.]+)-$/, '-$1');
   const m = /^(\()?([+-]?\d+(?:\.\d+)?)\)?$/.exec(s);
   return m ? Math.round(Number(m[2]) * 100) * (m[1] ? -1 : 1) : null;
 }
@@ -63,11 +74,20 @@ export function statementIn(given: readonly (readonly string[])[], purse: readon
   const [rows, top] = headAt < 0 ? [headed(given), 0] : [given, headAt];
   if (!rows.length) return [];
   const heads = rows[top].map((c) => c.trim());
-  const at = (what: RegExp, not?: RegExp) => heads.findIndex((h) => what.test(h) && !not?.test(h));
-  const [day, out, into, way, who, what, state] = [at(DAY), at(OUT, WAY), at(IN, WAY), at(WAY), at(WHO), at(WHAT), at(STATE)];
-  const sum = heads.findIndex((h, i) => i !== out && i !== into && SUM.test(h));
+  const body = rows.slice(top + 1).filter((r) => r.some((c) => c.trim()));
+  const byWord = heads.findIndex((_, i) => body.length > 0 && body.filter((r) => WAY_WORD.test((r[i] ?? '').trim())).length >= body.length * 0.8);
+  const headWay = heads.findIndex((h) => WAY.test(h));
+  const way = byWord >= 0 ? byWord : headWay;
+  const at = (what: RegExp) => heads.findIndex((h, i) => i !== way && i !== headWay && what.test(h));
+  const [day, out, into, who, what, state] = [at(DAY), at(OUT), at(IN), at(WHO), at(WHAT), at(STATE)];
+  const sum = heads.findIndex((h, i) => i !== out && i !== into && i !== way && SUM.test(h));
+  const type = heads.findIndex((h, i) => i !== way && TYPE.test(h));
   const cell = (r: readonly string[], i: number) => (i < 0 ? '' : (r[i] ?? '').trim());
-  const signed = way < 0 && sum >= 0 && rows.slice(top + 1).some((r) => (sumIn(cell(r, sum)) ?? 0) < 0);
+  const signed = way < 0 && sum >= 0 && body.some((r) => (sumIn(cell(r, sum)) ?? 0) < 0);
+  // A card's own sheet has what was bought above nothing, and what paid the card off below it.
+  const said = (r: readonly string[]) => `${cell(r, who)} ${cell(r, what)}`;
+  const [above, below] = [body.filter((r) => (sumIn(cell(r, sum)) ?? 0) > 0), body.filter((r) => (sumIn(cell(r, sum)) ?? 0) < 0)];
+  const ofCard = signed && !above.some((r) => COMES_IN.test(said(r))) && (below.some((r) => PAID_OFF.test(said(r))) || (above.length >= 5 && above.length >= below.length * 3));
   const turned = dayFirst(rows.slice(top + 1).map((r) => yearWhole(cell(r, day))));
   const has = new Map<string, number>();
   for (const l of purse) { const k = `${l.day} ${l.sum} ${isIn(l.kind)}`; has.set(k, (has.get(k) ?? 0) + 1); }
@@ -78,21 +98,26 @@ export function statementIn(given: readonly (readonly string[])[], purse: readon
     const i = from.findIndex((x) => fits(x) && Math.abs(daysTo(x.day, day)) <= NEAR);
     return i < 0 ? undefined : from.splice(i, 1)[0];
   };
+  // A purchase given back whole is closed and left out, and what came back for it goes with it.
+  const closed = body.filter((r) => NOT_DONE.test(cell(r, state))).map((r) => `${cell(r, who)} ${Math.abs(sumIn(cell(r, sum)) ?? 0)}`);
   return rows.slice(top + 1).flatMap((r): Told[] => {
     const on = dayOf(turned ? yearWhole(cell(r, day)).replace(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})/, '$3-$2-$1') : yearWhole(cell(r, day)));
     if (!on || NOT_DONE.test(cell(r, state))) return [];
     const [gone, came] = [sumIn(cell(r, out)), sumIn(cell(r, into))];
     const n = gone || came || sumIn(cell(r, sum));
     if (!n || Math.abs(n) > SUM_MOST) return [];
-    const said = cell(r, way);
+    const marked = /(?:DR|CR)\.?$/i.exec(cell(r, sum))?.[0] ?? '';
+    const said = cell(r, way) || marked;
     const words = [...new Set([cell(r, who), cell(r, what)].filter((w) => w && w !== '/'))].join(' ');
     // A wallet does not count money given back as coming in, but it did.
     const back = /退款|refund/i.test(`${words} ${cell(r, state)}`) && !/支出/.test(said);
-    const cameIn = back ? true : gone ? false : came ? true : said ? /收入|贷|credit|\bin\b/i.test(said) : signed ? n > 0 : false;
-    const own = !back && !gone && !came && !!said && !/收入|支出|借|贷|credit|debit|\bin\b|\bout\b/i.test(said);
+    const undone = back ? closed.indexOf(`${cell(r, who)} ${Math.abs(n)}`) : -1;
+    if (undone >= 0) { closed.splice(undone, 1); return []; }
+    const cameIn = back ? true : gone ? false : came ? true : said ? /收入|贷|credit|\bcr\b|\bin\b/i.test(said) : signed ? n > 0 !== ofCard : false;
+    const own = TO_BANK.test(cell(r, type)) || !back && !gone && !came && !!said && byWord < 0 && !/收入|支出|借|贷|credit|debit|\b[cd]r\b|\bin\b|\bout\b/i.test(said);
     const note = [...words].slice(0, PURSE_CHARS).join('').trim();
     const last = lastLike(purse, note)?.kind;
-    const kind: PurseKind = last && isIn(last) === cameIn ? last : cameIn ? (back ? 'refund' : /工资|薪|salary|payroll|wage/i.test(words) ? 'pay' : 'income') : kindOf(words);
+    const kind: PurseKind = last && isIn(last) === cameIn ? last : cameIn ? (back ? 'refund' : /工资|薪|salary|payroll|wage/i.test(`${words} ${cell(r, type)}`) ? 'pay' : 'income') : kindOf(words);
     const k = `${on} ${Math.abs(n)} ${cameIn}`;
     const exact = (has.get(k) ?? 0) > 0;
     if (exact) has.set(k, has.get(k)! - 1);

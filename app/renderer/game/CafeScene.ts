@@ -892,7 +892,8 @@ export class CafeScene extends Phaser.Scene {
     const at = { counter: { x: FORM_POS.x - 7, y: FORM_POS.y - 11 }, bell: { x: BELL_POS.x + 1, y: BELL_POS.y - 11 }, board: { x: slate.x + slate.w - 3, y: slate.y - 6 } }[spot];
     // 5x9: a white tag with an ink "!" and a little tail pointing at the form.
     const TAG = ['wwwww', 'wwkww', 'wwkww', 'wwkww', 'wwwww', 'wwkww', 'wwwww', '.www.', '..w..'];
-    const g = this.add.graphics(at).setDepth(this.counterTop + 0.2);
+    // Over the night's shade: somebody new may well come of an evening, and this is what shows them where to start.
+    const g = this.add.graphics(at).setDepth(1001);
     TAG.forEach((row, y) => [...row].forEach((c, x) => {
       if (c === 'w') g.fillStyle(0xfbf6ec, 1).fillRect(x, y, 1, 1);
       if (c === 'k') g.fillStyle(0xb5653b, 1).fillRect(x, y, 1, 1);

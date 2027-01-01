@@ -3,7 +3,7 @@ import { birthdayOn, termOn, type Term } from '../../shared/calendar';
 import { CONCERT } from '../../shared/bandstand';
 import { CLUB_DAY } from '../../shared/clubnights';
 import { HOURS, HOURS_SHOPS, type HoursShop } from '../../shared/hours';
-import { holidayOn, type Holiday } from '../../shared/holidays';
+import { festivalOn, holidayOn, type Holiday } from '../../shared/holidays';
 import { localDay } from '../../shared/localday';
 import { fullOn } from '../../shared/moon';
 import { showerOn, type Shower } from '../../shared/sights';
@@ -24,7 +24,7 @@ export type TownSoFar = {
 };
 /** `from` and `to` in hours of the day; one with neither is for the whole day. */
 export type TownEvent =
-  | { kind: 'holiday'; holiday: Holiday; first: boolean }
+  | { kind: 'holiday' | 'dressed'; holiday: Holiday }
   | { kind: 'term'; term: Term }
   | { kind: 'birthday'; who: ActorId }
   | { kind: 'orders' }
@@ -40,8 +40,10 @@ const STORM: Sky = 'storm';
 export function eventsOn(date: Date, so: TownSoFar): TownEvent[] {
   const out: TownEvent[] = [];
   const holiday = holidayOn(date);
-  const yesterday = new Date(date.getFullYear(), date.getMonth(), date.getDate() - 1, 12);
-  if (holiday) out.push({ kind: 'holiday', holiday, first: holidayOn(yesterday) !== holiday });
+  // Christmas is the 25th; from the 18th the town is only dressed for it.
+  const itself = festivalOn(date);
+  if (itself) out.push({ kind: 'holiday', holiday: itself });
+  else if (holiday) out.push({ kind: 'dressed', holiday });
   const term = termOn(date);
   if (term) out.push({ kind: 'term', term });
   for (const who of birthdayOn(date)) out.push({ kind: 'birthday', who });
@@ -62,7 +64,7 @@ export type TownDay = { date: Date; sky: Sky; events: TownEvent[] };
 export const weekAfter = (from: Date, so: TownSoFar): TownDay[] =>
   Array.from({ length: 6 }, (_, i) => {
     const date = new Date(from.getFullYear(), from.getMonth(), from.getDate() + i + 1, 12);
-    return { date, sky: skyOn(date), events: eventsOn(date, so).filter((e) => e.kind !== 'rest' && (e.kind !== 'holiday' || e.first)) };
+    return { date, sky: skyOn(date), events: eventsOn(date, so).filter((e) => e.kind !== 'rest' && e.kind !== 'dressed') };
   });
 
 /** Whether it is on now, still to come today, or over. */

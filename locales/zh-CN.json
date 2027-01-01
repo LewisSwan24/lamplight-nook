@@ -888,6 +888,7 @@
       "welcomeTitle": "欢迎光临小灯屋",
       "welcomeText": "我是阿灯，这家店的店长。我们怎么称呼你？",
       "namePlaceholder": "比如：小林",
+      "nameMissing": "先写个称呼，随便哪个都行，以后能改。",
       "welcomeLook": "再挑一个你来店里时的样子：",
       "next": "下一步",
       "checkTitle": "开工前看一眼",
@@ -980,7 +981,7 @@
       "modelTiers": { "best": "最好", "balanced": "均衡", "saver": "省钱" },
       "modelCostLedger": "平均每单约 {cost}",
       "modelCostTable": "每单约 {cost}，估的",
-      "modelHint": "委托单的“更多”里能为一单另选。和阿灯商量最多用“均衡”。",
+      "modelHint": "委托单的“还想交代的”里能为一单另选。和阿灯商量最多用“均衡”。",
       "provider": {
         "label": "接口",
         "kinds": {
@@ -1322,7 +1323,7 @@
       "sourceTitle": "交来的文件找不到了",
       "sourceText": "可能挪走了、改了名，或者正被别的程序占着。这单还没开工，也没花钱。放回原处再试一次，或者重新递一张委托单。",
       "heldTitle": "那份文件还开着",
-      "heldText": "上回做的那份正在别的程序里开着，改好了也存不进去。这一轮还没开工，也没花钱。把它关掉，再试一次。",
+      "heldText": "上回做的那份正在别的程序里开着，改好了也存不进去。这一轮还没开工，也没花钱。关掉那份文件，再试一次。",
       "placeTitle": "放作品的地方打不开",
       "placeText": "可能是硬盘没插上，也可能是磁盘满了。这单还没开工，也没花钱。弄好以后再试一次，或者到设置里换一个地方放。",
       "tryAgain": "再试一次",
@@ -3691,6 +3692,8 @@
       "storiesText": "街坊和店员讲过的故事，都记在这里，点开能再看一遍。",
       "storyChapter": "第{n}章 · {title}",
       "storyBlank": "第{n}章 · 还没讲",
+      "storiesToCome": "还有 {n} 章没讲",
+      "storiesSilent": "还没开始讲的：{names}",
       "ledgerJoin": "、",
       "ledgerKind": {
         "net": "断网 {n} 次",
@@ -5008,6 +5011,7 @@
       },
       "kinds": {
         "holiday": "{name}",
+        "dressed": "镇上挂着{name}的装饰",
         "term": "今天{name}",
         "birthday": "{who}生日",
         "orders": "花店工作台上有过节的订花单",
@@ -7908,7 +7912,7 @@
       "tipOn": "每天提一样没用过的",
       "find": "打两个字，或者拼音首字母",
       "nothing": "没有找到。换个说法试试。",
-      "start": "还没有放到最前的。店开来做什么？挑一组先摆上，随时能换。",
+      "start": "店开来做什么？挑一组摆到最前面，随时能换。",
       "started": "摆好了。按 Alt 加数字直接打开，不要的点一下星。",
       "starts": {
         "school": "上学用",

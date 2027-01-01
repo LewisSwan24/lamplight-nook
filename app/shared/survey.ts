@@ -27,6 +27,10 @@ export function readSurvey(v: unknown): Survey {
 }
 const LETTERED = /(?:^|\s)[(\uFF08]?[A-Ha-h][.\u3001\uFF0E):\uFF1A\uFF09]\s*/;
 const MARK = /^\s*(?:[-*\u2022\u00B7\u25CB\u25A1\u2610\u25CF\u25A0]|\[ ?\]|[(\uFF08]\s*[)\uFF09]|[(\uFF08]?[A-Ha-h][.\u3001\uFF0E):\uFF1A\uFF09])\s*/;
+/** "□ 下午茶 □ 体检", "○ Sat ○ Sun", "[ ] Tea [ ] Coffee": boxes to tick, several on a line. */
+const BOX = /[\u25A1\u2610\u25CB\u25EF\u25CF\u25A0]|\[ ?\]/;
+const boxed = (l: string): string[] => l.split(new RegExp(BOX.source, 'g')).map((p) => p.trim());
+const TO_PICK = /[(\uFF08\[]\s*(?:单选|多选|可多选|single|multiple|select|choose|pick|tick)[^()\uFF08\uFF09\]]*[)\uFF09\]]\s*[?\uFF1F:\uFF1A]?\s*$/i;
 const NUMBER = /^\s*(?:[Qq]\s*\d{1,2}[.\u3001\uFF0E:\uFF1A)]?|\d{1,2}[.\u3001\uFF0E)\uFF09](?!\d)|[(\uFF08]\d{1,2}[)\uFF09]|[\u2460-\u2473])\s*/;
 /** A whole list of questions as it was written down elsewhere (plan-2.1.md K523): the questions, what there is to choose from under each or behind it, and how each is answered. */
 export function questionsIn(pasted: string): { title: string; intro: string; qs: Question[] } {
@@ -43,20 +47,23 @@ export function questionsIn(pasted: string): { title: string; intro: string; qs:
     if (!raw.length) { before.push(l.trim()); continue; }
     const last = raw.at(-1)!;
     // Several on one line, "A. \u732B B. \u72D7".
-    const parts = LETTERED.test(l) ? l.split(new RegExp(LETTERED.source, 'g')) : [l.replace(MARK, '')];
-    if (MARK.test(l)) last.options.push(...parts); else if (!last.options.length) last.words += ` ${l.trim()}`;
+    const parts = boxed(l).length > 2 ? boxed(l).slice(1) : LETTERED.test(l) ? l.split(new RegExp(LETTERED.source, 'g')) : [l.replace(MARK, '')];
+    // Under a question that says one is to be picked, a bare line is something to pick.
+    if (MARK.test(l) || TO_PICK.test(last.words)) last.options.push(...parts); else if (!last.options.length) last.words += ` ${l.trim()}`;
   }
   // With no numbers, a first line that asks nothing over ones that do is the name of it all.
   if (!counted && raw.length > 2 && !raw[0].options.length && !/[?\uFF1F]/.test(raw[0].words) && raw.slice(1).filter((q) => q.options.length || /[?\uFF1F]/.test(q.words)).length > 1) before.push(raw.shift()!.words);
   const qs = raw.slice(0, QS_MOST).flatMap(({ words, options }): Question[] => {
     // Behind the question itself: "\u559C\u6B22\u54EA\u4E2A\uFF1FA. \u732B B. \u72D7", "Which one? (cat / dog)".
     const inline = options.length ? null : /^(.*?[?\uFF1F:\uFF1A)\uFF09]?)\s*[A\uFF21][.\u3001\uFF0E)\uFF09]\s*(.+)$/.exec(words);
-    const slashed = options.length || inline ? null : /^(.*?)\s*[(\uFF08\[]([^()\uFF08\uFF09\[\]]+(?:\s*[/\uFF0F|]\s*[^()\uFF08\uFF09\[\]/|]+)+)[)\uFF09\]]\s*$/.exec(words);
-    const all = (inline ? inline[2].split(/\s*(?:^|\s|(?<=[\u4e00-\u9fff]))[B-H\uFF22-\uFF28][.\u3001\uFF0E)\uFF09]\s*/) : slashed ? slashed[2].split(/[/\uFF0F|]/) : options).map((o) => o.trim().replace(/[;\uFF1B,\uFF0C]$/, '')).filter(Boolean).slice(0, OPTIONS_MOST);
-    const said = inline?.[1] ?? slashed?.[1] ?? words;
+    const ticked = !options.length && !inline && boxed(words).length > 2 ? boxed(words) : null;
+    const slashed = options.length || inline || ticked ? null : /^(.*?)\s*[(\uFF08\[]([^()\uFF08\uFF09\[\]]+(?:\s*[/\uFF0F|]\s*[^()\uFF08\uFF09\[\]/|]+)+)[)\uFF09\]]\s*$/.exec(words);
+    const all = (inline ? inline[2].split(/\s*(?:^|\s|(?<=[\u4e00-\u9fff]))[B-H\uFF22-\uFF28][.\u3001\uFF0E)\uFF09]\s*/) : ticked ? ticked.slice(1) : slashed ? slashed[2].split(/[/\uFF0F|]/) : options).map((o) => o.trim().replace(/[;\uFF1B,\uFF0C]$/, '')).filter(Boolean).slice(0, OPTIONS_MOST);
+    const said = inline?.[1] ?? ticked?.[0] ?? slashed?.[1] ?? words;
+    const ten = /[01]\s*(?:-|~|\u2013|\u5230|to)\s*10(?!\d)|\bout of (?:10|ten)\b/i.test(said);
     const some = /\u591A\u9009|\u53EF\u591A|\u4E0D\u5B9A\u9879|\b(?:multiple|select all|all that apply|choose any|tick all)\b/i.test(said);
-    const score = /\u6253(?:\u4E2A)?\u5206|\u8BC4\u5206|\u51E0\u5206|1\s*(?:-|~|\u5230|to)\s*5|\b(?:rate|rating|out of (?:5|five))\b/i.test(said);
-    const number = /\u591A\u5C11(?!\u6709)|\u51E0(?:\u4E2A|\u6B21|\u5C81|\u5E74|\u5929|\u4EBA|\u5C0F\u65F6|\u676F)|\u5E74\u9F84|\b(?:how (?:many|much|old)|age)\b/i.test(said);
+    const score = !ten && /\u6253(?:\u4E2A)?\u5206|\u8BC4\u5206|\u51E0\u5206|1\s*(?:-|~|\u5230|to)\s*5|\b(?:rate|rating|out of (?:5|five))\b/i.test(said);
+    const number = ten || /\u591A\u5C11(?!\u6709)|\u51E0(?:\u4E2A|\u6B21|\u5C81|\u5E74|\u5929|\u4EBA|\u5C0F\u65F6|\u676F)|\u5E74\u9F84|\b(?:how (?:many|much|old)|age)\b/i.test(said);
     const bare = said.replace(/\s*[(\uFF08\[](?:\u5355\u9009|\u591A\u9009|\u53EF\u591A\u9009|\u5FC5\u586B|\u9009\u586B|\u586B\u7A7A|\u95EE\u7B54|\u5355\u9009\u9898|\u591A\u9009\u9898|single|multiple(?: choice)?|required|optional|select all that apply|choose (?:one|any))[)\uFF09\]]\s*/gi, ' ').replace(/[\s_\uFF3F]+$/, '').trim();
     return bare ? [{ text: bare, kind: all.length > 1 ? (some ? 'some' : 'one') : score ? 'score' : number ? 'number' : 'words', options: all }] : [];
   });

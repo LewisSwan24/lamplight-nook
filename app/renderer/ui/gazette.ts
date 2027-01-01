@@ -2,7 +2,7 @@ import { bandLook } from '../../shared/bandstand';
 import { chronicle } from '../../shared/chronicle';
 import type { Desk } from '../../shared/desk';
 import { inTurn, issue, mondayOf, plus, type Issue } from '../../shared/gazette';
-import { fill, locale, strings } from '../../shared/i18n';
+import { dateFormat, fill, locale, strings } from '../../shared/i18n';
 import type { LamplightApi, ShopState } from '../../shared/types';
 import type { GuestId } from '../../shared/types';
 import { entryName } from './chronicle';
@@ -14,7 +14,7 @@ import { toldChapter } from './story';
 const G = strings.ui.gazette;
 const WORKS = 8;
 const TOWN = 10;
-const dayName = (day: string, more: Intl.DateTimeFormatOptions = {}) => new Intl.DateTimeFormat(locale(), { month: 'long', day: 'numeric', timeZone: 'UTC', ...more }).format(new Date(`${day}T00:00:00Z`));
+const dayName = (day: string, more: Intl.DateTimeFormatOptions = {}) => dateFormat({ month: 'long', day: 'numeric', timeZone: 'UTC', ...more }).format(new Date(`${day}T00:00:00Z`));
 const whoIs = (id: string) => (strings.guests as Record<string, string>)[id] ?? (strings.actors as Record<string, string>)[id] ?? '';
 
 /** The first thing on the page: a chapter of the street's story, a festival, what the shop made, or, in a quiet week, whatever there was. */

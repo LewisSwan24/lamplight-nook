@@ -2,7 +2,7 @@ import { isNear, nearPart } from './neartales';
 import { favoursFor, readFavours } from '../../shared/favours';
 import { FIND_OWNER, readFound } from '../../shared/finds';
 import { readTable } from '../../shared/gomoku';
-import { fill, locale, strings } from '../../shared/i18n';
+import { dateFormat, fill, strings } from '../../shared/i18n';
 import { askedToday, QUESTIONS, readAsked } from '../../shared/asked';
 import { BIRTHDAYS, readBirthdays } from '../../shared/birthdays';
 import { localDay } from '../../shared/localday';
@@ -14,7 +14,7 @@ import { el } from './dom';
 import { closeButton, replaceOpen } from './panels';
 
 const K = strings.ui.folk;
-const dayOf = (day: string) => new Intl.DateTimeFormat(locale(), { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
+const dayOf = (day: string) => dateFormat({ year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
 
 /** Someone from the street, standing and facing you, `scale` times the size they have there. */
 export function guestFigure(who: GuestId, scale: number): HTMLElement {
@@ -76,7 +76,7 @@ export async function showFolk(api: LamplightApi, pick?: GuestId) {
   const at = met.find((m) => m.id === pick) ?? met[0];
   const page = (id: GuestId, date: string) => {
     const lines = between(id, s);
-    return el('div.folk-page', {}, guestFigure(id, 6), el('div', {}, el('h3', {}, strings.guests[id]), el('p', {}, K.about[id]), el('p.hint', {}, fill(K.since, { day: dayOf(date) })), el('p.hint', {}, fill(K.birthday, { day: new Intl.DateTimeFormat(locale(), { month: 'long', day: 'numeric', timeZone: 'UTC' }).format(new Date(`2000-${BIRTHDAYS[id]}T00:00:00Z`)) })),
+    return el('div.folk-page', {}, guestFigure(id, 6), el('div', {}, el('h3', {}, strings.guests[id]), el('p', {}, K.about[id]), el('p.hint', {}, fill(K.since, { day: dayOf(date) })), el('p.hint', {}, fill(K.birthday, { day: dateFormat({ month: 'long', day: 'numeric', timeZone: 'UTC' }).format(new Date(`2000-${BIRTHDAYS[id]}T00:00:00Z`)) })),
       lines.length ? el('ul', {}, ...lines.map((l) => el('li', {}, l))) : el('p.hint', {}, K.little), isNear(id) ? nearPart(api, id, desk, met.map((m) => m.id), s.works.length) : null, talk(api, id, s), wish(id, s)));
   };
   replaceOpen(el('div.card.paper.folk-card', { role: 'dialog' }, closeButton(), el('div.card-title', {}, K.title),

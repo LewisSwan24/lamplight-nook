@@ -5,7 +5,7 @@ import { planTabs } from './weekahead';
 import { onDay, type OnDay } from '../../shared/onday';
 import { lunarWords } from './counts';
 import { dayName as lunarDayName, feastOf, lunarOf, monthName } from '../../shared/lunar';
-import { fill, locale, strings } from '../../shared/i18n';
+import { dateFormat, fill, locale, strings } from '../../shared/i18n';
 import { DAY_CHARS, monthly, monthsFrom, type MonthDay } from '../../shared/month';
 import { MOODS } from '../../shared/desk';
 import { mealsOn } from '../../shared/meals';
@@ -18,7 +18,7 @@ import { showPeek } from './peek';
 import { workIconEl } from './shelf';
 
 const M = strings.ui.month;
-const say = (day: string, how: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale(), { ...how, timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
+const say = (day: string, how: Intl.DateTimeFormatOptions) => dateFormat({ ...how, timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
 
 /** The lunar day in two or three letters: a feast by its name, the first of a month by the month's. */
 export const lunarShort = (day: string) => { const [l, feast] = [lunarOf(day), feastOf(day)]; return { text: feast ? strings.ui.month.feasts[feast] : l.day === 1 ? monthName(l) : lunarDayName(l.day), feast: !!feast }; };

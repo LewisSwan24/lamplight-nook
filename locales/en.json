@@ -888,6 +888,7 @@
       "welcomeTitle": "Welcome to Lamplight Nook",
       "welcomeText": "I'm Wick, I run this shop. What should we call you?",
       "namePlaceholder": "e.g. Sam",
+      "nameMissing": "Write a name first. Any will do, and you can change it later.",
       "welcomeLook": "And pick how you look when you drop by:",
       "next": "Next",
       "checkTitle": "Before we open",
@@ -980,7 +981,7 @@
       "modelTiers": { "best": "Best", "balanced": "Balanced", "saver": "Saver" },
       "modelCostLedger": "about {cost} a commission so far",
       "modelCostTable": "about {cost} a commission, estimated",
-      "modelHint": "The slip's More can pick another for one commission. Talking it over with Wick uses Balanced at most.",
+      "modelHint": "Under “Anything else to settle” on the slip you can pick another for one commission. Talking it over with Wick uses Balanced at most.",
       "provider": {
         "label": "Provider",
         "kinds": {
@@ -3691,6 +3692,8 @@
       "storiesText": "The stories the neighbours and the staff have told, kept here to read again.",
       "storyChapter": "Chapter {n} · {title}",
       "storyBlank": "Chapter {n} · not told yet",
+      "storiesToCome": "{n} more to come",
+      "storiesSilent": "Still to begin: {names}",
       "ledgerJoin": ", ",
       "ledgerKind": {
         "net": "connection lost {n}×",
@@ -4551,7 +4554,7 @@
         "topLeft": "Top left"
       },
       "size": "Size",
-      "times": "{n} times",
+      "times": "{n}×",
       "restLeft": "Rest {time}",
       "partsLabel": "What it shows:",
       "parts": {
@@ -5006,6 +5009,7 @@
       },
       "kinds": {
         "holiday": "{name}",
+        "dressed": "The town is dressed for {name}",
         "term": "{name}",
         "birthday": "{who}'s birthday",
         "orders": "holiday orders on the flower shop's worktable",
@@ -8011,7 +8015,7 @@
       "tipOn": "Name one I have not used, every day",
       "find": "Type a word to find one",
       "nothing": "Nothing like that. Try another word.",
-      "start": "Nothing is in front yet. What is the shop for? Take a set to begin with; it can change at any time.",
+      "start": "What is the shop for? Take a set to keep in front; it can change at any time.",
       "started": "There they are. Alt and a number opens one, and a click on its star takes it away.",
       "starts": {
         "school": "For school",

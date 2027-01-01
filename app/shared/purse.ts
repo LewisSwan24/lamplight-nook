@@ -53,12 +53,12 @@ const KINDS: [PurseKind, RegExp, RegExp?][] = [
   ['home', /餐桌|餐椅|餐具|餐巾|饭盒|饭碗|饭锅|电饭煲|菜刀|菜板|咖啡机|茶几|衣柜|衣架|鞋柜|鞋架|洗衣|书架|书桌|书柜|车位费|药箱|牙膏|牙刷|米桶/],
   ['food', /车厘子|饭团|米饭|方便面|挂面|茶叶|咖啡豆|速溶咖啡|药膳/], ['study', /驾校|学车|证书|菜谱|游戏设计/], ['fun', /玩具|书法展|车展/],
   ['health', /药/], ['eatout', /米线|米粉店|烤肉|肉夹馍|菜馆|点菜|下馆子|聚餐|团建/],
-  ['eatout', /饭|餐|外卖|咖啡|奶茶|火锅|烧烤|面馆|小吃|夜宵|美团|饿了么/, en('lunch|dinner|breakfast|brunch|coffee|tea|takeaway|restaurant|cafe|café|menulog|doordash|uber ?eats|pizza|sushi')],
-  ['food', /菜(?!鸟)|超市|水果|肉|大米|小米(?!手机|手环|电视|商城|之家|充电)|米面|买米|油盐|牛奶|鸡蛋|盒马|永辉/, en('grocer|grocery|groceries|supermarket|woolworths|coles|aldi|iga|vegetable|fruit|milk|bread|egg')],
-  ['travel', /(?<!购物)车(?!间)|地铁|公交|打的(?![\u4e00-\u9fff])|加油|机票|火车|高铁|滴滴|酒店|民宿/, en('taxi|bus|train|tram|metro|ferry|fuel|parking|flight|uber|opal|petrol|airline|hotel|car (?:rental|hire|rent)')],
-  ['home', /房租|水电|电费|水费|燃气|网费|话费|物业|家具|灯泡|中国移动|中国联通|中国电信/, en('rent|electric|electricity|water bill|internet|phone bill|telstra|optus|vodafone|energy|gas|furniture')],
+  ['eatout', /饭|餐|外卖|咖啡|星巴克|瑞幸|喜茶|蜜雪|肯德基|麦当劳|必胜客|海底捞|啤酒|酒吧|奶茶|火锅|烧烤|面馆|小吃|夜宵|美团|饿了么/, en('lunch|dinner|breakfast|brunch|coffee|tea|takeaway|restaurant|cafe|café|menulog|doordash|deliveroo|starbucks|mcdonald.?s|kfc|nando.?s|beer|pub|bubble tea|uber ?eats|pizza|sushi')],
+  ['food', /菜(?!鸟)|超市|水果|肉|大米|小米(?!手机|手环|电视|商城|之家|充电)|米面|买米|油盐|牛奶|鸡蛋|盒马|永辉|山姆|叮咚买菜|便利店/, en('grocer|grocery|groceries|supermarket|woolworths|coles|aldi|iga|costco|lidl|tesco|sainsbury.?s|vegetable|fruit|milk|bread|egg')],
+  ['travel', /(?<!购物)车(?!间)|地铁|公交|打的(?![\u4e00-\u9fff])|加油|机票|火车|高铁|滴滴|过路费|高速费|酒店|民宿/, en('taxi|bus|train|tram|metro|ferry|fuel|parking|flight|uber|opal|petrol|toll|airline|hotel|car (?:rental|hire|rent)')],
+  ['home', /房租|水电|电费|水费|燃气|网费|话费|物业|宽带|水电煤|家具|沙发|灯泡|中国移动|中国联通|中国电信/, en('rent|electric|electricity|water bill|internet|phone bill|telstra|optus|vodafone|energy|gas|furniture|sofa|broadband')],
   ['clothes', /衣|裤|鞋|帽|外套|裙|袜/, en('clothes|clothing|shoe|coat|shirt|dress|jacket|jeans|sock|hat')],
-  ['health', /医院|挂号|牙|体检|配眼镜/, en('medicine|doctor|dentist|dental|pharmacy|pharmacies|chemist|hospital|physio|gp')],
+  ['health', /医院|挂号|牙|体检|健身房|健身卡|配眼镜/, en('medicine|doctor|dentist|dental|pharmacy|pharmacies|chemist|hospital|physio|gp|gym')],
   ['study', /书|课|学费|文具/, en('book|textbook|course(?<!of course)|class|tuition|stationery')], ['gift', /礼物|红包|份子/, en('gift|present')],
-  ['fun', /电影|游戏|门票|演出|唱歌/, en('movie|cinema|game|ticket|concert|netflix|spotify|steam')]];
+  ['fun', /电影|游戏|门票|演出|唱歌|演唱会|音乐节|KTV|剧本杀|密室|视频会员|音乐会员/i, en('movie|cinema|game|ticket|concert|netflix|spotify|steam')]];
 export const kindOf = (note: string): PurseKind => KINDS.find(([, zh, words]) => zh.test(note) || words?.test(note))?.[0] ?? 'other';

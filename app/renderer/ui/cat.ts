@@ -1,13 +1,13 @@
 import type { CatDay } from '../../shared/catdays';
 import { CAT_GIFTS, FOODS, PATS_A_DAY, stageOf, STAGES, wants, type Cat, type CatGift, type Food } from '../../shared/cat';
-import { fill, locale, strings } from '../../shared/i18n';
+import { dateFormat, fill, strings } from '../../shared/i18n';
 import { sfx } from '../audio/sound';
 import { el } from './dom';
 import { closeButton, replaceOpen } from './panels';
 import { withPortrait } from './portraits';
 
 const C = strings.ui.cat;
-const dayOf = (day: string) => new Intl.DateTimeFormat(locale(), { month: 'long', day: 'numeric', timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
+const dayOf = (day: string) => dateFormat({ month: 'long', day: 'numeric', timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
 
 /** The things carried in, 8 by 8, drawn here. */
 const COLORS: Record<string, string> = { k: '#7a5236', o: '#b08050', y: '#e8b84a', w: '#faf6ec', r: '#c8483c', g: '#689660', u: '#4868a0', a: '#70accc', p: '#d69696', d: '#96826e', x: '#2a2233' };

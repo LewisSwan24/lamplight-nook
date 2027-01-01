@@ -25,14 +25,14 @@ function daysIn(line: string, now: Date, today: string): string[] {
 
 export function askSums(line: string, now: Date, today: string): Answer | null {
   const N = String.raw`(\d+(?:\.\d+)?)`;
-  const tip = new RegExp(`^${N}% (?:tip )?on [$€£¥]?${N}$`, 'i').exec(line);
+  const tip = new RegExp(`^(?:tip )?${N}% (?:tip )?on [$€£¥]?${N}$`, 'i').exec(line);
   if (tip) { const n = Number(tip[1]) * Number(tip[2]) / 100; return { of: 'tip', with: { n: round(n), all: round(Number(tip[2]) + n) }, copy: round(n) }; }
   const share = new RegExp(`^(?:split )?[$€£¥]?${N}\\s*(?:元|块钱?)?\\s*(?:[/÷]|by|between|among|平?分给|除以)\\s*(\\d{1,3})\\s*(?:个?人|people|persons?|of us)?$`, 'i').exec(line) ?? new RegExp(`^${N}\\s*(?:元|块钱?)?\\s*([两二三四五六七八九十]|\\d{1,3})\\s*个?人(?:平)?(?:分|摊|均摊|AA)$`, 'i').exec(line);
   if (share && /人|people|person|split|us$/i.test(line)) {
     const of = /^\d/.test(share[2]) ? Number(share[2]) : share[2] === '两' ? 2 : '一二三四五六七八九十'.indexOf(share[2]) + 1;
     if (of > 0) { const n = String(Math.round((Number(share[1]) / of) * 100) / 100); return { of: 'each', with: { n, of: String(of) }, copy: n }; }
   }
-  const tall = /^(\d)\s*(?:'|\u2019|\u2032|ft|foot|feet|英尺)\s*(\d{1,2}(?:\.\d)?)?\s*(?:"|\u201D|\u2033|''|in(?:ch(?:es)?)?|英寸)?$/i.exec(line);
+  const tall = /^(\d)\s*(?:'|\u2019|\u2032|ft|foot|feet|英尺)\s*(\d{1,2}(?:\.\d)?)?\s*(?:"|\u201D|\u2033|''|in(?:ch(?:es)?)?|英寸)?(?:\s*(?:(?:是|等于)?多少厘米|(?:in|to|into|is how many) cm))?$/i.exec(line);
   if (tall && tall[2]) { const cm = round(Math.round((Number(tall[1]) * 30.48 + Number(tall[2]) * 2.54) * 10) / 10); return { of: 'tall', with: { from: `${tall[1]}\u2032${tall[2]}\u2033`, n: cm }, copy: cm }; }
   const long = new RegExp(`^${N}\\s*(?:个)?(秒钟?|分钟|小时|天|周|星期|seconds?|secs?|minutes?|mins?|hours?|hrs?|days?|weeks?)\\s*(?:是|等于|有|合|in|to|into|=)\\s*(?:多少|几)?\\s*(?:个)?(秒钟?|分钟|小时|天|周|星期|seconds?|secs?|minutes?|mins?|hours?|hrs?|days?|weeks?)$`, 'i').exec(line);
   if (long) {
@@ -45,10 +45,18 @@ export function askSums(line: string, now: Date, today: string): Answer | null {
     if (city) { const t = timeThere(city.zone, now); return { of: 'time', with: { name: city.said!, time: t.time }, copy: t.time }; }
   }
   // "3月1日前45天", "45 days before March 1", "today + 90".
-  const off = /(?:前|之前|以前)\s*(\d{1,4})\s*天$/.exec(line) ?? /^(\d{1,4}) days? before\b/i.exec(line);
-  const on = /(?:后|之后|以后|过|加|\+)\s*(\d{1,4})\s*(?:天|days?)?$/i.exec(line) ?? /^(\d{1,4}) days? (?:after|from)\b/i.exec(line);
+  const off = /(?:前|之前|以前)\s*(\d{1,4})\s*天$/.exec(line);
+  const on = /(?:后|之后|以后|过|加|\+)\s*(\d{1,4})\s*(?:天|days?)?$/i.exec(line);
+  // "3 weeks from today", "30 days after Jan 5": counted from the day behind the words, or from today.
+  const en = /^(?:what (?:day|date) (?:is|will it be) )?(\d{1,4}|a|one|two|three|four|five|six) (day|week)s? (after|from|before) (.+)$/i.exec(line);
+  if (en) {
+    const n = /^\d/.test(en[1]) ? Number(en[1]) : Math.max(1, ['a', 'one', 'two', 'three', 'four', 'five', 'six'].indexOf(en[1].toLowerCase()));
+    const said = /^(?:now|today)$/i.test(en[4]) ? today : daysIn(en[4], now, today)[0];
+    const from = said && said < today && !/\d{4}/.test(line) ? `${Number(said.slice(0, 4)) + 1}${said.slice(4)}` : said;
+    if (from) { const day = new Date(at(from) + n * (/^w/i.test(en[2]) ? 7 : 1) * (/before/i.test(en[3]) ? -1 : 1) * DAY_MS).toISOString().slice(0, 10); return { of: 'day', with: { day }, copy: day }; }
+  }
   if (off || on) {
-    const [first] = daysIn(line, now, today);
+    const [first] = daysIn(line.slice(0, (on ?? off)!.index), now, today);
     // With no year written, the one still to come.
     const from = first && first < today && !/\d{4}/.test(line) ? `${Number(first.slice(0, 4)) + 1}${first.slice(4)}` : first;
     if (from) { const day = new Date(at(from) + Number((on ?? off)![1]) * (on ? 1 : -1) * DAY_MS).toISOString().slice(0, 10); return { of: 'day', with: { day }, copy: day }; }

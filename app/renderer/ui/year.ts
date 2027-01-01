@@ -1,4 +1,4 @@
-import { fill, locale, strings } from '../../shared/i18n';
+import { dateFormat, fill, strings } from '../../shared/i18n';
 import type { LamplightApi } from '../../shared/types';
 import { YEAR_OF, yearOf, yearSums, type YearDay, type YearOf } from '../../shared/year';
 import { el } from './dom';
@@ -8,7 +8,7 @@ import { closeButton, replaceOpen } from './panels';
 import { spanTabs } from './sums3';
 
 const Y = strings.ui.year;
-const say = (day: string, how: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale(), { ...how, timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
+const say = (day: string, how: Intl.DateTimeFormatOptions) => dateFormat({ ...how, timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
 
 /** The year in squares (plan-2.1.md K79). One square takes the keyboard at a time; the arrows go from day to day, and Enter opens the day in its month. */
 export async function showYear(api: LamplightApi, today: string, of: YearOf = 'works') {

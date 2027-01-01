@@ -47,7 +47,8 @@ export function kindRow(kinds: readonly Kind[], chips: readonly HTMLButtonElemen
     });
     none.hidden = shown > 0;
     for (const t of tabs) t.setAttribute('aria-pressed', String(!q && t.dataset.group === group));
-    keep.hidden = !chosen;
+    // In a shop with nothing done yet, the first few are there of themselves.
+    keep.hidden = !chosen || (!past.length && !starred.includes(chosen) && mine.has(chosen));
     if (chosen) keep.textContent = starred.includes(chosen) ? K.unstar : K.star;
   };
   find.addEventListener('input', draw);

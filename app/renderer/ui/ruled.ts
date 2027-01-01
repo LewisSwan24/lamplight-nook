@@ -1,4 +1,4 @@
-import { fill, locale, strings } from '../../shared/i18n';
+import { dateFormat, fill, locale, strings } from '../../shared/i18n';
 import { GAPS, RULED, ruledPage, ruledSvg, type Ruled, type RuledJob } from '../../shared/ruled';
 import type { LamplightApi } from '../../shared/types';
 import { sfx } from '../audio/sound';
@@ -14,7 +14,7 @@ let job: RuledJob = { kind: 'lines', size: 'A4', gap: GAPS.lines[0], colour: COL
 export function showRuled(api: LamplightApi) {
   const said = el('p.hint', { role: 'status' }, R.about);
   const look = el('div.ruled-look', { role: 'img', 'aria-label': R.look });
-  const week = [...Array.from({ length: 7 }, (_, i) => new Intl.DateTimeFormat(locale(), { weekday: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2024, 0, 1 + i)))), R.spare];
+  const week = [...Array.from({ length: 7 }, (_, i) => dateFormat({ weekday: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2024, 0, 1 + i)))), R.spare];
   const draw = () => {
     // Only numbers, the shop's own colours and words made safe go into the drawing.
     look.innerHTML = ruledSvg(job, week);

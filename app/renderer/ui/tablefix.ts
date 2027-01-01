@@ -1,5 +1,6 @@
 import { fill, strings } from '../../shared/i18n';
 import { changedBy, COLUMN_FIXES, fixColumn, fixTable, sheetText, TABLE_FIXES, wideOf, type ColumnFix, type Table } from '../../shared/tablefix';
+import { underTitle } from '../../shared/tablehead';
 import type { LamplightApi, WorkTable } from '../../shared/types';
 import { sfx } from '../audio/sound';
 import { offer } from './bench';
@@ -26,7 +27,7 @@ export function showTableFix(api: LamplightApi, hand: (csv: string) => void) {
     name = t.name || T.title;
     on = 0;
     before.length = 0;
-    said.textContent = fill(T.now, { rows: String(table.length - 1), cols: String(wideOf(table)) });
+    said.textContent = fill(T.now, { rows: String(underTitle(table).length - 1), cols: String(wideOf(table)) });
     draw();
   };
   const paste = el('textarea', { rows: 2, placeholder: T.paste, 'aria-label': T.paste, oninput: () => {
@@ -68,10 +69,10 @@ export function showTableFix(api: LamplightApi, hand: (csv: string) => void) {
     const cols = wideOf(table);
     view.hidden = tools.hidden = actions.hidden = !table.length;
     undo.disabled = !before.length;
-    const head = (i: number) => (table[0]?.[i] ?? '').trim() || fill(strings.ui.tableChart.column, { n: String(i + 1) });
+    const head = (i: number) => (underTitle(table)[0]?.[i] ?? '').trim() || fill(strings.ui.tableChart.column, { n: String(i + 1) });
     columnTitle.textContent = fill(T.thisColumn, { name: head(on) });
     view.replaceChildren(el('table', {}, el('tr', {}, ...Array.from({ length: cols }, (_, i) => el('th', { scope: 'col' }, el('button.link', { type: 'button', 'aria-pressed': String(i === on), onclick: () => { on = i; draw(); view.querySelectorAll('button')[i]?.focus(); } }, head(i))))),
-      ...table.slice(1, SHOWN + 1).map((r) => el('tr', {}, ...Array.from({ length: cols }, (_, i) => el(`td${i === on ? '.changed' : ''}`, {}, r[i] ?? ''))))));
+      ...underTitle(table).slice(1, SHOWN + 1).map((r) => el('tr', {}, ...Array.from({ length: cols }, (_, i) => el(`td${i === on ? '.changed' : ''}`, {}, r[i] ?? ''))))));
     if (table.length > SHOWN + 1) view.append(el('p.hint', {}, fill(T.more, { n: String(table.length - 1 - SHOWN) })));
   };
   replaceOpen(el('div.card.paper.table-fix-card', { role: 'dialog' }, closeButton(), el('div.card-title', {}, T.title), el('div', {}, pick, ' ', which), paste, said, el('div.card-scroll', {}, tools, view), actions));

@@ -2,7 +2,7 @@ import { photoFile, type AlbumPart } from '../../shared/album';
 import { reviewPage, type ReviewWords, type YearReview } from '../../shared/review';
 import { chronicle, type ChronicleEntry, type ChronicleInput, type ChroniclePart } from '../../shared/chronicle';
 import type { Holiday } from '../../shared/holidays';
-import { fill, locale, strings } from '../../shared/i18n';
+import { dateFormat, fill, strings } from '../../shared/i18n';
 import type { GuestId } from '../../shared/types';
 import type { TuneId } from '../../shared/bandstand';
 import { FIND_OWNER, type FindId, type OwnedFind } from '../../shared/finds';
@@ -45,7 +45,7 @@ export function showChronicle(input: ChronicleInput, page = 0) {
 const dayOf = (date: string | null) => {
   if (!date) return strings.ui.chronicle.undated;
   const [y, m, d] = date.split('-').map(Number);
-  return new Intl.DateTimeFormat(locale(), { year: 'numeric', month: 'long', day: 'numeric' }).format(new Date(y, m - 1, d));
+  return dateFormat({ year: 'numeric', month: 'long', day: 'numeric' }).format(new Date(y, m - 1, d));
 };
 /** How many of the guestbook's latest lines the record's page shows (plan-2.0.md J47). */
 const GUESTBOOK_ON_PAGE = 12;
@@ -154,7 +154,7 @@ function pageOf(part: ChroniclePart, entries: ChronicleEntry[]): HTMLElement {
 /** A month as the reader says it, short, with its year if it is not the review's first. */
 const monthOf = (m: string) => {
   const [y, mo] = m.split('-').map(Number);
-  return new Intl.DateTimeFormat(locale(), { year: 'numeric', month: 'short' }).format(new Date(y, mo - 1, 1));
+  return dateFormat({ year: 'numeric', month: 'short' }).format(new Date(y, mo - 1, 1));
 };
 
 /**
