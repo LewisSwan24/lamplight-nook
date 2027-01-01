@@ -9,6 +9,8 @@ import type { FarWord } from '../shared/farview';
  * being made now and what is finished; how it went is folded away at the bottom, in plain words (shared/farview.ts).
  */
 export type LanWords = {
+  /** Words that cannot wait (shared/urgent.ts). */
+  urgent: Record<'title' | 'body' | 'self' | 'call' | 'where' | 'unknown' | 'talk' | 'goOn', string>;
   title: string; connected: string; pairing: string; refused: string; noKey: string;
   asks: string; serious: string; remind: string; waiting: string;
   /** E5: a device that only watches, and the slip of one that may hand in commissions, with the kinds it offers. */
@@ -37,6 +39,16 @@ export type LanWords = {
 };
 
 const ENGLISH: LanWords = {
+  urgent: {
+    title: 'Get emergency help now',
+    body: 'This may not be able to wait. Call first, and do not wait for the shop’s answer.',
+    self: 'Somebody may be in danger right now. Get help first, and do not wait for the shop’s answer.',
+    call: 'Call {n}',
+    where: 'Going by this computer’s region, that is the emergency number for {place}. If you are somewhere else, call the one there.',
+    unknown: 'The shop does not know where you are, so it names no number. Call your local emergency number now, or get somebody near you to help.',
+    talk: 'To talk to somebody, call {n}.',
+    goOn: 'Nobody is in danger now, hand it in',
+  },
   title: 'Lamplight Nook',
   connected: 'Connected to the shop.',
   pairing: 'Pairing…',
@@ -128,6 +140,7 @@ h1{font-size:24px;margin:0 0 8px}h2{font-size:17px;margin:16px 0 8px}
 #said{font-size:14px;margin:8px 0 0}
 #word{background:#fbf5e8;border:2px solid #8a6a4a;border-radius:6px;padding:12px;margin:12px 0 0;max-width:560px}#word h2{margin-top:0}#word label{display:block;font-size:14px;margin:8px 0 4px}
 #word textarea,#word select{font:inherit;width:100%;box-sizing:border-box;border:1px solid #8a6a4a;border-radius:4px;background:#fffdf7;padding:6px}#word textarea{min-height:66px;margin-top:8px}
+.urgent{border:3px solid #c8322b;background:#fff;color:#111;padding:12px;font-size:16px}.urgent b{display:block;color:#c8322b;font-size:19px}.urgent a{display:block;min-height:44px;padding:10px 12px;margin:10px 0;text-align:center;border:2px solid #c8322b;border-radius:6px;color:#c8322b;box-sizing:border-box}.urgent a.call{background:#c8322b;color:#fff;font-size:24px;font-weight:bold}
 #word button{font:inherit;min-height:44px;margin-top:10px;padding:6px 16px;border:2px solid #8a6a4a;border-radius:6px;background:#f6ecd8;color:#3b2a1e}#word p{font-size:14px;margin:8px 0 0}
 #files{background:#fbf5e8;border:2px solid #8a6a4a;border-radius:6px;padding:12px;margin:12px 0 0;max-width:560px}#files label{display:block;font-weight:600;margin:0 0 8px}#files input{font:inherit;max-width:100%}#files p{font-size:14px;margin:8px 0 0;white-space:pre-line}
 #notes{margin:12px 0 0;max-width:560px}#notes-today h3{font-size:15px;margin:12px 0 4px}#notes-today label{display:flex;gap:10px;align-items:center;min-height:44px;overflow-wrap:anywhere}#notes-today input[type=number]{width:88px;height:40px;margin-right:6px}#notes-today p{margin:4px 0}#notes-today form{margin:6px 0}#notes-today form.pair{flex-wrap:wrap}#notes-today form.pair>span:first-child{flex:1 0 100%}#notes-today form.pair>input{box-sizing:border-box;flex:1 1 76px;min-width:76px}#notes-today form.pair>button{white-space:nowrap}#notes button,#notes input{font:inherit;min-height:44px;padding:6px 14px;border:2px solid #8a6a4a;border-radius:6px;background:#fbf5e8;color:#3b2a1e}#notes ul{list-style:none;padding:0;margin:8px 0}#notes li{display:flex;gap:10px;align-items:center;margin:0 0 6px}#notes li span{flex:1;min-width:0;overflow-wrap:anywhere}#notes small{color:#7a6450}#notes form[hidden]{display:none}body.home{font-size:20px}body.home h1{font-size:28px}body.home .remind,body.home #now,body.home #events,body.home #notes-open{display:none}#home-day{display:none;font-size:22px;font-weight:600;margin:0 0 4px}body.home #home-day{display:block}#home-keep{display:none;color:#6a5440;margin:24px 0 0}body.home #home-keep{display:block;font-size:17px}body.home #notes-today h3{font-size:22px;margin:20px 0 6px}body.home #notes-today label{min-height:56px}body.home #notes input[type=checkbox]{width:30px;height:30px}body.home #notes small,body.home #notes .when{font-size:18px}body.home #notes button{min-height:56px}body.home #state{font-size:17px;font-weight:400}body.home #state.off{font-size:20px;font-weight:600}#state.off{color:#8a3a2a}
@@ -192,6 +205,22 @@ export function lanPage(words: LanWords = ENGLISH): string {
       if (!r.ok) throw r.status;
       return r.text().then(unseal);
     });
+  }
+  // Words that cannot wait: whom to call, large and ready to be touched, before anything is handed on. calm: said to be about nobody in danger.
+  var calm = null;
+  function urgent(where, r, goOn) {
+    var box = line('div', 'urgent', ''), U = W.urgent, h = r.help;
+    box.setAttribute('role', 'alert');
+    box.appendChild(line('b', '', U.title));
+    function call(cls, text, n) { var a = line('a', cls, text.replace('{n}', n)); a.href = 'tel:' + n.replace(/ /g, ''); box.appendChild(a); }
+    if (h) call('call', U.call, h.call);
+    box.appendChild(line('p', '', U[r.kind]));
+    box.appendChild(line('p', '', h ? U.where.replace('{place}', h.place) : U.unknown));
+    if (h && h.talk && r.kind === 'self') call('talk', U.talk, h.talk);
+    var go = line('button', 'plain', U.goOn); go.type = 'button'; go.onclick = goOn;
+    box.appendChild(go);
+    where.textContent = ''; where.appendChild(box);
+    box.scrollIntoView({ block: 'center' });
   }
   function line(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; e.textContent = text; return e; }
 
@@ -324,8 +353,10 @@ export function lanPage(words: LanWords = ENGLISH): string {
     // Messages are numbered: nothing else goes while a large one is on its way, or it would come too late to count.
     sending = photos.length > 0;
     if (sending) said.textContent = W.photosWait;
-    post('/commission', { want: want.value, template: document.getElementById('kind').value, photos: photos }).then(function (r) {
+    var nobody = calm === want.value;
+    post('/commission', { want: want.value, template: document.getElementById('kind').value, photos: photos, nobody: nobody }).then(function (r) {
       send.disabled = false; sending = false;
+      if (r.why === 'urgent') return urgent(said, r, function () { calm = want.value; send.click(); });
       said.textContent = r.ok ? W.sent : r.why === 'cap' ? W.cap : W.form;
       if (r.ok) { want.value = ''; photos = []; showPhotos(false); }
     }, function () { send.disabled = false; sending = false; said.textContent = W.refused; });
@@ -345,7 +376,8 @@ export function lanPage(words: LanWords = ENGLISH): string {
   word.onsubmit = function (e) {
     e.preventDefault();
     if (!wordText.value.trim()) return;
-    post('/word', { run: wordTo.value, text: wordText.value }).then(function (r) {
+    post('/word', { run: wordTo.value, text: wordText.value, nobody: calm === wordText.value }).then(function (r) {
+      if (r.why === 'urgent') return urgent(wordSaid, r, function () { calm = wordText.value; word.requestSubmit(); });
       wordSaid.textContent = r.ok ? W.wordHeard : W.wordLate;
       if (r.ok) wordText.value = '';
     }, function () { wordSaid.textContent = W.refused; });
@@ -529,8 +561,9 @@ export function lanPage(words: LanWords = ENGLISH): string {
       e.preventDefault();
       if (!box.value.trim()) return box.focus();
       go.disabled = true;
-      post('/change', { id: w.id, text: box.value }).then(function (r) {
+      post('/change', { id: w.id, text: box.value, nobody: calm === box.value }).then(function (r) {
         go.disabled = false;
+        if (r.why === 'urgent') return urgent(told, r, function () { calm = box.value; go.click(); });
         told.textContent = r.ok ? W.changeSent : r.why === 'cap' ? W.cap : W.changeBusy;
         if (r.ok) box.value = '';
       }, function () { go.disabled = false; told.textContent = W.refused; });

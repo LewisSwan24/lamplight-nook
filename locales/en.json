@@ -4676,6 +4676,17 @@
       "moved": "All moved in, {name}. Everything's here.",
       "failed": "Couldn't bring it over. The original hasn't been touched."
     },
+    "urgent": {
+      "title": "Get emergency help now",
+      "body": "This may not be able to wait. Call first, and do not wait for the shop’s answer.",
+      "self": "Somebody may be in danger right now. Get help first, and do not wait for the shop’s answer.",
+      "call": "Call {n}",
+      "where": "Going by this computer’s region, that is the emergency number for {place}. If you are somewhere else, call the one there.",
+      "unknown": "The shop does not know where you are, so it names no number. Call your local emergency number now, or get somebody near you to help.",
+      "talk": "To talk to somebody, call {n}.",
+      "close": "I’ll call",
+      "goOn": "Nobody is in danger now, hand it in"
+    },
     "update": {
       "postman": "Letter for the Nook. From the makers.",
       "thanks": "Thanks, Pip.",

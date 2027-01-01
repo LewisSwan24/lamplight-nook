@@ -469,6 +469,34 @@ describe('a finished work kept on the phone has a switch of its own', () => {
   });
 });
 
+describe('words from a phone that cannot wait', () => {
+  it('get the numbers back and go nowhere, until it is said that nobody is in danger', async () => {
+    const got: string[] = [];
+    const help = { region: 'CN', place: '中国', call: '120', talk: '12356' };
+    const s = new LanServer({ file: join(mkdtempSync(join(tmpdir(), 'lamplight-lan-')), 'devices.json'), addresses: () => ['127.0.0.1'], now: () => clock, waitMs: 200, help: () => help,
+      works: () => [{ id: 'c1', title: '报告', date: '2026-12-30' }], commission: async (_w, f) => { got.push(f.want); return { ok: true }; }, change: (_w, _id, ask) => { got.push(ask); return { ok: true }; }, word: (_r, text) => { got.push(text); return true; } });
+    servers.push(s);
+    const port = await s.start(0);
+    const d = await pairUp(s, port);
+    s.setRole(d.id, 'commission'); s.setSees(d.id, 'all');
+    let c = 1;
+    const ask = async (path: string, msg: object) => open(d.k, (await send(port, path, sealed(d.id, d.k, { c: ++c, ...msg }))).text);
+    const stopped = { ok: false, why: 'urgent', kind: 'body', help };
+    expect(await ask('/commission', { want: '爸爸胸口痛怎么办', template: 'page' })).toEqual(stopped);
+    expect(await ask('/change', { id: 'c1', text: '他喘不上气了' })).toEqual(stopped);
+    expect(await ask('/word', { run: 'r1', text: '我不想活了' })).toEqual({ ...stopped, kind: 'self' });
+    // Not looked at from a device that may not send it, nor when it is longer than a slip may be.
+    expect(await ask('/commission', { want: `${'长'.repeat(200_000)}胸口痛`, template: 'page' })).toEqual({ ok: false, why: 'form' });
+    s.setRole(d.id, 'watch');
+    expect((await send(port, '/word', sealed(d.id, d.k, { c: ++c, run: 'r1', text: '胸口痛' }))).status).toBe(403);
+    s.setRole(d.id, 'commission');
+    expect(got).toEqual([]);
+    expect(await ask('/commission', { want: '爸爸胸口痛怎么办', template: 'page', nobody: true })).toEqual({ ok: true });
+    expect(await ask('/commission', { want: '膝盖疼，问医生什么好', template: 'page' })).toEqual({ ok: true });
+    expect(got).toHaveLength(2);
+  });
+});
+
 describe('blood pressure from a phone', () => {
   it('goes on with the row it was typed in, and an old page left open sends none', async () => {
     const ticks: unknown[] = [];

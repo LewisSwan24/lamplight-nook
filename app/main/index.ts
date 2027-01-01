@@ -1,6 +1,7 @@
 import { readBookFile } from './ebook';
 import { rightClicks } from './rightclick';
 import { byAisle } from '../shared/buying';
+import { numbersFor } from '../shared/urgent';
 import { changedLines } from '../shared/fixedlines';
 import { clockOf, plansRinging } from '../shared/dayplan';
 import { habitsRinging } from '../shared/habits';
@@ -1518,6 +1519,9 @@ ipcMain.handle(IPC.openWorkRoot, async () => {
 ipcMain.handle(IPC.openLink, (_e, link: ExternalLink) => (LINKS[link] ? shell.openExternal(LINKS[link]) : undefined));
 ipcMain.handle(IPC.appVersion, () => app.getVersion());
 ipcMain.on(IPC.locale, (e) => { e.returnValue = locale(); });
+/** The region Windows is set to and its clock: only when the two agree is a number named (shared/urgent.ts). */
+const helpHere = () => numbersFor(app.getLocaleCountryCode(), Intl.DateTimeFormat().resolvedOptions().timeZone);
+ipcMain.handle(IPC.helpNumbers, helpHere);
 ipcMain.on(IPC.scene, (e) => { e.returnValue = settings.get().scene; });
 // Moving waits while a commission runs: reloading the page would lose the stage that acts it out.
 ipcMain.handle(IPC.moveScene, (_e, scene: unknown): boolean => {
@@ -3417,7 +3421,7 @@ app.whenReady().then(() => {
   keys = new KeyStore(join(app.getPath('userData'), 'api-key.bin'), safeStorage);
   providerKeys = new ProviderKeys(app.getPath('userData'), join(app.getPath('userData'), 'api-key.bin'), safeStorage);
   connections = new ConnectionStore(app.getPath('userData'), safeStorage);
-  lan = new LanServer({ file: join(app.getPath('userData'), 'devices.json'), addresses: () => homeAddresses(networkInterfaces()), page: () => lanPage({ ...strings.ui.lan.page, kinds: Object.fromEntries(FROM_AFAR.map((id) => [id, strings.ui.templates[id]])) }), asks: () => broker.open().map(toLanAsk), answer: (id, choice) => broker.answer({ id, choice }, 'phone'), commission: fromAfar, takeFile: fileFromAfar, notes: notesFromAfar, told: () => toldAfar, belongs: belongsFromAfar, question: answerAfar, today: todayFromAfar, works: lanWorks, look: lanLook, forms: lanForms, take: lanTake, change: changeFromAfar,
+  lan = new LanServer({ file: join(app.getPath('userData'), 'devices.json'), addresses: () => homeAddresses(networkInterfaces()), help: helpHere, page: () => lanPage({ ...strings.ui.lan.page, urgent: strings.ui.urgent, kinds: Object.fromEntries(FROM_AFAR.map((id) => [id, strings.ui.templates[id]])) }), asks: () => broker.open().map(toLanAsk), answer: (id, choice) => broker.answer({ id, choice }, 'phone'), commission: fromAfar, takeFile: fileFromAfar, notes: notesFromAfar, told: () => toldAfar, belongs: belongsFromAfar, question: answerAfar, today: todayFromAfar, works: lanWorks, look: lanLook, forms: lanForms, take: lanTake, change: changeFromAfar,
     underWay: () => [...runs.values()].map((r) => ({ run: r.id, title: r.project.title })), running: () => [...runs.values()].filter((r) => r.note).map((r) => ({ run: r.id, title: r.project.title })), word: (run, text) => runs.get(run)?.note?.(text) ?? false });
   void applyLan(settings.get());
   pruneRecordings(join(app.getPath('userData'), 'recordings'));

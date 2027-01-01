@@ -2060,6 +2060,7 @@ body.in-tower .toolbar, body.in-tower .street-note, body.in-tower .crust-bag { v
 /* Serious card: deliberately plain and flat, not watercolor */
 .serious { background: var(--white); color: #111; border: 2px solid var(--serious); border-radius: 4px; padding: 18px 20px; font-size: 15px; }
 .serious-title { font-weight: bold; color: var(--serious); font-size: 17px; margin-bottom: 10px; }
+.urgent-number { font-size: 30px; font-weight: bold; color: var(--serious); margin: 4px 0 8px; }
 .serious dl { margin: 0; }
 .serious dt { font-weight: bold; margin-top: 6px; }
 .serious dd { margin: 2px 0 0 0; }

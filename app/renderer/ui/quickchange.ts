@@ -3,6 +3,7 @@ import { swapAsked } from '../../shared/swapasked';
 import type { LamplightApi } from '../../shared/types';
 import { sfx } from '../audio/sound';
 import { el } from './dom';
+import { unlessUrgent } from './urgentcard';
 
 const Q = strings.ui.quickChange;
 type Swaps = Pick<LamplightApi, 'swapWords'>;
@@ -39,8 +40,8 @@ export function quickChange(o: { api: Swaps; id: string; hand: (text: string) =>
     e.preventDefault();
     const text = words.value.trim();
     if (!text) return words.focus();
-    const offer = await swapOffer(o.api, o.id, text, { hand: () => o.hand(text), changed: () => { words.value = ''; o.changed(); } });
-    if (!offer) return o.hand(text);
+    const offer = await swapOffer(o.api, o.id, text, { hand: () => unlessUrgent(text, () => o.hand(text)), changed: () => { words.value = ''; o.changed(); } });
+    if (!offer) return unlessUrgent(text, () => o.hand(text));
     out.replaceChildren(offer);
     offer.querySelector<HTMLElement>('.quick-swap')!.focus();
   });

@@ -264,6 +264,7 @@ const api: LamplightApi = {
   remembered: () => ipcRenderer.invoke(IPC.remembered),
   rememberAs: (q, a) => ipcRenderer.invoke(IPC.rememberAs, q, a),
   printWork: (id) => ipcRenderer.invoke(IPC.printWork, id),
+  helpNumbers: () => ipcRenderer.invoke(IPC.helpNumbers),
   askWork: (id, question) => ipcRenderer.invoke(IPC.askWork, id, question),
   workLines: (id) => ipcRenderer.invoke(IPC.workLines, id),
   changeWords: (id, changes) => ipcRenderer.invoke(IPC.changeWords, id, changes),

@@ -25,6 +25,7 @@ import { blanksOf, fillBlanks, slipsInOrder, SLIP_NAME_CHARS, type Desk, type In
 import { isPicture } from '../../shared/pictures';
 import { sfx } from '../audio/sound';
 import { comesBack, el, layer } from './dom';
+import { unlessUrgent } from './urgentcard';
 import { expressionFor } from './expression';
 import { withPortrait } from './portraits';
 import { WARN_SHARE } from '../../main/budget';
@@ -435,7 +436,8 @@ export function showCommissionForm(api: FormApi, budgetUsd = 0, handed: HandOver
       const paths = standing.filter((m) => !leftOut.has(m.path) && !form.materials?.includes(m.path)).map((m) => m.path);
       return form.demo || form.inPlace || !paths.length ? form : { ...form, withEach: paths };
     };
-    const done = (placed: PlacedForm | null) => { const form = placed && withStanding(placed); handedIn = form !== null; openForm = null; resolve(form); closePanel(); };
+    const placedNow = (placed: PlacedForm | null) => { const form = placed && withStanding(placed); handedIn = form !== null; openForm = null; resolve(form); closePanel(); };
+    const done = (placed: PlacedForm | null) => (placed ? unlessUrgent([placed.want, placed.details ?? '', ...(placed.wants ?? [])].join('\n'), () => placedNow(placed)) : placedNow(null));
 
     const materialHint = el('div.hint', {}, U.materials.hint);
     // A card one writes oneself, at no cost (plan-2.1.md D45): asked for where the staff would make one.
@@ -797,9 +799,8 @@ export function showCommissionForm(api: FormApi, budgetUsd = 0, handed: HandOver
       }
       fillFrom(brief);
     };
-    const send = async () => {
-      const text = say.value.trim();
-      if (!text) return;
+    const send = () => { const text = say.value.trim(); if (text) unlessUrgent(text, () => void tell(text)); };
+    const tell = async (text: string) => {
       say.value = '';
       line('you', text);
       const thinking = line('adeng', C.thinking, true);
@@ -872,10 +873,12 @@ export function showCommissionForm(api: FormApi, budgetUsd = 0, handed: HandOver
     };
     const sign = () => {
       const filled = handInForm({ ...picks, materials: materials.map((m) => m.path) } as HandInPicks, H);
-      handView.classList.add('signed');
-      handNote.textContent = H.signed;
-      sfx('open');
-      setTimeout(() => done(filled), SIGN_MS);
+      unlessUrgent(filled.want, () => {
+        handView.classList.add('signed');
+        handNote.textContent = H.signed;
+        sfx('open');
+        setTimeout(() => placedNow(filled), SIGN_MS);
+      });
     };
     const drawHand = () => {
       const k = picks.template;

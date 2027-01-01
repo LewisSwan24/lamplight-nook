@@ -1,6 +1,7 @@
 import { fill, strings } from '../../shared/i18n';
 import type { LamplightApi } from '../../shared/types';
 import { comesBack, el } from './dom';
+import { unlessUrgent } from './urgentcard';
 import { Answers } from './kept';
 import { handIn } from './picks';
 
@@ -33,6 +34,7 @@ export function askWork(api: LamplightApi, work: { id: string; title: string }, 
     e.preventDefault();
     const q = box.value.trim();
     if (!q || go.disabled) return;
+    await new Promise<void>((on) => unlessUrgent(q, on));
     const s: Said = { q, a: A.thinking, done: false };
     said.push(s);
     box.value = '';

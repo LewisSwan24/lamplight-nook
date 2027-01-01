@@ -2,6 +2,7 @@ import { DEFAULT_AVATAR } from '../../shared/avatars';
 import { fill, strings } from '../../shared/i18n';
 import type { ActorId, LamplightApi, Material } from '../../shared/types';
 import { moreFiles } from './morefiles';
+import { unlessUrgent } from './urgentcard';
 import { el } from './dom';
 import { closeButton, closePanel, replaceOpen } from './panels';
 import { withPortrait, youPortraitEl } from './portraits';
@@ -32,7 +33,7 @@ export function showMeeting(look = DEFAULT_AVATAR, project?: string, lead: Actor
       e.preventDefault();
       const text = note.value.trim();
       // A file on its own says enough (plan-2.1.md K230).
-      if (text || files?.items.length) done(text || M.onlyFiles);
+      if (text || files?.items.length) unlessUrgent(text, () => done(text || M.onlyFiles));
     });
     more?.listen(card);
     replaceOpen(card);

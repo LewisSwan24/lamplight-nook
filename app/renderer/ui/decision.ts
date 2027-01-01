@@ -3,6 +3,7 @@ import { escapeChoice, OWN_CHARS, ownAnswer } from '../../shared/decision';
 import type { ActorId, DecisionRequest } from '../../shared/types';
 import { setSerious, sfx } from '../audio/sound';
 import { el, layer } from './dom';
+import { unlessUrgent } from './urgentcard';
 import { withPortrait } from './portraits';
 
 const D = strings.decision;
@@ -72,7 +73,7 @@ export function showDecision(req: DecisionRequest, named = false, asker?: ActorI
 function dialog(req: DecisionRequest, close: (id: string) => void, asker?: ActorId) {
   const actor = askerOf(req, asker);
   // None of them fits: an answer in one's own words (plan-2.1.md K193).
-  const send = () => { if (words.value.trim()) close(ownAnswer(words.value)); };
+  const send = () => { const said = words.value.trim(); if (said) unlessUrgent(said, () => close(ownAnswer(words.value))); };
   const words = el('textarea', { rows: 2, maxlength: OWN_CHARS, placeholder: D.ownHint, 'aria-label': D.own, oninput: () => { go.disabled = !words.value.trim(); }, onkeydown: (e: KeyboardEvent) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); } } }) as HTMLTextAreaElement;
   const go = el('button', { type: 'button', disabled: true, onclick: send }, D.ownGo) as HTMLButtonElement;
   return el('div.dialog.paper', { role: 'dialog', 'aria-modal': 'true', 'aria-label': req.title },

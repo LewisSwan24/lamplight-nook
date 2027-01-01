@@ -11,6 +11,7 @@ import type { Pickups } from '../shared/pickups';
 import { farView, type FarEvent } from '../shared/farview';
 import { lanPage } from './lan-page';
 import type { Part } from '../shared/gauges';
+import { urgent, type Help } from '../shared/urgent';
 
 /**
  * The shop on the home network (docs/plan-1.5.md E1). Off until the user switches it on; then a small HTTP server on each
@@ -127,6 +128,8 @@ export class LanServer {
 
   constructor(private opts: {
     file: string; addresses: () => string[]; now?: () => number; waitMs?: number; slowMs?: number; page?: () => string; asks?: () => LanAsk[]; answer?: (id: string, choice: string) => boolean;
+    /** Whom to call where the computer is, for words that cannot wait (shared/urgent.ts). */
+    help?: () => Help | null;
     /** A commission handed in from a device allowed to (E5). */
     commission?: (who: { id: string; name: string }, form: FarForm) => Promise<FarTaken>;
     /** A file from a phone that may hand work in, put where the owner finds it (plan-2.1.md K313). */
@@ -368,6 +371,9 @@ export class LanServer {
     }
     this.save();
     const reply = (message: unknown) => end(200, JSON.stringify(this.seal(device, message)), 'application/json');
+    // Nothing is handed on that cannot wait: the page names help first, and asks whether anybody is in danger now.
+    // Asked of a device that may send them, of words already cut to length.
+    const cannotWait = (words: string) => { const kind = message.nobody === true ? null : urgent(words); return kind && { ok: false, why: 'urgent', kind, help: this.opts.help?.() ?? null }; };
     if (req.url === '/answer') {
       // Watching only: the request stays for someone who may answer it (E5).
       if (device.role === 'watch') return end(403);
@@ -379,12 +385,16 @@ export class LanServer {
       const want = typeof message.want === 'string' ? message.want.trim() : '';
       const kind = message.template;
       if (!want || want.length > WANT_MAX || typeof kind !== 'string' || !(FROM_AFAR as readonly string[]).includes(kind)) return reply({ ok: false, why: 'form' });
+      const stop = cannotWait(want);
+      if (stop) return reply(stop);
       return reply(await this.opts.commission({ id: device.id, name: device.name }, { want, template: kind as TemplateId, photos: (Array.isArray(message.photos) ? message.photos : []).slice(0, FAR_PHOTOS).flatMap(photoOf) }));
     }
     if (req.url === '/word') {
       // Whoever may answer the staff may tell them something too; one that only watches may do neither.
       if (device.role === 'watch') return end(403);
       const text = typeof message.text === 'string' ? message.text.trim().slice(0, WORD_MAX) : '';
+      const stop = cannotWait(text);
+      if (stop) return reply(stop);
       return reply({ ok: Boolean(text) && typeof message.run === 'string' && (this.opts.word?.(message.run, text) ?? false) });
     }
     if (req.url === '/change') {
@@ -392,6 +402,8 @@ export class LanServer {
       const ask = typeof message.text === 'string' ? message.text.trim().slice(0, WANT_MAX) : '';
       // Only a work on the list it was given.
       if (!ask || !this.opts.works(device.id, device.sees).some((w) => w.id === message.id)) return reply({ ok: false, why: 'form' });
+      const stop = cannotWait(ask);
+      if (stop) return reply(stop);
       return reply(this.opts.change({ id: device.id, name: device.name }, String(message.id), ask));
     }
     if (req.url === '/file') {
@@ -482,7 +494,7 @@ export class LanServer {
     });
   }
 
-  private unseal(device: Kept, said: { n: string; b: string }): { c?: unknown; after?: unknown; asks?: unknown; id?: unknown; choice?: unknown; as?: unknown; run?: unknown; text?: unknown; photos?: unknown; want?: unknown; template?: unknown; name?: unknown; data?: unknown; habit?: unknown; chore?: unknown; school?: unknown; pickup?: unknown; pill?: unknown; at?: unknown; day?: unknown; glasses?: unknown; part?: unknown; gauge?: unknown; v?: unknown; w?: unknown; where?: unknown; plan?: unknown; buy?: unknown; done?: unknown } | null {
+  private unseal(device: Kept, said: { n: string; b: string }): { c?: unknown; after?: unknown; asks?: unknown; id?: unknown; choice?: unknown; as?: unknown; run?: unknown; text?: unknown; photos?: unknown; want?: unknown; nobody?: unknown; template?: unknown; name?: unknown; data?: unknown; habit?: unknown; chore?: unknown; school?: unknown; pickup?: unknown; pill?: unknown; at?: unknown; day?: unknown; glasses?: unknown; part?: unknown; gauge?: unknown; v?: unknown; w?: unknown; where?: unknown; plan?: unknown; buy?: unknown; done?: unknown } | null {
     const nonce = unb64(said.n);
     if (nonce.length !== nacl.secretbox.nonceLength) return null;
     const opened = nacl.secretbox.open(unb64(said.b), nonce, unb64(device.key));

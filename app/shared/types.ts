@@ -1,3 +1,4 @@
+import type { Help } from './urgent';
 import type { Comfort } from './comfort';
 import type { Furnishings } from './furnish';
 import type { TownDays } from './town';
@@ -602,6 +603,8 @@ export interface LamplightApi {
   changeWords(id: string, changes: WordChange[]): Promise<'done' | 'busy' | 'locked' | 'stale' | 'gone'>;
   /** A question about a finished work, answered from what is in it (plan-2.1.md K209). */
   /** Several at once (plan-2.1.md K238) are answered for together. */
+  /** Whom to call where this computer is, or null when that is not known (shared/urgent.ts). */
+  helpNumbers(): Promise<Help | null>;
   askWork(id: string | string[], question: string): Promise<{ reply: string } | { end: 'cap' | 'trouble' | 'noKey' | 'noWords' }>;
   /** A work's page or picture sent to a printer (plan-2.1.md K211); null when it is of a kind that its own program prints. */
   printWork(id: string): Promise<boolean | null>;
@@ -1304,6 +1307,7 @@ export const IPC = {
   rememberAs: 'memory:remember-as',
   printWork: 'works:print',
   askWork: 'works:ask',
+  helpNumbers: 'app:help-numbers',
   workLines: 'works:lines',
   changeWords: 'works:change-words',
   filesInWork: 'works:files',

@@ -1,6 +1,7 @@
 import { fill, strings } from '../../shared/i18n';
 import { DEFAULT_AVATAR } from '../../shared/avatars';
 import { el } from './dom';
+import { unlessUrgent } from './urgentcard';
 import type { LamplightApi, Material } from '../../shared/types';
 import { moreFiles } from './morefiles';
 import { swapOffer } from './quickchange';
@@ -56,7 +57,7 @@ export function showRevise(look = DEFAULT_AVATAR, title?: string, asks?: { mine:
       e.preventDefault();
       const text = ask.value.trim();
       if (!text) return;
-      const send = () => { if (keep.checked) asks?.keep(text); done(text); };
+      const send = () => unlessUrgent(text, () => { if (keep.checked) asks?.keep(text); done(text); });
       // Only one wording for another: the shop does that itself (D42), unless something was handed over with it.
       const offer = swap && !files?.items.length ? await swapOffer(swap.api, swap.id, text, { hand: send, changed: () => { ask.value = ''; } }) : null;
       if (!offer) return send();
