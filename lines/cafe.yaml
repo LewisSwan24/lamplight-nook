@@ -211,22 +211,22 @@ idle_mutter:
   - { id: idle_xiaodou_s3_03, stage: 3, speaker: xiaodou, bubbles: ["明天早点开门。"] }
   - { id: idle_xiaodou_s3_04, stage: 3, speaker: xiaodou, bubbles: ["柜台这块木头，摸得发亮了。"] }
   # Said beside the thing it is about, wherever the home shop is: plain stand-ins (docs/clinic.md).
-  - { id: idle_there_01, speaker: adeng, at: board, bubbles: ["小本子又快写满了。"] }
-  - { id: idle_there_02, speaker: qingdai, at: board, bubbles: ["便条按颜色排好了。"] }
-  - { id: idle_there_03, speaker: xiaoju, at: counter, bubbles: ["计时器响过了，茶正好。"] }
+  - { id: idle_there_01, speaker: adeng, at: board, by: writingdesk, bubbles: ["小本子又快写满了。"] }
+  - { id: idle_there_02, speaker: qingdai, at: board, by: noteboard, bubbles: ["便条按颜色排好了。"] }
+  - { id: idle_there_03, speaker: xiaoju, at: board, by: timershelf, bubbles: ["计时器响过了，茶正好。"] }
   - { id: idle_there_04, speaker: laoshi, at: shelf, bubbles: ["柜子第二格，卡。"] }
-  - { id: idle_there_05, speaker: xiaoju, at: counter, bubbles: ["这道数独差一格，谁来？"] }
-  - { id: idle_there_06, speaker: qingdai, at: counter, bubbles: ["相机架站稳了，别碰。"] }
-  - { id: idle_there_07, speaker: adeng, at: board, bubbles: ["这天画了个圈，是什么来着？"] }
+  - { id: idle_there_05, speaker: xiaoju, at: board, by: gamebox, bubbles: ["这道数独差一格，谁来？"] }
+  - { id: idle_there_06, speaker: qingdai, at: board, by: tripod, bubbles: ["相机架站稳了，别碰。"] }
+  - { id: idle_there_07, speaker: adeng, at: board, by: planner, bubbles: ["这天画了个圈，是什么来着？"] }
   - { id: idle_there_08, speaker: laoshi, at: table, bubbles: ["桌脚垫过了。"] }
-  - { id: idle_there_dawn_01, speaker: adeng, at: board, when: period_dawn, bubbles: ["先看一眼月历，再烧水。"] }
-  - { id: idle_there_dusk_01, speaker: xiaoju, at: board, when: period_dusk, bubbles: ["便条做完一张，收一张。"] }
-  - { id: idle_there_night_01, speaker: adeng, at: board, when: period_night, bubbles: ["写给以后的信，封好了。"] }
-  - { id: idle_there_night_02, speaker: laoshi, at: counter, when: period_night, bubbles: ["沙漏还在走。"] }
+  - { id: idle_there_dawn_01, speaker: adeng, at: board, by: planner, when: period_dawn, bubbles: ["先看一眼月历，再烧水。"] }
+  - { id: idle_there_dusk_01, speaker: xiaoju, at: board, by: noteboard, when: period_dusk, bubbles: ["便条做完一张，收一张。"] }
+  - { id: idle_there_night_01, speaker: adeng, at: board, by: writingdesk, when: period_night, bubbles: ["写给以后的信，封好了。"] }
+  - { id: idle_there_night_02, speaker: laoshi, at: board, by: timershelf, when: period_night, bubbles: ["沙漏还在走。"] }
   - { id: idle_there_rain_01, speaker: xiaoju, at: window, when: sky_rain, bubbles: ["下雨了，窗边的纸收一收。"] }
   - { id: idle_there_snow_01, speaker: qingdai, at: window, when: sky_snow, bubbles: ["雪把窗框描白了。"] }
   - { id: idle_there_fog_01, speaker: adeng, at: window, when: sky_fog, bubbles: ["雾大，门口的灯先点上。"] }
-  - { id: idle_there_spring_01, speaker: qingdai, at: board, when: season_spring, bubbles: ["月历边上别一朵迎春。"] }
+  - { id: idle_there_spring_01, speaker: qingdai, at: board, by: planner, when: season_spring, bubbles: ["月历边上别一朵迎春。"] }
   - { id: idle_there_summer_01, speaker: xiaoju, at: counter, when: season_summer, bubbles: ["天热，茶少泡一分钟。"] }
   - { id: idle_there_autumn_01, speaker: laoshi, at: shelf, when: season_autumn, bubbles: ["柜子不潮了。"] }
   - { id: idle_there_winter_01, speaker: adeng, at: counter, when: season_winter, bubbles: ["天冷，茶多泡两分钟。"] }

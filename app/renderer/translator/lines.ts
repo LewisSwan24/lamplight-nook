@@ -25,6 +25,8 @@ export type Line = {
   stage?: ApprenticeStage;
   /** Where in the room it is said: the keeper goes there first (docs/clinic.md). */
   at?: AnchorId;
+  /** The thing against the wall it is about: they stand next to that one (game/beside.ts). */
+  by?: string;
 };
 export type LineLibrary = Record<string, Line[]>;
 

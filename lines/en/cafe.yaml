@@ -211,22 +211,22 @@ idle_mutter:
   - { id: idle_xiaodou_s3_03, stage: 3, speaker: xiaodou, bubbles: ["We'll open a bit early tomorrow."] }
   - { id: idle_xiaodou_s3_04, stage: 3, speaker: xiaodou, bubbles: ["The counter's worn smooth just here."] }
   # Said beside the thing it is about, wherever the home shop is: plain stand-ins (docs/clinic.md).
-  - { id: idle_there_01, speaker: adeng, at: board, bubbles: ["The notebook is nearly full again."] }
-  - { id: idle_there_02, speaker: qingdai, at: board, bubbles: ["I sorted the notes by colour."] }
-  - { id: idle_there_03, speaker: xiaoju, at: counter, bubbles: ["The timer went. The tea is just right."] }
+  - { id: idle_there_01, speaker: adeng, at: board, by: writingdesk, bubbles: ["The notebook is nearly full again."] }
+  - { id: idle_there_02, speaker: qingdai, at: board, by: noteboard, bubbles: ["I sorted the notes by colour."] }
+  - { id: idle_there_03, speaker: xiaoju, at: board, by: timershelf, bubbles: ["The timer went. The tea is just right."] }
   - { id: idle_there_04, speaker: laoshi, at: shelf, bubbles: ["Second drawer. It sticks."] }
-  - { id: idle_there_05, speaker: xiaoju, at: counter, bubbles: ["One square left in this sudoku. Anyone?"] }
-  - { id: idle_there_06, speaker: qingdai, at: counter, bubbles: ["The camera stands steady. Hands off."] }
-  - { id: idle_there_07, speaker: adeng, at: board, bubbles: ["A ring round this day. What was it for?"] }
+  - { id: idle_there_05, speaker: xiaoju, at: board, by: gamebox, bubbles: ["One square left in this sudoku. Anyone?"] }
+  - { id: idle_there_06, speaker: qingdai, at: board, by: tripod, bubbles: ["The camera stands steady. Hands off."] }
+  - { id: idle_there_07, speaker: adeng, at: board, by: planner, bubbles: ["A ring round this day. What was it for?"] }
   - { id: idle_there_08, speaker: laoshi, at: table, bubbles: ["Table leg. Wedged."] }
-  - { id: idle_there_dawn_01, speaker: adeng, at: board, when: period_dawn, bubbles: ["The calendar first, then the kettle."] }
-  - { id: idle_there_dusk_01, speaker: xiaoju, at: board, when: period_dusk, bubbles: ["One note done, one note down."] }
-  - { id: idle_there_night_01, speaker: adeng, at: board, when: period_night, bubbles: ["A letter to later, sealed."] }
-  - { id: idle_there_night_02, speaker: laoshi, at: counter, when: period_night, bubbles: ["The hourglass. Still running."] }
+  - { id: idle_there_dawn_01, speaker: adeng, at: board, by: planner, when: period_dawn, bubbles: ["The calendar first, then the kettle."] }
+  - { id: idle_there_dusk_01, speaker: xiaoju, at: board, by: noteboard, when: period_dusk, bubbles: ["One note done, one note down."] }
+  - { id: idle_there_night_01, speaker: adeng, at: board, by: writingdesk, when: period_night, bubbles: ["A letter to later, sealed."] }
+  - { id: idle_there_night_02, speaker: laoshi, at: board, by: timershelf, when: period_night, bubbles: ["The hourglass. Still running."] }
   - { id: idle_there_rain_01, speaker: xiaoju, at: window, when: sky_rain, bubbles: ["Rain. In with the papers by the window."] }
   - { id: idle_there_snow_01, speaker: qingdai, at: window, when: sky_snow, bubbles: ["Snow has drawn the window white."] }
   - { id: idle_there_fog_01, speaker: adeng, at: window, when: sky_fog, bubbles: ["Thick fog. The door lamp goes on first."] }
-  - { id: idle_there_spring_01, speaker: qingdai, at: board, when: season_spring, bubbles: ["A spring flower pinned by the calendar."] }
+  - { id: idle_there_spring_01, speaker: qingdai, at: board, by: planner, when: season_spring, bubbles: ["A spring flower pinned by the calendar."] }
   - { id: idle_there_summer_01, speaker: xiaoju, at: counter, when: season_summer, bubbles: ["Hot out. One minute less for the tea."] }
   - { id: idle_there_autumn_01, speaker: laoshi, at: shelf, when: season_autumn, bubbles: ["The drawers. Dry at last."] }
   - { id: idle_there_winter_01, speaker: adeng, at: counter, when: season_winter, bubbles: ["Cold out. Two more minutes for the tea."] }

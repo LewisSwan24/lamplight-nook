@@ -69,6 +69,7 @@ import { FALLING, FLASH_GAP_MS, flashesFor, fogFor } from './weather';
 import { periodAt } from './daytime';
 import { riversideAt, SPOTS, type RiversideId } from './riverside';
 import { travelMs } from './townmap';
+import { roundMs } from './you';
 import { Crowd, PASSER_LOOKS, type Passer } from './crowd';
 import { umbrellaUp } from './streetdecor';
 import { DIRECTIONS, STAFF_ANIMS, STAFF_FRAME, staffFrames } from './sprites';
@@ -657,6 +658,7 @@ export class StreetScene extends Phaser.Scene {
 
   update(_time: number, delta: number) {
     if (this.showing) this.playShow();
+    if (this.onRound) this.goRound();
     if (this.going !== null) {
       this.startTravel(this.going);
       this.going = null;
@@ -948,6 +950,53 @@ export class StreetScene extends Phaser.Scene {
     if (this.calm()) { s.x += (s.by * CANVAS.width) / 2; s.wait = DRIFT.stepMs; } else s.x += (s.by * DRIFT.pxPerS * delta) / 1000;
     if (s.x >= most || s.x <= 0) { s.x = Math.min(Math.max(s.x, 0), most); s.by = s.by === 1 ? -1 : 1; s.wait = DRIFT.restMs; }
     this.scrollTo(s.x);
+  }
+
+  /**
+   * The player on their rounds (shared/route.ts): out of one shop's door, along the pavement and in at the next, the view
+   * going along with them. Resolves when they are in, or at once when `endRound` cuts it short.
+   */
+  walkRound(key: `you-${number}`, from: ShopId, to: ShopId): Promise<void> {
+    this.endRound();
+    this.travel?.stop();
+    this.going = null;
+    return new Promise((done) => { this.onRound = { key, from, to, done }; });
+  }
+  endRound() {
+    const r = this.onRound;
+    if (!r) return;
+    this.onRound = null;
+    if (r.who) {
+      this.tweens.killTweensOf(r.who);
+      r.who.destroy();
+      r.umbrella!.destroy();
+    }
+    r.done();
+  }
+  /** Where the player is on the way to, for the acceptance scenarios. */
+  roundTo(): { to: ShopId; x: number } | null {
+    return this.onRound?.who ? { to: this.onRound.to, x: this.onRound.who.x } : null;
+  }
+  private onRound: { key: `you-${number}`; from: ShopId; to: ShopId; done: () => void; who?: Phaser.GameObjects.Sprite; umbrella?: Phaser.GameObjects.Image } | null = null;
+  private goRound() {
+    const r = this.onRound!;
+    if (!r.who) {
+      const [a, b] = [doorOf(r.from), doorOf(r.to)];
+      const ms = roundMs(a.x, b.x);
+      const who = (r.who = this.add.sprite(a.x, a.y, r.key).setOrigin(0.5, 1).setDepth(DEPTH.people - 1 + a.y / 1000).setAlpha(0));
+      r.umbrella = addUmbrella(this).setDepth(who.depth + 0.0005);
+      who.play({ key: animKey(r.key, 'walk', b.x < a.x ? 'left' : 'right'), timeScale: Math.max(1, Math.abs(b.x - a.x) / (ms / 1000) / 40) }, true);
+      this.tweens.add({ targets: who, alpha: 1, duration: 250 });
+      this.tweens.add({
+        targets: who, x: b.x, duration: ms, ease: 'Sine.easeInOut',
+        onComplete: () => {
+          who.play(animKey(r.key, 'walk', 'up'), true);
+          this.tweens.add({ targets: who, y: '-=6', alpha: 0, duration: 300, onComplete: () => this.endRound() });
+        },
+      });
+    }
+    this.cameras.main.scrollX = cameraFor(r.who.x);
+    holdUmbrella(r.umbrella!.setVisible(umbrellaUp(this.outside().sky) && r.who.alpha === 1), r.who.x, r.who.y);
   }
 
   /** Move along the street, left or right, as an arrow key does. */

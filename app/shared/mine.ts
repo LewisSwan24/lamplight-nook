@@ -4,10 +4,10 @@ import { pillWords } from './pills';
 /** The words the user has written anywhere on the desk (plan-2.1.md K93), for the finder. Pure. */
 export type Mine = { id: string; where: (typeof WHERE)[number]; text: string; /** The day it is of, the project whose list it is on, or the name it has. */ at: string };
 /** Everywhere something of one's own is written (plan-2.1.md K93, K398). */
-export const WHERE = ['notes', 'clips', 'days', 'weeks', 'lists', 'cards', 'counts', 'habits', 'decks', 'things', 'people', 'recipes', 'bills', 'purse', 'reading', 'plan', 'weekly', 'buying', 'meals', 'chores', 'aims', 'gauges', 'letters', 'lots', 'claim', 'bookings', 'stock', 'marks', 'pills', 'homework', 'manuscripts', 'receipts', 'worktime', 'applied', 'visits', 'drawings', 'films', 'tunes'] as const;
+export const WHERE = ['notes', 'clips', 'days', 'weeks', 'lists', 'cards', 'counts', 'habits', 'decks', 'things', 'people', 'recipes', 'bills', 'purse', 'reading', 'plan', 'weekly', 'buying', 'meals', 'chores', 'aims', 'gauges', 'letters', 'lots', 'claim', 'bookings', 'stock', 'marks', 'pills', 'homework', 'manuscripts', 'receipts', 'worktime', 'applied', 'visits', 'routes', 'drawings', 'films', 'tunes'] as const;
 
 /** The tool that keeps each, by the finder's ids; those not here open at the very day or list. */
-export const KEPT_BY: Partial<Record<Mine['where'], string>> = { things: 'things', people: 'people', recipes: 'recipes', bills: 'dues', purse: 'purse', reading: 'reading', weekly: 'weekly', buying: 'buying', meals: 'meals', chores: 'chores', aims: 'aims', gauges: 'gauges', letters: 'later', lots: 'lots', claim: 'claim', bookings: 'bookings', stock: 'stock', marks: 'marks', pills: 'pills', homework: 'homework', manuscripts: 'manuscript', receipts: 'receipts', worktime: 'worktime', applied: 'applied', visits: 'visits', drawings: 'drawings', films: 'ownfilm', tunes: 'tunemaker' };
+export const KEPT_BY: Partial<Record<Mine['where'], string>> = { things: 'things', people: 'people', recipes: 'recipes', bills: 'dues', purse: 'purse', reading: 'reading', weekly: 'weekly', buying: 'buying', meals: 'meals', chores: 'chores', routes: 'round', aims: 'aims', gauges: 'gauges', letters: 'later', lots: 'lots', claim: 'claim', bookings: 'bookings', stock: 'stock', marks: 'marks', pills: 'pills', homework: 'homework', manuscripts: 'manuscript', receipts: 'receipts', worktime: 'worktime', applied: 'applied', visits: 'visits', drawings: 'drawings', films: 'ownfilm', tunes: 'tunemaker' };
 
 export function minesOf(desk: Desk): Mine[] {
   return [
@@ -39,7 +39,7 @@ export function minesOf(desk: Desk): Mine[] {
     ...desk.buying.list.map((b) => ({ id: b.id, where: 'buying' as const, text: b.text, at: '' })),
     ...Object.entries(desk.meals).sort(([a], [b]) => b.localeCompare(a)).flatMap(([day, m]) => m.flatMap((text, i) => (text ? [{ id: `${day}-${i}`, where: 'meals' as const, text, at: day }] : []))),
     ...[...desk.purse].reverse().flatMap((l) => (l.note ? [{ id: l.id, where: 'purse' as const, text: `${l.note} ${(l.sum / 100).toFixed(2)}`, at: l.day }] : [])),
-    ...desk.chores.map((c) => ({ id: c.id, where: 'chores' as const, text: c.name, at: '' })), ...desk.aims.map((a) => ({ id: a.id, where: 'aims' as const, text: a.name, at: '' })), ...desk.gauges.map((g) => ({ id: g.id, where: 'gauges' as const, text: g.name, at: '' })),
+    ...desk.routes.map((r) => ({ id: r.id, where: 'routes' as const, text: r.name, at: '' })), ...desk.chores.map((c) => ({ id: c.id, where: 'chores' as const, text: c.name, at: '' })), ...desk.aims.map((a) => ({ id: a.id, where: 'aims' as const, text: a.name, at: '' })), ...desk.gauges.map((g) => ({ id: g.id, where: 'gauges' as const, text: g.name, at: '' })),
     // One still sealed is not looked into.
     ...desk.later.flatMap((l) => (l.read ? [{ id: l.id, where: 'letters' as const, text: l.text, at: l.day }] : [])),
     ...desk.lots.map((l) => ({ id: l.id, where: 'lots' as const, text: [l.name, ...l.of].join(' '), at: '' })), ...desk.claim.rows.map((r, i) => ({ id: String(i), where: 'claim' as const, text: r.what, at: r.day })),

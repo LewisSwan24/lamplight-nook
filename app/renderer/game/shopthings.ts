@@ -36,11 +36,12 @@ export type ExtraId = 'wreath' | 'wallshelf' | 'globe' | 'bodychart' | 'visitsbo
   | 'posterrolls' | 'foldingtable' | 'labelstand'
   | 'ballotbox' | 'applyboard'
   | 'twinboxes' | 'keyhooks' | 'sortingtable'
-  | 'writingdesk' | 'noteboard' | 'planner' | 'timershelf' | 'tripod' | 'cabinet' | 'gamebox' | 'lanternshelf' | 'portraitcorner' | 'folkbook' | 'newsrack';
+  | 'writingdesk' | 'noteboard' | 'planner' | 'routeboard' | 'timershelf' | 'tripod' | 'cabinet' | 'gamebox' | 'lanternshelf' | 'portraitcorner' | 'folkbook' | 'newsrack';
 /** The home shop's own tools (shared/places.ts, HOME), in the cafe and the study alike. */
+// The telephone hangs over the route board: a click there answers the telephone, so the board's box begins below it.
 const HOME_BOXES: { id: ExtraId; x: number; y: number; w: number; h: number }[] = [
   { id: 'writingdesk', x: 84, y: 40, w: 22, h: 18 }, { id: 'noteboard', x: 124, y: 38, w: 22, h: 18 }, { id: 'planner', x: 150, y: 38, w: 22, h: 18 },
-  { id: 'timershelf', x: 200, y: 40, w: 22, h: 18 }, { id: 'tripod', x: 260, y: 40, w: 22, h: 18 },
+  { id: 'routeboard', x: 175, y: 46, w: 22, h: 14 }, { id: 'timershelf', x: 200, y: 40, w: 22, h: 18 }, { id: 'tripod', x: 260, y: 40, w: 22, h: 18 },
   // The chest of three drawers has always stood there.
   { id: 'cabinet', x: 65, y: 98, w: 14, h: 23 }, { id: 'gamebox', x: 223, y: 40, w: 22, h: 18 },
 ];

@@ -41,6 +41,7 @@ export const PLACES = {
 export const HOME = {
   noteboard: ['notes'],
   planner: ['month', 'dayPlan', 'backward', 'week'],
+  routeboard: ['round'],
   timershelf: ['timers', 'focus', 'counts'],
   writingdesk: ['notebook', 'later', 'reckon'],
   tripod: ['screenshot'],
@@ -55,6 +56,8 @@ const things = (room: RoomId): Record<string, readonly string[]> => (room === 'c
 export const toolsAt = (room: RoomId, thing: string): readonly string[] => things(room)[thing] ?? [];
 /** Everything that lives in a room, thing by thing. */
 export const livesIn = (room: RoomId): string[] => Object.values(things(room)).flat();
+/** The thing in a room that opens a tool, the home shop's own as well. */
+export const thingAt = (room: RoomId, tool: string): string | null => Object.entries(things(room)).find(([, tools]) => tools.includes(tool))?.[0] ?? null;
 /** The room a tool lives in; null for the shop's own. */
 export const placeOf = (tool: string): PlaceId | null => PLACE_IDS.find((room) => livesIn(room).includes(tool)) ?? null;
 /** The thing in its room that opens it. */

@@ -29,9 +29,21 @@ and the wireless open from the corner benches of the bakery, the post office and
 names the few tools with no thing of their own; a new one without a place fails there. In a quiet hour a keeper goes over to one of the
 shop's things and says a word about it, by the hour, the weather and the season (`at:` in `lines/`).
 
+Whoever goes over to a thing against the wall stands next to it and looks at it (`game/beside.ts`), never in front of it. A line in
+`lines/` about such a thing names it (`by:`).
+
 In a window under 720 by 480 the toolbar is drawn half as large (`tightBar` in `game/layout.ts`), so that it stays on the ceiling.
 
 Whoever stands in these three is a stand-in in other colours: no name, no birthday, no story until one is written.
+
+## The rounds
+
+The route board in the home shop strings two to twelve tools together under a name (`app/shared/route.ts`, `desk.routes`; card and strip in
+`app/renderer/ui/round.ts`). Setting out, the player's own figure leaves by the door, walks along the street and goes in at the next
+shop, the keeper goes over to the thing, and it opens. The strip at the foot of the window has the way on. Left half way, a round goes on
+the same day and begins anew the next. "Sort by the street" puts the stops in the order of the doors, so that no stretch is walked twice.
+With less motion asked for, nobody walks: the next shop is simply there. Nothing is handed to Claude, and what the tools keep stays where
+it was.
 
 ## A question about health
 

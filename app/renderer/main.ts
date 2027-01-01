@@ -1,6 +1,7 @@
 import { isQuiet } from '../shared/comfort';
 import type { TemplateId } from '../shared/templates';
-import { livesIn, placeOf as livesAt, toolsAt } from '../shared/places';
+import { avatarKey, DEFAULT_AVATAR } from '../shared/avatars';
+import { livesIn, placeOf as livesAt, thingAt, toolsAt } from '../shared/places';
 import { homeScene, isKeptRoom, isScene, ROOMS, type RoomId } from '../shared/scenes';
 import Phaser from 'phaser';
 import replayText from '../../demo/subagents.jsonl?raw';
@@ -18,6 +19,7 @@ import { GardenPlanner, GardenTalk, gardenOpen, outdoorsFor } from './game/garde
 import { outsideFlags } from './game/weather';
 import { hourOf } from './game/crowd';
 import { VisitPlanner, pickVisit, welcomeGuests } from './game/guests';
+import { beside } from './game/beside';
 import { ACTORS, ANCHORS, BOARD_SLATE, CANVAS, ZONES, integerScale, tightBar, toolIconPx, uiScale } from './game/layout';
 import { Chatter, type ShopMood } from './stage/chatter';
 import { progressDue } from './stage/progress';
@@ -252,6 +254,7 @@ import { readFront, type Front } from '../shared/front';
 import { showThings } from './ui/things';
 import { LENT_LONG, lentFor } from '../shared/things';
 import { showChores } from './ui/chores';
+import { Rounds, showRounds } from './ui/round';
 import { showPalette } from './ui/palette';
 import { showPicture } from './ui/picture';
 import { showClouds } from './ui/clouds';
@@ -1219,12 +1222,13 @@ function talkInShop(quiet: boolean) {
 /** A word about something in the room is said beside it: the keeper goes over first, and at the board chalks something up. */
 async function sayThere(line: Line) {
   const here = scene;
-  if (line.at && !here.reducedMotion && here.anchorOf(line.speaker) !== null && here.anchorOf(line.speaker) !== line.at) {
-    await here.walkTo(line.speaker, line.at);
-    // Work or a visitor came in meanwhile, or the user left.
-    if (scene !== here || running || here.hasGuest() || here.anchorOf(line.speaker) !== line.at) return;
+  // Even one who is there already: they may stand next to some other thing by the same wall (beside.ts).
+  if (line.at && !here.reducedMotion && here.anchorOf(line.speaker) !== null) {
+    const there = await here.walkTo(line.speaker, line.at, line.by);
+    // Work or a visitor came in meanwhile, they were called to something else, or the user left.
+    if (!there || scene !== here || running || here.hasGuest() || here.anchorOf(line.speaker) !== line.at) return;
   }
-  if (line.at === 'board') {
+  if (line.at === 'board' && !line.by) {
     here.play(line.speaker, 'idle', 'pencil');
     window.setTimeout(() => { if (!running) here.play(line.speaker, 'idle'); }, WRITES_MS);
   }
@@ -1686,6 +1690,8 @@ function noticeBeds(news: ReturnType<typeof bedNews>) {
   if (news) sayOnce(`grow_${news}`, BEDS_LINE_DELAY_MS);
 }
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
+/** On the rounds (shared/route.ts) the thing opens once you stand by it, and after this long at the latest. */
+const CALL_WAIT_MS = 2200;
 
 /**
  * The old clock tower on the river street (plan-2.0.md J6): the year's story mends it (J7); until then it stands as the
@@ -1823,13 +1829,20 @@ const HANDIWORK: Partial<Record<RoomId, () => Promise<void>>> = {
   bakery: async () => showBake(window.lamplight, readHandiwork((await window.lamplight.shopState()).town?.handiwork)),
 };
 /** Where the keeper stands by a thing that a tool lives in. */
-const THING_SPOT: Partial<Record<ObjectId, AnchorId>> = { shelf: 'shelf', cookbook: 'shelf', workbench: 'corner', table: 'table', longboard: 'board', writingdesk: 'board', cabinet: 'shelf', newsrack: 'board', folkbook: 'board', portraitcorner: 'board', lanternshelf: 'board', noteboard: 'board', planner: 'board', twinboxes: 'board', keyhooks: 'board', ballotbox: 'board', applyboard: 'board', posterrolls: 'board', foldingtable: 'board', cuttingtable: 'board', lighttable: 'board', twopages: 'board', typewriter: 'board' };
+const THING_SPOT: Partial<Record<ObjectId, AnchorId>> = { shelf: 'shelf', cookbook: 'shelf', workbench: 'corner', table: 'table', longboard: 'board', writingdesk: 'board', cabinet: 'shelf', newsrack: 'board', folkbook: 'board', portraitcorner: 'board', lanternshelf: 'board', noteboard: 'board', planner: 'board', routeboard: 'board', twinboxes: 'board', keyhooks: 'board', ballotbox: 'board', applyboard: 'board', posterrolls: 'board', foldingtable: 'board', cuttingtable: 'board', lighttable: 'board', twopages: 'board', typewriter: 'board' };
 /** A thing a small tool lives in: it opens at once, and meanwhile the keeper goes over to it, unless there is work to do. */
 let allActs = async (): Promise<FinderThing[]> => [];
+/** Going the rounds from shop to shop (ui/round.ts); how one gets there is set once the street is up. */
+const rounds = new Rounds(window.lamplight);
+/** To a thing: next to it against the wall, or to its place in the room. */
+const placeOfThing = (id: string | null): AnchorId => THING_SPOT[id as ObjectId] ?? (id && beside(scene.room, id) ? 'board' : 'counter');
+function keeperOver(id: string | null) {
+  const keeper = ROOM_CREW[scene.room][0];
+  if (scene.anchorOf(keeper) !== null && !scene.reducedMotion && !running) void scene.walkTo(keeper, placeOfThing(id), id ?? undefined);
+}
 function openHere(id: ObjectId, tools: readonly string[]) {
   const room = scene.room;
-  const keeper = ROOM_CREW[room][0];
-  if (scene.anchorOf(keeper) !== null && !scene.reducedMotion && !running) void scene.walkTo(keeper, THING_SPOT[id] ?? 'counter');
+  keeperOver(id);
   if (tools.length === 1) return openTool(tools[0]);
   const name = (withScene(LOCALES[locale()], room).ui.objects.names as Record<string, string>)[id];
   void allActs().then((acts) => showDrawer(name, tools, acts));
@@ -2725,8 +2738,9 @@ async function openShop() {
     if (out) game.scene.run('street', { at: scene.room });
     // The tower mended a step since you were last out: it is played out now (J22).
     // Then, a picture of the street for each thing the record owes one (J23).
-    if (out) setTimeout(() => void playShow().then(takePhotos), 400);
-    else game.scene.sleep('street');
+    // Not while going the rounds, which only pass through: next time, then.
+    if (out) { if (!rounds.walking) setTimeout(() => void playShow().then(takePhotos), 400); }
+    else { street.endRound(); game.scene.sleep('street'); }
     document.body.classList.toggle('outside', out);
     setOutsideButton(out);
   };
@@ -3268,6 +3282,29 @@ async function openShop() {
     }
   };
   showRoom = enterRoom;
+  /** Going the rounds (shared/route.ts): to where a tool lives, along the street if it is another shop, over to the thing, and it opens. */
+  rounds.callAt = async (tool, still) => {
+    const room = livesAt(tool) ?? homeScene();
+    const calm = scene.reducedMotion;
+    if (outside || scene.room !== room) {
+      const from = scene;
+      if (!calm) {
+        const way = street.walkRound(avatarKey(current?.avatar ?? DEFAULT_AVATAR), outside ? street.facing() : from.room, room);
+        goOut(true);
+        from.youGone();
+        await way;
+      } else from.youGone();
+      if (!still()) return;
+      await enterRoom(room, true);
+      if (!still()) return;
+    }
+    const thing = thingAt(room, tool);
+    keeperOver(thing);
+    if (!calm) await Promise.race([scene.youCall(placeOfThing(thing), thing), wait(CALL_WAIT_MS)]);
+    if (still()) openTool(tool);
+  };
+  rounds.over = () => void scene.youOff();
+  rounds.busy = () => riding || inTower || answerFirst() || !!commissionFormOpen();
   const say = (text: string) => {
     streetNote.textContent = text;
     streetNote.hidden = false;
@@ -3610,6 +3647,7 @@ async function openShop() {
       act('dayPlan', strings.ui.dayPlan.title, () => void showDayPlan(api, localDay(new Date())), F.also.dayPlan),
       act('greeting', strings.ui.greeting.title, () => showGreeting(api), F.also.greeting),
       act('things', strings.ui.things.title, () => void showThings(api, localDay(new Date())), F.also.things),
+      act('round', strings.ui.round.title, () => void showRounds(api, rounds, async () => (await finderThings()).acts), F.also.round),
       act('chores', strings.ui.chores.title, () => void showChores(api, localDay(new Date())), F.also.chores),
       act('aims', strings.ui.aims.title, () => void showAims(api, localDay(new Date())), F.also.aims),
       act('people', strings.ui.people.title, () => void showPeople(api, localDay(new Date())), F.also.people),
@@ -3889,7 +3927,7 @@ window.lamplight.envStatus().then(({ hasApiKey, hasClaude, debug }) => {
       /** The book club (J39): the evening's beat, who comes, the book, and who sits at the table as drawn. */
       club: () => ({ beat: clubTonight(), readers: clubReaders(localDay(towerClock.now())), book: clubGuideBook(), table: rooms.get('bookshop')?.scene.club?.state() ?? null, you: club.you, seated: rooms.get('bookshop')?.scene.club?.youSeated() ?? false }),
     };
-    Object.assign(window, { lamplightDebug: { get scene() { return scene; }, street, tower, year, flowers, books, bouquet: { open: openBouquet, state: () => ({ held: bouquetHeld.b ?? null, table: home.bouquet?.state() ?? null }) }, gift: { state: () => ({ list: giftsHeld.list, walk: street.delivering, counters: Object.fromEntries(RECIPIENTS.map((to) => [to, rooms.get(GIFT_ROOM[to])?.scene.bouquet?.state() ?? null])) }) }, oldmap: { state: () => ({ ...oldMap, wall: rooms.get('bookshop')?.scene.oldMap?.shown ?? null }), open: openOldMap }, ride: { start: () => rideDebug.start(), end: () => rideDebug.end(), jump: (p: number) => ride.jump(p), state: () => rideDebug.state() }, sounds: () => heard(), album: { take: () => albumDebug.take(), taken: () => photos }, guestbook: { open: (page?: number) => openGuestbook(page), sign: (who: string) => window.lamplight.signGuestbook(who), shown: () => home.guestbook?.shown ?? false }, shows: { waiting: () => showWaiting, step: (s: TowerStage) => { towerPinned = false; setTower(s); towerPinned = true; }, played: () => shows, seen: () => street.showSeen, caption: () => showCaption() }, market: { on: () => street.marketOn, touch: (stall: StallId) => street.touchStall(stall), list: () => market.list, home: () => ({ shown: home.keepsake?.shown ?? null, text: home.keepsake?.text ?? null }) }, hours: { signs: () => street.signsShown, touch: (shop: HoursShop) => street.touchSign(shop), walker: () => street.strolling, moment: () => momentNow().hours ?? null }, belfry: { enter: () => belfryDebug.enter(), leave: () => belfryDebug.leave(), step: (way: 1 | -1) => towerInside.step(way), touch: (id: BelfryThing) => towerInside.onThing(id), state: () => belfryDebug.state() }, stars: { look: () => starsDebug.look(), state: () => (document.querySelector('.stars-card') ? starsDebug.state?.() ?? null : null) }, festival: { seen: () => street.festival?.seen() ?? null, roll: (...r: number[]) => { festivalDebug.rolls.push(...r); }, touch: (id: RiversideId) => street.onThing(id, 0) }, kite: { seen: () => street.kite?.seen() ?? null, click: () => street.onKite(), told: () => [...shopDays.told].filter((t) => t.startsWith('kite-')) }, snowman: { seen: () => street.snowman?.seen() ?? null, touch: () => street.touchThing('wildflowers') }, fireworks: { seen: () => street.fireworks?.seen() ?? null, touch: (id: RiversideId) => street.onThing(id, 0), heard: () => ({ ...fireworksHeard }) }, fishing: { state: () => (document.querySelector('.fishing-card') ? fishingDebug.state?.() ?? null : null), roll: (...r: number[]) => { fishingDebug.rolls.push(...r); } }, ducks: { state: () => ({ bag: crusts.bag, today: crusts.today, chip: crustBag.hidden ? null : crustBag.textContent, river: street.river?.seen() ?? null }) }, get stage() { return stage; }, rooms, ui, view, replay: startReplay, pretendRunning, welcome, chatter, get shopDays() { return shopDays; }, get memories() { return memories; }, lines: () => ruleBook(scene.room).lines } });
+    Object.assign(window, { lamplightDebug: { get scene() { return scene; }, street, tower, year, flowers, books, bouquet: { open: openBouquet, state: () => ({ held: bouquetHeld.b ?? null, table: home.bouquet?.state() ?? null }) }, gift: { state: () => ({ list: giftsHeld.list, walk: street.delivering, counters: Object.fromEntries(RECIPIENTS.map((to) => [to, rooms.get(GIFT_ROOM[to])?.scene.bouquet?.state() ?? null])) }) }, oldmap: { state: () => ({ ...oldMap, wall: rooms.get('bookshop')?.scene.oldMap?.shown ?? null }), open: openOldMap }, ride: { start: () => rideDebug.start(), end: () => rideDebug.end(), jump: (p: number) => ride.jump(p), state: () => rideDebug.state() }, sounds: () => heard(), album: { take: () => albumDebug.take(), taken: () => photos }, guestbook: { open: (page?: number) => openGuestbook(page), sign: (who: string) => window.lamplight.signGuestbook(who), shown: () => home.guestbook?.shown ?? false }, shows: { waiting: () => showWaiting, step: (s: TowerStage) => { towerPinned = false; setTower(s); towerPinned = true; }, played: () => shows, seen: () => street.showSeen, caption: () => showCaption() }, market: { on: () => street.marketOn, touch: (stall: StallId) => street.touchStall(stall), list: () => market.list, home: () => ({ shown: home.keepsake?.shown ?? null, text: home.keepsake?.text ?? null }) }, hours: { signs: () => street.signsShown, touch: (shop: HoursShop) => street.touchSign(shop), walker: () => street.strolling, moment: () => momentNow().hours ?? null }, belfry: { enter: () => belfryDebug.enter(), leave: () => belfryDebug.leave(), step: (way: 1 | -1) => towerInside.step(way), touch: (id: BelfryThing) => towerInside.onThing(id), state: () => belfryDebug.state() }, stars: { look: () => starsDebug.look(), state: () => (document.querySelector('.stars-card') ? starsDebug.state?.() ?? null : null) }, festival: { seen: () => street.festival?.seen() ?? null, roll: (...r: number[]) => { festivalDebug.rolls.push(...r); }, touch: (id: RiversideId) => street.onThing(id, 0) }, kite: { seen: () => street.kite?.seen() ?? null, click: () => street.onKite(), told: () => [...shopDays.told].filter((t) => t.startsWith('kite-')) }, snowman: { seen: () => street.snowman?.seen() ?? null, touch: () => street.touchThing('wildflowers') }, fireworks: { seen: () => street.fireworks?.seen() ?? null, touch: (id: RiversideId) => street.onThing(id, 0), heard: () => ({ ...fireworksHeard }) }, fishing: { state: () => (document.querySelector('.fishing-card') ? fishingDebug.state?.() ?? null : null), roll: (...r: number[]) => { fishingDebug.rolls.push(...r); } }, ducks: { state: () => ({ bag: crusts.bag, today: crusts.today, chip: crustBag.hidden ? null : crustBag.textContent, river: street.river?.seen() ?? null }) }, get stage() { return stage; }, rooms, ui, view, replay: startReplay, pretendRunning, welcome, chatter, get shopDays() { return shopDays; }, get memories() { return memories; }, lines: () => ruleBook(scene.room).lines, sayThere, rounds: () => rounds.state() } });
   }
   const env = $('env');
   env.textContent = [

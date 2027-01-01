@@ -256,23 +256,23 @@ shop_idle:
   - { id: bs_round_03, speaker: jianbo, when: books_in, bubbles: ["老街几家店，都给了几本。"] }
   - { id: bs_round_04, speaker: jianbo, when: books_in, bubbles: ["收回来的书，先擦一遍灰。"] }
   # Said beside the thing it is about: plain stand-ins (docs/clinic.md).
-  - { id: bs_there_01, speaker: jianbo, at: board, bubbles: ["街坊册又厚了一页。"] }
-  - { id: bs_there_02, speaker: jianbo, at: board, bubbles: ["这张像画得年轻了，本人不肯换。"] }
-  - { id: bs_there_03, speaker: jianbo, at: window, bubbles: ["打字机的色带淡了，还能打。"] }
-  - { id: bs_there_04, speaker: jianbo, at: window, bubbles: ["两份稿子对着看，差一个逗号。"] }
-  - { id: bs_there_05, speaker: jianbo, at: counter, bubbles: ["书单上划掉一本，又添了两本。"] }
-  - { id: bs_there_06, speaker: jianbo, at: counter, bubbles: ["抄书先坐正，字才站得稳。"] }
+  - { id: bs_there_01, speaker: jianbo, at: board, by: folkbook, bubbles: ["街坊册又厚了一页。"] }
+  - { id: bs_there_02, speaker: jianbo, at: board, by: folkbook, bubbles: ["这张像画得年轻了，本人不肯换。"] }
+  - { id: bs_there_03, speaker: jianbo, at: window, by: typewriter, bubbles: ["打字机的色带淡了，还能打。"] }
+  - { id: bs_there_04, speaker: jianbo, at: window, by: twopages, bubbles: ["两份稿子对着看，差一个逗号。"] }
+  - { id: bs_there_05, speaker: jianbo, at: board, by: readinglist, bubbles: ["书单上划掉一本，又添了两本。"] }
+  - { id: bs_there_06, speaker: jianbo, at: board, by: copystand, bubbles: ["抄书先坐正，字才站得稳。"] }
   - { id: bs_there_07, speaker: jianbo, at: shelf, bubbles: ["高处这排，要搬梯子才够得着。"] }
   - { id: bs_there_08, speaker: jianbo, at: table, bubbles: ["这页有人折了角，我给抚平。"] }
-  - { id: bs_there_dawn_01, speaker: jianbo, at: window, when: period_dawn, bubbles: ["早上光好，先校三页。"] }
-  - { id: bs_there_dusk_01, speaker: jianbo, at: board, when: period_dusk, bubbles: ["册子合上，压一块镇纸。"] }
-  - { id: bs_there_night_01, speaker: jianbo, at: window, when: period_night, bubbles: ["打字机盖上布，别吵着街坊。"] }
-  - { id: bs_there_rain_01, speaker: jianbo, at: window, when: sky_rain, bubbles: ["雨天稿纸发软，墨会化开。"] }
-  - { id: bs_there_snow_01, speaker: jianbo, at: window, when: sky_snow, bubbles: ["下雪没人来，正好抄书。"] }
-  - { id: bs_there_fog_01, speaker: jianbo, at: window, when: sky_fog, bubbles: ["雾天点灯看稿，像在船上。"] }
-  - { id: bs_there_spring_01, speaker: jianbo, at: board, when: season_spring, bubbles: ["册子里夹了一朵迎春。"] }
-  - { id: bs_there_summer_01, speaker: jianbo, at: window, when: season_summer, bubbles: ["打字的手心出汗，歇一歇。"] }
-  - { id: bs_there_autumn_01, speaker: jianbo, at: counter, when: season_autumn, bubbles: ["秋天书单最长，夜也长。"] }
+  - { id: bs_there_dawn_01, speaker: jianbo, at: window, by: twopages, when: period_dawn, bubbles: ["早上光好，先校三页。"] }
+  - { id: bs_there_dusk_01, speaker: jianbo, at: board, by: folkbook, when: period_dusk, bubbles: ["册子合上，压一块镇纸。"] }
+  - { id: bs_there_night_01, speaker: jianbo, at: window, by: typewriter, when: period_night, bubbles: ["打字机盖上布，别吵着街坊。"] }
+  - { id: bs_there_rain_01, speaker: jianbo, at: window, by: papertrays, when: sky_rain, bubbles: ["雨天稿纸发软，墨会化开。"] }
+  - { id: bs_there_snow_01, speaker: jianbo, at: window, by: copystand, when: sky_snow, bubbles: ["下雪没人来，正好抄书。"] }
+  - { id: bs_there_fog_01, speaker: jianbo, at: window, by: twopages, when: sky_fog, bubbles: ["雾天点灯看稿，像在船上。"] }
+  - { id: bs_there_spring_01, speaker: jianbo, at: board, by: folkbook, when: season_spring, bubbles: ["册子里夹了一朵迎春。"] }
+  - { id: bs_there_summer_01, speaker: jianbo, at: window, by: typewriter, when: season_summer, bubbles: ["打字的手心出汗，歇一歇。"] }
+  - { id: bs_there_autumn_01, speaker: jianbo, at: board, by: readinglist, when: season_autumn, bubbles: ["秋天书单最长，夜也长。"] }
   - { id: bs_there_winter_01, speaker: jianbo, at: table, when: season_winter, bubbles: ["先烤烤手，再翻老书。"] }
 
 # Uncle Page lends a book from the catalogue (plan-2.0.md J13).

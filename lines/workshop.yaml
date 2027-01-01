@@ -226,21 +226,21 @@ shop_idle:
   - { id: ws_idle_dragon_boat_01, speaker: xiaoding, when: holiday_dragon_boat, bubbles: ["鼓槌接上了，敲起来没毛病。"] }
   - { id: ws_idle_mid_autumn_01, speaker: xiaoding, when: holiday_mid_autumn, bubbles: ["兔子灯的轮子，换了个轴承。"] }
   # Said beside the thing it is about: plain stand-ins (docs/clinic.md).
-  - { id: ws_there_01, speaker: xiaoding, at: window, bubbles: ["两个箱子一模一样，我贴了标签！"] }
-  - { id: ws_there_02, speaker: xiaoding, at: window, bubbles: ["钥匙板上空了一个钩，谁拿的？"] }
-  - { id: ws_there_03, speaker: xiaoding, at: counter, bubbles: ["文件柜的抽屉，我上过油了。"] }
-  - { id: ws_there_04, speaker: xiaoding, at: counter, bubbles: ["图板上这条线，往上走了。"] }
-  - { id: ws_there_05, speaker: xiaoding, at: counter, bubbles: ["螺丝分好了，大中小三堆。"] }
+  - { id: ws_there_01, speaker: xiaoding, at: window, by: twinboxes, bubbles: ["两个箱子一模一样，我贴了标签！"] }
+  - { id: ws_there_02, speaker: xiaoding, at: window, by: keyhooks, bubbles: ["钥匙板上空了一个钩，谁拿的？"] }
+  - { id: ws_there_03, speaker: xiaoding, at: board, by: filebox, bubbles: ["文件柜的抽屉，我上过油了。"] }
+  - { id: ws_there_04, speaker: xiaoding, at: board, by: graphboard, bubbles: ["图板上这条线，往上走了。"] }
+  - { id: ws_there_05, speaker: xiaoding, at: board, by: sortingtable, bubbles: ["螺丝分好了，大中小三堆。"] }
   - { id: ws_there_06, speaker: xiaoding, at: shelf, bubbles: ["工具用完要归位，我说我自己。"] }
   - { id: ws_there_07, speaker: xiaoding, at: corner, bubbles: ["收音机又有声了，听！"] }
   - { id: ws_there_08, speaker: xiaoding, at: table, bubbles: ["这块板子缺个电容，等着。"] }
-  - { id: ws_there_dawn_01, speaker: xiaoding, at: window, when: period_dawn, bubbles: ["先数一遍钥匙，都在。"] }
-  - { id: ws_there_dusk_01, speaker: xiaoding, at: counter, when: period_dusk, bubbles: ["分好的零件，盖上盖子。"] }
+  - { id: ws_there_dawn_01, speaker: xiaoding, at: window, by: keyhooks, when: period_dawn, bubbles: ["先数一遍钥匙，都在。"] }
+  - { id: ws_there_dusk_01, speaker: xiaoding, at: board, by: sortingtable, when: period_dusk, bubbles: ["分好的零件，盖上盖子。"] }
   - { id: ws_there_night_01, speaker: xiaoding, at: corner, when: period_night, bubbles: ["再修五分钟，真的就五分钟。"] }
-  - { id: ws_there_rain_01, speaker: xiaoding, at: window, when: sky_rain, bubbles: ["下雨，旧箱子别放窗边。"] }
+  - { id: ws_there_rain_01, speaker: xiaoding, at: window, by: twinboxes, when: sky_rain, bubbles: ["下雨，旧箱子别放窗边。"] }
   - { id: ws_there_snow_01, speaker: xiaoding, at: window, when: sky_snow, bubbles: ["雪天铁凉，手套找着了。"] }
-  - { id: ws_there_fog_01, speaker: xiaoding, at: window, when: sky_fog, bubbles: ["雾天信号差，收音机沙沙响。"] }
-  - { id: ws_there_spring_01, speaker: xiaoding, at: counter, when: season_spring, bubbles: ["抽屉里翻出去年的种子。"] }
+  - { id: ws_there_fog_01, speaker: xiaoding, at: corner, when: sky_fog, bubbles: ["雾天信号差，收音机沙沙响。"] }
+  - { id: ws_there_spring_01, speaker: xiaoding, at: board, by: filebox, when: season_spring, bubbles: ["抽屉里翻出去年的种子。"] }
   - { id: ws_there_summer_01, speaker: xiaoding, at: table, when: season_summer, bubbles: ["风扇修好了，先吹我。"] }
-  - { id: ws_there_autumn_01, speaker: xiaoding, at: window, when: season_autumn, bubbles: ["叶子卡进箱子缝里了。"] }
+  - { id: ws_there_autumn_01, speaker: xiaoding, at: window, by: twinboxes, when: season_autumn, bubbles: ["叶子卡进箱子缝里了。"] }
   - { id: ws_there_winter_01, speaker: xiaoding, at: corner, when: season_winter, bubbles: ["烙铁还热，借来暖手。"] }

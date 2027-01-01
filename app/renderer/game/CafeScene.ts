@@ -116,7 +116,7 @@ import { PET_SHEETS, SHOP_PET } from './shoppets';
 import type { SceneId } from '../../shared/scenes';
 import type { GrowthId } from '../../shared/growth';
 import { walkBetween } from './layout';
-import { ACTORS, CUP_AT, GIFT_AT, GUESTBOOK, MAILSLOT, OUTBOX, ZONES, pathBetween, standPoint, type Facing } from './layout';
+import { ACTORS, CUP_AT, GIFT_AT, GUESTBOOK, MAILSLOT, OUTBOX, ZONES, pathBetween, standPoint, type Facing, type Spot } from './layout';
 import { LOOKS, type Look, type Period, lampsNow, msToNextHour, periodNow, withLamps } from './daytime';
 import { WALK_SPEED, glanceFacing, idleDelay, napDelay } from './life';
 import { GardenView } from './GardenView';
@@ -146,7 +146,8 @@ import { extraBoxes, GLOBE, WIGGLES } from './shopthings';
 import { HomeBouquet, preloadBouquet } from './HomeBouquet';
 import { OLDMAP_WALL, OldMapFrame, preloadOldMap } from './OldMapFrame';
 import { BOUQUET } from '../../shared/bouquet';
-import { HAND_OVER_MS, PICK_UP_MS, YOU_COUNTER, YOU_DOOR, YOU_SEAT, YOU_SPEED } from './you';
+import { beside } from './beside';
+import { CALL_SPEED, HAND_OVER_MS, PICK_UP_MS, YOU_COUNTER, YOU_DOOR, YOU_SEAT, YOU_SPEED } from './you';
 import { CAT_FRAME, CAT_WALK_FRAME, DIRECTIONS, STAFF_ANIMS, STAFF_FRAME, STAFF_IDS, animKey, facingTowards, staffFrames } from './sprites';
 
 const DECOR_URLS: Record<Holiday, string> = {
@@ -216,7 +217,7 @@ export type Target = ActorId | ObjectId | 'wallpicture' | 'counter' | 'bell' | '
 type Guest = { id: GuestId; sprite: Phaser.GameObjects.Sprite; shadow: Phaser.GameObjects.Ellipse; tween?: Phaser.Tweens.Tween; speech?: string; hovered?: boolean };
 
 /** The player, in the shop while their commission is made (game/you.ts). `trip` is bumped to call a walk off. */
-type You = { sprite: Phaser.GameObjects.Sprite; shadow: Phaser.GameObjects.Ellipse; tween?: Phaser.Tweens.Tween; seated: boolean; hovered?: boolean; trip: number; arriving?: Promise<void>; leaving?: Promise<void> };
+type You = { sprite: Phaser.GameObjects.Sprite; shadow: Phaser.GameObjects.Ellipse; tween?: Phaser.Tweens.Tween; seated: boolean; hovered?: boolean; trip: number; arriving?: Promise<void>; leaving?: Promise<void>; /** Only calling at one of the shop's things, on their rounds. */ calling?: true };
 
 type Actor = {
   id: ActorId;
@@ -225,6 +226,8 @@ type Actor = {
   facing: Facing;
   /** The anchor the character is at (or walking to). */
   at: AnchorId;
+  /** Next to a thing against the wall instead of at the anchor itself (beside.ts). */
+  near?: Spot;
   /** The animation the character should hold when not walking. */
   pose: string;
   prop?: Phaser.GameObjects.Image;
@@ -1138,11 +1141,13 @@ export class CafeScene extends Phaser.Scene {
   play(actorId: ActorId, anim: string | undefined, prop?: string) {
     const actor = this.actors.get(actorId);
     if (!actor || actorId === 'cat' || !anim || anim === 'walk' || !STAFF_ANIMS[anim]) return;
+    // A room is taken down once one has left it, and someone may still have been about to put the pencil away.
+    if (!actor.sprite.active) return;
     this.setProp(actor, prop as PropId | undefined);
     actor.pose = this.poseAt(anim, actor);
     if (!actor.tween?.isPlaying()) {
       // Handing something over faces the nearest colleague; everything else faces the way the spot faces.
-      actor.facing = anim === 'gift' ? this.facingNearest(actor) : this.spot(actor.at, actorId).facing;
+      actor.facing = anim === 'gift' ? this.facingNearest(actor) : (actor.near ?? this.spot(actor.at, actorId)).facing;
       this.hold(actor);
     }
   }
@@ -1408,31 +1413,37 @@ export class CafeScene extends Phaser.Scene {
 
   /**
    * Walk a character to an anchor along the aisle, easing in and out and pausing briefly at each turn.
-   * Someone who is out comes back in through the door first; anyone sent to the door goes out.
+   * Someone who is out comes back in through the door first; anyone sent to the door goes out. `by`: next to that thing,
+   * if it stands against the back wall (beside.ts). Resolves to whether they got there, or were called somewhere else on the way.
    */
-  async walkTo(actorId: ActorId, anchor: AnchorId): Promise<void> {
+  async walkTo(actorId: ActorId, anchor: AnchorId, by?: string): Promise<boolean> {
     const actor = this.actors.get(actorId);
-    if (!actor) return;
+    if (!actor) return false;
     actor.trip++;
     actor.tween?.stop();
-    if (actor.outside && anchor === 'door') return;
+    if (actor.outside && anchor === 'door') return false;
     if (actor.inGarden) await this.backFromGarden(actor);
     if (actor.outside) await this.enter(actor);
+    const trip = actor.trip;
     // A trip to the garden cut short on the doorstep: back in full view.
     if (!actor.outside) actor.sprite.setAlpha(1);
     actor.at = anchor;
     if (actorId === 'cat') actor.sprite.anims.resume();
-    const path = pathBetween({ x: actor.sprite.x, y: actor.sprite.y }, anchor, actorId, this.room, this.second.has(actorId));
+    const near = by ? beside(this.room, by) : null;
+    actor.near = near ?? undefined;
+    const path = near ? walkBetween({ x: actor.sprite.x, y: actor.sprite.y }, near, this.room) : pathBetween({ x: actor.sprite.x, y: actor.sprite.y }, anchor, actorId, this.room, this.second.has(actorId));
     if (path.length) {
       await this.followPath(actor, path);
-      actor.facing = this.spot(anchor, actorId).facing;
+      actor.facing = (near ?? this.spot(anchor, actorId)).facing;
       actor.pose = this.poseAt(actor.pose, actor);
       this.hold(actor);
     }
     // At the letter holder: whatever Axin left there is taken (C8).
     if (anchor === 'mailslot' && actor.at === 'mailslot') this.letter.setVisible(false);
     // Staff sent to the door are going out on an errand.
+    const there = trip === actor.trip;
     if (anchor === 'door' && actorId !== 'cat' && !actor.outside) await this.leave(actor);
+    return there;
   }
 
   /** Walk a path, easing in and out and pausing briefly at each turn. Resolves when done or stopped by a newer walk. */
@@ -1620,26 +1631,17 @@ export class CafeScene extends Phaser.Scene {
   youArrive(): Promise<void> {
     // Straight back with another slip (a retry): let them finish going out first, then come in again.
     if (this.you?.leaving) return this.you.leaving.then(() => this.youArrive());
+    // On their rounds they were at some thing in the room: now they come in with a slip.
+    if (this.you?.calling) this.dropYou();
     if (this.you) return this.you.arriving ?? Promise.resolve();
-    const key = avatarKey(this.youLook);
-    const sprite = this.add.sprite(YOU_DOOR.x, YOU_DOOR.y - 8, key).setOrigin(0.5, 1).setAlpha(0).setDepth(YOU_DOOR.y);
-    const shadow = this.add.ellipse(YOU_DOOR.x, YOU_DOOR.y, 11, 4, 0x3b2a1e, 0.28).setAlpha(0);
-    const y: You = { sprite, shadow, seated: false, trip: 0 };
-    this.pet?.noticeDoor();
-    this.you = y;
-    sprite.setInteractive({ useHandCursor: true, pixelPerfect: true })
-      .on('pointerover', () => (y.hovered = true))
-      .on('pointerout', () => (y.hovered = false))
-      .on('pointerdown', () => this.onYouClick());
+    const y = this.youIn();
+    const { sprite } = y;
     const trip = y.trip;
     const off = () => trip !== y.trip;
     y.arriving = (async () => {
       // A neighbour on the way out goes first, so two people never squeeze through the door at once.
       for (let i = 0; i < 20 && this.guest; i++) await this.wait(200);
-      await this.openDoor();
-      sprite.play(this.youAnim('walk', 'down'), true);
-      await new Promise<void>((r) => this.tweens.add({ targets: sprite, y: YOU_DOOR.y, alpha: 1, duration: 420, onComplete: () => r() }));
-      this.closeDoor();
+      await this.youThroughDoor(y);
       if (!off()) await this.walkYou(y, walkBetween({ x: sprite.x, y: sprite.y }, YOU_COUNTER, this.room));
       if (off()) return;
       this.faceGuest(true);
@@ -1652,6 +1654,63 @@ export class CafeScene extends Phaser.Scene {
       sprite.play(this.youAnim('sit', YOU_SEAT.facing), true);
     })();
     return y.arriving;
+  }
+
+  /** The player outside the front door, about to come in. */
+  private youIn(): You {
+    const sprite = this.add.sprite(YOU_DOOR.x, YOU_DOOR.y - 8, avatarKey(this.youLook)).setOrigin(0.5, 1).setAlpha(0).setDepth(YOU_DOOR.y);
+    const shadow = this.add.ellipse(YOU_DOOR.x, YOU_DOOR.y, 11, 4, 0x3b2a1e, 0.28).setAlpha(0);
+    const y: You = { sprite, shadow, seated: false, trip: 0 };
+    this.pet?.noticeDoor();
+    this.you = y;
+    sprite.setInteractive({ useHandCursor: true, pixelPerfect: true })
+      .on('pointerover', () => (y.hovered = true))
+      .on('pointerout', () => (y.hovered = false))
+      .on('pointerdown', () => this.onYouClick());
+    return y;
+  }
+  private async youThroughDoor(y: You): Promise<void> {
+    await this.openDoor();
+    y.sprite.play(this.youAnim('walk', 'down'), true);
+    await new Promise<void>((r) => this.tweens.add({ targets: y.sprite, y: YOU_DOOR.y, alpha: 1, duration: 420, onComplete: () => r() }));
+    this.closeDoor();
+  }
+
+  /**
+   * On their rounds (shared/route.ts) the player comes in, unless they are in already, and goes over to the thing called
+   * for, next to where the keeper stands. Nothing while a commission has them in the shop. Resolves once they are there.
+   */
+  async youCall(at: AnchorId, by: string | null = null): Promise<void> {
+    if (this.you && !this.you.calling) return;
+    const was = this.you;
+    const y = was ?? this.youIn();
+    y.calling = true;
+    const trip = ++y.trip;
+    y.tween?.stop();
+    if (!was) await this.youThroughDoor(y);
+    if (trip !== y.trip || this.you !== y) return;
+    const near = by ? beside(this.room, by, beside(this.room, by)?.x) : null;
+    const spot = near ?? (at === 'counter' ? { ...YOU_COUNTER, facing: 'left' as const } : standPoint(at, 'xiaoju', this.room));
+    await this.walkYou(y, walkBetween({ x: y.sprite.x, y: y.sprite.y }, spot, this.room), CALL_SPEED);
+    if (trip === y.trip && this.you === y) y.sprite.play(this.youAnim('idle', spot.facing), true);
+  }
+  /** The rounds are over: out at the front door again. */
+  async youOff(): Promise<void> {
+    const y = this.you;
+    if (!y?.calling) return;
+    const trip = ++y.trip;
+    y.tween?.stop();
+    await this.walkYou(y, walkBetween({ x: y.sprite.x, y: y.sprite.y }, YOU_DOOR, this.room), CALL_SPEED);
+    if (trip !== y.trip || this.you !== y) return;
+    await this.openDoor();
+    y.sprite.play(this.youAnim('walk', 'up'), true);
+    await new Promise<void>((r) => this.tweens.add({ targets: y.sprite, y: YOU_DOOR.y - 8, alpha: 0, duration: 420, onComplete: () => r() }));
+    this.closeDoor();
+    if (this.you === y && trip === y.trip) this.dropYou();
+  }
+  /** Gone on to another shop: no longer in this one. */
+  youGone() {
+    if (this.you?.calling) this.dropYou();
   }
 
   /** The commission is over: up from the chair, over to the counter for the result, and home through the front door. */
@@ -1709,7 +1768,7 @@ export class CafeScene extends Phaser.Scene {
   }
 
   /** Walk the player along points; a newer walk (the trip changed) stops this one where it is. */
-  private walkYou(y: You, points: { x: number; y: number }[]): Promise<void> {
+  private walkYou(y: You, points: { x: number; y: number }[], speed = YOU_SPEED): Promise<void> {
     const trip = y.trip;
     return points.reduce((done, to) => done.then(() => new Promise<void>((r) => {
       const from = { x: y.sprite.x, y: y.sprite.y };
@@ -1717,7 +1776,7 @@ export class CafeScene extends Phaser.Scene {
       if (dist < 1 || trip !== y.trip || !y.sprite.active) return r();
       y.sprite.play(this.youAnim('walk', facingTowards(from, to)), true);
       y.tween = this.tweens.add({
-        targets: y.sprite, x: to.x, y: to.y, duration: (dist / YOU_SPEED) * 1000,
+        targets: y.sprite, x: to.x, y: to.y, duration: (dist / speed) * 1000,
         onUpdate: () => y.sprite.setDepth(y.sprite.y), onComplete: () => r(), onStop: () => r(),
       });
     })), Promise.resolve());

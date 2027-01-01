@@ -1889,7 +1889,8 @@ const SCENARIOS = {
       await page.keyboard.press('Escape');
       await sleep(300);
       const back = await here();
-      if (back?.name !== L.ui.toolbar.progress) faults.push(`closing the progress card left the focus on "${back?.name ?? 'nothing'}"`);
+      // The same button is called Commission again once the work is done, and that may happen while the card is open.
+      if (![L.ui.toolbar.progress, L.ui.toolbar.order].includes(back?.name)) faults.push(`closing the progress card left the focus on "${back?.name ?? 'nothing'}"`);
 
       const r = await shop.workUntilDone();
       check(r.ok, 'the commission did not finish on Enter alone');
@@ -7252,11 +7253,20 @@ const SCENARIOS = {
           const looked = await page.evaluate((id) => window.lamplightDebug.street.crowd.passers.find((p) => p.id === id)?.pose, one.id);
           check(looked === 'glance', `a clicked passer does not look round: ${looked}`);
           await shop.shot(join(out, 'street-crowd-day.png'));
-          await page.evaluate(() => window.lamplightDebug.scene.setPeriod('night', true));
+          // Two in the morning, whatever the clock says: run between seven and eleven in the evening, the night the street
+          // shows is the evening's own (crowd.ts hourOf), and a few people are rightly still out.
+          await page.evaluate(() => {
+            const g = window.lamplightDebug.street;
+            window.streetHour = g.hour;
+            g.hour = () => 2;
+            window.lamplightDebug.scene.setPeriod('night', true);
+          });
           let night = await passers();
-          for (let i = 0; i < 40 && night.length; i++) { await sleep(500); night = await passers(); }
-          check(night.length === 0, `deep in the night ${night.length} people are still out`);
+          for (let i = 0; i < 60 && night.length; i++) { await sleep(500); night = await passers(); }
+          const said = await page.evaluate(() => { const g = window.lamplightDebug.street; return `hour ${g.hour()}, clock ${new Date().toTimeString().slice(0, 5)}, ${g.outside().sky}`; });
+          check(night.length === 0, `deep in the night ${night.length} people are still out (${said}): ${night.map((p) => `${p.id} at ${Math.round(p.x)} ${p.pose} ${p.speed}`).join('; ')}`);
           await shop.shot(join(out, 'street-crowd-night.png'));
+          await page.evaluate(() => { window.lamplightDebug.street.hour = window.streetHour; });
           await page.evaluate(() => { window.lamplightDebug.scene.setPeriod('day', true); window.lamplightDebug.scene.setWeather('rain', null, false); });
           let wet = await passers();
           for (let i = 0; i < 30 && !wet.length; i++) { await sleep(500); wet = await passers(); }
@@ -11414,6 +11424,88 @@ const SCENARIOS = {
       await shop.hotspot(shop.L.ui.access.hotspotCounter);
       check(await shop.maybe('form.commission', 5000), 'a current Claude Code was questioned');
     } finally { await shop.close(); }
+  },
+
+  /**
+   * Going the rounds (docs/clinic.md): the board in the home shop, two stops put together, one walks out and along the
+   * street to the next shop, its thing opens, half way is kept, and at the end the day is written down. With less motion
+   * asked for the same without the walk.
+   */
+  async rounds(lang, out) {
+    for (const calm of [false, true]) {
+      const shop = await launch({ lang, home: freshHome({ 'settings.json': onboarded(lang, calm ? { reducedMotion: true } : {}) }), speed: SPEED });
+      const { page, L } = shop;
+      const errors = [];
+      page.on('pageerror', (e) => errors.push(e.message));
+      const R = L.ui.round;
+      const title = () => page.evaluate(() => document.querySelector('#ui > .card .card-title')?.textContent ?? null);
+      const until = async (f) => { for (let i = 0; i < 200; i++) { if (await f()) return true; await sleep(100); } return false; };
+      const routes = () => page.evaluate(async () => (await window.lamplight.desk()).routes);
+      const strip = (label) => page.locator('.round-strip button', { hasText: label });
+      const exactly = (label) => page.locator('.round-card button').getByText(label, { exact: true });
+      try {
+        await shop.hotspot(L.ui.objects.names.routeboard);
+        check(await until(async () => await title() === R.title), 'the route board does not open the rounds');
+        await page.locator('.round-card form input[type=text]').fill('A');
+        // The far one first: by the street it comes last.
+        for (const name of [L.ui.homework.title, L.ui.notes.title]) { await page.locator('.round-card input[type=search]').fill(name); await page.keyboard.press('Enter'); }
+        await exactly(R.save).click();
+        check(await until(async () => (await routes()).length === 1), 'the round is not kept');
+        await exactly(R.fix).click();
+        for (const name of [L.ui.recipes.title]) { await page.locator('.round-card input[type=search]').fill(name); await page.keyboard.press('Enter'); }
+        await exactly(R.sort).click();
+        await exactly(R.save).click();
+        check(await until(async () => (await routes())[0].stops.join() === 'notes,recipes,homework'), `by the street the stops are ${(await routes())[0].stops}`);
+        await exactly(R.go).click();
+        let walked = 0;
+        for (const [i, [room, card]] of [[null, L.ui.notes.title], ['bakery', L.ui.recipes.title], ['school', L.ui.homework.title]].entries()) {
+          check(await until(async () => {
+            if (await page.evaluate(() => window.lamplightDebug.street.roundTo() !== null)) walked |= 1 << i;
+            return await title() === card;
+          }), `stop ${i + 1} does not open ${card}: ${await title()}`);
+          if (room) check(await page.evaluate(() => window.lamplightDebug.scene.room) === room, `stop ${i + 1} is not in the ${room}`);
+          await shop.shot(join(out, `rounds-${i + 1}${calm ? '-calm' : ''}.png`));
+          await page.keyboard.press('Escape');
+          await sleep(300);
+          check(await page.evaluate(() => document.activeElement?.closest('.round-strip') !== null), 'closing the thing does not bring the keyboard to the way on');
+          if (i === 1) {
+            await strip(R.strip.rest).click();
+            check((await routes())[0].now?.at === 1, `half way is kept as ${JSON.stringify((await routes())[0].now)}`);
+            await page.evaluate(() => document.activeElement.blur());
+            await page.keyboard.press('Control+k');
+            await page.locator('.finder input').first().fill(R.title);
+            await page.keyboard.press('Enter');
+            await exactly(R.goOn.replace('{n}', '2')).click();
+            check(await until(async () => await title() === card), 'going on does not open the stop one was at');
+            await page.keyboard.press('Escape');
+          }
+          // Called to something else on her way to the menu board, she says nothing about the menu half way there.
+          if (i === 1 && !calm) {
+            const said = await page.evaluate(async () => {
+              const D = window.lamplightDebug;
+              const line = (by, text) => ({ id: text, speaker: 'guiyi', at: 'board', by, bubbles: [text] });
+              const heard = new Set();
+              void D.sayThere(line('menuboard', 'one'));
+              for (let k = 0; k < 200 && !heard.has('two'); k++) {
+                if (k === 5) void D.sayThere(line('buylist', 'two'));
+                await new Promise((r) => setTimeout(r, 100));
+                for (const l of D.scene.labels()) if (l.text === 'one' || l.text === 'two') heard.add(l.text);
+              }
+              return [...heard].join();
+            });
+            check(said === 'two', `called away on the way, she says ${said}`);
+          }
+          // Auntie Olive is just chalking something up as one leaves, and her shop is taken down behind one: no harm done.
+          if (i === 1) await page.evaluate(() => void window.lamplightDebug.sayThere({ id: 'x', speaker: 'guiyi', at: 'board', bubbles: ['...'] }));
+          await strip(i === 2 ? R.strip.end : R.strip.next).click();
+        }
+        check(walked === (calm ? 0 : 0b110), `walked along the street before stops ${walked.toString(2)}`);
+        check(await until(async () => (await routes())[0].did.length === 1), 'the day is not written down at the end');
+        check(errors.length === 0, `errors: ${errors.slice(0, 3)}`);
+      } finally {
+        await shop.close();
+      }
+    }
   },
 
   /**

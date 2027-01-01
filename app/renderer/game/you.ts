@@ -16,6 +16,12 @@ export const YOU_COUNTER = GUEST_SPOT;
 export const YOU_DOOR = GUEST_DOOR;
 
 export const YOU_SPEED = 34;
+/** On their rounds through the shops: with somewhere to be. */
+export const CALL_SPEED = 62;
+/** Along the street between two shops, in pixels per second, and the longest any stretch of it may take. */
+export const ROUND_SPEED = 70;
+export const ROUND_MOST_MS = 6000;
+export const roundMs = (from: number, to: number): number => Math.min(ROUND_MOST_MS, Math.max(700, (Math.abs(to - from) / ROUND_SPEED) * 1000));
 /** How long the slip takes to hand over, and the result to take, at the counter. */
 export const HAND_OVER_MS = 1000;
 export const PICK_UP_MS = 1400;

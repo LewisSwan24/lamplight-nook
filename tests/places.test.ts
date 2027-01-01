@@ -7,8 +7,11 @@ import { objectBoxes, type ObjectId } from '../app/renderer/game/objects';
 import { shopThing } from '../app/renderer/game/shopthings';
 import { LOCALES, withScene } from '../app/shared/i18n';
 import { hostOf } from '../app/shared/pages';
+import { beside } from '../app/renderer/game/beside';
+import type { RoomId } from '../app/shared/scenes';
 import { HOME, livesIn, PLACE_IDS, PLACES, placeOf, thingOf, toolsAt } from '../app/shared/places';
 
+const livesInThings = (room: RoomId) => Object.keys(room === 'cafe' || room === 'study' ? HOME : (PLACES as Partial<Record<RoomId, object>>)[room] ?? {});
 /** Every small tool that lives somewhere in town is a thing in that room (docs/clinic.md). */
 describe('where the small tools live', () => {
   const homes = PLACE_IDS.flatMap((room) => Object.entries(PLACES[room]).map(([thing, tools]) => ({ room, thing, tools })));
@@ -84,8 +87,31 @@ describe('where the small tools live', () => {
     for (const room of ['print', 'bookshop', 'studio', 'flowershop', 'bakery', 'post', 'workshop'] as const) {
       const [zh, en] = ['lines', 'lines/en'].map((dir) => parseLines(readFileSync(`${dir}/${room}.yaml`, 'utf8')).shop_idle.filter((l) => l.at));
       expect(zh.length, room).toBeGreaterThanOrEqual(18);
-      expect(en.map((l) => [l.id, l.when, l.at, l.speaker])).toEqual(zh.map((l) => [l.id, l.when, l.at, l.speaker]));
+      expect(en.map((l) => [l.id, l.when, l.at, l.by, l.speaker])).toEqual(zh.map((l) => [l.id, l.when, l.at, l.by, l.speaker]));
       for (const w of ['period_dawn', 'period_dusk', 'period_night', 'sky_rain', 'sky_snow', 'sky_fog', 'season_spring', 'season_summer', 'season_autumn', 'season_winter']) expect(zh.map((l) => l.when), `${room} ${w}`).toContain(w);
+    }
+  });
+
+  it('whoever goes over to a thing against the wall stands next to it, reaches it, and hides little of it or of anything around it', () => {
+    const cover = (x: number, b: { x: number; y: number; w: number; h: number }) => Math.max(0, Math.min(x + 6, b.x + b.w) - Math.max(x - 6, b.x)) * Math.max(0, Math.min(60, b.y + b.h) - Math.max(32, b.y)) / (b.w * b.h);
+    for (const room of ['cafe', 'study', ...PLACE_IDS] as RoomId[]) for (const thing of livesInThings(room)) {
+      const spot = beside(room, thing);
+      if (!spot) continue;
+      const boxes = objectBoxes(room);
+      const it = boxes.find((b) => b.id === thing)!;
+      expect(Math.max(it.x - spot.x, spot.x - it.x - it.w), `${room} ${thing}`).toBeLessThanOrEqual(10);
+      for (const b of boxes.filter((b) => b.y + b.h <= 62)) expect(cover(spot.x, b), `${room}: at ${thing}, over ${b.id}`).toBeLessThan(0.34);
+      // With the player there as well, on the rounds.
+      const you = beside(room, thing, spot.x);
+      if (you) expect(Math.abs(you.x - spot.x), `${room} ${thing}`).toBeGreaterThanOrEqual(14);
+    }
+  });
+
+  it('a line about a thing is said next to that very thing', () => {
+    for (const [file, room] of [['cafe', 'cafe'], ...['print', 'bookshop', 'studio', 'flowershop', 'bakery', 'post', 'workshop'].map((r) => [r, r])] as [string, RoomId][]) {
+      const lines = Object.values(parseLines(readFileSync(`lines/${file}.yaml`, 'utf8'))).flat().filter((l) => l.by);
+      expect(lines.length, room).toBeGreaterThanOrEqual(5);
+      for (const l of lines) expect(beside(room, l.by!), `${l.id} ${l.by}`).not.toBeNull();
     }
   });
 

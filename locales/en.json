@@ -1100,6 +1100,7 @@
         "writingdesk": "Writing desk: Wick’s notebook, letters to later, the abacus",
         "noteboard": "Cork board: notes",
         "planner": "Calendar stand: the month, the day hour by hour, when to begin, looking back",
+        "routeboard": "Route board: the rounds",
         "timershelf": "Timer shelf: timers, focus clock, days to come",
         "tripod": "Camera on its legs: a piece of the screen",
         "clock": "Clock",
@@ -5012,6 +5013,7 @@
         "picture": "resize crop compress photo jpg png webp shrink convert image",
         "palette": "color scheme brand palette",
         "chores": "chores cleaning housework repeat",
+        "round": "round route routine daily checklist walk",
         "things": "find lost lent storage borrow",
         "front": "blackboard sign chalk door fairy lights",
         "sights": "falling star meteor shower rainbow fireflies wish moon phase full constellation stars",
@@ -5114,6 +5116,7 @@
         "buying": "To buy",
         "meals": "Meals",
         "chores": "Now and again",
+        "routes": "Rounds",
         "aims": "Put by",
         "gauges": "Numbers",
         "letters": "Letters to later",
@@ -8208,6 +8211,7 @@
         "picture": "Smaller, cut or another format, one or many",
         "palette": "Five colours, ready for a slip",
         "chores": "Counted from the last time you did it",
+        "round": "A few things in a row, opened one stop after another",
         "things": "What is where, and who has it",
         "front": "A board on the pavement, lights along the front",
         "sights": "The moon, the stars, and fireflies in summer",
@@ -8796,6 +8800,7 @@
         "habits": "Habits",
         "gauges": "Numbers",
         "chores": "Now and again",
+        "routes": "Rounds",
         "purse": "Accounts",
         "bills": "To pay, to renew",
         "bookings": "Bookings",
@@ -9380,6 +9385,74 @@
       "isHeads": "Heads",
       "isTails": "Tails",
       "before": "Before that: {list}"
+    },
+    "round": {
+      "title": "The rounds",
+      "none": "No rounds yet. String a few things together, and go from shop to shop, one stop after another.",
+      "go": "Set out",
+      "goOn": "Go on, stop {n}",
+      "anew": "From the start",
+      "fix": "Change",
+      "drop": "Remove",
+      "dropOne": "Remove “{name}”",
+      "fixOne": "Change “{name}”",
+      "today": "Done today",
+      "last": "Done {n} times, last on {day}",
+      "never": "Not walked to the end yet",
+      "add": "A new round",
+      "fixing": "Change this round",
+      "name": "A name, such as “Morning”",
+      "find": "Find something to add",
+      "stops": "The stops",
+      "empty": "Pick from the list below, two to twelve stops.",
+      "stop": "{shop}: {tool}",
+      "up": "Earlier",
+      "down": "Later",
+      "off": "Leave out",
+      "sort": "Sort by the street",
+      "sorted": "Sorted. No walking back.",
+      "save": "Save",
+      "cancel": "Cancel",
+      "full": "Not saved. It needs a name and two to twelve stops, and there is room for twenty rounds.",
+      "nothing": "Nothing found",
+      "start": "To begin with:",
+      "starts": [
+        {
+          "name": "Morning",
+          "stops": [
+            "dayPlan",
+            "habits",
+            "buying"
+          ]
+        },
+        {
+          "name": "Before closing",
+          "stops": [
+            "purse",
+            "daylog",
+            "chores"
+          ]
+        },
+        {
+          "name": "End of the month",
+          "stops": [
+            "dues",
+            "claim",
+            "stock",
+            "worktime"
+          ]
+        }
+      ],
+      "strip": {
+        "label": "The rounds",
+        "walking": "{name}: to {shop}, {tool}",
+        "here": "{name}: stop {n} of {all}, {shop}",
+        "next": "Next stop",
+        "end": "Finish",
+        "rest": "Stop here for now",
+        "rested": "Kept: you were at stop {n}.",
+        "done": "{name} done. Times so far: {times}."
+      }
     },
     "chores": {
       "title": "Every so many days",

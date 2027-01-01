@@ -474,6 +474,19 @@ def note_board():
     return p.img
 
 
+def route_board():
+    """The way round the town on a stand: a path from flag to flag, the last one red."""
+    p = Pen(22, 18)
+    legs(p, 3, 18, 13)
+    p.box(0, 0, 21, 13, GREEN_L)
+    for x, y in ((3, 10), (4, 10), (5, 9), (6, 8), (7, 7), (8, 7), (9, 7), (10, 8), (11, 9), (12, 9), (13, 8), (14, 7), (15, 6), (16, 5)):
+        p.dots(PAPER, (x, y))
+    for x, y, c in ((3, 8, YELLOW), (8, 5, YELLOW), (12, 7, YELLOW), (17, 3, RED)):
+        p.dots(INK, (x, y), (x, y + 1))
+        p.dots(c, (x + 1, y), (x + 1, y - 1), (x, y - 1))
+    return p.img
+
+
 def planner():
     """The month on a stand, its days in rows, one of them ringed."""
     p = Pen(22, 18)
@@ -609,7 +622,7 @@ def lantern_shelf():
 
 
 # The home shop is the cafe or the study: the same six in both, clear of all that is ever gathered there (growth.py).
-HOMES = {writing_desk: (84, 40), note_board: (124, 38), planner: (150, 38), timer_shelf: (200, 40), tripod: (260, 40), game_box: (223, 40)}
+HOMES = {writing_desk: (84, 40), note_board: (124, 38), planner: (150, 38), route_board: (175, 42), timer_shelf: (200, 40), tripod: (260, 40), game_box: (223, 40)}
 LEFT, RIGHT = (236, 35), (262, 35)
 # Three more places against the wall: under each of the first two windows, and under the third.
 FIRST, SECOND, THIRD = (24, 37), (54, 37), (200, 37)

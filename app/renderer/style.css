@@ -1483,7 +1483,7 @@ small.month-lunar.feast { color: #8f2f22; opacity: 1; }
 .all-new { padding: 0 6px; margin-left: 6px; font-size: 0.75em; font-style: normal; color: var(--accent); border: 1px solid currentColor; border-radius: 8px; }
 .finder-all { align-self: flex-start; margin-top: 8px; }
 /* Just looking (plan-2.1.md K89): nothing over the street. */
-body.strolling :is(.toolbar, .street-note, .crust-bag, .focus-pill, .undo-pill, .kite-strip, .ring-box) { visibility: hidden; }
+body.strolling :is(.toolbar, .street-note, .crust-bag, .round-strip, .focus-pill, .undo-pill, .kite-strip, .ring-box) { visibility: hidden; }
 body.strolling { cursor: none; }
 .stroll-button { position: absolute; right: 12px; bottom: 12px; z-index: 40; display: none; font-size: 13px; padding: 4px 12px; }
 body.outside:not(.strolling, .riding, .in-tower) .stroll-button { display: block; }
@@ -2529,6 +2529,13 @@ body.riding .crust-bag { visibility: hidden; }
 .kite-offer { display: flex; flex-direction: column; max-width: 22em; }
 .kite-strip { position: fixed; left: 50%; bottom: calc(14px * var(--ui)); transform: translateX(-50%); display: flex; align-items: center; gap: 8px; padding: 6px 12px; z-index: 30; }
 .kite-strip[hidden], body:not(.outside) .kite-strip, body.riding .kite-strip, body.in-tower .kite-strip { display: none; }
+/* Going the rounds (ui/round.ts): where one is and the way on, at the foot of the window, under any card. */
+.round-strip { position: absolute; left: 50%; bottom: 14px; z-index: 35; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 14px; width: max-content; max-width: calc(94vw / var(--ui, 1)); transform: translateX(-50%); zoom: var(--ui, 1); padding: 6px 14px; color: var(--ink); background: var(--sheet); border: 1.5px solid #8a6a4a; border-radius: 10px; font-family: var(--hand); font-size: 17px; }
+.round-strip[hidden], .round-strip [hidden], body.riding .round-strip, body.in-tower .round-strip { display: none; }
+.round-form { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.round-stops { margin: 0; padding-left: 24px; } .round-stops li { padding: 2px 0; } .round-stops li.hint { list-style: none; margin-left: -24px; }
+.round-stops li > span { margin-right: 8px; } .round-stops .link { min-width: 24px; min-height: 24px; text-decoration: none; }
+.round-found { max-height: 150px; overflow-y: auto; }
 .kite-strip .kite-name { font-family: var(--hand); font-size: 18px; white-space: nowrap; margin-right: 4px; }
 .all-begin, .all-wide { grid-column: 1 / -1; } .all-begin > div { display: flex; gap: 8px; align-items: baseline; margin-top: 8px; } .all-begin .kind-chip { flex: none; }
 .today-own { margin-left: 8px; font-size: 12px; }

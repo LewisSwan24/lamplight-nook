@@ -243,21 +243,21 @@ shop_idle:
   - { id: fl_bouquet_03, speaker: fangjie, when: bouquet_home, bubbles: ["花茎斜着剪一刀，喝水多。"] }
   - { id: fl_bouquet_04, speaker: fangjie, when: bouquet_home, bubbles: ["花别放在太阳底下。"] }
   # Said beside the thing it is about: plain stand-ins (docs/clinic.md).
-  - { id: fl_there_01, speaker: fangjie, at: board, bubbles: ["河灯的纸瓣，我一片片折的。"] }
-  - { id: fl_there_02, speaker: fangjie, at: board, bubbles: ["灯芯剪短点，漂得久。"] }
-  - { id: fl_there_03, speaker: fangjie, at: counter, bubbles: ["小苗架又冒出两棵。"] }
-  - { id: fl_there_04, speaker: fangjie, at: counter, bubbles: ["日记桌上那支笔，谁拿去写价了？"] }
+  - { id: fl_there_01, speaker: fangjie, at: board, by: lanternshelf, bubbles: ["河灯的纸瓣，我一片片折的。"] }
+  - { id: fl_there_02, speaker: fangjie, at: board, by: lanternshelf, bubbles: ["灯芯剪短点，漂得久。"] }
+  - { id: fl_there_03, speaker: fangjie, at: board, by: seedchart, bubbles: ["小苗架又冒出两棵。"] }
+  - { id: fl_there_04, speaker: fangjie, at: board, by: daybook, bubbles: ["日记桌上那支笔，谁拿去写价了？"] }
   - { id: fl_there_05, speaker: fangjie, at: shelf, bubbles: ["花架空了一层，明早补货。"] }
   - { id: fl_there_06, speaker: fangjie, at: corner, bubbles: ["这三盆挪一挪，都要晒太阳。"] }
   - { id: fl_there_07, speaker: fangjie, at: table, bubbles: ["剪下来的叶子别扔，能垫盆底。"] }
   - { id: fl_there_08, speaker: fangjie, at: window, bubbles: ["窗边这盆，长歪了也好看。"] }
-  - { id: fl_there_dawn_01, speaker: fangjie, at: counter, when: period_dawn, bubbles: ["露水还在，苗先喷一遍。"] }
-  - { id: fl_there_dusk_01, speaker: fangjie, at: board, when: period_dusk, bubbles: ["要放河灯的，这会儿来正好。"] }
-  - { id: fl_there_night_01, speaker: fangjie, at: board, when: period_night, bubbles: ["留一盏河灯在架上，亮堂。"] }
+  - { id: fl_there_dawn_01, speaker: fangjie, at: board, by: seedchart, when: period_dawn, bubbles: ["露水还在，苗先喷一遍。"] }
+  - { id: fl_there_dusk_01, speaker: fangjie, at: board, by: lanternshelf, when: period_dusk, bubbles: ["要放河灯的，这会儿来正好。"] }
+  - { id: fl_there_night_01, speaker: fangjie, at: board, by: lanternshelf, when: period_night, bubbles: ["留一盏河灯在架上，亮堂。"] }
   - { id: fl_there_rain_01, speaker: fangjie, at: window, when: sky_rain, bubbles: ["下雨好，今天不用浇水。"] }
   - { id: fl_there_snow_01, speaker: fangjie, at: window, when: sky_snow, bubbles: ["玻璃上有雪，苗往里搬。"] }
   - { id: fl_there_fog_01, speaker: fangjie, at: window, when: sky_fog, bubbles: ["雾天潮，花不爱开。"] }
-  - { id: fl_there_spring_01, speaker: fangjie, at: counter, when: season_spring, bubbles: ["苗一天一个样。"] }
-  - { id: fl_there_summer_01, speaker: fangjie, at: board, when: season_summer, bubbles: ["夏天晚上，河灯卖得快。"] }
+  - { id: fl_there_spring_01, speaker: fangjie, at: board, by: seedchart, when: season_spring, bubbles: ["苗一天一个样。"] }
+  - { id: fl_there_summer_01, speaker: fangjie, at: board, by: lanternshelf, when: season_summer, bubbles: ["夏天晚上，河灯卖得快。"] }
   - { id: fl_there_autumn_01, speaker: fangjie, at: table, when: season_autumn, bubbles: ["菊花耐放，多扎两把。"] }
-  - { id: fl_there_winter_01, speaker: fangjie, at: counter, when: season_winter, bubbles: ["给苗盖层布，怕冻。"] }
+  - { id: fl_there_winter_01, speaker: fangjie, at: board, by: seedchart, when: season_winter, bubbles: ["给苗盖层布，怕冻。"] }

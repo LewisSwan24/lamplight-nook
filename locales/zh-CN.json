@@ -1100,6 +1100,7 @@
         "writingdesk": "写字台：阿灯的小本子、写给以后、小算盘",
         "noteboard": "备忘板：想做的事",
         "planner": "月历架：月历、一天的安排、倒着排日子、小结",
+        "routeboard": "路线牌：走一圈",
         "timershelf": "计时架：计时器、专注钟、倒数日",
         "tripod": "相机架：截一块屏幕",
         "clock": "挂钟",
@@ -5014,6 +5015,7 @@
         "picture": "压缩 裁剪 照片 jpg png webp 压缩图片 缩小 改格式",
         "palette": "配色 品牌色 取色",
         "chores": "家务 打扫 周期 提醒",
+        "round": "路线 巡一圈 每天 早上 顺路 流程",
         "things": "找东西 收纳 借出 物品 找不到 丢了 借东西",
         "front": "黑板 招牌 门口 店门 灯串 彩灯",
         "sights": "流星 流星雨 彩虹 萤火虫 许愿 月亮 月相 满月 星座 星星",
@@ -5116,6 +5118,7 @@
         "buying": "要买的",
         "meals": "这周吃什么",
         "chores": "隔些日子做一次",
+        "routes": "走一圈的路线",
         "aims": "攒着的事",
         "gauges": "每天记的数",
         "letters": "写给以后",
@@ -8105,6 +8108,7 @@
         "picture": "把图缩小、裁一裁、换个格式，几十张也行",
         "palette": "配出五个颜色，存着写单子时用",
         "chores": "从上回算起，隔几天该做一次",
+        "round": "几样东西排成一条路，一站一站走着打开",
         "things": "什么放在哪儿，借给了谁",
         "front": "门口摆块小黑板，挂一串灯",
         "sights": "月亮、星座、流星，还有萤火虫",
@@ -8693,6 +8697,7 @@
         "habits": "习惯",
         "gauges": "每天记的数",
         "chores": "隔些日子做一次",
+        "routes": "走一圈的路线",
         "purse": "小账本",
         "bills": "要付的、到期的",
         "bookings": "预订本",
@@ -9286,6 +9291,74 @@
       "isHeads": "正面",
       "isTails": "反面",
       "before": "前几回：{list}"
+    },
+    "round": {
+      "title": "走一圈",
+      "none": "还没有路线。把常用的几样排成一条，从一家店走到下一家，一站一站打开。",
+      "go": "出门",
+      "goOn": "接着走，第 {n} 站",
+      "anew": "从头走",
+      "fix": "改",
+      "drop": "去掉",
+      "dropOne": "去掉“{name}”",
+      "fixOne": "改“{name}”",
+      "today": "今天走完了",
+      "last": "走完过 {n} 回，上回 {day}",
+      "never": "还没走完过",
+      "add": "排一条新的",
+      "fixing": "改这一条",
+      "name": "叫什么，比如“早上”",
+      "find": "找一样加进来",
+      "stops": "路上的几站",
+      "empty": "点下面的加进来，两站到十二站。",
+      "stop": "{shop}：{tool}",
+      "up": "往前挪",
+      "down": "往后挪",
+      "off": "不去这一站",
+      "sort": "按街上的顺序排",
+      "sorted": "排好了，不走回头路。",
+      "save": "排好了",
+      "cancel": "算了",
+      "full": "没存上。要有名字，两站到十二站，最多二十条路线。",
+      "nothing": "没有找到",
+      "start": "现成的：",
+      "starts": [
+        {
+          "name": "早上",
+          "stops": [
+            "dayPlan",
+            "habits",
+            "buying"
+          ]
+        },
+        {
+          "name": "收工以前",
+          "stops": [
+            "purse",
+            "daylog",
+            "chores"
+          ]
+        },
+        {
+          "name": "月底",
+          "stops": [
+            "dues",
+            "claim",
+            "stock",
+            "worktime"
+          ]
+        }
+      ],
+      "strip": {
+        "label": "走一圈",
+        "walking": "{name}：去{shop}，{tool}",
+        "here": "{name}：第 {n} 站，共 {all} 站，{shop}",
+        "next": "下一站",
+        "end": "走完了",
+        "rest": "先到这儿",
+        "rested": "记着呢，走到第 {n} 站。",
+        "done": "{name}走完了，这是第 {times} 回。"
+      }
     },
     "chores": {
       "title": "隔些日子做一次",

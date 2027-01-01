@@ -22,7 +22,7 @@ const GROUPS: Record<Group, readonly About[]> = {
   work: ['order', 'queue', 'regular', 'sets', 'knows', 'projects', 'shelf', 'spend'],
   desk: ['notes', 'timers', 'counts', 'reckon', 'undo'],
   files: ['screenshot'],
-  days: ['today', 'dayPlan', 'backward', 'focus', 'week', 'month', 'later', 'record', 'notebook'],
+  days: ['today', 'dayPlan', 'round', 'backward', 'focus', 'week', 'month', 'later', 'record', 'notebook'],
   home: ['records', 'tunemaker', 'bar', 'pots', 'cat', 'tank', 'sudoku', 'nono', 'puzzle'],
   town: ['street', 'map', 'front', 'skate', 'stones', 'clouds', 'boats', 'seeds', 'camera', 'swapshelf', 'gomoku', 'favour'],
   shop: ['news', 'cover', 'keys', 'captions', 'sound'],

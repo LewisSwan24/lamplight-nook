@@ -280,21 +280,21 @@ shop_idle:
   - { id: po_round_01, speaker: axin, when: books_round, bubbles: ["Uncle Page came by with the book cart."] }
   - { id: po_round_02, speaker: axin, when: books_round, bubbles: ["Gave Uncle Page some old stamp albums."] }
   # Said beside the thing it is about: plain stand-ins (docs/clinic.md).
-  - { id: po_there_01, speaker: axin, at: window, bubbles: ["Three in the question box. One is a drawing."] }
-  - { id: po_there_02, speaker: axin, at: window, bubbles: ["One more line on the applications board."] }
-  - { id: po_there_03, speaker: axin, at: counter, bubbles: ["This card sticks. Gently does it."] }
-  - { id: po_there_04, speaker: axin, at: counter, bubbles: ["One on the rack with a stamp I never saw."] }
+  - { id: po_there_01, speaker: axin, at: window, by: ballotbox, bubbles: ["Three in the question box. One is a drawing."] }
+  - { id: po_there_02, speaker: axin, at: window, by: applyboard, bubbles: ["One more line on the applications board."] }
+  - { id: po_there_03, speaker: axin, at: board, by: cardindex, bubbles: ["This card sticks. Gently does it."] }
+  - { id: po_there_04, speaker: axin, at: board, by: letterrack, bubbles: ["One on the rack with a stamp I never saw."] }
   - { id: po_there_05, speaker: axin, at: shelf, bubbles: ["Parcels by size. Easier to reach."] }
   - { id: po_there_06, speaker: axin, at: table, bubbles: ["Leave the string long, to carry by."] }
   - { id: po_there_07, speaker: axin, at: corner, bubbles: ["The postbox lost a bit more paint."] }
-  - { id: po_there_08, speaker: axin, at: window, bubbles: ["The ones that got answers, I remember best."] }
-  - { id: po_there_dawn_01, speaker: axin, at: window, when: period_dawn, bubbles: ["The question box first, then the postbox."] }
+  - { id: po_there_08, speaker: axin, at: window, by: applyboard, bubbles: ["The ones that got answers, I remember best."] }
+  - { id: po_there_dawn_01, speaker: axin, at: window, by: ballotbox, when: period_dawn, bubbles: ["The question box first, then the postbox."] }
   - { id: po_there_dusk_01, speaker: axin, at: corner, when: period_dusk, bubbles: ["Last round. The postbox is empty."] }
-  - { id: po_there_night_01, speaker: axin, at: counter, when: period_night, bubbles: ["Those on the rack leave tomorrow."] }
-  - { id: po_there_rain_01, speaker: axin, at: window, when: sky_rain, bubbles: ["Raincoat here. Letters inside my jacket."] }
+  - { id: po_there_night_01, speaker: axin, at: board, by: letterrack, when: period_night, bubbles: ["Those on the rack leave tomorrow."] }
+  - { id: po_there_rain_01, speaker: axin, at: window, when: sky_rain, bubbles: ["My coat drips. The letters stayed dry."] }
   - { id: po_there_snow_01, speaker: axin, at: window, when: sky_snow, bubbles: ["Snow or not, I deliver. Just slower."] }
   - { id: po_there_fog_01, speaker: axin, at: window, when: sky_fog, bubbles: ["Too foggy for house numbers. I know them."] }
-  - { id: po_there_spring_01, speaker: axin, at: counter, when: season_spring, bubbles: ["Spring letters are the thick ones."] }
+  - { id: po_there_spring_01, speaker: axin, at: board, by: letterrack, when: season_spring, bubbles: ["Spring letters are the thick ones."] }
   - { id: po_there_summer_01, speaker: axin, at: table, when: season_summer, bubbles: ["Tape will not hold in this heat."] }
-  - { id: po_there_autumn_01, speaker: axin, at: window, when: season_autumn, bubbles: ["New term. The applications board is full."] }
-  - { id: po_there_winter_01, speaker: axin, at: counter, when: season_winter, bubbles: ["Cards are coming. The rack needs a shelf."] }
+  - { id: po_there_autumn_01, speaker: axin, at: window, by: applyboard, when: season_autumn, bubbles: ["New term. The applications board is full."] }
+  - { id: po_there_winter_01, speaker: axin, at: board, by: letterrack, when: season_winter, bubbles: ["Cards are coming. The rack needs a shelf."] }

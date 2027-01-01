@@ -192,6 +192,8 @@ export async function launch({ lang = 'zh-CN', home = freshHome(), size = 'mediu
     // 'sdk': no override, so a development build runs the Agent SDK's own Claude Code (the tested version).
     ...(claudePath === 'sdk' ? {} : { LAMPLIGHT_CLAUDE_PATH: claudePath }),
     SIM_SPEED: String(speed),
+    // Another hour on the program's own clock: SIM_TZ=Etc/GMT+8 (the shell's own TZ does not reach it).
+    ...(process.env.SIM_TZ ? { TZ: process.env.SIM_TZ } : {}),
     SIM_SCENARIO: scenario,
     SIM_STATE_DIR: join(home.home, '.sim'),
     // true: the fake key; a string: that key (tools/real/ui.mjs, never from this shell's own variables).

@@ -278,19 +278,19 @@ shop_idle:
   # Said beside the thing it is about: plain stand-ins (docs/clinic.md).
   - { id: bk_there_01, speaker: guiyi, at: shelf, bubbles: ["The recipe book has flour on this page."] }
   - { id: bk_there_02, speaker: guiyi, at: shelf, bubbles: ["One thing missing from this recipe. Salt."] }
-  - { id: bk_there_03, speaker: guiyi, at: counter, bubbles: ["I wiped the menu. Bigger letters this time."] }
-  - { id: bk_there_04, speaker: guiyi, at: counter, bubbles: ["A light basket and a long list."] }
+  - { id: bk_there_03, speaker: guiyi, at: board, by: menuboard, bubbles: ["I wiped the menu. Bigger letters this time."] }
+  - { id: bk_there_04, speaker: guiyi, at: board, by: buylist, bubbles: ["A light basket and a long list."] }
   - { id: bk_there_05, speaker: guiyi, at: corner, bubbles: ["The mixer sounds like a drum."] }
   - { id: bk_there_06, speaker: guiyi, at: table, bubbles: ["That basket is spoken for. Hands off."] }
   - { id: bk_there_07, speaker: guiyi, at: board, bubbles: ["The top oven runs hot. Turn the tray."] }
-  - { id: bk_there_08, speaker: guiyi, at: counter, bubbles: ["What's for supper? It's on the menu board."] }
+  - { id: bk_there_08, speaker: guiyi, at: board, by: menuboard, bubbles: ["What's for supper? It's on the menu board."] }
   - { id: bk_there_dawn_01, speaker: guiyi, at: board, when: period_dawn, bubbles: ["First batch in. The street's still asleep."] }
   - { id: bk_there_dusk_01, speaker: guiyi, at: counter, when: period_dusk, bubbles: ["Two loaves left. First come, first served."] }
   - { id: bk_there_night_01, speaker: guiyi, at: shelf, when: period_night, bubbles: ["Tomorrow's recipe, left open ready."] }
   - { id: bk_there_rain_01, speaker: guiyi, at: window, when: sky_rain, bubbles: ["Dough is slow in the rain. No hurry."] }
   - { id: bk_there_snow_01, speaker: guiyi, at: window, when: sky_snow, bubbles: ["Snow. A pot of hot soup, then."] }
   - { id: bk_there_fog_01, speaker: guiyi, at: window, when: sky_fog, bubbles: ["In fog they find us by the smell."] }
-  - { id: bk_there_spring_01, speaker: guiyi, at: counter, when: season_spring, bubbles: ["Spring greens go on the menu."] }
-  - { id: bk_there_summer_01, speaker: guiyi, at: counter, when: season_summer, bubbles: ["Hot out. A melon goes on the list."] }
+  - { id: bk_there_spring_01, speaker: guiyi, at: board, by: menuboard, when: season_spring, bubbles: ["Spring greens go on the menu."] }
+  - { id: bk_there_summer_01, speaker: guiyi, at: board, by: buylist, when: season_summer, bubbles: ["Hot out. A melon goes on the list."] }
   - { id: bk_there_autumn_01, speaker: guiyi, at: shelf, when: season_autumn, bubbles: ["Time to find the pumpkin page again."] }
   - { id: bk_there_winter_01, speaker: guiyi, at: board, when: season_winter, bubbles: ["The warmest spot is by the ovens."] }

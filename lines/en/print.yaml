@@ -230,21 +230,21 @@ shop_idle:
   - { id: pr_round_01, speaker: aqian, when: books_round, bubbles: ["Uncle Page even takes our misprints."] }
   - { id: pr_round_02, speaker: aqian, when: books_round, bubbles: ["Gave Uncle Page the old sample books."] }
   # Said beside the thing it is about: plain stand-ins (docs/clinic.md).
-  - { id: pr_there_01, speaker: aqian, at: board, bubbles: ["This week's headline is set a bit tight."] }
-  - { id: pr_there_02, speaker: aqian, at: board, bubbles: ["Folded. Page three is upside down again."] }
-  - { id: pr_there_03, speaker: aqian, at: window, bubbles: ["A poster's gone from the stand. Who took it?"] }
-  - { id: pr_there_04, speaker: aqian, at: counter, bubbles: ["That ID photo is cut a hair off. Again."] }
-  - { id: pr_there_05, speaker: aqian, at: counter, bubbles: ["Two trays of samples empty. Filled."] }
+  - { id: pr_there_01, speaker: aqian, at: board, by: newsrack, bubbles: ["This week's headline is set a bit tight."] }
+  - { id: pr_there_02, speaker: aqian, at: board, by: foldingtable, bubbles: ["Folded. Page three is upside down again."] }
+  - { id: pr_there_03, speaker: aqian, at: window, by: posterrolls, bubbles: ["A poster's gone from the stand. Who took it?"] }
+  - { id: pr_there_04, speaker: aqian, at: board, by: photorack, bubbles: ["That ID photo is cut a hair off. Again."] }
+  - { id: pr_there_05, speaker: aqian, at: board, by: sampletrays, bubbles: ["Two trays of samples empty. Filled."] }
   - { id: pr_there_06, speaker: aqian, at: shelf, bubbles: ["This stack is the whitest. Kept for photos."] }
   - { id: pr_there_07, speaker: aqian, at: corner, bubbles: ["Trim the thread and the binding sits neat."] }
   - { id: pr_there_08, speaker: aqian, at: table, bubbles: ["The cutter's oiled. Mind your fingers."] }
-  - { id: pr_there_dawn_01, speaker: aqian, at: board, when: period_dawn, bubbles: ["The weekly goes on the rack, still damp."] }
-  - { id: pr_there_dusk_01, speaker: aqian, at: counter, when: period_dusk, bubbles: ["Label rolls put away before they roll away."] }
-  - { id: pr_there_night_01, speaker: aqian, at: board, when: period_night, bubbles: ["The rack is half empty. Good. They read."] }
-  - { id: pr_there_rain_01, speaker: aqian, at: window, when: sky_rain, bubbles: ["Posters further in. The rain splashes."] }
+  - { id: pr_there_dawn_01, speaker: aqian, at: board, by: newsrack, when: period_dawn, bubbles: ["The weekly goes on the rack, still damp."] }
+  - { id: pr_there_dusk_01, speaker: aqian, at: board, by: labelstand, when: period_dusk, bubbles: ["Label rolls put away before they roll away."] }
+  - { id: pr_there_night_01, speaker: aqian, at: board, by: newsrack, when: period_night, bubbles: ["The rack is half empty. Good. They read."] }
+  - { id: pr_there_rain_01, speaker: aqian, at: window, by: posterrolls, when: sky_rain, bubbles: ["Posters further in. The rain splashes."] }
   - { id: pr_there_snow_01, speaker: aqian, at: window, when: sky_snow, bubbles: ["Frost on the glass. No poster needed."] }
   - { id: pr_there_fog_01, speaker: aqian, at: window, when: sky_fog, bubbles: ["In fog the sign wants bigger letters."] }
-  - { id: pr_there_spring_01, speaker: aqian, at: board, when: season_spring, bubbles: ["Pale green covers for the spring booklets."] }
-  - { id: pr_there_summer_01, speaker: aqian, at: counter, when: season_summer, bubbles: ["Hot photos stick. Paper between them."] }
-  - { id: pr_there_autumn_01, speaker: aqian, at: counter, when: season_autumn, bubbles: ["A whole roll of labels for the new rice."] }
-  - { id: pr_there_winter_01, speaker: aqian, at: window, when: season_winter, bubbles: ["Calendars rolled, six to a tube."] }
+  - { id: pr_there_spring_01, speaker: aqian, at: board, by: foldingtable, when: season_spring, bubbles: ["Pale green covers for the spring booklets."] }
+  - { id: pr_there_summer_01, speaker: aqian, at: board, by: photorack, when: season_summer, bubbles: ["Hot photos stick. Paper between them."] }
+  - { id: pr_there_autumn_01, speaker: aqian, at: board, by: labelstand, when: season_autumn, bubbles: ["A whole roll of labels for the new rice."] }
+  - { id: pr_there_winter_01, speaker: aqian, at: window, by: posterrolls, when: season_winter, bubbles: ["Calendars rolled, six to a tube."] }

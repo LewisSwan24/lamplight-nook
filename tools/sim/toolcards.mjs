@@ -45,6 +45,7 @@ function used(lang) {
     { do: 'addWork', work: { who: t('王总', 'Ann'), what: t('改海报', 'Poster'), day: day(0), minutes: 150 } },
     { do: 'workRate', who: t('王总', 'Ann'), rate: 12000 },
     { do: 'payHours', who: t('小明妈妈', 'Sam’s mother'), minutes: 600 },
+    { do: 'saveRoute', name: t('早上', 'Morning'), stops: ['dayPlan', 'habits', 'homework', 'buying'] },
     { do: 'beginWork', who: t('李姐', 'Ben'), what: t('录音', 'Recording') },
     { do: 'keepApplied', applied: { where: t('河边书店', 'Riverside Books'), post: t('店员', 'Shop assistant'), day: day(-20), stage: 'sent' } },
     { do: 'keepApplied', applied: { where: t('钟楼印刷', 'Clocktower Press'), post: t('排版', 'Typesetter'), day: day(-6), stage: 'talk', next: { day: day(1), at: '14:00' } } },

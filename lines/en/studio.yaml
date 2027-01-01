@@ -242,21 +242,21 @@ shop_idle:
   - { id: st_round_01, speaker: xiaozhe, when: books_round, bubbles: ["Uncle Page took a pile of old art books."] }
   - { id: st_round_02, speaker: xiaozhe, when: books_round, bubbles: ["Better on the bookshop shelf than here."] }
   # Said beside the thing it is about: plain stand-ins (docs/clinic.md).
-  - { id: st_there_01, speaker: xiaozhe, at: board, bubbles: ["The cloud on that cloth. Paler."] }
-  - { id: st_there_02, speaker: xiaozhe, at: board, bubbles: ["One short. Chestnut is in the way."] }
-  - { id: st_there_03, speaker: xiaozhe, at: window, bubbles: ["Blunt scissors. Rough edges."] }
-  - { id: st_there_04, speaker: xiaozhe, at: window, bubbles: ["With the light table on, lines come clear."] }
-  - { id: st_there_05, speaker: xiaozhe, at: counter, bubbles: ["Third drawer. Wrong drawing in it."] }
-  - { id: st_there_06, speaker: xiaozhe, at: counter, bubbles: ["This one pixel. Four times now."] }
+  - { id: st_there_01, speaker: xiaozhe, at: board, by: portraitcorner, bubbles: ["The cloud on that cloth. Paler."] }
+  - { id: st_there_02, speaker: xiaozhe, at: board, by: portraitcorner, bubbles: ["One short. Chestnut is in the way."] }
+  - { id: st_there_03, speaker: xiaozhe, at: window, by: cuttingtable, bubbles: ["Blunt scissors. Rough edges."] }
+  - { id: st_there_04, speaker: xiaozhe, at: window, by: lighttable, bubbles: ["With the light table on, lines come clear."] }
+  - { id: st_there_05, speaker: xiaozhe, at: board, by: plandrawers, bubbles: ["Third drawer. Wrong drawing in it."] }
+  - { id: st_there_06, speaker: xiaozhe, at: board, by: pixelboard, bubbles: ["This one pixel. Four times now."] }
   - { id: st_there_07, speaker: xiaozhe, at: shelf, bubbles: ["Lid left loose. The paint dried."] }
   - { id: st_there_08, speaker: xiaozhe, at: table, bubbles: ["A good jar to draw. It leans."] }
   - { id: st_there_dawn_01, speaker: xiaozhe, at: board, when: period_dawn, bubbles: ["Morning light looks truest."] }
-  - { id: st_there_dusk_01, speaker: xiaozhe, at: counter, when: period_dusk, bubbles: ["The projector is still warm."] }
-  - { id: st_there_night_01, speaker: xiaozhe, at: window, when: period_night, bubbles: ["Light table off. My eyes are still on."] }
+  - { id: st_there_dusk_01, speaker: xiaozhe, at: board, by: projector, when: period_dusk, bubbles: ["The projector is still warm."] }
+  - { id: st_there_night_01, speaker: xiaozhe, at: window, by: lighttable, when: period_night, bubbles: ["Light table off. My eyes are still on."] }
   - { id: st_there_rain_01, speaker: xiaozhe, at: window, when: sky_rain, bubbles: ["Rain has seven greys."] }
   - { id: st_there_snow_01, speaker: xiaozhe, at: window, when: sky_snow, bubbles: ["White is the hard one."] }
   - { id: st_there_fog_01, speaker: xiaozhe, at: window, when: sky_fog, bubbles: ["Fog rubbed out the lines."] }
-  - { id: st_there_spring_01, speaker: xiaozhe, at: board, when: season_spring, bubbles: ["A tree goes on the cloth."] }
-  - { id: st_there_summer_01, speaker: xiaozhe, at: counter, when: season_summer, bubbles: ["Film hates heat. Away it goes."] }
+  - { id: st_there_spring_01, speaker: xiaozhe, at: board, by: portraitcorner, when: season_spring, bubbles: ["A tree goes on the cloth."] }
+  - { id: st_there_summer_01, speaker: xiaozhe, at: board, by: projector, when: season_summer, bubbles: ["Film hates heat. Away it goes."] }
   - { id: st_there_autumn_01, speaker: xiaozhe, at: table, when: season_autumn, bubbles: ["Picked up a leaf. A colour to match."] }
   - { id: st_there_winter_01, speaker: xiaozhe, at: board, when: season_winter, bubbles: ["Dark early. Two strokes fewer."] }
