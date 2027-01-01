@@ -2,8 +2,25 @@
 
 ## 2.1.0 (in development)
 
-Nothing here has been tested yet; the whole list is in `docs/plan-2.1.md`. A save from 2.0 opens as it is.
+Tested on one Windows computer against a stand-in for Claude. The real Claude, a real phone, a printer and a screen reader are still to be
+tried with it. The whole list is in `docs/plan-2.1.md` and `docs/clinic.md`. A save from 2.0 opens as it is.
 
+- **Every small tool lives somewhere in town.** The cards on the list are things to click in a shop now: the recipe book at the bakery, the
+  typewriter at the bookshop, the key board at the workshop, the calendar stand at home. The list, the finder, stars and keys still open them.
+- **Three new places by the river.** A clinic for medicines, visits and numbers, a school for homework, cards and marks, and a counting
+  house for spending, receipts, stock and orders. Whoever stands in them is a stand-in without a name for now.
+- **The rounds.** String two to twelve tools together on the route board at home, and your own figure walks from shop to shop while each opens.
+- **Words that cannot wait.** Chest pain, a stroke, an overdose or somebody who wants to die: help is named before anything is handed on or
+  paid for. It looks for plain wordings and will miss some, and it is no medical advice.
+- **A question about health** is looked up at the clinic, with its sources and when to see a doctor. It gives no diagnosis and no dose, and stays
+  out of what the staff know, the town's paper and the phones.
+- **Books for a small shop.** Bookings, weekly ones too, stock, receipts and quotes, hours worked and hours paid beforehand. What is booked
+  comes off the stock, and what is still owed is said.
+- **Books for a family and a school.** Medicines called at their hour, visits to the doctor, blood pressure morning and evening, homework
+  pasted in from the school's message, what goes in the bag, and a marks book with a slip for each pupil.
+- **For long texts and applications.** A manuscript counted by chapter and by day, a Word file filled from a list, and a book of applications.
+- **Straight into a message.** A finished work is copied as a file or dragged out from the card it is handed over on, and changed there.
+- **A phone for one thing.** Homework, pick-ups, one person's medicines or finished works, each with a switch of its own that is off at first.
 - **Fewer cards, nothing lost.** "Everything in the shop" is down from 145 cards to 113. Tools that belong together are pages of one card now:
   type the old name and it says where it went. Stars, Alt and a number, and your own keys open what they did before. The time elsewhere, side by
   side, the little seal, finding pairs and riddles are gone, and whatever you kept with them is on the card "Kept from before".
