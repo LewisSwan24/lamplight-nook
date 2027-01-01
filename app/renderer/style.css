@@ -932,8 +932,8 @@ html.covered :is(.caption-line, .progress-now, .today-leaf):not(:hover, :focus-w
 .reading-ruler { --half: calc(26px * var(--ui, 1)); position: fixed; inset: 0; z-index: 9000; pointer-events: none; background: linear-gradient(rgba(30, 22, 14, 0.42) calc(var(--ruler-y) - var(--half)), transparent calc(var(--ruler-y) - var(--half)), transparent calc(var(--ruler-y) + var(--half)), rgba(30, 22, 14, 0.42) calc(var(--ruler-y) + var(--half))); }
 /* What is paid again and again, and what runs out (plan-2.1.md K374). */
 /* Lines copied off a photo, to be looked over before they are in a book (docs/copied.md). */
-.copied-card { width: min(1080px, 94vw); }
-.copied-card:not(:has(.copied-pictures)) { width: min(760px, 94vw); }
+.copied-card { --card-w: 760px; }
+.copied-card:has(.copied-pictures) { --card-w: 1080px; }
 /* The photos stay in view while the lines beside them are gone through; in a small window they stand above, and low. */
 .copied-side { display: flex; gap: 18px; align-items: flex-start; }
 .copied-side > .copied-rows { flex: 1 1 0; min-width: 0; }
