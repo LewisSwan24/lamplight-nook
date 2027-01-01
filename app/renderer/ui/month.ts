@@ -32,7 +32,7 @@ function lunarSmall(day: string): HTMLElement | null {
 }
 /** Something with a day, in words. */
 /** The tool that keeps each kind of thing a day holds. */
-const KEEPS: Record<OnDay['kind'], string> = { birth: 'people', count: 'counts', project: 'projects', bill: 'dues', aim: 'aims', letter: 'later', chore: 'chores', plan: 'dayPlan' };
+const KEEPS: Record<OnDay['kind'], string> = { birth: 'people', count: 'counts', project: 'projects', bill: 'dues', aim: 'aims', letter: 'later', chore: 'chores', booking: 'bookings', applied: 'applied', visit: 'visits', plan: 'dayPlan' };
 export const datedWords = (x: OnDay) => (x.kind === 'plan' ? x.text : fill(strings.ui.month.on[x.kind], { name: x.text }));
 
 /** The month on a page (plan-2.1.md K34): a square a day, and under it the day that is picked, with room for a few words. */

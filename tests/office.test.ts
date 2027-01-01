@@ -240,6 +240,13 @@ describe('where a made file may go', () => {
     expect(outputPath(dir, 'Sales.XLSX', '.xlsx', new Set())).toBe(resolve(dir, 'Sales.XLSX'));
   });
 
+  it('files made one after the other are never taken for each other', () => {
+    // Windows numbers files with 64 bits, more than a plain number holds: neighbours came out the same.
+    const dir = folder();
+    const all = Array.from({ length: 600 }, (_, i) => { const p = join(dir, `f${i}.docx`); writeFileSync(p, String(i)); return p; });
+    expect(all.filter((p, i) => { try { outputPath(dir, p, '.docx', new Set(all.slice(Math.max(0, i - 1), i))); return false; } catch { return true; } })).toEqual([]);
+  });
+
   it('refuses a path out of the folder, a wrong extension and a file that was already there', () => {
     const dir = folder();
     writeFileSync(join(dir, 'mine.docx'), 'the user\'s own');

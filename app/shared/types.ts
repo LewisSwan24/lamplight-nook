@@ -36,6 +36,7 @@ import type { WriteIn } from './writein';
 import type { DateIn } from './datesin';
 import type { LookId } from './looks';
 import type { LooseFolder, SameFound, SortBy } from './folders';
+import type { Look } from './manuscript';
 import type { PrivateKind } from './private';
 import type { Provider } from './providers';
 
@@ -194,7 +195,7 @@ export type KeptAnswer = { key: string; day: string; old: boolean; value: unknow
 /** `left`: how many more may begin today; `gone`: the folder is not there. */
 export type InboxState = { dir: string; slip: string; on: boolean; most: number; left: number; gone: boolean; /** The folder just picked is where the works land. */ clash?: true; done: { name: string; day: string }[] };
 /** Something with a time that has come: a note or a habit by its id, an hour of the plan by when it begins (plan-2.1.md K446). `told`: the system has said it already. */
-export type Rang = { of: 'note' | 'habit' | 'plan'; id: string; text: string };
+export type Rang = { of: 'note' | 'habit' | 'plan' | 'pill'; id: string; text: string };
 export type Ring = { due: Rang[]; late: boolean; told: boolean };
 export type MovedLast = { day: string; n: number; /** The name of the folder they were in. */ folder: string };
 export type ComingUp = { day: string; time: string; title: string };
@@ -361,6 +362,10 @@ export interface LamplightApi {
   desk(): Promise<Desk>;
   /** Change it; null when the change made no sense, and nothing was written. */
   changeDesk(change: DeskChange): Promise<Desk | null>;
+  /** A long piece of writing chosen by the user and counted (D6); null when none was chosen. */
+  pickManuscript(): Promise<{ desk: Desk; look: Look } | { problem: 'too-big' | 'empty' | 'old' | 'macros' } | null>;
+  /** One chosen before, counted again; null when its file is not there or cannot be read. */
+  lookManuscript(id: string): Promise<{ desk: Desk; look: Look } | null>;
   /** Put a star, tags or a note on a finished work (plan-2.1.md K1); only what is given changes. False if there is no such work. */
   markWork(id: string, marks: WorkMarks): Promise<boolean>;
   /** A one-off story has been told; it won't come up again. */
@@ -653,7 +658,10 @@ export interface LamplightApi {
   /** All the words of a work, a line each (plan-2.1.md K283); null when there are none to read. */
   readWork(id: string): Promise<string[] | null>;
   /** One work saved as many, a row each, into a new folder where the user says (plan-2.1.md K286): how many, or null when nothing was saved. */
-  manyOut(id: string, finds: string[], rows: string[][]): Promise<number | null>;
+  /** The user's own file to be made into many (D7), and the words in it. */
+  pickOwnTemplate(): Promise<{ name: string; lines: string[] } | { problem: 'too-big' | 'empty' | 'old' | 'macros' } | null>;
+  /** `id` null: the user's own file, the one chosen last. */
+  manyOut(id: string | null, finds: string[], rows: string[][]): Promise<number | null>;
   /** Whether the web addresses in a work still open (plan-2.1.md K288): how many there are, and what each answered. */
   linksIn(id: string): Promise<number>;
   checkLinks(id: string): Promise<LinkSeen[] | null>;
@@ -1092,6 +1100,8 @@ export const IPC = {
   markWork: 'shop:mark-work',
   desk: 'shop:desk',
   changeDesk: 'shop:change-desk',
+  pickManuscript: 'shop:pick-manuscript',
+  lookManuscript: 'shop:look-manuscript',
   relinkWork: 'shop:relink-work',
   markTold: 'shop:mark-told',
   markMet: 'shop:mark-met',
@@ -1235,6 +1245,7 @@ export const IPC = {
   hardToRead: 'works:hard-to-read',
   linksIn: 'works:links-in',
   checkLinks: 'works:check-links',
+  pickOwnTemplate: 'works:pick-own-template',
   manyOut: 'works:many-out',
   readWork: 'works:read',
   comingUp: 'schedule:coming-up',

@@ -167,6 +167,8 @@ async function layOut({ manifest, entries }: Opened, { dir, workRoot }: Place, n
     if (existsSync(at)) writeFileSync(at, JSON.stringify(change(JSON.parse(readFileSync(at, 'utf8'))), null, 2));
   };
   for (const file of ['memory.json', 'spend.json', 'schedules.json']) revise(file, (v) => rebase(v, manifest.root, workRoot, folders));
+  // Nothing in a file from elsewhere says which file of this computer, or of another, is opened here.
+  revise('memory.json', (v) => { const m = v as { desk?: { manuscripts?: unknown } }; return Array.isArray(m?.desk?.manuscripts) ? { ...m, desk: { ...m.desk, manuscripts: m.desk.manuscripts.map((x) => ({ ...x, file: '' })) } } : v; });
   const here = existsSync(join(dir, 'settings.json')) ? JSON.parse(readFileSync(join(dir, 'settings.json'), 'utf8')) : {};
   revise('settings.json', (v) => ({ ...(v as object), ...Object.fromEntries(HERE.map((k) => [k, here[k]])), workRoot, onboarded: true, schedulesPaused: true }));
 

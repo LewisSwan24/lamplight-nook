@@ -51,6 +51,8 @@ export function readBuying(v: unknown): Buying {
     often: Object.fromEntries(Object.entries(b.often && typeof b.often === 'object' ? b.often : {}).flatMap(([k, o]) => (clean(k) && Number.isInteger(o?.n) && o.n > 0 ? [[clean(k), { n: o.n, aisle: isAisle(o.aisle) ? o.aisle : aisleOf(k) }]] : [])).slice(-OFTEN_MOST)),
   };
 }
+/** Those that do not stand on the list yet, so that asking twice does not buy twice. */
+export const notListed = (b: Buying, texts: readonly string[]): string[] => texts.filter((x) => !b.list.some((t) => !t.got && keyOf(t.text) === keyOf(x)));
 /** Several at once, a line or a comma between. The same thing already on the list gets its amount added to; one moved to another aisle before goes there again. */
 export function addToBuy(b: Buying, texts: readonly string[], now: number): Buying {
   const list = [...b.list];

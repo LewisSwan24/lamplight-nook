@@ -1,8 +1,12 @@
 import { soFar } from './aims';
 import type { Desk } from './desk';
 import { didAll } from './did';
-import { fill, strings } from './i18n';
+import { locale, fill, strings } from './i18n';
+import { pillWords } from './pills';
 import { isIn } from './purse';
+import { sumOf } from './receipts';
+import { hoursOf } from './worktime';
+import { markRows } from './marks';
 import { onShelf, READING_STATES } from './reading';
 
 /** Everything the user has written on the desk as one Markdown file (plan-2.1.md K127): readable anywhere, and nothing in it that only the shop understands. Pure. */
@@ -51,6 +55,16 @@ function makers(desk: Desk, projects: ReadonlyMap<string, string>): (() => OwnPa
     () => part(T.parts.chores, bullets(desk.chores.map((c) => `${c.name}, ${fill(strings.ui.chores.every, { n: String(c.every) })}${c.done.length ? `, ${c.done.at(-1)}` : ''}`))),
     () => part(T.parts.purse, desk.purse.length ? [`| ${strings.ui.purse.head.join(' | ')} |`, '|---|---|---|---:|', ...[...desk.purse].sort((a, b) => a.day.localeCompare(b.day)).map((l) => `| ${l.day} | ${strings.ui.purse.kinds[l.kind]} | ${cell(l.note ?? '')} | ${isIn(l.kind) ? '+' : '-'}${(l.sum / 100).toFixed(2)} |`)] : []),
     () => part(T.parts.bills, bullets(desk.bills.map((b) => [b.day, b.text, b.sum ? (b.sum / 100).toFixed(2) : '', b.every ? strings.ui.dues.everys[b.every] : ''].filter(Boolean).join(' \u00B7 ')))),
+    () => part(T.parts.bookings, bullets([...desk.bookings].sort((a, b) => a.day.localeCompare(b.day)).map((b) => [b.day, b.at, b.who, b.what, b.sum ? (b.sum / 100).toFixed(2) : '', b.paid ? `${strings.ui.bookings.paid} ${(b.paid / 100).toFixed(2)}` : '', b.note, b.came ? `${strings.ui.bookings.came} ${b.came}` : ''].filter(Boolean).join(' \u00B7 ')))),
+    () => part(T.parts.stock, bullets(desk.stock.map((s) => `${s.name} ${s.n} ${s.unit}`.trim()))),
+    () => part(T.parts.marks, desk.marks.flatMap((b) => { const rows = markRows(b, { name: strings.ui.marks.pupil, mean: strings.ui.marks.mean }); return [`### ${plain(b.name)}`, '', `| ${rows[0].map(cell).join(' | ')} |`, `|${rows[0].map(() => '---').join('|')}|`, ...rows.slice(1).map((r) => `| ${r.map(cell).join(' | ')} |`), '']; })),
+    () => part(T.parts.pills, desk.pills.flatMap((p) => [`### ${plain(pillWords(p))}`, '', p.at.join(', '), '', ...bullets(p.taken.map((t) => `${t.day} ${t.when}`)), ''])),
+    () => part(T.parts.homework, desk.homework.map((h) => box(!!h.done, [h.due, h.who, h.subject, h.text].filter(Boolean).join(' '))).concat(desk.schoolBag.map((b) => `- ${b.days.map((d) => new Intl.DateTimeFormat(locale(), { weekday: 'short', timeZone: 'UTC' }).format(new Date(Date.UTC(2026, 0, 4 + d)))).join(' ')} ${[b.who, b.text].filter(Boolean).join(' ')}`))),
+    () => part(T.parts.manuscripts, desk.manuscripts.flatMap((m) => [`### ${plain(m.name)}`, '', ...bullets(m.days.map((d) => `${d.day} ${d.n}`)), ''])),
+    () => part(T.parts.receipts, bullets(desk.receipts.list.map((r) => [r.day, r.no, r.to, r.lines.map((l) => `${l.what} ${l.n}${l.unit ?? ''} \u00D7 ${l.each / 100}`).join(', '), String(sumOf(r) / 100)].filter(Boolean).join(' \u00B7 ')))),
+    () => part(T.parts.worktime, bullets(desk.worktime.list.map((w) => [w.day, w.who, w.what, `${hoursOf(w.minutes)} h`].filter(Boolean).join(' \u00B7 ')))),
+    () => part(T.parts.applied, bullets(desk.applied.map((a) => [a.day, a.where, a.post, a.stage, a.next && `${a.next.day} ${a.next.at ?? ''}`.trim(), a.note].filter(Boolean).join(' \u00B7 ')))),
+    () => part(T.parts.visits, bullets(desk.visits.map((v) => [v.day, v.who, v.where, v.why, v.said?.replaceAll('\n', '; '), v.next && `${v.next.day} ${v.next.at ?? ''}`.trim(), v.next?.bring].filter(Boolean).join(' \u00B7 ')))),
     () => part(T.parts.claim, bullets(desk.claim.rows.map((r) => `${r.day} ${r.what} ${(r.sum / 100).toFixed(2)}`))),
     () => part(T.parts.weekly, bullets(desk.weekly.list.map((f) => `${f.days.map((d) => strings.ui.habits.week[d]).join(strings.app.listSeparator)} ${f.at}-${f.to} ${f.text}`))),
     () => part(T.parts.plan, Object.keys(desk.plan).sort().flatMap((d) => (desk.plan[d].length ? [`### ${d}`, '', ...desk.plan[d].map((b) => box(!!b.done, `${b.at}-${b.to} ${b.text}`)), ''] : []))),

@@ -1,3 +1,4 @@
+import { meantBooks } from './onelinebook';
 import type { Desk, DeskChange } from './desk';
 import { feastNamed } from './asks';
 import { BLOCK_CHARS, BLOCKS_MAX } from './dayplan';
@@ -21,7 +22,7 @@ import { momentOf, smallHours, timeIn } from './when';
  * One line of writing and where it belongs (plan-2.1.md K406): money into the accounts, a number under its name, something to buy, where a
  * thing is, a habit done, a glass of water, a birthday, a book. Only what is said plainly; everything else stays a note. Pure.
  */
-export type Meant = { to: 'purse' | 'gauge' | 'buying' | 'things' | 'habit' | 'chore' | 'aim' | 'water' | 'people' | 'reading' | 'timers' | 'bills' | 'chores' | 'habits' | 'lent' | 'back' | 'page' | 'weekly' | 'plan' | 'counts' | 'person' | 'meal' | 'paid' | 'got' | 'billYear' | 'billOnce' | 'mood' | 'about' | 'aims' | 'split'; /** What is told before it is done. */ what: string; change: DeskChange };
+export type Meant = { to: 'purse' | 'gauge' | 'buying' | 'things' | 'habit' | 'chore' | 'aim' | 'water' | 'people' | 'reading' | 'timers' | 'bills' | 'chores' | 'habits' | 'lent' | 'back' | 'page' | 'weekly' | 'plan' | 'counts' | 'person' | 'meal' | 'paid' | 'got' | 'billYear' | 'billOnce' | 'mood' | 'about' | 'aims' | 'split' | 'pill' | 'stock' | 'came' | 'settled' | 'booking' | 'homework' | 'bag' | 'workOn' | 'workEnd'; /** What is told before it is done. */ what: string; change: DeskChange };
 const NUM = String.raw`(\d{1,9}(?:\.\d{1,2})?)`;
 const cents = (n: string) => Math.round(Number(n) * 100);
 const clean = (s: string) => s.replace(/^[\s,，、:：。.]+|[\s,，、:：。.]+$/g, '');
@@ -225,9 +226,11 @@ export const paidWords = (p: Paid, who: readonly string[]): string => fill(strin
 const ASKED = /(?:吗|了没(?:有)?)[?!。]*$|每(?:周|星期|月|隔)几(?![天周个月])/;
 /** "什么", "哪里了", "who": where the thing itself should be, so there is nothing to write down ("要买什么"). */
 const UNKNOWN = /^(?:(?:点|些)?(?:什么|啥)|谁|哪(?:儿|里|些|个)?)(?:好|了|呢|东西)?$|^(?:what|who|whom|where|which)$/i;
-export function meant(typed: string, desk: Desk, today: string): Meant[] {
+export function meant(typed: string, desk: Desk, today: string, clock = new Date()): Meant[] {
   const line = typed.normalize('NFKC').replace(/\s+/g, ' ').trim();
   if (ASKED.test(line)) return [];
+  const books = meantBooks(line, desk, today, clock);
+  if (books.length) return books;
   const low = line.toLowerCase();
   const out: Meant[] = [];
   const named = <T extends { name: string }>(list: readonly T[]) => [...list].filter((x) => low.startsWith(x.name.toLowerCase())).sort((a, b) => b.name.length - a.name.length)[0];
@@ -388,10 +391,10 @@ function spanned(line: string, desk: Desk, today: string): Meant[] {
 const HAN_N: Record<string, number> = { 一: 1, 两: 2, 二: 2, 三: 3, 四: 4, 五: 5, 六: 6, 半: 0.5 };
 const num = (s: string | undefined) => (s ? HAN_N[s] ?? Number(s) : 1);
 const [HAN_WEEK, EN_WEEK] = ['一二三四五六日', ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday']];
-const LONG_ZH = '(?:(?:(?:\\d+(?:\\.\\d+)?|[一两二三四五六七八九十]{1,3})\\s*个?半?|半个?)\\s*(?:小时|钟头)半?(?:零?\\s*(?:\\d{1,2}|[一二三四五六七八九十]{1,3})\\s*分钟?)?|(?:\\d{1,4}|[一两二三四五六七八九十]{1,3})\\s*分钟|[一两二三]刻钟)';
-const LONG_EN = '(?:half an hour|(?:a )?quarter of an hour|(?:\\d+(?:\\.\\d+)?|an?|one|two|three) ?(?:hours?|hrs?|h)\\b(?:(?: and)? (?:a half|\\d{1,2} ?(?:minutes?|mins?|m)\\b))?|\\d{1,4} ?(?:minutes?|mins?|m)\\b)';
+export const LONG_ZH = '(?:(?:(?:\\d+(?:\\.\\d+)?|[一两二三四五六七八九十]{1,3})\\s*个?半?|半个?)\\s*(?:小时|钟头)半?(?:零?\\s*(?:\\d{1,2}|[一二三四五六七八九十]{1,3})\\s*分钟?)?|(?:\\d{1,4}|[一两二三四五六七八九十]{1,3})\\s*分钟|[一两二三]刻钟)';
+export const LONG_EN = '(?:half an hour|(?:a )?quarter of an hour|(?:\\d+(?:\\.\\d+)?|an?|one|two|three) ?(?:hours?|hrs?|h)\\b(?:(?: and)? (?:a half|\\d{1,2} ?(?:minutes?|mins?|m)\\b))?|\\d{1,4} ?(?:minutes?|mins?|m)\\b)';
 /** How many minutes "一个半小时", "三刻钟", "1.5 hours" or "an hour and a half" is (plan-2.1.md K530). */
-function minutesIn(said: string): number {
+export function minutesIn(said: string): number {
   const n = (s: string) => (/\d/.test(s) ? Number(s) : hanSum(s));
   if (/[小钟分]/.test(said)) {
     const quarter = /^([一两二三])刻钟$/.exec(said);

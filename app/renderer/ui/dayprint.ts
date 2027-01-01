@@ -1,6 +1,7 @@
 import { threeOn, notesInOrder, type Desk } from '../../shared/desk';
 import { byAisle } from '../../shared/buying';
 import { counted } from '../../shared/counts';
+import { dayBooks } from '../../shared/daybooks';
 import { dayLog } from '../../shared/daylog';
 import { mealsOn } from '../../shared/meals';
 import { onDay } from '../../shared/onday';
@@ -31,6 +32,7 @@ function sheet(desk: Desk, today: string, titles: ReadonlyMap<string, string>): 
   const plan = desk.plan[today] ?? [];
   const meals = mealsOn(desk.meals, today, strings.ui.meals.meals);
   const counts = counted(desk.counts, today).filter((c) => c.left >= 0).slice(0, 5);
+  const books = dayBooks(desk, today);
   const hours = Array.from({ length: 8 }, (_, i) => 8 + i * 2);
   return `<!doctype html><html lang="${locale()}"><meta charset="utf-8"><title>${safe(P.title)}</title><style>
 @page { size: A4; margin: 16mm; }
@@ -46,11 +48,14 @@ ul { margin: 0; padding: 0; list-style: none; } li { margin: 5px 0; overflow-wra
 .hours div { min-height: 33px; font-size: 9.5pt; color: #6b5a48; border-top: 1px solid #d8cab4; }
 .lines div { height: 25px; border-bottom: 1px solid #d8cab4; }
 .fill u { display: inline-block; width: 44px; border-bottom: 1.3px solid #2e2219; text-decoration: none; } .cups i { display: inline-block; width: 14px; height: 17px; margin-right: 7px; border: 1.3px solid #2e2219; border-top: 0; border-radius: 0 0 4px 4px; } .cups .had { background: #a9c7d6; }
-.buy ul { columns: 2; }
+.buy ul { columns: 2; } .pill .had { background: #2e2219; }
 </style><header><h1>${safe(day(today, { month: 'long', day: 'numeric' }))}</h1><span>${safe(day(today, { year: 'numeric', weekday: 'long' }))}</span></header><main><div>
 ${section(strings.ui.three.title, `<div class="three">${boxed(three.map((t) => safe(t.text)))}</div>`)}
 ${due.length ? section(P.due, boxed(due.map((n) => `${n.at ? `${n.at} ` : ''}${safe(n.text)}`))) : ''}
 ${later.length ? section(P.later, boxed(later.map((n) => `${safe(n.text)}${n.due ? ` <small>${safe(day(n.due, { month: 'numeric', day: 'numeric' }))}</small>` : ''}`))) : ''}
+${books.pills.length ? section(strings.ui.pills.title, `<ul class="box pill">${books.pills.map((p) => `<li><i${p.done ? ' class="had"' : ''}></i><span>${p.at} ${safe(p.name)}</span></li>`).join('')}</ul>`) : ''}
+${books.homework.length ? section(strings.ui.homework.title, boxed(books.homework.map(safe))) : ''}
+${books.bag.length ? section(P.bag, boxed(books.bag.map(safe))) : ''}
 ${chores.length ? section(strings.ui.chores.title, boxed(chores.map((c) => safe(c.name)))) : ''}
 ${buy.length ? `<div class="buy">${section(strings.ui.buying.title, boxed(buy.map((t) => safe(t.text))))}</div>` : ''}
 ${section(P.words, `<div class="lines">${'<div></div>'.repeat(6)}</div>`)}

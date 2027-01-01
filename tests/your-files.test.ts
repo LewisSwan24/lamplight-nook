@@ -97,6 +97,10 @@ describe('moving the shop to another computer (K16, K459)', () => {
     from.workRoot = (JSON.parse(says(from.dir, 'settings.json')) as { workRoot?: string }).workRoot ?? from.workRoot;
     for (const c of raw.commissions) if (c.folder) put(c.folder, 'index.html');
     migrate(from.dir, new Date());
+    // A long manuscript in a file from elsewhere says nothing of where to look on this computer, a network share least of all.
+    const store = JSON.parse(says(from.dir, 'memory.json')) as { desk?: object };
+    const long = { id: 'n1', name: '长稿', file: '\\\\somewhere\\share\\a.docx', days: [{ day: '2026-12-29', n: 5 }] };
+    writeFileSync(join(from.dir, 'memory.json'), JSON.stringify({ ...store, desk: { ...store.desk, manuscripts: [long] } }));
     for (const secret of ['api-key.bin', 'connections.json']) writeFileSync(join(from.dir, secret), 'secret');
     const zip = join(base, 'shop.zip');
     await packShop(from, zip, true, new Date());
@@ -117,5 +121,6 @@ describe('moving the shop to another computer (K16, K459)', () => {
     for (const c of moved) expect(existsSync(join(c.folder!, 'index.html')), c.title).toBe(true);
     expect(says(aside, 'desk.json')).toBe('desk.json');
     expect(new MemoryStore(join(to.dir, 'memory.json')).get().commissions).toHaveLength(raw.commissions.length);
+    expect(new MemoryStore(join(to.dir, 'memory.json')).desk().manuscripts).toEqual([{ ...long, file: '' }]);
   });
 });

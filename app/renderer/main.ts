@@ -103,6 +103,17 @@ import { showOwnFilm } from './ui/ownfilm';
 import { showCinema } from './ui/cinema';
 import { onTonight } from '../shared/films';
 import { showGauges } from './ui/gauges';
+import { bookingWords, showBookings } from './ui/bookings';
+import { showStock, stockWords } from './ui/stock';
+import { showMarks } from './ui/marks';
+import { pillsWait, showPills } from './ui/pills';
+import { homeworkWords, showHomework } from './ui/homework';
+import { manuscriptWords, showManuscript } from './ui/manuscript';
+import { showManyOwn } from './ui/manyout';
+import { owedWords, showReceipts } from './ui/receipts';
+import { showWorktime, workGoing } from './ui/worktime';
+import { appliedWords, showApplied } from './ui/applied';
+import { showVisits, visitWords } from './ui/visits';
 import { billWords, showDues } from './ui/dues';
 import { showChartOf } from './ui/chartof';
 import { showDictation } from './ui/dictation';
@@ -3306,6 +3317,25 @@ async function openShop() {
     // Money nearly at the most set for the month (plan-2.1.md K424).
     const tight = leftOf(desk.purse, desk.purseMost, localDay(now).slice(0, 7)).filter((l) => l.left < l.most * 0.1).sort((a, b) => a.left / a.most - b.left / b.most)[0];
     if (tight) waits.push({ kind: 'count', text: purseLeft(tight), go: () => void showPurse(api, localDay(new Date())) });
+    // Someone comes today, or tomorrow, or should have come (D1).
+    const booked = bookingWords(desk.bookings, localDay(now));
+    if (booked) waits.push({ kind: 'count', text: booked, go: () => void showBookings(api, localDay(new Date()), syncNotes) });
+    const pill = pillsWait(desk.pills, localDay(now));
+    if (pill) waits.push({ kind: 'count', text: pill, go: () => void showPills(api, localDay(new Date()), syncNotes) });
+    const school = homeworkWords(desk.homework, localDay(now), desk.schoolBag);
+    if (school) waits.push({ kind: 'count', text: school, go: () => void showHomework(api, localDay(new Date()), syncNotes) });
+    const working = workGoing(desk.worktime);
+    if (working) waits.push({ kind: 'count', text: working, go: () => void showWorktime(api, localDay(new Date()), syncNotes) });
+    const owes = owedWords(desk.receipts.list, localDay(now));
+    if (owes) waits.push({ kind: 'count', text: owes, go: () => void showReceipts(api, localDay(new Date()), syncNotes) });
+    const pages = manuscriptWords(desk.manuscripts, localDay(now));
+    if (pages) waits.push({ kind: 'count', text: pages, go: () => void showManuscript(api, localDay(new Date()), syncNotes) });
+    const talk = appliedWords(desk.applied, localDay(now));
+    if (talk) waits.push({ kind: 'count', text: talk, go: () => void showApplied(api, localDay(new Date()), syncNotes, (want) => void newCommission([], true, { want })) });
+    const doctor = visitWords(desk.visits, localDay(now));
+    if (doctor) waits.push({ kind: 'count', text: doctor, go: () => void showVisits(api, localDay(new Date()), syncNotes) });
+    const low = stockWords(desk.stock);
+    if (low) waits.push({ kind: 'count', text: low, go: () => void showStock(api, localDay(new Date()), syncNotes) });
     if (due) waits.push({ kind: 'count', text: due, go: () => void showDues(api, localDay(new Date()), syncNotes) });
     const lent = [...desk.things].sort((a, b) => lentFor(b, localDay(now)) - lentFor(a, localDay(now)))[0];
     if (lent && lentFor(lent, localDay(now)) >= LENT_LONG) waits.push({ kind: 'count', text: fill(strings.ui.things.line, { name: lent.name, who: lent.to!, n: String(lentFor(lent, localDay(now))) }), go: () => void showThings(api, localDay(new Date())) });
@@ -3489,6 +3519,17 @@ async function openShop() {
       act('qr', strings.ui.qr.title, () => showQr(api), F.also.qr),
       act('buying', strings.ui.buying.title, () => void showBuying(api, syncNotes, (text) => void api.copyText(text)), F.also.buying),
       act('backward', strings.ui.backward.title, openBackward, F.also.backward),
+      act('bookings', strings.ui.bookings.title, () => void showBookings(api, localDay(new Date()), syncNotes), F.also.bookings),
+      act('stock', strings.ui.stock.title, () => void showStock(api, localDay(new Date()), syncNotes), F.also.stock),
+      act('marks', strings.ui.marks.title, () => void showMarks(api, syncNotes, (want) => void newCommission([], true, { want })), F.also.marks),
+      act('pills', strings.ui.pills.title, () => void showPills(api, localDay(new Date()), syncNotes), F.also.pills),
+      act('homework', strings.ui.homework.title, () => void showHomework(api, localDay(new Date()), syncNotes), F.also.homework),
+      act('manuscript', strings.ui.manuscript.title, () => void showManuscript(api, localDay(new Date()), syncNotes), F.also.manuscript),
+      act('manyOwn', strings.ui.manyOwn.title, () => showManyOwn(api), F.also.manyOwn),
+      act('receipts', strings.ui.receipts.title, () => void showReceipts(api, localDay(new Date()), syncNotes), F.also.receipts),
+      act('worktime', strings.ui.worktime.title, () => void showWorktime(api, localDay(new Date()), syncNotes), F.also.worktime),
+      act('applied', strings.ui.applied.title, () => void showApplied(api, localDay(new Date()), syncNotes, (want) => void newCommission([], true, { want })), F.also.applied),
+      act('visits', strings.ui.visits.title, () => void showVisits(api, localDay(new Date()), syncNotes), F.also.visits),
       act('dues', strings.ui.dues.title, () => void showDues(api, localDay(new Date()), syncNotes), F.also.dues),
       act('gauges', strings.ui.gauges.title, () => void showGauges(api, localDay(new Date()), syncNotes), F.also.gauges),
       act('weekly', strings.ui.weekly.title, () => void showWeekly(api, syncNotes), F.also.weekly),

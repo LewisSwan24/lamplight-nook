@@ -5,7 +5,7 @@ export const CELL_MM = [12, 15, 20] as const;
 export type Sheet = { grid: Grid; mm: number; text: string; /** A row to each character, or the text run on. */ rows: boolean; /** How many pale ones after the first, when a row to each. */ trace: number; pages: number };
 export const PRACTICE_CHARS = 600;
 const [WIDE, HIGH] = [180, 262];
-const safe = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+export const safe = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 
 /** One square, its guide lines dashed. */
 const cell = (grid: Grid, mm: number, char: string, pale: boolean) => {

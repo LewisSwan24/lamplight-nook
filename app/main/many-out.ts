@@ -10,13 +10,17 @@ const named = (cell: string, n: number) => cell.replace(/[\\/:*?"<>|\u0000-\u001
 
 /** One copy of the work a row, into `to` (plan-2.1.md K286). Pictures and styles a page needs go along once. The work itself is only read. */
 export function manyOut(memo: CommissionMemo, main: string, to: string, finds: readonly string[], rows: readonly (readonly string[])[]): number {
-  const lines = linesIn(main, Infinity);
   const [first, ...others] = workFiles(memo).map((f) => f.name);
   const page = /^\.html?$/i.test(extname(main));
   const dir = page ? join(to, dirname(first)) : to;
   mkdirSync(dir, { recursive: true });
   if (page) for (const f of others) { mkdirSync(dirname(join(to, f)), { recursive: true }); cpSync(join(memo.folder, f), join(to, f)); }
-  const taken = new Set(page ? others.map((f) => f.toLowerCase()) : []);
+  return copies(main, dir, finds, rows, page ? others : []);
+}
+/** A copy a row of any file whose words can be changed, the user's own too (D7). The file itself is only read. */
+export function copies(main: string, dir: string, finds: readonly string[], rows: readonly (readonly string[])[], others: readonly string[] = []): number {
+  const lines = linesIn(main, Infinity);
+  const taken = new Set(others.map((f) => f.toLowerCase()));
   rows.forEach((row, i) => {
     const base = named(row[0] ?? '', i + 1);
     let name = base;

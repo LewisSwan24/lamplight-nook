@@ -4,6 +4,9 @@ import { byAisle } from '../shared/buying';
 import { changedLines } from '../shared/fixedlines';
 import { plansRinging } from '../shared/dayplan';
 import { habitsRinging } from '../shared/habits';
+import { decoded } from '../shared/decoded';
+import { lookAt, type Look } from '../shared/manuscript';
+import { pillsRinging, pillWords } from '../shared/pills';
 import { calendarFile } from '../shared/ics-out';
 import { isQuiet } from '../shared/comfort';
 import { leftMs } from '../shared/focus';
@@ -95,7 +98,7 @@ import { answerSaid, answersTo, FOR_PHONES, isAsked, unitSaid } from '../shared/
 import { meant, whenSaid } from '../shared/oneline';
 import type { StepSaid } from '../shared/undo';
 import { readMark } from '../shared/gauges';
-import { onDay } from '../shared/onday';
+import { forAfar, onDay } from '../shared/onday';
 import { mealsOn } from '../shared/meals';
 import { doneWords } from '../shared/echo';
 import type { LanNote, LanTick, LanToday } from './lan';
@@ -112,7 +115,7 @@ import { PicturesOut } from './pictures-bulk';
 import { recordAloud } from './record-aloud';
 import { hardToRead } from './legible';
 import { checkLinks, linksIn } from './links-out';
-import { manyOut } from './many-out';
+import { copies, manyOut } from './many-out';
 import { MANY_MOST, MANY_WORDS } from '../shared/manyout';
 import { Inbox } from './inbox';
 import { KeptAnswers } from './kept-answers';
@@ -243,12 +246,13 @@ function ringNotes() {
   const notes = notesRinging(desk.notes, from, rungTo).map((n): Rang => ({ of: 'note', id: n.id, text: n.text.replace(/\s+/g, ' ') }));
   const habits = habitsRinging(desk.habits, from, rungTo, today).map((h): Rang => ({ of: 'habit', id: h.id, text: h.name }));
   const plans = plansRinging(desk.plan, from, rungTo, today).map((b): Rang => ({ of: 'plan', id: b.at, text: b.text }));
-  const due = [...notes, ...habits, ...plans];
+  const pills = pillsRinging(desk.pills, from, rungTo, today).map((x): Rang => ({ of: 'pill', id: `${x.pill.id} ${x.at}`, text: `${x.at} ${pillWords(x.pill)}` }));
+  const due = [...pills, ...notes, ...habits, ...plans];
   if (holding()) return void held.push(...due);
   const late = held;
   held = [];
   if (late.length) tellRing(strings.ui.notes.heldTitle, late, true);
-  if (due.length) tellRing(notes.length ? strings.ui.notes.ringTitle : habits.length ? strings.ui.habits.ringTitle : strings.ui.dayPlan.ringTitle, due, false);
+  if (due.length) tellRing(pills.length ? strings.ui.pills.ringTitle : notes.length ? strings.ui.notes.ringTitle : habits.length ? strings.ui.habits.ringTitle : strings.ui.dayPlan.ringTitle, due, false);
 }
 /** One word about the day (plan-2.1.md K414), at the hour chosen or the first time the computer is on after it, once a day and not past two. */
 function tellMorning() {
@@ -745,21 +749,41 @@ ipcMain.handle(IPC.workLines, (_e, id: unknown): string[] | null => {
   if (!main || !canChangeWords(main)) return null;
   try { return linesIn(main); } catch (err) { log?.warn('no lines out of a work', String(err)); return null; }
 });
+/** The user's own file to be made into many (D7), chosen by the user; the window never names it. */
+let ownTemplate: string | null = null;
+ipcMain.handle(IPC.pickOwnTemplate, async () => {
+  const r = await dialog.showOpenDialog(win!, { properties: ['openFile'], filters: [{ name: strings.ui.manyOwn.title, extensions: ['docx', 'pptx', 'txt', 'md'] }] });
+  const file = r.canceled ? undefined : r.filePaths[0];
+  if (!file) return null;
+  try {
+    const problem = sourceProblem(file, 40 * 1024 * 1024);
+    if (problem) return { problem };
+    const lines = canChangeWords(file) ? linesIn(file, Infinity) : [];
+    if (!lines.length) return { problem: 'old' as const };
+    ownTemplate = file;
+    return { name: basename(file), lines };
+  } catch (err) {
+    log?.warn('a file to be made into many could not be read', String(err));
+    return { problem: 'old' as const };
+  }
+});
 ipcMain.handle(IPC.manyOut, async (_e, id: unknown, finds: unknown, rows: unknown): Promise<number | null> => {
-  const memo = memory.find(String(id));
-  const main = mainFile(memo);
+  // No id: the user's own file, the one chosen last.
+  const memo = id === null ? undefined : memory.find(String(id));
+  const main = id === null ? ownTemplate : mainFile(memo);
   const strs = (v: unknown, most: number) => (Array.isArray(v) ? v : []).filter((s): s is string => typeof s === 'string' && s.length <= 500).slice(0, most);
   const words = strs(finds, MANY_WORDS).filter((w) => w.trim());
   const list = (Array.isArray(rows) ? rows : []).slice(0, MANY_MOST).map((r) => strs(r, MANY_WORDS));
-  if (!memo || !main || !canChangeWords(main) || !words.length || !list.length) return null;
+  if ((id !== null && !memo) || !main || !existsSync(main) || !canChangeWords(main) || !words.length || !list.length) return null;
   const r = await dialog.showOpenDialog(win!, { properties: ['openDirectory', 'createDirectory'] });
   if (r.canceled || !r.filePaths[0]) return null;
   // A folder of its own, never one that is there: nothing of the user's is written over.
-  const name = memo.title.replace(/[\\/:*?"<>|]/g, ' ').trim().slice(0, 60) || 'works';
+  const name = (memo ? memo.title : basename(main, extname(main))).replace(/[\\/:*?"<>|]/g, ' ').trim().slice(0, 60) || 'works';
   let to = join(r.filePaths[0], name);
   for (let k = 2; existsSync(to); k++) to = join(r.filePaths[0], `${name} (${k})`);
   try {
-    const n = manyOut(memo, main, to, words, list);
+    if (!memo) mkdirSync(to, { recursive: true });
+    const n = memo ? manyOut(memo, main, to, words, list) : copies(main, to, words, list);
     shell.openPath(to);
     return n;
   } catch (err) {
@@ -2379,16 +2403,16 @@ function fileFromAfar(who: { name: string }, name: string, data: Buffer): boolea
 let toldAfar: string | null = null;
 /** The board as a phone sees it (plan-2.1.md K312): what is still open, the earliest due first. */
 function notesFromAfar(change: { tick: string } | { add: string; there?: boolean } | null): LanNote[] {
-  const there = change && 'add' in change && change.there ? meant(change.add, memory.desk(), localDay(now()))[0] : undefined;
+  const there = change && 'add' in change && change.there ? meant(change.add, forAfar(memory.desk()), localDay(now()))[0] : undefined;
   const desk = change && memory.changeDesk('tick' in change ? { do: 'editNote', id: change.tick, done: true } : there?.change ?? { do: 'addNote', text: change.add, ...whenSaid(change.add, now(), strings.ui.mini.dayWords) }, now());
   if (desk) for (const w of BrowserWindow.getAllWindows()) if (w === win || mini.is(w)) w.webContents.send(IPC.deskPush, desk);
   toldAfar = desk && there ? doneWords(desk, there, localDay(now())) : null;
   return notesInOrder(memory.desk().notes).filter((n) => !n.done).map(({ id, text, due, at }) => ({ id, text, ...(due ? { due } : {}), ...(at ? { at } : {}) }));
 }
 /** Where a line from the phone would rather go (plan-2.1.md K413). */
-const belongsFromAfar = (line: string): string | null => { const m = meant(line, memory.desk(), localDay(now()))[0]; return m ? fill(strings.ui.oneLine[m.to], { what: m.what }) : null; };
+const belongsFromAfar = (line: string): string | null => { const m = meant(line, forAfar(memory.desk()), localDay(now()))[0]; return m ? fill(strings.ui.oneLine[m.to], { what: m.what }) : null; };
 /** What a question from the phone comes to (plan-2.1.md K498), of what it may see. */
-const answerAfar = (line: string): string | null => { if (!isAsked(line)) return null; const a = answersTo(line, memory.desk(), now(), localDay(now()), unitSaid)[0]; return a && FOR_PHONES.includes(a.of) ? answerSaid(a) : null; };
+const answerAfar = (line: string): string | null => { if (!isAsked(line)) return null; const a = answersTo(line, forAfar(memory.desk()), now(), localDay(now()), unitSaid)[0]; return a && FOR_PHONES.includes(a.of) ? answerSaid(a) : null; };
 /** Today as a phone sees it (plan-2.1.md K335): the day's plan and habits, both of which it may tick. */
 function todayFromAfar(tick: LanTick | null): LanToday {
   const day = localDay(now());
@@ -2405,7 +2429,7 @@ function todayFromAfar(tick: LanTick | null): LanToday {
   const desk = memory.desk();
   const sheet = dayLog(desk, day);
   const titles = new Map(memory.get().projects.map((p) => [p.id, p.title]));
-  return { meals: mealsOn(desk.meals, day, strings.ui.meals.meals), dated: onDay(desk, day, day, titles).flatMap((x) => (x.kind === 'plan' || x.kind === 'chore' ? [] : [fill(strings.ui.month.on[x.kind], { name: x.text })])), chores: sheet.chores.map((c) => ({ id: c.id, name: c.name, done: c.done.includes(day) })), water: sheet.water ? { n: desk.water.days[day] ?? 0, goal: desk.water.goal } : null,
+  return { meals: mealsOn(desk.meals, day, strings.ui.meals.meals), dated: onDay(forAfar(desk), day, day, titles).flatMap((x) => (x.kind === 'plan' || x.kind === 'chore' ? [] : [fill(strings.ui.month.on[x.kind], { name: x.text })])), chores: sheet.chores.map((c) => ({ id: c.id, name: c.name, done: c.done.includes(day) })), water: sheet.water ? { n: desk.water.days[day] ?? 0, goal: desk.water.goal } : null,
     gauges: desk.gauges.map((g) => { const m = g.list.find((x) => x.day === day); return { id: g.id, name: g.name, unit: g.unit, two: !!g.two, v: m?.v, w: m?.w }; }),
     plan: (desk.plan[day] ?? []).map((b, n) => ({ n, at: b.at, to: b.to, text: b.text, done: !!b.done })), habits: habitsOn(desk.habits, day).map((h) => ({ id: h.id, name: h.name, done: h.done.includes(day) })), buy: byAisle(desk.buying).flatMap((a) => a.list.map((t) => ({ id: t.id, text: t.text, done: !!t.got }))) };
 }
@@ -2525,7 +2549,7 @@ ipcMain.handle(IPC.saveText, async (_e, text: unknown, name: unknown, kind: unkn
 ipcMain.handle(IPC.saveCalendar, async (): Promise<number | null> => {
   const C = strings.ui.calendarFile;
   const desk = memory.desk();
-  const made = calendarFile({ notes: desk.notes, counts: desk.counts, schedules: schedules.list() }, strings.app.title, new Date(), { people: desk.people, bills: desk.bills, weekly: desk.weekly.list, plan: desk.plan, born: strings.ui.monthPrint.born, projects: memory.get().projects.flatMap((p) => (desk.dues[p.id] ? [{ id: p.id, title: p.title, day: desk.dues[p.id] }] : [])) });
+  const made = calendarFile({ notes: desk.notes, counts: desk.counts, schedules: schedules.list() }, strings.app.title, new Date(), { people: desk.people, bills: desk.bills, bookings: desk.bookings, applied: desk.applied, visits: desk.visits, weekly: desk.weekly.list, plan: desk.plan, born: strings.ui.monthPrint.born, projects: memory.get().projects.flatMap((p) => (desk.dues[p.id] ? [{ id: p.id, title: p.title, day: desk.dues[p.id] }] : [])) });
   if (!made.events) return 0;
   const to = await saveAs(`${folderName(C.file)}.ics`, C.kind, 'ics');
   if (!to) return null;
@@ -2581,7 +2605,35 @@ ipcMain.handle(IPC.markMet, (_e, id: GuestId) => memory.markMet(id));
 ipcMain.handle(IPC.markTold, (_e, id: string) => { if (typeof id === 'string' && /^[\w-]{1,64}$/.test(id)) memory.markTold(id); });
 // From the works shelf: the main thing a commission made, or its folder; only what the notebook recorded.
 ipcMain.handle(IPC.desk, (): Desk => memory.desk());
+/** A long piece of writing (D6), only ever read. Its file is named here by the user's own choosing, and by nothing the window says. */
+const MANUSCRIPT = ['docx', 'txt', 'md'];
+const MANUSCRIPT_BYTES = 40 * 1024 * 1024;
+function countManuscript(file: string, name: string): { desk: Desk; look: Look } | null {
+  try {
+    if (!MANUSCRIPT.includes(extname(file).slice(1).toLowerCase()) || !existsSync(file) || !statSync(file).isFile() || sourceProblem(file, MANUSCRIPT_BYTES)) return null;
+    const text = /\.docx$/i.test(file) ? readDocument(file) : decoded(readFileSync(file)).replace(/^\uFEFF/, '');
+    const look = lookAt('', text);
+    const desk = memory.changeDesk({ do: 'keepManuscript', file, name, n: look.n }, now());
+    const id = desk?.manuscripts.find((m) => m.file.toLowerCase() === file.toLowerCase())?.id;
+    return desk && id ? { desk, look: { ...look, id } } : null;
+  } catch (err) {
+    log?.warn('a manuscript could not be read', String(err));
+    return null;
+  }
+}
+ipcMain.handle(IPC.pickManuscript, async () => {
+  const r = win && await dialog.showOpenDialog(win, { properties: ['openFile'], filters: [{ name: strings.ui.manuscript.title, extensions: MANUSCRIPT }] });
+  const file = !r || r.canceled ? undefined : r.filePaths[0];
+  if (!file) return null;
+  const problem = sourceProblem(file, MANUSCRIPT_BYTES);
+  return problem ? { problem } : countManuscript(file, basename(file, extname(file))) ?? { problem: 'old' as const };
+});
+ipcMain.handle(IPC.lookManuscript, (_e, id: unknown) => {
+  const m = memory.desk().manuscripts.find((x) => x.id === id);
+  return m?.file ? countManuscript(m.file, m.name) : null;
+});
 ipcMain.handle(IPC.changeDesk, (e, change: DeskChange): Desk | null => {
+  if (change?.do === 'keepManuscript') return null;
   const desk = memory.changeDesk(change, now());
   // Taken away: a word at the foot of the window, with the way back.
   const last = desk && /^(?:drop|clear)/.test(change.do) ? memory.steps()[0] : undefined;

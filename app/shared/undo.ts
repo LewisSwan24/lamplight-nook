@@ -11,7 +11,7 @@ type Key = keyof Desk;
 export const TOOL_OF: Partial<Record<Key, string>> = {
   notes: 'notes', clips: 'clips', counts: 'counts', decks: 'decks', cards: 'knows', slips: 'sets', sets: 'sets', habits: 'habits', lots: 'lots', drawings: 'drawings', purse: 'purse', purseMost: 'purse', reading: 'reading', zones: 'zones', later: 'later',
   people: 'people', aims: 'aims', recipes: 'recipes', clouds: 'clouds', weighs: 'weigh', chores: 'chores', things: 'things', lists: 'projects', dues: 'projects', days: 'daylog', moods: 'daylog', water: 'daylog', weeks: 'week', meals: 'meals',
-  buying: 'buying', bills: 'dues', gauges: 'gauges', ownFilms: 'ownfilm', myTunes: 'tunemaker', weekly: 'weekly', plan: 'dayPlan', claim: 'claim', split: 'split', kindRules: 'knows', wording: 'knows', voice: 'knows', nameLists: 'lots', scores: 'scores',
+  buying: 'buying', bills: 'dues', bookings: 'bookings', stock: 'stock', visits: 'visits', applied: 'applied', worktime: 'worktime', receipts: 'receipts', manuscripts: 'manuscript', homework: 'homework', schoolBag: 'homework', pills: 'pills', marks: 'marks', gauges: 'gauges', ownFilms: 'ownfilm', myTunes: 'tunemaker', weekly: 'weekly', plan: 'dayPlan', claim: 'claim', split: 'split', kindRules: 'knows', wording: 'knows', voice: 'knows', nameLists: 'lots', scores: 'scores',
   views: 'shelf', given: 'shelf', goal: 'week', focus: 'focus',
 };
 type Thing = { id: string };
@@ -31,7 +31,8 @@ const goneIn = (key: Key, was: unknown, is: unknown, project?: string): Gone[] =
 
 /** The step a change made, or null when it changed nothing of the user's own. */
 export function stepOf(before: Desk, after: Desk, change: DeskChange, at: number): Omit<Step, 'id'> | null {
-  if (change.do === 'weekToday') return null;
+  // Neither is something the user did to the desk.
+  if (change.do === 'weekToday' || change.do === 'keepManuscript') return null;
   const keys = (Object.keys(after) as Key[]).filter((k) => before[k] !== after[k] && JSON.stringify(before[k]) !== JSON.stringify(after[k]));
   const own = keys.find((k) => TOOL_OF[k]);
   if (!own) return null;

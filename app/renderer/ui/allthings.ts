@@ -15,8 +15,8 @@ type Group = keyof typeof A.groups;
 const GROUPS: Record<Group, readonly About[]> = {
   mine: [],
   work: ['order', 'queue', 'regular', 'inbox', 'sets', 'packs', 'knows', 'palette', 'carry', 'projects', 'shelf', 'portfolio', 'clips', 'spend'],
-  desk: ['survey', 'roster', 'seats', 'notes', 'daylog', 'habits', 'gauges', 'chores', 'aims', 'timers', 'zones', 'meals', 'recipes', 'buying', 'reading', 'decks', 'dictation', 'counts', 'people', 'things', 'dues', 'purse', 'claim', 'split', 'reckon', 'convert', 'lots', 'scores', 'weigh', 'calendar', 'undo'],
-  files: ['screenshot', 'copyout', 'flatten', 'drawon', 'cutout', 'seal', 'cutpic', 'joinPics', 'picture', 'movingpic', 'fromvideo', 'idphoto', 'signsheet', 'papergames', 'sums', 'ruled', 'foldbook', 'photosheet', 'wallcalendar', 'poster', 'linesdrawn', 'chartof', 'tablefix', 'labels', 'renamefiles', 'samefiles', 'sortfolder', 'tidy', 'twoTexts', 'practice', 'qr'],
+  desk: ['survey', 'receipts', 'worktime', 'applied', 'marks', 'homework', 'manuscript', 'roster', 'seats', 'notes', 'daylog', 'habits', 'pills', 'visits', 'gauges', 'chores', 'aims', 'timers', 'zones', 'meals', 'recipes', 'buying', 'reading', 'decks', 'dictation', 'counts', 'people', 'things', 'dues', 'bookings', 'stock', 'purse', 'claim', 'split', 'reckon', 'convert', 'lots', 'scores', 'weigh', 'calendar', 'undo'],
+  files: ['manyOwn', 'screenshot', 'copyout', 'flatten', 'drawon', 'cutout', 'seal', 'cutpic', 'joinPics', 'picture', 'movingpic', 'fromvideo', 'idphoto', 'signsheet', 'papergames', 'sums', 'ruled', 'foldbook', 'photosheet', 'wallcalendar', 'poster', 'linesdrawn', 'chartof', 'tablefix', 'labels', 'renamefiles', 'samefiles', 'sortfolder', 'tidy', 'twoTexts', 'practice', 'qr'],
   days: ['today', 'dayPlan', 'weekly', 'backward', 'dayPrint', 'monthPrint', 'focus', 'week', 'month', 'later', 'farcards', 'record', 'notebook'],
   home: ['records', 'tunemaker', 'ownfilm', 'crewBook', 'sounds', 'bar', 'pots', 'cat', 'tank', 'drawings', 'greeting', 'pairs', 'sudoku', 'nono', 'riddles', 'puzzle', 'bake', 'sorting', 'wires'],
   town: ['gazette', 'street', 'map', 'front', 'stroll', 'lookback', 'skate', 'stones', 'clouds', 'sights', 'boats', 'seeds', 'lanterns', 'camera', 'groupphoto', 'swapshelf', 'gomoku', 'folk', 'favour', 'letters', 'stamps'],
@@ -28,7 +28,7 @@ const OLD: readonly string[] = ['order', 'projects', 'shelf', 'notebook', 'recor
 const NEW = new Set<string>(strings.ui.news.items.map((x) => x.act).filter(Boolean));
 /** What to put in front to begin with, by what the shop is for (plan-2.1.md K441). No more than `PINS` each. */
 const STARTS: Record<keyof typeof A.starts, readonly About[]> = {
-  school: ['dayPlan', 'weekly', 'decks', 'dictation', 'focus', 'reading', 'backward', 'ruled'],
+  school: ['homework', 'weekly', 'decks', 'dictation', 'focus', 'reading', 'backward', 'ruled'],
   work: ['order', 'notes', 'dayPlan', 'queue', 'knows', 'projects', 'picture', 'twoTexts'],
   home: ['buying', 'meals', 'recipes', 'chores', 'purse', 'dues', 'people', 'things'],
   play: ['records', 'cat', 'pots', 'sudoku', 'gomoku', 'stones', 'camera', 'favour'],

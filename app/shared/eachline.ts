@@ -1,4 +1,6 @@
+import { bookingIn, readBooking } from './bookings';
 import type { Desk, DeskChange } from './desk';
+import { stockIn } from './stock';
 import { inDigits } from './datesin';
 import { BLOCK_CHARS, later, longOf, type Block } from './dayplan';
 import { fill, locale, strings } from './i18n';
@@ -9,7 +11,7 @@ import { bare, beforeDays, daysNamed, spanIn } from './weekly';
 import { timeIn } from './when';
 
 /** A list pasted into a card that keeps one thing at a time (plan-2.1.md K525): what each line would be there. Pure. */
-export type ListedIn = 'reading' | 'counts' | 'chores' | 'things' | 'dues' | 'habits' | 'purse' | 'gauge' | 'plan' | 'split';
+export type ListedIn = 'reading' | 'counts' | 'chores' | 'things' | 'dues' | 'habits' | 'purse' | 'gauge' | 'plan' | 'split' | 'bookings' | 'stock';
 export type EachLine = { /** As it will stand. */ what: string; change: DeskChange };
 const cells = (line: string) => line.split(/\t|\s{2,}|\s*[,，;；|]\s*|\s+[-\u2013\u2014]\s+|\s*[:：]\s*/).map((c) => c.trim()).filter(Boolean);
 const HEAD = /^(?:书名|作者|名字|名称|东西|放在哪儿?|位置|日期|事情|家务|多久一次|title|author|name|item|place|where|date|what|event|how often)$/i;
@@ -32,6 +34,14 @@ export function eachLine(to: ListedIn, pasted: string, desk: Desk, today: string
   if (!line || (parts.length > 1 && parts.every((p) => HEAD.test(p)))) return null;
   const said = (kinds: readonly string[]) => { const m = meant(line, desk, today).find((x) => kinds.includes(x.to)); return m ? { what: m.what, change: m.change } : null; };
   switch (to) {
+    case 'bookings': {
+      const b = readBooking(bookingIn(typed, new Date(`${today}T00:00:00`)));
+      return b && { what: [b.day, b.at, b.who, b.what].filter(Boolean).join(' '), change: { do: 'keepBooking', booking: b } };
+    }
+    case 'stock': {
+      const s = stockIn(typed);
+      return s && { what: `${s.name} ${s.n} ${s.unit}`.trim(), change: { do: 'keepStock', stock: s } };
+    }
     case 'split': {
       const p = paidIn(line, desk.split.who);
       return p ? { what: paidWords(p, desk.split.who), change: { do: 'split', paid: [...desk.split.paid, p] } } : null;

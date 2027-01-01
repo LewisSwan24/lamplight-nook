@@ -13,7 +13,7 @@ const M = strings.ui.monthPrint;
 const WHAT = ['notes', 'counts', 'births', 'days', 'bills', 'hours'] as const;
 type What = (typeof WHAT)[number];
 /** Under which tick each goes. */
-const PART: Record<Exclude<OnDay['kind'], 'plan'>, What> = { birth: 'births', count: 'counts', aim: 'counts', letter: 'counts', project: 'bills', bill: 'bills', chore: 'bills' };
+const PART: Record<Exclude<OnDay['kind'], 'plan'>, What> = { birth: 'births', count: 'counts', aim: 'counts', letter: 'counts', project: 'bills', bill: 'bills', chore: 'bills', booking: 'bills', applied: 'bills', visit: 'bills' };
 /** As it was last set, while the app is open. */
 const on = new Set<What>(['notes', 'counts', 'births', 'days']);
 let monday = true;

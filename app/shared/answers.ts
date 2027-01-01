@@ -1,5 +1,6 @@
 import { askDesk, feastNamed } from './asks';
 import { nextOf } from './counts';
+import { askBooks } from './asksbooks';
 import { askLists } from './asklists';
 import { askSums } from './asksums';
 import { convert, UNITS, type Kind } from './convert';
@@ -24,13 +25,14 @@ export const PAGE_OF: Partial<Record<Answer['of'], string>> = {
   place: 'things', lent: 'things', lentNow: 'things', lentOut: 'things', noLent: 'things', owed: 'split', even: 'split', cook: 'recipes', needs: 'recipes', dish: 'recipes', toBuy: 'buying', noBuy: 'buying', toPay: 'dues', noPay: 'dues', bill: 'dues',
   spent: 'purse', spentOn: 'purse', came: 'purse', spentOnWhat: 'purse', spentNone: 'purse', spentMonth: 'purse', spentNoMonth: 'purse', gauge: 'gauges', aim: 'aims', aimDone: 'aims', page: 'reading', books: 'reading',
   water: 'daylog', eat: 'meals', agenda: 'dayPlan', agendaMore: 'dayPlan', free: 'dayPlan', spoke: 'people', spokeNow: 'people', streak: 'habits', notYet: 'habits', moodWas: 'daylog',
+  pillTaken: 'pills', pillNot: 'pills', pillNext: 'pills', pillLeft: 'pills', stockLeft: 'stock', visitNext: 'visits', owes: 'receipts', owesAll: 'receipts', ordered: 'bookings', homework: 'homework', noHomework: 'homework', toBring: 'homework', noBring: 'homework',
 };
 /** Whether something is asked: "5 公里" by itself may well be a note, "5 公里是多少" is a question. */
 export const isAsked = (line: string): boolean => /[?？]|多少|几|哪|什么|啥|有空|有安排|什么时候|多久|等于|今天农历|\d\s*[+*×÷]\s*\d|谁|呢$|吗$|了没有?$|清单|\b(?:what|when|where|how|who|whose|am I|did I|streak|list)\b/i.test(line) || saidSum(line) !== null;
 /** An answer in words, its day written out. */
 export const answerSaid = (a: Answer): string => fill(strings.ui.answers[a.of], { ...a.with, ...(a.with.to && /^\d{4}-\d\d-\d\d$/.test(a.with.to) ? { to: new Intl.DateTimeFormat(locale(), { month: 'long', day: 'numeric', timeZone: 'UTC' }).format(new Date(`${a.with.to}T00:00:00Z`)) } : {}), ...(a.with.day ? { day: new Intl.DateTimeFormat(locale(), { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long', timeZone: 'UTC' }).format(new Date(`${a.with.day}T00:00:00Z`)) } : {}) });
 export const unitSaid = (kind: Kind, id: string): string => (strings.ui.convert.units[kind] as Record<string, string>)[id];
-export type Answer = { of: 'sum' | 'unit' | 'until' | 'since' | 'day' | 'time' | 'place' | 'lent' | 'spent' | 'spentOn' | 'now' | 'lentNow' | 'set' | 'setNow' | 'lunar' | 'last' | 'lastNow' | 'gauge' | 'aim' | 'aimDone' | 'page' | 'water' | 'bill' | 'came' | 'spoke' | 'spokeNow' | 'eat' | 'tip' | 'each' | 'tall' | 'age' | 'between' | 'agenda' | 'agendaMore' | 'free' | 'about' | 'clock' | 'toBuy' | 'noBuy' | 'owed' | 'even' | 'cook' | 'needs' | 'dish' | 'lentOut' | 'noLent' | 'spentOnWhat' | 'spentNone' | 'spentMonth' | 'spentNoMonth' | 'toPay' | 'noPay' | 'moodWas' | 'books' | 'streak' | 'notYet'; /** What stands in the words, by name. */ with: Record<string, string>; /** What a click copies. */ copy: string };
+export type Answer = { of: 'sum' | 'unit' | 'until' | 'since' | 'day' | 'time' | 'place' | 'lent' | 'spent' | 'spentOn' | 'now' | 'lentNow' | 'set' | 'setNow' | 'lunar' | 'last' | 'lastNow' | 'gauge' | 'aim' | 'aimDone' | 'page' | 'water' | 'bill' | 'came' | 'spoke' | 'spokeNow' | 'eat' | 'tip' | 'each' | 'tall' | 'age' | 'between' | 'agenda' | 'agendaMore' | 'free' | 'about' | 'clock' | 'toBuy' | 'noBuy' | 'owed' | 'even' | 'cook' | 'needs' | 'dish' | 'lentOut' | 'noLent' | 'spentOnWhat' | 'spentNone' | 'spentMonth' | 'spentNoMonth' | 'toPay' | 'noPay' | 'moodWas' | 'books' | 'streak' | 'notYet' | 'pillTaken' | 'pillNot' | 'pillNext' | 'pillLeft' | 'stockLeft' | 'visitNext' | 'owes' | 'owesAll' | 'ordered' | 'homework' | 'noHomework' | 'toBring' | 'noBring'; /** What stands in the words, by name. */ with: Record<string, string>; /** What a click copies. */ copy: string };
 const NAMES: { [K in Kind]: Record<string, string[]> } = {
   length: { m: ['米', 'metre', 'meter'], km: ['公里', '千米', 'kilometre', 'kilometer'], cm: ['厘米', '公分', 'centimetre', 'centimeter'], mm: ['毫米', 'millimetre', 'millimeter'], li: ['里', '华里'], chi: ['尺'], cun: ['寸'], inch: ['英寸', 'inches', 'inch'], foot: ['英尺', 'feet', 'foot', 'ft'], yard: ['码', 'yard', 'yd'], mile: ['英里', 'mile'] },
   weight: { g: ['克', 'gram'], kg: ['公斤', '千克', 'kilogram', 'kilo'], t: ['吨', 'tonne'], jin: ['斤'], liang: ['两'], oz: ['盎司', 'ounce'], lb: ['磅', 'pound', 'lbs'] },
@@ -100,7 +102,7 @@ export function answersTo(typed: string, desk: Desk, now: Date, today: string, u
     .replace(/^(?:convert|what(?:'s| is)) (?=-?\d)/i, '').replace(/^how many ([a-z ]+?) (?:are |is )?(?:there )?in (an?|\d+(?:\.\d+)?) ([a-z ]+)$/i, (_, to: string, n: string, from: string) => `${/^a/i.test(n) ? 1 : n} ${from} to ${to}`).replace(/^([a-z]+) in (\d+(?:\.\d+)?) ([a-z]+)$/i, (all, to: string, n: string, from: string) => (unitIn(to) && unitIn(from) ? `${n} ${from} to ${to}` : all))
     .replace(/\bleft (?:in |of )?(?:this|the) year$/i, 'until the end of this year').replace(/^一(?=(?:英里|公里|千米|公斤|斤|磅|英尺|英寸|尺|寸|米|升|加仑|亩|公顷|杯|盎司|两)(?:是|等于|有|合)?多少)/, '1').replace(/^半(?=[斤两公米里升吨尺寸英磅亩加])/, '0.5');
   if (!line || line.length > 80) return [];
-  const told = toldBefore(line, desk, today) ?? askLists(line, desk, now, today);
+  const told = toldBefore(line, desk, today) ?? askBooks(line, desk, today, now) ?? askLists(line, desk, now, today);
   if (told) return [told];
   const asked = askDesk(line, desk, today);
   if (asked) return [asked];

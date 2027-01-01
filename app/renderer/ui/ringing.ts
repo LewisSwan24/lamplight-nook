@@ -1,6 +1,7 @@
 import type { Desk } from '../../shared/desk';
 import { fill, strings } from '../../shared/i18n';
 import { localDay } from '../../shared/localday';
+import { ofDay } from '../../shared/pills';
 import { TIMER_CHARS } from '../../shared/timers';
 import type { LamplightApi, Rang } from '../../shared/types';
 import { sfx } from '../audio/sound';
@@ -26,6 +27,7 @@ export function ringBox(api: LamplightApi, synced: (desk: Desk) => void) {
     const today = localDay(new Date());
     if (r.of === 'note') return api.changeDesk({ do: 'editNote', id: r.id, done: true });
     if (r.of === 'habit') return api.changeDesk({ do: 'tickHabit', id: r.id, day: today, done: true });
+    if (r.of === 'pill') { const [id, at] = r.id.split(' '); const now = new Date(); return api.changeDesk({ do: 'takePill', id, at, when: `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}` }); }
     const plan = (await api.desk()).plan[today] ?? [];
     return api.changeDesk({ do: 'planDay', day: today, blocks: plan.map((b) => (b.at === r.id && b.text === r.text ? { ...b, done: true as const } : b)) });
   };
@@ -55,6 +57,7 @@ export function ringBox(api: LamplightApi, synced: (desk: Desk) => void) {
     settle: (desk: Desk) => {
       const today = localDay(new Date());
       const left = list.filter((r) => (r.of === 'note' ? desk.notes.some((n) => n.id === r.id && !n.done && (!n.due || n.due <= today)) : r.of === 'habit' ? desk.habits.some((h) => h.id === r.id && !h.done.includes(today))
+        : r.of === 'pill' ? ofDay(desk.pills, today).some((x) => !x.when && `${x.pill.id} ${x.at}` === r.id)
         : (desk.plan[today] ?? []).some((b) => b.at === r.id && b.text === r.text && !b.done)));
       if (left.length !== list.length) { list = left; draw(); }
     },

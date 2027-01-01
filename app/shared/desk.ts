@@ -5,9 +5,20 @@ import { isKind, readKindRules, type KindRules } from './kindrules';
 import { OWN_FILMS_MOST, readOwnFilm, readOwnFilms, type OwnFilm } from './ownfilm';
 import { FILM_IDS, readFilms, type FilmId } from './films';
 import { GAUGES_MOST, readGauges, readMark, withMark, type Gauge, type Mark } from './gauges';
+import { BOOKINGS_MOST, owed, readBooking, readBookings, stillOpen, type Booking } from './bookings';
+import { goesWith, moved, readStock, readStocks, STOCK_MOST, toGet, type Stock } from './stock';
+import { MARK_BOOKS_MOST, readMarkBook, readMarkBooks, type MarkBook } from './marks';
+import { PILLS_MOST, readPill, readPills, take, untake, type Pill } from './pills';
+import { BAG_MOST, HOMEWORK_MOST, newOnes, readBag, readBagItem, readHomework, readHomeworks, tidied, type BagItem, type Homework } from './homework';
+import { looked, MANUSCRIPTS_MOST, readManuscripts, type Manuscript } from './manuscript';
+import { emptyReceipts, readReceipt, readReceipts, RECEIPTS_MOST, sumOf, toPay, unpaid, type Giver, type Receipt, type Receipts } from './receipts';
+import { emptyWorktime, readWork, readWorktime, stopped, WORK_MOST, type Work, type Worktime } from './worktime';
+import { localDay } from './localday';
+import { APPLIED_MOST, changed as changedApplied, readApplied, readApplieds, type Applied } from './applied';
+import { readVisit, readVisits, VISITS_MOST, type Visit } from './visits';
 import { DUES_MOST, paid, readDue, readBills, type Due } from './dues';
 import { catDayOf, readCatDays, type CatDay } from './catdays';
-import { addToBuy, AISLES, BUY_CHARS, BUY_MOST, gotIt, moveBuy, putAway, readBuying, type Aisle, type Buying } from './buying';
+import { addToBuy, AISLES, BUY_CHARS, BUY_MOST, gotIt, moveBuy, nameOf, putAway, readBuying, type Aisle, type Buying } from './buying';
 import { readFixedTimes, readWeekly, WEEKLY_MOST, withFixed, type Fixed, type Weekly } from './weekly';
 import { readNearTales, tellNear, type NearTales } from './neartales';
 import { cleanFixed, readFixed, type FixedLines } from './fixedlines';
@@ -59,7 +70,7 @@ import { readZones, ZONES_MAX, zoneOk, type Zone } from './zones';
 import { MEALS, readMeals, setMeal, type Meals } from './meals';
 import { readView, readViews, VIEWS_MAX, type ShelfView } from './shelf';
 import { placeIn, withFile, changedBook, readBook, READING_MAX, readReading, type Reading, type ReadingPatch, type ReadingState } from './reading';
-import { kindOf, lastLike, PURSE_MAX, readLine, readPurse, type PurseLine, readMost, type MostKey, type PurseMost } from './purse';
+import { kindOf, lastLike, PURSE_CHARS, PURSE_MAX, readLine, readPurse, type PurseLine, readMost, type MostKey, type PurseMost } from './purse';
 import { DRAWINGS_MAX, readDrawing, readDrawings, type Drawing } from './drawings';
 import { keptSudoku, readSudoku, type Sudoku, type SudokuGame } from './sudoku';
 import { cleanGoal, FOCUS_KEPT, nextClock, readClock, readFocus, startClock, stretchOf, type FocusClock, type FocusEntry } from './focus';
@@ -108,7 +119,7 @@ export type DeskNote = {
 };
 export const NOTE_EVERY = ['day', 'week', 'month', 'year'] as const;
 export type NoteEvery = (typeof NOTE_EVERY)[number];
-export type Desk = { /** The most to spend in a month (plan-2.1.md K424). */ purseMost: PurseMost; /** Lists of names used in more than one tool (plan-2.1.md K403). */ nameLists: NameList[]; /** What was drawn on the ice of the pond, and when first (plan-2.1.md K387). */ skated: Skated; /** An expense claim being put together (plan-2.1.md K385). */ claim: Claim; /** What every work of a kind must have in it (plan-2.1.md K384). */ kindRules: KindRules; /** Silent films of one's own (plan-2.1.md K378). */ ownFilms: OwnFilm[]; /** The films seen on the bank, and when first (plan-2.1.md K377). */ films: Partial<Record<FilmId, string>>; /** Numbers written down day by day (plan-2.1.md K375). */ gauges: Gauge[]; /** What is paid again and again, and what runs out (plan-2.1.md K374). */ bills: Due[]; /** What the cat did on the days you looked (plan-2.1.md K370). */ catDays: CatDay[]; /** What is to be bought (plan-2.1.md K364). */ buying: Buying; /** What comes at the same time every week (plan-2.1.md K363). */ weekly: Weekly; /** The short stories of eight neighbours (plan-2.1.md K359). */ nearTales: NearTales; /** Lines of works that are to stay as they are (plan-2.1.md K356). */ fixedLines: FixedLines; /** Who sits where, as last worked out (plan-2.1.md K353). */ seats?: SeatPlan; /** Who is on when, as last worked out (plan-2.1.md K352). */ roster?: Roster; /** The questions last sent round, and what came back (plan-2.1.md K351). */ survey?: Survey; /** The little shelf under the lamp (plan-2.1.md K350). */ swapShelf: SwapShelf; /** The Monday of the last weekly paper read (plan-2.1.md K334). */ gazette?: string; /** Tunes the user wrote (plan-2.1.md K328). */ myTunes: MyTunes; /** The ferry rowed over oneself (plan-2.1.md K322). */ rows: Rows; /** The version whose news was read (plan-2.1.md K315), and the one the shop was first opened with: to them nothing in it is new. */ news?: string; since?: string; /** How often each tool on a work's card was opened, by its name (plan-2.1.md K309). */ workTools: Record<string, number>; /** How often each place on the far bank was called at (plan-2.1.md K303). */ farBank: Record<string, number>; /** Postcards from the neighbours who are away (plan-2.1.md K301). */ farCards: FarCard[]; slips: SavedSlip[]; notes: DeskNote[]; /** The focus clock running, and the stretches kept (plan-2.1.md K11, shared/focus.ts). */ clock?: FocusClock; focus: FocusEntry[]; /** The book of works as it was last put together (K13, shared/portfolio.ts). */ book?: Portfolio; /** Pictures framed for the home wall (K15, shared/framed.ts). */ framed: Framed[]; /** The user's own words about a week (K20, shared/week.ts). */ weeks: WeekWords[]; /** The sound shelf (K22, shared/sounds.ts). */ sounds: Sounds; /** Changes the user often asks for, in their words, the latest first (K28). */ asks: string[]; /** What goes on many slips, to tick on one (K31). */ cards: InfoCard[]; /** What is still to do on a project, by its id (K33). */ lists: Record<string, ListItem[]>; /** A few words for a day, by its date (K34, shared/month.ts). */ days: Record<string, string>; /** The days counted down to (K60, shared/counts.ts). */ counts: CountDay[]; /** The scrapbook (K57, shared/clips.ts). */ clips: Clip[]; /** Minutes of focus to reach in a day (K68), 0 for none. */ goal: number; /** The user's own keys (K69): a letter, and the id of what the finder does for it. */ keys: Record<string, string>; /** Cards to learn by heart (K74, shared/decks.ts). */ decks: Deck[]; /** The three things that matter today (K76). */ three: Three; /** The materials handed in lately, the last ones first (K81). */ files: UsedFile[]; /** Saved slips done together (K82). */ sets: SlipSet[]; /** Small things done every day (K84, shared/habits.ts). */ habits: Habit[]; /** The timers going (K85, shared/timers.ts). */ timers: Timer[]; /** The abacus's paper tape (K86, shared/reckon.ts). */ tape: TapeLine[]; /** Jars of choices to draw one from (K88). */ lots: LotSet[]; /** The day a project is due (K97), by its id. */ dues: Record<string, string>; /** What each colour of note is for (K106), empty for none. */ colors: string[]; /** How a day was (K107), 1 to 4. */ moods: Record<string, number>; /** The notes ticked off and since cleared away (K110), the oldest first. */ did: { text: string; day: string }[]; /** The sudoku half done, and the ones finished (K111). */ sudoku: Sudoku; /** Small pictures (K115). */ drawings: Drawing[]; /** The user's own accounts (K116), as they were written. */ purse: PurseLine[]; /** The user's own reading (K117). */ reading: Reading[]; /** Ways of looking at the shelf (K118). */ views: ShelfView[]; /** What there is to eat, by the day (K119). */ meals: Meals; /** The stopwatch (K121). */ watch: Watch; /** The kinds of commission kept in the first row of the slip (K124). */ kinds: string[]; /** What the corner window shows under the shop (K128). */ mini: MiniPart[]; /** The time where other people are (K130). */ zones: Zone[]; /** Letters to oneself, for a day to come (K132). */ later: Later[]; /** Squares filled by the numbers: the one half done, and what was finished (K133). */ nono: Nono; /** The people to keep up with (K136). */ people: Person[]; /** Things added to bit by bit (K139). */ aims: Aim[]; /** Days hour by hour (K143), by their date. */ plan: Plans; /** The user's own recipes (K145). */ recipes: Recipe[]; /** The riddles guessed (K148). */ riddles: number[]; /** Clouds given a name (K149). */ clouds: Cloud[]; /** Choices held side by side (K152). */ weighs: Weigh[]; /** Things done every so many days (K156). */ chores: Chore[]; /** Where things are, and who has them (K157). */ things: Thing[]; /** Glasses of water, by the day (K158). */ water: Water; /** The board and the lights outside the shop (K159, K160). */ front: Front; /** Seen by the river (K161, K162). */ sights: Sights; /** Paper boats (K163). */ boats: Boats; /** The score board (K173). */ scores: Scores; /** What was paid together (K175). */ split: Split; /** What is used most (K182). */ tools: Tools; /** What the staff were asked, by the days (K185). */ asked: Asked; /** Words not wanted, and words always written one way (plan-2.1.md K200, shared/wording.ts). */ wording: Wording; /** Notes on the rounds of a project, and the final one (plan-2.1.md K202, shared/roundmarks.ts). */ rounds: Record<string, RoundMarks>; /** Files that go in with every slip (plan-2.1.md K204), by their paths. */ always: string[]; /** Suggestions turned down, or no more of them (plan-2.1.md K213, shared/hunches.ts). */ hunches: Hunches; /** How the user writes (plan-2.1.md K248). */ voice: Voice; /** Who has which work (plan-2.1.md K268). */ /** What was put in the basket on the ferry, oldest first (plan-2.1.md K285). */ fares: { day: string; what: string }[]; /** The line reached in each long work read in the shop (plan-2.1.md K283). */ places: Record<string, number>; given: Given[]; /** The slip closed half written (K83). */ draft?: SlipStart };
+export type Desk = { /** What goes in the school bag every week (D14). */ schoolBag: BagItem[]; /** What people have ordered and come for (D1). */ bookings: Booking[]; /** Visits to a doctor (D11). */ visits: Visit[]; /** Where one has applied for work (D10). */ applied: Applied[]; /** Hours worked for others (D9). */ worktime: Worktime; /** Receipts and quotes made out (D8). */ receipts: Receipts; /** Long pieces of writing, each in the user's own file (D6). */ manuscripts: Manuscript[]; /** What a school asks for (D5). */ homework: Homework[]; /** What is to be taken every day, and whether it was (D4). */ pills: Pill[]; /** Classes and their tests (D3). */ marks: MarkBook[]; /** What there is, and when to get more (D2). */ stock: Stock[]; /** The most to spend in a month (plan-2.1.md K424). */ purseMost: PurseMost; /** Lists of names used in more than one tool (plan-2.1.md K403). */ nameLists: NameList[]; /** What was drawn on the ice of the pond, and when first (plan-2.1.md K387). */ skated: Skated; /** An expense claim being put together (plan-2.1.md K385). */ claim: Claim; /** What every work of a kind must have in it (plan-2.1.md K384). */ kindRules: KindRules; /** Silent films of one's own (plan-2.1.md K378). */ ownFilms: OwnFilm[]; /** The films seen on the bank, and when first (plan-2.1.md K377). */ films: Partial<Record<FilmId, string>>; /** Numbers written down day by day (plan-2.1.md K375). */ gauges: Gauge[]; /** What is paid again and again, and what runs out (plan-2.1.md K374). */ bills: Due[]; /** What the cat did on the days you looked (plan-2.1.md K370). */ catDays: CatDay[]; /** What is to be bought (plan-2.1.md K364). */ buying: Buying; /** What comes at the same time every week (plan-2.1.md K363). */ weekly: Weekly; /** The short stories of eight neighbours (plan-2.1.md K359). */ nearTales: NearTales; /** Lines of works that are to stay as they are (plan-2.1.md K356). */ fixedLines: FixedLines; /** Who sits where, as last worked out (plan-2.1.md K353). */ seats?: SeatPlan; /** Who is on when, as last worked out (plan-2.1.md K352). */ roster?: Roster; /** The questions last sent round, and what came back (plan-2.1.md K351). */ survey?: Survey; /** The little shelf under the lamp (plan-2.1.md K350). */ swapShelf: SwapShelf; /** The Monday of the last weekly paper read (plan-2.1.md K334). */ gazette?: string; /** Tunes the user wrote (plan-2.1.md K328). */ myTunes: MyTunes; /** The ferry rowed over oneself (plan-2.1.md K322). */ rows: Rows; /** The version whose news was read (plan-2.1.md K315), and the one the shop was first opened with: to them nothing in it is new. */ news?: string; since?: string; /** How often each tool on a work's card was opened, by its name (plan-2.1.md K309). */ workTools: Record<string, number>; /** How often each place on the far bank was called at (plan-2.1.md K303). */ farBank: Record<string, number>; /** Postcards from the neighbours who are away (plan-2.1.md K301). */ farCards: FarCard[]; slips: SavedSlip[]; notes: DeskNote[]; /** The focus clock running, and the stretches kept (plan-2.1.md K11, shared/focus.ts). */ clock?: FocusClock; focus: FocusEntry[]; /** The book of works as it was last put together (K13, shared/portfolio.ts). */ book?: Portfolio; /** Pictures framed for the home wall (K15, shared/framed.ts). */ framed: Framed[]; /** The user's own words about a week (K20, shared/week.ts). */ weeks: WeekWords[]; /** The sound shelf (K22, shared/sounds.ts). */ sounds: Sounds; /** Changes the user often asks for, in their words, the latest first (K28). */ asks: string[]; /** What goes on many slips, to tick on one (K31). */ cards: InfoCard[]; /** What is still to do on a project, by its id (K33). */ lists: Record<string, ListItem[]>; /** A few words for a day, by its date (K34, shared/month.ts). */ days: Record<string, string>; /** The days counted down to (K60, shared/counts.ts). */ counts: CountDay[]; /** The scrapbook (K57, shared/clips.ts). */ clips: Clip[]; /** Minutes of focus to reach in a day (K68), 0 for none. */ goal: number; /** The user's own keys (K69): a letter, and the id of what the finder does for it. */ keys: Record<string, string>; /** Cards to learn by heart (K74, shared/decks.ts). */ decks: Deck[]; /** The three things that matter today (K76). */ three: Three; /** The materials handed in lately, the last ones first (K81). */ files: UsedFile[]; /** Saved slips done together (K82). */ sets: SlipSet[]; /** Small things done every day (K84, shared/habits.ts). */ habits: Habit[]; /** The timers going (K85, shared/timers.ts). */ timers: Timer[]; /** The abacus's paper tape (K86, shared/reckon.ts). */ tape: TapeLine[]; /** Jars of choices to draw one from (K88). */ lots: LotSet[]; /** The day a project is due (K97), by its id. */ dues: Record<string, string>; /** What each colour of note is for (K106), empty for none. */ colors: string[]; /** How a day was (K107), 1 to 4. */ moods: Record<string, number>; /** The notes ticked off and since cleared away (K110), the oldest first. */ did: { text: string; day: string }[]; /** The sudoku half done, and the ones finished (K111). */ sudoku: Sudoku; /** Small pictures (K115). */ drawings: Drawing[]; /** The user's own accounts (K116), as they were written. */ purse: PurseLine[]; /** The user's own reading (K117). */ reading: Reading[]; /** Ways of looking at the shelf (K118). */ views: ShelfView[]; /** What there is to eat, by the day (K119). */ meals: Meals; /** The stopwatch (K121). */ watch: Watch; /** The kinds of commission kept in the first row of the slip (K124). */ kinds: string[]; /** What the corner window shows under the shop (K128). */ mini: MiniPart[]; /** The time where other people are (K130). */ zones: Zone[]; /** Letters to oneself, for a day to come (K132). */ later: Later[]; /** Squares filled by the numbers: the one half done, and what was finished (K133). */ nono: Nono; /** The people to keep up with (K136). */ people: Person[]; /** Things added to bit by bit (K139). */ aims: Aim[]; /** Days hour by hour (K143), by their date. */ plan: Plans; /** The user's own recipes (K145). */ recipes: Recipe[]; /** The riddles guessed (K148). */ riddles: number[]; /** Clouds given a name (K149). */ clouds: Cloud[]; /** Choices held side by side (K152). */ weighs: Weigh[]; /** Things done every so many days (K156). */ chores: Chore[]; /** Where things are, and who has them (K157). */ things: Thing[]; /** Glasses of water, by the day (K158). */ water: Water; /** The board and the lights outside the shop (K159, K160). */ front: Front; /** Seen by the river (K161, K162). */ sights: Sights; /** Paper boats (K163). */ boats: Boats; /** The score board (K173). */ scores: Scores; /** What was paid together (K175). */ split: Split; /** What is used most (K182). */ tools: Tools; /** What the staff were asked, by the days (K185). */ asked: Asked; /** Words not wanted, and words always written one way (plan-2.1.md K200, shared/wording.ts). */ wording: Wording; /** Notes on the rounds of a project, and the final one (plan-2.1.md K202, shared/roundmarks.ts). */ rounds: Record<string, RoundMarks>; /** Files that go in with every slip (plan-2.1.md K204), by their paths. */ always: string[]; /** Suggestions turned down, or no more of them (plan-2.1.md K213, shared/hunches.ts). */ hunches: Hunches; /** How the user writes (plan-2.1.md K248). */ voice: Voice; /** Who has which work (plan-2.1.md K268). */ /** What was put in the basket on the ferry, oldest first (plan-2.1.md K285). */ fares: { day: string; what: string }[]; /** The line reached in each long work read in the shop (plan-2.1.md K283). */ places: Record<string, number>; given: Given[]; /** The slip closed half written (K83). */ draft?: SlipStart };
 /** What on the desk belongs to works, or to what the town has told so far: it goes when those are forgotten (plan-2.1.md K448). */
 const OF_THE_SHOP = ['fixedLines', 'book', 'lists', 'files', 'dues', 'rounds', 'given', 'hunches', 'asks', 'asked', 'nearTales', 'farCards', 'farBank', 'gazette'] as const satisfies readonly (keyof Desk)[];
 /** The desk with only what the user wrote for themselves: notes, accounts, habits, recipes and the like. */
@@ -284,6 +295,18 @@ export type DeskChange =
   | { do: 'sawPerson'; id: string }
   | { do: 'dropPerson'; id: string }
   /** Handing something over is being in touch, too. */
+  | { do: 'keepBooking'; booking: Omit<Booking, 'id'>; id?: string; /** What is paid goes into the accounts too. */ purse?: boolean } | { do: 'cameBooking'; id: string; purse?: boolean; /** What leaves comes off the stock. */ stock?: boolean } | { do: 'dropBooking'; id: string }
+  | { do: 'keepStock'; stock: Omit<Stock, 'id'>; id?: string } | { do: 'moveStock'; id: string; by: number } | { do: 'dropStock'; id: string } | { do: 'buyStock'; ids: string[] }
+  | { do: 'keepMarks'; book: Omit<MarkBook, 'id'>; id?: string } | { do: 'dropTest'; id: string; test: string } | { do: 'dropMarks'; id: string }
+  | { do: 'keepPill'; pill: Omit<Pill, 'id'>; id?: string } | { do: 'takePill'; id: string; at: string; /** The hour it is by the clock. */ when: string } | { do: 'untakePill'; id: string; at: string } | { do: 'dropPill'; id: string }
+  | { do: 'keepBag'; who?: string; text: string; days: number[] } | { do: 'dropBag'; id: string }
+  | { do: 'addHomework'; items: Omit<Homework, 'id'>[]; /** Packed or done as it is put there. */ done?: boolean } | { do: 'tickHomework'; id: string; done: boolean } | { do: 'dropHomework'; id: string }
+  /** Only the main process says this one: the window never names a file. */
+  | { do: 'keepManuscript'; file: string; name: string; n: number } | { do: 'manuscriptGoal'; id: string; goal: number | null; /** Left out, the day stays as it is. */ due?: string | null } | { do: 'dropManuscript'; id: string }
+  | { do: 'keepReceipt'; receipt: Omit<Receipt, 'id'>; id?: string } | { do: 'dropReceipt'; id: string } | { do: 'settleReceipt'; id: string; /** The rest of it into the accounts too. */ purse?: boolean } | { do: 'keepGiver'; giver: Giver }
+  | { do: 'beginWork'; who: string; what?: string } | { do: 'endWork'; keep: boolean } | { do: 'addWork'; work: Omit<Work, 'id'> } | { do: 'dropWork'; id: string } | { do: 'workRate'; who: string; rate: number | null }
+  | { do: 'keepApplied'; applied: Partial<Omit<Applied, 'id'>>; id?: string } | { do: 'dropApplied'; id: string }
+  | { do: 'keepVisit'; visit: Omit<Visit, 'id'>; id?: string } | { do: 'dropVisit'; id: string }
   | { do: 'readGazette'; monday: string } | { do: 'keepNames'; name: string; names: string } | { do: 'dropNames'; id: string } | { do: 'purseMost'; key: MostKey; sum: number | null } | { do: 'putRight'; of: Fixable; id: string; patch: Record<string, unknown>; /** Whose list, for a project's. */ project?: string } | { do: 'skated'; what: (typeof DRAWN)[number] } | { do: 'bringBook'; path: string; title: string; by?: string } | { do: 'bookAt'; id: string; chapter: number; line: number; far: number } | { do: 'keepClaim'; claim: Claim } | /** None: that kind has no rules of its own any more. */ { do: 'kindRules'; kind: TemplateId; rules: string[] } | { do: 'keepFilm'; film: Omit<OwnFilm, 'id'>; id?: string } | { do: 'dropFilm'; id: string } | { do: 'sawFilm'; id: FilmId } | { do: 'addGauge'; name: string; unit: string; two?: boolean; mark?: Mark } | { do: 'markGauge'; id: string; mark: Mark } | { do: 'unmarkGauge'; id: string; day: string } | { do: 'dropGauge'; id: string } | { do: 'keepDue'; due: Omit<Due, 'id'>; id?: string } | { do: 'dropDue'; id: string } | /** `purse`: written in the small accounts too. */ { do: 'paidDue'; id: string; purse?: boolean } | { do: 'catDay'; sky: string; season: string } | { do: 'addBuy'; texts: string[] } | { do: 'gotBuy'; id: string; got: boolean } | { do: 'moveBuy'; id: string; aisle: Aisle } | { do: 'dropBuy'; id: string } | { do: 'putAway' } | { do: 'setWeekly'; list: Fixed[] } | { do: 'weekToday' } | { do: 'tellNear'; who: string } | { do: 'fixLines'; id: string; lines: string[] } | { do: 'keepSeats'; seats: SeatPlan } | { do: 'keepRoster'; roster: Roster } | { do: 'keepSurvey'; survey: Survey } | { do: 'leaveSwap'; id: string } | { do: 'swapBack' } | { do: 'takeSwap' } | { do: 'keepTune'; tune: MyTune } | { do: 'dropTune'; id: string } | { do: 'bandTune'; id: string | null } | { do: 'rowedOver'; seconds: number } | { do: 'useWorkTool'; name: string } | { do: 'walkFar'; spot: string } | { do: 'getFarCard'; id: number } | /** Something put in the ferry's basket (plan-2.1.md K285). */ { do: 'payFare'; what: string } | /** The line reached in a long work (plan-2.1.md K283); 0 forgets it. */ { do: 'keepPlace'; work: string; line: number } | { do: 'giveWork'; work: string; title: string; person: string }
   | { do: 'dropGiven'; work: string; person: string }
   | { do: 'nono'; game: NonoGame | null }
@@ -373,7 +396,9 @@ function putRight(desk: Desk, c: Extract<DeskChange, { do: 'putRight' }>, today:
     case 'lists': { const of = c.project && desk.lists[c.project]; const list = of && put(of, (t) => { const words = text(t.text, ITEM_CHARS); return words ? { ...t, text: words } : null; }); return list ? { ...desk, lists: { ...desk.lists, [c.project!]: list } } : null; }
   }
 }
-export const emptyDesk = (): Desk => ({ purseMost: {}, nameLists: [], skated: {}, claim: emptyClaim(), kindRules: {}, ownFilms: [], films: {}, gauges: [], bills: [], catDays: [], buying: { list: [], often: {} }, weekly: { list: [] }, nearTales: { told: {} }, fixedLines: {}, swapShelf: { on: null, had: [] }, myTunes: { list: [] }, rows: { n: 0 }, workTools: {}, farBank: {}, farCards: [], fares: [], places: {}, slips: [], notes: [], focus: [], framed: [], weeks: [], sounds: readSounds(null), asks: [], cards: [], lists: {}, days: {}, counts: [], clips: [], goal: 0, keys: {}, decks: [], three: readThree(null), files: [], sets: [], habits: [], timers: [], tape: [], lots: [], dues: {}, colors: readColors(null), moods: {}, did: [], sudoku: { done: {} }, drawings: [], purse: [], reading: [], views: [], meals: {}, watch: readWatch(null), kinds: [], mini: [...MINI_FIRST], zones: [], later: [], nono: readNono(null), people: [], aims: [], plan: {}, recipes: [], riddles: [], clouds: [], weighs: [], chores: [], things: [], water: readWater(null), front: readFront(null), sights: readSights(null), boats: readBoats(null), scores: readScores(null), split: readSplit(null), tools: readTools(null), asked: {}, wording: { shun: [], terms: [] }, rounds: {}, always: [], hunches: { gone: [] }, voice: { on: false, samples: [] }, given: [] });
+const takeOff = (stock: Stock[], by: readonly { id: string; by: number }[], day: string): Stock[] => by.reduce((all, m) => all.map((s) => (s.id === m.id ? moved(s, m.by, day) : s)), stock);
+const takenFor = (purse: PurseLine[], b: Pick<Booking, 'who' | 'what'>, sum: number, day: string, now: number): PurseLine[] => readPurse([...purse, { id: freeId('a', purse, now), day, sum, kind: 'income', note: [...`${b.who} ${b.what}`].slice(0, PURSE_CHARS).join('') }]);
+export const emptyDesk = (): Desk => ({ schoolBag: [], bookings: [], visits: [], applied: [], worktime: emptyWorktime(), receipts: emptyReceipts(), manuscripts: [], homework: [], pills: [], marks: [], stock: [], purseMost: {}, nameLists: [], skated: {}, claim: emptyClaim(), kindRules: {}, ownFilms: [], films: {}, gauges: [], bills: [], catDays: [], buying: { list: [], often: {} }, weekly: { list: [] }, nearTales: { told: {} }, fixedLines: {}, swapShelf: { on: null, had: [] }, myTunes: { list: [] }, rows: { n: 0 }, workTools: {}, farBank: {}, farCards: [], fares: [], places: {}, slips: [], notes: [], focus: [], framed: [], weeks: [], sounds: readSounds(null), asks: [], cards: [], lists: {}, days: {}, counts: [], clips: [], goal: 0, keys: {}, decks: [], three: readThree(null), files: [], sets: [], habits: [], timers: [], tape: [], lots: [], dues: {}, colors: readColors(null), moods: {}, did: [], sudoku: { done: {} }, drawings: [], purse: [], reading: [], views: [], meals: {}, watch: readWatch(null), kinds: [], mini: [...MINI_FIRST], zones: [], later: [], nono: readNono(null), people: [], aims: [], plan: {}, recipes: [], riddles: [], clouds: [], weighs: [], chores: [], things: [], water: readWater(null), front: readFront(null), sights: readSights(null), boats: readBoats(null), scores: readScores(null), split: readSplit(null), tools: readTools(null), asked: {}, wording: { shun: [], terms: [] }, rounds: {}, always: [], hunches: { gone: [] }, voice: { on: false, samples: [] }, given: [] });
 
 const text = (v: unknown, max: number) => (typeof v === 'string' ? [...v.trim()].slice(0, max).join('') : '');
 const dayOk = (v: unknown): v is string => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
@@ -449,7 +474,7 @@ export function readDesk(v: unknown): Desk {
   const roster = readRoster(d.roster);
   const seats = readSeatPlan(d.seats);
   // What a later version put on it stays (plan-2.1.md K439).
-  return { ...(d as Partial<Desk>), slips, notes, purseMost: readMost(d.purseMost), nameLists: readNameLists(d.nameLists), skated: readSkated(d.skated), claim: readClaim(d.claim), kindRules: readKindRules(d.kindRules), ownFilms: readOwnFilms(d.ownFilms), films: readFilms(d.films), gauges: readGauges(d.gauges), bills: readBills(d.bills), catDays: readCatDays(d.catDays), buying: readBuying(d.buying), weekly: readWeekly(d.weekly), nearTales: readNearTales(d.nearTales), fixedLines: readFixed(d.fixedLines), ...(roster ? { roster } : {}), ...(seats ? { seats } : {}), ...(d.survey ? { survey: readSurvey(d.survey) } : {}), swapShelf: readSwapShelf(d.swapShelf), ...(typeof d.gazette === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d.gazette) ? { gazette: d.gazette } : {}), myTunes: readMyTunes(d.myTunes), rows: readRows(d.rows), ...(typeof d.news === 'string' && /^[\d.]{1,10}$/.test(d.news) ? { news: d.news } : {}), ...(typeof d.since === 'string' && /^[\d.]{1,10}$/.test(d.since) ? { since: d.since } : {}), workTools: readWorkTools(d.workTools), farBank: Object.fromEntries(Object.entries((d.farBank ?? {}) as Record<string, unknown>).filter((e): e is [string, number] => /^[a-z]{2,20}$/.test(e[0]) && Number.isInteger(e[1]) && (e[1] as number) > 0).slice(0, 40)), farCards: readFarCards(d.farCards), places: readPlaces(d.places), fares: readFares(d.fares), voice: readVoice(d.voice), given: readGiven(d.given), focus: readFocus(d.focus), framed: readFramed(d.framed), weeks: readWeeks(d.weeks), sounds: readSounds(d.sounds), asks: readAsks(d.asks), cards: readCards(d.cards), lists: readLists(d.lists), days: readDays(d.days), counts: readCounts(d.counts), clips: readClips(d.clips), goal: cleanGoal(d.goal), keys: readKeys(d.keys), decks: readDecks(d.decks), three: readThree(d.three), files: readFiles(d.files), sets: readSets(d.sets), habits: readHabits(d.habits), timers: readTimers(d.timers), tape: readTape(d.tape), lots: readLots(d.lots), dues: readDues(d.dues), colors: readColors(d.colors), moods: readMoods(d.moods), did: readDid(d.did), sudoku: readSudoku(d.sudoku), drawings: readDrawings(d.drawings), purse: readPurse(d.purse), reading: readReading(d.reading), views: readViews(d.views), meals: readMeals(d.meals), watch: readWatch(d.watch), kinds: readKinds(d.kinds), mini: Array.isArray(d.mini) ? MINI_PARTS.filter((p) => (d.mini as unknown[]).includes(p)) : [...MINI_FIRST], zones: readZones(d.zones), later: readLater(d.later), nono: readNono(d.nono), people: readPeople(d.people), aims: readAims(d.aims), plan: readPlans(d.plan), recipes: readRecipes(d.recipes), riddles: readRiddles(d.riddles), clouds: readClouds(d.clouds), weighs: readWeighs(d.weighs), chores: readChores(d.chores), things: readThings(d.things), water: readWater(d.water), front: readFront(d.front), sights: readSights(d.sights), boats: readBoats(d.boats), scores: readScores(d.scores), split: readSplit(d.split), tools: readTools(d.tools), asked: readAsked(d.asked), wording: readWording(d.wording), rounds: readRounds(d.rounds), always: readAlways(d.always), hunches: readHunches(d.hunches), ...(slipOf(d.draft) ? { draft: slipOf(d.draft)! } : {}), ...(clock ? { clock } : {}), ...(book ? { book } : {}) };
+  return { ...(d as Partial<Desk>), slips, notes, bookings: readBookings(d.bookings), visits: readVisits(d.visits), applied: readApplieds(d.applied), worktime: readWorktime(d.worktime), receipts: readReceipts(d.receipts), manuscripts: readManuscripts(d.manuscripts), homework: readHomeworks(d.homework), schoolBag: readBag(d.schoolBag), pills: readPills(d.pills), marks: readMarkBooks(d.marks), stock: readStocks(d.stock), purseMost: readMost(d.purseMost), nameLists: readNameLists(d.nameLists), skated: readSkated(d.skated), claim: readClaim(d.claim), kindRules: readKindRules(d.kindRules), ownFilms: readOwnFilms(d.ownFilms), films: readFilms(d.films), gauges: readGauges(d.gauges), bills: readBills(d.bills), catDays: readCatDays(d.catDays), buying: readBuying(d.buying), weekly: readWeekly(d.weekly), nearTales: readNearTales(d.nearTales), fixedLines: readFixed(d.fixedLines), ...(roster ? { roster } : {}), ...(seats ? { seats } : {}), ...(d.survey ? { survey: readSurvey(d.survey) } : {}), swapShelf: readSwapShelf(d.swapShelf), ...(typeof d.gazette === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d.gazette) ? { gazette: d.gazette } : {}), myTunes: readMyTunes(d.myTunes), rows: readRows(d.rows), ...(typeof d.news === 'string' && /^[\d.]{1,10}$/.test(d.news) ? { news: d.news } : {}), ...(typeof d.since === 'string' && /^[\d.]{1,10}$/.test(d.since) ? { since: d.since } : {}), workTools: readWorkTools(d.workTools), farBank: Object.fromEntries(Object.entries((d.farBank ?? {}) as Record<string, unknown>).filter((e): e is [string, number] => /^[a-z]{2,20}$/.test(e[0]) && Number.isInteger(e[1]) && (e[1] as number) > 0).slice(0, 40)), farCards: readFarCards(d.farCards), places: readPlaces(d.places), fares: readFares(d.fares), voice: readVoice(d.voice), given: readGiven(d.given), focus: readFocus(d.focus), framed: readFramed(d.framed), weeks: readWeeks(d.weeks), sounds: readSounds(d.sounds), asks: readAsks(d.asks), cards: readCards(d.cards), lists: readLists(d.lists), days: readDays(d.days), counts: readCounts(d.counts), clips: readClips(d.clips), goal: cleanGoal(d.goal), keys: readKeys(d.keys), decks: readDecks(d.decks), three: readThree(d.three), files: readFiles(d.files), sets: readSets(d.sets), habits: readHabits(d.habits), timers: readTimers(d.timers), tape: readTape(d.tape), lots: readLots(d.lots), dues: readDues(d.dues), colors: readColors(d.colors), moods: readMoods(d.moods), did: readDid(d.did), sudoku: readSudoku(d.sudoku), drawings: readDrawings(d.drawings), purse: readPurse(d.purse), reading: readReading(d.reading), views: readViews(d.views), meals: readMeals(d.meals), watch: readWatch(d.watch), kinds: readKinds(d.kinds), mini: Array.isArray(d.mini) ? MINI_PARTS.filter((p) => (d.mini as unknown[]).includes(p)) : [...MINI_FIRST], zones: readZones(d.zones), later: readLater(d.later), nono: readNono(d.nono), people: readPeople(d.people), aims: readAims(d.aims), plan: readPlans(d.plan), recipes: readRecipes(d.recipes), riddles: readRiddles(d.riddles), clouds: readClouds(d.clouds), weighs: readWeighs(d.weighs), chores: readChores(d.chores), things: readThings(d.things), water: readWater(d.water), front: readFront(d.front), sights: readSights(d.sights), boats: readBoats(d.boats), scores: readScores(d.scores), split: readSplit(d.split), tools: readTools(d.tools), asked: readAsked(d.asked), wording: readWording(d.wording), rounds: readRounds(d.rounds), always: readAlways(d.always), hunches: readHunches(d.hunches), ...(slipOf(d.draft) ? { draft: slipOf(d.draft)! } : {}), ...(clock ? { clock } : {}), ...(book ? { book } : {}) };
 }
 
 const everyOk = (v: unknown): v is NoteEvery => NOTE_EVERY.includes(v as NoteEvery);
@@ -835,11 +860,154 @@ function changed(desk: Desk, change: DeskChange, day: string, now: number): Desk
     case 'dropBuy':
       return { ...desk, buying: { ...desk.buying, list: desk.buying.list.filter((t) => t.id !== change.id) } };
     case 'putAway':
-      return { ...desk, buying: putAway(desk.buying) };
+      // What was bought and is kept in stock is there again (D2).
+      return { ...desk, buying: putAway(desk.buying), stock: takeOff(desk.stock, desk.buying.list.filter((t) => t.got).flatMap((t) => goesWith(desk.stock, t.text)).map((m) => ({ ...m, by: -m.by })), day) };
     case 'catDay': {
       const one = catDayOf(desk.catDays, day, String(change.sky), String(change.season));
       return one && { ...desk, catDays: readCatDays([...desk.catDays, one]) };
     }
+    case 'keepBooking': {
+      const booking = readBooking(change.booking);
+      const had = change.id ? desk.bookings.find((b) => b.id === change.id) : undefined;
+      if (!booking || (change.id ? !had : stillOpen(desk.bookings).length >= BOOKINGS_MOST)) return null;
+      const id = had?.id ?? freeId('b', desk.bookings, now);
+      const more = (booking.paid ?? 0) - (had?.paid ?? 0);
+      return { ...desk, bookings: readBookings(had ? desk.bookings.map((b) => (b === had ? { id, ...booking } : b)) : [...desk.bookings, { id, ...booking }]), purse: change.purse && more > 0 ? takenFor(desk.purse, booking, more, day, now) : desk.purse };
+    }
+    case 'cameBooking': {
+      const had = desk.bookings.find((b) => b.id === change.id && !b.came);
+      if (!had) return null;
+      const left = owed(had);
+      return { ...desk, bookings: readBookings(desk.bookings.map((b) => (b === had ? { ...b, came: day, ...(b.sum ? { paid: Math.max(b.sum, b.paid ?? 0) } : {}) } : b))), purse: change.purse && left ? takenFor(desk.purse, had, left, day, now) : desk.purse, stock: change.stock ? takeOff(desk.stock, goesWith(desk.stock, had.what), day) : desk.stock };
+    }
+    case 'keepStock': {
+      const one = readStock(change.stock);
+      if (!one) return null;
+      // Written again, or changed, it is a new count of the same thing, and what is known of it stays.
+      const had = change.id ? desk.stock.find((s) => s.id === change.id) : desk.stock.find((s) => s.name.toLowerCase() === one.name.toLowerCase() && s.unit === (one.unit || s.unit));
+      if (change.id ? !had : !had && desk.stock.length >= STOCK_MOST) return null;
+      if (!had) return { ...desk, stock: [...desk.stock, { id: freeId('k', desk.stock, now), ...one }] };
+      const { moves, n } = moved(had, one.n - had.n, day);
+      const kept = change.id ? {} : { least: had.least, pack: had.pack };
+      return { ...desk, stock: readStocks(desk.stock.map((s) => (s === had ? { ...kept, id: had.id, ...one, unit: one.unit || had.unit, n, moves } : s))) };
+    }
+    case 'moveStock': {
+      const had = desk.stock.find((s) => s.id === change.id);
+      const now2 = had && Number.isFinite(change.by) ? moved(had, change.by, day) : had;
+      return now2 && now2 !== had ? { ...desk, stock: desk.stock.map((s) => (s === had ? now2 : s)) } : null;
+    }
+    case 'dropStock':
+      return { ...desk, stock: desk.stock.filter((s) => s.id !== change.id) };
+    case 'buyStock': {
+      const there = new Set(desk.buying.list.filter((t) => !t.got).map((t) => nameOf(t.text).toLowerCase()));
+      const texts = desk.stock.filter((s) => change.ids?.includes(s.id) && !there.has(s.name.toLowerCase())).map((s) => `${s.name} ${toGet(s)}${s.unit ? ` ${s.unit}` : ''}`);
+      return texts.length ? { ...desk, buying: addToBuy(desk.buying, texts, now) } : null;
+    }
+    case 'keepMarks': {
+      const book = readMarkBook(change.book);
+      if (!book || (change.id ? !desk.marks.some((b) => b.id === change.id) : desk.marks.length >= MARK_BOOKS_MOST)) return null;
+      return { ...desk, marks: change.id ? desk.marks.map((b) => (b.id === change.id ? { id: b.id, ...book } : b)) : [...desk.marks, { id: freeId('m', desk.marks, now), ...book }] };
+    }
+    // A class with no test left is no class.
+    case 'dropTest':
+      return { ...desk, marks: desk.marks.map((b) => (b.id === change.id ? { ...b, tests: b.tests.filter((t) => t.name !== change.test) } : b)).filter((b) => b.tests.length) };
+    case 'dropMarks':
+      return { ...desk, marks: desk.marks.filter((b) => b.id !== change.id) };
+    case 'keepPill': {
+      const pill = readPill(change.pill);
+      const had = desk.pills.find((p) => p.id === change.id);
+      if (!pill || (change.id ? !had : desk.pills.length >= PILLS_MOST)) return null;
+      return { ...desk, pills: had ? desk.pills.map((p) => (p === had ? { id: p.id, ...pill, taken: p.taken } : p)) : [...desk.pills, { id: freeId('q', desk.pills, now), ...pill }] };
+    }
+    case 'takePill':
+    case 'untakePill': {
+      const had = desk.pills.find((p) => p.id === change.id);
+      const pill = had && (change.do === 'takePill' ? take(had, day, change.at, change.when) : untake(had, day, change.at));
+      return pill ? { ...desk, pills: desk.pills.map((p) => (p === had ? pill : p)) } : null;
+    }
+    case 'dropPill':
+      return { ...desk, pills: desk.pills.filter((p) => p.id !== change.id) };
+    case 'keepBag': {
+      const one = readBagItem(change);
+      return !one || desk.schoolBag.length >= BAG_MOST || desk.schoolBag.some((b) => b.text === one.text && b.who === one.who && String(b.days) === String(one.days)) ? null : { ...desk, schoolBag: [...desk.schoolBag, { id: freeId('w', desk.schoolBag, now), ...one }] };
+    }
+    case 'dropBag':
+      return { ...desk, schoolBag: desk.schoolBag.filter((b) => b.id !== change.id) };
+    case 'addHomework': {
+      const had = tidied(desk.homework, day);
+      const more = newOnes(had, (Array.isArray(change.items) ? change.items : []).flatMap((x) => readHomework(x) ?? []));
+      if (!more.length || had.length + more.length > HOMEWORK_MOST) return null;
+      return { ...desk, homework: more.reduce<Homework[]>((all, h) => [...all, { id: freeId('h', all, now), ...h, ...(change.done ? { done: day } : {}) }], had) };
+    }
+    case 'tickHomework': {
+      if (!desk.homework.some((h) => h.id === change.id)) return null;
+      return { ...desk, homework: desk.homework.map((h) => { if (h.id !== change.id) return h; const { done: _, ...rest } = h; return change.done ? { ...rest, done: day } : rest; }) };
+    }
+    case 'dropHomework':
+      return { ...desk, homework: desk.homework.filter((h) => h.id !== change.id) };
+    case 'keepManuscript': {
+      // One that moved in without its place is found again by its name.
+      const had = desk.manuscripts.find((m) => m.file.toLowerCase() === change.file.toLowerCase()) ?? desk.manuscripts.find((m) => !m.file && m.name === change.name);
+      if (!had && desk.manuscripts.length >= MANUSCRIPTS_MOST) return null;
+      const one = looked(had ?? { id: freeId('n', desk.manuscripts, now), name: change.name, file: change.file, days: [] }, day, change.n);
+      one.file = change.file;
+      return { ...desk, manuscripts: readManuscripts(had ? desk.manuscripts.map((m) => (m === had ? one : m)) : [...desk.manuscripts, one]) };
+    }
+    case 'manuscriptGoal':
+      return desk.manuscripts.some((m) => m.id === change.id) ? { ...desk, manuscripts: readManuscripts(desk.manuscripts.map((m) => (m.id === change.id ? { ...m, goal: change.goal ?? undefined, ...(change.due === undefined ? {} : { due: change.due ?? undefined }) } : m))) } : null;
+    case 'dropManuscript':
+      return { ...desk, manuscripts: desk.manuscripts.filter((m) => m.id !== change.id) };
+    case 'keepReceipt': {
+      const { list } = desk.receipts;
+      const receipt = readReceipt(change.receipt);
+      if (!receipt || (change.id ? !list.some((r) => r.id === change.id) : list.length >= RECEIPTS_MOST)) return null;
+      return { ...desk, receipts: { ...desk.receipts, list: change.id ? list.map((r) => (r.id === change.id ? { id: r.id, ...receipt } : r)) : [...list, { id: freeId('r', list, now), ...receipt }] } };
+    }
+    case 'settleReceipt': {
+      const had = unpaid(desk.receipts.list).find((r) => r.id === change.id);
+      return had ? { ...desk, receipts: { ...desk.receipts, list: desk.receipts.list.map((r) => (r === had ? { ...r, paid: sumOf(r) } : r)) }, purse: change.purse ? takenFor(desk.purse, { who: had.to, what: had.lines.map((l) => l.what).join(' ') }, toPay(had), day, now) : desk.purse } : null;
+    }
+    case 'dropReceipt':
+      return { ...desk, receipts: { ...desk.receipts, list: desk.receipts.list.filter((r) => r.id !== change.id) } };
+    case 'keepGiver':
+      return { ...desk, receipts: readReceipts({ ...desk.receipts, giver: change.giver }) };
+    case 'beginWork': {
+      const worktime = readWorktime({ ...desk.worktime, going: { who: change.who, what: change.what, from: now } });
+      return desk.worktime.going || !worktime.going ? null : { ...desk, worktime };
+    }
+    case 'endWork': {
+      const { going, ...rest } = desk.worktime;
+      if (!going) return null;
+      const work = stopped(going, now, (at) => localDay(new Date(at)));
+      return { ...desk, worktime: { ...rest, list: change.keep ? [...rest.list, { id: freeId('w', rest.list, now), ...work }].slice(-WORK_MOST) : rest.list } };
+    }
+    case 'addWork': {
+      const work = readWork(change.work);
+      return work && work.day <= day && desk.worktime.list.length < WORK_MOST ? { ...desk, worktime: { ...desk.worktime, list: [...desk.worktime.list, { id: freeId('w', desk.worktime.list, now), ...work }] } } : null;
+    }
+    case 'dropWork':
+      return { ...desk, worktime: { ...desk.worktime, list: desk.worktime.list.filter((w) => w.id !== change.id) } };
+    case 'workRate': {
+      const { [change.who]: _, ...rates } = desk.worktime.rates;
+      return { ...desk, worktime: readWorktime({ ...desk.worktime, rates: change.rate === null ? rates : { ...rates, [change.who]: change.rate } }) };
+    }
+    case 'keepApplied': {
+      const one = readApplied(change.applied);
+      const had = desk.applied.find((a) => a.id === change.id);
+      if (!one || (change.id ? !had : desk.applied.length >= APPLIED_MOST)) return null;
+      return { ...desk, applied: had ? desk.applied.map((a) => (a === had ? changedApplied(had, one, day) : a)) : [...desk.applied, { id: freeId('j', desk.applied, now), ...one }] };
+    }
+    case 'dropApplied':
+      return { ...desk, applied: desk.applied.filter((a) => a.id !== change.id) };
+    case 'keepVisit': {
+      const visit = readVisit(change.visit);
+      if (!visit || (change.id ? !desk.visits.some((v) => v.id === change.id) : desk.visits.length >= VISITS_MOST)) return null;
+      return { ...desk, visits: change.id ? desk.visits.map((v) => (v.id === change.id ? { id: v.id, ...visit } : v)) : [...desk.visits, { id: freeId('v', desk.visits, now), ...visit }] };
+    }
+    case 'dropVisit':
+      return { ...desk, visits: desk.visits.filter((v) => v.id !== change.id) };
+    case 'dropBooking':
+      return { ...desk, bookings: desk.bookings.filter((b) => b.id !== change.id) };
     case 'keepDue': {
       const due = readDue(change.due);
       if (!due || (!change.id && desk.bills.length >= DUES_MOST)) return null;

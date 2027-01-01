@@ -1,5 +1,9 @@
 import { nextOf, type CountDay } from './counts';
 import type { DeskNote, NoteEvery } from './desk';
+import { isOver, type Applied } from './applied';
+import { stillOpen, type Booking } from './bookings';
+import { localDay } from './localday';
+import { toGo, type Visit } from './visits';
 import type { Due, DueEvery } from './dues';
 import type { Person } from './people';
 import type { Schedule } from './types';
@@ -36,7 +40,7 @@ const local = (iso: string) => { const d = new Date(iso); const p = (n: number) 
 const next = (today: string, weekday: number) => { const t = Date.parse(`${today}T00:00:00Z`); return new Date(t + ((weekday - ((new Date(t).getUTCDay() + 6) % 7) + 7) % 7) * 86_400_000).toISOString().slice(0, 10); };
 function lunarDays(c: CountDay, today: string): string[] { const out: string[] = []; for (let from = today; out.length < 5; from = after(out.at(-1)!)) out.push(nextOf(c, from)); return out; }
 /** What else has a day (plan-2.1.md K399): birthdays, bills, the days projects are due, and the hours of every week. */
-export type AlsoDated = { people: readonly Person[]; bills: readonly Due[]; projects: readonly { id: string; title: string; day: string }[]; weekly: readonly Fixed[]; /** What stands in the plan of a day by itself (plan-2.1.md K506). */ plan: Plans; /** "{name}" in it is whose birthday it is. */ born: string };
+export type AlsoDated = { people: readonly Person[]; bills: readonly Due[]; bookings?: readonly Booking[]; applied?: readonly Applied[]; visits?: readonly Visit[]; projects: readonly { id: string; title: string; day: string }[]; weekly: readonly Fixed[]; /** What stands in the plan of a day by itself (plan-2.1.md K506). */ plan: Plans; /** "{name}" in it is whose birthday it is. */ born: string };
 const AGAIN: Record<DueEvery, string> = { week: 'WEEKLY', month: 'MONTHLY', quarter: 'MONTHLY;INTERVAL=3', half: 'MONTHLY;INTERVAL=6', year: 'YEARLY' };
 /** Every so many months on the 29th, 30th or 31st: the last day of a month that has none, where a plain rule would leave the month out. */
 const monthly = (rule: string, on: number) => (rule.startsWith('MONTHLY') && on > 28 ? `${rule};BYMONTHDAY=${Array.from({ length: on - 27 }, (_, i) => 28 + i).join(',')};BYSETPOS=-1` : rule);
@@ -57,6 +61,9 @@ export function calendarFile(from: { notes: readonly DeskNote[]; counts: readonl
     ...(also ? [
       ...also.people.flatMap((p) => (p.born ? [event(`b${p.id}`, also.born.replace('{name}', () => p.name), `${p.born === '02-29' ? 2024 : now.getFullYear()}-${p.born}`, undefined, 'YEARLY')] : [])),
       ...also.bills.map((b) => event(b.id, b.text, b.day, undefined, b.every && monthly(AGAIN[b.every], b.on ?? Number(b.day.slice(8))))),
+      ...(also.applied ?? []).flatMap((a) => (a.next && !isOver(a) ? [event(a.id, [a.where, a.post].filter(Boolean).join(' \u00B7 '), a.next.day, a.next.at)] : [])),
+      ...toGo(also.visits ?? [], localDay(now)).map((v) => event(v.id, [v.who, v.where].filter(Boolean).join(' \u00B7 '), v.next!.day, v.next!.at)),
+      ...stillOpen(also.bookings ?? []).map((b) => event(b.id, `${b.who} \u00B7 ${b.what}`, b.day, b.at)),
       ...also.projects.map((p) => event(`d${p.id}`, p.title, p.day)),
       // The hours every week are told once, below, and what is on the board as a note, above.
       ...Object.entries(also.plan).flatMap(([d, list]) => (d < today ? [] : list.filter((b) => !b.done && !fixedOn(also.weekly, d).some((f) => f.at === b.at && f.text === b.text) && !from.notes.some((n) => n.due === d && n.text === b.text)).map((b) => event(`p${day(d)}-${b.at.replace(':', '')}`, b.text, d, b.at, undefined, b.to)))),

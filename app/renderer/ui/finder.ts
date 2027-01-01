@@ -55,7 +55,7 @@ export function showFinder(things: FinderThing[], first: FinderThing[], inside: 
     list.replaceChildren(...found.map((t, i) => el('li.finder-row', {
       role: 'option', id: `finder-${i}`, 'data-kind': t.kind, onclick: () => go(t), onpointermove: () => { if (at !== i) mark(i); },
     }, t.icon ? workIconEl(t.icon) : null, el('span.finder-name', {}, t.name), t.note ? el('span.finder-note', {}, t.note) : null, el('span.finder-kind', {}, F.kinds[t.kind]))));
-    said.textContent = !typed ? F.hint : found.some((t) => t.kind !== 'use') ? fill(F.found, { n: String(found.filter((t) => t.kind !== 'use').length) }) : F.none;
+    said.textContent = !typed ? F.hint : found.some((t) => t.kind !== 'use') ? fill(F.found, { n: String(found.filter((t) => t.kind !== 'use').length) }) : uses.some(plain) ? F.hint : F.none;
     mark(0);
   };
   const box = el('input.finder-box', {

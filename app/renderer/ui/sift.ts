@@ -2,7 +2,7 @@ import { fill, strings } from '../../shared/i18n';
 import { el } from './dom';
 
 /** The lists of one's own things that only grow. A card with a search of its own keeps that one. */
-const LISTS = '.people-list, .dues-list, .reading-list, .given, .later-list, .counts, .aim-list, .notes-board, .projects, .remembered, .schedules, .buy-list, .queue-list, .weekly-days ul';
+const LISTS = '.people-list, .dues-list, .booking-list, .stock-list, .pill-all, .homework-list, .reading-list, .given, .later-list, .counts, .aim-list, .notes-board, .projects, .remembered, .schedules, .buy-list, .queue-list, .weekly-days ul';
 const MANY = 12;
 
 /** A box over a list that has grown long (plan-2.1.md K427): it comes by itself with the thirteenth line, and what is typed leaves only the lines that say it. */

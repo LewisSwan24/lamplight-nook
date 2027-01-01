@@ -18,9 +18,10 @@ export function outputPath(workDir: string, rel: string, ext: string, preexistin
   // which has a path of its own. So an existing target is compared by what it is (device and file number), not its name.
   // A target that does not exist yet cannot be one of the user's files.
   if (existsSync(full)) {
-    const it = statSync(full);
+    // As whole numbers of any length: Windows numbers files with 64 bits, and rounded two neighbours are the same.
+    const it = statSync(full, { bigint: true });
     const same = (p: string) => {
-      const other = statSync(p, { throwIfNoEntry: false });
+      const other = statSync(p, { bigint: true, throwIfNoEntry: false });
       return Boolean(other && other.dev === it.dev && other.ino === it.ino);
     };
     if ([...preexisting].some(same)) throw new Error(`${rel} was already there before this round; pick a new name rather than replace it.`);
