@@ -195,6 +195,256 @@
     "ownGo": "Say this"
   },
   "ui": {
+    "closing": {
+      "title": "Close the month",
+      "about": "Book by book, what is missing is put right, or left open for now. Then it all goes into one folder for whoever keeps your accounts.",
+      "before": "The month before",
+      "after": "The month after",
+      "notOver": "The month is not over yet. This is how it stands today.",
+      "stops": {
+        "shelf": "Accounts",
+        "table": "Receipts",
+        "orderbook": "Orders",
+        "timecards": "Hours",
+        "workbench": "Stock",
+        "folder": "The folder"
+      },
+      "says": {
+        "shelf": {
+          "some": "The accounts first. A few questions.",
+          "none": "The accounts are complete."
+        },
+        "table": {
+          "some": "Some of these are not paid yet.",
+          "none": "The receipts are all in order."
+        },
+        "orderbook": {
+          "some": "Some orders were never finished.",
+          "none": "The orders are all in order."
+        },
+        "timecards": {
+          "some": "These hours are not money yet.",
+          "none": "The hours are all in order."
+        },
+        "workbench": {
+          "some": "Is this what is on the shelf?",
+          "none": "The stock has been counted."
+        },
+        "folder": {
+          "some": "Some are not answered. Open is fine too.",
+          "none": "All answered. One look, and into the folder."
+        }
+      },
+      "next": "Next",
+      "asks": {
+        "noTakings": "No takings written down for {day}",
+        "twice": "{day}, {what}, {sum} is there twice, word for word",
+        "noWords": "{day}, {sum}: no word of what it was",
+        "notIn": "A line copied off a photo is not in the accounts: {what}",
+        "notInNo": "A line copied off a photo has no amount: {what}",
+        "bill": "{what} was due {day} and is not ticked off",
+        "owed": "{who} still owes {sum}",
+        "unsaid": "{who}, {sum}: nothing says whether it was paid",
+        "notBooked": "{who} paid {sum}, but the accounts do not show it",
+        "order": "{who} was to fetch {what} {day}, and it is not ticked off",
+        "noPrice": "{who} fetched {what}, and there is no price",
+        "noRate": "{hours} for {who}, without a price for an hour",
+        "notBilled": "{hours} for {who} come to {sum}, and there is no receipt for it",
+        "count": "{n} things in stock. Is the count at the end of the month right?"
+      },
+      "nameless": "no name",
+      "act": {
+        "book": "Write it down",
+        "shut": "We were closed",
+        "dropOne": "Strike one out",
+        "both": "Both are right",
+        "write": "Write it",
+        "noNeed": "No need",
+        "skip": "Leave this line out",
+        "paid": "Paid",
+        "got": "It was paid",
+        "notYet": "Not paid yet",
+        "inTakings": "It is in another line",
+        "came": "Fetched",
+        "free": "No charge",
+        "make": "Make one out",
+        "noBill": "None needed",
+        "right": "The count is right",
+        "countIt": "Go and count",
+        "leave": "Leave it open",
+        "again": "Ask again"
+      },
+      "on": "Which day",
+      "takings": "Takings",
+      "what": "What it was",
+      "rate": "For an hour",
+      "why": "Why it stays open, if you like",
+      "leaveAll": "Leave the rest here open",
+      "answered": "{n} answered",
+      "openFor": "Left open: {why}",
+      "openBare": "Left open",
+      "refused": "That did not go in. Check the amount and the day.",
+      "trade": {
+        "title": "Days you take money",
+        "about": "A ticked day without money coming in is asked about. If you do not write down takings every day, tick none.",
+        "guessed": "This is a guess from the month.",
+        "guess": "Guess from the accounts"
+      },
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri",
+        "Sat",
+        "Sun"
+      ],
+      "sums": "In {in}, out {out}, leaving {left}. Lines: {n}.",
+      "noLines": "Nothing in the accounts of this month to hand over.",
+      "home": {
+        "title": "What stays at home",
+        "about": "Nobody needs to see what you spend at home. Doctor and medicine are kept back to begin with.",
+        "kept": "Lines kept at home: {n}. The folder does not mention them.",
+        "lines": "Pick line by line",
+        "goes": "Goes along",
+        "asks": "The ticked ones are written in the folder. Untick what nobody else need see."
+      },
+      "photos": {
+        "title": "Photos of receipts",
+        "one": "Photo for line {lines}",
+        "mixed": "It also shows something that does not go along, so it is kept back.",
+        "none": "Nothing this month was copied off a photo."
+      },
+      "pack": "Put the folder together",
+      "packAgain": "Make another one",
+      "packing": "Putting it together…",
+      "packed": "Done: {name}",
+      "trouble": "It did not work, and no file was left behind. Check that there is room and that you may write there.",
+      "missing": "Photos that could not be found and are not in it: {n}.",
+      "closed": "{month} was closed on {day}.",
+      "closedSums": "It had {in} in and {out} out.",
+      "same": "The accounts have not changed since.",
+      "since": "The accounts have changed since, so the folder is out of date.",
+      "added": "New",
+      "changed": "Changed",
+      "gone": "Struck out: {n}",
+      "reopen": "Open this month again",
+      "reopened": "It is open. Your answers are still there.",
+      "letter": "Have a letter written to go with it",
+      "letterWant": "Write a short letter to my bookkeeper to go with the accounts for {month}. In {in}, out {out}, leaving {left}. Still open ({n}): {open}. Say only this. Work out no tax and give no advice.",
+      "letterNone": "nothing",
+      "wait": "The accounts for {month} are not closed",
+      "file": {
+        "folder": "Accounts",
+        "first": "1 Read this first",
+        "table": "2 The lines",
+        "receipts": "3 Receipts made out",
+        "photos": "4 Photos of receipts",
+        "photo": "Line {lines} {date}",
+        "heading": "Accounts for {month}",
+        "of": "{name}, {month}",
+        "read": "As the books stood on {day}",
+        "sums": [
+          "In",
+          "Out",
+          "Leaving"
+        ],
+        "manyLines": "{list}… {n} lines in all, listed on the sheet \"By kind\"",
+        "kind": "Kind",
+        "sum": "Amount",
+        "lines": "Lines in the table",
+        "only": "These figures add up the small accounts only. Receipts, orders, hours and stock are listed in the table beside them and are not added in.",
+        "into": "Money in",
+        "out": "Money out",
+        "owing": "Still owed to us",
+        "owingLine": "{who}, {day}, no. {no}",
+        "owingBare": "{who}, {day}",
+        "open": "Still open",
+        "openNone": "Nothing. All of it was gone through.",
+        "more": "And {n} more, on the sheet \"Questions\".",
+        "inside": "What is in this folder",
+        "insideOf": {
+          "table": "every line with its number, a sheet for each book",
+          "receipts": "made out this month: {n}",
+          "photos": "photos: {n}, each named by the lines it belongs to"
+        },
+        "noTax": "Added up and sorted only. No tax has been worked out.",
+        "sheets": {
+          "lines": "Accounts",
+          "kinds": "By kind",
+          "receipts": "Receipts",
+          "owing": "Owed",
+          "orders": "Orders",
+          "hours": "Hours",
+          "stock": "Stock",
+          "asks": "Questions"
+        },
+        "heads": {
+          "kinds": [
+            "Kind",
+            "In",
+            "Out",
+            "Lines it is made of"
+          ],
+          "lines": [
+            "Line",
+            "Day",
+            "In",
+            "Out",
+            "Kind",
+            "What",
+            "Photo"
+          ],
+          "receipts": [
+            "No.",
+            "Day",
+            "For",
+            "What",
+            "Total",
+            "Paid",
+            "Left to pay"
+          ],
+          "owing": [
+            "For",
+            "No.",
+            "Day",
+            "Left to pay"
+          ],
+          "orders": [
+            "Who",
+            "What",
+            "Fetched",
+            "Price"
+          ],
+          "hours": [
+            "Day",
+            "For",
+            "What",
+            "Hours"
+          ],
+          "hoursOf": [
+            "For",
+            "Hours",
+            "Comes to"
+          ],
+          "stock": [
+            "Name",
+            "At the end of the month",
+            "Unit",
+            "Came in",
+            "Went out"
+          ],
+          "asks": [
+            "The question",
+            "The answer"
+          ]
+        },
+        "total": "Total",
+        "unsaid": "not said",
+        "notSure": "Too much came and went for the shop to remember it all: the count at the end of the month is not certain.",
+        "unanswered": "Not answered"
+      }
+    },
     "saveAs": {
       "no": "It can't be saved there",
       "why": "The file it would replace may be open in another program, or that folder can't be written to. Close it and try again, or pick another name or place."

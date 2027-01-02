@@ -35,6 +35,7 @@ import type { ModelTier } from './models';
 import type { WriteIn } from './writein';
 import type { DateIn } from './datesin';
 import type { CopiedSheet } from './copied';
+import type { Papers } from './closing';
 import type { LookId } from './looks';
 import type { LooseFolder, SameFound, SortBy } from './folders';
 import type { Look } from './manuscript';
@@ -628,6 +629,9 @@ export interface LamplightApi {
   /** The days to come and the things to do written in a work (plan-2.1.md K240); null when its words cannot be read. */
   datesInWork(id: string): Promise<DateIn[] | null>;
   /** What the staff copied off the photos handed over, and those photos to hold it against (docs/copied.md); null for any other work. */
+  /** What was copied off photos for the accounts, work by work, and a month put in a folder of its own (closing.ts): null when no place was picked. */
+  monthPapers(): Promise<Papers>;
+  handOverMonth(month: string): Promise<{ name: string; /** Works whose photos are gone. */ missing: number } | 'trouble' | null>;
   copiedIn(id: string): Promise<(CopiedSheet & { pictures: { name: string; data: string }[] }) | null>;
   /** The works whose files are no longer where they were, and all of them looked for under one folder the user picks (plan-2.1.md K241). */
   lostWorks(): Promise<string[]>;
@@ -1306,6 +1310,8 @@ export const IPC = {
   findLostWorks: 'works:find-lost',
   datesInWork: 'works:dates',
   copiedIn: 'works:copied',
+  monthPapers: 'closing:papers',
+  handOverMonth: 'closing:hand-over',
   shareLocked: 'works:share-locked',
   lookOver: 'works:look-over',
   lanSetSees: 'lan:sees',

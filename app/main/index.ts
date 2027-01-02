@@ -135,6 +135,8 @@ import { halfDone } from './half-done';
 import { findLost, lostWorks } from './lost-works';
 import { datesIn, type DateIn } from '../shared/datesin';
 import { copiedIn, copyDown, picturesOf } from './copied';
+import { handOverMonth, papersIn } from './closing';
+import { monthOk } from '../shared/closing';
 import { lockedPage } from './locked-page';
 import { canChangeWords, changeWords, linesIn } from './own-words';
 import { addMaterials, copyMaterials, materialsDir, sortHandOver } from './materials';
@@ -737,6 +739,22 @@ ipcMain.handle(IPC.readWork, (_e, id: unknown): string[] | null => {
 ipcMain.handle(IPC.copiedIn, (_e, id: unknown) => {
   const memo = memory.find(String(id));
   return memo?.form?.template === 'copyin' ? { ...(copiedIn(memo.folder) ?? { rows: [], left: [] }), pictures: picturesOf(memo.folder) } : null;
+});
+/** A month closed at the counting house (docs/closing.md): put in a folder where the user says, and nowhere else. */
+ipcMain.handle(IPC.monthPapers, () => papersIn(memory.get().commissions));
+ipcMain.handle(IPC.handOverMonth, async (_e, month: unknown): Promise<{ name: string; missing: number } | 'trouble' | null> => {
+  if (!monthOk(month)) return null;
+  const r = await dialog.showOpenDialog(win!, { defaultPath: app.getPath('documents'), properties: ['openDirectory', 'createDirectory'] });
+  if (r.canceled || !r.filePaths[0]) return null;
+  try {
+    const made = await handOverMonth({ desk: memory.desk(), month, today: localDay(now()), works: memory.get().commissions, into: r.filePaths[0], pdf: htmlToPdf });
+    log?.info('a month handed over', { missing: made.missing });
+    shell.openPath(made.folder);
+    return { name: basename(made.folder), missing: made.missing };
+  } catch (err) {
+    log?.warn('a month not handed over', String(err).slice(0, 300));
+    return 'trouble';
+  }
 });
 ipcMain.handle(IPC.datesInWork, (_e, id: unknown): DateIn[] | null => {
   const main = mainFile(memory.find(String(id)));
@@ -2640,16 +2658,20 @@ ipcMain.handle(IPC.exportPicture, async (_e, png: unknown, name: unknown): Promi
   return true;
 });
 // A page the shop itself has written, as a PDF where the user picks (plan-2.1.md K90): by way of a folder of its own, gone at once.
-ipcMain.handle(IPC.printPage, async (_e, html: unknown, name: unknown): Promise<boolean> => {
-  const to = typeof html === 'string' && await saveAs(`${folderName(String(name))}.pdf`, 'PDF', 'pdf');
-  if (!to) return false;
+/** A page the shop has written, as a PDF. */
+async function htmlToPdf(html: string): Promise<Buffer> {
   const dir = mkdtempSync(join(app.getPath('temp'), 'lamplight-page-'));
   try {
-    writeFileSync(join(dir, 'page.html'), html as string);
-    writeFileSync(to, await pageToPdf(dir, join(dir, 'page.html')));
+    writeFileSync(join(dir, 'page.html'), html);
+    return await pageToPdf(dir, join(dir, 'page.html'));
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+}
+ipcMain.handle(IPC.printPage, async (_e, html: unknown, name: unknown): Promise<boolean> => {
+  const to = typeof html === 'string' && await saveAs(`${folderName(String(name))}.pdf`, 'PDF', 'pdf');
+  if (!to) return false;
+  writeFileSync(to, await htmlToPdf(html as string));
   saved(to);
   return true;
 });
