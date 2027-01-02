@@ -5,7 +5,7 @@
 export const OUT_KINDS = ['food', 'eatout', 'home', 'travel', 'clothes', 'fun', 'study', 'health', 'gift', 'other'] as const;
 export const IN_KINDS = ['pay', 'refund', 'given', 'income'] as const;
 export type PurseKind = (typeof OUT_KINDS)[number] | (typeof IN_KINDS)[number];
-export type PurseLine = { /** a<time> */ id: string; day: string; /** Hundredths, never negative; the kind says which way it went. */ sum: number; kind: PurseKind; note?: string };
+export type PurseLine = { /** a<time> */ id: string; day: string; /** Hundredths, never negative; the kind says which way it went. */ sum: number; kind: PurseKind; note?: string; /** Copied off a photo: the work it was done in, and which of its lines (closing.ts). */ from?: string };
 export const PURSE_MAX = 20_000;
 export const PURSE_CHARS = 60;
 export const SUM_MOST = 1_000_000_000;
@@ -16,7 +16,7 @@ export function readLine(v: unknown): Omit<PurseLine, 'id'> | null {
   const kind = [...OUT_KINDS, ...IN_KINDS].find((k) => k === l.kind);
   if (!kind || typeof l.day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(l.day) || !Number.isInteger(l.sum) || l.sum! <= 0 || l.sum! > SUM_MOST) return null;
   const note = typeof l.note === 'string' ? [...l.note.trim()].slice(0, PURSE_CHARS).join('') : '';
-  return { day: l.day, sum: l.sum!, kind, ...(note ? { note } : {}) };
+  return { day: l.day, sum: l.sum!, kind, ...(note ? { note } : {}), ...(typeof l.from === 'string' && /^[\w-]{1,40}:\d{1,3}$/.test(l.from) ? { from: l.from } : {}) };
 }
 export const readPurse = (v: unknown): PurseLine[] => (Array.isArray(v) ? v : []).flatMap((x) => { const l = readLine(x); return l && /^a\d{1,16}$/.test(x.id) ? [{ id: x.id as string, ...l }] : []; }).slice(-PURSE_MAX);
 
@@ -62,3 +62,5 @@ const KINDS: [PurseKind, RegExp, RegExp?][] = [
   ['study', /书|课|学费|文具/, en('book|textbook|course(?<!of course)|class|tuition|stationery')], ['gift', /礼物|红包|份子/, en('gift|present')],
   ['fun', /电影|游戏|门票|演出|唱歌|演唱会|音乐节|KTV|剧本杀|密室|视频会员|音乐会员/i, en('movie|cinema|game|ticket|concert|netflix|spotify|steam')]];
 export const kindOf = (note: string): PurseKind => KINDS.find(([, zh, words]) => zh.test(note) || words?.test(note))?.[0] ?? 'other';
+/** What a bill is for: as it was written down the last time, or else by its words; most are for the home. */
+export const billKind = (lines: readonly PurseLine[], text: string): PurseKind => lastLike(lines, text)?.kind ?? (kindOf(text) === 'other' ? 'home' : kindOf(text));

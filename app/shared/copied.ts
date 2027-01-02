@@ -35,8 +35,8 @@ export const BOXES: Record<BookId, readonly Box[]> = {
   decks: [{ key: 'deck', as: 'words', must: true, most: 40 }, { key: 'q', as: 'words', must: true, most: 200 }, { key: 'a', as: 'words', must: true, most: 400 }],
   marks: [{ key: 'class', as: 'words', must: true, most: 20 }, { key: 'test', as: 'words', must: true, most: 20 }, { key: 'full', as: 'number', must: true }, { key: 'who', as: 'words', must: true, most: 20 }, { key: 'got', as: 'number' }],
 };
-export type Copied = { book: BookId; is: Record<string, string>; /** Where on the photo or in the file it stands. */ from?: string; /** What the staff could not read for certain. */ unsure?: string };
-export type CopiedSheet = { rows: Copied[]; /** What belongs in none of the books, or was left alone. */ left: string[] };
+export type Copied = { book: BookId; is: Record<string, string>; /** Where on the photo or in the file it stands. */ from?: string; /** What the staff could not read for certain. */ unsure?: string; /** The work, and which of its lines this is: a line in the accounts remembers it. */ at?: string; /** What kind of money it is was not understood. */ strange?: true };
+export type CopiedSheet = { rows: Copied[]; /** What belongs in none of the books, or was left alone. */ left: string[]; /** How much of the list was not understood, if any: what is said of the photo is not all there is on it. */ unread?: number };
 export const [COPIED_MOST, LEFT_MOST] = [500, 60];
 
 const clip = (v: unknown, n: number, lines = false): string => {
@@ -63,32 +63,35 @@ function boxed(b: Box, v: unknown): string {
   if (b.as === 'pick') return b.of!.includes(s) ? s : v === true && b.of!.includes('yes') ? 'yes' : b.of![0] === '' ? '' : 'other';
   return hushed(s);
 }
+const strange = (r: { book?: unknown; kind?: unknown }) => r.book === 'purse' && !(IN_KINDS as readonly unknown[]).includes(r.kind) && !(OUT_KINDS as readonly unknown[]).includes(r.kind);
 /** The staff's list, or null when it is none. A line for a book there is not, or with nothing in it, is passed over. */
 export function readCopied(json: string): CopiedSheet | null {
   let raw: unknown;
   try { raw = JSON.parse(json.replace(/^\uFEFF/, '').replace(/^\s*```\w*\s*|\s*```\s*$/g, '')); } catch { return null; }
   const { rows, left } = (raw && typeof raw === 'object' ? raw : {}) as { rows?: unknown; left?: unknown };
   if (!Array.isArray(rows)) return null;
-  return {
+  const sheet: CopiedSheet = {
     rows: rows.slice(0, COPIED_MOST).flatMap((r): Copied[] => {
       const book = BOOKS.find((b) => b === r?.book);
       if (!book) return [];
       const is = Object.fromEntries(BOXES[book].map((b) => [b.key, boxed(b, r[b.key])]));
       const [from, unsure] = [hushed(clip(r.from, 60)), hushed(clip(r.unsure, 120))];
       // A kind by itself says nothing.
-      return BOXES[book].some((b) => b.as !== 'pick' && is[b.key]) ? [{ book, is, ...(from ? { from } : {}), ...(unsure ? { unsure } : {}) }] : [];
+      return BOXES[book].some((b) => b.as !== 'pick' && is[b.key]) ? [{ book, is, ...(from ? { from } : {}), ...(unsure ? { unsure } : {}), ...(strange(r) ? { strange: true as const } : {}) }] : [];
     }),
     left: (Array.isArray(left) ? left : []).map((l) => hushed(clip(l, 200))).filter(Boolean).slice(0, LEFT_MOST),
   };
+  const unread = rows.length - sheet.rows.length + sheet.rows.filter((r) => r.strange).length + (Array.isArray(left) ? left.length : left ? 1 : 0) - sheet.left.length;
+  return unread > 0 ? { ...sheet, unread } : sheet;
 }
 
 const some = <T extends object>(o: T): T => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== '' && v !== null && v !== undefined)) as T;
 /** What a line is for its book, or null while something it must have is missing or cannot be right. */
-function meant({ book, is }: Copied) {
+function meant({ book, is, at }: Copied) {
   const sum = (k: string) => money(is[k] ?? '') || undefined;
   const n = (k: string) => (is[k]?.trim() ? Number(is[k]) : undefined);
   switch (book) {
-    case 'purse': { const line = readLine({ day: is.day, sum: sum('sum'), kind: is.kind, note: is.what ?? '' }); return line && { book, line }; }
+    case 'purse': { const line = readLine({ day: is.day, sum: sum('sum'), kind: is.kind, note: is.what ?? '', from: at }); return line && { book, line }; }
     case 'dues': { const due = readDue(some({ text: is.what, day: is.day, sum: sum('sum'), every: is.every })); return due && { book, due }; }
     case 'homework': { const item = readHomework(some({ who: is.who, subject: is.subject, text: is.what, due: is.day, bring: is.bring === 'yes' ? true : undefined })); return item && { book, item }; }
     case 'notes': { const [text, due] = [clip(is.what, 200), dayOf(is.day ?? '')]; return text && due ? { book, text, due, ...(timeOk(is.at) ? { at: is.at } : {}) } : null; }

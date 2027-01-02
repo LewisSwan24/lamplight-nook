@@ -70,7 +70,7 @@ export async function showCopied(api: LamplightApi, id: string, back?: () => voi
     // Read anew: another window or a phone may have written in the meantime.
     desk = await api.desk();
     if (!changesOf(now, desk)) return void (said.textContent = C.full);
-    const next = await api.changeDesk({ do: 'copyIn', rows: now.map(({ book, is }) => ({ book, is })) });
+    const next = await api.changeDesk({ do: 'copyIn', rows: now.map((l) => ({ book: l.book, is: l.is, at: `${id}:${lines.indexOf(l)}` })) });
     if (!next) return void (said.textContent = C.full);
     desk = next;
     for (const l of now) l.in = true;

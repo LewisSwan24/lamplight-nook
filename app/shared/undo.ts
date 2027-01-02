@@ -9,7 +9,7 @@ import { minesOf } from './mine';
 type Key = keyof Desk;
 /** The tool that shows each part, by the finder's ids. What the shop keeps by itself, games, timers and pictures on the wall are not here. */
 export const TOOL_OF: Partial<Record<Key, string>> = {
-  notes: 'notes', clips: 'clips', counts: 'counts', decks: 'decks', cards: 'knows', slips: 'sets', sets: 'sets', routes: 'round', habits: 'habits', lots: 'lots', drawings: 'drawings', purse: 'purse', purseMost: 'purse', reading: 'reading', zones: 'kept', later: 'later',
+  notes: 'notes', clips: 'clips', counts: 'counts', decks: 'decks', cards: 'knows', slips: 'sets', sets: 'sets', routes: 'round', closing: 'closing', habits: 'habits', lots: 'lots', drawings: 'drawings', purse: 'purse', purseMost: 'purse', reading: 'reading', zones: 'kept', later: 'later',
   people: 'people', aims: 'aims', recipes: 'recipes', clouds: 'clouds', weighs: 'kept', chores: 'chores', things: 'things', lists: 'projects', dues: 'projects', days: 'daylog', moods: 'daylog', water: 'daylog', weeks: 'week', meals: 'meals',
   buying: 'buying', bills: 'dues', bookings: 'bookings', stock: 'stock', visits: 'visits', applied: 'applied', worktime: 'worktime', receipts: 'receipts', manuscripts: 'manuscript', homework: 'homework', schoolBag: 'homework', pills: 'pills', marks: 'marks', gauges: 'gauges', ownFilms: 'ownfilm', myTunes: 'tunemaker', weekly: 'weekly', plan: 'dayPlan', claim: 'claim', split: 'split', kindRules: 'knows', wording: 'knows', voice: 'knows', nameLists: 'lots', scores: 'scores',
   views: 'shelf', given: 'shelf', goal: 'week', focus: 'focus',
