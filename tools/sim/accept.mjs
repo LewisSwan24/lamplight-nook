@@ -11718,6 +11718,174 @@ const SCENARIOS = {
   },
 
   /**
+   * A month closed at the counting house (docs/closing.md): from the notice board, book by book. What is missing is put right on the
+   * spot or left open with a reason, the folder holds the page to read first, the tables, the receipts and the photos, what stays at
+   * home is in none of them, a line changed since is noticed, and the month opens again with its answers.
+   */
+  async closing(lang, out) {
+    const zh = lang !== 'en';
+    const t = (a, b) => (zh ? a : b);
+    const now = new Date();
+    const two = (n) => String(n).padStart(2, '0');
+    const last = new Date(now.getFullYear(), now.getMonth(), 0);
+    const M = `${last.getFullYear()}-${two(last.getMonth() + 1)}`;
+    const on = (d) => `${M}-${two(d)}`;
+    const work = { id: 'c17', title: t('抄小票', 'Receipts copied'), date: on(9), result: 'done', choices: {}, form: { want: 'x', template: 'copyin', materials: ['C:/IMG_1.png', 'C:/IMG_2.png'] } };
+    const home = freshHome({ 'settings.json': onboarded(lang) });
+    work.folder = join(home.documents, 'receipts');
+    writeFileSync(join(home.data, 'memory.json'), JSON.stringify({ commissions: [work], stuckNotes: [], greeted: work.id }));
+    const shop = await launch({ lang, home, speed: SPEED });
+    const { page, L } = shop;
+    const C = L.ui.closing;
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    const until = async (f) => { for (let i = 0; i < 150; i++) { if (await f()) return true; await sleep(100); } return false; };
+    const desk = () => page.evaluate(() => window.lamplight.desk());
+    const put = (...all) => page.evaluate(async (all) => { for (const c of all) if (!await window.lamplight.changeDesk(c)) return JSON.stringify(c); return null; }, all);
+    const shot = (name) => shop.shot(join(out, `closing-${name}.png`));
+    const ask = (kind) => page.locator(`.closing-ask[data-kind=${kind}]`);
+    const press = (kind, words) => ask(kind).first().getByRole('button', { name: words, exact: true }).click();
+    const chip = (at) => page.locator(`.closing-stops [data-stop=${at}]`);
+    const inFront = () => page.evaluate(() => { const c = document.querySelector('.closing-card'); const s = c.querySelector('.card-scroll'); const r = c.getBoundingClientRect(); return s.scrollWidth <= s.clientWidth && r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth; });
+    try {
+      mkdirSync(join(work.folder, L.ui.files.materials), { recursive: true });
+      writeFileSync(join(work.folder, L.ui.files.copied), JSON.stringify({ rows: [
+        { book: 'purse', day: on(9), sum: '212.50', kind: 'food', what: t('面粉、黄油', 'Flour and butter') },
+        { book: 'purse', day: on(9), kind: 'other', what: t('五金店', 'Hardware shop'), unsure: t('合计看不清', 'The total cannot be read') },
+      ], left: [] }));
+      for (const n of [1, 2]) {
+        const data = await page.evaluate((n) => { const c = document.createElement('canvas'); [c.width, c.height] = [480, 320]; const g = c.getContext('2d'); g.fillStyle = '#f7f4ea'; g.fillRect(0, 0, 480, 320); g.fillStyle = '#222'; g.font = '30px sans-serif'; g.fillText(`No. ${n}`, 40, 80); return c.toDataURL('image/png').split(',')[1]; }, n);
+        writeFileSync(join(work.folder, L.ui.files.materials, `IMG_${n}.png`), Buffer.from(data, 'base64'));
+      }
+      // Open from Monday to Saturday, and nothing written down for the second Wednesday.
+      const trading = Array.from({ length: last.getDate() }, (_, i) => i + 1).filter((d) => new Date(last.getFullYear(), last.getMonth(), d).getDay() !== 0);
+      const missed = trading.filter((d) => new Date(last.getFullYear(), last.getMonth(), d).getDay() === 3)[1];
+      const refused = await put(
+        { do: 'keepGiver', giver: { name: t('小灯花店', 'Lamplight Flowers'), tel: '', note: '' } },
+        { do: 'keepLines', lines: trading.filter((d) => d !== missed).map((d) => ({ day: on(d), sum: 40000 + d * 700, kind: 'income', note: t('营业款', 'Takings') })) },
+        { do: 'copyIn', rows: [{ book: 'purse', is: { day: on(9), sum: '212.50', kind: 'food', what: t('面粉、黄油', 'Flour and butter') }, at: 'c17:0' }] },
+        { do: 'keepLine', line: { day: on(4), sum: 320000, kind: 'home', note: t('店面房租', 'Rent for the shop') } },
+        { do: 'keepLine', line: { day: on(11), sum: 5600, kind: 'other', note: '' } },
+        { do: 'keepLine', line: { day: on(12), sum: 7777, kind: 'health', note: t('买药', 'Chemist') } },
+        { do: 'keepReceipt', receipt: { no: 'A-07', day: on(10), to: t('王姐', 'Mrs Lee'), lines: [{ what: t('婚礼花束', 'Wedding flowers'), n: 3, unit: t('束', ''), each: 26000 }], paid: 20000 } },
+        { do: 'keepBooking', booking: { who: t('陈老师', 'Mr Reed'), what: t('花篮 2 个', '2 baskets'), day: on(15), sum: 9600 } },
+        { do: 'addWork', work: { who: t('李姐', 'Ann'), what: t('布置会场', 'Setting up a hall'), day: on(16), minutes: 150 } },
+        { do: 'keepStock', stock: { name: t('包装纸', 'Wrapping paper'), n: 40, unit: t('张', 'sheets'), moves: [] } },
+      );
+      check(!refused, `the sample was refused: ${refused}`);
+      await page.evaluate(() => window.lamplightDebug.street.onFront('countinghouse', true));
+      check(await until(async () => await page.evaluate(() => window.lamplightDebug.scene.room) === 'countinghouse'), 'did not go into the counting house');
+      await sleep(900);
+      await page.locator('.show-strip button:not([hidden])').last().click().catch(() => {});
+      await shop.hotspot(L.sceneText.countinghouse.ui.objects.names.figures);
+      await page.waitForSelector('.closing-card');
+      await sleep(700);
+      check(await ask('noTakings').count() === 1, `${await ask('noTakings').count()} days without takings are asked about`);
+      check(await page.locator('.show-strip').isHidden(), 'the strip of the round lies over the card');
+      check(await ask('notIn').count() === 1 && await ask('noWords').count() === 1, 'the line without an amount or the one without words is not asked about');
+      await shot('shelf');
+      await page.evaluate(() => document.documentElement.classList.add('dark-cards'));
+      await shot('dark');
+      await page.evaluate(() => document.documentElement.classList.remove('dark-cards'));
+      await shop.resize([700, 520]);
+      await sleep(400);
+      check(await inFront(), 'the card runs off in a small window');
+      await shot('small');
+      await shop.resize([1600, 900]);
+      await sleep(400);
+
+      await ask('noTakings').locator('input[type=number]').fill('455.5');
+      await press('noTakings', C.act.book);
+      check(await until(async () => (await desk()).purse.some((l) => l.day === on(missed) && l.sum === 45550)), 'the takings of that day are not in the accounts');
+      await ask('notIn').locator('input[type=number]').fill('18.9');
+      await press('notIn', C.act.book);
+      check(await until(async () => (await desk()).purse.some((l) => l.sum === 1890 && l.from === 'c17:1')), 'the line off the photo is not in the accounts');
+      await ask('noWords').locator('input[type=text]').first().fill(t('修门锁', 'A new lock'));
+      await press('noWords', C.act.write);
+      check(await until(async () => await chip('shelf').textContent() === `${C.stops.shelf} \u2713`), `the accounts are not done: ${await chip('shelf').textContent()}`);
+      const next = () => page.locator('.closing-card .actions button', { hasText: C.next }).click();
+      await next();
+      // Still owed: left open, and why.
+      await press('owed', C.act.leave);
+      await ask('owed').locator(`input[placeholder="${C.why}"]`).fill(t('下个月一起结', 'Settles next month'));
+      await shot('table');
+      await press('owed', C.act.leave);
+      check(await until(async () => await ask('owed').count() === 0), 'what was left open is still asked');
+      await next();
+      await press('order', C.act.came);
+      check(await until(async () => { const b = (await desk()).bookings[0]; return b.came === on(15); }), 'the order is not ticked off on its own day');
+      check((await desk()).purse.some((l) => l.sum === 9600 && l.day === on(15)), 'what the order brought is not in the accounts of its day');
+      await next();
+      await ask('noRate').locator('input[type=number]').fill('120');
+      await press('noRate', C.act.write);
+      check(await until(async () => await ask('notBilled').count() === 1), 'with a price the hours do not ask for a receipt');
+      await shot('hours');
+      await press('notBilled', C.act.make);
+      check(await until(async () => page.evaluate((title) => document.querySelector('.card .card-title')?.textContent === title, L.ui.receipts.title)), 'no receipt is made out');
+      await shot('receipt');
+      await page.locator('.came-back').click();
+      await page.waitForSelector('.closing-card');
+      check(await chip('timecards').getAttribute('aria-pressed') === 'true', 'coming back, one is somewhere else');
+      await press('notBilled', C.act.noBill);
+      await next();
+      await press('count', C.act.right);
+      await next();
+      await page.locator('.closing-open > summary').click();
+      check(await page.locator('.closing-open input:checked').count() === 1, 'what is still open is not ticked to go along');
+      await page.locator('.closing-home > summary').click();
+      await shot('folder');
+      check(await inFront(), 'the last stop runs off the card');
+
+      const to = join(home.home, 'usb');
+      mkdirSync(to);
+      await shop.pickFiles([to]);
+      await page.locator('.closing-card .actions button', { hasText: C.pack }).click();
+      check(await until(async () => Boolean((await desk()).closing.months[M]?.closed)), `not closed: ${await page.locator('.closing-card p[role=status]').textContent()}`);
+      check(await until(async () => (await page.locator('.closing-card p[role=status]').textContent()).includes(M)), 'nothing says what the folder is called');
+      const [folder, ...rest] = readdirSync(to);
+      check(folder?.startsWith(M) && !rest.length, `in the place picked there is ${[folder, ...rest]}`);
+      const F = C.file;
+      const at = join(to, folder);
+      cpSync(at, join(out, 'closing-folder'), { recursive: true });
+      check(readdirSync(at).sort().join() === [`${F.first}.pdf`, `${F.table}.xlsx`, `${F.receipts}.pdf`, F.photos].sort().join(), `the folder holds ${readdirSync(at)}`);
+      check(readdirSync(join(at, F.photos)).length === 2, 'the photos are not both there');
+      const { pages, text: first } = readPdf(readFileSync(join(at, `${F.first}.pdf`)));
+      check(pages === 1, `the page to read first is ${pages} pages`);
+      const had = (await desk()).closing.months[M].had;
+      const into = (Object.values(had).filter((n) => n > 0).reduce((a, b) => a + b, 0) / 100).toLocaleString('en-US', { minimumFractionDigits: 2 });
+      check(pdfSays(first, into) || pdfSays(first, into.replace(/,/g, '')), `the first page does not say ${into} came in`);
+      // The system's tar cannot open a file with Chinese in its name.
+      copyFileSync(join(at, `${F.table}.xlsx`), join(home.home, 'table.xlsx'));
+      const sheets = unzipped(join(home.home, 'table.xlsx'));
+      const text = readdirSync(join(sheets, 'xl'), { recursive: true }).filter((f) => String(f).endsWith('.xml')).map((f) => readFileSync(join(sheets, 'xl', String(f)), 'utf8')).join('');
+      check(text.includes(t('修门锁', 'A new lock')) && text.includes(t('下个月一起结', 'Settles next month')), 'the tables lack a line or an answer');
+      check(!text.includes(t('买药', 'Chemist')) && !pdfSays(first, '77.77'), 'what stays at home went along');
+      await shot('closed');
+      // The letter that can go with it is a slip with its words written, and nothing is handed in.
+      await page.locator('.closing-card button', { hasText: C.letter }).click();
+      await page.waitForSelector('form.commission');
+      const want = await page.locator('form.commission textarea').first().inputValue();
+      check(want.includes(into) && want.includes('580.00') && !want.includes(t('买药', 'Chemist')), `the slip for the letter says: ${want}`);
+      await shot('letter');
+
+      check(!await put({ do: 'keepLine', line: { day: on(20), sum: 1000, kind: 'food', note: t('鸡蛋', 'Eggs') } }), 'a later line is refused');
+      await page.keyboard.press('Escape');
+      await shop.hotspot(L.sceneText.countinghouse.ui.objects.names.figures);
+      await page.waitForSelector('.closing-card');
+      await page.locator('.closing-card .peek-step').first().click().catch(() => {});
+      const back = () => page.locator('.closing-card .peek-turn b').textContent();
+      const named = new Intl.DateTimeFormat(lang, { year: 'numeric', month: 'long' }).format(last);
+      for (let i = 0; i < 2 && await back() !== named; i++) await page.locator('.closing-card .peek-step').last().click();
+      check((await page.locator('.closing-card').textContent()).includes(C.since), 'a line written since is not noticed');
+      await shot('since');
+      await page.locator('.closing-card button', { hasText: C.reopen }).click();
+      check(await until(async () => !(await desk()).closing.months[M].closed), 'the month does not open again');
+      check(Object.values((await desk()).closing.months[M].open)[0] === t('下个月一起结', 'Settles next month'), 'the answers are gone');
+      check(errors.length === 0, `errors: ${errors.slice(0, 3)}`);
+    } finally { await shop.close(); }
+  },
+
+  /**
    * The toolbar and settings as docs/information-structure.md lays them out: the buttons in order, labels that
    * show at once on hover and keyboard focus, pixel icons at whole real pixels, and the five settings tabs.
    */

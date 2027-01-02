@@ -8,7 +8,7 @@ import type { RoomId } from './scenes';
 export const PLACES = {
   clinic: { shelf: ['pills'], visitsbook: ['visits'], workbench: ['gauges'] },
   school: { longboard: ['homework'], shelf: ['decks', 'dictation'], rollbook: ['marks', 'signsheet'], workbench: ['seats'], scoreboard: ['scores', 'lots'] },
-  countinghouse: { shelf: ['purse', 'split', 'dues'], table: ['receipts', 'claim'], workbench: ['stock'], orderbook: ['bookings'], timecards: ['worktime', 'roster'] },
+  countinghouse: { shelf: ['purse', 'split', 'dues'], table: ['receipts', 'claim'], workbench: ['stock'], orderbook: ['bookings'], timecards: ['worktime', 'roster'], figures: ['closing'] },
   bakery: { cookbook: ['recipes'], menuboard: ['meals'], buylist: ['buying'] },
   bookshop: { readinglist: ['reading'], papertrays: ['tidy'], typewriter: ['manuscript'], twopages: ['twoTexts'], copystand: ['copyout'], folkbook: ['folk'] },
   studio: {

@@ -111,6 +111,8 @@ import { bookingWords, showBookings } from './ui/bookings';
 import { showStock, stockWords } from './ui/stock';
 import { showMarks } from './ui/marks';
 import { showCopied } from './ui/copied';
+import { closingWaits, showClosing } from './ui/closing';
+import { closingWords } from '../shared/closing';
 import { pillsWait, showPills } from './ui/pills';
 import { homeworkWords, showHomework } from './ui/homework';
 import { manuscriptWords, showManuscript } from './ui/manuscript';
@@ -3484,6 +3486,9 @@ async function openShop() {
     if (working) waits.push({ kind: 'count', text: working, go: () => void showWorktime(api, localDay(new Date()), syncNotes) });
     const owes = owedWords(desk.receipts.list, localDay(now));
     if (owes) waits.push({ kind: 'count', text: owes, go: () => void showReceipts(api, localDay(new Date()), syncNotes) });
+    // The month before, not closed yet, for somebody who closes them (docs/closing.md).
+    const unclosed = closingWords(desk, localDay(now));
+    if (unclosed) waits.push({ kind: 'count', text: closingWaits(unclosed), go: () => openTool('closing') });
     const pages = manuscriptWords(desk.manuscripts, localDay(now));
     if (pages) waits.push({ kind: 'count', text: pages, go: () => void showManuscript(api, localDay(new Date()), syncNotes) });
     const talk = appliedWords(desk.applied, localDay(now));
@@ -3683,6 +3688,7 @@ async function openShop() {
       act('homework', strings.ui.homework.title, () => void showHomework(api, localDay(new Date()), syncNotes), F.also.homework),
       act('manuscript', strings.ui.manuscript.title, () => void showManuscript(api, localDay(new Date()), syncNotes), F.also.manuscript),
       act('manyOwn', strings.ui.manyOwn.title, () => showManyOwn(api), F.also.manyOwn),
+      act('closing', strings.ui.closing.title, () => void showClosing(api, localDay(new Date()), syncNotes, (thing) => { if (!outside && scene.room === 'countinghouse') keeperOver(thing); }, (want) => void newCommission([], true, { want, template: 'letter' })), F.also.closing),
       act('receipts', strings.ui.receipts.title, () => void showReceipts(api, localDay(new Date()), syncNotes), F.also.receipts),
       act('worktime', strings.ui.worktime.title, () => void showWorktime(api, localDay(new Date()), syncNotes), F.also.worktime),
       act('applied', strings.ui.applied.title, () => void showApplied(api, localDay(new Date()), syncNotes, (want) => void newCommission([], true, { want })), F.also.applied),

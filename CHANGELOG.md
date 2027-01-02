@@ -3,7 +3,8 @@
 ## 2.1.0 (in development)
 
 Tested on one Windows computer against a stand-in for Claude. The real Claude, a real phone, a printer and a screen reader are still to be
-tried with it. The whole list is in `docs/plan-2.1.md`, `docs/clinic.md` and `docs/copied.md`. A save from 2.0 opens as it is.
+tried with it. The whole list is in `docs/plan-2.1.md`, `docs/clinic.md`, `docs/copied.md` and
+`docs/closing.md`. A save from 2.0 opens as it is.
 
 - **Every small tool lives somewhere in town.** The cards on the list are things to click in a shop now: the recipe book at the bakery, the
   typewriter at the bookshop, the key board at the workshop, the calendar stand at home. The list, the finder, stars and keys still open them.
@@ -13,6 +14,9 @@ tried with it. The whole list is in `docs/plan-2.1.md`, `docs/clinic.md` and `do
 - **Shown round on a first visit.** At the clinic, the school and the counting house the keeper shows you each thing and how to begin with it.
 - **Copied in from a photo.** Hand over a receipt, a timetable or a message from school, and the staff copy it down line by line beside the photo.
   You put right what is wrong and tick what is to go into your accounts, homework, calendar or nine other books, and one step back takes it all out.
+- **The month closed.** At the counting house you go through the month book by book: a day without takings, a line without a word, an invoice
+  not paid. Each is settled on the spot or left open with a reason, and then it is one folder for whoever keeps your accounts: a page to read
+  first, the tables with every line numbered, the receipts and the photos. It adds up only, works out no tax and sends nothing.
 - **Words that cannot wait.** Chest pain, a stroke, an overdose or somebody who wants to die: help is named before anything is handed on or
   paid for. It looks for plain wordings and will miss some, and it is no medical advice.
 - **A question about health** is looked up at the clinic, with its sources and when to see a doctor. It gives no diagnosis and no dose, and stays
@@ -24,7 +28,7 @@ tried with it. The whole list is in `docs/plan-2.1.md`, `docs/clinic.md` and `do
 - **For long texts and applications.** A manuscript counted by chapter and by day, a Word file filled from a list, and a book of applications.
 - **Straight into a message.** A finished work is copied as a file or dragged out from the card it is handed over on, and changed there.
 - **A phone for one thing.** Homework, pick-ups, one person's medicines or finished works, each with a switch of its own that is off at first.
-- **Fewer cards, nothing lost.** "Everything in the shop" is down from 145 cards to 113. Tools that belong together are pages of one card now:
+- **Fewer cards, nothing lost.** "Everything in the shop" is down from 145 cards to 115. Tools that belong together are pages of one card now:
   type the old name and it says where it went. Stars, Alt and a number, and your own keys open what they did before. The time elsewhere, side by
   side, the little seal, finding pairs and riddles are gone, and whatever you kept with them is on the card "Kept from before".
 - **A second year by the river.** Twelve new chapters build a small bandstand on the bank, and once it stands there is a

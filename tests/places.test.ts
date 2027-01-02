@@ -19,7 +19,7 @@ describe('where the small tools live', () => {
   it('the clinic has the medicine, the visits and the numbers; the school the homework, the cards, the marks, the seats and the scores; the bakery the recipes, the week and the shopping', () => {
     expect(livesIn('clinic')).toEqual(['pills', 'visits', 'gauges']);
     expect(livesIn('school')).toEqual(['homework', 'decks', 'dictation', 'marks', 'signsheet', 'seats', 'scores', 'lots']);
-    expect(livesIn('countinghouse')).toEqual(['purse', 'split', 'dues', 'receipts', 'claim', 'stock', 'bookings', 'worktime', 'roster']);
+    expect(livesIn('countinghouse')).toEqual(['purse', 'split', 'dues', 'receipts', 'claim', 'stock', 'bookings', 'worktime', 'roster', 'closing']);
     expect([placeOf('dictation'), thingOf('dictation'), thingOf('homework')]).toEqual(['school', 'shelf', 'longboard']);
     expect(livesIn('bakery')).toEqual(['recipes', 'meals', 'buying']);
     for (const [tool, thing] of [['manuscript', 'typewriter'], ['twoTexts', 'twopages'], ['copyout', 'copystand']]) expect([placeOf(tool), thingOf(tool)]).toEqual(['bookshop', thing]);

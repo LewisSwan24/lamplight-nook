@@ -14,7 +14,7 @@ export const FAMILIES = {
   names: { carries: 'text', tools: ['signsheet', 'seats', 'roster', 'labels', 'lots'], beside: 'tables' },
   paper: { carries: null, tools: ['ruled', 'sums', 'wallcalendar'], beside: null },
   kitchen: { carries: null, tools: ['meals', 'recipes', 'buying', 'stock'], beside: null },
-  money: { carries: null, tools: ['purse', 'bookings', 'receipts', 'worktime', 'split', 'claim', 'dues', 'buying', 'stock', 'reckon'], beside: null },
+  money: { carries: null, tools: ['purse', 'closing', 'bookings', 'receipts', 'worktime', 'split', 'claim', 'dues', 'buying', 'stock', 'reckon'], beside: null },
   daily: { carries: null, tools: ['daylog', 'habits', 'pills', 'visits', 'gauges', 'chores'], beside: null },
   hours: { carries: null, tools: ['dayPlan', 'round', 'focus', 'backward', 'counts', 'timers'], beside: null },
   back: { carries: null, tools: ['week', 'spend', 'month'], beside: null },

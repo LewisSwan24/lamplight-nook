@@ -53,6 +53,7 @@ function makers(desk: Desk, projects: ReadonlyMap<string, string>): (() => OwnPa
     // The rest of what one keeps by the day and by the month (plan-2.1.md K400).
     () => part(T.parts.habits, desk.habits.flatMap((h) => [`### ${plain(h.name)}`, '', h.done.join(', '), ''])),
     () => part(T.parts.gauges, desk.gauges.flatMap((g) => [`### ${plain(g.name)}${g.unit ? ` (${g.unit})` : ''}`, '', ...bullets(g.list.map((m) => [m.day, partSaid(m.part), g.two ? `${m.v}/${m.w}` : String(m.v), m.note].filter(Boolean).join(' \u00B7 '))), ''])),
+    () => part(T.parts.closing, bullets(Object.entries(desk.closing.months).filter(([, m]) => m.closed).map(([month, m]) => `${month}: ${m.closed}`))),
     () => part(T.parts.routes, bullets(desk.routes.map((r) => `${r.name}: ${r.stops.map((s) => (strings.ui.allThings.about as Record<string, string>)[s] ?? s).join(' \u2192 ')}${r.did.length ? `, ${r.did.at(-1)}` : ''}`))),
     () => part(T.parts.chores, bullets(desk.chores.map((c) => `${c.name}, ${fill(strings.ui.chores.every, { n: String(c.every) })}${c.done.length ? `, ${c.done.at(-1)}` : ''}`))),
     () => part(T.parts.purse, desk.purse.length ? [`| ${strings.ui.purse.head.join(' | ')} |`, '|---|---|---|---:|', ...[...desk.purse].sort((a, b) => a.day.localeCompare(b.day)).map((l) => `| ${l.day} | ${strings.ui.purse.kinds[l.kind]} | ${cell(l.note ?? '')} | ${isIn(l.kind) ? '+' : '-'}${(l.sum / 100).toFixed(2)} |`)] : []),

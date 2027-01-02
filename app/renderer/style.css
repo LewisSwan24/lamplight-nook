@@ -2580,3 +2580,14 @@ body:has(#ui > .card) .show-strip { visibility: hidden; }
 .ring-box ul { margin: 4px 0 0; padding: 0; list-style: none; }
 .ring-box li { display: flex; flex-wrap: wrap; gap: 2px 12px; padding: 5px 0; border-top: 1px solid rgba(59, 42, 30, 0.12); }
 .ring-box li > span { flex: 1 0 100%; overflow-wrap: anywhere; }
+
+/* A month closed at the counting house (docs/closing.md). */
+.closing-stops { margin: 6px 0; }
+.closing-says { margin: 4px 0 8px; font-weight: 700; }
+.closing-asks, .closing-lines { margin: 0 0 8px; padding: 0; list-style: none; }
+.closing-ask { padding: 8px 0; border-bottom: 1px solid rgba(59, 42, 30, 0.2); }
+.closing-ask > p { margin: 0 0 6px; overflow-wrap: anywhere; }
+.closing-ask .gauge-num { width: 118px; }
+.closing-card details { margin: 8px 0; }
+.closing-card .round-days { display: flex; flex-wrap: wrap; gap: 2px 14px; }
+.closing-lines li { padding: 2px 0; overflow-wrap: anywhere; }

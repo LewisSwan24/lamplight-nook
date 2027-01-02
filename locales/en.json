@@ -5260,6 +5260,7 @@
         "use": "These words"
       },
       "also": {
+        "closing": "month end bookkeeper accountant reconcile close books summary hand over",
         "order": "new start commission",
         "shelf": "history files results download save pdf print works",
         "projects": "versions schedule",
@@ -8482,6 +8483,7 @@
         "files": "Pictures and files"
       },
       "about": {
+        "closing": "Go through the month and hand your bookkeeper one folder",
         "order": "Say what you want and the staff make it",
         "sets": "Several saved slips, their blanks filled in once",
         "carry": "Slips and cards in a file for a friend",
@@ -9117,6 +9119,7 @@
       "project": "A project",
       "week": "The week of {day}",
       "parts": {
+        "closing": "Months closed",
         "notes": "Notes",
         "lists": "Project lists",
         "days": "Days",
@@ -9758,6 +9761,7 @@
           "workbench": "Write what is left. I say when it runs low.",
           "orderbook": "Who ordered, and when they come: one line.",
           "timecards": "Hours go here. I add them up by the month.",
+          "figures": "At month’s end we go through it here.",
           "counter": "A quote, a stock list: a slip will do."
         }
       }
@@ -15445,7 +15449,7 @@
             "workbench": "Goods and scale: stock",
             "orderbook": "Book on the wall: orders",
             "timecards": "Clock and time cards: hours worked, who works when",
-            "figures": "Notice board",
+            "figures": "Notice board: close the month",
             "sidewindow": "Side window",
             "plant": "Pot plant",
             "plant2": "Pot plant"
