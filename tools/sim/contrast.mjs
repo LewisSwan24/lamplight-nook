@@ -66,7 +66,7 @@ try {
       console.log(`?    ${name}: did not open`);
     } else {
       for (let i = 0; i < found.length; i++) {
-        const box = await page.evaluate((i) => {
+        const where = () => page.evaluate((i) => {
           const n = document.querySelector(`[data-contrast="${i}"]`);
           if (!n) return null; // The card drew itself again: a live log, say.
           n.style.setProperty('color', 'transparent', 'important');
@@ -75,8 +75,21 @@ try {
           const r = n.getBoundingClientRect();
           return { x: Math.max(0, r.x), y: Math.max(0, r.y), width: Math.max(2, Math.min(r.width, innerWidth - r.x)), height: Math.max(2, Math.min(r.height, innerHeight - r.y)) };
         }, i);
+        // A card may draw itself anew between the two, as the one that looks for Claude Code does every few seconds: what was
+        // photographed then is whatever lies where the words had been, so it is done again until they have stayed in their place.
+        let [box, shot, now] = [await where(), '', null];
+        for (let t = 0; box && t < 5; t++) {
+          shot = (await page.screenshot({ clip: box })).toString('base64');
+          now = await where();
+          if (JSON.stringify(now) === JSON.stringify(box)) break;
+          [box, shot] = [now, ''];
+        }
         if (!box) continue;
-        const shot = (await page.screenshot({ clip: box })).toString('base64');
+        if (!shot) {
+          rows.push({ card: name, text: found[i].text, missing: true });
+          console.log(`?    ${name}: "${found[i].text}" never stayed in its place`);
+          continue;
+        }
         const back = await page.evaluate(async ([png, i]) => {
           const n = document.querySelector(`[data-contrast="${i}"]`);
           n?.style.removeProperty('color');
